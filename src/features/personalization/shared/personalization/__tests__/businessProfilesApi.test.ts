@@ -121,9 +121,61 @@ describe('network (best effort)', () => {
     expect(post).toBeTruthy()
     expect(JSON.parse(post![1].body).clientId).toBe('c1')
   })
+  it('a business deleted on another device is not sent back by this one', async () => {
+    const ok = { ok: true, status: 200 }
+    const list = (rows: ServerBusinessProfile[]) => ({ ok: true, status: 200, json: async () => ({ profiles: rows }) })
+    // Device B syncs: the server holds c1, so B remembers it was there.
+    const first = vi.fn().mockResolvedValueOnce(list([row('c1', '2020-01-01T00:00:00.000Z')])).mockResolvedValue(ok)
+    vi.stubGlobal('fetch', first)
+    await syncBusinessProfiles([mk('c1', '2020-01-01T00:00:00.000Z')])
+    // Device A deletes it. B syncs again: the server no longer has c1, and B did not edit it since.
+    const second = vi.fn().mockResolvedValueOnce(list([])).mockResolvedValue(ok)
+    vi.stubGlobal('fetch', second)
+    const merged = await syncBusinessProfiles([mk('c1', '2020-01-01T00:00:00.000Z')])
+    expect(merged?.map((c) => c.id)).toEqual([])
+    expect(second.mock.calls.some((c) => c[1]?.method === 'POST')).toBe(false)
+  })
+  it('keeps and re-sends a business that was edited here after the last sync, even if the server lost it', async () => {
+    const ok = { ok: true, status: 200 }
+    const list = (rows: ServerBusinessProfile[]) => ({ ok: true, status: 200, json: async () => ({ profiles: rows }) })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(list([row('c1', '2020-01-01T00:00:00.000Z')])).mockResolvedValue(ok))
+    await syncBusinessProfiles([mk('c1', '2020-01-01T00:00:00.000Z')])
+    const second = vi.fn().mockResolvedValueOnce(list([])).mockResolvedValue(ok)
+    vi.stubGlobal('fetch', second)
+    const edited = new Date(Date.now() + 60_000).toISOString()
+    const merged = await syncBusinessProfiles([mk('c1', edited)])
+    expect(merged?.map((c) => c.id)).toEqual(['c1'])
+    expect(second.mock.calls.some((c) => c[1]?.method === 'POST')).toBe(true)
+  })
+  it('a business that never reached the server is still pushed, and a failed push is not mistaken for a delete', async () => {
+    const list = (rows: ServerBusinessProfile[]) => ({ ok: true, status: 200, json: async () => ({ profiles: rows }) })
+    // First sync: the push fails (offline). Second sync: the server still has nothing, but c1 must be pushed again, not dropped.
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(list([])).mockResolvedValueOnce({ ok: false, status: 500 }))
+    await syncBusinessProfiles([mk('c1', '2020-01-01T00:00:00.000Z')])
+    const second = vi.fn().mockResolvedValueOnce(list([])).mockResolvedValue({ ok: true, status: 200 })
+    vi.stubGlobal('fetch', second)
+    const merged = await syncBusinessProfiles([mk('c1', '2020-01-01T00:00:00.000Z')])
+    expect(merged?.map((c) => c.id)).toEqual(['c1'])
+    expect(second.mock.calls.some((c) => c[1]?.method === 'POST')).toBe(true)
+  })
   it('tombstone helpers round trip', () => {
     addTombstone('a'); addTombstone('b'); clearTombstone('a')
     expect([...readTombstones()]).toEqual(['b'])
+  })
+})
+
+describe('mergeClients: deleted on another device', () => {
+  const synced = { ids: new Set(['c1']), at: Date.parse('2026-12-05T00:00:00.000Z') }
+  it('drops an unedited local copy the server no longer holds', () => {
+    const r = mergeClients([mk('c1', '2026-12-01T00:00:00.000Z')], [], new Set(), synced)
+    expect(r.deletedElsewhere).toEqual(['c1'])
+    expect(r.merged).toEqual([])
+    expect(r.toPush).toEqual([])
+  })
+  it('without a record of the last sync it pushes, as before', () => {
+    const r = mergeClients([mk('c1', '2026-12-01T00:00:00.000Z')], [], new Set(), null)
+    expect(r.toPush.map((c) => c.id)).toEqual(['c1'])
+    expect(r.deletedElsewhere).toEqual([])
   })
 })
 

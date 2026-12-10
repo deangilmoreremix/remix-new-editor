@@ -139,6 +139,8 @@ export interface PrepareInput {
   roles: readonly VideoRole[]
   strategy: CampaignStrategy
   review?: BusinessReview | null
+  /** A stable id for the chosen source video. An approval is only valid for the video it was given on. */
+  sourceVideoId?: string | null
   /** The run's own status for this business, when it is not finished yet. */
   runStatus?: 'queued' | 'running' | 'failed' | 'cancelled' | 'done' | 'cached' | 'skipped'
 }
@@ -202,7 +204,9 @@ export function prepareBusiness(input: PrepareInput): BusinessPrep {
 
   const missing = slots.filter((s) => s.required && !s.pick).map((s) => s.label)
   const lowConfidence = slots.filter((s) => s.pick && s.confidence === 'low').map((s) => s.label)
-  const signature = [input.strategy, ...slots.map((s) => `${s.key}=${s.pick?.refId ?? '-'}`)].join('|')
+  // The video and the roles it supports are part of what was approved: changing the video (or its presenter role) lapses the approval.
+  const roleIds = input.roles.map((r) => r.id).sort().join(',')
+  const signature = [input.strategy, `video=${input.sourceVideoId ?? '-'}`, `roles=${roleIds}`, ...slots.map((s) => `${s.key}=${s.pick?.refId ?? '-'}`)].join('|')
   const { status, why } = deriveStatus(input, { missing, lowConfidence, signature })
   return { host, strategy: input.strategy, slots, presenterCandidates, status, statusWhy: why, signature, missing, lowConfidence, photosFound: assets.length }
 }

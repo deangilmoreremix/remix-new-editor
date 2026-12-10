@@ -137,6 +137,20 @@ describe('review: a person’s choices survive a rerun', () => {
     expect(changed.status).toBe('needs_approval')
     expect(changed.statusWhy).toMatch(/changed since you approved/i)
   })
+  it('an approval lapses when the source video changes, and when the video gains a presenter role', () => {
+    const approved = approvePrep(null, prep({ sourceVideoId: 'v1' }))
+    expect(prep({ review: approved, sourceVideoId: 'v1' }).status).toBe('approved')
+    const otherVideo = prep({ review: approved, sourceVideoId: 'v2' })
+    expect(otherVideo.status).toBe('needs_approval')
+    expect(otherVideo.statusWhy).toMatch(/changed since you approved/i)
+    const withPresenter = prep({ review: approved, sourceVideoId: 'v1', roles: [...ROLES, role('spokesperson')] })
+    expect(withPresenter.status).toBe('needs_approval')
+    expect(withPresenter.signature).not.toBe(prep({ sourceVideoId: 'v1' }).signature)
+  })
+  it('the order the roles are listed in does not change the approval', () => {
+    const approved = approvePrep(null, prep({ sourceVideoId: 'v1' }))
+    expect(prep({ review: approved, sourceVideoId: 'v1', roles: [...ROLES].reverse() }).status).toBe('approved')
+  })
   it('changing a photo withdraws an earlier approval', () => {
     const approved = approvePrep(null, prep())
     const next = chooseForSlot(approved, 'background', null)

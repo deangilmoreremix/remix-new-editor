@@ -149,7 +149,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
     const runStatus: PrepareInput['runStatus'] =
       it ? it.status : sv === 'queued' ? 'queued' : sv === 'running' ? 'running' : sv === 'failed' ? 'failed' : sv === 'cancelled' ? 'cancelled' : sp ? 'done' : undefined
     const refs = sp ? restoreAssetRefs(sp, client?.website) : (it?.assets ?? [])
-    const prep = prepareBusiness({ host, website: r.website || '', profile: sp?.profile ?? null, refs, roles: planRoles, strategy, review: reviews[host], runStatus })
+    const prep = prepareBusiness({ host, website: r.website || '', profile: sp?.profile ?? null, refs, roles: planRoles, strategy, review: reviews[host], runStatus, sourceVideoId: sourceVideo?.id ?? null })
     const plan = sp ? summarizeBusinessPlan({ name: r.name, website: r.website }, sp.profile, planRoles, new Date(), prep) : null
     return [{ r, host, client, prep, plan }]
   })

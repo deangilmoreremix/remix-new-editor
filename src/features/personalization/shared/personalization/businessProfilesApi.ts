@@ -78,13 +78,19 @@ export interface MergeResult {
   toPush: ClientProfile[]
   /** Ids deleted locally that the server still holds. */
   toDelete: string[]
+  /** Local copies that another device deleted: they were on the server at the last sync, are gone now, and were not edited since. */
+  deletedElsewhere: string[]
 }
 
+/** What the last successful sync left on the server: the ids it held and when that was read. */
+export interface SyncedState { ids: ReadonlySet<string>; at: number }
+
 /** Last-write-wins merge of the local clients with the server's. Pure, so every case is unit-tested. */
-export function mergeClients(local: ClientProfile[], server: ServerBusinessProfile[], deletedIds: ReadonlySet<string> = new Set()): MergeResult {
+export function mergeClients(local: ClientProfile[], server: ServerBusinessProfile[], deletedIds: ReadonlySet<string> = new Set(), synced: SyncedState | null = null): MergeResult {
   const byId = new Map<string, ClientProfile>(local.map((c) => [c.id, c]))
   const toPush: ClientProfile[] = []
   const toDelete: string[] = []
+  const deletedElsewhere: string[] = []
   const seen = new Set<string>()
   for (const row of server) {
     seen.add(row.clientId)
@@ -107,9 +113,14 @@ export function mergeClients(local: ClientProfile[], server: ServerBusinessProfi
       toPush.push(mine)
     }
   }
-  for (const c of local) if (!seen.has(c.id) && !deletedIds.has(c.id)) toPush.push(c)
+  for (const c of local) {
+    if (seen.has(c.id) || deletedIds.has(c.id)) continue
+    // On the server at the last sync and gone now, and not touched here since: another device deleted it. Do not send it back.
+    if (synced?.ids.has(c.id) && time(c.updatedAt) <= synced.at) { deletedElsewhere.push(c.id); byId.delete(c.id); continue }
+    toPush.push(c)
+  }
   const merged = [...byId.values()].sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))
-  return { merged, toPush, toDelete }
+  return { merged, toPush, toDelete, deletedElsewhere }
 }
 
 // ------------------------------------------------------------------ tombstones (local deletes not yet confirmed)
@@ -123,6 +134,19 @@ export function readTombstones(): Set<string> {
 function writeTombstones(ids: Set<string>): void {
   if (typeof window === 'undefined') return
   try { localStorage.setItem(TOMBSTONE_KEY, JSON.stringify([...ids].slice(-500))) } catch { /* storage full: best effort */ }
+}
+const SYNCED_KEY = `${TOMBSTONE_KEY}:synced`
+export function readSynced(): SyncedState | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = JSON.parse(localStorage.getItem(SYNCED_KEY) ?? 'null') as { ids?: unknown; at?: unknown } | null
+    if (!raw || !Array.isArray(raw.ids) || typeof raw.at !== 'number') return null
+    return { ids: new Set(raw.ids.filter((x): x is string => typeof x === 'string').slice(0, 1000)), at: raw.at }
+  } catch { return null }
+}
+function writeSynced(ids: Set<string>, at: number): void {
+  if (typeof window === 'undefined') return
+  try { localStorage.setItem(SYNCED_KEY, JSON.stringify({ ids: [...ids].slice(-1000), at })) } catch { /* storage full: best effort */ }
 }
 export const addTombstone = (id: string): void => { const t = readTombstones(); t.add(id); writeTombstones(t) }
 export const clearTombstone = (id: string): void => { const t = readTombstones(); if (t.delete(id)) writeTombstones(t) }
@@ -164,13 +188,20 @@ export async function deleteServerClient(id: string): Promise<boolean> {
  * (the browser copy is then left exactly as it is).
  */
 export async function syncBusinessProfiles(local: ClientProfile[]): Promise<ClientProfile[] | null> {
+  // Taken BEFORE the network calls, so anything edited while the sync runs counts as newer than it.
+  const startedAt = Date.now()
   const server = await fetchServerProfiles()
   if (!server) return null
-  const result = mergeClients(local, server, readTombstones())
-  await Promise.all([
-    ...result.toPush.slice(0, 50).map((c) => pushClient(c)),
-    ...result.toDelete.slice(0, 50).map((id) => deleteServerClient(id)),
-  ])
+  const tombstones = readTombstones()
+  const result = mergeClients(local, server, tombstones, readSynced())
+  const pushes = result.toPush.slice(0, 50)
+  const pushed = await Promise.all(pushes.map((c) => pushClient(c)))
+  await Promise.all(result.toDelete.slice(0, 50).map((id) => deleteServerClient(id)))
+  // Remember what the server now holds: what it had (except what we just asked it to delete) plus what we sent that it accepted.
+  // A push that failed is NOT remembered, so it is never mistaken for a delete made elsewhere.
+  const held = new Set(server.map((r) => r.clientId).filter((id) => !tombstones.has(id)))
+  pushes.forEach((c, i) => { if (pushed[i]) held.add(c.id) })
+  writeSynced(held, startedAt)
   return result.merged
 }
 

@@ -219,22 +219,42 @@ def validate_redirect(location: str, current_url: str) -> Optional[str]:
     return absolute
 
 
+_SCRIPT_STYLE_RE = re.compile(r"<(script|style|noscript)\b.*?</\1>", re.I | re.S)
+_TAG_RE = re.compile(r"<[^>]+>")
+_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+
+# A page that says one of these in its title is a block or challenge page.
+_BLOCK_TITLES = (
+    "just a moment", "attention required", "access denied", "403 forbidden", "429 too many requests",
+    "are you a robot", "security check", "captcha", "verify you are human", "checking your browser",
+)
+# Phrases that mean a block when the page has almost no real content (a challenge or error page).
+_BLOCK_PHRASES = (
+    "captcha", "access denied", "unauthorized", "authentication required", "sign in to continue", "login to view",
+    "rate limit", "too many requests", "bot detection", "verify you are human", "checking your browser",
+    "enable javascript and cookies", "403 forbidden", "error 403", "error 429", "429 too many",
+    "you have been blocked", "request blocked", "access blocked", "cloudflare ray id", "attention required",
+)
+# Markup that a challenge page carries. A normal page can include some of these too (a contact form with a
+# CAPTCHA), so they only count on a page with almost no content.
+_BLOCK_MARKERS = ("cf-chl", "challenge-platform", "cf-browser-verification", "g-recaptcha", "h-captcha", "px-captcha")
+# A page with this much visible text is a real page, whatever it mentions in passing.
+_REAL_PAGE_MIN_CHARS = 1500
+
+
 def is_captcha_or_block(page_text: str) -> bool:
-    """Heuristic: stop on CAPTCHA, auth walls, explicit blocks."""
-    text = (page_text or "").lower()
-    signals = [
-        "captcha",
-        "access denied",
-        "blocked",
-        "unauthorized",
-        "authentication required",
-        "sign in to continue",
-        "login to view",
-        "403",
-        "429",
-        "rate limit",
-        "bot detection",
-        "cloudflare",
-        "please verify you are human",
-    ]
-    return any(s in text for s in signals)
+    """Heuristic: stop on CAPTCHA, auth walls and explicit blocks.
+
+    Looks at what a visitor would read, not at every substring of the raw HTML: "cloudflare" in a script URL,
+    "blocked drain" in a plumber's copy or "$429" in a price list must not count as a block. A title that names a
+    block always counts; phrases and challenge markup count only on a page with almost no visible content."""
+    raw = page_text or ""
+    low = raw.lower()
+    title = _TITLE_RE.search(low)
+    title_text = title.group(1).strip() if title else ""
+    if any(t in title_text for t in _BLOCK_TITLES):
+        return True
+    visible = re.sub(r"\s+", " ", _TAG_RE.sub(" ", _SCRIPT_STYLE_RE.sub(" ", low))).strip()
+    if len(visible) >= _REAL_PAGE_MIN_CHARS:
+        return False
+    return any(p in visible for p in _BLOCK_PHRASES) or any(m in low for m in _BLOCK_MARKERS)

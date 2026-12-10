@@ -86,3 +86,20 @@ def test_classify_by_url():
     assert crawler._classify_by_url("/services/plumbing.jpg", "", "") == "service"
     assert crawler._classify_by_url("/storefront/front.jpg", "", "") == "storefront"
     assert crawler._classify_by_url("/about/team.jpg", "", "") == "team"
+
+
+def test_block_check_looks_at_visible_content_not_every_substring():
+    body = "We fix every kind of blocked drain across the county. " * 40
+    legit = f'<html><head><script src="https://cdnjs.cloudflare.com/x.js"></script><title>Smith Plumbing</title></head><body><p>{body}</p><p>Boiler service from $429.</p></body></html>'
+    assert is_captcha_or_block(legit) is False
+    form = f'<html><head><title>Contact</title></head><body><div class="g-recaptcha"></div><p>{body}</p></body></html>'
+    assert is_captcha_or_block(form) is False  # a contact form with a CAPTCHA is still a real page
+
+
+def test_block_check_still_catches_challenge_and_error_pages():
+    cf = '<html><head><title>Just a moment...</title></head><body><div id="cf-chl-widget"></div></body></html>'
+    assert is_captcha_or_block(cf) is True
+    short = "<html><body><h1>Error 403</h1><p>You have been blocked.</p></body></html>"
+    assert is_captcha_or_block(short) is True
+    assert is_captcha_or_block('<html><head><title>Access Denied</title></head><body>' + 'x ' * 3000 + '</body></html>') is True
+    assert is_captcha_or_block("<html><body>Please verify you are human</body></html>") is True
