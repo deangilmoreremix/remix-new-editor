@@ -22,7 +22,7 @@ import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as moda
 const NEON = C.cyan;
 const TAB_W = 26;
 const PANEL_W = 300;
-const SHEET_BELOW = 460; // frames narrower than this get a bottom sheet, not a side panel
+const SHEET_BELOW = 520; // frames narrower than this get a bottom sheet, not a side panel
 
 const FIELDS = [
   { key: 'firstName', label: 'First name', placeholder: 'Alex' },
@@ -144,6 +144,13 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
   panel.appendChild(approveRow);
 
+  // On small cards the sheet covers most of the video, so offer the full-screen studio (what is typed carries over).
+  const bigLink = el('button', { display: 'none', background: 'none', border: '0', padding: '0 0 8px', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '12px', fontWeight: '700', textAlign: 'left' }, { type: 'button', textContent: 'Type in a bigger window ↗' });
+  bigLink.setAttribute('aria-label', 'Open the full-screen studio to type and see your details on the video');
+  bigLink.addEventListener('click', () => practiceBtn.click());
+  bigLink.style.padding = '0'; bigLink.style.fontSize = '11px';
+  titleWrap.append(bigLink);
+
   root.append(tab, panel);
 
   // Before / After / Split bar: floats on the video while the panel is closed, so the
@@ -180,6 +187,9 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // ---- layout ---------------------------------------------------------------
   function layout() {
     sheet = frame.clientWidth > 0 && frame.clientWidth < SHEET_BELOW;
+    bigLink.style.display = open && sheet && onPractice ? 'block' : 'none';
+    // In the sheet the header (with the bigger-window link) stays pinned while the fields scroll.
+    Object.assign(header.style, sheet ? { position: 'sticky', top: '-12px', zIndex: '2', background: C.panel, padding: '12px 0 6px', margin: '-12px 0 4px' } : { position: 'static', top: '', zIndex: '', background: '', padding: '', margin: '0 0 8px' });
     // Collapsed: a slim tab on the left edge. Expanded: a column slides out from the left edge (a short sheet from
     // the bottom on phones) and the rest of the video stays visible beside it, so the visitor watches while typing.
     if (open) {
@@ -187,7 +197,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
         Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '66%', flexDirection: 'column', alignItems: 'stretch' });
         Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '12px 14px' });
       } else {
-        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '62%', height: '', flexDirection: 'row', alignItems: 'stretch' });
+        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '58%', height: '', flexDirection: 'row', alignItems: 'stretch' });
         // The card draws its category badge above the frame's top-left: leave that strip clear.
         Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '48px 16px 16px' });
       }

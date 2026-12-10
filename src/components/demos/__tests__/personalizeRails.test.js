@@ -82,10 +82,28 @@ describe('personalize sidebar on template cards', () => {
     document.querySelector('[data-pz-rail] button').click();
     const root = document.querySelector('[data-pz-rail]');
     expect(root.style.width).toBe('300px');   // a bounded column, not the whole frame
-    expect(root.style.maxWidth).toBe('62%');
+    expect(root.style.maxWidth).toBe('58%');
     expect(root.style.right).toBe('auto');
     expect(root.style.left).toBe('0px');
     expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
+  });
+
+  it('narrow cards use a bottom sheet with a link to the bigger window; wide cards use the side column', () => {
+    document.body.innerHTML = CARD();
+    const onPractice = vi.fn();
+    startPersonalizeRails({ store, onPractice });
+    const frame = document.querySelector('.mmx-frame');
+    const link = () => [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Type in a bigger'));
+    Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 400 });
+    document.querySelector('[data-pz-rail] button').click();
+    expect(document.querySelector('[data-pz-rail]').style.height).toBe('66%');
+    expect(link().style.display).toBe('block');
+    link().click();
+    expect(onPractice).toHaveBeenCalledTimes(1);
+    Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 640 });
+    document.querySelector('[data-pz-rail] button').click();
+    expect(document.querySelector('[data-pz-rail]').style.width).toBe('300px');
+    expect(link().style.display).toBe('none');
   });
 
   it('expands on click, focuses the first input, closes on Escape and returns focus', () => {
