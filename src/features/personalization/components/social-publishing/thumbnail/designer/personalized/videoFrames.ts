@@ -74,11 +74,11 @@ async function faceFinder(): Promise<{ detect: (c: HTMLCanvasElement) => Promise
 export async function extractBest(src: FrameSource, o: ExtractOptions = {}): Promise<ExtractResult> {
   const total = o.count ?? sampleCount(src.duration, navigator.hardwareConcurrency || 4)
   const times = candidateTimes(src.duration, total)
+  const seekDraw = src.seekDraw
+  if (!seekDraw) throw new Error('This video source cannot be sampled.') // checked first, so no detector is started for nothing
   const finder = o.detectFaces === false ? null : await faceFinder()
   const frames: SampledFrame[] = []
   const thumbs: Record<number, string> = {}
-  const seekDraw = src.seekDraw
-  if (!seekDraw) throw new Error('This video source cannot be sampled.')
   try {
     for (let i = 0; i < times.length; i++) {
       if (o.signal?.aborted) throw abortError()

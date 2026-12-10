@@ -3279,7 +3279,7 @@ export function OutreachStudio() {
         extras.settings = { ...extras.settings, template: look };
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, research.landingTokensFor(c).industry, research.landingTokensFor(c).city].join('~')}` : ''}`;
+        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, c.website, research.landingTokensFor(c).industry, research.landingTokensFor(c).city].join('~')}` : ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).

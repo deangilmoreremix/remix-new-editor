@@ -1,11 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 import { setContactPosters } from '../client.js';
 
-const fake = (failIds = []) => {
+const fake = (failIds = [], existing = [], lookupError = null) => {
   const calls = [];
   return {
     calls,
     from: (table) => ({
+      select: () => ({ in: async (_c, ids) => (lookupError ? { data: null, error: lookupError } : { data: existing.filter((r) => ids.includes(r.id)), error: null }) }),
       upsert: async (rows) => {
         const list = Array.isArray(rows) ? rows : [rows];
         calls.push({ table, rows: list });
@@ -41,4 +42,23 @@ describe('setContactPosters', () => {
     expect(await setContactPosters(client, 'p', [])).toEqual({ saved: 0, skipped: 0 });
     expect(client.calls).toHaveLength(0);
   });
-});
+  it('never overwrites a contact that belongs to another page, and says it was skipped', async () => {
+    const client = fake([], [{ id: 'other123', page_id: 'someone-elses', fields: { firstname: 'Dana' } }]);
+    const r = await setContactPosters(client, 'mine', [
+      { id: 'other123', image: 'https://cdn.example.com/x.jpg' },
+      { id: 'fresh123', image: 'https://cdn.example.com/y.jpg' },
+    ]);
+    expect(r).toEqual({ saved: 1, skipped: 1 });
+    expect(client.calls.flatMap((c) => c.rows).map((x) => x.id)).toEqual(['fresh123']);
+  });
+  it('keeps the other fields of a row already on this page, changing only the picture', async () => {
+    const client = fake([], [{ id: 'mine1234', page_id: 'mine', fields: { firstname: 'Mike', image: 'https://cdn.example.com/old.jpg' } }]);
+    await setContactPosters(client, 'mine', [{ id: 'mine1234', image: 'https://cdn.example.com/new.jpg' }]);
+    expect(client.calls[0].rows[0].fields).toEqual({ firstname: 'Mike', image: 'https://cdn.example.com/new.jpg' });
+  });
+  it('writes nothing when it cannot tell whose the ids are', async () => {
+    const client = fake([], [], { message: 'down' });
+    const r = await setContactPosters(client, 'mine', [{ id: 'fresh123', image: 'https://cdn.example.com/y.jpg' }]);
+    expect(r).toEqual({ saved: 0, skipped: 1 }); expect(client.calls).toHaveLength(0);
+  });
+})

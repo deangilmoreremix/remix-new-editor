@@ -138,7 +138,8 @@ export async function addContacts(client, pageId, contacts, { chunk = 200 } = {}
  * Give each contact's personal link its own cover picture. A contact row's `image` is what the page's player shows as its
  * poster for that link (?c=<id>); the address bar can never supply it. Rows are keyed by the contact's own id, so saving
  * again replaces the picture. Only the picture is stored (no name, no email), and only for the owner's own page.
- * A row that cannot be saved (an id already used by someone else's page) is skipped and counted, never fatal.
+ * A row that cannot be saved is skipped and counted, never fatal. An id that already belongs to a DIFFERENT page is never
+ * written (it is skipped), and a row already on this page keeps its other fields; only its image changes.
  * @param {Array<{id:string, image:string}>} rows
  * @returns {Promise<{saved:number, skipped:number}>}
  */
@@ -153,7 +154,20 @@ export async function setContactPosters(client, pageId, rows, { chunk = 100 } = 
   }
   let saved = 0;
   for (let i = 0; i < clean.length; i += chunk) {
-    const part = clean.slice(i, i + chunk);
+    // An id is unique across ALL pages, and an upsert on it alone would overwrite a row that belongs to another page.
+    // So look the ids up first: a row on another page is skipped, and a row already on this page keeps its other fields.
+    const wanted = clean.slice(i, i + chunk);
+    const found = await client.from('landing_page_contacts').select('id, page_id, fields').in('id', wanted.map((r) => r.id));
+    if (found.error) { skipped += wanted.length; continue; } // cannot tell whose they are, so write nothing
+    const have = new Map((found.data || []).map((r) => [r.id, r]));
+    const part = [];
+    for (const row of wanted) {
+      const old = have.get(row.id);
+      if (!old) part.push(row);
+      else if (old.page_id === pageId) part.push({ ...row, fields: { ...(old.fields && typeof old.fields === 'object' ? old.fields : {}), ...row.fields } });
+      else skipped += 1;
+    }
+    if (!part.length) continue;
     const { error } = await client.from('landing_page_contacts').upsert(part, { onConflict: 'id' });
     if (!error) { saved += part.length; continue; }
     for (const row of part) {
