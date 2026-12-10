@@ -115,8 +115,8 @@ export function mergeClients(local: ClientProfile[], server: ServerBusinessProfi
   }
   for (const c of local) {
     if (seen.has(c.id) || deletedIds.has(c.id)) continue
-    // On the server at the last sync and gone now, and not touched here since: another device deleted it. Do not send it back.
-    if (synced?.ids.has(c.id) && time(c.updatedAt) <= synced.at) { deletedElsewhere.push(c.id); byId.delete(c.id); continue }
+    // On the server at the last sync and gone now, and not touched here since: another device deleted it. Do not send it back. An unreadable timestamp is never proof it was untouched, so that copy is pushed instead of dropped.
+    if (synced?.ids.has(c.id) && time(c.updatedAt) > 0 && time(c.updatedAt) <= synced.at) { deletedElsewhere.push(c.id); byId.delete(c.id); continue }
     toPush.push(c)
   }
   const merged = [...byId.values()].sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))

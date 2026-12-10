@@ -172,6 +172,11 @@ describe('mergeClients: deleted on another device', () => {
     expect(r.merged).toEqual([])
     expect(r.toPush).toEqual([])
   })
+  it('pushes a local copy whose timestamp cannot be read instead of treating it as deleted elsewhere', () => {
+    const r = mergeClients([mk('c1', 'not-a-date')], [], new Set(), synced)
+    expect(r.deletedElsewhere).toEqual([])
+    expect(r.toPush.map((c) => c.id)).toEqual(['c1'])
+  })
   it('without a record of the last sync it pushes, as before', () => {
     const r = mergeClients([mk('c1', '2026-12-01T00:00:00.000Z')], [], new Set(), null)
     expect(r.toPush.map((c) => c.id)).toEqual(['c1'])
