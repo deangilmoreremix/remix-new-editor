@@ -330,5 +330,81 @@
   "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5": {
     "video": "/landing/library-clips/mg-17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5.mp4",
     "poster": "/landing/library-clips/mg-17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5.jpg"
+  },
+  "mg:874f586e-280e-4ea1-b224-a2213ca3c25e": {
+    "video": "/landing/library-clips/mg-874f586e-280e-4ea1-b224-a2213ca3c25e.mp4",
+    "poster": "/landing/library-clips/mg-874f586e-280e-4ea1-b224-a2213ca3c25e.jpg"
+  },
+  "mg:988db173-b9f1-484e-bbed-9e33c238ff4a": {
+    "video": "/landing/library-clips/mg-988db173-b9f1-484e-bbed-9e33c238ff4a.mp4",
+    "poster": "/landing/library-clips/mg-988db173-b9f1-484e-bbed-9e33c238ff4a.jpg"
+  },
+  "mg:bf565cad-9797-470c-909a-e91e5f5ba0a8": {
+    "video": "/landing/library-clips/mg-bf565cad-9797-470c-909a-e91e5f5ba0a8.mp4",
+    "poster": "/landing/library-clips/mg-bf565cad-9797-470c-909a-e91e5f5ba0a8.jpg"
+  },
+  "tpl:free:bounce-in-headline": {
+    "video": "/landing/library-clips/tpl-free-bounce-in-headline.mp4",
+    "poster": "/landing/library-clips/tpl-free-bounce-in-headline.jpg"
+  },
+  "bar-chart-race": {
+    "video": "/landing/library-clips/bar-chart-race.mp4",
+    "poster": "/landing/library-clips/bar-chart-race.jpg"
+  },
+  "conic-progress-ring": {
+    "video": "/landing/library-clips/conic-progress-ring.mp4",
+    "poster": "/landing/library-clips/conic-progress-ring.jpg"
+  },
+  "mk-progress-stat": {
+    "video": "/landing/library-clips/mk-progress-stat.mp4",
+    "poster": "/landing/library-clips/mk-progress-stat.jpg"
+  },
+  "data-chart": {
+    "video": "/landing/library-clips/data-chart.mp4",
+    "poster": "/landing/library-clips/data-chart.jpg"
+  },
+  "flowchart": {
+    "video": "/landing/library-clips/flowchart.mp4",
+    "poster": "/landing/library-clips/flowchart.jpg"
+  },
+  "flowchart-vertical": {
+    "video": "/landing/library-clips/flowchart-vertical.mp4",
+    "poster": "/landing/library-clips/flowchart-vertical.jpg"
+  },
+  "oscilloscope-trace": {
+    "video": "/landing/library-clips/oscilloscope-trace.mp4",
+    "poster": "/landing/library-clips/oscilloscope-trace.jpg"
+  },
+  "spain-map": {
+    "video": "/landing/library-clips/spain-map.mp4",
+    "poster": "/landing/library-clips/spain-map.jpg"
+  },
+  "us-map-bubble": {
+    "video": "/landing/library-clips/us-map-bubble.mp4",
+    "poster": "/landing/library-clips/us-map-bubble.jpg"
+  },
+  "us-map-flow": {
+    "video": "/landing/library-clips/us-map-flow.mp4",
+    "poster": "/landing/library-clips/us-map-flow.jpg"
+  },
+  "us-map-hex": {
+    "video": "/landing/library-clips/us-map-hex.mp4",
+    "poster": "/landing/library-clips/us-map-hex.jpg"
+  },
+  "us-map": {
+    "video": "/landing/library-clips/us-map.mp4",
+    "poster": "/landing/library-clips/us-map.jpg"
+  },
+  "week-in-merges": {
+    "video": "/landing/library-clips/week-in-merges.mp4",
+    "poster": "/landing/library-clips/week-in-merges.jpg"
+  },
+  "world-map": {
+    "video": "/landing/library-clips/world-map.mp4",
+    "poster": "/landing/library-clips/world-map.jpg"
+  },
+  "mg:b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e": {
+    "video": "/landing/library-clips/mg-b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e.mp4",
+    "poster": "/landing/library-clips/mg-b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e.jpg"
   }
 }

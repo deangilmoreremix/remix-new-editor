@@ -9,6 +9,7 @@ import DESIGN_CLIPS from '../../../data/designClips.json';
 import STYLE_CLIPS from '../../../data/styleClips.json';
 import SOUNDS from '../../../data/soundClips.json';
 import LIBRARY from '../../../data/libraryDesigns.json';
+import TAXONOMY from '../../../data/libraryTaxonomy.json';
 import { untrackedPublicFiles } from './landingAssetsTracked.js';
 
 afterEach(() => { document.body.innerHTML = ''; });
@@ -36,7 +37,7 @@ describe('Made free in your browser landing section', () => {
     expect(s.textContent).toMatch(/no sign-up, no upload to a server and no render credits/);
     expect(s.querySelectorAll('ul[aria-label="What you can mix"] > li')).toHaveLength(COUNTS.length);
     expect(s.textContent).toMatch(/692\s*Animated designs/);
-    expect(s.textContent).toMatch(/110\s*Full-screen scenes/);
+    expect(s.textContent).toMatch(/159\s*Full-screen scenes/);
     expect(s.textContent).toMatch(/32\s*Caption looks/);
   });
 
@@ -87,11 +88,13 @@ describe('Made free in your browser landing section', () => {
   it('every library animation is listed under a group the gallery has, with a poster', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
-    const groups = new Set([...s.querySelectorAll('[data-tab="designs"]')].length ? ['animated-headline', 'logo-reveal', 'lower-third', 'promo-cta', 'visual-effect', 'data-visualization', 'other', 'scene', 'transition'] : []);
+    s.querySelector('[data-tab="designs"]').click();
+    const pills = new Set([...s.querySelectorAll('[data-group]')].map((b) => b.getAttribute('data-group')));
     for (const l of LIBRARY) {
-      expect(groups.has(l.group), `${l.id} group ${l.group}`).toBe(true);
+      expect(pills.has(l.group) || ['scene', 'transition'].includes(l.group), `${l.id} group ${l.group}`).toBe(true);
       expect(l.poster, l.id).toMatch(/^\//);
-      expect(['HyperFrames', 'Remotion', 'Motion graphics']).toContain(l.source);
+      expect(['overlay', 'standalone'], l.id).toContain(l.mode);
+      expect(TAXONOMY[l.id], `${l.id} has a taxonomy entry`).toBeTruthy();
     }
   });
 
@@ -105,10 +108,11 @@ describe('Made free in your browser landing section', () => {
     const library = LIBRARY.filter((l) => l.group === 'lower-third');
     expect(library.length).toBeGreaterThan(10);
     expect(cards).toHaveLength(modal.length + library.length);
-    const fromLibrary = cards.filter((c) => /Timeline Editor library/.test(c.textContent));
+    const fromLibrary = cards.filter((c) => /Timeline Editor ·/.test(c.textContent));
     expect(fromLibrary).toHaveLength(library.length);
     expect(fromLibrary.every((c) => c.querySelector('img'))).toBe(true);
-    expect(fromLibrary[0].textContent).toMatch(/HyperFrames|Remotion|Motion graphics/);
+    expect(fromLibrary[0].textContent).toMatch(/Timeline Editor · Lower thirds/);
+    expect(cards.map((c) => c.textContent).join(' ')).not.toMatch(/HyperFrames|Remotion|Motion graphics/);
   });
 
   it('sound effects play and stop from their card', () => {

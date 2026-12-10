@@ -9,7 +9,11 @@
  * draws natively (the `lib-lt-*` designs and its rve-/rvt-/brito- designs) are left out so nothing shows twice.
  *
  *   node scripts/generate-library-designs.mjs          # write the file
- *   node scripts/generate-library-designs.mjs --check  # fail if the file is out of date
+ *   node scripts/generate-library-designs.mjs --check  # fail if the file is out of date, or an item has no taxonomy entry
+ *   node scripts/generate-library-designs.mjs --write-taxonomy  # add the rules' answer for items the taxonomy does not list yet
+ *
+ * src/data/libraryTaxonomy.json (id -> { group, name, mode }) is the list of record: edit an entry to rename an item or move it to another
+ * group; the rules above only fill in entries that are not there yet.
  */
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -105,18 +109,73 @@ for (const pack of ['social-shorts', 'koubo-scenes', 'openchatcut']) {
   }
 }
 
+// ---- Our own categories (the same names the Timeline Editor library and the Personalization modal use) ----------------------------------
+// The catalogs' categories are the engines' own ("Primitives", "uncategorized"), so each item's name is read to put it in a group a customer
+// understands. `mode` says how the landing page shows it: `overlay` = a hover clip ON the sample footage (made to sit over a video),
+// `standalone` = a hover clip of the animation on its own dark backdrop (full-frame things that would cover the footage).
+const OVERLAY_GROUPS = new Set(['animated-headline', 'logo-reveal', 'lower-third', 'callout', 'social', 'talking-head', 'visual-effect', 'transition']);
+const NAME_RULES = [
+  ['lower-third', /youtube lower third/i],
+  ['transition', /zoom through transition/i],
+  ['code', /^code\b/i],
+  ['animated-headline', /text|typewriter|marquee|letters|slot (roll|machine)|blur (in|focus in)|tracking in|scramble|matrix decode|liquid|wave|handwriting|stroke to fill|variable font|glitch|neon flicker|number pop|staggered fade up|per-word|caret swap|text shimmer|notes typing/i],
+  ['callout', /annotate|marker highlight|badge stamp|connector lines|path draw|dashed path|cursor path|simulated cursor|callout tag|price badge|feathered spotlight/i],
+  ['social', /follow$|post card|notification|thread message|share-sheet|social proof/i],
+  ['talking-head', /bullet points|talking head|name card|news info card|numbered list card|numbered pebble|principle card|bullet list reveal/i],
+  ['background', /aurora|mesh gradient|topographic|dynamic grid|parallax|halftone field|gradient background|scanline board|starfield|spiral galaxy|\bsnow\b|light tunnel|gallery tunnel/i],
+  ['visual-effect', /noise grain|confetti|depth of field|glow pulse|light rays|motion trail|scanline crt|stagger lattice|streak flare|camcorder|dolly zoom|push in|rack focus/i],
+  ['data-visualization', /data visualization|nyt graph|decision tree|poll card|spec sheet|progress bar|product promo/i],
+  ['motion-preset', /^(fade in|fade out|slide left|slide up|spring in|rotate in|skew in|squash stretch|orbit motion|counter|follow through|ik rig|shape layer|slit scan|beat accent|spring pop|stop motion cadence|icon morph beat|locked nucleus orbit|rounded media grid|sticky mock swap)$/i],
+];
+// Only items that the engine catalogs put in a catch-all bucket are re-read by name; the rest keep the group their category gave them.
+const CATCH_ALL = new Set(['other', 'visual-effect']);
+const isScenery = (e) => e.source === 'Motion graphics' || /end card/i.test(e.name);
+const refine = (e) => {
+  if (!CATCH_ALL.has(e.group)) return e.group;
+  const hit = NAME_RULES.find(([, re]) => re.test(e.name));
+  if (hit) return hit[0];
+  if (e.group === 'visual-effect') return 'visual-effect';
+  return isScenery(e) ? 'scene' : 'ui-mockup'; // the rest of the HyperFrames / Remotion UI building blocks
+};
+const cleanName = (n) => clean(n)
+  .replace(/\s*[—–]\s*Style Showcase( HQ)?$/i, ' (style showcase)')
+  .replace(/\s+MG\b/g, '')
+  .replace(/\s*[—–]\s*/g, ' · ')
+  .replace(/\bHQ\b/g, '')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
+
+const auto = (e) => { const group = refine(e); return { group, name: cleanName(e.name), mode: OVERLAY_GROUPS.has(group) ? 'overlay' : 'standalone' }; };
+const taxFile = join(root, 'src/data/libraryTaxonomy.json');
+const tax = existsSync(taxFile) ? JSON.parse(readFileSync(taxFile, 'utf8')) : {};
+const missingFromTaxonomy = [];
+for (const e of out) {
+  const base = auto(e);
+  if (!tax[e.id]) missingFromTaxonomy.push({ id: e.id, ...base });
+  Object.assign(e, base, tax[e.id] ?? {});
+}
+if (process.argv.includes('--write-taxonomy')) {
+  for (const m of missingFromTaxonomy) { const { id, ...rest } = m; tax[id] = rest; }
+  const sorted = Object.fromEntries(Object.entries(tax).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(taxFile, `${JSON.stringify(sorted, null, 2)}\n`);
+  console.log(`taxonomy: added ${missingFromTaxonomy.length} entries (${Object.keys(sorted).length} in total)`);
+  missingFromTaxonomy.length = 0;
+}
+
 // Clips rendered over the sample footage (scripts/generate-library-design-clips.mjs) replace the library thumbnail for their item.
 const clipsFile = join(root, 'src/data/libraryClips.json');
 const clips = existsSync(clipsFile) ? JSON.parse(readFileSync(clipsFile, 'utf8')) : {};
 for (const e of out) {
   const c = clips[e.id];
-  if (c && posterOk(c.poster) && posterOk(c.video)) { e.poster = c.poster; e.video = c.video; }
+  // a clip counts only when it was rendered the way the item's mode says (see scripts/generate-library-design-clips.mjs)
+  if (c && (c.mode ?? 'overlay') === e.mode && posterOk(c.poster) && posterOk(c.video)) { e.poster = c.poster; e.video = c.video; }
 }
 
 out.sort((a, b) => a.group.localeCompare(b.group) || a.source.localeCompare(b.source) || a.name.localeCompare(b.name));
 
 const text = `${JSON.stringify(out, null, 2)}\n`;
 if (process.argv.includes('--check')) {
+  if (missingFromTaxonomy.length) { console.error(`${missingFromTaxonomy.length} library items have no entry in src/data/libraryTaxonomy.json (run with --write-taxonomy):\n  ${missingFromTaxonomy.slice(0, 10).map((m) => m.id).join('\n  ')}`); process.exit(1); }
   if (!existsSync(OUT) || readFileSync(OUT, 'utf8') !== text) { console.error('src/data/libraryDesigns.json is out of date: run node scripts/generate-library-designs.mjs'); process.exit(1); }
   console.log(`libraryDesigns.json up to date (${out.length} items)`);
 } else {

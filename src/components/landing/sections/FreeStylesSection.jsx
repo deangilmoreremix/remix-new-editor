@@ -20,10 +20,14 @@ const INITIAL = 12;
 // A filtered group up to this size shows in full; a bigger one (the library's charts, for instance) starts at INITIAL like the rest.
 const GROUP_FULL_MAX = 40;
 const DESIGN_GROUP_LABELS = {
-  'animated-headline': 'Headlines', 'logo-reveal': 'Logo reveals', 'lower-third': 'Lower thirds', 'promo-cta': 'Promo & CTA',
-  'visual-effect': 'Effects', 'data-visualization': 'Charts', other: 'More', scene: 'Scenes', transition: 'Transitions',
+  'animated-headline': 'Headlines', 'logo-reveal': 'Logo reveals', 'lower-third': 'Lower thirds', callout: 'Callouts & highlights',
+  social: 'Social pop-ups', 'talking-head': 'Talking-head overlays', 'promo-cta': 'Promo & CTA', 'visual-effect': 'Effects',
+  'data-visualization': 'Charts', 'motion-preset': 'Motion presets', background: 'Backgrounds', code: 'Code', 'ui-mockup': 'App & UI',
+  other: 'More', scene: 'Scenes', transition: 'Transitions',
 };
 const libraryGroupLabel = (g) => DESIGN_GROUP_LABELS[g] || g;
+// What the card says it is: where it lives and, for the full-frame ones, that it plays without footage behind it.
+const libraryBadge = (look) => `Timeline Editor · ${look.groupLabel}${look.mode === 'standalone' ? ' · plays on its own' : ''}`;
 
 // The Timeline Editor library's own animations, listed by scripts/generate-library-designs.mjs under the same groups. Each plays as a
 // clip over the sample footage once one has been rendered (scripts/generate-library-design-clips.mjs), otherwise it is the library's
@@ -33,17 +37,7 @@ const scenes = [...designLooks.filter((d) => d.group === 'scene'), ...libraryIte
 const transitions = [...designLooks.filter((d) => d.group === 'transition'), ...libraryItems.filter((d) => d.group === 'transition')];
 
 // Every animated design in one gallery: the registry's categories, then the scenes and transitions that already had clips.
-const DESIGN_GROUPS = [
-  ['animated-headline', 'Headlines'],
-  ['logo-reveal', 'Logo reveals'],
-  ['lower-third', 'Lower thirds'],
-  ['promo-cta', 'Promo & CTA'],
-  ['visual-effect', 'Effects'],
-  ['data-visualization', 'Charts'],
-  ['other', 'More'],
-  ['scene', 'Scenes'],
-  ['transition', 'Transitions'],
-];
+const DESIGN_GROUPS = Object.entries(DESIGN_GROUP_LABELS);
 const designLabel = (g) => DESIGN_GROUPS.find(([id]) => id === g)?.[1] || g;
 const allDesigns = [
   ...designClips.map((c) => ({ ...c, group: c.category, groupLabel: designLabel(c.category) })),
@@ -180,7 +174,7 @@ function fillLibraryCard(card, look) {
       <span class="shrink-0 text-xs text-white/65">${escapeHtml(look.groupLabel)}</span>
     </div>
     ${look.description ? `<p class="mt-1 text-sm text-white/75">${escapeHtml(look.description)}</p>` : ''}
-    <p class="mt-3 text-xs font-semibold text-cyan-300">Timeline Editor library · ${escapeHtml(look.source)}</p>
+    <p class="mt-3 text-xs font-semibold text-cyan-300">${escapeHtml(libraryBadge(look))}</p>
   `;
   card.appendChild(body);
   return card;
@@ -217,7 +211,7 @@ function createLookCard(look, tab) {
         ? `<p class="mt-3 text-xs text-white/65">Best for ${escapeHtml(look.bestFor.toLowerCase())} · ${escapeHtml(look.font || '')}</p>`
         : ''
     }
-    ${look.library ? `<p class="mt-3 text-xs font-semibold text-cyan-300">Timeline Editor library · ${escapeHtml(look.source)}</p>` : ''}
+    ${look.library ? `<p class="mt-3 text-xs font-semibold text-cyan-300">${escapeHtml(libraryBadge(look))}</p>` : ''}
   `;
   card.appendChild(body);
   return card;

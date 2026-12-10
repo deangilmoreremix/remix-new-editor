@@ -8,6 +8,9 @@
  *
  *   node scripts/generate-library-design-clips.mjs [--only=id,id] [--skip=id,id] [--force] [--compact] [--port=5220] [--base=<video file>] [--debug]
  *
+ * Each item's `mode` (src/data/libraryTaxonomy.json) decides how it is drawn: `overlay` on the sample footage, `standalone` alone on a dark
+ * backdrop. A clip rendered the other way is rendered again.
+ *
  * `--compact` writes 480x270, 3 s clips (about 100 KB each) so hundreds of them stay light in git; the default is 960x540, 5 s.
  *
  * Needs Playwright (Chromium) and ffmpeg. It adds a temporary page to the repo root and deletes it again when done.
@@ -52,7 +55,7 @@ const BRAND = ${JSON.stringify(BRAND)}
 const FPS = ${FPS}, W = ${W}, H = ${H}, FRAMES = ${FPS * SECONDS}
 const START = 0.4
 
-window.renderItem = async (id, baseUrl) => {
+window.renderItem = async (id, baseUrl, standalone) => {
   let layer
   if (id.startsWith('mg:')) {
     const tpl = (await loadMgTemplates('/occ-templates')).find((t) => t.id === id.slice(3))
@@ -73,8 +76,9 @@ window.renderItem = async (id, baseUrl) => {
     layer = hyperframesOverlayLayer(clip, FPS)
   }
   const model = {
-    fps: FPS, width: W, height: H, durationInFrames: FRAMES, durationInSeconds: FRAMES / FPS, background: '#000000',
-    layers: [{ id: 'base', kind: 'video', trackIndex: 0, from: 0, durationInFrames: FRAMES, effects: [], keyframes: null, src: baseUrl, volume: 0 }, layer],
+    fps: FPS, width: W, height: H, durationInFrames: FRAMES, durationInSeconds: FRAMES / FPS, background: standalone ? '#0b0b0b' : '#000000',
+    // overlay: drawn ON the sample footage; standalone: the animation alone on a dark backdrop (it is made to fill the frame)
+    layers: standalone ? [layer] : [{ id: 'base', kind: 'video', trackIndex: 0, from: 0, durationInFrames: FRAMES, effects: [], keyframes: null, src: baseUrl, volume: 0 }, layer],
     fonts: [],
   }
   const t0 = performance.now()
@@ -133,14 +137,16 @@ async function main() {
   try {
     await page.goto(`http://localhost:${PORT}/${PAGE}`, { waitUntil: 'load', timeout: 120000 });
     await page.waitForFunction('window.ready === true', null, { timeout: 180000 });
-    const todo = items.filter((i) => (!only || only.includes(i.id)) && !skip.has(i.id) && (has('force') || !manifest[i.id]));
+    // a clip is current when it was rendered the way the item's mode says (older entries have no mode: they were rendered over the footage)
+    const current = (i) => manifest[i.id] && (manifest[i.id].mode ?? 'overlay') === (i.mode ?? 'overlay');
+    const todo = items.filter((i) => (!only || only.includes(i.id)) && !skip.has(i.id) && (has('force') || !current(i)));
     console.log(`${todo.length} to render (${items.length} listed)`);
     for (const item of todo) {
       const file = safe(item.id);
       const started = Date.now();
       try {
         const res = await Promise.race([
-          page.evaluate(([id, url]) => window.renderItem(id, url), [item.id, `/${BASE_FILE}`]),
+          page.evaluate(([id, url, standalone]) => window.renderItem(id, url, standalone), [item.id, `/${BASE_FILE}`, item.mode === 'standalone']),
           new Promise((_, rej) => setTimeout(() => rej(new Error('timed out after 120 s')), 120000)),
         ]);
         const raw = join(dir, `${file}.raw.mp4`);
@@ -149,8 +155,8 @@ async function main() {
         const jpg = join(OUT_DIR, `${file}.jpg`);
         ffmpeg(['-i', raw, '-t', String(OUT_SECONDS), '-vf', `scale=${OUT_W}:${OUT_H}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', String(CRF), '-preset', 'slow', '-movflags', '+faststart', '-an', mp4]);
         ffmpeg(['-ss', String(POSTER_AT), '-i', mp4, '-frames:v', '1', '-q:v', '4', jpg]);
-        const psnr = COMPACT ? psnrAgainstBase(raw, basePath) : psnrAgainstBase(mp4, basePath);
-        manifest[item.id] = { video: `/landing/library-clips/${file}.mp4`, poster: `/landing/library-clips/${file}.jpg` };
+        const psnr = item.mode === 'standalone' ? 0 : COMPACT ? psnrAgainstBase(raw, basePath) : psnrAgainstBase(mp4, basePath);
+        manifest[item.id] = { video: `/landing/library-clips/${file}.mp4`, poster: `/landing/library-clips/${file}.jpg`, mode: item.mode ?? 'overlay' };
         if (!(psnr < 55)) { suspicious.push(`${item.id} (psnr ${psnr})`); }
         console.log(`ok   ${item.id}  render ${(res.ms / 1000).toFixed(1)}s  total ${((Date.now() - started) / 1000).toFixed(1)}s  psnr ${Number.isFinite(psnr) ? psnr.toFixed(1) : psnr}`);
       } catch (e) {

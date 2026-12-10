@@ -8,7 +8,7 @@
   {
     "id": "scenes",
     "label": "Full-screen scenes",
-    "value": 110,
+    "value": 159,
     "note": "intros and outros built from your logo, photos and colours"
   },
   {
@@ -20,13 +20,13 @@
   {
     "id": "transitions",
     "label": "Transitions",
-    "value": 63,
+    "value": 64,
     "note": "wipes, flips, zooms and film burns between scenes"
   },
   {
     "id": "headlines",
     "label": "Animated headlines",
-    "value": 99,
+    "value": 134,
     "note": "kinetic, typed, glitch and brush-stroke text"
   },
   {
