@@ -28,6 +28,7 @@ const saveState = (state) => {
 
 export function Sidebar(navigate) {
   const element = document.createElement('aside');
+  element.dataset.appSidebar = ''; // full-screen studio mode hides this one (styles/global.css)
   element.className = 'hidden md:flex flex-col items-center py-4 z-40 border-r border-white/5 bg-panel-bg overflow-y-auto overflow-x-hidden custom-scrollbar';
 
   const state = loadState();

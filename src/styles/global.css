@@ -531,3 +531,105 @@
 .studio-result-showing > .eg-show-more {
     display: none;
 }
+
+/* ---- Full-screen studio mode (src/lib/studioFocus.js) ----
+   <html data-studio-focus="on"> inside a working studio; data-studio-chrome="shown" when the user turned full screen off. */
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app > header {
+    display: none !important;
+}
+
+/* The side menu is also the phone drawer (opened by the hamburger), so only hide it on desktop. */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app > div > aside[data-app-sidebar] {
+        display: none !important;
+    }
+}
+
+/* The banner picture goes; its <h1> stays for screen readers (visually hidden, still in the page). */
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area .studio-header {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area :has(> .studio-header:only-child) {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.studio-focus-toggle {
+    display: none;
+    position: fixed;
+    top: 0; /* a small tab tucked into the very corner, above every studio's own controls */
+    left: 0;
+    z-index: 55;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(15, 15, 18, 0.85);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, opacity 0.2s;
+}
+
+.studio-focus-toggle:hover,
+.studio-focus-toggle:focus-visible {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+html[data-studio-focus="on"] .studio-focus-toggle {
+    display: inline-flex;
+}
+
+/* Full screen on desktop: icon-only corner tab that covers nothing; the label shows on hover or keyboard focus. */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle {
+        height: 18px;
+        padding: 0 7px;
+        gap: 6px;
+        border-top: 0;
+        border-left: 0;
+        border-radius: 0 0 10px 0;
+        opacity: 0.7;
+    }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle svg { width: 12px; height: 12px; }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle .studio-focus-toggle__label { display: none; }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:hover,
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:focus-visible {
+        height: 28px;
+        opacity: 1;
+    }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:hover .studio-focus-toggle__label,
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:focus-visible .studio-focus-toggle__label { display: inline; }
+}
+
+/* With the top bar showing, sit just right of the logo (the side menu is ~68px wide). */
+html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
+    top: 12px;
+    bottom: auto;
+    left: 84px;
+}
+
+/* Phones: the menu hamburger keeps the top-left corner. */
+@media (max-width: 767px) {
+    .studio-focus-toggle { top: 12px; bottom: auto; left: 60px; }
+    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 104px; } /* after the 32px logo at left 64px */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .studio-focus-toggle { transition: none; }
+}

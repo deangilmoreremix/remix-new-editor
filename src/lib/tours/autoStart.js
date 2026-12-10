@@ -21,6 +21,8 @@ const defaultDeps = () => ({
  * initTours({ getPage, ...deps }) -> { schedule, replay, start, list, destroy }
  * `getPage` returns the current route (src/lib/router.js getCurrentPage).
  */
+import { showChromeTemporarily } from '../studioFocus.js';
+
 export function initTours({ getPage = () => '', pollMs = 700, maxWaitMs = 40000, ...overrides } = {}) {
   const deps = { ...defaultDeps(), ...overrides };
   let state = null;
@@ -61,15 +63,21 @@ export function initTours({ getPage = () => '', pollMs = 700, maxWaitMs = 40000,
     if (pageTour && !hasSeen(s, pageTour.id, pageTour.version)) queue.push(pageTour);
     for (const def of queue) {
       if (!(await waitUntilClear(page, my))) return;
-      const res = await run(def);
-      if (!res.started) continue; // nothing to point at: try the next tour
-      // Wait for this tour to end before the next one starts.
-      await new Promise((resolve) => {
-        const iv = setInterval(async () => {
-          const { isTourActive } = await deps.runner();
-          if (!isTourActive()) { clearInterval(iv); resolve(); }
-        }, 300);
-      });
+      // Tours point at the banner, top bar and side menu: show them while the tour runs, then go back to full screen.
+      const restoreChrome = showChromeTemporarily();
+      try {
+        const res = await run(def);
+        if (!res.started) continue; // nothing to point at: try the next tour
+        // Wait for this tour to end before the next one starts.
+        await new Promise((resolve) => {
+          const iv = setInterval(async () => {
+            const { isTourActive } = await deps.runner();
+            if (!isTourActive()) { clearInterval(iv); resolve(); }
+          }, 300);
+        });
+      } finally {
+        restoreChrome();
+      }
       if (my !== token || routeId(getPage()) !== routeId(page) || toursDisabled(state)) return;
     }
   }
