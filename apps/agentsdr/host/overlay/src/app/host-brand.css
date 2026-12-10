@@ -1,0 +1,69 @@
+/*
+ * SmartVideo look for the framed app, in dark mode only (light mode keeps the app's own palette).
+ *
+ *   remix (default)  lime on near-black, outline-only buttons, like the studios on smartvid.app
+ *   ohb              cyan on near-black, filled cyan buttons with dark text, like OpenHiggsBolt
+ *
+ * <html data-brand> is set before first paint from the agentsdr-brand cookie (ThemeProvider init script); the cookie is
+ * set by the sign-in exchange from the site that opened the app. Nothing here is a security control.
+ */
+html.dark {
+  /* Surfaces and borders shared by both sites (the hosts' own tokens: #050505 app, #0a0a0a panel, #141414 card, #27272a border). */
+  --color-bg-white-0: #050505;
+  --color-bg-weak-25: #0a0a0a;
+  --color-bg-weak-50: #141414;
+  --color-bg-soft-200: #27272a;
+  --color-bg-sub-300: #52525b;
+  --color-stroke-white-0: #050505;
+  --color-stroke-soft-200: #27272a;
+  --color-stroke-sub-300: #3f3f46;
+
+  --color-primary-dark: #c4e600;
+  --color-primary-darker: #c4e600;
+  --color-primary-base: #d9ff00;
+  --color-primary-light: rgba(217, 255, 0, 0.16);
+  --color-primary-lighter: rgba(217, 255, 0, 0.1);
+  --color-primary-alpha-24: rgba(217, 255, 0, 0.24);
+  --color-primary-alpha-16: rgba(217, 255, 0, 0.16);
+  --color-primary-alpha-10: rgba(217, 255, 0, 0.1);
+}
+
+html.dark[data-brand="ohb"] {
+  --color-primary-dark: #06b6d4;
+  --color-primary-darker: #06b6d4;
+  --color-primary-base: #22d3ee;
+  --color-primary-light: rgba(34, 211, 238, 0.16);
+  --color-primary-lighter: rgba(34, 211, 238, 0.1);
+  --color-primary-alpha-24: rgba(34, 211, 238, 0.24);
+  --color-primary-alpha-16: rgba(34, 211, 238, 0.16);
+  --color-primary-alpha-10: rgba(34, 211, 238, 0.1);
+  --color-feature-base: #a855f7;
+}
+
+/* remix: buttons are never filled. Primary = lime border and text; the solid white "neutral" button is an outline too. */
+html.dark:not([data-brand="ohb"]) :is(button, a)[class~="bg-primary-base"] {
+  background-color: transparent !important;
+  color: #d9ff00 !important;
+  box-shadow: inset 0 0 0 1px rgba(217, 255, 0, 0.55);
+}
+html.dark:not([data-brand="ohb"]) :is(button, a)[class~="bg-primary-base"]:hover:not(:disabled) {
+  background-color: rgba(217, 255, 0, 0.1) !important;
+  box-shadow: inset 0 0 0 1px #d9ff00;
+}
+html.dark:not([data-brand="ohb"]) :is(button, a)[class~="bg-bg-strong-950"] {
+  background-color: transparent !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+html.dark:not([data-brand="ohb"]) :is(button, a)[class~="bg-bg-strong-950"]:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+/* ohb: filled cyan with black text, rounded like its buttons. */
+html.dark[data-brand="ohb"] :is(button, a)[class~="bg-primary-base"] {
+  color: #000 !important;
+  font-weight: 600;
+}
+html.dark[data-brand="ohb"] :is(button, a)[class~="bg-primary-base"]:hover:not(:disabled) {
+  background-color: #06b6d4 !important;
+}

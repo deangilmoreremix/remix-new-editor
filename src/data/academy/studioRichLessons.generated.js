@@ -4084,9 +4084,7 @@ export const LESSONS_STUDIO = [
   "relatedAssetIds": [
    "20-brand-and-campaigns::find-my-brand-tour",
    "20-brand-and-campaigns::find-my-brand-shot-1",
-   "20-brand-and-campaigns::find-my-brand-shot-2",
-   "20-brand-and-campaigns::find-my-brand-shot-3",
-   "20-brand-and-campaigns::find-my-brand-shot-4"
+   "20-brand-and-campaigns::find-my-brand-shot-2"
   ],
   "steps": [
    {
@@ -4115,10 +4113,10 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
-     "poster": "/guides/find-my-brand/search-for-a-business-instead.webp",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/poster.webp",
      "start": 37.9,
      "end": 52,
-     "label": "Search for a business instead"
+     "label": "Find My Brand"
     }
    },
    {
@@ -4147,10 +4145,10 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
-     "poster": "/guides/find-my-brand/review-and-arrange.webp",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/poster.webp",
      "start": 52.3,
      "end": 65.1,
-     "label": "Review and arrange"
+     "label": "Find My Brand"
     }
    }
   ]
@@ -6019,8 +6017,7 @@ export const LESSONS_STUDIO = [
   "relatedAssetIds": [
    "21-agents-and-automation::smart-video-scheduler-tour",
    "21-agents-and-automation::smart-video-scheduler-shot-1",
-   "21-agents-and-automation::smart-video-scheduler-shot-2",
-   "21-agents-and-automation::smart-video-scheduler-shot-3"
+   "21-agents-and-automation::smart-video-scheduler-shot-2"
   ],
   "steps": [
    {
@@ -6047,10 +6044,10 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
-     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/poster.webp",
      "start": 23.5,
      "end": 38.7,
-     "label": "Publish tab"
+     "label": "Smart Video Scheduler"
     }
    },
    {
@@ -6082,10 +6079,10 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
-     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/poster.webp",
      "start": 23.5,
      "end": 38.7,
-     "label": "Publish tab"
+     "label": "Smart Video Scheduler"
     }
    },
    {
@@ -6255,9 +6252,152 @@ export const LESSONS_STUDIO = [
   ]
  },
  {
-  "id": "21-agents-and-automation::15-zack-d-studio",
-  "slug": "21-agents-and-automation::15-zack-d-studio",
+  "id": "21-agents-and-automation::15-smartagentsdr",
+  "slug": "21-agents-and-automation::15-smartagentsdr",
   "order": 15,
+  "title": "Find Leads and Run a Multi-Channel Outreach Sequence",
+  "summary": "Connect a mailbox, teach the AI your offer, build a lead list, run a stop-on-reply email campaign and work replies and next steps in the CRM.",
+  "time": "~45 minutes",
+  "prerequisites": [],
+  "problem": "You have a product and a rough idea of who should buy it, but leads sit in spreadsheets, follow-ups get forgotten and replies are spread across inboxes. You need one place to find the right people, contact them on the channels they answer, and see what needs your attention next.",
+  "concept": [
+   "SmartAgentSDR (#/agentsdr) is a full sales development app inside SmartVideo, with Analytics, CRM (Action required, Funnel, Leads, Sequences), Outreach (Email, LinkedIn, WhatsApp) and Data (Tables, Prospecting).",
+   "Anyone can open it and look around a preview with sample data; using it needs the SmartAgentSDR add-on, and buyers go straight into their own private workspace with their SmartVideo account.",
+   "The AI writes messages and drafts replies from what you put in the Knowledge base, and nothing it drafts is sent until you approve it.",
+   "Sequences stop when a lead replies, so nobody gets a follow-up after answering.",
+   "Send from your own connected mailboxes and keep volumes modest, with relevant contacts and a clear way to opt out."
+  ],
+  "doIt": [
+   "Connect the mailbox you send from",
+   "Teach the AI your offer",
+   "Build your lead list",
+   "Enrich the list in bulk",
+   "Create a stop-on-reply email campaign",
+   "Work replies in one inbox",
+   "Clear the Action required queue",
+   "Check results before you scale"
+  ],
+  "launchIt": [
+   "Offer outbound setup as a service: connect mailboxes, write the Knowledge base, build the list and run the first sequence for a client.",
+   "Add LinkedIn or WhatsApp campaigns for leads who do not answer email, using the same lead list.",
+   "Combine with video: put a Video Outreach link in an email step so each prospect gets a personal video.",
+   "Send responsibly: relevant contacts, a clear opt-out, honor unsubscribes and never buy or scrape lists to spam."
+  ],
+  "exercises": [
+   "Easy: Open the preview and name every section in the side menu. Success: you can say which section holds leads, campaigns and replies.",
+   "Medium: Write a Knowledge base entry and a two-step email campaign with a follow-up after 3 days. Success: both steps read as specific to your offer.",
+   "Hard: Run a campaign to 25 real, relevant leads and report sends, replies and meetings after a week. Success: you state what you would change before scaling."
+  ],
+  "relatedTemplateIds": [
+   "21-agents-and-automation::smartagentsdr-first-run"
+  ],
+  "relatedAssetIds": [
+   "21-agents-and-automation::smartagentsdr-tour",
+   "21-agents-and-automation::smartagentsdr-shot-1",
+   "21-agents-and-automation::smartagentsdr-shot-2",
+   "21-agents-and-automation::smartagentsdr-shot-3",
+   "21-agents-and-automation::smartagentsdr-shot-4",
+   "21-agents-and-automation::smartagentsdr-shot-5",
+   "21-agents-and-automation::smartagentsdr-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Connect the mailbox you send from",
+    "body": "Open #/agentsdr, then Settings, then Email accounts, and connect the mailbox your campaigns will send from. Sending limits and warm-up settings are per mailbox.",
+    "expect": "The mailbox appears in Email accounts as connected.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/connect-your-mailboxes.webp",
+     "label": "Connect your mailboxes"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Teach the AI your offer",
+    "body": "Open Settings, then Knowledge, and add the facts about your offer, your customers and your tone of voice. The AI uses them when it writes messages and replies.",
+    "example": "We help Series B SaaS teams cut onboarding time in half; friendly, short, no jargon.",
+    "expect": "Your facts are listed in the Knowledge base.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/knowledge-base.webp",
+     "label": "Knowledge base"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Build your lead list",
+    "body": "Open Leads and import a CSV or Excel file of prospects you have a legitimate reason to contact, then filter and save a view for this campaign.",
+    "example": "series-b-founders.csv",
+    "expect": "The people show in the Leads table with their company and reach icons.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/leads-database.webp",
+     "label": "Leads database"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Enrich the list in bulk",
+    "body": "Open Tables, build a table from your leads and add an enrichment column, such as a company summary or a verified email, so each message has something specific to say.",
+    "expect": "The new column fills in row by row.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/tables-and-enrichment.webp",
+     "label": "Tables and enrichment"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Create a stop-on-reply email campaign",
+    "body": "Open Outreach, then Email, then Campaigns. Create a campaign, write or generate two or three steps, pick the leads and the sending mailbox, and start it with a low daily limit.",
+    "example": "Step 2: a short follow-up 3 days later",
+    "expect": "The campaign shows its steps, leads and first sends.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/email-campaigns.webp",
+     "label": "Email campaigns"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Work replies in one inbox",
+    "body": "Open Outreach, then Email, then Inbox. Replies from every mailbox are classified by what the person meant, each with an AI-drafted answer you edit and approve.",
+    "expect": "Replies appear in one list with a suggested answer.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/email-inbox.webp",
+     "label": "Email inbox"
+    }
+   },
+   {
+    "n": 7,
+    "title": "Clear the Action required queue",
+    "body": "Open CRM, then Action required. Approve or edit drafted replies, book meetings with interested leads and move each conversation along the Funnel.",
+    "expect": "The queue gets shorter and leads move to the next stage.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/action-required-queue.webp",
+     "label": "Action required queue"
+    }
+   },
+   {
+    "n": 8,
+    "title": "Check results before you scale",
+    "body": "Open Analytics to see sends, opens, replies and meetings over time. Only add leads or channels once reply rates hold up.",
+    "expect": "You can read reply and meeting numbers for the campaign.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartagentsdr/analytics.webp",
+     "label": "Analytics"
+    }
+   }
+  ]
+ },
+ {
+  "id": "21-agents-and-automation::16-zack-d-studio",
+  "slug": "21-agents-and-automation::16-zack-d-studio",
+  "order": 16,
   "title": "Go from One Question to a Finished Short Video",
   "summary": "Type a question, approve the script, then run characters, keyframes, clips and final cut step by step, with free on-device captions.",
   "time": "~35 minutes",

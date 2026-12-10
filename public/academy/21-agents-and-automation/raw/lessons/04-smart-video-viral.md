@@ -111,6 +111,10 @@ Smart Video Viral does not generate media itself. It is a prompt-inspiration lib
 - Infinite scroll in pages of 30 cards.
 - Keyboard shortcuts: / search, r refresh, c toggle Chinese, ? help.
 - On small screens a Filters button opens a bottom sheet with the same controls and an Apply Filters button.
+- Hero counters, auto-rotating trending preview and Hero/Feed scroll dots.
+- Rails: Trending (top 20), Categories pills that filter, and Providers counts.
+- Prompt viewer: full prompt with Copy Prompt and Create This Style.
+- Mobile Filters sheet, Reset All Filters and Retry on errors.
 
 ## Every feature, one by one
 
@@ -213,6 +217,56 @@ The refresh button (tooltip 'Refresh feed from upstream') reloads the feed; it a
 **You need:** None.
 
 **Watch out:** Export contains only what is currently filtered, as JSON.
+
+### Hero stats and trending preview
+
+The top of the page shows four counters (prompts, videos, images, providers) and, on wide screens, a small "Trending preview" picture with the prompt title that changes by itself every 5 seconds. On desktop, a pair of dots at the edge (titled "Hero" and "Feed") highlights where you are on the page; click one to scroll to the top or to the feed.
+
+**Why use it:** Get a feel for the size and mix of the feed before you search.
+
+**You need:** None
+
+**Watch out:** The carousel is a preview only (it does not open anything) and is hidden on small screens.
+
+### Rails: Trending, Categories, Providers
+
+Three horizontal rows sit above the feed, each with left and right arrow buttons to scroll. "Trending" shows the 20 prompts with the most likes plus reposts; clicking a card scrolls the feed to that prompt and briefly highlights it, and a video prompt also opens in a viewer. "Categories" shows a pill per category with its prompt count; clicking one sets the Category filter and scrolls to the feed. "Providers" shows a card per recommended model with its prompt count.
+
+**Why use it:** Browse by popularity, style or model without using the drop-downs.
+
+**You need:** None
+
+**Watch out:** Provider cards are informational; use the Model drop-down to filter by one.
+
+### Prompt viewer
+
+"View Full Prompt ›" on a long prompt, or a video card from the Trending rail, opens a detail viewer showing the title, full prompt, model, author, category, date and tags (a video prompt also plays its video). Its buttons are "Copy Prompt" (toast "Prompt copied!", or "Failed to copy") and "Create This Style".
+
+**Why use it:** Read a long prompt in full and act on it without leaving the viewer.
+
+**You need:** None
+
+**Watch out:** The viewer for a text-only prompt has no picture. Close it with Escape or its close button.
+
+### Filters bottom sheet and empty states
+
+On small screens the "Filters" button opens a bottom sheet titled for filtering prompts with Media Type (All, Images, Videos), Category, Model, Sort, an "Exclude Chinese content" On/Off toggle and an "Apply Filters" button. If nothing matches, the feed says "No prompts match your filters." with a "Reset All Filters" button. If the online feed cannot be reached, the page falls back to the bundled list when there is one; otherwise it shows "Failed to load the prompt feed" with a "Retry" button. While loading it shows "Loading viral prompt feed…".
+
+**Why use it:** Use all filters on a phone and recover from an empty result or a failed load.
+
+**You need:** None
+
+**Watch out:** After a fallback the list can be shorter than the full feed until a later refresh succeeds.
+
+### Video detail viewer
+
+Opening a video shows it in the shared viewer next to its prompt, with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.
+
+**Why use it:** To study a viral video closely before you copy its prompt or create the same style.
+
+**You need:** A video from the viral feed.
+
+**Watch out:** Viewing-only. Copy Prompt, Create This Style and the other actions work as before.
 
 ## How to use it
 

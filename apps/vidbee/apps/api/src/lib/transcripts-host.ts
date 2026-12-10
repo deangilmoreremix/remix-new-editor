@@ -25,6 +25,7 @@ import type {
   WebTranscriptStatus
 } from '@vidbee/transcription/web-contract'
 import { getDatabaseConnection } from './database'
+import { resolveReadableMediaFileSync } from './managed-files'
 import { taskQueue, transcriptStore } from './task-queue-host'
 import { webSettingsStore } from './web-settings-store'
 
@@ -45,13 +46,22 @@ const storedTitle = (downloadId: string): string | null => {
 const fileOk = (p: string | null | undefined): p is string =>
   Boolean(p && fs.existsSync(p) && fs.statSync(p).size > 0)
 
-/** Resolve the playable media for a finished download, never a subtitle-only task. */
+/**
+ * Resolve the playable media for a finished download, never a subtitle-only task.
+ * [host patch] Only a file inside this user's own download folder (real path, no symlink out) is accepted, so a
+ * stored task can never point the transcriber at another user's or the server's files (host-lockdown.ts).
+ */
 const resolveSourceFile = (task: Readonly<Task>): string | null => {
   if (task.kind === 'subtitles') {
     return null
   }
-  if (fileOk(task.output?.filePath)) {
-    return task.output.filePath
+  const own = (p: string | null | undefined): string | null => {
+    const real = p ? resolveReadableMediaFileSync(p) : null
+    return fileOk(real) ? real : null
+  }
+  const fromOutput = own(task.output?.filePath)
+  if (fromOutput) {
+    return fromOutput
   }
   const opts = (task.input.options ?? {}) as Record<string, unknown>
   const dir =
@@ -59,10 +69,7 @@ const resolveSourceFile = (task: Readonly<Task>): string | null => {
     (typeof opts.downloadPath === 'string' && opts.downloadPath) ||
     null
   const saved = typeof opts.savedFileName === 'string' ? opts.savedFileName : null
-  if (dir && saved && fileOk(path.join(dir, saved))) {
-    return path.join(dir, saved)
-  }
-  return null
+  return dir && saved ? own(path.join(dir, saved)) : null
 }
 
 /** Channel or uploader saved with the download's options, when present. */

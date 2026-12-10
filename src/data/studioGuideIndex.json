@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-        "features": 23,
+        "features": 24,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -343,6 +343,14 @@
         "shortDescription": "Continuously refreshed feed of trending AI prompts from X - copy any prompt into your studio and create.",
         "features": 15,
         "thumbnail": "/guides/smart-video-viral/overview.webp"
+      },
+      {
+        "slug": "smartagentsdr",
+        "name": "SmartAgentSDR",
+        "route": "agentsdr",
+        "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
+        "features": 14,
+        "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
         "slug": "smartwarmupai",

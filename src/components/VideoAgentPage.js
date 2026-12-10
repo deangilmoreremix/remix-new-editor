@@ -7,6 +7,7 @@ import { uploadMediaFile } from '../lib/editor/upload.js';
 import { browserVideoProcessor } from '../lib/browserVideoProcessor.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
+import { directorPassHeaders } from '../lib/directorPass.js';
 import { saveGeneration } from '../lib/generationHistory.js';
 import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
 import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
@@ -20,6 +21,12 @@ function getBackendBase() {
         return window.__BACKEND_URL__.replace(/\/$/, '');
     }
     return '';
+}
+
+// The videoagent backend runs agents for buyers only: requests to it carry a Director pass (src/lib/directorPass.js).
+// The Supabase fallback endpoint gets no pass (it checks its own token).
+async function withAgentPass(url, headers = {}) {
+    return url.startsWith(`${getBackendBase()}/videoagent/`) ? { ...headers, ...(await directorPassHeaders()) } : headers;
 }
 
 const AI_TOOLS = [
@@ -531,7 +538,10 @@ export function VideoAgentPage() {
         isProcessing = false;
         abortController.abort();
         if (currentJobId) {
-            try { await fetch(`${getBackendBase()}/videoagent/cancel/${currentJobId}`, { method: 'POST' }); } catch (_) {}
+            try {
+                const cancelUrl = `${getBackendBase()}/videoagent/cancel/${currentJobId}`;
+                await fetch(cancelUrl, { method: 'POST', headers: await withAgentPass(cancelUrl) });
+            } catch (_) {}
             try {
                 if (isSupabaseConfigured()) {
                     await fetch(`${getSupabaseUrl()}/functions/v1/videoagent/cancel/${currentJobId}`, { method: 'POST' });
@@ -584,7 +594,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'process-tool',
                     tool: tool.id,
@@ -737,7 +747,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'process-usecase',
                     usecase: usecase.id,
@@ -879,7 +889,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'full-pipeline',
                     videoId,
@@ -1259,7 +1269,7 @@ export function VideoAgentPage() {
         for (let i = 0; i < maxAttempts; i++) {
             if (abortSignal?.aborted) return;
             try {
-                const response = await fetch(pollUrl);
+                const response = await fetch(pollUrl, { headers: await withAgentPass(pollUrl) });
                 if (!response.ok) throw new Error(`Poll: ${response.status}`);
                 const result = await response.json();
                 if (result.status === 'completed' || result.status === 'cancelled') {

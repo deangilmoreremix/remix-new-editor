@@ -12,6 +12,7 @@ import { clearTokens, saveTokens } from "./auth";
 import type Token from "./api/models/auth/Token";
 import exchangeClerk from "./api/client/auth/exchangeClerk";
 import type { LoginResult } from "./api/models/auth/LoginResult";
+import { isNotEntitled, tellHostNotEntitled } from "./hostSessionAccess";
 
 export const HOST_SIGN_IN_URL = (import.meta.env.VITE_HOST_SIGN_IN_URL as string | undefined) || "/signin";
 const WAIT_FOR_CLERK_MS = 10_000;
@@ -157,6 +158,10 @@ export function describeHostSessionFailure(err: unknown): FailureDetail {
     const said = e.message ? ` It said: "${clip(e.message)}"` : "";
     const status = e.status;
 
+    if (isNotEntitled(e)) {
+        return { reason: "SmartWarmupAI is included with SmartVideo full access. Upgrade your SmartVideo plan, then open SmartWarmupAI again." };
+    }
+
     if (status === undefined) {
         return { reason: "The service did not answer (a network error or a timeout). It may be starting up, so try again in a moment." };
     }
@@ -178,7 +183,10 @@ export function describeHostSessionFailure(err: unknown): FailureDetail {
  * there, so that would loop.
  */
 export function showHostSessionFailure(err: unknown): void {
-    console.error("[host session]", err);
+    const notEntitled = isNotEntitled(err);
+    // Not an error: the studio around the dashboard swaps in its sample screens and upgrade offer.
+    if (notEntitled) tellHostNotEntitled();
+    else console.error("[host session]", err);
     const { reason, reference } = describeHostSessionFailure(err);
     const root = document.getElementById("root") ?? document.body;
     root.replaceChildren();
@@ -187,7 +195,7 @@ export function showHostSessionFailure(err: unknown): void {
     box.setAttribute("role", "alert");
     box.style.cssText = "font:14px system-ui,sans-serif;max-width:28rem;margin:20vh auto;padding:0 1rem;text-align:center";
     const msg = document.createElement("p");
-    msg.textContent = "We couldn't connect you to SmartWarmupAI.";
+    msg.textContent = notEntitled ? "SmartWarmupAI needs SmartVideo full access." : "We couldn't connect you to SmartWarmupAI.";
     msg.style.cssText = "font-weight:600";
     const why = document.createElement("p");
     why.textContent = reason;
@@ -198,11 +206,13 @@ export function showHostSessionFailure(err: unknown): void {
         ref.style.cssText = "font-size:12px;opacity:.7;word-break:break-all";
         box.append(ref);
     }
-    const retry = document.createElement("button");
-    retry.textContent = "Try again";
-    retry.style.cssText = "margin-top:.75rem;padding:.5rem 1rem;cursor:pointer";
-    retry.onclick = () => window.location.reload();
-    box.append(retry);
+    if (!notEntitled) {
+        const retry = document.createElement("button");
+        retry.textContent = "Try again";
+        retry.style.cssText = "margin-top:.75rem;padding:.5rem 1rem;cursor:pointer";
+        retry.onclick = () => window.location.reload();
+        box.append(retry);
+    }
     root.append(box);
 }
 

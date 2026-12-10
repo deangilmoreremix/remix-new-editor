@@ -9,6 +9,10 @@ import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { createIcons, icons } from 'lucide';
 import { escapeHtml } from '../lib/security.js';
 
+// Director needs nothing from Clerk to show its screen; actions wait for Clerk in requireEntitlement. So the first page load shows it
+// without waiting for Clerk (see appOpensBeforeClerk in lib/router.js).
+export const opensBeforeClerk = true;
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  DIRECTOR AGENTS — 45 production-ready agents wired to the real backend.
 //
@@ -1350,14 +1354,29 @@ export function DirectorPage() {
     // ── Main command processor ────────────────────────────────────────
     // `forcedAgentId` is passed by the agent buttons and suggestion chips so a click always runs the agent that was
     // clicked; only free-typed commands are matched by keyword.
+    // One command at a time, counted from the click: the checks before a job starts can wait (for Clerk, up to 8 s, on a
+    // first page load, or for the extra-input form), and a second click in that window must not start a second job.
+    let commandPending = false;
     async function processCommand(command, forcedAgentId) {
-        if (!command.trim() || isProcessing) return;
+        if (!command.trim() || isProcessing || commandPending) return;
+        commandPending = true;
+        try {
+            await runCommand(command, forcedAgentId);
+        } finally {
+            commandPending = false;
+        }
+    }
 
+    // Still on Director? A command that waited (for Clerk or the input form) must not start a job after the user left.
+    const stillOpen = () => container.isConnected;
+
+    async function runCommand(command, forcedAgentId) {
         // Entitlement gate — every agent run checks the user's plan/credits.
         if (!(await requireEntitlement())) {
-            addMessage('This feature requires an active subscription. Please check your plan in Settings.', { isError: true });
+            if (stillOpen()) addMessage('This feature requires an active subscription. Please check your plan in Settings.', { isError: true });
             return;
         }
+        if (!stillOpen()) return;
 
         const agentId = forcedAgentId || inferAgentId(command);
         if (!agentId) {
@@ -1389,6 +1408,7 @@ export function DirectorPage() {
             addMessage(`${agent.name} cancelled.`, { isError: true });
             return;
         }
+        if (!stillOpen()) return;
 
         // ── Visual disabled state while a job is in flight ─────────────
         const allBtns = container.querySelectorAll('.agent-btn, .action-btn, #send-command-btn');

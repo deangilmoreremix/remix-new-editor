@@ -32,6 +32,11 @@ type Handler struct {
 	AgencyKeys *apikey.AgencyKeyService
 	// PortalClients holds a portal session to its agency's clients; nil lets a portal session reach no workspace.
 	PortalClients PortalClients
+	// Entitlement is the SmartVideo paid-access gate (local to this
+	// deployment): every authenticated caller needs a fresh entitled row.
+	// Nil admits everyone; the backend refuses to start without it unless
+	// SMARTVIDEO_ENTITLEMENT=off in development.
+	Entitlement EntitlementChecker
 	// AgencyMembers lets a keyed request on an agency route be held to that agency's staff before any answer is recorded or replayed; nil skips the check.
 	AgencyMembers AgencyMembers
 }

@@ -340,6 +340,7 @@ const STUDIO_THUMBNAILS = {
   zackd: '/thumbnails/studios/zackd.webp',
   'media-hub': '/guides/smartviddownloader/overview.webp',
   smartwarmupai: '/guides/smartwarmupai/overview.webp',
+  agentsdr: '/thumbnails/studios/agentsdr.webp',
   director: '/thumbnails/studios/director.webp',
   timeline: '/thumbnails/studios/timeline.webp',
   workbench: '/thumbnails/studios/workbench.webp',
