@@ -81,8 +81,8 @@ describe('personalize sidebar on template cards', () => {
     startPersonalizeRails({ store });
     document.querySelector('[data-pz-rail] button').click();
     const root = document.querySelector('[data-pz-rail]');
-    expect(root.style.width).toBe('200px');   // a bounded column, not the whole frame
-    expect(root.style.maxWidth).toBe('52%');
+    expect(root.style.width).toBe('300px');   // a bounded column, not the whole frame
+    expect(root.style.maxWidth).toBe('62%');
     expect(root.style.right).toBe('auto');
     expect(root.style.left).toBe('0px');
     expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');

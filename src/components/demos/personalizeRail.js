@@ -21,8 +21,8 @@ import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as moda
 
 const NEON = C.cyan;
 const TAB_W = 26;
-const PANEL_W = 200;
-const SHEET_BELOW = 340; // frames narrower than this get a bottom sheet, not a side panel
+const PANEL_W = 300;
+const SHEET_BELOW = 460; // frames narrower than this get a bottom sheet, not a side panel
 
 const FIELDS = [
   { key: 'firstName', label: 'First name', placeholder: 'Alex' },
@@ -65,7 +65,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // ---- panel (expanded state) ----------------------------------------------
   const panel = el('div', {
     pointerEvents: 'auto', overflowY: 'auto', background: C.panel, color: C.text,
-    fontFamily: 'inherit', fontSize: '12px', lineHeight: '1.4', padding: '9px 10px', boxSizing: 'border-box',
+    fontFamily: 'inherit', fontSize: '13px', lineHeight: '1.45', padding: '12px 16px', boxSizing: 'border-box',
     borderRight: `1px solid ${C.borderStrong}`, display: 'none',
   }, { id });
   panel.setAttribute('role', 'group');
@@ -81,14 +81,14 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   closeBtn.setAttribute('aria-label', 'Close personalize sidebar');
   header.append(tile, titleWrap, closeBtn);
 
-  const inputStyle = { ...modalInput, minHeight: 30, boxSizing: 'border-box', marginTop: 2, padding: '0 9px', fontSize: 12, borderRadius: 8 };
-  const labelStyle = { ...modalLabel, fontSize: 9 };
-  const miniBtn = { ...primaryButtonStyle, minHeight: 30, padding: '0 10px', fontSize: 11, borderRadius: 8 };
-  const softBtn = { ...secondaryButtonStyle, minHeight: 30, padding: '0 10px', fontSize: 11, borderRadius: 8 };
+  const inputStyle = { ...modalInput, minHeight: 38, boxSizing: 'border-box', marginTop: 3, padding: '0 11px', fontSize: 14, borderRadius: 9 };
+  const labelStyle = { ...modalLabel, fontSize: 11 };
+  const miniBtn = { ...primaryButtonStyle, minHeight: 34, padding: '0 12px', fontSize: 12, borderRadius: 9 };
+  const softBtn = { ...secondaryButtonStyle, minHeight: 34, padding: '0 12px', fontSize: 12, borderRadius: 9 };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
-    const wrap = el('div', { marginBottom: '5px', ...(extra.wrap || {}) });
+    const wrap = el('div', { marginBottom: '10px', ...(extra.wrap || {}) });
     const lab = el('label', labelStyle, { textContent: label, htmlFor: `${id}-${key}` });
     const input = el('input', inputStyle, { id: `${id}-${key}`, type: 'text', placeholder, autocomplete: 'off', maxLength: MAX_FIELD_LENGTH });
     wrap.append(lab, input);
@@ -97,10 +97,10 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   };
 
   // website + auto-fill
-  const siteWrap = el('div', { marginBottom: '5px' });
+  const siteWrap = el('div', { marginBottom: '10px' });
   const siteHead = el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' });
   siteHead.appendChild(el('label', labelStyle, { textContent: 'Your website', htmlFor: `${id}-site` }));
-  const fillBtn = el('button', { background: 'none', border: '0', padding: '0', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '10px', fontWeight: '800', letterSpacing: '.06em', textTransform: 'uppercase' }, { type: 'button', textContent: 'Auto-fill' });
+  const fillBtn = el('button', { background: 'none', border: '0', padding: '0', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '11px', fontWeight: '800', letterSpacing: '.06em', textTransform: 'uppercase' }, { type: 'button', textContent: 'Auto-fill' });
   siteHead.appendChild(fillBtn);
   const siteInput = el('input', { ...inputStyle, width: '100%' }, { id: `${id}-site`, type: 'text', placeholder: 'acme.com', autocomplete: 'off', inputMode: 'url' });
   siteWrap.append(siteHead, siteInput);
@@ -124,8 +124,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   panel.append(moreBtn, moreWrap);
 
   const footer = el('div', { display: 'flex', gap: '10px', paddingTop: '2px' });
-  const sampleBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
-  const clearBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Clear' });
+  const sampleBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
+  const clearBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', padding: '0' }, { type: 'button', textContent: 'Clear' });
   footer.append(sampleBtn, clearBtn);
   panel.appendChild(footer);
 
@@ -157,7 +157,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   bar.setAttribute('aria-label', 'Compare original and personalized');
   const viewBtns = new Map();
   for (const [key, label] of [['before', 'Before'], ['after', 'After'], ['split', 'Split']]) {
-    const b = el('button', { ...chipStyle(false), minHeight: 22, padding: '0 8px', fontSize: 9 }, { type: 'button', textContent: label });
+    const b = el('button', { ...chipStyle(false), minHeight: 28, padding: '0 10px', fontSize: 11 }, { type: 'button', textContent: label });
     b.addEventListener('click', () => store.setView(key));
     viewBtns.set(key, b);
     bar.appendChild(b);
@@ -167,7 +167,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     bar.style.display = enabled && !store.get().demoing ? 'flex' : 'none';
     for (const [key, b] of viewBtns) {
       b.setAttribute('aria-pressed', String(key === view));
-      Object.assign(b.style, css({ ...chipStyle(key === view), minHeight: 22, padding: '0 8px', fontSize: 9 }));
+      Object.assign(b.style, css({ ...chipStyle(key === view), minHeight: 28, padding: '0 10px', fontSize: 11 }));
     }
   }
   function syncApprove() {
@@ -185,12 +185,12 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     // the bottom on phones) and the rest of the video stays visible beside it, so the visitor watches while typing.
     if (open) {
       if (sheet) {
-        Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '55%', flexDirection: 'column', alignItems: 'stretch' });
-        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '8px 10px' });
+        Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '66%', flexDirection: 'column', alignItems: 'stretch' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '12px 14px' });
       } else {
-        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '52%', height: '', flexDirection: 'row', alignItems: 'stretch' });
+        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '62%', height: '', flexDirection: 'row', alignItems: 'stretch' });
         // The card draws its category badge above the frame's top-left: leave that strip clear.
-        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '44px 10px 12px' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '48px 16px 16px' });
       }
     } else {
       Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });

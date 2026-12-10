@@ -310,10 +310,27 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const choosePhoto = (url) => { setPhotoUrl((old) => { if (old) URL.revokeObjectURL(old); return url }) }
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
+  const dialogRef = useRef(null)
+  // Focus moves into the dialog on open, Tab stays inside it, and focus returns to the opener on close.
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const opener = document.activeElement
+    const root = dialogRef.current
+    if (root) { const first = root.querySelector('button, input, [tabindex]:not([tabindex="-1"])'); (first || root).focus?.() }
+    const onKey = (e) => {
+      if (e.key === 'Escape') { onClose(); return }
+      if (e.key !== 'Tab' || !root) return
+      const items = [...root.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')].filter((n) => n.offsetParent !== null || n === document.activeElement)
+      if (!items.length) { e.preventDefault(); root.focus?.(); return }
+      const firstEl = items[0]; const lastEl = items[items.length - 1]
+      if (!root.contains(document.activeElement)) { e.preventDefault(); firstEl.focus(); return }
+      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus() }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus() }
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus()
+    }
   }, [onClose])
   // The studio is a large view over the page; the card itself is too small to edit in.
   const rootStyle = studio
@@ -325,7 +342,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // A transformed card traps `position: fixed`, so the studio is drawn on the page body, not inside the card.
   const wrap = (node) => (studio ? createPortal(node, document.body) : node)
   return wrap(
-    <div style={rootStyle} role={studio ? 'dialog' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
+    <div ref={dialogRef} tabIndex={-1} style={{ ...rootStyle, outline: 'none' }} role={studio ? 'dialog' : undefined} aria-modal={studio ? 'true' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
       <div style={stageStyle}>
         {/* The modal's own Before/After viewer: Compare (synced split) or Switch, no provider needed. */}
         <div style={studio ? undefined : { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 6px 6px', boxSizing: 'border-box' }}>
