@@ -25,7 +25,6 @@ import ExportPanel from './ExportPanel';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
 import { compileThumbnail, sameShape, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
-import type { ThumbData } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -132,17 +131,6 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [format, setFormat] = useState<ExportFormat>('image/png');
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
-  // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
-  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }> } | null>(null);
-  const resizeTo = useCallback((f: { width: number; height: number }) => {
-    const cur = projectRef.current;
-    if (f.width === cur.width && f.height === cur.height) return;
-    if (applied.current && !sameShape(f, cur)) {
-      const a = applied.current;
-      commit(compileThumbnail(a.template, a.data, { width: f.width, height: f.height, measure, assetSizes: a.sizes }).project);
-    } else commit(scaleProject(cur, f.width));
-    setSelectedId(null);
-  }, [commit, measure]);
   const pending = useRef(new Set<string>());
   const mounted = useRef(true);
   useEffect(() => {
@@ -169,6 +157,17 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   }, []);
 
   const commit = useCallback((next: DesignProject, key?: string) => { pushHistory(key); apply(next); }, [apply, pushHistory]);
+  // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
+  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }> } | null>(null);
+  const resizeTo = useCallback((f: { width: number; height: number }) => {
+    const cur = projectRef.current;
+    if (f.width === cur.width && f.height === cur.height) return;
+    if (applied.current && !sameShape(f, cur)) {
+      const a = applied.current;
+      commit(compileThumbnail(a.template, a.data, { width: f.width, height: f.height, measure, assetSizes: a.sizes }).project);
+    } else commit(scaleProject(cur, f.width));
+    setSelectedId(null);
+  }, [commit, measure]);
 
   const undo = useCallback(() => {
     const prev = undoStack.current.pop();

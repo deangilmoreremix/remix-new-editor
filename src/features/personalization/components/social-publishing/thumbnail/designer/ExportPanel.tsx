@@ -10,6 +10,8 @@ import { OUTPUT_FORMATS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, co
 const ANIMS: { id: AnimationKind; label: string }[] = [
   { id: 'play-pulse', label: 'Pulsing play button' }, { id: 'presenter-bob', label: 'Moving presenter' }, { id: 'website-pan', label: 'Drifting website' }, { id: 'greeting-sweep', label: 'Greeting fade' },
 ];
+const MIN_SIDE = 200;
+const MAX_SIDE = 4096;
 const mb = (n: number) => `${(n / 1048576).toFixed(2)} MB`;
 
 export interface ExportPanelProps {
@@ -33,6 +35,9 @@ function download(blob: Blob, name: string) {
 
 export default function ExportPanel({ project, assets, canRelayout, onResize, videoFrames, defaultAnimation, onGif }: ExportPanelProps) {
   const [open, setOpen] = useState(false);
+  const [cw, setCw] = useState(project.width);
+  const [ch, setCh] = useState(project.height);
+  const customOk = [cw, ch].every((n) => Number.isFinite(n) && n >= MIN_SIDE && n <= MAX_SIDE);
   const [seconds, setSeconds] = useState(EMAIL_GIF_DEFAULT.seconds);
   const [fps, setFps] = useState(EMAIL_GIF_DEFAULT.fps);
   const [colors, setColors] = useState(EMAIL_GIF_DEFAULT.colors);
@@ -51,7 +56,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   useEffect(() => () => { if (gifUrl) URL.revokeObjectURL(gifUrl); }, [gifUrl]);
 
   const email = () => { setSeconds(3); setFps(8); setColors(256); setWidth(600); setMaxMb(2); setAuto(true); };
-  const shapeOk = (f: OutputFormat) => sameShape(f, project) || canRelayout;
+  const shapeOk = (f: Pick<OutputFormat, 'width' | 'height'>) => sameShape(f, project) || canRelayout;
 
   const run = async () => {
     setError(null); setBusy(true); setStatus('Starting…');
@@ -86,6 +91,14 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
             const on = f.width === project.width && f.height === project.height;
             return <button key={f.id} type="button" role="radio" aria-checked={on} disabled={!shapeOk(f)} title={shapeOk(f) ? f.usage : 'Apply a template in Personalize first to switch to a different shape'} onClick={() => onResize(f)} className="rounded-lg px-2 py-1 text-[10px] disabled:opacity-35" style={chip(on)}>{f.label} {f.width}×{f.height}</button>;
           })}
+        </div>
+        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-white/55" data-testid="custom-size">
+          <span>Custom</span>
+          <input type="number" min={MIN_SIDE} max={MAX_SIDE} value={cw} onChange={(e) => setCw(Number(e.target.value))} aria-label="Custom width" className="w-16 rounded-lg px-1.5 py-1" style={inputStyle} />
+          <span>×</span>
+          <input type="number" min={MIN_SIDE} max={MAX_SIDE} value={ch} onChange={(e) => setCh(Number(e.target.value))} aria-label="Custom height" className="w-16 rounded-lg px-1.5 py-1" style={inputStyle} />
+          <button type="button" disabled={!customOk || !shapeOk({ width: cw, height: ch })} title={shapeOk({ width: cw, height: ch }) ? undefined : 'Apply a template in Personalize first to switch to a different shape'} onClick={() => onResize({ width: Math.round(cw), height: Math.round(ch) })} className="rounded-lg px-2 py-1 disabled:opacity-35" style={chip(false)}>Use</button>
+          {!customOk && <span className="text-amber-300">{MIN_SIDE} to {MAX_SIDE} pixels</span>}
         </div>
       </div>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-medium text-white/80 hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>

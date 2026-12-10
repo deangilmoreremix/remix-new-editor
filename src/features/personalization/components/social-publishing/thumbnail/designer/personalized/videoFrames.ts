@@ -57,7 +57,7 @@ async function faceFinder(): Promise<{ detect: (c: HTMLCanvasElement) => Promise
   try {
     const { createMediaPipeDetector, boxOf } = await import('@ohb/shared/personalization/localAI/face/FaceTrackingEngine')
     const d = await createMediaPipeDetector()
-    return { detect: async (c) => (await d.detect(c)).map((lm) => boxOf(lm) as unknown as Box).map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), close: () => d.close(), note: null }
+    return { detect: async (c) => (await d.detect(c)).map((lm: unknown) => boxOf(lm as never) as unknown as Box).map((b: Box) => ({ x: b.x, y: b.y, w: b.w, h: b.h })), close: () => d.close(), note: null }
   } catch (e) {
     return { detect: async () => [], close: () => {}, note: (e as Error)?.name === 'AbortError' ? 'Face checks skipped (model not downloaded): frames were ranked by sharpness, light and contrast.' : 'Face checks are not available in this browser: frames were ranked by sharpness, light and contrast.' }
   }
