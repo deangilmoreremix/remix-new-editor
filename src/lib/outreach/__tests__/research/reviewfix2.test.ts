@@ -91,6 +91,26 @@ describe('a resumed job is stoppable and complete', () => {
     await t.runner.resume(['1'], 'quick')
     expect(t.calls.enrich).toEqual(['https://a.example']); expect(t.research['1'].status).toMatch(/complete|partial/)
   })
+  it('a result is not cached when Stop arrives while the quick enrichment is still running', async () => {
+    const seed = { 1: resumable('1', 'https://a.example', 'quick') }
+    let finish: (v: unknown) => void = () => {}
+    const t = setup([contact('1', 'https://a.example')], { enrich: () => new Promise((res) => { finish = res }) }, seed)
+    const r = t.runner.resume(['1'], 'quick')
+    await until(() => t.calls.enrich.length === 1)
+    await t.runner.stop(); finish({ ok: true, contacts: [] }); await r
+    expect(t.store.size).toBe(0); expect(t.research['1'].status).toBe('cancelled')
+  })
+  it('a later group stopped for its own prospects while an earlier group is followed is not followed', async () => {
+    const seed = { 1: resumable('1', 'https://a.example', 'deep'), 2: resumable('2', 'https://b.example', 'deep') }
+    let finish: (v: unknown) => void = () => {}
+    const t = setup([contact('1', 'https://a.example'), contact('2', 'https://b.example')], { follow: () => new Promise((res) => { finish = res }) }, seed)
+    const r = t.runner.resume(null, 'deep')
+    await until(() => t.calls.follow.length === 1)
+    await t.runner.stop(['2']) // only prospect 2 is stopped, while group 1 is still being followed
+    finish({ state: 'complete', body }); await r
+    expect(t.calls.follow).toEqual(['srv-1']) // before the fix group 2 was followed too
+    expect(t.research['2'].status).toBe('cancelled'); expect(t.research['1'].status).toMatch(/complete|partial/)
+  })
   it('a resumed deep scan is not enriched', async () => {
     const seed = { 1: resumable('1', 'https://a.example', 'deep') }
     const t = setup([contact('1', 'https://a.example')], { enrich: () => ({ ok: true }) }, seed)
