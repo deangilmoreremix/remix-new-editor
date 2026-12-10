@@ -32,3 +32,11 @@ test("links to the original product's site go to the Help home, which exists", (
   const out = plugin.transform('const u = "https://warmbly.com/pricing";', path.join(src, "lib/x.ts"))?.code ?? "";
   assert.ok(out.includes("/smartwarmupai-help/") && !out.includes("/about/"));
 });
+
+test("the demo shows no billing: billing is off in the config and the agency list, and no plan badge shows", () => {
+  const json = JSON.parse(run("lib/demo/fixtures.json"));
+  assert.equal(json["GET /v1/auth/config"].b.billing_enabled, false);
+  const walk = (n) => { if (Array.isArray(n)) return n.forEach(walk); if (n && typeof n === "object") { assert.notEqual(n.billing_enabled, true); Object.values(n).forEach(walk); } };
+  walk(json);
+  assert.match(run("components/layout/PlanPill.tsx"), /if \(!access\.billing\) \{ return null; \}/);
+});

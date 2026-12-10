@@ -25,6 +25,8 @@ const PRICE_COPY = {
   "/components/app/billing/PlanCard.tsx": [[">Custom</span>", ">—</span>"], ['"Sized to your volume"', '"Billed outside the dashboard"']],
   "/components/app/tour/PlanSlides.tsx": [[">Custom</span>", ">—</span>"], ["Yearly billing is 20% off.", "Pick monthly or yearly billing."], ['"Yearly billing is 20% off"', '"Monthly or yearly billing"']],
   "/components/app/billing/BillingIntervalToggle.tsx": [["−20%", ""]],
+  // With billing off the header would show a "Self-hosted" badge; the demo shows no plan badge at all.
+  "/components/layout/PlanPill.tsx": [["if (!access.billing) {", "if (!access.billing) { return null; }\n    if (false) {"]],
   "/components/layout/LockedSurface.tsx": [['"Custom pricing"', '"Upgrade your plan"']],
   "/app/app/settings/billing/OverviewTab.tsx": [['? "Custom"', '? "—"'], ['? "contact sales"', '? "billed outside the dashboard"']],
 };
@@ -40,18 +42,19 @@ function brandFixtures(text) {
     if (Array.isArray(n)) return n.forEach(walk);
     if (n && typeof n === "object") {
       if ("self_hosted" in n) n.self_hosted = false;
+      if ("billing_enabled" in n) n.billing_enabled = false; // the demo shows no billing, like the live backend
       for (const v of Object.values(n)) walk(v);
     }
   };
   walk(json);
   const cfg = json["GET /v1/auth/config"]?.b;
-  if (cfg) cfg.billing_enabled = true;
+  if (cfg) cfg.billing_enabled = false; // plans are bought outside the dashboard: every feature is open and no billing screens show
   // No plan prices in the demo data.
   for (const p of json["GET /v1/plans"]?.b?.plans ?? []) { p.price = null; p.discounted_price = null; }
   const sub = json["GET /v1/subscription"]?.b;
   if (sub?.plan) { sub.plan.price = null; sub.plan.discounted_price = null; }
   // The hosted workspace lists no linked self-hosted instances.
-  json["GET /v1/pool-link/instances"] = { s: 200, b: { data: [], plan: { tier: "paid", enrolled: 0, subscription_required: false } } };
+  json["GET /v1/pool-link/instances"] = { s: 200, b: { data: [], plan: { tier: "paid", enrolled: 0, mailbox_limit: null, subscription_required: false } } };
   if (cfg) cfg.brand = { ...(cfg.brand ?? {}), name: NAME, website_url: "", website_label: "", support_email: "", terms_url: "", privacy_url: "" };
   return JSON.stringify(json);
 }
