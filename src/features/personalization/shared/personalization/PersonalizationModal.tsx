@@ -22,6 +22,7 @@
 'use client'
 
 import { cutoutAssetIds } from './backgroundRemoval/useAutoCutout'
+import { rememberFullscreenDeclined, useFullscreenRequest } from './modalFullscreen'
 import { ErrorView } from './RecoveryViews'
 import { RECAST_MAX_SECONDS } from './recast/recastJob'
 import { logoQualityNotes } from './logoScoring'
@@ -834,6 +835,8 @@ export default function PersonalizationModal() {
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [imageEditorAsset, setImageEditorAsset] = useState<PersonalizationImageEditorAsset | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  // The guided "What we found" step asks for full screen once, the first time results arrive.
+  useFullscreenRequest(useCallback(() => setIsFullscreen(true), []))
 
   // Drag and drop state
   const [dragPayload, setDragPayload] = useState<PersonalizationDragPayload | null>(null)
@@ -1613,7 +1616,10 @@ export default function PersonalizationModal() {
             )}
             <button
               type="button"
-              onClick={() => setIsFullscreen((prev) => !prev)}
+              onClick={() => {
+                if (isFullscreen) rememberFullscreenDeclined()
+                setIsFullscreen(!isFullscreen)
+              }}
               className="w-[38px] h-[38px] border-0 rounded-[10px] text-[18px] flex items-center justify-center transition-colors flex-shrink-0"
               style={{ background: 'transparent', color: C.muted }}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Expand to fullscreen'}

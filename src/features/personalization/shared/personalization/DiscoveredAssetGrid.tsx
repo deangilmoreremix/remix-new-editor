@@ -9,8 +9,8 @@
  */
 
 import { assetLabel, assetSourceLine } from './assetSource'
-import { useEffect, useState, type DragEvent } from 'react'
-import { Loader2, X } from 'lucide-react'
+import { useEffect, useState, type CSSProperties, type DragEvent } from 'react'
+import { ChevronDown, Loader2, MoreHorizontal, X } from 'lucide-react'
 import type { AssignedSection, DiscoveredAsset, DiscoveredAssetCategory } from './types'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { C } from './guided/tokens'
@@ -531,6 +531,29 @@ export function DiscoveredAssetLightbox({
   )
 }
 
+/** The one-time "download the on-device model?" question, shared by the full bar and the simple one. */
+function BackgroundConsentNotice({ cutout, barButton }: { cutout: AutoCutoutControls; barButton: CSSProperties }) {
+  return (
+    <div
+      role="dialog"
+      aria-label="Download background-removal model"
+      style={{ border: `1px solid ${C.cyanBorder}`, background: C.cyanSoft, borderRadius: 10, padding: 10, fontSize: 11, color: C.text }}
+    >
+      <div style={{ fontWeight: 800, marginBottom: 4 }}>Remove backgrounds on this device?</div>
+      <div style={{ color: C.muted, lineHeight: 1.5 }}>
+        This downloads a one-time ~{cutout.modelMB} MB model (kept on your device afterwards). Your images are processed
+        locally and are not uploaded. On mobile data this may use a lot of your plan.
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+        <button type="button" onClick={cutout.grantConsent} style={{ ...barButton, background: 'transparent', color: C.cyan, borderColor: C.cyan }}>
+          Download &amp; remove
+        </button>
+        <button type="button" onClick={cutout.declineConsent} style={barButton}>Not now</button>
+      </div>
+    </div>
+  )
+}
+
 /**
  * Controls for on-device background removal above the grid: the auto switch,
  * progress, the first-use model-download notice and "Remove Background From
@@ -591,25 +614,195 @@ export function BackgroundRemovalBar({ assets, cutout }: { assets: DiscoveredAss
           The background-removal model could not be loaded. Check your connection, reload the page and try again.
         </div>
       )}
-      {cutout.needsConsent && (
-        <div
-          role="dialog"
-          aria-label="Download background-removal model"
-          style={{ border: `1px solid ${C.cyanBorder}`, background: C.cyanSoft, borderRadius: 10, padding: 10, fontSize: 11, color: C.text }}
-        >
-          <div style={{ fontWeight: 800, marginBottom: 4 }}>Remove backgrounds on this device?</div>
-          <div style={{ color: C.muted, lineHeight: 1.5 }}>
-            This downloads a one-time ~{cutout.modelMB} MB model (kept on your device afterwards). Your images are processed
-            locally and are not uploaded. On mobile data this may use a lot of your plan.
+      {cutout.needsConsent && <BackgroundConsentNotice cutout={cutout} barButton={barButton} />}
+    </div>
+  )
+}
+
+/* ── Simple (guided) presentation ───────────────────────────────────────────────────────────────────────────
+ * Same data, same handlers, calmer look: a larger photo with a selection ring, and every action behind one small
+ * menu instead of five overlays. Advanced Editing keeps the dense tile above. */
+
+const SIMPLE_GROUPS: ReadonlyArray<{ id: string; label: string; categories: readonly DiscoveredAssetCategory[] }> = [
+  { id: 'logos', label: 'Logos', categories: ['logo', 'brand'] },
+  { id: 'people', label: 'People', categories: ['person', 'team'] },
+  { id: 'products', label: 'Products & services', categories: ['product', 'service', 'completed_work'] },
+  { id: 'places', label: 'Places', categories: ['storefront', 'office', 'branded_vehicle'] },
+  { id: 'other', label: 'Other', categories: ['irrelevant'] },
+]
+
+function SimpleAssetTile({
+  asset, onToggle, onRemove, onCategoryChange, onEdit, onRevert, onRemoveFromSection, cutout, draggable, onDragStart, onDragEnd, onOpen,
+}: {
+  asset: DiscoveredAsset
+  onToggle: () => void
+  onRemove: () => void
+  onCategoryChange: (cat: DiscoveredAssetCategory) => void
+  onEdit?: () => void
+  onRevert?: () => void
+  onRemoveFromSection?: () => void
+  cutout?: AutoCutoutControls
+  draggable?: boolean
+  onDragStart?: (e: DragEvent) => void
+  onDragEnd?: (e: DragEvent) => void
+  onOpen: () => void
+}) {
+  const [menu, setMenu] = useState(false)
+  const canEdit = Boolean(onEdit) && isImageEditSupported(asset)
+  const bg = asset.bgRemoval
+  const bgBusy = bg?.status === 'running' || bg?.status === 'queued'
+  const cutDone = hasBgCutout(asset)
+  const url = discoveredAssetDisplayUrl(asset)
+  const label = assetLabel(asset)
+  const item: CSSProperties = {
+    display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 0, color: C.text,
+    fontSize: 12, fontWeight: 600, padding: '8px 12px', cursor: 'pointer', borderRadius: 8,
+  }
+  const run = (fn?: () => void) => () => { setMenu(false); fn?.() }
+
+  return (
+    <div className="relative" style={{ aspectRatio: '1 / 1' }}>
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`View ${asset.category.replace(/_/g, ' ')} asset full screen`}
+        onClick={onOpen}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() }
+        }}
+        draggable={draggable}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        style={{
+          position: 'absolute', inset: 0, borderRadius: 14, overflow: 'hidden', cursor: draggable ? 'grab' : 'pointer',
+          border: asset.selected ? `2px solid ${C.cyan}` : `1px solid ${C.border}`,
+          boxShadow: asset.selected ? `0 0 0 3px ${C.cyanSoft}` : 'none',
+          background: showsTransparency(asset) ? CHECKERBOARD : 'linear-gradient(145deg, #2b333d, #151a20)',
+          opacity: asset.rejected ? 0.45 : 1,
+        }}
+      >
+        {url ? (
+          <img src={url} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: showsTransparency(asset) ? 'contain' : 'cover' }} />
+        ) : null}
+        {bgBusy && (
+          <div
+            role="status"
+            aria-label={bg?.status === 'running' ? 'Removing background' : 'Waiting to remove background'}
+            style={{ position: 'absolute', inset: 0, background: 'rgba(8,11,15,.55)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#fff', fontSize: 11, fontWeight: 700, pointerEvents: 'none' }}
+          >
+            {bg?.status === 'running' ? (<><Loader2 size={16} className="animate-spin" /><span>{bg.progress ? `${Math.round(bg.progress * 100)}%` : 'Removing background'}</span></>) : <span>Waiting…</span>}
           </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button type="button" onClick={cutout.grantConsent} style={{ ...barButton, background: 'transparent', color: C.cyan, borderColor: C.cyan }}>
-              Download &amp; remove
-            </button>
-            <button type="button" onClick={cutout.declineConsent} style={barButton}>Not now</button>
+        )}
+        {(label || cutDone) && (
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '18px 8px 6px', background: 'linear-gradient(to top, rgba(0,0,0,.72), transparent)', color: '#fff', fontSize: 11, fontWeight: 600, pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={assetSourceLine(asset) || undefined} data-testid={label ? 'asset-related-name' : undefined}>
+            {label || (asset.showOriginal ? 'Original' : 'Cutout')}
           </div>
-        </div>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onToggle() }}
+        aria-label={asset.selected ? 'Deselect' : 'Select'}
+        aria-pressed={asset.selected}
+        style={{
+          position: 'absolute', top: 8, left: 8, width: 24, height: 24, borderRadius: 999, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          border: `2px solid ${asset.selected ? C.cyan : 'rgba(255,255,255,.7)'}`, background: asset.selected ? C.cyan : 'rgba(8,11,15,.45)', cursor: 'pointer',
+        }}
+      >
+        {asset.selected && <span style={{ fontSize: 12, color: '#041014', fontWeight: 900, lineHeight: 1 }}>✓</span>}
+      </button>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); setMenu((v) => !v) }}
+        aria-label="More actions"
+        aria-haspopup="menu"
+        aria-expanded={menu}
+        style={{ position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 999, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 0, background: 'rgba(8,11,15,.55)', color: '#fff', cursor: 'pointer' }}
+      >
+        <MoreHorizontal size={15} />
+      </button>
+      {menu && (
+        <>
+          <div aria-hidden onClick={() => setMenu(false)} style={{ position: 'fixed', inset: 0, zIndex: 30 }} />
+          <div role="menu" style={{ position: 'absolute', top: 40, right: 6, zIndex: 40, minWidth: 190, padding: 6, borderRadius: 12, background: C.modal, border: `1px solid ${C.borderStrong}`, boxShadow: '0 14px 40px rgba(0,0,0,.55)' }}>
+            <button type="button" role="menuitem" style={item} onClick={run(onOpen)}>View full screen</button>
+            {canEdit && <button type="button" role="menuitem" style={item} aria-label="Edit discovered image" onClick={run(onEdit)}>{EDIT_WITH_AI}</button>}
+            {cutout && !asset.rejected && !bgBusy && (
+              cutDone ? (
+                <button type="button" role="menuitem" style={item} aria-label={asset.showOriginal ? 'Show cutout' : 'Show original'} onClick={run(() => cutout.toggleOriginal(asset.id))}>
+                  {asset.showOriginal ? 'Show cutout' : 'Show original'}
+                </button>
+              ) : bg?.status === 'error' ? (
+                <button type="button" role="menuitem" style={item} aria-label="Retry background removal" onClick={run(() => cutout.retry(asset.id))}>Retry background removal</button>
+              ) : !asset.hasTransparency ? (
+                <button type="button" role="menuitem" style={item} aria-label="Remove background" onClick={run(() => cutout.requestRemoval([asset.id]))}>Remove background</button>
+              ) : null
+            )}
+            {asset.edited && onRevert && !cutDone && <button type="button" role="menuitem" style={item} aria-label="Revert to original" onClick={run(onRevert)}>Revert to original</button>}
+            {asset.assignedSection && onRemoveFromSection && <button type="button" role="menuitem" style={item} aria-label="Remove from section" onClick={run(onRemoveFromSection)}>Remove from section</button>}
+            <label style={{ display: 'block', padding: '6px 12px', color: C.muted, fontSize: 11 }}>
+              Category
+              <select
+                value={asset.category}
+                onChange={(e) => onCategoryChange(e.target.value as DiscoveredAssetCategory)}
+                aria-label="Change category"
+                style={{ display: 'block', width: '100%', marginTop: 4, background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 8, padding: '5px 6px', fontSize: 12 }}
+              >
+                {DISCOVERED_ASSET_CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>)}
+              </select>
+            </label>
+            <button type="button" role="menuitem" style={{ ...item, color: C.danger }} aria-label="Remove" onClick={run(onRemove)}>Remove</button>
+          </div>
+        </>
       )}
+    </div>
+  )
+}
+
+/** One status line and one menu in place of the four-control bar. */
+function SimpleBackgroundTools({ assets, cutout }: { assets: DiscoveredAsset[]; cutout: AutoCutoutControls }) {
+  const [open, setOpen] = useState(false)
+  const { stats } = cutout
+  const selectedToCut = assets.filter(
+    (a) => a.selected && !a.rejected && !a.hasTransparency && a.bgRemoval?.status !== 'running' && a.bgRemoval?.status !== 'queued',
+  )
+  const btn: CSSProperties = { minHeight: 32, padding: '0 12px', borderRadius: 10, border: `1px solid ${C.borderStrong}`, background: 'transparent', color: C.text, fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+  const item: CSSProperties = { display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 0, color: C.text, fontSize: 12, fontWeight: 600, padding: '8px 12px', cursor: 'pointer', borderRadius: 8 }
+  const finished = !stats.active && stats.total > 0 && stats.finished === stats.total && stats.failed === 0
+  return (
+    <div data-testid="background-removal-bar" style={{ marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <span role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: stats.failed > 0 && !stats.active ? C.danger : finished ? C.green : C.muted }}>
+          {stats.active && !cutout.needsConsent ? (<><Loader2 size={13} className="animate-spin" color={C.cyan} />Removing backgrounds {Math.min(stats.finished, stats.total)} of {stats.total}…</>)
+            : finished ? 'Backgrounds removed. Switch any photo back to its original from its menu.'
+            : stats.failed > 0 ? `${stats.failed} could not be processed.`
+            : cutout.autoEnabled ? 'Backgrounds are removed automatically from people, logos and products.' : 'Automatic background removal is off.'}
+        </span>
+        <div style={{ position: 'relative' }}>
+          <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={btn}>
+            Background tools <ChevronDown size={14} />
+          </button>
+          {open && (
+            <>
+              <div aria-hidden onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 30 }} />
+              <div role="menu" style={{ position: 'absolute', right: 0, top: 38, zIndex: 40, minWidth: 250, padding: 6, borderRadius: 12, background: C.modal, border: `1px solid ${C.borderStrong}`, boxShadow: '0 14px 40px rgba(0,0,0,.55)' }}>
+                <button type="button" role="menuitemcheckbox" aria-checked={cutout.autoEnabled} style={item} onClick={() => cutout.setAutoEnabled(!cutout.autoEnabled)}>
+                  Auto-remove backgrounds: {cutout.autoEnabled ? 'On' : 'Off'}
+                </button>
+                {stats.active && <button type="button" role="menuitem" style={item} onClick={() => { setOpen(false); cutout.cancelAll() }}>Cancel removal</button>}
+                {selectedToCut.length > 0 && (
+                  <button type="button" role="menuitem" style={item} onClick={() => { setOpen(false); cutout.requestRemoval(selectedToCut.map((a) => a.id)) }}>
+                    Remove background from selected ({selectedToCut.length})
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+      {cutout.halted && <div role="alert" style={{ fontSize: 12, color: C.danger }}>The background-removal model could not be loaded. Check your connection, reload the page and try again.</div>}
+      {cutout.needsConsent && <BackgroundConsentNotice cutout={cutout} barButton={{ ...btn, textTransform: 'none' }} />}
     </div>
   )
 }
@@ -635,6 +828,7 @@ export function DiscoveredAssetGrid({
   cutout: cutoutProp,
   onSaveToAssets,
   pageSize,
+  variant = 'default',
 }: {
   assets: DiscoveredAsset[]
   onToggle: (id: string) => void
@@ -657,23 +851,98 @@ export function DiscoveredAssetGrid({
   onDropToSection?: (id: string, section: AssignedSection) => void
   /** Show at most this many per category, with "Show more" (omitted: show all). */
   pageSize?: number
+  /** 'simple' is the guided card's calmer presentation; 'default' (Advanced Editing) is unchanged. */
+  variant?: 'default' | 'simple'
 }) {
+  const simple = variant === 'simple'
   const [shownPerCategory, setShownPerCategory] = useState<Record<string, number>>({})
   const [dragOverZone, setDragOverZone] = useState<AssignedSection | null>(null)
+  const [dragging, setDragging] = useState(false)
   // Browsers that cannot run background removal at all get the grid exactly as before.
   const cutout = cutoutProp && cutoutProp.supported !== false ? cutoutProp : undefined
   const [viewerIndex, setViewerIndex] = useState<number | null>(null)
   const hasZones = Boolean(dropZones && dropZones.length > 0 && onDropToSection)
   const removedCount = assets.filter((a) => a.rejected).length
   // The viewer steps through the assets in the order the grid shows them.
-  const visible = DISCOVERED_ASSET_CATEGORIES.flatMap((cat) => assets.filter((a) => a.category === cat && !a.rejected))
+  const orderedCategories: readonly DiscoveredAssetCategory[] = simple ? SIMPLE_GROUPS.flatMap((g) => g.categories) : DISCOVERED_ASSET_CATEGORIES
+  const visible = orderedCategories.flatMap((cat) => assets.filter((a) => a.category === cat && !a.rejected))
 
   const startDrag = (asset: DiscoveredAsset, e: DragEvent) => {
     // The grid's own zones read the asset id; a caller's handler adds its payload.
     e.dataTransfer.setData(DRAG_MIME, asset.id)
     e.dataTransfer.effectAllowed = 'move'
+    setDragging(true)
     onDragStart?.(asset, e)
   }
+  const endDrag = (e: DragEvent) => {
+    setDragOverZone(null)
+    setDragging(false)
+    onDragEnd?.(e)
+  }
+
+  const tile = (asset: DiscoveredAsset) =>
+    simple ? (
+      <SimpleAssetTile
+        key={asset.id}
+        asset={asset}
+        onToggle={() => onToggle(asset.id)}
+        onRemove={() => onRemove(asset.id)}
+        onCategoryChange={(newCat) => onCategoryChange(asset.id, newCat)}
+        onEdit={onEdit ? () => onEdit(asset) : undefined}
+        onRevert={onRevert ? () => onRevert(asset.id) : undefined}
+        onRemoveFromSection={onRemoveFromSection ? () => onRemoveFromSection(asset.id) : undefined}
+        cutout={cutout}
+        draggable={Boolean(onDragStart) || hasZones}
+        onDragStart={(e) => startDrag(asset, e)}
+        onDragEnd={endDrag}
+        onOpen={() => setViewerIndex(visible.findIndex((a) => a.id === asset.id))}
+      />
+    ) : (
+      <DiscoveredAssetThumb
+        key={asset.id}
+        asset={asset}
+        onToggle={() => onToggle(asset.id)}
+        onRemove={() => onRemove(asset.id)}
+        onCategoryChange={(newCat) => onCategoryChange(asset.id, newCat)}
+        onEdit={onEdit ? () => onEdit(asset) : undefined}
+        onRevert={onRevert ? () => onRevert(asset.id) : undefined}
+        onRemoveFromSection={onRemoveFromSection ? () => onRemoveFromSection(asset.id) : undefined}
+        cutout={cutout}
+        draggable={Boolean(onDragStart) || hasZones}
+        onDragStart={(e) => startDrag(asset, e)}
+        onDragEnd={endDrag}
+        onOpen={() => setViewerIndex(visible.findIndex((a) => a.id === asset.id))}
+      />
+    )
+
+  const showMore = (key: string, label: string, total: number) =>
+    pageSize && total > (shownPerCategory[key] ?? pageSize) ? (
+      <button
+        type="button"
+        data-testid={`discovered-show-more-${key}`}
+        onClick={() => setShownPerCategory((prev) => ({ ...prev, [key]: (prev[key] ?? pageSize) + pageSize }))}
+        style={{ marginTop: 8, color: C.cyan, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700 }}
+      >
+        Show {Math.min(pageSize, total - (shownPerCategory[key] ?? pageSize))} more {label.toLowerCase()}
+      </button>
+    ) : null
+
+  const dropProps = (zone: DiscoveredAssetDropZone) => ({
+    'data-drop-section': zone.section,
+    onDragOver: (e: DragEvent) => {
+      e.preventDefault()
+      e.dataTransfer.dropEffect = 'move'
+      setDragOverZone(zone.section)
+    },
+    onDragLeave: () => setDragOverZone((current) => (current === zone.section ? null : current)),
+    onDrop: (e: DragEvent) => {
+      e.preventDefault()
+      setDragOverZone(null)
+      setDragging(false)
+      const id = e.dataTransfer.getData(DRAG_MIME)
+      if (id) onDropToSection!(id, zone.section)
+    },
+  })
 
   return (
     <div>
@@ -691,66 +960,78 @@ export function DiscoveredAssetGrid({
           onSaveToAssets={onSaveToAssets}
         />
       )}
-      {cutout && assets.length > 0 && <BackgroundRemovalBar assets={assets} cutout={cutout} />}
-      {DISCOVERED_ASSET_CATEGORIES.map((cat) => {
-        const items = assets.filter((a) => a.category === cat && !a.rejected)
-        if (items.length === 0) return null
-        const catLabel = cat.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
-        return (
-          <div key={cat} style={{ marginBottom: 16 }} data-category={cat}>
-            <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 8 }}>
-              {catLabel} ({items.length})
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(pageSize ? items.slice(0, shownPerCategory[cat] ?? pageSize) : items).map((asset) => (
-                <DiscoveredAssetThumb
-                  key={asset.id}
-                  asset={asset}
-                  onToggle={() => onToggle(asset.id)}
-                  onRemove={() => onRemove(asset.id)}
-                  onCategoryChange={(newCat) => onCategoryChange(asset.id, newCat)}
-                  onEdit={onEdit ? () => onEdit(asset) : undefined}
-                  onRevert={onRevert ? () => onRevert(asset.id) : undefined}
-                  onRemoveFromSection={onRemoveFromSection ? () => onRemoveFromSection(asset.id) : undefined}
-                  cutout={cutout}
-                  draggable={Boolean(onDragStart) || hasZones}
-                  onDragStart={(e) => startDrag(asset, e)}
-                  onDragEnd={(e) => {
-                    setDragOverZone(null)
-                    onDragEnd?.(e)
-                  }}
-                  onOpen={() => setViewerIndex(visible.findIndex((a) => a.id === asset.id))}
-                />
-              ))}
-            </div>
-            {pageSize && items.length > (shownPerCategory[cat] ?? pageSize) && (
-              <button
-                type="button"
-                data-testid={`discovered-show-more-${cat}`}
-                onClick={() => setShownPerCategory((prev) => ({ ...prev, [cat]: (prev[cat] ?? pageSize) + pageSize }))}
-                style={{ marginTop: 8, color: C.cyan, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 700 }}
-              >
-                Show {Math.min(pageSize, items.length - (shownPerCategory[cat] ?? pageSize))} more {catLabel.toLowerCase()}
-              </button>
-            )}
-          </div>
-        )
-      })}
+      {cutout && assets.length > 0 && (simple ? <SimpleBackgroundTools assets={assets} cutout={cutout} /> : <BackgroundRemovalBar assets={assets} cutout={cutout} />)}
+
+      {simple
+        ? SIMPLE_GROUPS.map((group) => {
+            const items = group.categories.flatMap((cat) => assets.filter((a) => a.category === cat && !a.rejected))
+            if (items.length === 0) return null
+            return (
+              <section key={group.id} data-category={group.categories[0]} data-group={group.id} style={{ marginBottom: 20 }}>
+                <div style={{ fontSize: 12, fontWeight: 800, color: C.text, marginBottom: 10 }}>
+                  {group.label} <span style={{ color: C.muted2, fontWeight: 600 }}>· {items.length}</span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 12 }}>
+                  {(pageSize ? items.slice(0, shownPerCategory[group.id] ?? pageSize) : items).map(tile)}
+                </div>
+                {showMore(group.id, group.label, items.length)}
+              </section>
+            )
+          })
+        : DISCOVERED_ASSET_CATEGORIES.map((cat) => {
+            const items = assets.filter((a) => a.category === cat && !a.rejected)
+            if (items.length === 0) return null
+            const catLabel = cat.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
+            return (
+              <div key={cat} style={{ marginBottom: 16 }} data-category={cat}>
+                <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 8 }}>
+                  {catLabel} ({items.length})
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(pageSize ? items.slice(0, shownPerCategory[cat] ?? pageSize) : items).map(tile)}
+                </div>
+                {showMore(cat, catLabel, items.length)}
+              </div>
+            )
+          })}
 
       {removedCount > 0 && onRestoreAll && (
-        <div style={{ marginTop: 12, fontSize: 10, color: C.muted2 }}>
+        <div style={{ marginTop: 12, fontSize: simple ? 12 : 10, color: C.muted2 }}>
           {removedCount} removed —{' '}
           <button
             type="button"
             onClick={onRestoreAll}
-            style={{ color: C.cyan, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 10 }}
+            style={{ color: C.cyan, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: simple ? 12 : 10 }}
           >
             Restore all removed
           </button>
         </div>
       )}
 
-      {hasZones && (
+      {hasZones && simple && (
+        <div data-testid="drop-chips" style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ color: C.muted2, fontSize: 12 }}>{dragging ? 'Drop on a section:' : 'Drag a photo onto a section to add it:'}</span>
+          {dropZones!.map((zone) => {
+            const over = dragOverZone === zone.section
+            return (
+              <span
+                key={zone.section}
+                {...dropProps(zone)}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 999, fontSize: 12, fontWeight: 700,
+                  padding: dragging ? '14px 18px' : '4px 11px', minWidth: dragging ? 96 : 0,
+                  border: `1px ${dragging ? 'dashed' : 'solid'} ${over ? C.cyan : dragging ? C.cyanBorder : C.border}`,
+                  background: over ? C.cyanSoft : 'transparent', color: over || dragging ? C.cyan : C.muted, transition: 'padding .12s ease',
+                }}
+              >
+                {zone.label}
+              </span>
+            )
+          })}
+        </div>
+      )}
+
+      {hasZones && !simple && (
         <div style={{ marginTop: 14 }}>
           <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 8 }}>
             Drag an asset onto a section to add it
@@ -759,19 +1040,7 @@ export function DiscoveredAssetGrid({
             {dropZones!.map((zone) => (
               <div
                 key={zone.section}
-                data-drop-section={zone.section}
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  e.dataTransfer.dropEffect = 'move'
-                  setDragOverZone(zone.section)
-                }}
-                onDragLeave={() => setDragOverZone((current) => (current === zone.section ? null : current))}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  setDragOverZone(null)
-                  const id = e.dataTransfer.getData(DRAG_MIME)
-                  if (id) onDropToSection!(id, zone.section)
-                }}
+                {...dropProps(zone)}
                 style={{
                   minHeight: 54,
                   borderRadius: 10,

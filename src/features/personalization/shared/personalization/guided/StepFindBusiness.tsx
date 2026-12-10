@@ -1,22 +1,24 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { deriveVideoRoles } from '../roleSuggestions'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
-import { Building2, Globe, MapPin, Search, Star } from 'lucide-react'
+import { Building2, Globe, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { BUSINESS_NICHES } from '../businessNiches'
 import { ownershipBadgeStyle, ownershipLabel } from '../ownershipBadge'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from '../websiteClassification'
 import type { BusinessOwnership, DiscoveredAsset } from '../types'
-import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
+import { DiscoveredAssetGrid, discoveredAssetDisplayUrl, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
 import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
-import { BusinessProfilePanel } from '../BusinessProfilePanel'
+import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
+import { isExpired } from '../beamProfileContent'
+import { FoundContentTabs } from './FoundContentTabs'
+import { requestFullscreenOnce } from '../modalFullscreen'
 import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
-import { SocialIcons } from '../SocialIcons'
 import { foundSocialLinks } from './foundSocialLinks'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
 
@@ -148,6 +150,25 @@ export function StepFindBusiness({
     (asset) => asset.selected && !asset.rejected
   ).length
 
+  // A visitor who is not signed in can still use the photos in this video; only saving them to the library needs an account.
+  const signInNeeded = Boolean(discoveryError && /authentication required|please sign in/i.test(discoveryError))
+  const showFoundTabs = discoveredCount > 0 || discoveredAssets.some((a) => a.rejected) || discoveryStatus === 'discovering' || (!isAnonymous && Boolean(discoveredProfile))
+  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length
+  const ready: ReadyItem[] = [
+    { label: 'Logos', count: logoCount, none: 'No logo found yet' },
+    { label: 'Photos', count: nonLogoCount, none: 'No photos found yet' },
+    ...(!isAnonymous && discoveredProfile
+      ? [
+          { label: 'Services & products', count: (discoveredProfile.services ?? []).length + (discoveredProfile.products ?? []).length, none: 'No services published' },
+          { label: 'Offers', count: (discoveredProfile.offers ?? []).filter((o) => !isExpired(o.valid_until)).length, none: 'No current offers published' },
+        ]
+      : []),
+  ]
+  // Going full screen once, the first time results arrive: there is a lot to look at. Never repeated after the person leaves it.
+  useEffect(() => {
+    if (discoveryStatus === 'reviewing' && discoveredCount > 0) requestFullscreenOnce()
+  }, [discoveryStatus, discoveredCount])
+
   const researchSummary = useMemo(() => {
     if (!research || research.status !== 'done' || !research.result) return null
     const result = research.result
@@ -196,8 +217,8 @@ export function StepFindBusiness({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <ResumeProjectBanner />
-      <div>
+      <div style={{ order: -3 }}><ResumeProjectBanner /></div>
+      <div style={{ order: -2 }}>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>Find your business</h2>
         <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
           Search for your business, enter its website, or pick a saved profile. SmartVid AI uses what your
@@ -470,156 +491,132 @@ export function StepFindBusiness({
       {/* Shown whenever there is something to report. "Find business assets"
           runs discovery from a typed website alone, with no business name, so
           gating this panel on the name hid the found assets, the progress
-          badge and any error: the visitor saw nothing at all. */}
+          badge and any error: the visitor saw nothing at all.
+          Two calm columns: who the business is (left) and what was found
+          (right, as tabs). The modal goes full screen the first time results
+          arrive, because there is a lot to look at. */}
       {(businessName || discoveredAssets.length > 0 || discoveryStatus === 'discovering' || discoveryError) && (
-        <div style={{ ...panelStyle, border: `1px solid ${C.cyanBorder}` }}>
+        <div data-testid="what-we-found" role="region" aria-label="What we found" style={{ order: showFoundTabs ? -1 : 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <Building2 size={15} color={C.cyan} />
             <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>
               What we found
             </h3>
-            {discoveryStatus === 'discovering' && <span style={badgeStyle('cyan')}>Finding assets…</span>}
           </div>
-          {discoveryError && discoveredCount === 0 && (
+          {discoveryError && discoveredCount === 0 && !signInNeeded && (
             <p role="alert" style={{ margin: '0 0 10px', color: C.danger, fontSize: 12 }}>{discoveryError}</p>
           )}
           {selectedBusiness && <BusinessDetailsCard business={selectedBusiness} client={clientForm} />}
-          <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 10 }}>
-            {businessName && (
-              <div>
-                <div style={labelStyle}>Business</div>
-                <div style={{ color: C.text, fontSize: 13, fontWeight: 700 }}>{businessName}</div>
-              </div>
-            )}
-            {clientForm.industry && (
-              <div>
-                <div style={labelStyle}>Industry</div>
-                <div style={{ color: C.text, fontSize: 13 }}>{clientForm.industry}</div>
-              </div>
-            )}
-            {clientForm.location && (
-              <div>
-                <div style={labelStyle}>Location</div>
-                <div style={{ color: C.text, fontSize: 13, display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <MapPin size={12} color={C.muted} /> {clientForm.location}
-                </div>
-              </div>
-            )}
-            {clientForm.phone && (
-              <div>
-                <div style={labelStyle}>Phone</div>
-                <div style={{ color: C.text, fontSize: 13 }}>{clientForm.phone}</div>
-              </div>
-            )}
-            {website && (
-              <div>
-                <div style={labelStyle}>Website</div>
-                <div style={{ color: C.text, fontSize: 13, wordBreak: 'break-all' }}>{website}</div>
-              </div>
-            )}
-            <div>
-              <div style={labelStyle}>Logo found</div>
-              <div style={{ color: logoCount > 0 ? C.green : C.muted, fontSize: 13 }}>
-                {logoCount > 0 ? `Yes — ${logoCount} logo${logoCount === 1 ? '' : 's'}` : 'Not yet — you can add one in Advanced Editing'}
-              </div>
+          <div
+            className={showFoundTabs ? 'grid grid-cols-1 lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]' : 'grid grid-cols-1'}
+            style={{ gap: 16, alignItems: 'start' }}
+          >
+            <div className="lg:sticky lg:top-2" style={{ minWidth: 0 }}>
+              <FoundBusinessCard
+                name={businessName}
+                industry={clientForm.industry}
+                location={clientForm.location}
+                logoUrl={discoveredLogos[0] ? discoveredAssetDisplayUrl(discoveredLogos[0]) : researchSummary?.logoUrl || undefined}
+                phone={clientForm.phone}
+                website={website}
+                title={researchSummary?.title}
+                description={researchSummary?.description}
+                socialLinks={foundSocial.links}
+                socialTitles={foundSocial.titles}
+                found={discoveredCount > 0 || Boolean(discoveredProfile)}
+                discovering={discoveryStatus === 'discovering'}
+                ready={ready}
+                onSave={() => saveClient()}
+                onRefresh={!isAnonymous && website.trim() ? () => { void runDiscoveryWorkflow(website.trim()) } : undefined}
+              />
             </div>
-            {discoveredCount > 0 && (
-              <div>
-                <div style={labelStyle}>Assets found</div>
-                <div style={{ color: C.text, fontSize: 13 }}>{discoveredCount} ready to review</div>
+
+            {showFoundTabs && (
+              <div style={{ ...panelStyle, border: `1px solid ${C.cyanBorder}`, minWidth: 0 }}>
+                <FoundContentTabs
+                  profile={isAnonymous ? null : discoveredProfile}
+                  photoCount={discoveredCount}
+                  photosTabAlways={discoveredAssets.length > 0}
+                  assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined}
+                  saved={savedProfile && !isAnonymous ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null}
+                  discovering={discoveryStatus === 'discovering'}
+                  onApply={!isAnonymous ? applyProfileFact : undefined}
+                  client={clientForm}
+                  onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
+                  photos={
+                    <div data-testid="discovered-assets">
+                      {/* The same grid and handlers as Advanced Editing, in its calmer presentation. */}
+                      <DiscoveredAssetGrid
+                        variant="simple"
+                        assets={discoveredAssets}
+                        onToggle={toggleDiscoveredAssetSelection}
+                        onRemove={rejectDiscoveredAsset}
+                        onCategoryChange={updateDiscoveredAssetCategory}
+                        onEdit={onEditAsset}
+                        onRevert={revertDiscoveredAssetEdit}
+                        cutout={autoCutout}
+                        onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
+                        onRemoveFromSection={removeDiscoveredAssetFromSection}
+                        onRestoreAll={() => setDiscoveredAssets(discoveredAssets.map((a) => ({ ...a, rejected: false })))}
+                        dropZones={SIMPLE_MODE_DROP_ZONES}
+                        onDropToSection={(id, section) => {
+                          moveDiscoveredAssetToSection(id, section)
+                          void importDiscoveredAssets({ ids: [id], section })
+                        }}
+                      />
+                      <AssetIntelligencePanel />
+                      {signInNeeded && (
+                        <p data-testid="sign-in-note" style={{ margin: '12px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
+                          Sign in to keep these photos in your library. You can still use them in this video.
+                        </p>
+                      )}
+                    </div>
+                  }
+                />
               </div>
             )}
           </div>
 
-          {researchSummary && (researchSummary.title || researchSummary.description) && (
-            <div style={{ ...softPanelStyle, marginTop: 12 }}>
-              {researchSummary.title && <div style={{ color: C.text, fontSize: 13, fontWeight: 700 }}>{researchSummary.title}</div>}
-              {researchSummary.description && (
-                <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>{researchSummary.description}</p>
-              )}
-            </div>
+          {!isAnonymous && discoveryStatus === 'reviewing' && (
+            <SuggestedReplacementsPanel
+              assets={discoveredAssets}
+              profile={discoveredProfile}
+              client={clientForm}
+              onUseAsset={(id, section) => { void importDiscoveredAssets({ ids: [id], section }) }}
+              onUseText={(field, text) => updateClientForm({ ...clientForm, [field]: text })}
+              colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
+            />
           )}
 
-          {hasFoundSocial && (
-            <div data-testid="pz-found-social" style={{ ...softPanelStyle, marginTop: 12, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={labelStyle}>Social media found</span>
-              <SocialIcons size={18} name={businessName} links={foundSocial.links} titles={foundSocial.titles} />
-            </div>
-          )}
-
-          {/* ── Inline discovery review ────────────────────────────────────
-              The customer reviews and imports the discovered assets HERE,
-              without being sent to Advanced Editing. This is the same
-              provider flow the advanced view uses (toggle selection +
-              importDiscoveredAssets); only the presentation is guided. */}
           {(discoveredCount > 0 || discoveredAssets.some((a) => a.rejected)) && (
-            <div style={{ ...softPanelStyle, marginTop: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-                <h4 style={{ margin: 0, fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>
-                  Discovered assets
-                </h4>
-                <span style={badgeStyle('cyan')}>
-                  {selectedDiscoveredCount} of {discoveredCount} selected
-                </span>
+            <div
+              data-testid="found-action-dock"
+              style={{ position: 'sticky', bottom: 0, zIndex: 5, marginTop: 16, padding: '12px 16px', borderRadius: 14, border: `1px solid ${C.borderStrong}`, background: C.modal, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'space-between' }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <div style={{ color: C.muted, fontSize: 12 }}>Nothing changes in your video until you press Use.</div>
+                {discoveryStatus === 'importing' && <div style={{ color: C.cyan, fontSize: 12 }}>Importing assets…</div>}
+                {discoveryError && !signInNeeded && (
+                  <div style={{ color: C.danger, fontSize: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span>{discoveryError}</span>
+                    <button type="button" onClick={() => importDiscoveredAssets()} style={{ ...secondaryButtonStyle, minHeight: 28 }}>Retry</button>
+                  </div>
+                )}
+                {discoveryError && /failed to upload/i.test(discoveryError) && (
+                  <div style={{ color: C.muted, fontSize: 11, lineHeight: 1.5 }}>
+                    The selected assets are in this session and can still be used to personalize the video. Retry to save them to your library.
+                  </div>
+                )}
+                {importConfirmation && (
+                  <div style={{ color: importConfirmation.count > 0 ? C.green : C.danger, fontSize: 12 }}>
+                    {importConfirmation.count > 0
+                      ? `${importConfirmation.count} asset${importConfirmation.count === 1 ? '' : 's'} added${importConfirmation.clientName ? ` to ${importConfirmation.clientName}` : ''}.`
+                      : 'The selected assets could not be added.'}
+                  </div>
+                )}
               </div>
-              {/* The same grid as Advanced Editing: every asset, grouped by
-                  category, with select, remove / restore, category, Edit with
-                  AI, full-screen viewer, and drag onto a section. */}
-              <DiscoveredAssetGrid
-                assets={discoveredAssets}
-                onToggle={toggleDiscoveredAssetSelection}
-                onRemove={rejectDiscoveredAsset}
-                onCategoryChange={updateDiscoveredAssetCategory}
-                onEdit={onEditAsset}
-                onRevert={revertDiscoveredAssetEdit}
-                cutout={autoCutout}
-                onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
-                onRemoveFromSection={removeDiscoveredAssetFromSection}
-                onRestoreAll={() => setDiscoveredAssets(discoveredAssets.map((a) => ({ ...a, rejected: false })))}
-                dropZones={SIMPLE_MODE_DROP_ZONES}
-                onDropToSection={(id, section) => {
-                  moveDiscoveredAssetToSection(id, section)
-                  void importDiscoveredAssets({ ids: [id], section })
-                }}
-              />
-              <AssetIntelligencePanel />
-              {discoveryStatus === 'importing' && (
-                <p style={{ margin: '8px 0 0', color: C.cyan, fontSize: 11 }}>Importing assets…</p>
-              )}
-              {discoveryError && (
-                <p style={{ margin: '8px 0 0', color: C.danger, fontSize: 11, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span>{discoveryError}</span>
-                  <button type="button" onClick={() => importDiscoveredAssets()} style={{ ...secondaryButtonStyle, minHeight: 28 }}>
-                    Retry
-                  </button>
-                </p>
-              )}
-              {importConfirmation && (
-                <p style={{ margin: '8px 0 0', color: importConfirmation.count > 0 ? C.green : C.danger, fontSize: 11 }}>
-                  {importConfirmation.count > 0
-                    ? `${importConfirmation.count} asset${importConfirmation.count === 1 ? '' : 's'} added${importConfirmation.clientName ? ` to ${importConfirmation.clientName}` : ''}.`
-                    : 'The selected assets could not be added.'}
-                </p>
-              )}
-              {discoveryError && /failed to upload/i.test(discoveryError) && (
-                <p style={{ margin: '6px 0 0', color: C.muted, fontSize: 10, lineHeight: 1.5 }}>
-                  The selected assets are in this session and can still be used to personalize the video. Retry to
-                  save them to your library.
-                </p>
-              )}
-              <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={() => importDiscoveredAssets()}
-                  disabled={selectedDiscoveredCount === 0 || discoveryStatus === 'importing'}
-                  style={{
-                    ...primaryButtonStyle,
-                    minHeight: 34,
-                    opacity: selectedDiscoveredCount === 0 || discoveryStatus === 'importing' ? 0.5 : 1,
-                  }}
-                >
-                  {discoveryStatus === 'importing' ? 'Importing…' : `Use ${selectedDiscoveredCount || 'selected'} asset${selectedDiscoveredCount === 1 ? '' : 's'}`}
-                </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={badgeStyle('cyan')}>{selectedDiscoveredCount} of {discoveredCount} selected</span>
                 {!isAnonymous && (
                   <button
                     type="button"
@@ -630,55 +627,25 @@ export function StepFindBusiness({
                     }}
                     disabled={cutoutIds.length === 0 || discoveryStatus === 'importing'}
                     title={cutoutIds.length === 0 ? 'No cutouts are ready yet' : 'Adds every cutout to your assets. The video uses your logo and first 2 products.'}
-                    style={{
-                      ...secondaryButtonStyle,
-                      minHeight: 34,
-                      opacity: cutoutIds.length === 0 || discoveryStatus === 'importing' ? 0.5 : 1,
-                    }}
+                    style={{ ...secondaryButtonStyle, minHeight: 36, opacity: cutoutIds.length === 0 || discoveryStatus === 'importing' ? 0.5 : 1 }}
                   >
                     {`Add all cutouts to assets (${cutoutIds.length})`}
                   </button>
                 )}
+                <button type="button" onClick={() => setViewMode('advanced')} style={{ ...secondaryButtonStyle, minHeight: 36 }}>
+                  Review in Advanced Editing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => importDiscoveredAssets()}
+                  disabled={selectedDiscoveredCount === 0 || discoveryStatus === 'importing'}
+                  style={{ ...primaryButtonStyle, minHeight: 36, opacity: selectedDiscoveredCount === 0 || discoveryStatus === 'importing' ? 0.5 : 1 }}
+                >
+                  {discoveryStatus === 'importing' ? 'Importing…' : `Use ${selectedDiscoveredCount || 'selected'} asset${selectedDiscoveredCount === 1 ? '' : 's'}`}
+                </button>
               </div>
             </div>
           )}
-
-          {!isAnonymous && applyProfileFact && (
-            <>
-              <BusinessProfilePanel
-                profile={discoveredProfile}
-                saved={savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null}
-                onApply={applyProfileFact}
-                assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined}
-                client={clientForm}
-                onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
-                onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined}
-                onSave={() => saveClient()}
-                colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
-              />
-              {discoveryStatus === 'reviewing' && (
-                <SuggestedReplacementsPanel
-                  assets={discoveredAssets}
-                  profile={discoveredProfile}
-                  client={clientForm}
-                  onUseAsset={(id, section) => { void importDiscoveredAssets({ ids: [id], section }) }}
-                  onUseText={(field, text) => updateClientForm({ ...clientForm, [field]: text })}
-                  colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
-                />
-              )}
-            </>
-          )}
-
-          <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-            <button type="button" onClick={() => saveClient()} style={{ ...secondaryButtonStyle, minHeight: 36 }}>
-              Save this business
-            </button>
-            {discoveredCount > 0 && (
-              <button type="button" onClick={() => setViewMode('advanced')} style={{ ...secondaryButtonStyle, minHeight: 36 }}>
-                Review assets in Advanced Editing
-              </button>
-            )}
-          </div>
         </div>
       )}
     </div>

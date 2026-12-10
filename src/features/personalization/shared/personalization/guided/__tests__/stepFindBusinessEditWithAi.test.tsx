@@ -39,6 +39,11 @@ const ASSETS = [
 let root: Root | null = null
 let container: HTMLDivElement | null = null
 
+/** Opens every photo's menu so its actions can be found. */
+async function openAllMenus(view: HTMLElement) {
+  for (const b of Array.from(view.querySelectorAll('[aria-label="More actions"]'))) await act(async () => (b as HTMLButtonElement).click())
+}
+
 async function render(onEditAsset?: (asset: DiscoveredAsset) => void, overrides: Record<string, unknown> = {}) {
   Object.assign(ctx, {
     clientForm: { businessName: "Joe's Pizza", website: 'https://joes-pizza.example' },
@@ -73,9 +78,11 @@ describe('StepFindBusiness: Edit with AI', () => {
     const onEditAsset = vi.fn()
     const view = await render(onEditAsset)
 
-    const buttons = Array.from(view.querySelectorAll('button')).filter((b) => b.textContent === 'Edit with AI')
-    // The blob: preview cannot be sent to the editor, so it gets no button.
-    // One per editable asset, in the grid's category order (logo, storefront).
+    // Each photo's actions live in its small menu.
+    await openAllMenus(view)
+    const buttons = Array.from(view.querySelectorAll('[role="menuitem"]')).filter((b) => b.textContent === 'Edit with AI') as HTMLElement[]
+    // The blob: preview cannot be sent to the editor, so it gets no entry.
+    // One per editable asset, in the grid's order (logo, storefront).
     expect(buttons).toHaveLength(2)
 
     await act(async () => buttons[1].click())
@@ -87,10 +94,11 @@ describe('StepFindBusiness: Edit with AI', () => {
   it('offers no Edit with AI when no editor handler is given (anonymous session)', async () => {
     const view = await render(undefined)
 
-    const buttons = Array.from(view.querySelectorAll('button')).filter((b) => b.textContent === 'Edit with AI')
+    await openAllMenus(view)
+    const buttons = Array.from(view.querySelectorAll('[role="menuitem"]')).filter((b) => b.textContent === 'Edit with AI')
     expect(buttons).toHaveLength(0)
     // Review and import still work without it.
-    expect(view.textContent).toContain('Discovered assets')
+    expect(view.textContent).toContain('Photos')
   })
 })
 
@@ -129,6 +137,7 @@ describe('StepFindBusiness: full discovered-asset grid', () => {
     const rejectDiscoveredAsset = vi.fn()
     const view = await render(undefined, { discoveredAssets: many, rejectDiscoveredAsset })
 
+    await act(async () => (view.querySelector('[aria-label="More actions"]') as HTMLButtonElement).click())
     await act(async () => (view.querySelector('[aria-label="Remove"]') as HTMLButtonElement).click())
 
     expect(rejectDiscoveredAsset).toHaveBeenCalledWith('p0')
@@ -195,8 +204,9 @@ describe('StepFindBusiness: results for a website with no business name', () => 
     const view = await render(undefined, websiteOnly)
 
     expect(view.textContent).toContain('What we found')
-    expect(view.textContent).toContain('Discovered assets')
-    expect(view.textContent).toContain('3 ready to review')
+    expect(view.textContent).toContain('Photos')
+    expect(view.textContent).toContain('Logos 1')
+    expect(view.textContent).toContain('3 of 3 selected')
   })
 
   it('shows the progress badge while discovery runs', async () => {
