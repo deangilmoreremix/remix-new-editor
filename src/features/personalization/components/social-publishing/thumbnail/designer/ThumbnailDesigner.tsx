@@ -19,6 +19,9 @@ import type { PictureTool } from './PictureTools';
 import { runAiTool, runFreeTool } from './pictureTools';
 import BackgroundControls from './BackgroundControls';
 import EditRegionPanel from './EditRegionPanel';
+import PersonalizePanel from './PersonalizePanel';
+import QualityPanel from './QualityPanel';
+import type { ThumbData } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -34,6 +37,8 @@ export interface DesignerResult {
 }
 
 export interface ThumbnailDesignerProps {
+  /** Contact/business values (same personalization schema) to start the Personalize tab with; optional. */
+  personalization?: Partial<ThumbData>;
   /** A saved design to continue; otherwise a new one is started from the other props. */
   initialProject?: DesignProject | null;
   /** The chosen concept picture, used as the background of a new design. */
@@ -53,7 +58,7 @@ export interface ThumbnailDesignerProps {
   onCancel?: () => void;
 }
 
-type Tab = 'layers' | 'background' | 'checks';
+type Tab = 'layers' | 'personalize' | 'background' | 'checks';
 const SHAPES: { shape: ShapeType; label: string }[] = [
   { shape: 'arrow', label: 'Arrow' }, { shape: 'circle', label: 'Circle' }, { shape: 'badge', label: 'Badge' }, { shape: 'rect', label: 'Box' }, { shape: 'divider', label: 'Divider' },
 ];
@@ -95,7 +100,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
   );
 }
 
-export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
   const [project, setProject] = useState<DesignProject>(() => {
     const saved = sanitizeProject(initialProject);
     if (saved) return saved;
@@ -327,6 +332,7 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
   }, [assets, loadErrors, format, onDone, neededSources]);
 
   const tabs: { id: Tab; label: string }[] = [
+    { id: 'personalize', label: 'Personalize' },
     { id: 'layers', label: 'Layers' },
     { id: 'background', label: 'Background' },
     { id: 'checks', label: warnings.length ? `Checks (${warnings.length})` : 'Checks' },
@@ -396,6 +402,11 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
             ))}
           </div>
 
+          {tab === 'personalize' && (
+            <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize">
+              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
+            </div>
+          )}
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
               <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
@@ -414,6 +425,7 @@ export default function ThumbnailDesigner({ initialProject, backgroundImageUrl, 
           )}
           {tab === 'checks' && (
             <div role="tabpanel" id="designer-panel-checks" aria-labelledby="designer-tab-checks" className="space-y-2" data-testid="designer-checks">
+              <QualityPanel project={project} measure={measure} />
               {warnings.length === 0 && brokenPictures.length === 0 && (
                 <p className="flex items-center gap-2 text-[11px] text-emerald-300"><CheckCircle2 size={13} />Looks good: text fits, is readable and stays inside the safe area.</p>
               )}

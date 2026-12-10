@@ -1,0 +1,56 @@
+import React from 'react'
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import PersonalizePanel from '../PersonalizePanel'
+import QualityPanel from '../QualityPanel'
+import { compileThumbnail, TEMPLATES, SAMPLE_DATA } from '../personalized'
+
+const measure = (t: string, f: string) => t.length * Number(/(\d+)px/.exec(f)?.[1] ?? 16) * 0.55
+
+describe('Personalize panel', () => {
+  it('lists all 30 templates, searches and filters them', () => {
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
+    expect(screen.getAllByTestId(/^ptemplate-/).length).toBeGreaterThanOrEqual(30)
+    fireEvent.change(screen.getByLabelText('Search templates'), { target: { value: 'qr scan' } })
+    expect(screen.getByTestId('ptemplate-qr-card')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Search templates'), { target: { value: 'zzzz' } })
+    expect(screen.getByText(/No template matches/)).toBeTruthy()
+  })
+  it('applies a template with the typed name, no tokens, and says what is missing', () => {
+    const onApply = vi.fn()
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={onApply} />)
+    fireEvent.change(screen.getByLabelText(/First name/), { target: { value: 'Priya' } })
+    fireEvent.change(screen.getByLabelText(/Business name/), { target: { value: 'Nair Dental' } })
+    fireEvent.click(screen.getAllByLabelText('Use Personal greeting')[0])
+    expect(onApply).toHaveBeenCalledTimes(1)
+    const [project, info] = onApply.mock.calls[0]
+    const texts = project.layers.filter((l: any) => l.kind === 'text').map((l: any) => l.text).join(' | ')
+    expect(texts).toContain('Hi Priya!'); expect(texts).toContain('Nair Dental'); expect(texts).not.toMatch(/\{\{|Sample|Alex/)
+    expect(project.layers.some((l: any) => /preview/i.test(l.name))).toBe(false)
+    expect(info.missing).toContain('presenter')
+    expect(screen.getByTestId('personalize-applied').textContent).toMatch(/presenter/)
+  })
+  it('never applies the sample prospect as if it were real', () => {
+    const onApply = vi.fn()
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={onApply} />)
+    fireEvent.click(screen.getAllByLabelText('Use Website spotlight')[0])
+    const texts = onApply.mock.calls[0][0].layers.filter((l: any) => l.kind === 'text').map((l: any) => l.text).join(' ')
+    expect(texts).not.toMatch(/Alex|Sample Business|example\.com/)
+  })
+  it('rejects a non-image upload with a clear message', async () => {
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
+    const input = screen.getByLabelText('Upload website screenshot') as HTMLInputElement
+    fireEvent.change(input, { target: { files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] } })
+    expect((await screen.findByRole('alert')).textContent).toMatch(/PNG, JPEG or WebP/)
+  })
+})
+
+describe('Quality panel', () => {
+  it('shows the score, unmeasured categories and the no-CTR disclaimer', () => {
+    const p = compileThumbnail(TEMPLATES[0], { ...SAMPLE_DATA, isSample: false }, { width: 1280, height: 720, measure }).project
+    render(<QualityPanel project={p} measure={measure} />)
+    expect(screen.getByLabelText(/Design quality \d+ out of 100/)).toBeTruthy()
+    expect(screen.getAllByText('not measured').length).toBeGreaterThan(0)
+    expect(screen.getByText(/does not predict opens or clicks/)).toBeTruthy()
+  })
+})

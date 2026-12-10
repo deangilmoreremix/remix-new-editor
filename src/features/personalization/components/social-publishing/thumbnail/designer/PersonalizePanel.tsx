@@ -1,0 +1,145 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, Sparkles, Upload } from 'lucide-react';
+import { type DesignProject, type Measure } from './model';
+import { renderProject } from './render';
+import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
+import { chip, inputStyle } from './designerUi';
+import {
+  CATEGORIES, SAMPLE_DATA, compileThumbnail, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+} from './personalized';
+
+type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo';
+type Pic = { src: string; w: number; h: number };
+const PIC_FIELDS: { key: PicKey; label: string }[] = [
+  { key: 'screenshotUrl', label: 'Website screenshot' }, { key: 'presenterUrl', label: 'Presenter photo' }, { key: 'logoUrl', label: 'Business logo' },
+  { key: 'photo', label: 'Business photo' }, { key: 'contactPhotoUrl', label: 'Contact photo' },
+];
+
+export interface PersonalizePanelProps {
+  width: number;
+  height: number;
+  measure: Measure;
+  /** Contact/business values from the Personalization Modal or Lead Finder (same schema; see personalized/data.ts toThumbData). */
+  initialData?: Partial<ThumbData>;
+  onApply: (project: DesignProject, info: { template: ThumbTemplate; missing: string[] }) => void;
+}
+
+function Preview({ tpl, data, width, height, measure, sizes }: { tpl: ThumbTemplate; data: ThumbData; width: number; height: number; measure: Measure; sizes: Record<string, { w: number; h: number }> }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const cssW = 220;
+  const pxW = 440;
+  const pxH = Math.round((pxW * height) / width);
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    // The preview is the real renderer on the real compiled project; stand-ins are drawn only for pictures not supplied yet.
+    const c = compileThumbnail(tpl, data, { width: pxW, height: pxH, measure, placeholders: true, assetSizes: sizes });
+    renderProject(ctx, c.project, {});
+  }, [tpl, data, pxW, pxH, measure, sizes]);
+  return <canvas ref={ref} width={pxW} height={pxH} aria-label={`${tpl.name} preview`} className="block rounded-md" style={{ width: cssW, maxWidth: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, background: '#000' }} />;
+}
+
+export default function PersonalizePanel({ width, height, measure, initialData, onApply }: PersonalizePanelProps) {
+  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '' });
+  const [pics, setPics] = useState<Partial<Record<PicKey, Pic>>>({});
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category | 'All'>('All');
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [applied, setApplied] = useState<string | null>(null);
+
+  const data: ThumbData = useMemo(() => {
+    const hasAny = Object.values(form).some(Boolean) || Object.keys(pics).length > 0;
+    const base = hasAny ? { ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' } : SAMPLE_DATA;
+    let domain = '';
+    try { if (form.website.trim()) domain = new URL(/^[a-z]+:\/\//i.test(form.website.trim()) ? form.website.trim() : `https://${form.website.trim()}`).hostname.replace(/^www\./, ''); } catch { /* not a URL */ }
+    const hex = /^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '';
+    return {
+      ...base, firstName: form.firstName.trim(), fullName: form.firstName.trim(), businessName: form.businessName.trim(), website: form.website.trim(), domain,
+      industry: form.industry.trim(), offer: form.offer.trim(), cta: form.cta.trim(), brandColor: hex,
+      logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
+      photoUrls: pics.photo ? [pics.photo.src] : [],
+    };
+  }, [form, pics]);
+  const sizes = useMemo(() => Object.fromEntries(Object.values(pics).filter(Boolean).map((p) => [p!.src, { w: p!.w, h: p!.h }])), [pics]);
+
+  const list = useMemo(() => searchTemplates(query, { category }), [query, category]);
+  const suggestions = useMemo(() => recommendTemplates(data, { aspect: width / height > 1.2 ? 'wide' : width / height < 0.8 ? 'tall' : 'square', channel: 'email' }, 4), [data, width, height]);
+
+  const upload = async (key: PicKey, file: File) => {
+    setError(null);
+    try {
+      if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) throw new Error('Use a PNG, JPEG or WebP picture.');
+      const src = await fileToDataUrl(file);
+      const img = await loadImage(src);
+      const s = naturalSize(img);
+      setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h } }));
+    } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
+  };
+
+  const apply = (tpl: ThumbTemplate) => {
+    if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
+    const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });
+    onApply(c.project, { template: tpl, missing: c.missing });
+    setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (upload one above and apply again).` : ''}`);
+  };
+
+  const field = (label: string, key: keyof typeof form, ph: string) => (
+    <label className="block text-[10px] text-white/50">{label}
+      <input value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} placeholder={ph} maxLength={120} className="mt-0.5 w-full rounded-lg px-2 py-1.5 text-[11px]" style={inputStyle} />
+    </label>
+  );
+  const card = (tpl: ThumbTemplate, why?: string[]) => (
+    <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+      <Preview tpl={tpl} data={data} width={width} height={height} measure={measure} sizes={sizes} />
+      <span className="mt-1 block text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
+      <span className="block text-[10px] text-white/45">{why?.length ? why.join(' · ') : tpl.description}</span>
+    </button>
+  );
+
+  return (
+    <div className="space-y-3" data-testid="personalize-panel">
+      <p className="text-[10px] text-white/45">Free: drawn in your browser, no AI credits. Fill in what you know; anything left empty is simply left off, never invented.</p>
+      <div className="grid grid-cols-2 gap-2">
+        {field('First name', 'firstName', 'e.g. Priya')}
+        {field('Business name', 'businessName', 'e.g. Nair Dental')}
+        {field('Website', 'website', 'nairdental.com')}
+        {field('Industry', 'industry', 'e.g. dental, restaurant')}
+        {field('Offer', 'offer', 'e.g. Free first consult')}
+        {field('Call to action', 'cta', 'e.g. Watch your video')}
+        <label className="block text-[10px] text-white/50">Brand colour
+          <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '#2563eb'} onChange={(e) => setForm((f) => ({ ...f, brandColor: e.target.value }))} aria-label="Brand colour" className="mt-0.5 h-7 w-full rounded-lg" />
+        </label>
+        {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {PIC_FIELDS.map((f) => (
+          <label key={f.key} className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#d9ff00]" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pics[f.key] ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
+            <Upload size={11} />{pics[f.key] ? `${f.label} ✓` : f.label}
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`Upload ${f.label.toLowerCase()}`} onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(f.key, file); e.target.value = ''; }} />
+          </label>
+        ))}
+      </div>
+      {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
+      {notice && <p role="status" className="text-[10px] text-amber-200">{notice}</p>}
+      {applied && <p role="status" data-testid="personalize-applied" className="text-[10px] text-emerald-300">{applied}</p>}
+
+      <div>
+        <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Sparkles size={12} />Suggested for this contact</h4>
+        <p className="mb-1.5 text-[10px] text-white/40">Picked by simple rules from the industry and the pictures you have. Not AI.</p>
+        <div className="grid grid-cols-2 gap-2">{suggestions.map((r) => card(r.template, r.reasons))}</div>
+      </div>
+
+      <div>
+        <h4 className="mb-1.5 text-[11px] font-semibold text-white/80">All 30 templates</h4>
+        <div className="relative mb-2"><Search size={12} className="absolute left-2 top-2 text-white/40" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: restaurant, website, offer…" aria-label="Search templates" className="w-full rounded-lg py-1.5 pl-7 pr-2 text-[11px]" style={inputStyle} /></div>
+        <div className="mb-2 flex flex-wrap gap-1" role="radiogroup" aria-label="Template category">
+          {(['All', ...CATEGORIES] as const).map((c) => <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className="rounded-full px-2 py-0.5 text-[10px]" style={chip(category === c)}>{c}</button>)}
+        </div>
+        {list.length === 0 ? <p className="text-[11px] text-white/45">No template matches &ldquo;{query}&rdquo;. Try a shorter word, or choose All.</p> : <div className="grid grid-cols-2 gap-2">{list.map((t) => card(t))}</div>}
+      </div>
+    </div>
+  );
+}
