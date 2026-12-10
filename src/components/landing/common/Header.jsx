@@ -13,6 +13,7 @@
 import { navigate } from "../../../lib/router.js";
 import { guideHrefFor } from '../guideLinks.js';
 import { createSmartVidLogo } from '../../brand/SmartVidLogo.js';
+import { scrollToLazySection } from './scrollToLazy.js';
 
 // The standalone landing route never calls initRouter() (src/main.js returns
 // early before the app shell is built), so the in-app navigate() is a no-op
@@ -49,6 +50,7 @@ function navigateOrReload(route, params = {}) {
 // adds the small "New" pill on the landing page header.
 const NAV_ITEMS = [
   { label: 'Guides',        href: '/studios/' },
+  { label: 'Pick your outcome', href: '/#studio-goals', lazyAnchor: ['studio-goals', 'studio-goals'] },
   { label: 'Explore',       route: 'explore' },
   { label: 'Image',         route: 'image' },
   { label: 'Video',         route: 'video' },
@@ -99,6 +101,16 @@ function buildNavLink(item) {
   }
   if (href) {
     a.href = href;
+    // On the landing page the target is a lazy section: scroll to it (or its placeholder) instead of
+    // reloading. Anywhere else (sign-in, guides) the plain /#id link navigates to the landing page.
+    if (item.lazyAnchor) {
+      a.addEventListener('click', (e) => {
+        if (window.location.pathname !== '/') return;
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        scrollToLazySection(...item.lazyAnchor);
+      });
+    }
     return a;
   }
   a.href = `/${item.route}`;

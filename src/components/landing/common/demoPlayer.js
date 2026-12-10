@@ -21,7 +21,8 @@ export function tourFor(slug) {
   const key = GUIDE_VIDEOS.studios?.[slug] ? slug : TOUR_ALIASES[slug];
   const t = GUIDE_VIDEOS.studios?.[key];
   if (!t) return null;
-  const base = `${GUIDE_VIDEOS.base}/${key}`;
+  // A studio can host its own tour (e.g. base '/guides'), the same rule the guide pages use.
+  const base = `${t.base || GUIDE_VIDEOS.base}/${key}`;
   return { seconds: t.seconds, mp4: `${base}/tour.mp4`, poster: `${base}/poster.webp`, captions: `${base}/captions.vtt` };
 }
 
