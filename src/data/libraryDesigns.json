@@ -4418,8 +4418,9 @@
     "source": "HyperFrames",
     "name": "Cut the Curve",
     "description": "A velocity-matched directional hard cut: the outgoing subject accelerates with power4.in, swaps at peak velocity, and the incoming subjec…",
-    "poster": "/hyperframes/thumbs/cut-the-curve.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/cut-the-curve.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/cut-the-curve.mp4"
   },
   {
     "id": "transitions-destruction",
@@ -4427,8 +4428,9 @@
     "source": "HyperFrames",
     "name": "Destruction Transitions",
     "description": "Showcase of destructive break-apart transitions",
-    "poster": "/hyperframes/thumbs/transitions-destruction.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-destruction.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-destruction.mp4"
   },
   {
     "id": "transitions-dissolve",
@@ -4436,8 +4438,9 @@
     "source": "HyperFrames",
     "name": "Dissolve Transitions",
     "description": "Showcase of dissolve and fade transitions",
-    "poster": "/hyperframes/thumbs/transitions-dissolve.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-dissolve.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-dissolve.mp4"
   },
   {
     "id": "transitions-distortion",
@@ -4445,8 +4448,9 @@
     "source": "HyperFrames",
     "name": "Distortion Transitions",
     "description": "Showcase of warp and distortion transitions",
-    "poster": "/hyperframes/thumbs/transitions-distortion.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-distortion.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-distortion.mp4"
   },
   {
     "id": "domain-warp-dissolve",
@@ -4454,8 +4458,9 @@
     "source": "HyperFrames",
     "name": "Domain Warp Dissolve",
     "description": "Shader transition with fractal noise domain warping",
-    "poster": "/hyperframes/thumbs/domain-warp-dissolve.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/domain-warp-dissolve.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/domain-warp-dissolve.mp4"
   },
   {
     "id": "flash-through-white",

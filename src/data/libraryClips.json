@@ -796,5 +796,30 @@
     "video": "/landing/library-clips/cross-warp-morph.mp4",
     "poster": "/landing/library-clips/cross-warp-morph.jpg",
     "mode": "overlay"
+  },
+  "cut-the-curve": {
+    "video": "/landing/library-clips/cut-the-curve.mp4",
+    "poster": "/landing/library-clips/cut-the-curve.jpg",
+    "mode": "overlay"
+  },
+  "transitions-destruction": {
+    "video": "/landing/library-clips/transitions-destruction.mp4",
+    "poster": "/landing/library-clips/transitions-destruction.jpg",
+    "mode": "overlay"
+  },
+  "transitions-dissolve": {
+    "video": "/landing/library-clips/transitions-dissolve.mp4",
+    "poster": "/landing/library-clips/transitions-dissolve.jpg",
+    "mode": "overlay"
+  },
+  "transitions-distortion": {
+    "video": "/landing/library-clips/transitions-distortion.mp4",
+    "poster": "/landing/library-clips/transitions-distortion.jpg",
+    "mode": "overlay"
+  },
+  "domain-warp-dissolve": {
+    "video": "/landing/library-clips/domain-warp-dissolve.mp4",
+    "poster": "/landing/library-clips/domain-warp-dissolve.jpg",
+    "mode": "overlay"
   }
 }
