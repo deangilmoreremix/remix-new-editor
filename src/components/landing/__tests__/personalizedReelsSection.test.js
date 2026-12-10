@@ -64,6 +64,21 @@ describe('Personalized reels landing section', () => {
     expect(s.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('puts the feature chips in a closed dropdown on every card', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const cards = [...s.querySelectorAll('article[data-reel]')];
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      const reel = REELS.find((r) => r.id === card.getAttribute('data-reel'));
+      const details = card.querySelector('details[data-reel-features]');
+      expect(details).toBeTruthy();
+      expect(details.open).toBe(false);
+      expect(details.querySelectorAll('ul li')).toHaveLength(reel.features.length);
+      expect(details.querySelector('summary').textContent).toContain(`${reel.features.length} features`);
+    }
+  });
+
   it('switches to the industry reels and back', () => {
     const s = PersonalizedReelsSection();
     document.body.appendChild(s);

@@ -118,7 +118,8 @@ function createLazySection(importFn, sectionId, props = {}, index = 0) {
           section.classList.add('animate-in');
           const staggerIndex = Math.min(index, 10);
           if (staggerIndex > 0) section.classList.add('stagger-' + staggerIndex);
-          section.querySelectorAll('button').forEach((btn) => btn.classList.add('btn-enhanced'));
+          // The sound toggle positions itself (absolute, bottom-right); .btn-enhanced sets position: relative and would pull it into the frame's top-left corner.
+          section.querySelectorAll('button:not([data-sound-toggle])').forEach((btn) => btn.classList.add('btn-enhanced'));
           placeholder.replaceWith(section);
           requestAnimationFrame(() => section.classList.add('visible'));
         }).catch((err) => {
