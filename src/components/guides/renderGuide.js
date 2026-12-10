@@ -244,6 +244,10 @@ export function renderGuideHtml(g, allCount) {
   const add = (id, label, html) => { if (html) { toc.push([id, label]); parts.push(html); } };
 
   const mm = g.tour ? `${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}` : '';
+  const pm = g.promo ? `${Math.floor(g.promo.seconds / 60)}:${String(g.promo.seconds % 60).padStart(2, '0')}` : '';
+  add('promo', 'Promo video', g.promo && section('promo', `See ${g.promo.name} in action`, `A ${pm} look at what ${g.promo.name} does.`,
+    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(g.promo.poster)}" src="${esc(g.promo.src)}" aria-label="${esc(g.promo.name)} promo video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.promo.name)} promo video, ${pm}"></button><span class="sg-tour-len">VIDEO · ${pm}</span></div>`));
+
   add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} captioned walkthrough of the studio, with a sample file and prompt.`,
     // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
     // thumbnail elsewhere, so use the tour's own frame instead.

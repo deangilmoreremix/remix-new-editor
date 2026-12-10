@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.js';
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
+import { PromoVideosSection } from '../sections/PromoVideosSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
 import { StudioGuidesSection } from '../sections/StudioGuidesSection.jsx';
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
@@ -28,6 +29,25 @@ describe('demo player', () => {
   it('builds tour URLs and returns null for a studio with no tour', () => {
     expect(tourFor('cinema-studio').mp4).toMatch(/\/cinema-studio\/tour\.mp4$/);
     expect(tourFor('nope')).toBeNull();
+  });
+});
+
+describe('promo videos', () => {
+  it('Promo Videos shows one click-to-play card per offer with a guide link, no video loaded yet', () => {
+    const s = PromoVideosSection();
+    expect(s.id).toBe('promo-videos');
+    const cards = [...s.querySelectorAll('[data-promo]')].map((c) => c.getAttribute('data-promo'));
+    expect(cards).toEqual(['smartwarmupai', 'video-outreach', 'smart-video-viral']);
+    expect(s.querySelectorAll('[data-demo-player]').length).toBe(3);
+    expect(s.querySelector('video')).toBeNull();
+    expect(s.querySelector('a[href="/studios/video-outreach/"]')).not.toBeNull();
+    expect(s.textContent).not.toMatch(/\$\d/);
+  });
+
+  it('Product Demo also offers the full narrated platform tour', () => {
+    const s = ProductDemoSection();
+    expect(s.querySelectorAll('[data-demo-player]').length).toBe(2);
+    expect(s.querySelector('[data-full-tour]').textContent).toMatch(/full tour/i);
   });
 });
 

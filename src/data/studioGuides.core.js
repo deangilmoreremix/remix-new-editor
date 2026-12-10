@@ -120,7 +120,7 @@ function uniqueIds(names) {
  *        captured screenshots keyed by slug (src/data/guideScreenshots.json)
  * @param {object|null} appsMap  src/data/muapiStudioAppsMap.json: the Edit Studio guide lists its apps
  */
-export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } = {}, videos = null, appsMap = null) {
+export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } = {}, videos = null, appsMap = null, promos = null) {
   const routes = Object.keys(kbByRoute).filter((r) => !r.startsWith('_') && (includeUnlisted || !UNLISTED_GUIDES.has(r))).sort();
   const slugOf = {};
   for (const route of routes) slugOf[route] = SLUG_OVERRIDES[route] || slugify(kbByRoute[route].name || route);
@@ -165,6 +165,8 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       name,
       // The studio's tour video, when one is uploaded (src/data/guideVideos.json).
       tour: tourInfo ? { video: `${videos.base}/${slug}/tour.mp4`, captions: `${videos.base}/${slug}/captions.vtt`, poster: `${videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
+      // The studio's sales promo video, when it has one (src/data/promoVideos.json).
+      promo: promos?.studios?.[slug] || null,
       category: CATEGORY_OVERRIDES[route] || meta.category || 'Agents',
       shortDescription: kb.shortDescription || '',
       description: kb.description || '',
