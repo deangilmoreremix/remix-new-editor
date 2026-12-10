@@ -649,7 +649,7 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
     contact: { firstName: c.firstName, lastName: c.lastName, name: fullName, email: c.email, company: c.company, ...(c.jobTitle ? { title: c.jobTitle } : {}) },
     social: { website: c.website },
     variables: {
-      ...tokenVariables(c), // the contact's own fields below always win over a researched value of the same name
+      ...tokenVariables(c), // approved research values (lower-case tokens: product, service, offer, city, ...); they do not overlap the contact fields below, which would win on a clash
       firstName: c.firstName, lastName: c.lastName, fullName, email: c.email, company: c.company, website: c.website,
       ...(c.jobTitle ? { jobTitle: c.jobTitle } : {}),
       ...(shot ? { websiteShotUrl: shot } : {}),
