@@ -38,6 +38,7 @@ export const ADVANCED_SECTIONS: Record<AdvancedEditingTab, ReadonlyArray<{ id: s
   ],
   recast: [{ id: 'recast', label: 'Full Body Recast' }],
   create: [
+    { id: 'video', label: 'Source video' },
     { id: 'overlays', label: 'Overlays' },
     { id: 'prompt', label: 'Prompt' },
     { id: 'output', label: 'Output & engine' },
@@ -54,6 +55,7 @@ export const SECTION_LOCATION: Record<string, { tab: AdvancedEditingTab; section
   'pz-discovered': { tab: 'assets', section: 'found' },
   'pz-content': { tab: 'assets', section: 'content' },
   'pz-recast': { tab: 'recast', section: 'recast' },
+  'pz-source-video': { tab: 'create', section: 'video' },
   'pz-onvideo-overlays': { tab: 'create', section: 'overlays' },
   'pz-prompt': { tab: 'create', section: 'prompt' },
   'pz-output': { tab: 'create', section: 'output' },

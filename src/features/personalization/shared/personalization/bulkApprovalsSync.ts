@@ -1,0 +1,289 @@
+/**
+ * Bulk approvals, kept in step across devices and tabs.
+ *
+ * The browser store (`bulkReviewStore`) stays the working copy and the offline fallback. For a signed-in person the
+ * same decisions are mirrored to /api/personalization/bulk-approvals, which is the authoritative copy.
+ *
+ * Rules (each is unit-tested):
+ *  - Every write carries the revision the caller last saw. The server refuses a stale write and returns the current
+ *    approval. This file NEVER retries a refused write on its own: it records a conflict and waits for the person
+ *    to choose "keep mine" or "use theirs". So an approval made on another device is never silently replaced.
+ *  - A change made while offline stays marked dirty and is pushed the next time a sync succeeds.
+ *  - A deleted-elsewhere approval is not resurrected by a stale device; it comes back as a conflict.
+ *  - Signed out, or the route unavailable: everything keeps working from the browser copy.
+ *  - Another tab's change arrives through the `storage` event and is reloaded, never merged blind.
+ */
+import type { BusinessReview, BusinessPrep, SlotKey } from './bulkPrep'
+import type { BusinessPlanSummary } from './bulkPlans'
+import type { BeamBusinessProfile } from './beamProfileContent'
+import { cleanReview, loadReviews, saveReviews } from './bulkReviewStore'
+import { recommendFont } from './fontRecommend'
+
+const ENDPOINT = '/api/personalization/bulk-approvals'
+const META_KEY = 'personalization.bulkApprovals.meta.v1'
+export const REVIEW_STORAGE_KEY = 'personalization.bulkReview.v1'
+export { META_KEY as APPROVAL_META_KEY }
+const PUT_CHUNK = 100
+
+export interface SyncMeta { revision: number; dirty: boolean }
+export interface ServerApproval {
+  host: string; campaignId: string; sourceVideo: { id: string; title: string; roles: string[] } | null
+  review: BusinessReview; plan: Record<string, unknown> | null; approved: boolean; approvedAt: string | null; revision: number; updatedAt: string
+}
+export interface PutOutcome { host: string; result: 'ok' | 'conflict'; current: ServerApproval | null }
+export interface ApprovalConflict {
+  host: string
+  mine: BusinessReview
+  theirs: BusinessReview
+  theirsRevision: number
+  theirsUpdatedAt: string
+  theirsApproved: boolean
+  /** The other copy was removed on another device. */
+  theirsDeleted: boolean
+}
+export interface SyncState {
+  reviews: Record<string, BusinessReview>
+  meta: Record<string, SyncMeta>
+  conflicts: Record<string, ApprovalConflict>
+}
+export interface PutItem {
+  host: string; campaignId: string; sourceVideo: ServerApproval['sourceVideo']; review: BusinessReview
+  plan: Record<string, unknown> | null; expectedRevision: number
+}
+
+export const emptySync = (): SyncState => ({ reviews: {}, meta: {}, conflicts: {} })
+const sameReview = (a: BusinessReview | undefined, b: BusinessReview | undefined): boolean => JSON.stringify(cleanReview(a)) === JSON.stringify(cleanReview(b))
+const isEmptyReview = (r: BusinessReview | undefined): boolean => !r || (!r.approvedSig && !(r.overrides && Object.keys(r.overrides).length > 0))
+
+// ------------------------------------------------------------------ pure state transitions
+/** A person changed a business's review in this tab. It is dirty until the server accepts it. */
+export function markChanged(state: SyncState, host: string, review: BusinessReview): SyncState {
+  const prev = state.meta[host]
+  const next: SyncState = { reviews: { ...state.reviews, [host]: review }, meta: { ...state.meta, [host]: { revision: prev?.revision ?? 0, dirty: true } }, conflicts: { ...state.conflicts } }
+  if (next.conflicts[host]) next.conflicts[host] = { ...next.conflicts[host], mine: review }
+  return next
+}
+
+/** Fold what the server holds into local state. Never overwrites a local change that has not been pushed. */
+export function applyServerList(state: SyncState, server: readonly ServerApproval[]): SyncState {
+  const reviews = { ...state.reviews }
+  const meta = { ...state.meta }
+  const conflicts = { ...state.conflicts }
+  const onServer = new Set<string>()
+  for (const row of server) {
+    onServer.add(row.host)
+    const local = reviews[row.host]
+    const m = meta[row.host]
+    if (!m || (!m.dirty && row.revision >= m.revision)) {
+      // Nothing of ours is waiting: the server copy is the truth.
+      if (!m && !isEmptyReview(local) && !sameReview(local, row.review)) {
+        // A browser copy from before sync existed, different from the server: ask, never decide.
+        meta[row.host] = { revision: row.revision, dirty: true }
+        conflicts[row.host] = toConflict(row.host, local, row)
+        continue
+      }
+      reviews[row.host] = row.review
+      meta[row.host] = { revision: row.revision, dirty: false }
+      delete conflicts[row.host]
+      continue
+    }
+    if (!m.dirty) continue // server is older than what we last saw; keep ours
+    if (sameReview(local, row.review)) { reviews[row.host] = row.review; meta[row.host] = { revision: row.revision, dirty: false }; delete conflicts[row.host]; continue }
+    if (row.revision > m.revision) conflicts[row.host] = toConflict(row.host, local, row)
+  }
+  for (const host of Object.keys(meta)) {
+    if (onServer.has(host)) continue
+    const m = meta[host]
+    if (m.revision > 0 && !m.dirty) { delete reviews[host]; delete meta[host]; delete conflicts[host] } // removed on another device
+    else if (m.revision > 0 && m.dirty && !conflicts[host]) conflicts[host] = { host, mine: reviews[host] ?? {}, theirs: {}, theirsRevision: 0, theirsUpdatedAt: '', theirsApproved: false, theirsDeleted: true }
+  }
+  // Browser copies that were never synced and are not on the server yet: queue them to be pushed as new.
+  for (const [host, r] of Object.entries(reviews)) if (!meta[host] && !isEmptyReview(r)) meta[host] = { revision: 0, dirty: true }
+  return { reviews, meta, conflicts }
+}
+
+function toConflict(host: string, mine: BusinessReview | undefined, row: ServerApproval): ApprovalConflict {
+  return { host, mine: mine ?? {}, theirs: row.review, theirsRevision: row.revision, theirsUpdatedAt: row.updatedAt, theirsApproved: row.approved, theirsDeleted: false }
+}
+
+/** What to push: every dirty business with no open conflict. */
+export function pendingHosts(state: SyncState): string[] {
+  return Object.keys(state.meta).filter((h) => state.meta[h].dirty && !state.conflicts[h])
+}
+
+/** Fold the server's answer to a push into local state. A refused write becomes a conflict; nothing is overwritten. */
+export function applyPutOutcomes(state: SyncState, outcomes: readonly PutOutcome[]): SyncState {
+  const reviews = { ...state.reviews }
+  const meta = { ...state.meta }
+  const conflicts = { ...state.conflicts }
+  for (const o of outcomes) {
+    if (!meta[o.host]) continue
+    if (o.result === 'ok' && o.current) {
+      meta[o.host] = { revision: o.current.revision, dirty: false }
+      delete conflicts[o.host]
+    } else if (o.current) {
+      conflicts[o.host] = toConflict(o.host, reviews[o.host], o.current)
+    } else {
+      conflicts[o.host] = { host: o.host, mine: reviews[o.host] ?? {}, theirs: {}, theirsRevision: 0, theirsUpdatedAt: '', theirsApproved: false, theirsDeleted: true }
+    }
+  }
+  return { reviews, meta, conflicts }
+}
+
+/** The person's explicit choice. "mine" is the only way a refused write is ever sent again. */
+export function resolveConflict(state: SyncState, host: string, choice: 'mine' | 'theirs'): SyncState {
+  const c = state.conflicts[host]
+  if (!c) return state
+  const conflicts = { ...state.conflicts }
+  delete conflicts[host]
+  if (choice === 'theirs') {
+    const reviews = { ...state.reviews }
+    const meta = { ...state.meta }
+    if (c.theirsDeleted) { delete reviews[host]; delete meta[host] } else { reviews[host] = c.theirs; meta[host] = { revision: c.theirsRevision, dirty: false } }
+    return { reviews, meta, conflicts }
+  }
+  return { reviews: state.reviews, meta: { ...state.meta, [host]: { revision: c.theirsDeleted ? 0 : c.theirsRevision, dirty: true } }, conflicts }
+}
+
+/**
+ * A sync runs on a snapshot while the person keeps working. When it comes back, any business changed in the meantime
+ * keeps the NEWER local review and stays dirty (with the revision the server just gave), so a slow round trip can
+ * never throw away a click. Everything else takes the result as is.
+ */
+export function rebaseAfterSync(result: SyncState, snapshot: SyncState, current: SyncState): SyncState {
+  const reviews = { ...result.reviews }
+  const meta = { ...result.meta }
+  const conflicts = { ...result.conflicts }
+  const hosts = new Set([...Object.keys(snapshot.reviews), ...Object.keys(current.reviews)])
+  for (const h of hosts) {
+    if (sameReview(snapshot.reviews[h], current.reviews[h])) continue
+    if (current.reviews[h] === undefined) continue
+    reviews[h] = current.reviews[h]
+    meta[h] = { revision: meta[h]?.revision ?? current.meta[h]?.revision ?? 0, dirty: true }
+    if (conflicts[h]) conflicts[h] = { ...conflicts[h], mine: current.reviews[h] }
+  }
+  return { reviews, meta, conflicts }
+}
+
+/** A short, stable id for the source video (a hash of its address) so another device can tell whether a plan still fits. */
+export function sourceVideoRef(video: { url?: string | null; title?: string | null } | null | undefined, roles: ReadonlyArray<{ id: string }>): ServerApproval['sourceVideo'] {
+  const url = video?.url
+  if (!url || !/^https:\/\//i.test(url)) return null
+  let h = 5381
+  for (let i = 0; i < url.length; i++) h = ((h << 5) + h + url.charCodeAt(i)) >>> 0
+  return { id: `v${h.toString(16)}`, title: (video?.title ?? '').slice(0, 200), roles: roles.map((r) => r.id).slice(0, 20) }
+}
+
+// ------------------------------------------------------------------ what an approval snapshot holds
+const SLOT_ORDER: SlotKey[] = ['logo', 'product-1', 'product-2', 'product-3', 'service', 'background', 'opening', 'closing']
+
+/**
+ * What was approved, kept with the approval so another device can read it back without re-running discovery:
+ * the photo per slot, the logo, brand colors and the nearest bundled font, headline, CTA, and the spoken variables.
+ * Only values that exist are included; nothing is invented.
+ */
+export function planSnapshot(prep: BusinessPrep, plan: BusinessPlanSummary | null, profile: BeamBusinessProfile | null | undefined): Record<string, unknown> {
+  const slots = SLOT_ORDER.flatMap((key) => {
+    const s = prep.slots.find((x) => x.key === key)
+    return s?.pick ? [{ key, refId: s.pick.refId, url: s.pick.url, sourcePage: s.pick.sourcePage, label: s.pick.label, confidence: s.confidence ?? undefined, chosenByPerson: s.fromReview }] : []
+  })
+  const brand = profile?.brand
+  const palette = [brand?.primary_color, brand?.accent_color, ...(brand?.palette ?? [])].filter((c): c is string => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c))
+  const font = recommendFont(brand?.heading_font ?? brand?.typography ?? null)
+  const bodyFont = recommendFont(brand?.body_font ?? null)
+  const speech: Record<string, string> = {}
+  const set = (k: string, v: string | undefined | null) => { if (v && v.trim()) speech[k] = v.trim().slice(0, 200) }
+  set('businessName', plan?.name); set('website', plan?.website); set('product', plan?.product); set('service', plan?.service)
+  set('offer', plan?.offer); set('cta', plan?.cta); set('phone', plan?.phone)
+  const logo = slots.find((s) => s.key === 'logo')
+  return {
+    signature: prep.signature, status: prep.status, strategy: prep.strategy, slots,
+    ...(logo ? { logo: { url: logo.url, sourcePage: logo.sourcePage } } : {}),
+    ...(palette.length ? { colors: [...new Set(palette)].slice(0, 6) } : {}),
+    ...(font ? { headingFont: { family: font.nearest, exact: font.exact, discovered: font.found } } : {}),
+    ...(bodyFont ? { bodyFont: { family: bodyFont.nearest, exact: bodyFont.exact, discovered: bodyFont.found } } : {}),
+    ...(plan?.headline ? { headline: plan.headline.slice(0, 200) } : {}),
+    ...(plan?.support ? { support: plan.support.slice(0, 200) } : {}),
+    ...(plan?.cta ? { cta: plan.cta.slice(0, 120) } : {}),
+    ...(Object.keys(speech).length ? { speech } : {}),
+  }
+}
+
+// ------------------------------------------------------------------ network
+export type ListResult = { status: 'ok'; approvals: ServerApproval[] } | { status: 'signed_out' | 'offline' | 'unavailable' }
+export type PutResult = { status: 'ok'; results: PutOutcome[] } | { status: 'signed_out' | 'offline' | 'unavailable' | 'rejected'; error?: string }
+export interface ApprovalsApi { list(): Promise<ListResult>; put(items: PutItem[]): Promise<PutResult> }
+
+type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
+const readJson = async (res: Response): Promise<Record<string, any>> => { try { return await res.json() } catch { return {} } }
+
+export function createApprovalsApi(fetchFn: FetchLike = (i, init) => fetch(i, init)): ApprovalsApi {
+  return {
+    async list() {
+      try {
+        const res = await fetchFn(ENDPOINT, { credentials: 'same-origin' })
+        if (res.status === 401) return { status: 'signed_out' }
+        if (!res.ok) return { status: 'unavailable' }
+        const data = await readJson(res)
+        return { status: 'ok', approvals: Array.isArray(data.approvals) ? (data.approvals as ServerApproval[]) : [] }
+      } catch { return { status: 'offline' } }
+    },
+    async put(items) {
+      try {
+        const res = await fetchFn(ENDPOINT, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }), credentials: 'same-origin' })
+        if (res.status === 401) return { status: 'signed_out' }
+        const data = await readJson(res)
+        if (res.status === 400 || res.status === 422) return { status: 'rejected', error: typeof data.error === 'string' ? data.error : 'The server did not accept this approval' }
+        if (!res.ok) return { status: 'unavailable' }
+        return { status: 'ok', results: Array.isArray(data.results) ? (data.results as PutOutcome[]) : [] }
+      } catch { return { status: 'offline' } }
+    },
+  }
+}
+
+export type SyncStatus = 'synced' | 'conflicts' | 'signed_out' | 'offline' | 'unavailable' | 'rejected'
+export interface SyncContext {
+  campaignId: string
+  sourceVideo: ServerApproval['sourceVideo']
+  /** The approved-plan snapshot for a business, when it is on screen. */
+  plans: Record<string, Record<string, unknown> | null>
+}
+
+/** One round: read the server, fold it in, push what is dirty in chunks of 100, fold the answers in. Never throws. */
+export async function syncOnce(state: SyncState, api: ApprovalsApi, ctx: SyncContext): Promise<{ state: SyncState; status: SyncStatus; error?: string }> {
+  const listed = await api.list()
+  if (listed.status !== 'ok') return { state, status: listed.status }
+  let cur = applyServerList(state, listed.approvals)
+  const hosts = pendingHosts(cur)
+  for (let i = 0; i < hosts.length; i += PUT_CHUNK) {
+    const chunk = hosts.slice(i, i + PUT_CHUNK)
+    const items: PutItem[] = chunk.map((host) => ({ host, campaignId: ctx.campaignId, sourceVideo: ctx.sourceVideo, review: cur.reviews[host] ?? {}, plan: ctx.plans[host] ?? null, expectedRevision: cur.meta[host]?.revision ?? 0 }))
+    const put = await api.put(items)
+    if (put.status !== 'ok') return { state: cur, status: put.status, error: put.status === 'rejected' ? put.error : undefined }
+    cur = applyPutOutcomes(cur, put.results)
+  }
+  return { state: cur, status: Object.keys(cur.conflicts).length > 0 ? 'conflicts' : 'synced' }
+}
+
+// ------------------------------------------------------------------ local cache
+type Store = Pick<Storage, 'getItem' | 'setItem'>
+const defaultStore = (): Store | null => (typeof window !== 'undefined' ? window.localStorage : null)
+
+export function loadSync(storage: Store | null = defaultStore()): SyncState {
+  const reviews = loadReviews(storage)
+  const meta: Record<string, SyncMeta> = {}
+  try {
+    const raw = storage?.getItem(META_KEY)
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
+    for (const [h, v] of Object.entries(parsed).slice(0, 600)) {
+      const m = v as Record<string, unknown>
+      if (m && typeof m.revision === 'number' && Number.isInteger(m.revision) && m.revision >= 0) meta[h] = { revision: m.revision, dirty: m.dirty === true }
+    }
+  } catch { /* an unreadable cache is treated as empty */ }
+  return { reviews, meta, conflicts: {} }
+}
+
+export function saveSync(state: SyncState, storage: Store | null = defaultStore()): void {
+  saveReviews(state.reviews, storage)
+  try { storage?.setItem(META_KEY, JSON.stringify(state.meta)) } catch { /* storage full or blocked */ }
+}

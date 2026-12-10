@@ -4,6 +4,9 @@ import { SubjectTrackingPanel } from './SmartTools'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Film, FolderOpen, Play, Sparkles, Upload, Video } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { usePlanTone } from '../planUiStore'
+import { RecommendedForBusiness } from './RecommendedForBusiness'
+import { hasBusinessSignal, recommendTemplates, templateSignal } from './templateMatch'
 import { demoDurationInFrames } from './curatedDemos'
 import {
   C,
@@ -149,9 +152,13 @@ function brandingBackground(branding: 'none' | 'logo' | 'unreviewed' | undefined
   return branding === 'none' ? 'rgba(16,120,70,.88)' : branding === 'logo' ? 'rgba(150,95,10,.92)' : 'rgba(82,82,91,.92)'
 }
 
-export function StepChooseVideo(): React.JSX.Element {
+/** `hideRecast`: Advanced mode has its own Full Body Recast tab, so its copy of this picker leaves the recast option out (a second one would be a duplicate). */
+export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean } = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const { source, previewVideo, setPreviewVideo, previewSettings, updatePreviewComposition, sharedMediaEntries = [] } = ctx
+  // What we know about the business, for "Recommended for this business". Older or partial contexts may lack these.
+  const { clientForm = null, discoveredProfile = null, discoveredAssets = [] } = ctx
+  const [planTone] = usePlanTone()
   // Older or partial contexts (and tests) may not provide it.
   const fitPreviewToVideo =
     (ctx as { fitPreviewToVideo?: (url: string, fallback?: { durationSec?: number; aspectRatio?: string }) => void })
@@ -173,6 +180,8 @@ export function StepChooseVideo(): React.JSX.Element {
   const [demoSubcategoryId, setDemoSubcategoryId] = useState('all')
   // Logo label: every demo is reviewed as `none` (no visible logo / watermark / credit) or `logo`.
   const [demoBranding, setDemoBranding] = useState('all')
+  // "Suited to this business": narrows the library to the demos the matcher found a reason for.
+  const [demoSuitedOnly, setDemoSuitedOnly] = useState(false)
   // The visible window is keyed by the filter set: changing any filter starts
   // a fresh window without a stale "Show more" count.
   const [demoWindow, setDemoWindow] = useState({ key: '', count: DEMO_GALLERY_INITIAL })
@@ -237,6 +246,20 @@ export function StepChooseVideo(): React.JSX.Element {
 
   const selectedUrl = previewVideo?.url || source?.sourceMedia || null
 
+  // ── Business → demo matching ─────────────────────────────────────────────
+  // Deterministic, no AI and no credits. It ranks; it never picks for the customer.
+  const allMatches = useMemo(() => {
+    const signal = templateSignal({ client: clientForm, profile: discoveredProfile, assets: discoveredAssets, tone: planTone })
+    if (!hasBusinessSignal(signal)) return { signal, matches: [] }
+    return {
+      signal,
+      matches: recommendTemplates(DEMO_GALLERY_ITEMS.map((item) => ({ id: item.entry.id, demo: item.demo })), signal),
+    }
+  }, [clientForm, discoveredProfile, discoveredAssets, planTone])
+  const suitedIds = useMemo(() => new Set(allMatches.matches.map((m) => m.id)), [allMatches])
+  const topMatches = useMemo(() => allMatches.matches.slice(0, 6), [allMatches])
+  const entryById = useMemo(() => new Map(DEMO_GALLERY_ITEMS.map((item) => [item.entry.id, item.entry])), [])
+
   // ── Demos tab: the filtered gallery ─────────────────────────────────────
   const demoGallery = useMemo(() => {
     const query = demoQuery.trim().toLowerCase()
@@ -244,7 +267,8 @@ export function StepChooseVideo(): React.JSX.Element {
     // ONE pass over the library, one boolean per dimension. The taxonomy
     // matcher is the expensive part, so it is never asked the same question
     // twice.
-    const rows = DEMO_GALLERY_ITEMS.map((item) => ({
+    const pool = demoSuitedOnly ? DEMO_GALLERY_ITEMS.filter((item) => suitedIds.has(item.entry.id)) : DEMO_GALLERY_ITEMS
+    const rows = pool.map((item) => ({
       item,
       query:
         query === '' ||
@@ -364,10 +388,10 @@ export function StepChooseVideo(): React.JSX.Element {
       brandingOptions: demoFilterOptions(brandingOptions, demoBranding, 'All clips'),
       subcategoryOptions,
     }
-  }, [demoQuery, demoSourceId, demoStyleId, demoAspect, demoCategoryId, demoSubcategoryId, demoBranding])
+  }, [demoQuery, demoSourceId, demoStyleId, demoAspect, demoCategoryId, demoSubcategoryId, demoBranding, demoSuitedOnly, suitedIds])
 
   // The visible window restarts whenever the filter set changes.
-  const demoFilterKey = `${demoCategoryId}|${demoQuery}|${demoSourceId}|${demoStyleId}|${demoAspect}|${demoSubcategoryId}|${demoBranding}`
+  const demoFilterKey = `${demoCategoryId}|${demoQuery}|${demoSourceId}|${demoStyleId}|${demoAspect}|${demoSubcategoryId}|${demoBranding}|${demoSuitedOnly}`
   const demoVisibleLimit = demoWindow.key === demoFilterKey ? demoWindow.count : DEMO_GALLERY_INITIAL
   const demoVisible = demoGallery.filtered.slice(0, demoVisibleLimit)
   const demoRemaining = demoGallery.filtered.length - demoVisible.length
@@ -379,7 +403,8 @@ export function StepChooseVideo(): React.JSX.Element {
     demoStyleId !== 'all' ||
     demoAspect !== 'all' ||
     demoSubcategoryId !== 'all' ||
-    demoBranding !== 'all'
+    demoBranding !== 'all' ||
+    demoSuitedOnly
 
   const resetDemoFilters = () => {
     setDemoCategoryId(ALL_DEMOS_CATEGORY_ID)
@@ -389,6 +414,7 @@ export function StepChooseVideo(): React.JSX.Element {
     setDemoAspect('all')
     setDemoSubcategoryId('all')
     setDemoBranding('all')
+    setDemoSuitedOnly(false)
   }
 
   return (
@@ -495,6 +521,20 @@ export function StepChooseVideo(): React.JSX.Element {
               SmartVid AI sample videos you can brand instead of your own.
             </p>
 
+            {/* ── Recommended for this business ─────────────────────────── */}
+            <RecommendedForBusiness
+              matches={topMatches}
+              businessName={allMatches.signal.businessName}
+              hasSignal={hasBusinessSignal(allMatches.signal)}
+              selectedUrl={selectedUrl}
+              videoSrcFor={(id) => entryById.get(id)?.videoSrc ?? ''}
+              posterFor={(id) => entryById.get(id)?.posterSrc ?? ''}
+              onPick={(id) => {
+                const entry = entryById.get(id)
+                if (entry) pickDemo(entry)
+              }}
+            />
+
             {/* ── Category tabs ─────────────────────────────────────────── */}
             <DemoCategoryTabs
               categories={DEMO_VISIBLE_CATEGORIES}
@@ -549,6 +589,17 @@ export function StepChooseVideo(): React.JSX.Element {
                 options={demoGallery.brandingOptions}
                 onChange={setDemoBranding}
               />
+              {suitedIds.size > 0 && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: C.muted, fontSize: 11 }}>
+                  <input
+                    type="checkbox"
+                    data-testid="demo-suited-filter"
+                    checked={demoSuitedOnly}
+                    onChange={(event) => setDemoSuitedOnly(event.target.checked)}
+                  />
+                  Only videos suited to this business ({suitedIds.size})
+                </label>
+              )}
               {/* The sub-category control only exists when the active
                   category actually carries sub-categories. */}
               {demoGallery.subcategoryOptions.length > 0 && (
@@ -865,7 +916,7 @@ export function StepChooseVideo(): React.JSX.Element {
       )}
 
       {/* Optional AI recast: skipping keeps the original video (the default). */}
-      {Boolean(selectedUrl) && source?.mediaType === 'video' && <RecastOption />}
+      {!hideRecast && Boolean(selectedUrl) && source?.mediaType === 'video' && <RecastOption />}
 
       {/* Free on-device checks: scenes, sharpness, loudness, clipping, silence, subject-following crop. */}
       <VideoCheckPanel />

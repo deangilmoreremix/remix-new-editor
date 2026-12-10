@@ -5,6 +5,8 @@ import { FixCenterAuto } from './FixCenter'
 import { SubjectTrackingPanel } from './SmartTools'
 import { ProtectedZonesEditor, SafeZoneControls, TranscriptToolsPanel } from './SmartTools'
 import { VideoCheckPanel } from './SmartTools'
+import { BUNDLED_FONTS } from '../fontRecommend'
+import { brandFontId } from '../templates/brandFont'
 import { SavedStylesBar } from './SavedStylesBar'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
@@ -99,7 +101,7 @@ const LAYER_LABELS: Record<PreviewLayerKind, string> = {
 }
 
 /** Fonts the video renderer can actually draw. */
-const SELECTABLE_FONT_COUNT = PREVIEW_FONTS.filter((font) => font.available).length
+const SELECTABLE_FONT_COUNT = PREVIEW_FONTS.filter((font) => font.available).length + BUNDLED_FONTS.length
 
 const TEXT_KINDS: PreviewLayerKind[] = [
   'businessName',
@@ -1307,6 +1309,12 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             {font.label}
                           </option>
                         ))}
+                        {/* Embedded, licensed fonts: drawn the same in the preview and the export. */}
+                        <optgroup label="Embedded fonts (same in preview and export)">
+                          {BUNDLED_FONTS.map((name) => (
+                            <option key={name} value={brandFontId(name) ?? ''}>{name}</option>
+                          ))}
+                        </optgroup>
                       </select>
                     </div>
                     )}

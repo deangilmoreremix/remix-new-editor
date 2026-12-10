@@ -6,7 +6,7 @@
  * Pure logic with injected network calls so concurrency, cancel, retry and caching are testable.
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
-import { hostOf, isProfileStale, restoreProfile, type SavedBusinessProfile } from './savedProfile'
+import { hostOf, isProfileStale, restoreAssetRefs, restoreProfile, type SavedAssetRef, type SavedBusinessProfile } from './savedProfile'
 import type { DiscoveryDepth } from './types'
 
 /** Proposed ceiling. Larger batches (100/250/500) stay off until measured on real sites. */
@@ -26,11 +26,13 @@ export interface BulkItem {
   pages?: number
   assetCount?: number
   profile?: BeamBusinessProfile | null
+  /** The photos this website published, as small references. Only ever this business's own. */
+  assets?: SavedAssetRef[]
 }
 
 export interface BulkApi {
-  start(websiteUrl: string, depth: Exclude<DiscoveryDepth, 'quick'>): Promise<{ jobId?: string; profile?: BeamBusinessProfile | null; assetCount?: number }>
-  poll(jobId: string): Promise<{ status: 'running' | 'complete' | 'error'; error?: string; pages?: number; profile?: BeamBusinessProfile | null; assetCount?: number }>
+  start(websiteUrl: string, depth: Exclude<DiscoveryDepth, 'quick'>): Promise<{ jobId?: string; profile?: BeamBusinessProfile | null; assetCount?: number; assets?: SavedAssetRef[] }>
+  poll(jobId: string): Promise<{ status: 'running' | 'complete' | 'error'; error?: string; pages?: number; profile?: BeamBusinessProfile | null; assetCount?: number; assets?: SavedAssetRef[] }>
   cancel(jobId: string): Promise<void>
 }
 
@@ -54,10 +56,11 @@ export function planBulk(
     if (items.filter((i) => i.status !== 'skipped').length >= max) { overLimit += 1; items.push({ target, host, status: 'skipped', error: `Batches are limited to ${max} businesses` }); continue }
     const cached = !opts.refresh && existing.find((c) => {
       const sp = c.savedProfile
-      return sp && sp.host === host && restoreProfile(sp, c.website) && !isProfileStale(sp, opts.now)
+      // A profile saved before photo references existed is read once more so this business gets its own photos.
+      return sp && sp.host === host && restoreProfile(sp, c.website) && Array.isArray(sp.assets) && !isProfileStale(sp, opts.now)
     })
     items.push(cached
-      ? { target, host, status: 'cached', profile: restoreProfile(cached.savedProfile, cached.website) }
+      ? { target, host, status: 'cached', profile: restoreProfile(cached.savedProfile, cached.website), assets: restoreAssetRefs(cached.savedProfile, cached.website) }
       : { target, host, status: 'queued' })
   }
   return { items, overLimit }
@@ -96,7 +99,7 @@ export async function runBulk(opts: RunOptions): Promise<BulkItem[]> {
       const started = await api.start(item.target.website, depth)
       jobId = started.jobId
       if (!jobId) {
-        item.profile = started.profile ?? null; item.assetCount = started.assetCount
+        item.profile = started.profile ?? null; item.assetCount = started.assetCount; item.assets = started.assets
       } else {
         for (let n = 0; ; n += 1) {
           if (signal.cancelled) { await api.cancel(jobId).catch(() => undefined); item.status = 'cancelled'; emit(); return }
@@ -105,7 +108,7 @@ export async function runBulk(opts: RunOptions): Promise<BulkItem[]> {
           const st = await api.poll(jobId)
           if (typeof st.pages === 'number') item.pages = st.pages
           if (st.status === 'error') throw new Error(st.error || 'Discovery failed')
-          if (st.status === 'complete') { item.profile = st.profile ?? null; item.assetCount = st.assetCount; break }
+          if (st.status === 'complete') { item.profile = st.profile ?? null; item.assetCount = st.assetCount; item.assets = st.assets; break }
           emit()
         }
       }

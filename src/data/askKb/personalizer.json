@@ -47,7 +47,16 @@
     "Speak this script: the video script written in Step 3 can be voiced in one click with Smart Speech (free local voice first) and added to the audio mix as a voiceover.",
     "Business discovery in the personalization modal: Quick, Deep or Complete profile, a 12-category checklist, and a review panel where every fact shows its source page and nothing is used until you click it",
     "Prepare from the website: tick the products or services a video is about and apply their own photos, headline, call to action, offer and brand colors in one step, with undo",
-    "Bulk business plans: one sourced plan per business for the video you picked (photos from that business's own pages, what is missing), exportable as CSV; nothing is applied or generated"
+    "Bulk business plans: one sourced plan per business for the video you picked (photos from that business's own pages, what is missing), exportable as CSV; nothing is applied or generated",
+    "Website discovery depth in the personalization window: Quick, Deep or Complete profile, a 12-category checklist, live partial results and Cancel (Deep and Complete use the shared Scrapling worker)",
+    "Business overview and profile panel: identity, brand, products, services, locations, marketing proof and readiness in one place, every fact with its source page and a Use button",
+    "Prepare this video from the website: tick products or services, then apply sourced logo, photos, colors, headline, CTA, intro and outro suggestions in one click, with Undo",
+    "Brand fonts: a discovered font is matched to the nearest bundled font and can be applied to headlines, CTA, captions and titles (preview and export use the same embedded font)",
+    "Tone-aware wording: pick or confirm a brand tone and the suggested headlines, CTA, script lines and captions change with it; nothing is invented",
+    "Spoken lines from the business facts, added to the audio mix as a voiceover, plus an optional lip-sync step that uses MuAPI credits and only starts after you confirm",
+    "Bulk campaigns of 30, 100, 250 or 500 businesses with a server queue, per-business photo picks, readiness, review, retry and approvals that follow your account across devices",
+    "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
+    "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos"
   ],
   "featureExplanations": [
     {
@@ -215,6 +224,34 @@
     {
       "feature": "Prepare from the website",
       "explanation": "After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
+    },
+    {
+      "feature": "Website discovery depth",
+      "explanation": "In Find your business, Quick uses the existing lightweight discovery, Deep crawls more pages (products, services, team, locations, offers, reviews, FAQs, events) and Complete profile collects everything. Pick the categories to search; with none ticked everything is searched. Results appear while it runs and can be cancelled.",
+      "whyToUse": "Gets products, services, photos and facts for a business without typing them.",
+      "inputRequired": "The business website address. Deep and Complete need you to be signed in.",
+      "restrictions": "Discovery only reads public pages and respects robots.txt. It reports what a site publishes; a site that publishes no prices or reviews returns none. Deep and Complete need the shared Scrapling worker to be deployed and reachable."
+    },
+    {
+      "feature": "Prepare this video from the website",
+      "explanation": "A plan of sourced suggestions for the chosen video: logo, product and service photos, backgrounds, colors, headline, offer, CTA, opening and closing scenes and script lines. Tick what you want and press Apply selected; Undo restores what was there. Manual choices are never overwritten without asking.",
+      "whyToUse": "Fills the video's slots from the business in one step instead of applying facts one at a time.",
+      "inputRequired": "A finished website discovery and a chosen video.",
+      "restrictions": "Suggestions only; offers past their end date are hidden, testimonials and opening hours need your confirmation, and a spokesperson is always chosen by you."
+    },
+    {
+      "feature": "Lip sync for a spoken line",
+      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.",
+      "whyToUse": "Makes the speaker's lips follow the personalized audio.",
+      "inputRequired": "A voiceover in the audio mix, a video at a public https address, and your MuAPI key.",
+      "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into other languages is not offered."
+    },
+    {
+      "feature": "Bulk campaigns and approvals",
+      "explanation": "Choose 30, 100, 250 or 500 businesses; the queue discovers each one, picks its own photos and shows a readiness count of the details found. Review, approve, retry failed ones, and your approvals are saved to your account so they appear on your other devices; two devices that disagree are asked which to keep.",
+      "whyToUse": "Prepares many businesses from one source video without opening each one.",
+      "inputRequired": "A list of businesses with websites and a signed-in account.",
+      "restrictions": "Preparing does not generate any paid video or send any message. The sizes are limits, not measured speeds."
     }
   ],
   "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself. 6. Under Personalization choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",

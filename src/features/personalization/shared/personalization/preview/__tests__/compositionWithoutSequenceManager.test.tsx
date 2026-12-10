@@ -19,6 +19,7 @@ vi.mock('remotion', async () => ({
   Sequence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   // The newer Remotion shape: Internals exists but has no SequenceManager.
   Internals: {},
+  useDelayRender: () => ({ delayRender: () => 1, continueRender: () => undefined }),
   useCurrentFrame: () => 30,
   useVideoConfig: () => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 150 }),
   interpolate: (_i: number, _r: number[], out: number[]) => out[out.length - 1] ?? 1,

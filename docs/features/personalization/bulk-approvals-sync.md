@@ -1,0 +1,39 @@
+---
+name: Bulk approvals that follow your account
+area: personalization
+status: beta
+added: 2026-12-11
+pr: deangilmoreremix/OpenHiggsBolt#339
+route: Personalization window > Find business > Bulk > Review personalization plans
+code:
+  - supabase/migrations/20261211000000_personalization_bulk_approvals.sql
+  - app/api/personalization/bulk-approvals/route.ts
+  - src/server/finderContinuity/bulkApprovals.ts
+  - src/shared/personalization/bulkApprovalsSync.ts
+  - src/shared/personalization/useBulkApprovals.ts
+  - src/shared/personalization/ApprovalSyncStatus.tsx
+  - src/shared/personalization/BulkDiscoveryPanel.tsx
+tests:
+  - supabase/tests/62_bulk_approvals_assertions.sql
+  - src/shared/personalization/__tests__/bulkApprovalsSync.test.ts
+  - src/shared/personalization/__tests__/bulkApprovalsPanel.test.tsx
+  - src/server/finderContinuity/__tests__/bulkApprovals.test.ts
+  - src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts
+---
+
+## What it does
+When you approve a business's plan in a bulk run, or swap one of its photos, that decision is saved to your account, not only to this browser. It appears on your other devices and in your other tabs. Each approval is saved with the video it was made for and a snapshot of what was approved: the photo for each slot, the logo, brand colors, the nearest bundled font, headline, call to action and the spoken variables.
+
+## How conflicts are handled
+Every save carries the version you last saw. If another device changed the same business in the meantime, your save is refused and nothing is overwritten. You see both versions and choose "Keep this device's" or "Use the other device's". Nothing is chosen for you and a refused save is never sent again on its own. If the other device removed the approval, a stale device does not bring it back.
+
+## Offline and signed out
+Changes are kept in this browser and sent when the connection returns (retried every 20 seconds, and when the browser reports it is online again). Signed out, approvals stay in this browser only and the panel says so. Approving selected businesses is one call for up to 100 businesses; each is checked on its own.
+
+## Depends on
+The `personalization_bulk_approvals` migration, and a signed-in account. No AI credits. Approvals are only ever readable by their owner (row security plus service-role-only functions).
+
+## How to test
+Approve two businesses on one device, open the same account on another: both show "Approved". Approve a different plan on the second device, then change the first from its old copy: a conflict appears and neither version is lost.
+
+Status: built, unit-tested, and the SQL checked on a local Postgres (26 assertions). Not applied to the live database and not run in a browser with two real sessions.

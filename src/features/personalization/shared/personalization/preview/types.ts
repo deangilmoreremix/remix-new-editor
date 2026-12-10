@@ -180,6 +180,8 @@ export interface PersonalizationPreviewSettings {
   /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
   videoRate?: number
   showEndCard: boolean
+  /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
+  brandFonts?: { heading?: string; body?: string }
   /** Composition width in px. */
   width: number
   /** Composition height in px. */

@@ -10,7 +10,8 @@
  *
  * It only gathers information. It never makes a video and never spends an AI credit.
  */
-import { SAVED_PROFILE_SCHEMA_VERSION, hostOf, isProfileStale, snapshotProfile } from '../../shared/personalization/savedProfile'
+import { SAVED_PROFILE_SCHEMA_VERSION, hostOf, isProfileStale, refsFromAssets, snapshotProfile } from '../../shared/personalization/savedProfile'
+import { normalizeBeamAsset } from '../discoveryBeamPoll'
 import type { BeamJobStatus } from '../discoveryBeamClient'
 
 export const CAMPAIGN_TIERS = [30, 100, 250, 500] as const
@@ -129,15 +130,19 @@ async function existingProfile(deps: DrainDeps, item: QueueItem): Promise<Existi
 
 /** A fresh saved profile that is at least as deep as the campaign asks for needs no new crawl. */
 export function canReuse(existing: ExistingProfileRow | null, depth: CampaignDepth, now: Date): boolean {
-  const sp = existing?.saved_profile as { schemaVersion?: number; savedAt?: string; depth?: string } | null | undefined
+  const sp = existing?.saved_profile as { schemaVersion?: number; savedAt?: string; depth?: string; assets?: unknown } | null | undefined
   if (!sp || sp.schemaVersion !== SAVED_PROFILE_SCHEMA_VERSION || typeof sp.savedAt !== 'string') return false
+  // A profile saved before photo references existed is read once more so each business gets its own photos.
+  if (!Array.isArray(sp.assets)) return false
   if (isProfileStale({ savedAt: sp.savedAt }, now)) return false
   return depth === 'deep' ? sp.depth === 'deep' || sp.depth === 'complete_profile' : sp.depth === 'complete_profile'
 }
 
 /** Saves a finished profile as the user's saved business (updating theirs for the same website, else creating one). */
-async function saveProfile(deps: DrainDeps, item: QueueItem, profile: unknown): Promise<boolean> {
-  const snap = snapshotProfile(profile as never, item.depth, item.website, deps.now())
+async function saveProfile(deps: DrainDeps, item: QueueItem, profile: unknown, rawAssets?: unknown): Promise<boolean> {
+  // The photos this website published, kept as small references so a later plan can pick them without a new crawl.
+  const found = (Array.isArray(rawAssets) ? rawAssets : []).map((a) => normalizeBeamAsset(a as never)).filter((a): a is NonNullable<typeof a> => a !== null)
+  const snap = snapshotProfile(profile as never, item.depth, item.website, deps.now(), refsFromAssets(found))
   if (!snap) return false
   const existing = await existingProfile(deps, item)
   const nowIso = deps.now().toISOString()
@@ -195,7 +200,7 @@ export async function drainTick(deps: DrainDeps, opts: DrainOptions = {}): Promi
       const s = st as BeamJobStatus
       if (s.status === 'complete' || s.status === 'completed') {
         const result = s.result
-        const saved = await saveProfile(deps, item, result?.business_profile)
+        const saved = await saveProfile(deps, item, result?.business_profile, result?.discovered_assets)
         if (saved) { await finish(deps, item.id, 'done', null, result?.pages_crawled ?? s.pages_completed ?? null, result?.discovered_assets?.length ?? null); out.finished += 1 }
         else { await finish(deps, item.id, 'failed', 'Nothing was found on the website', result?.pages_crawled ?? null, null); out.failed += 1 }
       } else if (s.status === 'error' || s.status === 'failed' || s.status === 'cancelled') {

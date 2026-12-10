@@ -19,6 +19,7 @@
  *   POST          /api/personalization/record
  *   POST          /api/personalization/persist-edited-asset
  *   GET|POST|DELETE /api/personalization/saved-searches  (Lead Finder: remembered searches; needs the finder_continuity migration)
+ *   GET|PUT|DELETE /api/personalization/bulk-approvals  (what a person approved or chose per business in a bulk run, revision-checked; needs the personalization_bulk_approvals migration)
  *   GET|POST|DELETE /api/personalization/business-profiles  (saved businesses + their discovery profiles, per signed-in user; needs the personalization_business_profiles migration)
  *   GET|POST|DELETE /api/personalization/bulk-campaigns  (server-side bulk discovery queue, 30/100/250/500; needs the personalization_bulk_campaigns migration and the bulk-campaign-drain scheduled function)
  *   GET|POST|DELETE /api/personalization/lead-feedback   (Lead Finder: "not a fit" feedback that keeps leads out of later results)
@@ -63,6 +64,7 @@ import * as persistEditedAsset from './_personalization/app/api/personalization/
 import * as leadFeedback from './_personalization/app/api/personalization/lead-feedback/route'
 import * as businessProfiles from './_personalization/app/api/personalization/business-profiles/route'
 import * as bulkCampaigns from './_personalization/app/api/personalization/bulk-campaigns/route'
+import * as bulkApprovals from './_personalization/app/api/personalization/bulk-approvals/route'
 import * as savedSearches from './_personalization/app/api/personalization/saved-searches/route'
 import * as providerStatus from './_personalization/app/api/personalization/provider-status/route'
 import * as openaiEnhance from './_personalization/extra/openaiEnhance'
@@ -102,6 +104,7 @@ const STATIC_ROUTES: Record<string, RouteModule> = {
   '/api/personalization/saved-searches': savedSearches as unknown as RouteModule,
   '/api/personalization/business-profiles': businessProfiles as unknown as RouteModule,
   '/api/personalization/bulk-campaigns': bulkCampaigns as unknown as RouteModule,
+  '/api/personalization/bulk-approvals': bulkApprovals as unknown as RouteModule,
   '/api/personalization/provider-status': providerStatus as unknown as RouteModule,
   '/api/personalization/resolve-website': resolveWebsite as RouteModule,
   '/api/personalization/enrich-business': enrichBusiness as RouteModule,

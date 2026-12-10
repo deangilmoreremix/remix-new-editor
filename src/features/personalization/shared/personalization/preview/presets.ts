@@ -6,6 +6,7 @@
  * every x/y pair describes the CENTER of a layer box.
  */
 
+import { brandFontStack, normalizeBrandFonts } from '../templates/brandFont'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
@@ -334,6 +335,9 @@ const DEFAULT_FONT_STACK = BUNDLED_FONT_STACK
  */
 export function fontStackById(id?: string): string {
   if (!id) return DEFAULT_FONT_STACK
+  // A brand font (`brand:<embedded font>`) is the one exception: it is embedded, loaded before a frame is captured, and falls back to the bundled face.
+  const brand = brandFontStack(id, BUNDLED_FONT_STACK)
+  if (brand) return brand
   // The lookup stays for documentation: the id still identifies an entry, but
   // the entry's own (per-OS) stack is deliberately ignored in favour of the
   // bundled one.
@@ -1318,6 +1322,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
       out.durationInFrames = Math.min(36000, Math.round(raw.durationInFrames))
     }
     if (typeof raw.showEndCard === 'boolean') out.showEndCard = raw.showEndCard
+    const brandFonts = normalizeBrandFonts(raw.brandFonts)
+    if (brandFonts) out.brandFonts = brandFonts
 
     if (Array.isArray(raw.layers)) {
       const seen = new Set<string>()

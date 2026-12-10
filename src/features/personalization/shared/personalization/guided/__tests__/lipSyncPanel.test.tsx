@@ -1,0 +1,55 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+
+const h = vi.hoisted(() => ({ video: { url: 'https://cdn.test/v.mp4', poster: null, title: 'Source', kind: 'uploaded' } as { url: string; poster: null; title: string; kind: string } | null, setPreviewVideo: vi.fn() }))
+vi.mock('../../DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ({ previewVideo: h.video, setPreviewVideo: h.setPreviewVideo }) }))
+vi.mock('@ohb/lib/authConfig', () => ({ useAuthConfig: () => ({ apiKey: 'key-1' }) }))
+
+import { LipSyncPanel } from '../LipSyncPanel'
+
+const MODELS = [{ id: 'vid-a', name: 'Video A', category: 'video', inputs: { resolution: { enum: ['480p', '720p'], default: '480p' } } }]
+const audio = new Blob(['wav'], { type: 'audio/wav' })
+const mount = (over: Partial<React.ComponentProps<typeof LipSyncPanel>> = {}) => {
+  const deps = { uploadFile: vi.fn(async () => 'https://cdn.test/a.wav'), processLipSync: vi.fn(async () => ({ url: 'https://cdn.test/out.mp4' })) }
+  render(<LipSyncPanel audio={audio} sampleAudio={false} stale={false} deps={deps} models={MODELS} {...over} />)
+  fireEvent.click(screen.getByTestId('lipsync-toggle'))
+  return deps
+}
+afterEach(() => { cleanup(); h.setPreviewVideo.mockReset(); h.video = { url: 'https://cdn.test/v.mp4', poster: null, title: 'Source', kind: 'uploaded' } })
+
+describe('LipSyncPanel', () => {
+  it('shows the cost note and starts nothing until the box is ticked and Start is pressed', async () => {
+    const deps = mount()
+    expect(screen.getByTestId('lipsync-cost').textContent).toMatch(/uses credits[\s\S]*Nothing starts until you press Start/)
+    expect((screen.getByTestId('lipsync-start') as HTMLButtonElement).disabled).toBe(true)
+    expect(deps.uploadFile).not.toHaveBeenCalled(); expect(deps.processLipSync).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('lipsync-agree'))
+    expect((screen.getByTestId('lipsync-start') as HTMLButtonElement).disabled).toBe(false)
+    expect(deps.processLipSync).not.toHaveBeenCalled()
+  })
+  it('on Start, uploads, lip syncs, puts the result in the preview and offers the original back', async () => {
+    const deps = mount()
+    fireEvent.click(screen.getByTestId('lipsync-agree')); fireEvent.click(screen.getByTestId('lipsync-start'))
+    await waitFor(() => expect(screen.getByTestId('lipsync-done')).toBeTruthy())
+    expect(deps.processLipSync).toHaveBeenCalledWith('key-1', expect.objectContaining({ model: 'vid-a', video_url: 'https://cdn.test/v.mp4', audio_url: 'https://cdn.test/a.wav', resolution: '480p' }))
+    expect(h.setPreviewVideo).toHaveBeenCalledWith(expect.objectContaining({ url: 'https://cdn.test/out.mp4', title: 'Lip-synced: Source' }))
+    fireEvent.click(screen.getByTestId('lipsync-undo'))
+    expect(h.setPreviewVideo).toHaveBeenLastCalledWith(expect.objectContaining({ url: 'https://cdn.test/v.mp4', title: 'Source' }))
+  })
+  it('is blocked, with the reason, for sample speech, stale speech or a video only in the browser', () => {
+    mount({ sampleAudio: true }); expect(screen.getByTestId('lipsync-blocked').textContent).toMatch(/sample data/); expect((screen.getByTestId('lipsync-start') as HTMLButtonElement).disabled).toBe(true)
+    cleanup(); h.video = { url: 'blob:http://x/1', poster: null, title: 'Local', kind: 'uploaded' }
+    mount(); expect(screen.getByTestId('lipsync-blocked').textContent).toMatch(/Asset Library/)
+  })
+  it('says so when the speech is longer than the video', () => {
+    mount({ speechSec: 9, videoSec: 5 })
+    expect(screen.getByTestId('lipsync-longer').textContent).toMatch(/9\.0s[\s\S]*5\.0s/)
+  })
+  it('shows a provider failure and does not touch the preview', async () => {
+    const deps = mount(); deps.processLipSync.mockRejectedValueOnce(new Error('Provider said no'))
+    fireEvent.click(screen.getByTestId('lipsync-agree')); fireEvent.click(screen.getByTestId('lipsync-start'))
+    await waitFor(() => expect(screen.getByTestId('lipsync-error').textContent).toMatch(/Provider said no/))
+    expect(h.setPreviewVideo).not.toHaveBeenCalled()
+  })
+})

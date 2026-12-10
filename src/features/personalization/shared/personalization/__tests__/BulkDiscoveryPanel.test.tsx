@@ -44,7 +44,7 @@ describe('BulkDiscoveryPanel', () => {
     const api = okApi()
     const saved: any[] = []
     const { snapshotProfile } = await import('../savedProfile')
-    const fresh = snapshotProfile(prof, 'deep', 'alpha.example')!
+    const fresh = snapshotProfile(prof, 'deep', 'alpha.example', new Date(), [])!
     render(<BulkDiscoveryPanel results={results} clients={[{ id: 'k', website: 'alpha.example', businessName: 'Alpha', savedProfile: fresh } as any]} saveClient={(c) => saved.push(c)} colors={colors} api={api} />)
     fireEvent.click(screen.getByTestId('bulk-select-all'))
     fireEvent.click(screen.getByTestId('bulk-start'))

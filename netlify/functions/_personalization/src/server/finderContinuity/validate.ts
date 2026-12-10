@@ -3,6 +3,7 @@
  * "looks wrong" feedback). Pure, so every rule is unit-tested without a server or database.
  */
 import { BUSINESS_NICHES } from '../../shared/personalization/businessNiches'
+import { SAVED_PROFILE_SCHEMA_VERSION, hostOf, sanitizeAssetRefs, sanitizeProfile } from '../../shared/personalization/savedProfile'
 
 export const FEEDBACK_REASONS = ['is_a_chain', 'wrong_category', 'closed', 'wrong_contact', 'not_local', 'other'] as const
 export type FeedbackReason = (typeof FEEDBACK_REASONS)[number]
@@ -125,7 +126,9 @@ export function validateBusinessProfile(body: unknown): Result<BusinessProfileIn
     // Same rule as the browser: a fact without an http(s) source page is dropped, never repaired.
     const profile = sanitizeProfile(sp.profile)
     if (!profile) return { ok: false, error: 'savedProfile.profile is not valid' }
-    savedProfile = { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: sp.savedAt, depth: sp.depth, host, profile }
+    // Photo references follow the same rule: https pictures from https pages only, bounded, deduplicated.
+    const assets = sanitizeAssetRefs(sp.assets)
+    savedProfile = { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: sp.savedAt, depth: sp.depth, host, profile, ...(Array.isArray(sp.assets) ? { assets } : {}) }
   }
   return { ok: true, value: { clientId, host, client, savedProfile, clientUpdatedAt } }
 }

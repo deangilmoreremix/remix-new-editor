@@ -10,6 +10,7 @@
  *  - People are never recommended for a slot (likeness needs explicit consent).
  *  - Discovered assets carry no pixel size here, so aspect ratio is NOT scored.
  */
+import { toneContent, type ToneId } from './brandTone'
 import { scoreLogoCandidate } from './logoScoring'
 import type { BeamBusinessProfile, ProfileCta } from './beamProfileContent'
 import { isExpired } from './beamProfileContent'
@@ -189,8 +190,10 @@ export function importedAssetName(
  */
 export function discoveredVariables(
   profile: BeamBusinessProfile | null | undefined,
-  client: { productService?: string; offer?: string; callToAction?: string } = {},
+  client: { productService?: string; offer?: string; callToAction?: string; businessName?: string; website?: string; location?: string; industry?: string; brandDescription?: string } = {},
   now: Date = new Date(),
+  /** A tone a person chose. Only then are the opening and closing messages written, in that tone, from facts the site published. */
+  tone?: ToneId | null,
 ): Record<string, string> {
   if (!profile) return {}
   const out: Record<string, string> = {}
@@ -202,6 +205,15 @@ export function discoveredVariables(
   const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
   if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
   put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
+  put('slogan', profile.brand?.slogan)
+  if (!(client.industry ?? '').trim()) put('industry', profile.category)
+  if (!(client.brandDescription ?? '').trim()) put('brandDescription', profile.about_text)
+  if (tone) {
+    const item = (client.productService ?? '').split(',')[0]?.trim() || profile.services?.[0]?.name || profile.products?.[0]?.name || ''
+    const tc = toneContent(tone, { business: client.businessName || profile.name || '', item: item || undefined, offer: client.offer || out.offer, website: client.website, location: client.location })
+    put('openingMessage', tc.intro[0])
+    put('closingMessage', tc.closing[0])
+  }
   return out
 }
 

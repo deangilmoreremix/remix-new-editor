@@ -14,9 +14,9 @@ beforeEach(() => {
 afterEach(() => { document.head.querySelectorAll('style[data-caption-font]').forEach((e) => e.remove()); });
 
 describe('embedded caption fonts', () => {
-  it('has the 16 families of Capite and the 6 of the picker, once each, and covers the font of every look', () => {
-    expect(EMBEDDED_FONTS).toHaveLength(22);
-    expect(new Set(EMBEDDED_FONTS.map((f) => f.name)).size).toBe(22);
+  it('has the 16 families of Capite, the 6 of the picker and 17 more approved brand fonts, once each, and covers the font of every look', () => {
+    expect(EMBEDDED_FONTS).toHaveLength(39);
+    expect(new Set(EMBEDDED_FONTS.map((f) => f.name)).size).toBe(39);
     for (const n of ['Roboto', 'Open Sans', 'Lato', 'Oswald', 'Archivo Black', 'Sora']) expect(embeddedFont(n), n).toBeTruthy();
     for (const n of BASE_FONTS) expect(embeddedFont(n), n).toBeTruthy(); // nothing in the picker needs the network
     for (const s of CAPITE_CAPTION_STYLES) expect(embeddedFont(s.fontName), s.id).toBeTruthy();

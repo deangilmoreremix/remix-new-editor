@@ -90,3 +90,29 @@ describe('withAlternative', () => {
     expect(withAlternative(line, line.alternatives[0]).action).toEqual({ type: 'client', patch: { ctaHeadline: 'B' }, layer: 'headline' })
   })
 })
+
+describe('applying brand fonts', () => {
+  it('sets the heading and body fonts, switches the caption font when captions are on, and undoes both', async () => {
+    let fonts: { heading?: string; body?: string } | undefined = { heading: 'brand:Inter' }
+    let caption = 'Inter'
+    const { ports } = fakes({
+      brandFonts: fonts, setBrandFonts: (n) => { fonts = n },
+      captionFont: { enabled: true, current: 'Inter', set: (n) => { caption = n } },
+    })
+    const r = await applyPlanItems([item({ id: 'brand.fonts', action: { type: 'brandFont', heading: 'brand:Oswald', body: 'brand:Lato', caption: 'Poppins' } })], ports)
+    expect(r.applied).toEqual(['brand.fonts'])
+    expect(fonts).toEqual({ heading: 'brand:Oswald', body: 'brand:Lato' })
+    expect(caption).toBe('Poppins')
+    r.undo()
+    expect(fonts).toEqual({ heading: 'brand:Inter' })
+    expect(caption).toBe('Inter')
+  })
+  it('leaves captions alone when they are off, and reports a place that cannot change fonts', async () => {
+    let caption = 'Inter'
+    const off = fakes({ setBrandFonts: () => {}, captionFont: { enabled: false, current: 'Inter', set: (n) => { caption = n } } })
+    await applyPlanItems([item({ id: 'f', action: { type: 'brandFont', heading: 'brand:Oswald', caption: 'Poppins' } })], off.ports)
+    expect(caption).toBe('Inter')
+    const none = await applyPlanItems([item({ id: 'f', action: { type: 'brandFont', heading: 'brand:Oswald' } })], fakes().ports)
+    expect(none.failed).toHaveLength(1)
+  })
+})

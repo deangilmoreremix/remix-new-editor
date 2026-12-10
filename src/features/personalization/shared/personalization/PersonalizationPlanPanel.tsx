@@ -11,6 +11,9 @@ import { GROUP_LABEL, GROUP_ORDER, planReadiness, type PlanItem } from './person
 import { withAlternative, type PlanApplyResult } from './planApply'
 import type { ProfileProduct } from './beamProfileContent'
 import type { DiscoveredAsset } from './types'
+import { brandFontName, loadBrandFont } from './templates/brandFont'
+import { fontStackById } from './preview/presets'
+import { TONES, toneLabel, type ToneGuess, type ToneId } from './brandTone'
 
 export interface PlanSelection { products: string[]; services: string[] }
 
@@ -27,11 +30,31 @@ interface Props {
   onEditAsset?: (asset: DiscoveredAsset) => void
   /** Puts the reviewed script line in the spoken-line box. Text only; speech is generated when the person asks. */
   onUseAsScript?: (text: string) => void
+  /** Brand tone: what the site's wording sounds like (a guess), what the business published in its own words, and the tone a person approved. */
+  tone?: { guess: ToneGuess | null; active: ToneId | null; onChange: (tone: ToneId | null) => void; theirWords?: string[] }
+  /** A person confirms (or withdraws) permission to use a customer's words. */
+  onPermissionChange?: (key: string, granted: boolean) => void
+}
+
+/** The two brand fonts drawn in their own face (the same embedded font the preview and export use), so the choice can be judged before applying. */
+function BrandFontSample({ heading, body, color }: { heading?: string; body?: string; color: string }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void Promise.all([loadBrandFont(heading), loadBrandFont(body)]).then(() => { if (alive) setReady(true) })
+    return () => { alive = false }
+  }, [heading, body])
+  return (
+    <div data-testid="brand-font-sample" data-ready={ready ? 'true' : 'false'} style={{ marginTop: 2, color }}>
+      {heading && <div style={{ fontFamily: fontStackById(heading), fontSize: 20, fontWeight: 800, lineHeight: 1.15 }}>Your headline here <span style={{ fontSize: 10, fontWeight: 400 }}>({brandFontName(heading)})</span></div>}
+      {body && <div style={{ fontFamily: fontStackById(body), fontSize: 13, lineHeight: 1.3 }}>Supporting text reads like this. Open daily, call to book. <span style={{ fontSize: 10 }}>({brandFontName(body)})</span></div>}
+    </div>
+  )
 }
 
 const STATUS: Record<PlanItem['status'], string> = { ready: 'Ready', conflict: 'You already set this', 'nothing-found': 'Nothing found', info: 'For your information' }
 
-export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset, onUseAsScript }: Props) {
+export function PersonalizationPlanPanel({ plan, catalog, selection, onSelectionChange, assets, onApply, colors, onEditAsset, onUseAsScript, tone, onPermissionChange }: Props) {
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [alt, setAlt] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState(false)
@@ -96,6 +119,41 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
         </div>
       )}
 
+      {tone && (tone.guess || tone.active || (tone.theirWords?.length ?? 0) > 0) && (
+        <div data-testid="tone-box" style={{ marginBottom: 8, padding: 8, border: `1px solid ${colors.border}`, borderRadius: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 800 }}>Tone of the text</div>
+          {(tone.theirWords?.length ?? 0) > 0 && (
+            <div data-testid="tone-their-words" style={{ fontSize: 10, color: colors.muted, overflowWrap: 'anywhere' }}>
+              Their own words (taken from the website): {tone.theirWords!.slice(0, 3).map((w) => `“${w}”`).join(' · ')}
+            </div>
+          )}
+          {tone.guess && (
+            <div data-testid="tone-guess" style={{ fontSize: 10, color: colors.muted }}>
+              Our reading of their wording (a guess, not something they stated): <strong>{toneLabel(tone.guess.tone)}</strong>, {tone.guess.confidence} confidence
+              {tone.guess.evidence.length > 0 ? ` — from ${tone.guess.evidence.map((e) => `“${e}”`).join(', ')}` : ''}.
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+            <label style={{ fontSize: 11 }}>
+              Write the suggestions in this tone{' '}
+              <select data-testid="tone-select" value={tone.active ?? ''} onChange={(e) => tone.onChange((e.target.value || null) as ToneId | null)} style={{ fontSize: 11 }}>
+                <option value="">Plain (no tone)</option>
+                {TONES.map((t) => <option key={t.id} value={t.id}>{t.label} — {t.hint}</option>)}
+              </select>
+            </label>
+            {tone.guess && tone.active !== tone.guess.tone && (
+              <button type="button" data-testid="tone-use-guess" onClick={() => tone.onChange(tone.guess!.tone)}
+                style={{ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '1px 8px', fontSize: 10, background: 'transparent', color: colors.cyan }}>
+                Use {toneLabel(tone.guess.tone)}
+              </button>
+            )}
+          </div>
+          <div style={{ fontSize: 10, color: colors.muted }}>
+            Only the wording style changes. No facts are added, and nothing is written until you tick it and apply it.
+          </div>
+        </div>
+      )}
+
       {plan.length > 0 && (
         <p data-testid="plan-readiness" style={{ margin: '0 0 6px', fontSize: 10, color: colors.muted }}>
           {readiness.ready} of {readiness.ready + readiness.missing.length} parts can be filled from the website.
@@ -125,7 +183,16 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                         {[it.action.primary, it.action.accent].filter(Boolean).map((c) => <span key={c} title={c} style={{ width: 18, height: 18, borderRadius: 4, background: c, border: `1px solid ${colors.border}` }} />)}
                       </div>
                     )}
+                    {it.id === 'brand.fonts' && it.action.type === 'brandFont' && (
+                      <BrandFontSample heading={it.action.heading} body={it.action.body} color={colors.cyan} />
+                    )}
                     {it.current && <div style={{ fontSize: 11, color: colors.muted, overflowWrap: 'anywhere' }}>Now: {it.current}</div>}
+                    {it.permission && (
+                      <label style={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 11, marginTop: 2 }}>
+                        <input type="checkbox" data-testid={`permission-${it.id}`} checked={it.permission.granted} onChange={(e) => onPermissionChange?.(it.permission!.key, e.target.checked)} />
+                        {it.permission.label}
+                      </label>
+                    )}
                     <div style={{ fontSize: 10, color: colors.muted }}>{it.note ? `${it.note} ` : ''}{it.reason}</div>
                     {it.id === 'script.spokesperson' && it.alternatives.length > 0 && (
                       <div data-testid="spokesperson-candidates" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>
@@ -160,8 +227,8 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                         {copied === it.id ? 'Copied' : 'Copy'}
                       </button>
                     )}
-                    {it.id === 'script.lines' && it.action.type === 'copy' && onUseAsScript && (
-                      <button type="button" data-testid="use-as-script" onClick={() => { if (it.action.type === 'copy') onUseAsScript(it.action.text) }}
+                    {(it.id === 'script.lines' || it.id === 'closing.message') && it.action.type === 'copy' && onUseAsScript && (
+                      <button type="button" data-testid={it.id === 'script.lines' ? 'use-as-script' : `use-as-script-${it.id}`} onClick={() => { if (it.action.type === 'copy') onUseAsScript(it.action.text) }}
                         style={{ marginTop: 2, marginLeft: 6, border: `1px solid ${colors.border}`, borderRadius: 8, padding: '1px 8px', fontSize: 10, background: 'transparent', color: colors.cyan }}>
                         Use as spoken line
                       </button>

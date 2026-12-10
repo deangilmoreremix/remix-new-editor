@@ -249,3 +249,25 @@ export function endScreenPlan(ctx: SuggestContext & { showEndCard: boolean; logo
   ].filter(Boolean)
   return { changes, shows, turnOn: !ctx.showEndCard, logoAssetId: !ctx.logoPlaced ? intro.logoAssetId : undefined, patch }
 }
+
+export interface VideoChange {
+  /** Roles the person already filled in that the new video has no slot for. Their choices are kept (in the assets and the business details); this video just does not show them. */
+  notSupported: VideoRole[]
+  /** Roles the new video has that the old one did not. */
+  newlyAvailable: VideoRole[]
+  /** Roles both videos have, so what the person chose still applies. */
+  kept: VideoRole[]
+}
+
+/**
+ * What a change of source video means for what the person already chose. Nothing is removed or overwritten: this only reports which of their choices
+ * the new video can show, which it cannot, and which new slots it adds. `held` lists the roles the person has actually filled in.
+ */
+export function compareVideoRoles(previous: readonly VideoRole[], next: readonly VideoRole[], held: ReadonlySet<VideoRoleId>): VideoChange {
+  const before = new Set(previous.map((r) => r.id)), after = new Set(next.map((r) => r.id))
+  return {
+    notSupported: previous.filter((r) => held.has(r.id) && !after.has(r.id)),
+    newlyAvailable: next.filter((r) => !before.has(r.id)),
+    kept: next.filter((r) => before.has(r.id) && held.has(r.id)),
+  }
+}

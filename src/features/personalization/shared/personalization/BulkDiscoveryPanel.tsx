@@ -8,7 +8,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { BULK_MAX_BATCH, bulkReadiness, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkItem, type BulkTarget } from './bulkDiscovery'
 import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, createCampaign, finishedCount, getCampaign, listCampaigns, type CampaignItemStatus, type CampaignTier, type CampaignView } from './bulkCampaignClient'
 import { createClient } from './clientProfile'
-import { hostOf, snapshotProfile } from './savedProfile'
+import { hostOf, refsFromAssets, restoreAssetRefs, snapshotProfile, type SavedAssetRef } from './savedProfile'
+import { approvePrep, chooseForSlot, matchesFilter, prepareBusiness, STATUS_LABEL, STRATEGIES, type BusinessPrep, type BusinessReview, type CampaignStrategy, type PhotoView, type PrepareInput, type PrepFilter, type SlotKey } from './bulkPrep'
+import { reviewKey } from './bulkReviewStore'
+import { planSnapshot, sourceVideoRef, type ApprovalsApi } from './bulkApprovalsSync'
+import { useBulkApprovals } from './useBulkApprovals'
+import { ApprovalSyncStatus } from './ApprovalSyncStatus'
 import { campaignExceptions, plansToCsv, summarizeBusinessPlan, type BusinessPlanSummary } from './bulkPlans'
 import { deriveVideoRoles, type VideoRole } from './roleSuggestions'
 import type { BeamBusinessProfile } from './beamProfileContent'
@@ -25,8 +30,13 @@ interface Props {
   /** Test seams. */
   api?: BulkApi
   campaignApi?: CampaignApi
+  approvalsApi?: ApprovalsApi
   /** The roles of the approved source video; every business plan is built for them. Defaults to a standard layout. */
   roles?: readonly VideoRole[]
+  /** The approved source video (its address and title), so each saved approval says which video it was made for. */
+  video?: { url?: string | null; title?: string | null } | null
+  /** Open one saved business in the normal flow, with its own photos loaded and the ones you chose preferred. */
+  onOpenBusiness?: (clientId: string, opts: { preferred: string[] }) => void
 }
 
 export interface CampaignApi {
@@ -38,6 +48,9 @@ export interface CampaignApi {
 const browserCampaignApi: CampaignApi = { create: createCampaign, get: getCampaign, list: listCampaigns, cancel: cancelCampaign }
 const CAMPAIGN_POLL_MS = 4000
 
+/** The photos in a discovery answer, as the small references a saved business keeps. */
+const refsOf = (assets: unknown): SavedAssetRef[] => refsFromAssets(Array.isArray(assets) ? (assets as never) : [])
+
 const json = async (res: Response): Promise<Record<string, any>> => { try { return await res.json() } catch { return {} } }
 
 /** The real calls, through the same routes the single-business flow uses. */
@@ -48,14 +61,14 @@ export const browserBulkApi: BulkApi = {
     if (!res.ok) throw new Error(res.status === 401 ? 'Sign in to prepare businesses' : typeof data.error === 'string' ? data.error : `Discovery failed (HTTP ${res.status})`)
     return typeof data.jobId === 'string' && (data.status === 'processing' || data.status === 'pending' || data.browserQueued)
       ? { jobId: data.jobId }
-      : { profile: (data.businessProfile ?? null) as BeamBusinessProfile | null, assetCount: Array.isArray(data.discoveredAssets) ? data.discoveredAssets.length : 0 }
+      : { profile: (data.businessProfile ?? null) as BeamBusinessProfile | null, assetCount: Array.isArray(data.discoveredAssets) ? data.discoveredAssets.length : 0, assets: refsOf(data.discoveredAssets) }
   },
   async poll(jobId) {
     const res = await fetch(`/api/personalization/discover-assets/status?jobId=${encodeURIComponent(jobId)}`, { credentials: 'same-origin' })
     const data = await json(res)
     if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : `Status lookup failed (HTTP ${res.status})`)
     const pages = typeof data.pagesCrawled === 'number' ? data.pagesCrawled : undefined
-    if (data.status === 'complete') return { status: 'complete', pages, profile: (data.result?.businessProfile ?? null) as BeamBusinessProfile | null, assetCount: Array.isArray(data.result?.discoveredAssets) ? data.result.discoveredAssets.length : 0 }
+    if (data.status === 'complete') return { status: 'complete', pages, profile: (data.result?.businessProfile ?? null) as BeamBusinessProfile | null, assetCount: Array.isArray(data.result?.discoveredAssets) ? data.result.discoveredAssets.length : 0, assets: refsOf(data.result?.discoveredAssets) }
     if (data.status === 'error') return { status: 'error', error: typeof data.errorMessage === 'string' ? data.errorMessage : 'Discovery failed', pages }
     return { status: 'running', pages }
   },
@@ -67,20 +80,26 @@ export const browserBulkApi: BulkApi = {
 const SERVER_LABEL: Record<CampaignItemStatus, string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled' }
 const LABEL: Record<BulkItem['status'], string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled', skipped: 'Skipped' }
 
-export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, roles }: Props) {
+export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, approvalsApi, roles, video, onOpenBusiness }: Props) {
   const withSite = useMemo(() => results.filter((r) => hostOf(r.website)).slice(0, 500), [results])
   const planRoles = useMemo(() => roles ?? deriveVideoRoles({ layers: [{ kind: 'logo' }, { kind: 'productImage' }, { kind: 'headline' }, { kind: 'offer' }, { kind: 'cta' }], showEndCard: true, hasVoiceover: false }), [roles])
-  // One plan per business that has a saved profile, built from that business's own profile only.
-  const plans = useMemo<BusinessPlanSummary[]>(() => withSite.flatMap((r) => {
-    const c = clients.find((x) => hostOf(x.website) === hostOf(r.website) && x.savedProfile?.profile)
-    return c?.savedProfile ? [summarizeBusinessPlan({ name: r.name, website: r.website }, c.savedProfile.profile, planRoles)] : []
-  }), [withSite, clients, planRoles])
   const [tier, setTier] = useState<CampaignTier>(30)
+  // How the photos are chosen for every business, how the list is filtered, and what a person decided (kept in this browser).
+  const [strategy, setStrategy] = useState<CampaignStrategy>('best_product')
+  const [filter, setFilter] = useState<PrepFilter>('all')
+  const [toApprove, setToApprove] = useState<Set<string>>(new Set())
   // Up to 30 can run in this page (it must stay open); the larger sizes always run in the background.
   const [background, setBackground] = useState(false)
   const useServer = tier > BULK_MAX_BATCH || background
   const [campaign, setCampaign] = useState<CampaignView | null>(null)
   const [campaignNote, setCampaignNote] = useState<string | null>(null)
+  // Decisions are kept in this browser and, when signed in, on the account: they follow you to another device or tab.
+  // A write made from an out-of-date copy is refused and shown as a conflict; it is never sent again on its own.
+  const plansRef = useRef<Record<string, Record<string, unknown> | null>>({})
+  const sourceVideo = useMemo(() => sourceVideoRef(video, planRoles), [video, planRoles])
+  const approvals = useBulkApprovals({ campaignId: campaign?.id ?? '', sourceVideo, plansRef, api: approvalsApi })
+  const reviews = approvals.reviews
+  const changeReview = approvals.change
   const lastFinished = useRef(0)
   const progressRef = useRef(onCampaignProgress)
   progressRef.current = onCampaignProgress
@@ -118,12 +137,38 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
     return () => { alive = false; clearInterval(timer) }
   }, [campaignId, keepPolling, campaignApi])
 
+  const serverStatus = new Map((campaign?.items ?? []).map((i) => [i.host, i.status]))
+  // One row per business that has been read, is being read, or is picked. Each is prepared from ITS OWN saved profile and photos only.
+  const rows = withSite.flatMap((r) => {
+    const host = reviewKey(r.website)
+    const client = clients.find((x) => hostOf(x.website) === host)
+    const sp = client?.savedProfile
+    const it = items.find((i) => i.target.id === r.id)
+    const sv = serverStatus.get(host)
+    if (!sp && !it && !sv && !picked.has(r.id)) return []
+    const runStatus: PrepareInput['runStatus'] =
+      it ? it.status : sv === 'queued' ? 'queued' : sv === 'running' ? 'running' : sv === 'failed' ? 'failed' : sv === 'cancelled' ? 'cancelled' : sp ? 'done' : undefined
+    const refs = sp ? restoreAssetRefs(sp, client?.website) : (it?.assets ?? [])
+    const prep = prepareBusiness({ host, website: r.website || '', profile: sp?.profile ?? null, refs, roles: planRoles, strategy, review: reviews[host], runStatus })
+    const plan = sp ? summarizeBusinessPlan({ name: r.name, website: r.website }, sp.profile, planRoles, new Date(), prep) : null
+    return [{ r, host, client, prep, plan }]
+  })
+  const plans = rows.flatMap((x) => (x.plan ? [x.plan] : []))
+  // What each approval is kept with, so another device can read the approved plan back without re-running discovery.
+  plansRef.current = Object.fromEntries(rows.map((x) => [x.host, planSnapshot(x.prep, x.plan, x.client?.savedProfile?.profile)]))
+  const shownRows = rows.filter((x) => matchesFilter(x.prep, filter))
+  const counts = {
+    ready: rows.filter((x) => x.prep.status === 'ready_for_review').length,
+    approved: rows.filter((x) => x.prep.status === 'approved').length,
+    attention: rows.filter((x) => matchesFilter(x.prep, 'attention')).length,
+  }
+
   if (withSite.length < 2) return null
 
-  const targets = (): BulkTarget[] => withSite.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, name: r.name, website: r.website || '', category: r.category, location: [r.address, r.city].filter(Boolean).join(', '), phone: r.phone }))
+  const targets = (ids: ReadonlySet<string> = picked): BulkTarget[] => withSite.filter((r) => ids.has(r.id)).map((r) => ({ id: r.id, name: r.name, website: r.website || '', category: r.category, location: [r.address, r.city].filter(Boolean).join(', '), phone: r.phone }))
 
   const persist = (item: BulkItem) => {
-    const snap = snapshotProfile(item.profile, depth, item.target.website)
+    const snap = snapshotProfile(item.profile, depth, item.target.website, new Date(), item.assets ?? null)
     if (!snap) throw new Error('Nothing was found on the website')
     const existing = clients.find((c) => hostOf(c.website) === item.host)
     if (existing) { saveClient({ ...existing, savedProfile: snap }); return }
@@ -140,9 +185,9 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
     } finally { setRunning(false) }
   }
 
-  const startCampaign = async () => {
+  const startCampaign = async (ids?: ReadonlySet<string>) => {
     setCampaignNote(null)
-    const r = await campaignApi.create({ tier, depth, businesses: targets() })
+    const r = await campaignApi.create({ tier, depth, businesses: targets(ids) })
     if (!r.ok) { setCampaignNote(r.error); return }
     lastFinished.current = 0
     const full = await campaignApi.get(r.campaignId)
@@ -159,9 +204,9 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
     progressRef.current?.()
   }
 
-  const begin = (refresh: boolean) => {
-    if (useServer) { void startCampaign(); return }
-    const { items: planned } = planBulk(targets(), clients, { refresh })
+  const begin = (refresh: boolean, ids?: ReadonlySet<string>) => {
+    if (useServer) { void startCampaign(ids); return }
+    const { items: planned } = planBulk(targets(ids), clients, { refresh })
     setItems(planned)
     void run(planned)
   }
@@ -195,6 +240,12 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
         </label>
         <button type="button" data-testid="bulk-select-all" disabled={running || keepPolling} onClick={() => setPicked(new Set(withSite.slice(0, tier).map((r) => r.id)))} style={btn({ color: colors.muted })}>Select first {Math.min(tier, withSite.length)}</button>
         <button type="button" disabled={running || picked.size === 0} onClick={() => setPicked(new Set())} style={btn({ color: colors.muted })}>Clear</button>
+        <label style={{ fontSize: 11 }}>Feature{' '}
+          <select aria-label="Campaign strategy" data-testid="bulk-strategy" value={strategy} onChange={(e) => setStrategy(e.target.value as CampaignStrategy)} style={{ fontSize: 11 }}>
+            {STRATEGIES.map((x) => <option key={x.id} value={x.id} title={x.help}>{x.label}</option>)}
+          </select>
+        </label>
+        <button type="button" data-testid="bulk-prepare-all" disabled={running || keepPolling} onClick={() => { const ids = new Set(withSite.slice(0, tier).map((r) => r.id)); setPicked(ids); begin(false, ids) }} style={btn()}>Prepare all (first {Math.min(tier, withSite.length)})</button>
       </div>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 160, overflowY: 'auto' }}>
         {withSite.map((r) => {
@@ -232,35 +283,101 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
         {!running && items.some((i) => i.status === 'cached') && <button type="button" data-testid="bulk-refresh" onClick={() => begin(true)} style={btn({ color: colors.muted })}>Refresh saved ones</button>}
         {items.length > 0 && <span role="status" style={{ fontSize: 10, color: colors.muted }}>{sum.done} saved · {sum.cached} already saved · {sum.failed} failed · {sum.skipped} skipped{sum.running ? ` · ${sum.running} in progress` : ''}</span>}
       </div>
-      {plans.length > 0 && (
-        <details data-testid="bulk-plans" style={{ marginTop: 8 }}>
-          <summary style={{ fontSize: 11, cursor: 'pointer', color: colors.cyan }}>Review personalization plans ({plans.length})</summary>
+      {rows.length > 0 && (
+        <details data-testid="bulk-plans" open style={{ marginTop: 8 }}>
+          <summary style={{ fontSize: 11, cursor: 'pointer', color: colors.cyan }}>Review personalization plans ({rows.length})</summary>
           <p style={{ fontSize: 10, color: colors.muted, margin: '4px 0' }}>
-            One plan per business from its own saved profile, for the video you chose, with the photos that business&apos;s own pages name. Nothing is applied and no video is made here. Open a business to check its photos and approve.
+            One plan per business, built from that business&apos;s own saved profile and its own photos, for the video you chose. Nothing is applied and no video is made here.
+            Swap a photo if you disagree, approve what looks right, then open a business to carry on. Choices are kept in this browser and a new run does not overwrite them.
           </p>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', margin: '4px 0' }}>
+            <label style={{ fontSize: 11 }}>Show{' '}
+              <select aria-label="Filter businesses" data-testid="bulk-filter" value={filter} onChange={(e) => setFilter(e.target.value as PrepFilter)} style={{ fontSize: 11 }}>
+                <option value="all">All</option>
+                <option value="attention">Needs attention</option>
+                <option value="missing">Missing required photos</option>
+                <option value="low_confidence">Low-confidence photos</option>
+                <option value="ready">Ready for review</option>
+                <option value="approved">Approved</option>
+              </select>
+            </label>
+            <span data-testid="bulk-counts" role="status" style={{ fontSize: 10, color: colors.muted }}>{counts.ready} ready for review · {counts.approved} approved · {counts.attention} need attention</span>
+            <button type="button" data-testid="bulk-approve-selected" disabled={toApprove.size === 0} onClick={() => {
+              // One call for the whole campaign: each business is still checked on its own against the revision this device last saw.
+              approvals.changeMany(rows.filter((x) => toApprove.has(x.host)).map((x) => [x.host, approvePrep(reviews[x.host], x.prep)] as const))
+              setToApprove(new Set())
+            }} style={btn()}>Approve selected plans{toApprove.size ? ` (${toApprove.size})` : ''}</button>
+          </div>
+          <ApprovalSyncStatus approvals={approvals} nameOf={(host) => rows.find((x) => x.host === host)?.r.name ?? host} colors={colors} />
           {campaignExceptions(plans).length > 0 && (
             <p data-testid="bulk-exceptions" style={{ fontSize: 10, color: colors.muted, margin: '4px 0' }}>
               {campaignExceptions(plans).length} of {plans.length} businesses need attention before their video is prepared.
             </p>
           )}
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 200, overflow: 'auto' }}>
-            {plans.map((p) => (
-              <li key={p.website} style={{ fontSize: 11, padding: '3px 0', borderTop: `1px solid ${colors.border}` }}>
-                <strong>{p.name}</strong> <span style={{ fontSize: 10, color: colors.muted }} title={p.readiness.missing.length ? `Not found: ${p.readiness.missing.join(', ')}` : undefined}>{p.readiness.found}/{p.readiness.of} details found</span>
-                {p.picks.length > 0 && (
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 340, overflow: 'auto' }}>
+            {shownRows.map(({ r, host, client, prep, plan }) => (
+              <li key={host} data-testid={`bulk-row-${host}`} style={{ fontSize: 11, padding: '4px 0', borderTop: `1px solid ${colors.border}` }}>
+                <label style={{ display: 'inline-flex', gap: 6, alignItems: 'baseline' }}>
+                  <input type="checkbox" aria-label={`Approve ${r.name}`} checked={toApprove.has(host)} disabled={prep.missing.length > 0 || prep.status === 'approved' || prep.slots.length === 0 || !['ready_for_review', 'needs_approval'].includes(prep.status)} onChange={() => setToApprove((cur) => { const n = new Set(cur); if (n.has(host)) n.delete(host); else n.add(host); return n })} />
+                  <strong>{r.name}</strong>
+                </label>{' '}
+                <span data-testid={`bulk-status-${host}`} data-status={prep.status} title={prep.statusWhy} style={{ fontSize: 10, color: colors.muted }}>{STATUS_LABEL[prep.status]}</span>
+                {plan && <span style={{ fontSize: 10, color: colors.muted }} title={plan.readiness.missing.length ? `Not found: ${plan.readiness.missing.join(', ')}` : undefined}> · {plan.readiness.found}/{plan.readiness.of} details found</span>}
+                {prep.statusWhy && !['ready_for_review', 'approved'].includes(prep.status) && <div style={{ fontSize: 10, color: colors.muted }}>{prep.statusWhy}</div>}
+                {prep.slots.length > 0 && prep.photosFound > 0 ? (
+                  <div data-testid="bulk-picks" style={{ display: 'flex', gap: 8, margin: '4px 0', flexWrap: 'wrap' }}>
+                    {prep.slots.map((slot) => (
+                      <div key={slot.key} data-testid={`slot-${host}-${slot.key}`} style={{ width: 92 }}>
+                        {slot.pick ? (
+                          <img src={slot.pick.url} alt={`${slot.label}: ${slot.pick.label}`} title={`${slot.pick.label} — from ${slot.pick.sourcePage}${slot.pick.reasons.length ? ` — ${slot.pick.reasons.join('; ')}` : ''}`} loading="lazy" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6, border: `1px solid ${colors.border}` }} />
+                        ) : (
+                          <div style={{ width: 44, height: 44, borderRadius: 6, border: `1px dashed ${colors.border}` }} aria-label={`${slot.label}: none`} />
+                        )}
+                        <div style={{ fontSize: 10, color: colors.muted }}>{slot.label}{slot.required && !slot.pick ? ' (needed)' : ''}{slot.pick ? ` · ${slot.fromReview ? 'your choice' : `${slot.confidence} confidence`}` : ''}</div>
+                        {(slot.alternatives.length > 0 || slot.pick) && (
+                          <select aria-label={`Replace ${slot.label} for ${r.name}`} data-testid={`replace-${host}-${slot.key}`} value="" style={{ fontSize: 10, maxWidth: 92 }} onChange={(e) => {
+                            const v = e.target.value
+                            if (!v) return
+                            const chosen: PhotoView | null = v === '__none' ? null : slot.alternatives.find((a) => a.refId === v) ?? null
+                            changeReview(host, chooseForSlot(reviews[host], slot.key as SlotKey, chosen))
+                          }}>
+                            <option value="">Replace…</option>
+                            {slot.alternatives.map((a) => <option key={a.refId} value={a.refId}>{a.label}</option>)}
+                            <option value="__none">Use none</option>
+                          </select>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : plan && plan.picks.length > 0 ? (
                   <div data-testid="bulk-picks" style={{ display: 'flex', gap: 4, margin: '3px 0', flexWrap: 'wrap' }}>
-                    {p.picks.map((k, i) => (
+                    {plan.picks.map((k, i) => (
                       <img key={`${k.role}${i}`} src={k.url} alt={`${k.label} (${k.role})`} title={`${k.label} — from ${k.sourceUrl}`} loading="lazy" style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 6, border: `1px solid ${colors.border}` }} />
                     ))}
                   </div>
+                ) : null}
+                {prep.presenterCandidates.length > 0 && (
+                  <div data-testid={`presenters-${host}`} style={{ fontSize: 10, color: colors.muted }}>
+                    People found on the site (never chosen for you; a presenter always needs your permission):{' '}
+                    {prep.presenterCandidates.map((c) => c.label).join(', ')}
+                  </div>
                 )}
-                {p.problems.length > 0 && <div data-testid="bulk-problems" style={{ fontSize: 10, color: colors.muted }}>Needs attention: {p.problems.join(' · ')}</div>}
-                <div data-testid="bulk-landing" style={{ fontSize: 10, color: colors.muted }}>Landing page: {p.landingPage.ready ? `can start with ${p.landingPage.includes.join(', ')}` : 'not enough published detail yet'}{p.landingPage.heldBack.length > 0 ? `. Held back until you confirm: ${p.landingPage.heldBack.join('; ')}` : ''}</div>
-                <div style={{ color: colors.muted, overflowWrap: 'anywhere' }}>
-                  {[p.headline && `Headline: ${p.headline}`, p.cta && `CTA: ${p.cta}`, p.offer && `Offer: ${p.offer}`, p.phone && `Phone: ${p.phone}`].filter(Boolean).join(' · ') || 'Nothing sourced to propose yet.'}
+                {plan && plan.problems.length > 0 && <div data-testid="bulk-problems" style={{ fontSize: 10, color: colors.muted }}>Needs attention: {plan.problems.join(' · ')}</div>}
+                {plan && <div data-testid="bulk-landing" style={{ fontSize: 10, color: colors.muted }}>Landing page: {plan.landingPage.ready ? `can start with ${plan.landingPage.includes.join(', ')}` : 'not enough published detail yet'}{plan.landingPage.heldBack.length > 0 ? `. Held back until you confirm: ${plan.landingPage.heldBack.join('; ')}` : ''}</div>}
+                {plan && (
+                  <div style={{ color: colors.muted, overflowWrap: 'anywhere' }}>
+                    {[plan.headline && `Headline: ${plan.headline}`, plan.cta && `CTA: ${plan.cta}`, plan.offer && `Offer: ${plan.offer}`, plan.phone && `Phone: ${plan.phone}`].filter(Boolean).join(' · ') || 'Nothing sourced to propose yet.'}
+                  </div>
+                )}
+                <div style={{ display: 'flex', gap: 6, marginTop: 3 }}>
+                  <button type="button" data-testid={`approve-${host}`} disabled={prep.missing.length > 0 || prep.status === 'approved' || !['ready_for_review', 'needs_approval'].includes(prep.status)} onClick={() => changeReview(host, approvePrep(reviews[host], prep))} style={btn({ padding: '2px 8px' })}>Approve plan</button>
+                  {client && onOpenBusiness && (
+                    <button type="button" data-testid={`open-${host}`} onClick={() => onOpenBusiness(client.id, { preferred: prep.slots.flatMap((s) => (s.pick ? [s.pick.refId] : [])) })} style={btn({ padding: '2px 8px', color: colors.muted })}>Open business</button>
+                  )}
                 </div>
               </li>
             ))}
+            {shownRows.length === 0 && <li data-testid="bulk-nothing-shown" style={{ fontSize: 10, color: colors.muted, padding: '4px 0' }}>No business matches this filter.</li>}
           </ul>
           <a data-testid="bulk-plans-csv" download="personalization-plans.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(plansToCsv(plans))}`} style={{ fontSize: 11, color: colors.cyan }}>Download plans (CSV)</a>
         </details>

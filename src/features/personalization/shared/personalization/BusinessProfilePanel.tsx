@@ -11,6 +11,7 @@ import type { ProfileDiff } from './savedProfile'
 import { COMPLETENESS_LABEL, evaluateCompleteness } from './discoveryCompleteness'
 import type { DiscoveredAsset } from './types'
 import { exportFileName, profileToCsv, profileToJson } from './profileExport'
+import { BusinessOverview } from './BusinessOverview'
 import {
   describeProfileHours,
   isExpired,
@@ -26,6 +27,12 @@ interface Props {
   onApply: (item: ApplicableFact) => void
   /** When given, the panel also says what was found per kind of content and why anything is missing. */
   assets?: readonly DiscoveredAsset[]
+  /** Current business form values, so the overview can say what applying would replace. */
+  client?: { businessName?: string; phone?: string; email?: string; website?: string; location?: string; brandDescription?: string }
+  /** Business details, refresh and save, shown in the overview when given. */
+  onApplyClient?: (patch: Record<string, string>) => void
+  onRefresh?: () => void
+  onSave?: () => void
   /** Colour tokens come from the modal so this panel matches its styling. */
   colors: { cyan: string; muted: string; border: string; text?: string }
 }
@@ -47,7 +54,7 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function BusinessProfilePanel({ profile, saved, onApply, assets, colors }: Props) {
+export function BusinessProfilePanel({ profile, saved, onApply, assets, client, onApplyClient, onRefresh, onSave, colors }: Props) {
   const [showExpired, setShowExpired] = useState(false)
   const [applied, setApplied] = useState<Set<string>>(new Set())
   const offers = useMemo(() => (profile?.offers ?? []).filter((o) => showExpired || !isExpired(o.valid_until)), [profile, showExpired])
@@ -80,6 +87,7 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, colors }
 
   return (
     <div data-testid="business-profile-panel" style={{ marginTop: 12, padding: 12, border: `1px solid ${colors.border}`, borderRadius: 10 }}>
+      <BusinessOverview profile={profile} assets={assets} client={client} onApplyClient={onApplyClient} onRefresh={onRefresh} onSave={onSave} colors={colors} />
       <div style={{ fontSize: 12, fontWeight: 800 }}>Found on the website — review before using</div>
       <p style={{ margin: '4px 0 0', fontSize: 10, color: colors.muted }}>
         Facts are quoted from the business&apos;s own pages. Check offers, prices and quotes before they appear in a video.

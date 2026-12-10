@@ -332,7 +332,7 @@ export function StepFindBusiness({
           </div>
         )}
         {!isAnonymous && businessSearchResults.length > 1 && (
-          <BulkDiscoveryPanel roles={bulkRoles} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
+          <BulkDiscoveryPanel roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
       </div>
 
@@ -650,6 +650,10 @@ export function StepFindBusiness({
                 saved={savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null}
                 onApply={applyProfileFact}
                 assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined}
+                client={clientForm}
+                onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })}
+                onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined}
+                onSave={() => saveClient()}
                 colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
               />
               {discoveryStatus === 'reviewing' && (

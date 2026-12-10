@@ -6,6 +6,7 @@ import { exitFactors, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
 import React, { useCallback, useEffect, useState } from 'react'
+import { effectiveLayerFont, useBrandFonts } from '../templates/brandFont'
 import {
   AbsoluteFill,
   Easing,
@@ -210,7 +211,7 @@ const EndCard: React.FC<{
       {brand.businessName ? (
         <div
           style={{
-            fontFamily: fontStackById(),
+            fontFamily: fontStackById(settings.brandFonts?.heading),
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.055),
             fontWeight: 800,
@@ -228,7 +229,7 @@ const EndCard: React.FC<{
       {contactLine ? (
         <div
           style={{
-            fontFamily: fontStackById(),
+            fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.032),
             fontWeight: 600,
@@ -245,7 +246,7 @@ const EndCard: React.FC<{
         <div
           data-testid="pz-endcard-extra"
           style={{
-            fontFamily: fontStackById(),
+            fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.028),
             fontWeight: 600,
@@ -267,6 +268,7 @@ const EndCard: React.FC<{
               background: settings.brandColors.accent,
               color: readableTextOn(settings.brandColors.accent, PILL_TEXT_COLOR),
               fontSizePx: Math.round(settings.height * 0.036),
+              fontFamily: settings.brandFonts?.heading,
             })}
           >
             {ctaText}
@@ -293,6 +295,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   viewerOverride,
 }) => {
   const compFrame = useCurrentFrame()
+  // A brand font on any text layer is loaded before a frame is drawn or captured (preview and export alike).
+  useBrandFonts([...settings.layers.map((layer) => effectiveLayerFont(layer, settings.brandFonts)), settings.brandFonts?.heading, settings.brandFonts?.body])
   // Timeline: opening scene, then the video, then the closing scene. `frame` is the VIDEO's own clock (0 when the video
   // starts), so every overlay, keyframe, caption and entrance below runs on it; the video's content sits in one Sequence
   // shifted by the opening scene's length, which also gives child hooks (captions, cutout) the same clock.
@@ -661,7 +665,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     fps={settings.fps}
                     opacity={layer.opacity}
                     color={textColor}
-                    fontFamily={layer.fontFamily}
+                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
                     logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
                   />
                 </Sequence>
@@ -748,7 +752,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       background: textColor,
                       color: readableTextOn(textColor, PILL_TEXT_COLOR),
                       fontSizePx: box.fontSizePx,
-                      fontFamily: layer.fontFamily,
+                      fontFamily: effectiveLayerFont(layer, settings.brandFonts),
                       rotation: layer.rotation,
                     })}
                   >
@@ -805,7 +809,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   style={layerTextStyle(layer.kind as TextStyleKind, {
                     fontSizePx: box.fontSizePx,
                     color: textColor,
-                    fontFamily: layer.fontFamily,
+                    fontFamily: effectiveLayerFont(layer, settings.brandFonts),
                     align,
                     singleLine: isSingleLineBox(box.widthPx, compW),
                     rotation: layer.rotation,
@@ -899,7 +903,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     fps={settings.fps}
                     opacity={1}
                     color={layer.color ?? settings.brandColors.text}
-                    fontFamily={layer.fontFamily}
+                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
                     logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
                   />
                 </AbsoluteFill>

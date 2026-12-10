@@ -138,10 +138,11 @@ describe('buildPlan: brand, frames and script', () => {
     expect(logos[logos.length - 1]).toBe('logo-fav')
     expect(byId(buildPlan(ctx()), 'brand.logo')!.alternatives.length).toBeGreaterThan(0)
   })
-  it('fonts and tone are information only, labelled as such', () => {
+  it('fonts are an applicable row that names embedded fonts', () => {
     const f = byId(buildPlan(ctx()), 'brand.fonts')!
-    expect(f).toMatchObject({ status: 'info', selectedByDefault: false })
-    expect(f.reason).toMatch(/not applied/)
+    expect(f).toMatchObject({ status: 'ready', selectedByDefault: true })
+    expect(f.action.type).toBe('brandFont')
+    expect(f.reason).toMatch(/website's own font files are not used/)
   })
   it('proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen', () => {
     const plan = buildPlan(ctx())
@@ -222,11 +223,117 @@ describe('brand slogan as a headline option', () => {
 
 
 describe('brand fonts row', () => {
-  it('names the closest bundled font without applying anything', () => {
-    const p = { ...profile, brand: { ...profile.brand, typography: 'Garamond, serif / Gotham' } }
-    const row = byId(buildPlan(ctx({ profile: p })), 'brand.fonts')
-    expect(row?.status).toBe('info')
-    expect(row?.reason).toMatch(/Lora and Inter/)
-    expect(row?.selectedByDefault).toBe(false)
+  const withFonts = (brand: Record<string, unknown>) => ({ ...profile, brand: { ...profile.brand, ...brand } })
+  it('matches each website font to the nearest embedded font and proposes applying both', () => {
+    const row = byId(buildPlan(ctx({ profile: withFonts({ typography: 'Garamond, serif / Gotham' }) })), 'brand.fonts')!
+    expect(row.action).toMatchObject({ type: 'brandFont', heading: 'brand:Playfair Display' })
+    expect(row.proposed).toMatch(/closest to Garamond/)
+    expect(row.selectedByDefault).toBe(true)
+  })
+  it('uses the heading and body fonts the crawler read from the CSS', () => {
+    const row = byId(buildPlan(ctx({ profile: withFonts({ typography: 'Lato, Oswald', heading_font: 'Oswald', body_font: 'Lato' }) })), 'brand.fonts')!
+    expect(row.action).toMatchObject({ heading: 'brand:Oswald', body: 'brand:Lato' })
+  })
+  it('does not propose what the video already has, and asks before replacing other brand fonts', () => {
+    const p = withFonts({ heading_font: 'Oswald', body_font: 'Lato' })
+    expect(byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Oswald', body: 'brand:Lato' } })), 'brand.fonts')).toBeUndefined()
+    const row = byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Inter' } })), 'brand.fonts')!
+    expect(row).toMatchObject({ status: 'conflict', selectedByDefault: false })
+  })
+  it('also proposes the body font for captions when captions are on and it is a caption font', () => {
+    const p = withFonts({ heading_font: 'Oswald', body_font: 'Poppins' })
+    const on = byId(buildPlan(ctx({ profile: p, captions: { enabled: true } })), 'brand.fonts')!
+    expect(on.action).toMatchObject({ caption: 'Poppins' })
+    const off = byId(buildPlan(ctx({ profile: p, captions: { enabled: false } })), 'brand.fonts')!
+    expect((off.action as { caption?: string }).caption).toBeUndefined()
+  })
+  it('says nothing when the site names no font', () => {
+    expect(byId(buildPlan(ctx({ profile: withFonts({ typography: null, heading_font: null, body_font: null }) })), 'brand.fonts')).toBeUndefined()
+  })
+})
+
+describe('buildPlan: brand tone', () => {
+  it('stays plain until a tone is chosen, then writes the headline, call to action, promo, script, captions and landing copy in it', () => {
+    const plain = buildPlan(ctx({ client: { website: 'https://tea.example', location: 'Tampa, FL' } }))
+    const luxury = buildPlan(ctx({ client: { website: 'https://tea.example', location: 'Tampa, FL' }, tone: 'luxury' }))
+    const energetic = buildPlan(ctx({ client: { website: 'https://tea.example', location: 'Tampa, FL' }, tone: 'energetic' }))
+    expect(byId(plain, 'landing.copy')).toBeUndefined()
+    expect(byId(plain, 'opening.title')).toBeUndefined()
+    expect(byId(luxury, 'text.headline')!.proposed).toBe('Experience Green tea')
+    expect(byId(energetic, 'text.headline')!.proposed).toBe('Get ready for Green tea!')
+    expect(byId(luxury, 'text.headline')!.proposed).not.toBe(byId(plain, 'text.headline')!.proposed)
+    // The business's own call to action ("Order online") stays the suggestion; the tone changes the wording offered beside it.
+    expect(byId(luxury, 'cta.text')!.proposed).toBe('Order online')
+    expect(byId(luxury, 'cta.text')!.alternatives[0].text).toBe('Discover more at tea.example')
+    expect(byId(energetic, 'cta.text')!.alternatives[0].text).toBe('Get started at tea.example')
+    expect(byId(luxury, 'text.offer')!.proposed).toBe('An invitation: 10% off first order')
+    expect(byId(luxury, 'text.offer')!.alternatives[0].text).toBe('10% off first order')
+    expect(byId(luxury, 'script.lines')!.proposed).not.toBe(byId(energetic, 'script.lines')!.proposed)
+    for (const id of ['opening.title', 'closing.message', 'script.captions', 'landing.copy']) {
+      expect(byId(luxury, id)).toMatchObject({ status: 'info', selectedByDefault: false, action: { type: 'copy' } })
+    }
+    expect(byId(luxury, 'text.headline')!.reason).toMatch(/luxury tone you chose/)
+  })
+  it('never makes a tone line without the facts it needs, and keeps the business’s own words available', () => {
+    const plan = buildPlan(ctx({ tone: 'professional', selection: { products: [], services: [] }, client: {} }))
+    const h = byId(plan, 'text.headline')!
+    expect(`${h.proposed} ${h.alternatives.map((a) => a.text).join(' ')}`).not.toMatch(/[{}]|undefined/)
+    expect(h.alternatives.some((a) => a.text === 'Leaves with a story')).toBe(true)
+  })
+  it('keeps tone suggestions editable: they are ordinary client-field items', () => {
+    const h = byId(buildPlan(ctx({ tone: 'friendly' })), 'text.headline')!
+    expect(h.action).toMatchObject({ type: 'client', layer: 'headline' })
+    expect(h.selectedByDefault).toBe(true)
+  })
+})
+
+describe('buildPlan: published reviews', () => {
+  const withReviews: BeamBusinessProfile = {
+    ...profile,
+    testimonials: [
+      { text: 'Fresh and grassy, I buy it every month.', author: 'Ana', rating: 5, kind: 'review', about: 'Green tea', source_url: S },
+      { text: 'Smooth and mellow.', author: 'Cy', source_url: S },
+      { text: 'Unsigned praise.', source_url: S },
+    ],
+    rating_summary: { value: 4.6, count: 12, best: 5, source_url: S },
+  }
+  const reviewRows = (plan: ReturnType<typeof buildPlan>) => plan.filter((i) => i.id.startsWith('proof.review.'))
+
+  it('offers an attributed review, the one about the chosen product first, but applies nothing until permission is confirmed', () => {
+    const rows = reviewRows(buildPlan(ctx({ profile: withReviews })))
+    expect(rows.map((r) => r.proposed)).toEqual(['“Fresh and grassy, I buy it every month.” — Ana (rated 5)', '“Smooth and mellow.” — Cy'])
+    for (const r of rows) {
+      expect(r).toMatchObject({ status: 'info', selectedByDefault: false, action: { type: 'none' }, permission: { granted: false } })
+      expect(r.permission!.label).toMatch(/permission to quote/)
+    }
+  })
+  it('becomes applicable to the supporting line only after that review’s permission is given, never ticked by default', () => {
+    const first = reviewRows(buildPlan(ctx({ profile: withReviews })))[0]
+    const plan = buildPlan(ctx({ profile: withReviews, reviewPermissions: { [first.permission!.key]: true } }))
+    const rows = reviewRows(plan)
+    expect(rows[0]).toMatchObject({ status: 'ready', selectedByDefault: false, action: { type: 'client', patch: { brandDescription: first.proposed }, layer: 'tagline' } })
+    expect(rows[1].action.type).toBe('none')
+  })
+  it('treats a different supporting line already on the video as a conflict', () => {
+    const first = reviewRows(buildPlan(ctx({ profile: withReviews })))[0]
+    const rows = reviewRows(buildPlan(ctx({ profile: withReviews, client: { brandDescription: 'My own line' }, reviewPermissions: { [first.permission!.key]: true } })))
+    expect(rows[0]).toMatchObject({ status: 'conflict', current: 'My own line', selectedByDefault: false })
+  })
+  it('never offers a quote that names nobody, and says why', () => {
+    const only = { ...withReviews, testimonials: [{ text: 'Unsigned praise.', source_url: S }] }
+    const plan = buildPlan(ctx({ profile: only }))
+    expect(reviewRows(plan)).toEqual([])
+    expect(byId(plan, 'proof.unnamed')).toMatchObject({ status: 'info', action: { type: 'none' } })
+  })
+  it('offers the site’s own published average as the site states it, unticked', () => {
+    expect(byId(buildPlan(ctx({ profile: withReviews })), 'proof.rating')).toMatchObject({
+      proposed: 'Rated 4.6 out of 5 from 12 reviews, as published on tea.example', selectedByDefault: false, status: 'ready',
+      action: { type: 'client', layer: 'tagline' },
+    })
+    expect(byId(buildPlan(ctx({ profile: { ...withReviews, rating_summary: null } })), 'proof.rating')).toBeUndefined()
+  })
+  it('shows nothing about reviews when none were published', () => {
+    const plan = buildPlan(ctx({ profile: { ...profile, testimonials: [], rating_summary: null } }))
+    expect(plan.some((i) => i.group === 'proof')).toBe(false)
   })
 })

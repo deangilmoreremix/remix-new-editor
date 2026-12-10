@@ -9,6 +9,7 @@
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
 import { bulkReadiness, type BulkReadiness } from './bulkDiscovery'
+import { STATUS_LABEL, type BusinessPrep } from './bulkPrep'
 import { buildPlan, catalogChoices, type PlanItem } from './personalizationPlan'
 import type { VideoRole } from './roleSuggestions'
 
@@ -32,6 +33,8 @@ export interface BusinessPlanSummary {
   /** What a landing page for this business could start with. Nothing is created here. Quotes and hours are held back until someone confirms each one. */
   landingPage: LandingPagePrep
   sources: string[]
+  /** Photo choices from this business's own saved photo references, with their status. Absent for a profile saved before photos were kept. */
+  prep?: BusinessPrep
 }
 
 export interface LandingPagePrep {
@@ -64,10 +67,13 @@ function choosePhotos(profile: BeamBusinessProfile | null | undefined, products:
 }
 type ProfileProductLike = NonNullable<BeamBusinessProfile['products']>[number]
 
-function findProblems(profile: BeamBusinessProfile | null | undefined, picks: readonly PhotoPick[], plan: { cta?: string; headline?: string }, wantsProduct: boolean): string[] {
+function findProblems(profile: BeamBusinessProfile | null | undefined, picks: readonly PhotoPick[], plan: { cta?: string; headline?: string }, wantsProduct: boolean, prep?: BusinessPrep): string[] {
   const out: string[] = []
   if (!picks.some((p) => p.role === 'logo')) out.push('No logo found')
-  if (wantsProduct && !picks.some((p) => p.role === 'product')) out.push('No product photo found')
+  // With a strategy chosen, only the product the strategy features is wanted; without one, any product with a photo is.
+  const productNeeded = prep ? prep.slots.some((s) => s.key === 'product-1' && s.required) : wantsProduct
+  if (productNeeded && !picks.some((p) => p.role === 'product')) out.push('No product photo found')
+  if (prep?.slots.some((s) => s.key === 'service' && s.required && !s.pick)) out.push('No service photo found')
   if (!plan.headline) out.push('No headline found')
   if (!plan.cta) out.push('No call to action found')
   if (!profile?.phone?.value && !(profile?.ctas ?? []).length) out.push('No contact found')
@@ -96,6 +102,7 @@ export function summarizeBusinessPlan(
   profile: BeamBusinessProfile | null | undefined,
   roles: readonly VideoRole[],
   now: Date = new Date(),
+  prep?: BusinessPrep,
 ): BusinessPlanSummary {
   const { products, services } = catalogChoices(profile)
   const product = products[0]?.name
@@ -107,17 +114,30 @@ export function summarizeBusinessPlan(
   })
   const pick = (id: string) => text(items, id)
   const used = [pick('text.headline'), pick('text.support'), pick('cta.text'), pick('text.offer'), pick('cta.phone')].filter(Boolean) as PlanItem[]
-  const picks = choosePhotos(profile, products, service ? services[0] : undefined)
+  // With photo references the photos come from the classified, ranked ones; without them, only what the profile itself names.
+  const picks = prep && prep.photosFound > 0 ? picksFromPrep(prep) : choosePhotos(profile, products, service ? services[0] : undefined)
   const plan = { headline: pick('text.headline')?.proposed, cta: pick('cta.text')?.proposed }
   const landingPage = prepareLandingPage(profile, { offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed }, picks)
   return {
-    picks, landingPage, problems: findProblems(profile, picks, plan, products.length > 0),
+    picks, landingPage, problems: findProblems(profile, picks, plan, products.length > 0, prep),
     name: target.name, website: target.website, readiness: bulkReadiness(profile),
     headline: pick('text.headline')?.proposed, support: pick('text.support')?.proposed,
     cta: pick('cta.text')?.proposed, offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed,
     product, service, productsWithPhoto: products.filter((p) => p.image_url).length,
     sources: [...new Set(used.map((i) => i.sourceUrl).filter(Boolean) as string[])],
+    ...(prep ? { prep } : {}),
   }
+}
+
+/** The chosen logo, product and service photos as the simple pick list the rest of the panel and the CSV use. */
+function picksFromPrep(prep: BusinessPrep): PhotoPick[] {
+  const out: PhotoPick[] = []
+  for (const slot of prep.slots) {
+    if (!slot.pick) continue
+    const role = slot.key === 'logo' ? 'logo' : slot.key === 'service' ? 'service' : slot.key.startsWith('product') ? 'product' : null
+    if (role) out.push({ role, label: slot.pick.label, url: slot.pick.url, sourceUrl: slot.pick.sourcePage })
+  }
+  return out
 }
 
 const cell = (v: unknown): string => {
@@ -126,7 +146,8 @@ const cell = (v: unknown): string => {
 }
 
 export function plansToCsv(plans: readonly BusinessPlanSummary[]): string {
-  const head = ['business', 'website', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'problems', 'landing_page', 'sources']
-  const rows = plans.map((p) => [p.name, p.website, `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
+  const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'problems', 'landing_page', 'sources']
+  const photo = (p: BusinessPlanSummary, key: string) => p.prep?.slots.find((s) => s.key === key)?.pick?.url
+  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
   return [head.join(','), ...rows].join('\r\n') + '\r\n'
 }

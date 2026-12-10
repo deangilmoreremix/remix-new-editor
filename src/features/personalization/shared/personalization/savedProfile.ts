@@ -10,11 +10,35 @@
  *  - A refresh never silently replaces it: the user sees what changed first (diffProfiles) and saves.
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
-import type { DiscoveryDepth } from './types'
+import type { DiscoveredAsset, DiscoveredAssetCategory, DiscoveryDepth } from './types'
 
 export const SAVED_PROFILE_SCHEMA_VERSION = 1
 /** Same as the public enrichment cache, so "stale" means the same thing everywhere. */
 export const SAVED_PROFILE_MAX_AGE_DAYS = 7
+
+/**
+ * A photo the website published, kept small: where it is, what kind it is, how big, and which page it came from.
+ * Enough for a bulk run to pick each business's own photos without opening it. Never the image bytes.
+ */
+export interface SavedAssetRef {
+  id: string
+  category: DiscoveredAssetCategory
+  /** https address of the picture itself. */
+  url: string
+  /** https page it was found on. */
+  sourcePage: string
+  subtype?: string
+  width?: number
+  height?: number
+  aspectRatio?: number
+  transparency?: 'likely' | 'possible' | 'unlikely'
+  quality?: number
+  relevance?: number
+  confidence?: number
+  relatedName?: string
+  relatedKind?: 'product' | 'service' | 'team'
+  alt?: string
+}
 
 export interface SavedBusinessProfile {
   schemaVersion: number
@@ -23,7 +47,12 @@ export interface SavedBusinessProfile {
   /** Host the profile was discovered on (no scheme/path), used to refuse restoring onto another business. */
   host: string
   profile: BeamBusinessProfile
+  /** Present once a run has looked at the photos (possibly empty). Older saved profiles have none. */
+  assets?: SavedAssetRef[]
 }
+
+/** The most photo references kept per business. */
+export const MAX_ASSET_REFS = 40
 
 const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'faqs', 'events', 'opening_hours', 'locations'] as const
 type Section = (typeof SECTIONS)[number]
@@ -57,17 +86,94 @@ export function sanitizeProfile(input: unknown): BeamBusinessProfile | null {
   return out as BeamBusinessProfile
 }
 
+const CATEGORIES = new Set<string>(['person', 'logo', 'product', 'service', 'completed_work', 'storefront', 'office', 'branded_vehicle', 'team', 'brand'])
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const unit = (v: unknown): number | undefined => (finite(v) ? Math.max(0, Math.min(1, v)) : undefined)
+const short = (v: unknown, n: number): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined)
+
+/** Keep only well-formed photo references: an https picture and an https page, a known kind, bounded text and numbers. */
+export function sanitizeAssetRefs(input: unknown): SavedAssetRef[] {
+  if (!Array.isArray(input)) return []
+  const seen = new Set<string>()
+  const out: SavedAssetRef[] = []
+  for (const raw of input) {
+    if (!raw || typeof raw !== 'object') continue
+    const a = raw as Record<string, unknown>
+    const url = typeof a.url === 'string' ? a.url.trim() : ''
+    const sourcePage = typeof a.sourcePage === 'string' ? a.sourcePage.trim() : ''
+    if (!/^https:\/\//i.test(url) || url.length > 600 || !isHttp(sourcePage) || sourcePage.length > 600) continue
+    if (typeof a.category !== 'string' || !CATEGORIES.has(a.category)) continue
+    const id = short(a.id, 80)
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    const ref: SavedAssetRef = { id, category: a.category as DiscoveredAssetCategory, url, sourcePage }
+    const subtype = short(a.subtype, 40); if (subtype) ref.subtype = subtype
+    if (finite(a.width) && finite(a.height) && a.width > 0 && a.height > 0 && a.width < 20000 && a.height < 20000) { ref.width = Math.round(a.width); ref.height = Math.round(a.height) }
+    if (finite(a.aspectRatio) && a.aspectRatio > 0 && a.aspectRatio < 50) ref.aspectRatio = a.aspectRatio
+    if (a.transparency === 'likely' || a.transparency === 'possible' || a.transparency === 'unlikely') ref.transparency = a.transparency
+    const quality = unit(a.quality); if (quality !== undefined) ref.quality = quality
+    const relevance = unit(a.relevance); if (relevance !== undefined) ref.relevance = relevance
+    const confidence = unit(a.confidence); if (confidence !== undefined) ref.confidence = confidence
+    const relatedName = short(a.relatedName, 120); if (relatedName) ref.relatedName = relatedName
+    if (a.relatedKind === 'product' || a.relatedKind === 'service' || a.relatedKind === 'team') ref.relatedKind = a.relatedKind
+    const alt = short(a.alt, 160); if (alt) ref.alt = alt
+    out.push(ref)
+    if (out.length >= MAX_ASSET_REFS) break
+  }
+  return out
+}
+
+const rank = (a: SavedAssetRef): number => (a.relevance ?? 0) + (a.quality ?? 0) + (a.confidence ?? 0)
+
+/** From the assets found in a run: the usable ones (not rejected, not irrelevant), best first, capped. */
+export function refsFromAssets(assets: ReadonlyArray<Pick<DiscoveredAsset, 'id' | 'category' | 'previewUrl' | 'sourceUrl' | 'sourcePage' | 'subtype' | 'width' | 'height' | 'aspectRatio' | 'transparencyHint' | 'qualityScore' | 'relevanceScore' | 'confidence' | 'relatedName' | 'relatedKind' | 'altText' | 'rejected'>> | null | undefined): SavedAssetRef[] {
+  const refs = (assets ?? [])
+    .filter((a) => !a.rejected && a.category !== 'irrelevant')
+    .map((a) => ({
+      id: a.id, category: a.category, url: a.previewUrl, sourcePage: a.sourcePage || a.sourceUrl,
+      subtype: a.subtype, width: a.width, height: a.height, aspectRatio: a.aspectRatio, transparency: a.transparencyHint,
+      quality: a.qualityScore, relevance: a.relevanceScore, confidence: a.confidence,
+      relatedName: a.relatedName, relatedKind: a.relatedKind, alt: a.altText,
+    }))
+  return sanitizeAssetRefs(refs.sort((x, y) => rank(y as SavedAssetRef) - rank(x as SavedAssetRef)))
+}
+
+/**
+ * The same photos as discovered assets again, so the existing recommenders can rank them. Ids are prefixed with the
+ * business's host: two businesses can never share an asset id, so a photo cannot be picked for the wrong business.
+ */
+export function assetsFromRefs(refs: readonly SavedAssetRef[] | null | undefined, host: string): DiscoveredAsset[] {
+  return sanitizeAssetRefs(refs).map((r) => ({
+    id: `${host}:${r.id}`, sourceUrl: r.url, previewUrl: r.url, sourcePage: r.sourcePage, sourceType: 'WEBSITE', category: r.category,
+    confidence: r.confidence, qualityScore: r.quality, relevanceScore: r.relevance,
+    selected: false, recommended: false, rejected: false, assignedSection: null, autoAssigned: false,
+    subtype: r.subtype, width: r.width, height: r.height, aspectRatio: r.aspectRatio, transparencyHint: r.transparency,
+    relatedName: r.relatedName, relatedKind: r.relatedKind, altText: r.alt,
+  }) as DiscoveredAsset)
+}
+
 export function snapshotProfile(
   profile: BeamBusinessProfile | null | undefined,
   depth: DiscoveryDepth,
   website: string | undefined,
   now: Date = new Date(),
+  assets?: readonly SavedAssetRef[] | null,
 ): SavedBusinessProfile | null {
   const host = hostOf(website)
   const clean = sanitizeProfile(profile)
   // Quick discovery produces no profile, and a profile with no known host can't be matched back safely.
   if (!clean || depth === 'quick' || !host) return null
-  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean }
+  const refs = sanitizeAssetRefs(assets)
+  // An empty list is kept when the run looked at the photos (nothing usable found), so it is not read again for nothing.
+  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean, ...(assets != null ? { assets: refs } : {}) }
+}
+
+/** The photo references stored with a saved business, only when they belong to this website. */
+export function restoreAssetRefs(saved: unknown, website: string | undefined): SavedAssetRef[] {
+  if (!saved || typeof saved !== 'object') return []
+  const s = saved as Partial<SavedBusinessProfile>
+  if (s.schemaVersion !== SAVED_PROFILE_SCHEMA_VERSION || !s.host || s.host !== hostOf(website)) return []
+  return sanitizeAssetRefs(s.assets)
 }
 
 export function restoreProfile(saved: unknown, website: string | undefined): BeamBusinessProfile | null {

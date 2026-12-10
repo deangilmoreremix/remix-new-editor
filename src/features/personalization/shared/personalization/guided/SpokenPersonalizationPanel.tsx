@@ -6,6 +6,9 @@ import { profileFromClient } from '../registry/variableRegistry'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { useSpokenLine } from './useSpokenLine'
 import { discoveredVariables } from '../profileSuggestions'
+import { suggestSpeechScripts } from '../speechScripts'
+import { usePlanTone } from '../planUiStore'
+import { LipSyncFromMix } from './LipSyncFromMix'
 
 export { CURRENT_BUSINESS_ID, type SpeechRequest } from './useSpokenLine'
 
@@ -27,6 +30,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
   const { clientForm = {}, discoveredProfile = null } = useDemoPersonalize()
   const [open, setOpen] = useState(defaultOpen)
   const { openSpeech, status } = useSpokenLine()
+  const [tone] = usePlanTone()
   // Business details found on the website (product, service, offer, call to action, location) join the variables, never overriding what was typed.
   const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   useEffect(() => {
@@ -35,6 +39,16 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     return () => window.removeEventListener('spoken-script-draft', on)
   }, [openSpeech])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
+  // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Generate in Smart Speech.
+  const suggested = useMemo(() => {
+    const c = clientForm as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
+    return suggestSpeechScripts({
+      business: c.businessName || discoveredProfile?.name || undefined,
+      item: c.productService?.split(',')[0]?.trim() || discoveredProfile?.services?.[0]?.name || discoveredProfile?.products?.[0]?.name || undefined,
+      offer: c.offer || (discoveredProfile?.offers ?? []).find((o) => !o.valid_until || Date.parse(o.valid_until) >= Date.now())?.text || undefined,
+      website: c.website, location: c.location, phone: c.phone, slogan: discoveredProfile?.brand?.slogan ?? undefined, tone,
+    })
+  }, [clientForm, discoveredProfile, tone])
 
   return (
     <div data-testid="spoken-panel" style={{ ...panelStyle, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -54,8 +68,19 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
               Opens Smart Speech, the same window as in the Timeline Editor. Use {'{{first_name}}'}, {'{{business_name}}'} and the other variables; the line is voiced for {businessName || 'this business'}.
               Pick “Local voice” for a free, in-browser voice (a one-time download that asks first), or keep your MiniMax / OpenAI voices.
             </p>
+            {suggested.scripts.length > 0 && (
+              <div data-testid="spoken-suggested" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={hintStyle}>Lines from the website’s own facts. Pick one to open it in Smart Speech; nothing is spoken or charged until you press Generate there.</span>
+                {suggested.scripts.map((line) => (
+                  <button key={line.id} type="button" data-testid={`spoken-line-${line.id}`} onClick={() => setSpokenScriptDraft(line.text)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '4px 10px', textAlign: 'left', height: 'auto' }}>
+                    <b>{line.label}:</b> {line.text}
+                  </button>
+                ))}
+              </div>
+            )}
             {status && <div role="status" data-testid="spoken-status" style={hintStyle}>{status}</div>}
           </div>
+          <LipSyncFromMix />
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}

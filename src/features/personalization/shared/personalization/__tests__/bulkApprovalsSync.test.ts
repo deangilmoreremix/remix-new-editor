@@ -1,0 +1,273 @@
+import { describe, expect, it } from 'vitest'
+import {
+  applyPutOutcomes, applyServerList, rebaseAfterSync, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, planSnapshot, resolveConflict, saveSync, syncOnce,
+  type ApprovalsApi, type PutItem, type PutOutcome, type ServerApproval, type SyncContext, type SyncState,
+} from '../bulkApprovalsSync'
+import type { BusinessReview } from '../bulkPrep'
+
+const rev = (sig: string): BusinessReview => ({ approvedSig: sig, approvedAt: '2026-12-10T10:00:00.000Z' })
+const row = (host: string, review: BusinessReview, revision: number): ServerApproval =>
+  ({ host, campaignId: 'c1', sourceVideo: null, review, plan: null, approved: Boolean(review.approvedSig), approvedAt: review.approvedAt ?? null, revision, updatedAt: '2026-12-10T11:00:00.000Z' })
+const ctx: SyncContext = { campaignId: 'c1', sourceVideo: { id: 'v1', title: 'Promo', roles: ['logo'] }, plans: {} }
+
+/** A fake server that behaves like the RPC: checks revisions, bumps them, returns the current row on conflict. */
+function fakeServer(initial: ServerApproval[] = []) {
+  const rows = new Map(initial.map((r) => [r.host, r]))
+  const calls = { list: 0, put: 0, items: [] as PutItem[][] }
+  let down = false
+  const api: ApprovalsApi = {
+    async list() { calls.list++; if (down) return { status: 'offline' }; return { status: 'ok', approvals: [...rows.values()] } },
+    async put(items) {
+      calls.put++; calls.items.push(items)
+      if (down) return { status: 'offline' }
+      const results: PutOutcome[] = items.map((it) => {
+        const cur = rows.get(it.host)
+        if (!cur ? it.expectedRevision !== 0 : cur.revision !== it.expectedRevision) return { host: it.host, result: 'conflict', current: cur ?? null }
+        const next = row(it.host, it.review, (cur?.revision ?? 0) + 1)
+        rows.set(it.host, next)
+        return { host: it.host, result: 'ok', current: next }
+      })
+      return { status: 'ok', results }
+    },
+  }
+  return { api, rows, calls, setDown: (v: boolean) => { down = v } }
+}
+
+describe('two devices on one account', () => {
+  it('an approval made on device A appears on device B', async () => {
+    const server = fakeServer()
+    const a = markChanged(emptySync(), 'bella.com', rev('sigA'))
+    const outA = await syncOnce(a, server.api, ctx)
+    expect(outA.status).toBe('synced')
+    expect(outA.state.meta['bella.com']).toEqual({ revision: 1, dirty: false })
+    // Device B starts empty and signs in.
+    const outB = await syncOnce(emptySync(), server.api, ctx)
+    expect(outB.status).toBe('synced')
+    expect(outB.state.reviews['bella.com'].approvedSig).toBe('sigA')
+    expect(outB.state.meta['bella.com']).toEqual({ revision: 1, dirty: false })
+  })
+
+  it('a stale device cannot overwrite a newer approval: it gets a conflict and nothing is written', async () => {
+    const server = fakeServer()
+    let a = (await syncOnce(markChanged(emptySync(), 'bella.com', rev('v1')), server.api, ctx)).state
+    let b = (await syncOnce(emptySync(), server.api, ctx)).state // B has seen revision 1
+    a = (await syncOnce(markChanged(a, 'bella.com', rev('from-A')), server.api, ctx)).state // A moves it to revision 2
+    expect(server.rows.get('bella.com')!.revision).toBe(2)
+    b = markChanged(b, 'bella.com', rev('from-B')) // B still thinks revision 1
+    const out = await syncOnce(b, server.api, ctx)
+    expect(out.status).toBe('conflicts')
+    expect(server.rows.get('bella.com')!.review.approvedSig).toBe('from-A') // A's approval survived
+    expect(server.rows.get('bella.com')!.revision).toBe(2)
+    const c = out.state.conflicts['bella.com']
+    expect(c.mine.approvedSig).toBe('from-B')
+    expect(c.theirs.approvedSig).toBe('from-A')
+    expect(c.theirsRevision).toBe(2)
+    // It is NOT pushed again by itself, however many times it syncs.
+    const again = await syncOnce(out.state, server.api, ctx)
+    expect(again.status).toBe('conflicts')
+    expect(server.rows.get('bella.com')!.review.approvedSig).toBe('from-A')
+  })
+
+  it('"keep mine" is the only way a refused write is sent again, and it then wins deliberately', async () => {
+    const server = fakeServer()
+    let b = (await syncOnce(markChanged(emptySync(), 'bella.com', rev('v1')), server.api, ctx)).state
+    server.rows.set('bella.com', row('bella.com', rev('from-A'), 2))
+    b = markChanged(b, 'bella.com', rev('from-B'))
+    const refused = await syncOnce(b, server.api, ctx)
+    const kept = resolveConflict(refused.state, 'bella.com', 'mine')
+    expect(kept.conflicts['bella.com']).toBeUndefined()
+    expect(kept.meta['bella.com']).toEqual({ revision: 2, dirty: true })
+    const out = await syncOnce(kept, server.api, ctx)
+    expect(out.status).toBe('synced')
+    expect(server.rows.get('bella.com')!.review.approvedSig).toBe('from-B')
+    expect(server.rows.get('bella.com')!.revision).toBe(3)
+  })
+
+  it('"use theirs" drops the local change and takes the server copy', async () => {
+    const server = fakeServer()
+    let b = (await syncOnce(markChanged(emptySync(), 'bella.com', rev('v1')), server.api, ctx)).state
+    server.rows.set('bella.com', row('bella.com', rev('from-A'), 2))
+    b = markChanged(b, 'bella.com', rev('from-B'))
+    const refused = await syncOnce(b, server.api, ctx)
+    const took = resolveConflict(refused.state, 'bella.com', 'theirs')
+    expect(took.reviews['bella.com'].approvedSig).toBe('from-A')
+    expect(took.meta['bella.com']).toEqual({ revision: 2, dirty: false })
+    expect(pendingHosts(took)).toEqual([])
+  })
+
+  it('an approval deleted elsewhere is not resurrected by a stale device', async () => {
+    const server = fakeServer()
+    let b = (await syncOnce(markChanged(emptySync(), 'bella.com', rev('v1')), server.api, ctx)).state
+    server.rows.delete('bella.com') // removed on another device
+    b = markChanged(b, 'bella.com', rev('edited-after-delete'))
+    const out = await syncOnce(b, server.api, ctx)
+    expect(out.status).toBe('conflicts')
+    expect(out.state.conflicts['bella.com'].theirsDeleted).toBe(true)
+    expect(server.rows.has('bella.com')).toBe(false)
+  })
+
+  it('a clean copy whose server row was deleted elsewhere is removed locally', async () => {
+    const server = fakeServer()
+    const b = (await syncOnce(markChanged(emptySync(), 'bella.com', rev('v1')), server.api, ctx)).state
+    server.rows.delete('bella.com')
+    const out = await syncOnce(b, server.api, ctx)
+    expect(out.state.reviews['bella.com']).toBeUndefined()
+  })
+})
+
+describe('offline, signed out, and retry', () => {
+  it('a change made offline stays dirty and is pushed on the next successful sync', async () => {
+    const server = fakeServer()
+    server.setDown(true)
+    const offline = await syncOnce(markChanged(emptySync(), 'bella.com', rev('offline')), server.api, ctx)
+    expect(offline.status).toBe('offline')
+    expect(offline.state.meta['bella.com'].dirty).toBe(true)
+    expect(server.rows.size).toBe(0)
+    server.setDown(false)
+    const back = await syncOnce(offline.state, server.api, ctx)
+    expect(back.status).toBe('synced')
+    expect(server.rows.get('bella.com')!.review.approvedSig).toBe('offline')
+  })
+
+  it('signed out: nothing is sent and the local copy is untouched', async () => {
+    const calls: string[] = []
+    const api = createApprovalsApi(async (u, init) => { calls.push(`${init?.method ?? 'GET'} ${u}`); return new Response('{}', { status: 401 }) })
+    const state = markChanged(emptySync(), 'bella.com', rev('x'))
+    const out = await syncOnce(state, api, ctx)
+    expect(out.status).toBe('signed_out')
+    expect(out.state).toBe(state)
+    expect(calls).toEqual(['GET /api/personalization/bulk-approvals'])
+  })
+
+  it('a thrown fetch is "offline", never an exception', async () => {
+    const api = createApprovalsApi(async () => { throw new TypeError('Failed to fetch') })
+    expect((await api.list()).status).toBe('offline')
+    expect((await api.put([])).status).toBe('offline')
+  })
+
+  it('a rejected write (400) is reported and the business stays dirty', async () => {
+    const api = createApprovalsApi(async (_u, init) => (init?.method === 'PUT' ? new Response(JSON.stringify({ error: 'bad host' }), { status: 400 }) : new Response(JSON.stringify({ approvals: [] }), { status: 200 })))
+    const out = await syncOnce(markChanged(emptySync(), 'bella.com', rev('x')), api, ctx)
+    expect(out.status).toBe('rejected')
+    expect(out.error).toBe('bad host')
+    expect(out.state.meta['bella.com'].dirty).toBe(true)
+  })
+})
+
+describe('campaign-wide approval and bulk', () => {
+  it('250 approvals go out as chunks of at most 100, each business checked on its own', async () => {
+    const server = fakeServer()
+    let s: SyncState = emptySync()
+    for (let i = 0; i < 250; i++) s = markChanged(s, `biz${i}.com`, rev(`s${i}`))
+    const out = await syncOnce(s, server.api, ctx)
+    expect(out.status).toBe('synced')
+    expect(server.calls.items.map((c) => c.length)).toEqual([100, 100, 50])
+    expect(server.rows.size).toBe(250)
+    expect(Object.values(out.state.meta).every((m) => m.revision === 1 && !m.dirty)).toBe(true)
+  })
+
+  it('one conflict does not block the others in the same batch', async () => {
+    const server = fakeServer([row('a.com', rev('server-a'), 3)])
+    let s: SyncState = emptySync()
+    s = { ...s, reviews: { 'a.com': rev('old') }, meta: { 'a.com': { revision: 1, dirty: false } } }
+    s = markChanged(s, 'a.com', rev('mine'))
+    s = markChanged(s, 'b.com', rev('b'))
+    // Skip the list step so the stale revision reaches the server as it would from a stale tab.
+    const put = await server.api.put([
+      { host: 'a.com', campaignId: 'c1', sourceVideo: null, review: s.reviews['a.com'], plan: null, expectedRevision: 1 },
+      { host: 'b.com', campaignId: 'c1', sourceVideo: null, review: s.reviews['b.com'], plan: null, expectedRevision: 0 },
+    ])
+    expect(put.status === 'ok' && put.results.map((r) => r.result)).toEqual(['conflict', 'ok'])
+    expect(server.rows.get('b.com')!.review.approvedSig).toBe('b')
+    expect(server.rows.get('a.com')!.review.approvedSig).toBe('server-a')
+  })
+
+  it('the campaign id, source video and plan snapshot travel with every write', async () => {
+    const server = fakeServer()
+    const plans = { 'bella.com': { signature: 'x', headline: 'Hi' } }
+    await syncOnce(markChanged(emptySync(), 'bella.com', rev('s')), server.api, { ...ctx, plans })
+    const sent = server.calls.items[0][0]
+    expect(sent).toMatchObject({ campaignId: 'c1', sourceVideo: { id: 'v1' }, plan: { headline: 'Hi' }, expectedRevision: 0 })
+  })
+})
+
+describe('local cache and other tabs', () => {
+  const memory = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) } } }
+
+  it('reviews and revisions survive a reload', () => {
+    const store = memory()
+    const s = markChanged(emptySync(), 'bella.com', rev('sig'))
+    saveSync({ ...s, meta: { 'bella.com': { revision: 4, dirty: true } } }, store)
+    const back = loadSync(store)
+    expect(back.reviews['bella.com'].approvedSig).toBe('sig')
+    expect(back.meta['bella.com']).toEqual({ revision: 4, dirty: true })
+  })
+
+  it('a browser copy from before sync existed is queued to be pushed as new', () => {
+    const merged = applyServerList({ reviews: { 'old.com': rev('legacy') }, meta: {}, conflicts: {} }, [])
+    expect(merged.meta['old.com']).toEqual({ revision: 0, dirty: true })
+  })
+
+  it('a pre-sync browser copy that differs from the server is a conflict, not a silent overwrite', () => {
+    const merged = applyServerList({ reviews: { 'bella.com': rev('legacy') }, meta: {}, conflicts: {} }, [row('bella.com', rev('server'), 2)])
+    expect(merged.conflicts['bella.com']?.theirs.approvedSig).toBe('server')
+    expect(merged.reviews['bella.com'].approvedSig).toBe('legacy')
+  })
+
+  it('an unreadable cache is treated as empty, not as an error', () => {
+    const store = { getItem: () => '{not json', setItem: () => { throw new Error('full') } }
+    expect(loadSync(store)).toEqual(emptySync())
+    expect(() => saveSync(emptySync(), store)).not.toThrow()
+  })
+
+  it('applyPutOutcomes ignores a host it does not know', () => {
+    const s = emptySync()
+    expect(applyPutOutcomes(s, [{ host: 'zzz.com', result: 'ok', current: row('zzz.com', rev('x'), 1) }])).toEqual(s)
+  })
+})
+
+describe('plan snapshot', () => {
+  const prep: any = {
+    host: 'bella.com', strategy: 'best_product', status: 'ready_for_review', signature: 'sig1',
+    slots: [
+      { key: 'logo', label: 'Logo', required: true, pick: { refId: 'r1', url: 'https://bella.com/logo.png', sourcePage: 'https://bella.com/', label: 'Logo', reasons: [], category: 'logo' }, alternatives: [], confidence: 'high', fromReview: false },
+      { key: 'product-1', label: 'p', required: false, pick: null, alternatives: [], confidence: null, fromReview: false },
+    ],
+  }
+  it('holds only what exists: the photo per slot, brand colors, nearest font, headline, CTA and spoken variables', () => {
+    const snap = planSnapshot(prep, { name: 'Bella', website: 'https://bella.com', headline: 'Authentic dining', cta: 'Reserve', offer: undefined, productsWithPhoto: 0, picks: [], problems: [], landingPage: {} as any, sources: [], readiness: {} as any }, { brand: { primary_color: '#8B272D', palette: ['#DFBF87', 'not-a-color'], heading_font: 'Playfair Display, serif' } } as any)
+    expect(snap.signature).toBe('sig1')
+    expect((snap.slots as any[]).map((s) => s.key)).toEqual(['logo'])
+    expect(snap.colors).toEqual(['#8B272D', '#DFBF87'])
+    expect((snap.headingFont as any).family).toBeTruthy()
+    expect(snap.headline).toBe('Authentic dining')
+    expect(snap.speech).toEqual({ businessName: 'Bella', website: 'https://bella.com', cta: 'Reserve' })
+    expect(snap.bodyFont).toBeUndefined()
+  })
+  it('is empty of invented values without a plan or profile', () => {
+    const snap = planSnapshot(prep, null, null)
+    expect(snap.colors).toBeUndefined(); expect(snap.speech).toBeUndefined(); expect(snap.headline).toBeUndefined()
+  })
+})
+
+describe('a click made while a sync is in flight', () => {
+  it('is kept, and stays dirty with the revision the server just gave', async () => {
+    const server = fakeServer()
+    const snapshot = markChanged(emptySync(), 'bella.com', rev('first'))
+    const out = await syncOnce(snapshot, server.api, ctx) // revision 1 now
+    const current = markChanged(snapshot, 'bella.com', rev('second')) // clicked during the round trip
+    const rebased = rebaseAfterSync(out.state, snapshot, current)
+    expect(rebased.reviews['bella.com'].approvedSig).toBe('second')
+    expect(rebased.meta['bella.com']).toEqual({ revision: 1, dirty: true })
+    const next = await syncOnce(rebased, server.api, ctx)
+    expect(next.status).toBe('synced')
+    expect(server.rows.get('bella.com')!.review.approvedSig).toBe('second')
+    expect(server.rows.get('bella.com')!.revision).toBe(2)
+  })
+  it('an unchanged business takes the sync result as is', async () => {
+    const server = fakeServer([row('a.com', rev('server'), 5)])
+    const snapshot = emptySync()
+    const out = await syncOnce(snapshot, server.api, ctx)
+    expect(rebaseAfterSync(out.state, snapshot, snapshot).meta['a.com']).toEqual({ revision: 5, dirty: false })
+  })
+})

@@ -95,4 +95,29 @@ describe('Use as spoken line', () => {
     fireEvent.click(screen.getByTestId('use-as-script'))
     expect(seen).toEqual(['Hello from Alpha.'])
   })
+
+  it('shows their own words and our reading apart, and tells the parent which tone was chosen', () => {
+    const onChange = vi.fn()
+    const guess = { tone: 'luxury' as const, confidence: 'medium' as const, inferred: true as const, basis: 'wording' as const, evidence: ['exclusive', 'bespoke'], alternatives: [] }
+    render(<PersonalizationPlanPanel plan={plan} catalog={catalog} selection={{ products: [], services: [] }} onSelectionChange={vi.fn()} assets={[]} onApply={vi.fn()} colors={colors}
+      tone={{ guess, active: null, onChange, theirWords: ['Leaves with a story'] }} />)
+    expect(screen.getByTestId('tone-their-words').textContent).toContain('Leaves with a story')
+    expect(screen.getByTestId('tone-guess').textContent).toMatch(/a guess, not something they stated/)
+    expect(screen.getByTestId('tone-guess').textContent).toMatch(/“exclusive”, “bespoke”/)
+    fireEvent.click(screen.getByTestId('tone-use-guess'))
+    expect(onChange).toHaveBeenCalledWith('luxury')
+    fireEvent.change(screen.getByTestId('tone-select'), { target: { value: 'energetic' } })
+    expect(onChange).toHaveBeenLastCalledWith('energetic')
+    fireEvent.change(screen.getByTestId('tone-select'), { target: { value: '' } })
+    expect(onChange).toHaveBeenLastCalledWith(null)
+  })
+
+  it('asks for permission before a customer’s words can be applied, and reports the confirmation', () => {
+    const onPerm = vi.fn()
+    const proof = item({ id: 'proof.review.rv_1', group: 'proof', label: 'Customer review', proposed: '“Great.” — Ana', status: 'info', selectedByDefault: false, action: { type: 'none' }, permission: { key: 'rv_1', label: 'I have permission to quote this', granted: false } })
+    render(<PersonalizationPlanPanel plan={[proof]} catalog={catalog} selection={{ products: [], services: [] }} onSelectionChange={vi.fn()} assets={[]} onApply={vi.fn()} colors={colors} onPermissionChange={onPerm} />)
+    expect((screen.getByTestId('tick-proof.review.rv_1') as HTMLInputElement).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('permission-proof.review.rv_1'))
+    expect(onPerm).toHaveBeenCalledWith('rv_1', true)
+  })
 })

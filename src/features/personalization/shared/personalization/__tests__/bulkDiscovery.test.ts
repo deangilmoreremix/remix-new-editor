@@ -31,12 +31,22 @@ describe('planBulk', () => {
   })
   it('reuses a fresh saved profile and refreshes a stale one or on request', () => {
     const now = new Date('2026-12-09T00:00:00Z')
-    const fresh = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-12-08T00:00:00Z'))!
-    const stale = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-11-01T00:00:00Z'))!
+    const fresh = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-12-08T00:00:00Z'), [])!
+    const stale = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-11-01T00:00:00Z'), [])!
     expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: fresh }], { now }).items[0].status).toBe('cached')
     expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: stale }], { now }).items[0].status).toBe('queued')
     expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: fresh }], { now, refresh: true }).items[0].status).toBe('queued')
     expect(planBulk([t(2)], [{ website: 'biz1.example', savedProfile: fresh }], { now }).items[0].status).toBe('queued')
+  })
+  it('reads a business once more when its saved profile has no photo references yet, then reuses it', () => {
+    const now = new Date('2026-12-09T00:00:00Z')
+    const before = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-12-08T00:00:00Z'))!
+    expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: before }], { now }).items[0].status).toBe('queued')
+    const photo = { id: 'a', category: 'logo', url: 'https://biz1.example/l.svg', sourcePage: 'https://biz1.example/' } as never
+    const after = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-12-08T00:00:00Z'), [photo])!
+    const item = planBulk([t(1)], [{ website: 'biz1.example', savedProfile: after }], { now }).items[0]
+    expect(item.status).toBe('cached')
+    expect(item.assets).toHaveLength(1)
   })
 })
 

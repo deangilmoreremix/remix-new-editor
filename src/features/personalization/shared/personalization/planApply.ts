@@ -24,6 +24,11 @@ export interface PlanPorts {
   setBrandColors: (patch: { primary?: string; accent?: string }) => void
   showEndCard: boolean
   setShowEndCard: (on: boolean) => void
+  /** The brand fonts on the video now, and how to change them. Optional so older callers keep working. */
+  brandFonts?: { heading?: string; body?: string } | null
+  setBrandFonts?: (next: { heading?: string; body?: string } | undefined) => void
+  /** Captions: whether they are on, the font they use, and how to change it. */
+  captionFont?: { enabled: boolean; current?: string; set: (name: string) => void }
 }
 
 export interface PlanApplyResult {
@@ -80,6 +85,18 @@ export async function applyPlanItems(items: readonly PlanItem[], ports: PlanPort
           const was = ports.showEndCard
           ports.setShowEndCard(true)
           undos.push(() => ports.setShowEndCard(was))
+          break
+        }
+        case 'brandFont': {
+          if (!ports.setBrandFonts) throw new Error('Brand fonts cannot be applied here')
+          const prev = ports.brandFonts ? { ...ports.brandFonts } : undefined
+          const prevCaption = ports.captionFont?.current
+          ports.setBrandFonts({ ...(action.heading ? { heading: action.heading } : {}), ...(action.body ? { body: action.body } : {}) })
+          if (action.caption && ports.captionFont?.enabled) ports.captionFont.set(action.caption)
+          undos.push(() => {
+            ports.setBrandFonts?.(prev)
+            if (action.caption && ports.captionFont?.enabled && prevCaption) ports.captionFont.set(prevCaption)
+          })
           break
         }
         case 'copy':
