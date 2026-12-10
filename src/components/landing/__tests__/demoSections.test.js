@@ -3,6 +3,13 @@ import { createDemoPlayer, tourFor, reelFor, formatDuration } from '../common/de
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
 import { PromoVideosSection } from '../sections/PromoVideosSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
+import { StudioGuidesSection } from '../sections/StudioGuidesSection.jsx';
+import { HookSection } from '../sections/HookSection.jsx';
+import { FinalCTASection } from '../sections/FinalCTASection.jsx';
+import { SixEnginesSection } from '../sections/SixEnginesSection.jsx';
+import { StudioGoalsSection } from '../sections/StudioGoalsSection.jsx';
+import { STUDIO_GOALS } from '../studioGoals.js';
+import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
 import { FeaturesSection } from '../sections/FeaturesSection.jsx';
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
 
@@ -141,5 +148,42 @@ describe('landing demo sections', () => {
     expect(cards.length).toBe(7);
     // jsdom has no IntersectionObserver, so nothing may be left in the hidden state.
     expect(cards.some((c) => c.classList.contains('fg-pending'))).toBe(false);
+  });
+
+  it('Studio Guides is a footer that keeps every link', () => {
+    const s = StudioGuidesSection();
+    expect(s.tagName).toBe('FOOTER');
+    expect(s.querySelectorAll('a[href^="/studios/"]').length).toBeGreaterThan(40);
+    expect(s.textContent).toMatch(/Browse all studio guides/);
+  });
+
+  it('Studio goals only point at real guides and keep a clean heading order', () => {
+    const slugs = new Set(GUIDE_INDEX.flatMap((c) => c.guides.map((g) => g.slug)));
+    STUDIO_GOALS.forEach((g) => g.slugs.forEach((slug) => expect(slugs.has(slug), slug).toBe(true)));
+    const s = StudioGoalsSection();
+    expect(s.querySelectorAll('h2').length).toBe(1);
+    expect(s.querySelectorAll('h3').length).toBe(STUDIO_GOALS.length);
+    expect(s.querySelectorAll('a[href^="/studios/"]').length).toBe(STUDIO_GOALS.reduce((n, g) => n + g.slugs.length, 0) + 1);
+    expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/consistent AI influencer/i);
+    expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/Watch tour · \d+:\d\d/);
+  });
+
+  it('former dead buttons are real in-page links, and engine app links are always visible', () => {
+    // FinalCTASection starts a scroll-reveal observer; jsdom has no IntersectionObserver.
+    globalThis.IntersectionObserver ??= class { observe() {} unobserve() {} disconnect() {} };
+    expect(HookSection().querySelector('a[href="#studio-demos"]')).toBeTruthy();
+    expect(FinalCTASection().querySelector('a[href="#made-with-smartvideo"]')).toBeTruthy();
+    const tags = SixEnginesSection().querySelectorAll('a.engine-app-tag');
+    expect(tags.length).toBeGreaterThan(0);
+    tags.forEach((a) => expect(a.className).not.toMatch(/opacity-0/));
+  });
+
+  it('footer links the real legal pages and no dead /docs, /community shells', () => {
+    const hrefs = Array.from(StudioGuidesSection().querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    for (const dead of ['/docs', '/community']) expect(hrefs).not.toContain(dead);
+    expect(hrefs).toContain('/apps');
+    expect(hrefs).toContain('/studios/');
+    expect(hrefs).toContain('/privacy/');
+    expect(hrefs).toContain('/terms/');
   });
 });
