@@ -2,13 +2,13 @@
   {
     "id": "designs",
     "label": "Animated designs",
-    "value": 170,
-    "note": "headlines, logo reveals, lower thirds, effects, transitions, charts and more, including the Timeline Editor's lower thirds"
+    "value": 692,
+    "note": "headlines, logo reveals, lower thirds, effects, transitions, charts and more, from the Personalization modal and the Timeline Editor library"
   },
   {
     "id": "scenes",
     "label": "Full-screen scenes",
-    "value": 29,
+    "value": 110,
     "note": "intros and outros built from your logo, photos and colours"
   },
   {
@@ -20,19 +20,19 @@
   {
     "id": "transitions",
     "label": "Transitions",
-    "value": 20,
+    "value": 63,
     "note": "wipes, flips, zooms and film burns between scenes"
   },
   {
     "id": "headlines",
     "label": "Animated headlines",
-    "value": 27,
+    "value": 99,
     "note": "kinetic, typed, glitch and brush-stroke text"
   },
   {
     "id": "logos",
     "label": "Logo reveals",
-    "value": 15,
+    "value": 21,
     "note": "your logo, animated in"
   },
   {

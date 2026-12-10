@@ -20,11 +20,11 @@ describe('Made free in your browser landing section', () => {
       expect(fs.existsSync(path.join(process.cwd(), 'public', l.poster)), l.poster).toBe(true);
     }
     for (const sound of SOUNDS) expect(fs.existsSync(path.join(process.cwd(), 'public', sound.audio)), sound.audio).toBe(true);
-    for (const l of LIBRARY) expect(fs.existsSync(path.join(process.cwd(), 'public', l.poster)), l.poster).toBe(true);
+    for (const l of LIBRARY) for (const f of [l.poster, l.video].filter(Boolean)) expect(fs.existsSync(path.join(process.cwd(), 'public', f)), f).toBe(true);
   });
 
   it('every caption, scene and transition clip and poster is tracked by git', () => {
-    const missing = untrackedPublicFiles([...CAPTIONS, ...DESIGNS, ...DESIGN_CLIPS, ...STYLE_CLIPS].flatMap((l) => [l.video, l.poster]).concat(LIBRARY.map((l) => l.poster)));
+    const missing = untrackedPublicFiles([...CAPTIONS, ...DESIGNS, ...DESIGN_CLIPS, ...STYLE_CLIPS].flatMap((l) => [l.video, l.poster]).concat(LIBRARY.flatMap((l) => [l.poster, l.video].filter(Boolean))));
     if (missing) expect(missing).toEqual([]);
   });
 
@@ -35,18 +35,18 @@ describe('Made free in your browser landing section', () => {
     expect(s.querySelector('h2').textContent).toBe('Endless ways to make one video yours.');
     expect(s.textContent).toMatch(/no sign-up, no upload to a server and no render credits/);
     expect(s.querySelectorAll('ul[aria-label="What you can mix"] > li')).toHaveLength(COUNTS.length);
-    expect(s.textContent).toMatch(/170\s*Animated designs/);
-    expect(s.textContent).toMatch(/29\s*Full-screen scenes/);
+    expect(s.textContent).toMatch(/692\s*Animated designs/);
+    expect(s.textContent).toMatch(/110\s*Full-screen scenes/);
     expect(s.textContent).toMatch(/32\s*Caption looks/);
   });
 
   it('count tiles match the clips in the galleries', () => {
     const n = (id) => COUNTS.find((c) => c.id === id).value;
     expect(CAPTIONS).toHaveLength(n('captions'));
-    expect(DESIGNS.filter((d) => d.group === 'scene')).toHaveLength(n('scenes'));
-    expect(DESIGNS.filter((d) => d.group === 'transition')).toHaveLength(n('transitions'));
-    expect(DESIGN_CLIPS.filter((d) => d.category === 'animated-headline')).toHaveLength(n('headlines'));
-    expect(DESIGN_CLIPS.filter((d) => d.category === 'logo-reveal')).toHaveLength(n('logos'));
+    expect(DESIGNS.filter((d) => d.group === 'scene').length + LIBRARY.filter((d) => d.group === 'scene').length).toBe(n('scenes'));
+    expect(DESIGNS.filter((d) => d.group === 'transition').length + LIBRARY.filter((d) => d.group === 'transition').length).toBe(n('transitions'));
+    expect(DESIGN_CLIPS.filter((d) => d.category === 'animated-headline').length + LIBRARY.filter((d) => d.group === 'animated-headline').length).toBe(n('headlines'));
+    expect(DESIGN_CLIPS.filter((d) => d.category === 'logo-reveal').length + LIBRARY.filter((d) => d.group === 'logo-reveal').length).toBe(n('logos'));
     expect(DESIGN_CLIPS.length + DESIGNS.length + LIBRARY.length).toBe(n('designs'));
     expect(STYLE_CLIPS.filter((c) => c.group === 'looks')).toHaveLength(n('looks'));
     expect(STYLE_CLIPS.filter((c) => c.group === 'photo')).toHaveLength(n('imageStyles'));
@@ -72,14 +72,28 @@ describe('Made free in your browser landing section', () => {
     }
   });
 
-  it('the headline and logo tiles open the designs gallery on that group', () => {
+  it('the headline and logo tiles open the designs gallery on that group, modal designs and library ones together', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
-    s.querySelector('[data-open-group="animated-headline"]').click();
     const n = (id) => COUNTS.find((c) => c.id === id).value;
-    expect(s.querySelectorAll('article[data-look]')).toHaveLength(n('headlines'));
+    const cards = () => s.querySelectorAll('article[data-look]');
+    s.querySelector('[data-open-group="animated-headline"]').click();
+    expect(cards()).toHaveLength(12); // a big group starts short
+    s.querySelector('[data-more] button').click();
+    expect(cards()).toHaveLength(n('headlines'));
     s.querySelector('[data-open-group="logo-reveal"]').click();
-    expect(s.querySelectorAll('article[data-look]')).toHaveLength(n('logos'));
+    expect(cards()).toHaveLength(n('logos'));
+  });
+
+  it('every library animation is listed under a group the gallery has, with a poster', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    const groups = new Set([...s.querySelectorAll('[data-tab="designs"]')].length ? ['animated-headline', 'logo-reveal', 'lower-third', 'promo-cta', 'visual-effect', 'data-visualization', 'other', 'scene', 'transition'] : []);
+    for (const l of LIBRARY) {
+      expect(groups.has(l.group), `${l.id} group ${l.group}`).toBe(true);
+      expect(l.poster, l.id).toMatch(/^\//);
+      expect(['HyperFrames', 'Remotion', 'Motion graphics']).toContain(l.source);
+    }
   });
 
   it('the Lower thirds filter shows the modal designs and more than ten from the Timeline Editor library', () => {
@@ -89,11 +103,12 @@ describe('Made free in your browser landing section', () => {
     s.querySelector('[data-group="lower-third"]').click();
     const cards = [...s.querySelectorAll('article[data-look]')];
     const modal = DESIGN_CLIPS.filter((d) => d.category === 'lower-third');
-    expect(LIBRARY.filter((l) => l.group === 'lower-third').length).toBeGreaterThan(10);
-    expect(cards).toHaveLength(modal.length + LIBRARY.length);
+    const library = LIBRARY.filter((l) => l.group === 'lower-third');
+    expect(library.length).toBeGreaterThan(10);
+    expect(cards).toHaveLength(modal.length + library.length);
     const fromLibrary = cards.filter((c) => /Timeline Editor library/.test(c.textContent));
-    expect(fromLibrary).toHaveLength(LIBRARY.length);
-    expect(fromLibrary.every((c) => c.querySelector('img') && !c.querySelector('video'))).toBe(true);
+    expect(fromLibrary).toHaveLength(library.length);
+    expect(fromLibrary.every((c) => c.querySelector('img'))).toBe(true);
     expect(fromLibrary[0].textContent).toMatch(/HyperFrames|Remotion|Motion graphics/);
   });
 

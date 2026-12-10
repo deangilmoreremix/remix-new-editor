@@ -5,8 +5,8 @@
  * from the app. Posters are the thumbnails the library itself already ships (public/hyperframes/thumbs, public/occ-templates/thumbs),
  * so nothing is rendered here.
  *
- * Today only the lower thirds are listed (GROUPS); add a rule there to list another kind. HyperFrames lower thirds that the modal already
- * draws natively (the `lib-lt-*` designs) are left out so nothing shows twice.
+ * Every library animation is listed under the gallery group it belongs to (hfGroup / remotionGroup / mgGroup). The ones the modal already
+ * draws natively (the `lib-lt-*` designs and its rve-/rvt-/brito- designs) are left out so nothing shows twice.
  *
  *   node scripts/generate-library-designs.mjs          # write the file
  *   node scripts/generate-library-designs.mjs --check  # fail if the file is out of date
@@ -42,44 +42,85 @@ const posterOk = (p) => existsSync(join(root, 'public', p));
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const short = (s) => { const t = clean(s); const i = t.search(/[.!?](\s|$)/); const one = i > 0 ? t.slice(0, i + 1) : t; return one.length > 140 ? `${one.slice(0, 137)}…` : one; };
 
-const GROUPS = {
-  'lower-third': {
-    hf: (i) => ['lower-third', 'broadcast'].includes(i.category),
-    remotion: (i) => i.category === 'Lower thirds',
-    mg: (t) => t.category === 'lower-thirds' || /lower[\s-]?third/i.test(t.name),
-  },
+// Which gallery group (the ids of DESIGN_GROUPS in FreeStylesSection.jsx) each library category belongs to.
+const LOGO = /logo/i;
+const hfGroup = (i) => {
+  if (LOGO.test(`${i.id} ${i.title} ${(i.tags ?? []).join(' ')}`) && i.category !== 'transition') return 'logo-reveal';
+  if (['lower-third', 'broadcast'].includes(i.category)) return 'lower-third';
+  if (['handwritten', 'typography', 'annotation', 'branding'].includes(i.category)) return 'animated-headline';
+  if (i.category === 'transition') return 'transition';
+  if (['data', 'data-viz', 'diagram', 'instrument'].includes(i.category)) return 'data-visualization';
+  if (['background', 'camera', 'effect', 'webgl', 'hero', 'snow', 'starfield', 'vfx', 'camcorder', 'motion-primitive', 'placeholder'].includes(i.category)) return 'visual-effect';
+  return 'other'; // social, showcase, mock-ui, video-primitive, code, and anything new
+};
+const remotionGroup = (i) => {
+  if (i.id === 'rui:lower-third' || i.category === 'Lower thirds') return 'lower-third';
+  if (i.category === 'Transitions') return 'transition';
+  if (LOGO.test(`${i.id} ${i.title} ${(i.tags ?? []).join(' ')}`)) return 'logo-reveal';
+  if (i.category === 'Titles & text') return 'animated-headline';
+  if (['Scenes', 'Compositions'].includes(i.category)) return 'scene';
+  if (['Data & charts', 'Data & media'].includes(i.category)) return 'data-visualization';
+  if (['Backgrounds & effects', 'Shaders', '3D'].includes(i.category)) return 'visual-effect';
+  return 'other';
+};
+const mgGroup = (t, pack) => {
+  const text = `${t.name} ${t.category}`;
+  if (t.category === 'lower-thirds' || /lower[\s-]?third/i.test(t.name)) return 'lower-third';
+  if (/transition/i.test(text)) return 'transition';
+  if (LOGO.test(text)) return 'logo-reveal';
+  if (pack === 'koubo-scenes' || pack === 'social-shorts') return 'scene';
+  if (['data-visualization', 'infographics'].includes(t.category) || /chart|graph|stat|counter|ranking|bar race/i.test(text)) return 'data-visualization';
+  if (['title-cards', 'text-effects', 'quote-cards'].includes(t.category) || /title|headline|text|quote|typ(e|ing)/i.test(text)) return 'animated-headline';
+  return 'other';
+};
+
+// Remotion templates the modal already draws natively under another id (its rve-/rvt-/brito- designs): not listed twice.
+const modalIds = new Set([...read('src/data/designClips.json'), ...read('src/data/designLooks.json')].map((d) => d.id));
+const kebab = (n) => n.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
+const inModal = (i) => {
+  if (!i.id.startsWith('tpl:')) return false;
+  if (i.id.startsWith('tpl:video:')) return true; // the modal's brito-* designs
+  const n = i.name ?? i.id.split(':').pop();
+  return [n, kebab(n), `rve-${n}`, `rve-${kebab(n)}`, `rvt-${n}`, `rvt-${kebab(n)}`].some((k) => modalIds.has(k));
 };
 
 const out = [];
 const seen = new Set();
 const add = (e) => { if (!seen.has(e.id) && posterOk(e.poster)) { seen.add(e.id); out.push(e); } };
 
-for (const [group, rule] of Object.entries(GROUPS)) {
-  for (const i of read('src/lib/hyperframes/catalog.enabled.json').items) {
-    if (disabled.has(i.id) || !rule.hf(i) || modalCopies.has(i.id)) continue;
-    add({ id: i.id, group, source: 'HyperFrames', name: clean(i.title), description: short(i.description), poster: `/hyperframes/thumbs/${i.id.replace(':', '-')}.jpg` });
+for (const i of read('src/lib/hyperframes/catalog.enabled.json').items) {
+  if (disabled.has(i.id) || modalCopies.has(i.id)) continue;
+  add({ id: i.id, group: hfGroup(i), source: 'HyperFrames', name: clean(i.title), description: short(i.description), poster: `/hyperframes/thumbs/${i.id.replace(':', '-')}.jpg` });
+}
+for (const f of ['src/lib/templates/catalog.json', 'src/lib/remotionui/catalog.json']) {
+  for (const i of read(f).items) {
+    if (!i.enabled || disabled.has(i.id) || inModal(i)) continue;
+    add({ id: i.id, group: remotionGroup(i), source: 'Remotion', name: clean(i.title), description: short(i.description), poster: `/hyperframes/thumbs/${i.id.replace(/:/g, '-')}.jpg` });
   }
-  for (const f of ['src/lib/templates/catalog.json', 'src/lib/remotionui/catalog.json']) {
-    for (const i of read(f).items) {
-      if (!i.enabled || disabled.has(i.id) || !rule.remotion(i) && !(i.id === 'rui:lower-third')) continue;
-      add({ id: i.id, group, source: 'Remotion', name: clean(i.title), description: short(i.description), poster: `/hyperframes/thumbs/${i.id.replace(/:/g, '-')}.jpg` });
-    }
-  }
-  for (const pack of ['social-shorts', 'koubo-scenes', 'openchatcut']) {
-    for (const t of read(`public/occ-templates/${pack}-templates.json`)) {
-      if (!rule.mg({ ...t, name: en(t.name), category: String(t.category) })) continue;
-      add({ id: `mg:${t.id}`, group, source: 'Motion graphics', name: clean(en(t.name)), description: short(en(t.description)), poster: `/occ-templates/thumbs/${t.id}.jpg` });
-    }
+}
+for (const pack of ['social-shorts', 'koubo-scenes', 'openchatcut']) {
+  for (const t of read(`public/occ-templates/${pack}-templates.json`)) {
+    const named = { ...t, name: en(t.name), category: String(t.category) };
+    add({ id: `mg:${t.id}`, group: mgGroup(named, pack), source: 'Motion graphics', name: clean(named.name), description: short(en(t.description)), poster: `/occ-templates/thumbs/${t.id}.jpg` });
   }
 }
 
+// Clips rendered over the sample footage (scripts/generate-library-design-clips.mjs) replace the library thumbnail for their item.
+const clipsFile = join(root, 'src/data/libraryClips.json');
+const clips = existsSync(clipsFile) ? JSON.parse(readFileSync(clipsFile, 'utf8')) : {};
+for (const e of out) {
+  const c = clips[e.id];
+  if (c && posterOk(c.poster) && posterOk(c.video)) { e.poster = c.poster; e.video = c.video; }
+}
+
 out.sort((a, b) => a.group.localeCompare(b.group) || a.source.localeCompare(b.source) || a.name.localeCompare(b.name));
+
 const text = `${JSON.stringify(out, null, 2)}\n`;
 if (process.argv.includes('--check')) {
   if (!existsSync(OUT) || readFileSync(OUT, 'utf8') !== text) { console.error('src/data/libraryDesigns.json is out of date: run node scripts/generate-library-designs.mjs'); process.exit(1); }
   console.log(`libraryDesigns.json up to date (${out.length} items)`);
 } else {
   writeFileSync(OUT, text);
-  const by = {}; for (const e of out) by[`${e.group}/${e.source}`] = (by[`${e.group}/${e.source}`] ?? 0) + 1;
+  const by = {}; for (const e of out) by[e.group] = (by[e.group] ?? 0) + 1;
   console.log(`wrote ${out.length} items`, by);
 }

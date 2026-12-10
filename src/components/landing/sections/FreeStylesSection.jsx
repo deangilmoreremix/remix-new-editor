@@ -17,9 +17,20 @@ import { createMediaFrame, cleanupFrames, revealOnScroll } from './minimax/media
 import { injectMinimaxStyles, escapeHtml } from './minimax/ui.js';
 
 const INITIAL = 12;
+// A filtered group up to this size shows in full; a bigger one (the library's charts, for instance) starts at INITIAL like the rest.
+const GROUP_FULL_MAX = 40;
+const DESIGN_GROUP_LABELS = {
+  'animated-headline': 'Headlines', 'logo-reveal': 'Logo reveals', 'lower-third': 'Lower thirds', 'promo-cta': 'Promo & CTA',
+  'visual-effect': 'Effects', 'data-visualization': 'Charts', other: 'More', scene: 'Scenes', transition: 'Transitions',
+};
+const libraryGroupLabel = (g) => DESIGN_GROUP_LABELS[g] || g;
 
-const scenes = designLooks.filter((d) => d.group === 'scene');
-const transitions = designLooks.filter((d) => d.group === 'transition');
+// The Timeline Editor library's own animations, listed by scripts/generate-library-designs.mjs under the same groups. Each plays as a
+// clip over the sample footage once one has been rendered (scripts/generate-library-design-clips.mjs), otherwise it is the library's
+// still poster; the badge on the card says it runs in the Timeline Editor.
+const libraryItems = libraryDesigns.map((d) => ({ ...d, groupLabel: libraryGroupLabel(d.group), library: true }));
+const scenes = [...designLooks.filter((d) => d.group === 'scene'), ...libraryItems.filter((d) => d.group === 'scene')];
+const transitions = [...designLooks.filter((d) => d.group === 'transition'), ...libraryItems.filter((d) => d.group === 'transition')];
 
 // Every animated design in one gallery: the registry's categories, then the scenes and transitions that already had clips.
 const DESIGN_GROUPS = [
@@ -34,12 +45,9 @@ const DESIGN_GROUPS = [
   ['transition', 'Transitions'],
 ];
 const designLabel = (g) => DESIGN_GROUPS.find(([id]) => id === g)?.[1] || g;
-// The Timeline Editor library's own animations (lower thirds so far). They are shown as still posters: they run in the Timeline Editor,
-// which is what the badge on each card says. src/data/libraryDesigns.json is written by scripts/generate-library-designs.mjs.
-const libraryItems = libraryDesigns.map((d) => ({ ...d, group: d.group, groupLabel: designLabel(d.group), library: true }));
 const allDesigns = [
   ...designClips.map((c) => ({ ...c, group: c.category, groupLabel: designLabel(c.category) })),
-  ...libraryItems,
+  ...libraryItems.filter((d) => d.group !== 'scene' && d.group !== 'transition'),
   ...scenes,
   ...transitions,
 ];
@@ -184,7 +192,7 @@ function createLookCard(look, tab) {
   card.className =
     'mmx-card mmx-reveal flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]';
   card.setAttribute('data-look', look.id);
-  if (look.library) return fillLibraryCard(card, look);
+  if (look.library && !look.video) return fillLibraryCard(card, look);
 
   const frame = createMediaFrame(
     { slug: `free-style-${look.id}`, title: look.name, videoSrc: look.video, posterSrc: look.poster },
@@ -210,6 +218,7 @@ function createLookCard(look, tab) {
         ? `<p class="mt-3 text-xs text-white/65">Best for ${escapeHtml(look.bestFor.toLowerCase())} · ${escapeHtml(look.font || '')}</p>`
         : ''
     }
+    ${look.library ? `<p class="mt-3 text-xs font-semibold text-cyan-300">Timeline Editor library · ${escapeHtml(look.source)}</p>` : ''}
   `;
   card.appendChild(body);
   return card;
@@ -336,8 +345,8 @@ export function FreeStylesSection() {
 
     const def = tabDef();
     const list = currentList();
-    // A filtered group is short, so it always shows in full.
-    const everything = showAll || group !== 'all';
+    // A small filtered group shows in full; a big one starts short and has a "Show all" button.
+    const everything = showAll || (group !== 'all' && list.length <= GROUP_FULL_MAX);
     const shown = everything ? list : list.slice(0, INITIAL);
     const fragment = document.createDocumentFragment();
     shown.forEach((look) => fragment.appendChild(def.kind === 'audio' ? createSoundCard(look) : createLookCard(look, tab)));
