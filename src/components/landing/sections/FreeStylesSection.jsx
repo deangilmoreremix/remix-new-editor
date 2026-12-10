@@ -27,11 +27,11 @@ const DESIGN_GROUP_LABELS = {
 };
 const libraryGroupLabel = (g) => DESIGN_GROUP_LABELS[g] || g;
 // What the card says it is: where it lives and, for the full-frame ones, that it plays without footage behind it.
-const libraryBadge = (look) => `Timeline Editor · ${look.groupLabel}${look.mode === 'standalone' ? ' · plays on its own' : ''}`;
+const libraryBadge = (look) => `${look.groupLabel}${look.mode === 'standalone' ? ' · plays on its own' : ''}`;
 
 // The Timeline Editor library's own animations, listed by scripts/generate-library-designs.mjs under the same groups. Each plays as a
 // clip over the sample footage once one has been rendered (scripts/generate-library-design-clips.mjs), otherwise it is the library's
-// still poster; the badge on the card says it runs in the Timeline Editor.
+// still poster; the badge on the card names its category.
 const libraryItems = libraryDesigns.map((d) => ({ ...d, groupLabel: libraryGroupLabel(d.group), library: true }));
 const scenes = [...designLooks.filter((d) => d.group === 'scene'), ...libraryItems.filter((d) => d.group === 'scene')];
 const transitions = [...designLooks.filter((d) => d.group === 'transition'), ...libraryItems.filter((d) => d.group === 'transition')];
@@ -155,13 +155,13 @@ function createSoundCard(sound) {
   return card;
 }
 
-// A Timeline Editor library animation: a still poster plus where it runs, since these are not drawn by the Personalization modal.
+// A library animation: a still poster plus its category, since these are not drawn by the Personalization modal.
 function fillLibraryCard(card, look) {
   const figure = document.createElement('div');
   figure.className = 'relative aspect-video w-full overflow-hidden bg-black';
   const img = document.createElement('img');
   img.src = look.poster;
-  img.alt = `${look.name}, a Timeline Editor ${look.groupLabel.toLowerCase()} animation`;
+  img.alt = `${look.name}, a ${look.groupLabel.toLowerCase()} animation`;
   img.loading = 'lazy';
   img.decoding = 'async';
   img.className = 'h-full w-full object-cover';

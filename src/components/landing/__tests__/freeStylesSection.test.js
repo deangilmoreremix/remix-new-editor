@@ -98,7 +98,7 @@ describe('Made free in your browser landing section', () => {
     }
   });
 
-  it('the Lower thirds filter shows the modal designs and more than ten from the Timeline Editor library', () => {
+  it('the Lower thirds filter shows the modal designs and more than ten from the library', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
     s.querySelector('[data-tab="designs"]').click();
@@ -108,11 +108,11 @@ describe('Made free in your browser landing section', () => {
     const library = LIBRARY.filter((l) => l.group === 'lower-third');
     expect(library.length).toBeGreaterThan(10);
     expect(cards).toHaveLength(modal.length + library.length);
-    const fromLibrary = cards.filter((c) => /Timeline Editor ·/.test(c.textContent));
+    const fromLibrary = cards.filter((c) => c.querySelector('p.text-cyan-300'));
     expect(fromLibrary).toHaveLength(library.length);
     expect(fromLibrary.every((c) => c.querySelector('img'))).toBe(true);
-    expect(fromLibrary[0].textContent).toMatch(/Timeline Editor · Lower thirds/);
-    expect(cards.map((c) => c.textContent).join(' ')).not.toMatch(/HyperFrames|Remotion|Motion graphics/);
+    expect(fromLibrary[0].querySelector('p.text-cyan-300').textContent).toBe('Lower thirds');
+    expect(cards.map((c) => c.textContent).join(' ')).not.toMatch(/HyperFrames|Remotion|Motion graphics|Timeline Editor/);
   });
 
   it('sound effects play and stop from their card', () => {
