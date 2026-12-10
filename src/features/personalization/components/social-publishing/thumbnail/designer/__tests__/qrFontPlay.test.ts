@@ -11,6 +11,8 @@ describe('QR code', () => {
     expect([...buf.slice(1, 4)]).toEqual([80, 78, 71])
     expect(await makeQrDataUrl('javascript:alert(1)')).toBeNull()
     expect(await makeQrDataUrl('  ')).toBeNull()
+    expect(await makeQrDataUrl('/v/abc')).toBeNull()
+    expect(await makeQrDataUrl('http://smartvid.app/p/a')).toBeNull()
   })
   it('fills the QR template slot when a link is given', async () => {
     const qrUrl = (await makeQrDataUrl('https://smartvid.app/p/a'))!

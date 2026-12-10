@@ -52,6 +52,16 @@ export const isPlayableVideo = (u) => !!httpsMedia(u) && !IMAGE_PATH.test(pathOf
  * The user's own picture (slotImage, then the page poster) beats the design's picture. `bakedPlay` says the design's
  * picture already draws a play button, so the overlay is only added over the user's own pictures.
  */
+/** The contact's own cover (an https image) rides on the player link as posterUrl, so the personal player shows it until playback starts. */
+export function withPlayerPoster(src, image) {
+  if (!image || !/^https:\/\//i.test(image)) return src;
+  try {
+    const u = new URL(src, globalThis.location?.origin || 'https://invalid.local');
+    u.searchParams.set('posterUrl', image);
+    return /^https?:/i.test(src) ? u.toString() : `${u.pathname}${u.search}`;
+  } catch { return src; }
+}
+
 export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
   const { page, handlers, preview, tokens } = usePage();
   const viewer = useViewer();
@@ -87,7 +97,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   if (outreachSrc) {
     return (
       <div className="pk-video">
-        <iframe className="pk-video-frame" src={outreachSrc} title={page?.title || 'Video'} allow="autoplay; fullscreen; clipboard-write" allowFullScreen />
+        <iframe className="pk-video-frame" src={withPlayerPoster(outreachSrc, contactImage)} title={page?.title || 'Video'} allow="autoplay; fullscreen; clipboard-write" allowFullScreen />
       </div>
     );
   }

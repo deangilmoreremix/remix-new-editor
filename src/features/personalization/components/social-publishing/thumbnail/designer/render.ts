@@ -29,7 +29,9 @@ export interface RenderOptions {
   selectedId?: string | null
 }
 
-const sizeOf = (img: DrawableImage) => ({ w: img.naturalWidth ?? (img.width as number) ?? 0, h: img.naturalHeight ?? (img.height as number) ?? 0 })
+// An image has naturalWidth, a playing video has videoWidth (its width attribute is 0), a canvas has width.
+const dim = (i: DrawableImage, a: 'Width' | 'Height'): number => { const o = i as unknown as Record<string, number | undefined>; return o[`natural${a}`] ?? o[`video${a}`] ?? o[a.toLowerCase()] ?? 0 }
+const sizeOf = (img: DrawableImage) => ({ w: dim(img, 'Width'), h: dim(img, 'Height') })
 
 function backgroundFilter(p: DesignProject): string {
   const b = p.background
@@ -91,9 +93,9 @@ function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets:
   ctx.restore()
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, begin = true) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2))
-  ctx.beginPath()
+  if (begin) ctx.beginPath()
   ctx.moveTo(x + rr, y)
   ctx.lineTo(x + w - rr, y)
   ctx.arcTo(x + w, y, x + w, y + rr, rr)
@@ -116,18 +118,27 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
   const dh = h * scale
   const dx = -dw / 2
   const dy = -dh / 2
-  const shapePath = () => {
-    ctx.beginPath()
-    if (l.mask === 'circle') ctx.ellipse(0, 0, l.w / 2, l.h / 2, 0, 0, Math.PI * 2)
-    else if (l.mask === 'rounded') roundRect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, Math.min(l.w, l.h) * 0.06)
+  const shapePath = (begin = true) => {
+    if (begin) ctx.beginPath()
+    if (l.mask === 'circle') { ctx.moveTo(l.w / 2, 0); ctx.ellipse(0, 0, l.w / 2, l.h / 2, 0, 0, Math.PI * 2) }
+    else if (l.mask === 'rounded') roundRect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, Math.min(l.w, l.h) * 0.06, begin)
     else ctx.rect(-l.w / 2, -l.h / 2, l.w, l.h)
   }
   const framed = l.mask === 'circle' || l.mask === 'rounded' || l.fit === 'cover'
   // A drop shadow of a framed picture follows the frame; of a cut-out it follows the cut-out's own outline.
   if (l.shadow && framed) {
+    // Only the shadow is drawn, never the black shape itself: the shape sits far outside the canvas and its shadow is offset back,
+    // so transparent parts of a picture show the design behind them instead of black.
     ctx.save()
+    const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null
+    const far = m ? Math.ceil(ctx.canvas.width + l.w + l.h + 200) : 0
+    // The shadow falls outside the frame only; inside it, transparent parts of the picture show the design behind them.
+    const big = (ctx.canvas.width + ctx.canvas.height + far) * 2
+    ctx.beginPath(); ctx.rect(-big, -big, big * 2, big * 2); shapePath(false); ctx.clip('evenodd')
+    if (m) ctx.translate(-far, 0)
     shapePath()
-    ctx.shadowColor = l.shadow.color; ctx.shadowBlur = l.shadow.blur; ctx.shadowOffsetX = l.shadow.offsetX; ctx.shadowOffsetY = l.shadow.offsetY
+    ctx.shadowColor = l.shadow.color; ctx.shadowBlur = l.shadow.blur
+    ctx.shadowOffsetX = l.shadow.offsetX + (m ? m.a * far : 0); ctx.shadowOffsetY = l.shadow.offsetY + (m ? m.b * far : 0)
     ctx.fillStyle = '#000000'
     ctx.fill()
     ctx.restore()

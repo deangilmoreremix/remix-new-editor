@@ -29,7 +29,9 @@ export interface OutreachDraw {
 export const outreachTemplates = () => TEMPLATES.map((t) => ({ id: t.id, number: t.number, name: t.name, category: t.category, description: t.description }))
 
 const KEYS = { frame: 'outreach:frame', site: 'outreach:site', logo: 'outreach:logo' } as const
-const sizeOf = (i: DrawableImage) => ({ w: (i.naturalWidth ?? i.width ?? 0) as number, h: (i.naturalHeight ?? i.height ?? 0) as number })
+// An image has naturalWidth, a playing video has videoWidth (its width attribute is 0), a canvas has width.
+const dim = (i: DrawableImage, a: 'Width' | 'Height'): number => { const o = i as unknown as Record<string, number | undefined>; return o[`natural${a}`] ?? o[`video${a}`] ?? o[a.toLowerCase()] ?? 0 }
+export const sizeOf = (i: DrawableImage) => ({ w: dim(i, 'Width'), h: dim(i, 'Height') })
 
 /** Thumbnail data from the contact and the pictures the outreach designer holds. Only what really exists is filled in. */
 export function outreachData(i: OutreachDraw): ThumbData {

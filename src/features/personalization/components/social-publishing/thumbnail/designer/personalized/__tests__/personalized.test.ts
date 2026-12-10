@@ -188,6 +188,9 @@ describe('email snippet', () => {
   it('refuses javascript:, data: and relative URLs', () => {
     expect(buildEmailSnippet({ videoUrl: 'javascript:alert(1)', thumbnailUrl: 'https://x/t.png' })).toBeNull()
     expect(buildEmailSnippet({ videoUrl: 'https://x/v', thumbnailUrl: 'data:image/png;base64,AAAA' })).toBeNull()
+    expect(buildEmailSnippet({ videoUrl: '/v/abc', thumbnailUrl: 'https://x/t.png' })).toBeNull()
+    expect(buildEmailSnippet({ videoUrl: 'https://x/v', thumbnailUrl: '/t.png' })).toBeNull()
+    expect(buildEmailSnippet({ videoUrl: 'http://x/v', thumbnailUrl: 'https://x/t.png' })).toBeNull()
   })
   it('writes accessible alt text without inventing names', () => {
     expect(thumbnailAlt('', '')).toBe('Play your personalized video')
@@ -268,5 +271,26 @@ describe('resize', () => {
     const tall = compileThumbnail(TEMPLATES[0], real(), { width: 1080, height: 1920, measure })
     expect(sameShape(wide.project, tall.project)).toBe(false)
     expect(tall.project.height).toBe(1920)
+  })
+})
+describe('greeting layout with a presenter', () => {
+  it('keeps the headline clear of the presenter circle in square and tall shapes', () => {
+    const tpl = TEMPLATES.find((t) => t.id === 'personal-greeting')!
+    for (const [w, h] of [[1080, 1080], [1080, 1920], [1080, 1350]]) {
+      const c = compileThumbnail(tpl, { ...SAMPLE_DATA, isSample: false, firstName: 'Alexandria', presenterUrl: 'data:image/png;base64,AAAA' }, { width: w, height: h, measure: heuristicMeasure, assetSizes: { 'data:image/png;base64,AAAA': { w: 800, h: 800 } } })
+      const bubble = c.project.layers.find((l: any) => l.kind === 'image' && l.mask === 'circle') as any
+      const head = c.project.layers.find((l: any) => l.kind === 'text' && l.name === 'Headline') as any
+      expect(bubble, `${w}x${h} presenter`).toBeTruthy()
+      expect(head.y, `${w}x${h} headline`).toBeGreaterThanOrEqual(bubble.y + bubble.h)
+    }
+  })
+})
+
+describe('drawable sizes', () => {
+  it('reads a playing video by its intrinsic size, not its empty width attribute', async () => {
+    const { sizeOf } = await import('../outreachBridge')
+    expect(sizeOf({ videoWidth: 1280, videoHeight: 720, width: 0, height: 0 } as never)).toEqual({ w: 1280, h: 720 })
+    expect(sizeOf({ naturalWidth: 400, naturalHeight: 300, width: 40, height: 30 } as never)).toEqual({ w: 400, h: 300 })
+    expect(sizeOf({ width: 600, height: 338 } as never)).toEqual({ w: 600, h: 338 })
   })
 })

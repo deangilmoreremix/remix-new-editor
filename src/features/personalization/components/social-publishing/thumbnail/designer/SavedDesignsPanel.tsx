@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Save, Trash2 } from 'lucide-react';
 import type { DesignProject } from './model';
 import { chip, inputStyle } from './designerUi';
-import { deleteDesign, listDesigns, saveDesign, type SavedDesign } from './personalized';
+import { deleteDesign, listDesigns, restoreBrandFonts, saveDesign, type SavedDesign } from './personalized';
 
 interface Props { project: DesignProject; onOpen: (project: DesignProject) => void }
 
@@ -38,7 +38,7 @@ export default function SavedDesignsPanel({ project, onOpen }: Props) {
         <ul className="max-h-40 space-y-1 overflow-auto">
           {list.map((d) => (
             <li key={d.id} className="flex items-center gap-1.5 text-[11px] text-white/70">
-              <button type="button" onClick={() => onOpen(structuredClone(d.project))} className="min-w-0 flex-1 truncate rounded-lg px-2 py-1 text-left hover:bg-white/10" title="Open this version">{d.name} <span className="text-white/40">· {d.width}×{d.height} · {when(d.at)}</span></button>
+              <button type="button" onClick={async () => { if (d.fonts) await restoreBrandFonts(d.fonts); onOpen(structuredClone(d.project)); }} className="min-w-0 flex-1 truncate rounded-lg px-2 py-1 text-left hover:bg-white/10" title="Open this version">{d.name} <span className="text-white/40">· {d.width}×{d.height} · {when(d.at)}</span></button>
               <button type="button" aria-label={`Delete ${d.name}`} onClick={async () => { await deleteDesign(d.id); await refresh(); }} className="rounded-lg p-1 text-white/50 hover:bg-white/10"><Trash2 size={12} /></button>
             </li>
           ))}

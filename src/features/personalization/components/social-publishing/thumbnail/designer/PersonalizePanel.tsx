@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Sparkles, Upload } from 'lucide-react';
 import { type DesignProject, type Measure } from './model';
-import { renderProject } from './render';
+import { renderProject, type DrawableImage } from './render';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { chip, inputStyle } from './designerUi';
 import {
@@ -11,7 +11,7 @@ import {
 } from './personalized';
 
 type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo';
-type Pic = { src: string; w: number; h: number };
+type Pic = { src: string; w: number; h: number; img: DrawableImage };
 const PIC_FIELDS: { key: PicKey; label: string }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot' }, { key: 'presenterUrl', label: 'Presenter photo' }, { key: 'logoUrl', label: 'Business logo' },
   { key: 'photo', label: 'Business photo' }, { key: 'contactPhotoUrl', label: 'Contact photo' },
@@ -26,7 +26,7 @@ export interface PersonalizePanelProps {
   onApply: (project: DesignProject, info: { template: ThumbTemplate; missing: string[]; data: ThumbData; sizes: Record<string, { w: number; h: number }> }) => void;
 }
 
-function Preview({ tpl, data, width, height, measure, sizes }: { tpl: ThumbTemplate; data: ThumbData; width: number; height: number; measure: Measure; sizes: Record<string, { w: number; h: number }> }) {
+function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: ThumbTemplate; data: ThumbData; width: number; height: number; measure: Measure; sizes: Record<string, { w: number; h: number }>; assets: Record<string, DrawableImage> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const cssW = 220;
   const pxW = 440;
@@ -36,8 +36,8 @@ function Preview({ tpl, data, width, height, measure, sizes }: { tpl: ThumbTempl
     if (!ctx) return;
     // The preview is the real renderer on the real compiled project; stand-ins are drawn only for pictures not supplied yet.
     const c = compileThumbnail(tpl, data, { width: pxW, height: pxH, measure, placeholders: true, assetSizes: sizes });
-    renderProject(ctx, c.project, {});
-  }, [tpl, data, pxW, pxH, measure, sizes]);
+    renderProject(ctx, c.project, assets);
+  }, [tpl, data, pxW, pxH, measure, sizes, assets]);
   return <canvas ref={ref} width={pxW} height={pxH} aria-label={`${tpl.name} preview`} className="block rounded-md" style={{ width: cssW, maxWidth: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, background: '#000' }} />;
 }
 
@@ -62,23 +62,30 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [notice, setNotice] = useState<string | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
 
-  const data: ThumbData = useMemo(() => {
-    const hasAny = Object.values(form).some(Boolean) || Object.keys(pics).length > 0;
-    const base = hasAny ? { ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' } : SAMPLE_DATA;
+  // `blank` holds no sample values: what is applied or exported only ever carries what the user typed or uploaded.
+  const buildData = useCallback((base: ThumbData): ThumbData => {
     let domain = '';
     try { if (form.website.trim()) domain = new URL(/^[a-z]+:\/\//i.test(form.website.trim()) ? form.website.trim() : `https://${form.website.trim()}`).hostname.replace(/^www\./, ''); } catch { /* not a URL */ }
     const hex = /^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '';
     return {
       ...base, firstName: form.firstName.trim(), fullName: form.firstName.trim(), businessName: form.businessName.trim(), website: form.website.trim(), domain,
-      industry: form.industry.trim(), offer: form.offer.trim(), cta: form.cta.trim(), brandColor: hex,
+      industry: form.industry.trim(), offer: form.offer.trim(), cta: form.cta.trim(), brandColor: hex, brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
       photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
     };
-  }, [form, pics, qr]);
+  }, [form, pics, qr, fontFamily]);
+  const blank: ThumbData = useMemo(() => ({ ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' }), []);
+  const hasAny = Object.values(form).some(Boolean) || Object.keys(pics).length > 0;
+  /** What is applied: only the contact's own values. */
+  const data: ThumbData = useMemo(() => buildData(blank), [buildData, blank]);
+  /** What the suggestions and the small previews read: the sample until something is entered. */
+  const previewData: ThumbData = useMemo(() => (hasAny ? data : SAMPLE_DATA), [hasAny, data]);
+  // The decoded pictures, so the small previews show what was uploaded instead of an empty frame.
+  const assets = useMemo(() => Object.fromEntries(Object.values(pics).filter(Boolean).map((p) => [p!.src, p!.img])) as Record<string, DrawableImage>, [pics]);
   const sizes = useMemo(() => ({ ...Object.fromEntries(Object.values(pics).filter(Boolean).map((p) => [p!.src, { w: p!.w, h: p!.h }])), ...(qr ? { [qr]: { w: 480, h: 480 } } : {}) }), [pics, qr]);
 
   const list = useMemo(() => searchTemplates(query, { category }), [query, category]);
-  const suggestions = useMemo(() => recommendTemplates(data, { aspect: width / height > 1.2 ? 'wide' : width / height < 0.8 ? 'tall' : 'square', channel: 'email' }, 4), [data, width, height]);
+  const suggestions = useMemo(() => recommendTemplates(previewData, { aspect: width / height > 1.2 ? 'wide' : width / height < 0.8 ? 'tall' : 'square', channel: 'email' }, 4), [previewData, width, height]);
 
   const upload = async (key: PicKey, file: File) => {
     setError(null);
@@ -87,7 +94,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       const src = await fileToDataUrl(file);
       const img = await loadImage(src);
       const s = naturalSize(img);
-      setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h } }));
+      setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
   };
 
@@ -105,7 +112,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   );
   const card = (tpl: ThumbTemplate, why?: string[]) => (
     <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-      <Preview tpl={tpl} data={data} width={width} height={height} measure={measure} sizes={sizes} />
+      <Preview tpl={tpl} data={previewData} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
       <span className="mt-1 block text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
       <span className="block text-[10px] text-white/45">{why?.length ? why.join(' · ') : tpl.description}</span>
     </button>

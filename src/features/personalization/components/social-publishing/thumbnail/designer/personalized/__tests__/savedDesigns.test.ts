@@ -29,4 +29,22 @@ describe('saved designs', () => {
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.message).toMatch(/storage is full/)
   })
+  it('does not overwrite saved designs when a read fails', async () => {
+    const kv = memoryHistoryKV()
+    await saveDesign('Keep me', createProject(1280, 720), kv, 1)
+    let failRead = true
+    const flaky = { get: async (k: string) => { if (failRead) throw new Error('read failed'); return kv.get(k) }, set: kv.set }
+    const r = await saveDesign('New', createProject(1280, 720), flaky, 2)
+    expect(r.ok).toBe(false)
+    await deleteDesign('anything', flaky)
+    failRead = false
+    expect((await listDesigns(flaky)).map((d) => d.name)).toEqual(['Keep me'])
+  })
+  it('keeps every design when saves overlap', async () => {
+    const kv = memoryHistoryKV()
+    const slow = { get: async (k: string) => { await new Promise((r) => setTimeout(r, 5)); return kv.get(k) }, set: kv.set }
+    const results = await Promise.all([1, 2, 3, 4].map((i) => saveDesign(`Design ${i}`, createProject(1280, 720), slow, i)))
+    expect(results.every((r) => r.ok)).toBe(true)
+    expect((await listDesigns(kv)).map((d) => d.name).sort()).toEqual(['Design 1', 'Design 2', 'Design 3', 'Design 4'])
+  })
 })

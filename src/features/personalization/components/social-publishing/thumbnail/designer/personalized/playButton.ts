@@ -21,8 +21,9 @@ export function setPlayButton(p: DesignProject, o: { size?: number; style?: Play
   return {
     ...p,
     layers: p.layers.map((l) => {
-      if (isDisc(l)) return { ...l, x: cx - dia / 2, y: cy - dia / 2, w: dia, h: dia, fill, stroke, strokeWidth: Math.max(3, Math.round(dia * 0.06)) }
-      if (isIcon(l)) return { ...l, x: cx - dia / 2 + dia * 0.06, y: cy - dia * 0.3, w: dia, h: dia * 0.6, fontSize: Math.round(dia * 0.42), color: icon }
+      // Only a chosen style recolours the button; a size change alone keeps whatever look it already has.
+      if (isDisc(l)) return { ...l, x: cx - dia / 2, y: cy - dia / 2, w: dia, h: dia, strokeWidth: Math.max(3, Math.round(dia * 0.06)), ...(o.style ? { fill, stroke } : {}) }
+      if (isIcon(l)) return { ...l, x: cx - dia / 2 + dia * 0.06, y: cy - dia * 0.3, w: dia, h: dia * 0.6, fontSize: Math.round(dia * 0.42), ...(o.style ? { color: icon } : {}) }
       return l
     }),
   }

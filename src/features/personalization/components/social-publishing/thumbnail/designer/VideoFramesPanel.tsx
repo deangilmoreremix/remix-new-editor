@@ -29,40 +29,61 @@ export default function VideoFramesPanel({ videoUrl, onUseBackground, onUsePictu
   sourceRef.current = source
 
   // Release the private video, its object URL and canvases when this panel goes away.
-  useEffect(() => () => { ac.current?.abort(); sourceRef.current?.dispose() }, [])
+  // Every open and every scan gets a number; a result that arrives for an older number is dropped, and a source that finishes
+  // opening after the panel is gone (or after a newer open) is released here, because nothing else owns it.
+  const openGen = useRef(0)
+  const scanGen = useRef(0)
+  const alive = useRef(true)
+  // One video element serves scans and captures, so only one of them runs at a time.
+  const working = useRef(false)
+  useEffect(() => { alive.current = true; return () => { alive.current = false; openGen.current += 1; scanGen.current += 1; ac.current?.abort(); sourceRef.current?.dispose() } }, [])
 
   const open = async (src: File | string, label: string) => {
+    const id = ++openGen.current
+    scanGen.current += 1; ac.current?.abort()
     setError(null); setResult(null); setBusy('Opening the video…')
-    source?.dispose(); setSource(null)
-    try { const s = await openFrameSource(src); setSource(s); setName(label); setManual(0) }
-    catch (e) { setError(e instanceof Error ? e.message : 'The video could not be opened.') }
-    finally { setBusy(null) }
+    sourceRef.current?.dispose(); sourceRef.current = null; setSource(null)
+    try {
+      const s = await openFrameSource(src)
+      if (!alive.current || id !== openGen.current) { s.dispose(); return }
+      sourceRef.current = s; setSource(s); setName(label); setManual(0)
+    } catch (e) { if (alive.current && id === openGen.current) setError(e instanceof Error ? e.message : 'The video could not be opened.') }
+    finally { if (alive.current && id === openGen.current) setBusy(null) }
   }
 
   const find = async () => {
-    if (!source) return
+    if (!source || working.current) return
+    working.current = true
     setError(null); setResult(null)
+    const id = ++scanGen.current
     const c = new AbortController(); ac.current = c
     try {
       setBusy('Looking at frames…')
-      const r = await extractBest(source, { signal: c.signal, onProgress: (d, t) => setBusy(`Looking at frames ${d}/${t}…`) })
+      const r = await extractBest(source, { signal: c.signal, onProgress: (d, t) => { if (id === scanGen.current) setBusy(`Looking at frames ${d}/${t}…`) } })
+      if (id !== scanGen.current || c.signal.aborted) return
       setResult(r)
       if (!r.picks.length) setError('No frame was good enough: they were too dark, blurry or flat. Pick one by hand below.')
-    } catch (e) { if ((e as Error).name !== 'AbortError') setError(e instanceof Error ? e.message : 'Finding frames failed.') }
-    finally { setBusy(null); ac.current = null }
+    } catch (e) { if ((e as Error).name !== 'AbortError' && id === scanGen.current) setError(e instanceof Error ? e.message : 'Finding frames failed.') }
+    finally { working.current = false; if (alive.current && id === scanGen.current) { setBusy(null); ac.current = null } }
   }
 
   /** Full-size frame for the chosen moment. */
   const take = async (t: number, fn: (url: string) => void) => {
-    if (!source) return
+    if (!source || working.current) return
+    working.current = true
     setError(null)
-    try { fn(await source.capture(t)) } catch (e) { setError(e instanceof Error ? e.message : 'That frame could not be read.') }
+    try { const url = await source.capture(t); if (alive.current && sourceRef.current === source) fn(url) } catch (e) { if (alive.current) setError(e instanceof Error ? e.message : 'That frame could not be read.') }
+    finally { working.current = false }
   }
   const forGif = async () => {
-    if (!source || !result?.picks.length) return
+    if (!source || !result?.picks.length || working.current) return
+    working.current = true
     setBusy('Preparing frames…')
-    try { const urls: string[] = []; for (const p of [...result.picks].sort((a, b) => a.time - b.time)) urls.push(await source.capture(p.time, 960)); onUseForGif(urls) }
-    catch (e) { setError(e instanceof Error ? e.message : 'The frames could not be read.') } finally { setBusy(null) }
+    try {
+      const urls: string[] = []
+      for (const p of [...result.picks].sort((a, b) => a.time - b.time)) urls.push(await source.capture(p.time, 960))
+      if (alive.current && sourceRef.current === source) onUseForGif(urls)
+    } catch (e) { if (alive.current) setError(e instanceof Error ? e.message : 'The frames could not be read.') } finally { working.current = false; if (alive.current) setBusy(null) }
   }
 
   const btn = 'rounded-lg px-2 py-1.5 text-[11px] font-medium'

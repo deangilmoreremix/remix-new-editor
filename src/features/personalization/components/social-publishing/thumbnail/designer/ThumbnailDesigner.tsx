@@ -25,7 +25,7 @@ import ExportPanel from './ExportPanel';
 import SavedDesignsPanel from './SavedDesignsPanel';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { compileThumbnail, sameShape, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
+import { compileThumbnail, isUniformScale, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -159,13 +159,19 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
   const commit = useCallback((next: DesignProject, key?: string) => { pushHistory(key); apply(next); }, [apply, pushHistory]);
   // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
-  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }> } | null>(null);
+  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }>; layers: string } | null>(null);
+  const layersKey = (pr: DesignProject) => JSON.stringify(pr.layers);
   const resizeTo = useCallback((f: { width: number; height: number }) => {
     const cur = projectRef.current;
     if (f.width === cur.width && f.height === cur.height) return;
-    if (applied.current && !sameShape(f, cur)) {
+    if (applied.current && !isUniformScale(f, cur)) {
       const a = applied.current;
-      commit(compileThumbnail(a.template, a.data, { width: f.width, height: f.height, measure, assetSizes: a.sizes }).project);
+      // Laying the template out again replaces hand edits, so ask first when the design was changed after it was applied.
+      const edited = layersKey(cur) !== a.layers;
+      if (edited && !(typeof window !== 'undefined' && typeof window.confirm === 'function' && window.confirm('Changing the shape lays this template out again and replaces your edits. Undo brings them back. Continue?'))) return;
+      const next = compileThumbnail(a.template, a.data, { width: f.width, height: f.height, measure, assetSizes: a.sizes }).project;
+      applied.current = { ...a, layers: layersKey(next) };
+      commit(next);
     } else commit(scaleProject(cur, f.width));
     setSelectedId(null);
   }, [commit, measure]);
@@ -299,9 +305,11 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
   }, [addNew, editBackground]);
-  const useFramesForGif = useCallback(async (urls: string[]) => {
+  const gifGen = useRef(0);
+  const chooseGifFrames = useCallback(async (urls: string[]) => {
+    const gen = gifGen.current;
     const loaded = await Promise.all(urls.map(async (u) => [u, await loadImage(u)] as const));
-    if (!mounted.current) return;
+    if (!mounted.current || gen !== gifGen.current) return;
     setAssets((prev) => ({ ...prev, ...Object.fromEntries(loaded) }));
     setGifFrames(urls);
     setMessage(`${urls.length} video frames will move behind the design in the GIF (see Export).`);
@@ -440,10 +448,10 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
-              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
+              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
-              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void useFramesForGif(u)} />
+              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />
             </div>
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
@@ -482,7 +490,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
       </div>
 
-      <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; commit(p); }} />
+      <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); }} />
       <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />

@@ -7,10 +7,15 @@ import { sanitizeUrl } from '../../../../../../../lib/security.js'
 
 export const escapeAttr = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
-const httpUrl = (u: string): string | null => {
-  const clean = sanitizeUrl(String(u || '').trim(), { allowedProtocols: ['https:'] }) as string | null
-  return clean
+/** An absolute https URL only. The shared sanitizer lets relative paths through; an email client cannot use those. */
+export const absoluteHttps = (u: string): string | null => {
+  const raw = String(u || '').trim()
+  let parsed: URL
+  try { parsed = new URL(raw) } catch { return null }
+  if (parsed.protocol !== 'https:') return null
+  return sanitizeUrl(raw, { allowedProtocols: ['https:'] }) as string | null
 }
+const httpUrl = absoluteHttps
 
 export const thumbnailAlt = (name: string, business: string): string =>
   (name && business ? `Play your personalized video, made for ${name} at ${business}` : name ? `Play your personalized video, made for ${name}` : business ? `Play your personalized video, made for ${business}` : 'Play your personalized video').slice(0, 125)
@@ -18,7 +23,7 @@ export const thumbnailAlt = (name: string, business: string): string =>
 export interface EmailSnippetInput { videoUrl: string; thumbnailUrl: string; fallbackUrl?: string; alt?: string; width?: number }
 export interface EmailSnippet { html: string; text: string; alt: string }
 
-/** Returns null when the video link or the picture URL is not a valid http(s) URL. */
+/** Returns null when the video link or the picture URL is not an absolute https URL. */
 export function buildEmailSnippet(i: EmailSnippetInput): EmailSnippet | null {
   const video = httpUrl(i.videoUrl)
   const img = httpUrl(i.thumbnailUrl)

@@ -5,7 +5,7 @@ import { Download, Loader2, Mail } from 'lucide-react';
 import type { DesignProject } from './model';
 import type { RenderAssets } from './render';
 import { chip, inputStyle } from './designerUi';
-import { OUTPUT_FORMATS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, recordExport, sameShape, type AnimationKind, type GifExportResult, type OutputFormat } from './personalized';
+import { OUTPUT_FORMATS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, recordExport, isUniformScale, type AnimationKind, type GifExportResult, type OutputFormat } from './personalized';
 
 const ANIMS: { id: AnimationKind; label: string }[] = [
   { id: 'play-pulse', label: 'Pulsing play button' }, { id: 'presenter-bob', label: 'Moving presenter' }, { id: 'website-pan', label: 'Drifting website' }, { id: 'greeting-sweep', label: 'Greeting fade' },
@@ -57,7 +57,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   useEffect(() => () => { if (gifUrl) URL.revokeObjectURL(gifUrl); }, [gifUrl]);
 
   const email = () => { setSeconds(3); setFps(8); setColors(256); setWidth(600); setMaxMb(2); setAuto(true); };
-  const shapeOk = (f: Pick<OutputFormat, 'width' | 'height'>) => sameShape(f, project) || canRelayout;
+  const shapeOk = (f: Pick<OutputFormat, 'width' | 'height'>) => isUniformScale(f, project) || canRelayout;
 
   const run = async () => {
     setError(null); setBusy(true); setStatus('Starting…');

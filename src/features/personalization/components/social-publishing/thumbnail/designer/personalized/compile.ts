@@ -198,12 +198,17 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
       break
     }
     case 'greeting': {
-      const left: R = tall ? { x: m, y: Math.round(H * 0.3), w: W - m * 2, h: Math.round(H * 0.28) } : { x: m, y: Math.round(H * 0.28), w: Math.round(W * 0.58), h: Math.round(H * 0.34) }
+      const showP = want('presenter') || !!o.placeholders
+      // Tall and square shapes stack the presenter above the text, so the headline starts below the circle and is never covered by it.
+      const bubbleSize = Math.round(Math.min(W * 0.44, H * 0.3))
+      const bubbleR: R = tall ? { x: Math.round((W - bubbleSize) / 2), y: Math.round(H * 0.06), w: bubbleSize, h: bubbleSize } : { x: Math.round(W * 0.66), y: Math.round(H * 0.18), w: Math.round(H * 0.58), h: Math.round(H * 0.58) }
+      const headY = tall ? (showP ? bubbleR.y + bubbleR.h + Math.round(H * 0.03) : Math.round(H * 0.3)) : Math.round(H * 0.28)
+      const left: R = tall ? { x: m, y: headY, w: W - m * 2, h: Math.round(H * 0.28) } : { x: m, y: headY, w: Math.round(W * 0.58), h: Math.round(H * 0.34) }
       text('headline', headline, left, { fontStyle: 'italic' } as Partial<TextLayer>)
       text('subtitle', subtitle, { x: left.x, y: left.y + left.h + Math.round(H * 0.02), w: left.w, h: Math.round(H * 0.1) })
-      if (want('presenter') || o.placeholders) presenterBubble(tall ? { x: Math.round(W * 0.28), y: Math.round(H * 0.08), w: Math.round(W * 0.44), h: Math.round(W * 0.44) } : { x: Math.round(W * 0.66), y: Math.round(H * 0.18), w: Math.round(H * 0.58), h: Math.round(H * 0.58) })
+      if (showP) presenterBubble(bubbleR)
       picture('logo', logoR)
-      play(tall ? W / 2 : Math.round(W * 0.2), tall ? Math.round(H * 0.8) : Math.round(H * 0.82), Math.round(Math.min(W, H) * 0.14))
+      play(tall ? W / 2 : Math.round(W * 0.2), tall ? Math.round(H * (H > W * 1.3 ? 0.8 : 0.9)) : Math.round(H * 0.82), Math.round(Math.min(W, H) * 0.14))
       break
     }
     case 'spotlight': {

@@ -17,8 +17,10 @@ export function degradeSteps(start: GifSettings = EMAIL_GIF_DEFAULT): GifSetting
   if (start.seconds > 2) push({ seconds: 2 })
   const k = 480 / start.width
   if (k < 1) push({ width: 480, height: Math.round(start.height * k) })
-  push({ colors: 64 })
-  push({ fps: 5, seconds: 2 })
+  // Each floor only lowers a setting that is above it; it never raises one the user already chose lower.
+  const last = () => steps[steps.length - 1]
+  if (last().colors > 64) push({ colors: 64 })
+  if (last().fps > 5 || last().seconds > 2) push({ fps: Math.min(last().fps, 5), seconds: Math.min(last().seconds, 2) })
   return steps
 }
 

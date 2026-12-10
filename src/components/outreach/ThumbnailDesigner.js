@@ -336,7 +336,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     lookSel.value = T.thumbSettings(t()).template;
     draw();
   }).catch(() => { lookSel.disabled = true; });
-  lookSel.addEventListener('change', () => { setThumb({ template: lookSel.value }); draw(); });
+  lookSel.addEventListener('change', () => { setThumb({ template: lookSel.value }); lockStyles(); draw(); });
   // A/B: a second look; half of the prospects (chosen by a fixed rule from their id) get it, and the Generated videos list compares the two.
   const abSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
   abSel.setAttribute('aria-label', 'Compare against another look'); abSel.setAttribute('data-thumb-ab', '');
@@ -365,7 +365,16 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     section('Thumbnail type', typeRow, el('p', 'text-[11px] text-white/45', 'An animated GIF plays 3 seconds from the moment you picked.')),
     section('Behind your camera bubble', bgRow, changeImg, imageNote, bgHelp, file),
   );
+  // A template look draws its own colours, play button and badge, so these controls are switched off while one is chosen.
+  const styleNote = el('p', 'rounded-lg border border-amber-300/20 bg-amber-300/5 p-2 text-[11px] text-amber-200/90', 'This template look sets its own colours, play-button style and badge colour. Choose the Classic look to edit them. Showing or hiding the play button and timestamp still works.');
+  styleNote.hidden = true;
+  const lockStyles = () => {
+    const on = !!T.thumbSettings(t()).template;
+    [textColor.i, bannerColor.i, playStyle, playColor, playOpacity, durColor, durOpacity].forEach((i) => { i.disabled = on; });
+    styleNote.hidden = !on;
+  };
   panes.styles.append(
+    styleNote,
     section('Text and banner colours', colourRow),
     section('Play button', playRow),
     section('Timestamp badge', durRow),
@@ -399,6 +408,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     const p = s.play;
     playOn.checked = p.show; playStyle.value = p.style; playColor.value = p.color; playOpacity.value = String(p.opacity);
     paintLogo(s.logoMode);
+    lockStyles();
     oneBox.hidden = s.logoMode !== 'one';
     result.hidden = !s.logoUrl;
     if (s.logoUrl) { resultImg.src = s.logoUrl; resultName.textContent = prettyName(foundDomain || domain.value.trim() || 'your logo'); resultDomain.textContent = foundDomain || ''; }

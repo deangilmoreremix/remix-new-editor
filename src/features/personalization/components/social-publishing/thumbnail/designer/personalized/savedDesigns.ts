@@ -4,9 +4,10 @@
  * newest few are kept. Per browser only: a full or blocked store reports an error instead of failing silently.
  */
 import type { DesignProject } from '../model'
+import { fontsUsedBy } from './brandFont'
 import { memoryHistoryKV, type HistoryKV } from './exportHistory'
 
-export interface SavedDesign { id: string; name: string; at: number; width: number; height: number; project: DesignProject }
+export interface SavedDesign { id: string; name: string; at: number; width: number; height: number; project: DesignProject; /** Uploaded brand fonts the design uses (family -> data URL), so it reopens with the same type. */ fonts?: Record<string, string> }
 export const SAVED_LIMIT = 30
 export const REVISIONS_PER_NAME = 10
 const KEY = 'thumbnail-saved-designs'
@@ -18,7 +19,7 @@ async function defaultKV(): Promise<HistoryKV> {
       try {
         if (typeof indexedDB === 'undefined') throw new Error('no indexedDB')
         const idb = await import('idb-keyval')
-        const store = idb.createStore('smartvideo-thumbnails', 'designs')
+        const store = idb.createStore('smartvideo-thumbnail-designs', 'designs')
         await Promise.race([idb.keys(store), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))])
         return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store) }
       } catch { return memoryHistoryKV() }
@@ -32,21 +33,33 @@ const ok = (d: unknown): d is SavedDesign => {
   return !!o && typeof o.id === 'string' && typeof o.name === 'string' && typeof o.at === 'number' && !!o.project && Array.isArray((o.project as DesignProject).layers)
 }
 
-export async function listDesigns(kv?: HistoryKV): Promise<SavedDesign[]> {
-  try {
-    const raw = await (kv ?? (await defaultKV())).get(KEY)
-    return Array.isArray(raw) ? raw.filter(ok).sort((a, b) => b.at - a.at) : []
-  } catch { return [] }
+/** Reads the stored list and throws on a read error, so a failed read can never be written back as an empty list. */
+async function readDesigns(kv: HistoryKV): Promise<SavedDesign[]> {
+  const raw = await kv.get(KEY)
+  return Array.isArray(raw) ? raw.filter(ok).sort((a, b) => b.at - a.at) : []
 }
+
+export async function listDesigns(kv?: HistoryKV): Promise<SavedDesign[]> {
+  try { return await readDesigns(kv ?? (await defaultKV())) } catch { return [] }
+}
+
+// Each save or delete reads then writes the same list, so they run one after another.
+let queue: Promise<unknown> = Promise.resolve()
+const serial = <T,>(job: () => Promise<T>): Promise<T> => { const run = queue.then(job, job); queue = run.catch(() => undefined); return run }
 
 export type SaveDesignResult = { ok: true; design: SavedDesign } | { ok: false; message: string }
 
-export async function saveDesign(name: string, project: DesignProject, kv?: HistoryKV, at = Date.now()): Promise<SaveDesignResult> {
+export function saveDesign(name: string, project: DesignProject, kv?: HistoryKV, at = Date.now()): Promise<SaveDesignResult> {
+  return serial(() => saveNow(name, project, kv, at))
+}
+
+async function saveNow(name: string, project: DesignProject, kv: HistoryKV | undefined, at: number): Promise<SaveDesignResult> {
   const clean = name.trim().slice(0, 80) || 'Untitled thumbnail'
   try {
     const store = kv ?? (await defaultKV())
-    const design: SavedDesign = { id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: clean, at, width: project.width, height: project.height, project: structuredClone(project) }
-    const all = await listDesigns(store)
+    const fonts = fontsUsedBy(project)
+    const design: SavedDesign = { id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: clean, at, width: project.width, height: project.height, project: structuredClone(project), ...(Object.keys(fonts).length ? { fonts } : {}) }
+    const all = await readDesigns(store)
     let seen = 0
     const kept = [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME).slice(0, SAVED_LIMIT)
     await store.set(KEY, kept)
@@ -57,6 +70,6 @@ export async function saveDesign(name: string, project: DesignProject, kv?: Hist
   }
 }
 
-export async function deleteDesign(id: string, kv?: HistoryKV): Promise<void> {
-  try { const store = kv ?? (await defaultKV()); await store.set(KEY, (await listDesigns(store)).filter((d) => d.id !== id)) } catch { /* ignore */ }
+export function deleteDesign(id: string, kv?: HistoryKV): Promise<void> {
+  return serial(async () => { try { const store = kv ?? (await defaultKV()); await store.set(KEY, (await readDesigns(store)).filter((d) => d.id !== id)) } catch { /* ignore */ } })
 }

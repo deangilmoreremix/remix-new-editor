@@ -82,6 +82,8 @@ async function startLiveCalls({ button, videoId, contactId, host, analytics, pla
 export async function mountWatchPage(container, ref, deps = {}) {
   const params = new URLSearchParams(globalThis.location?.search || '');
   const embed = params.get('embed') === '1';
+  // A prospect's own cover (https image only), passed by their landing page; shown over the first frame until playback starts.
+  const coverUrl = embed && /^https:\/\//i.test(params.get('posterUrl') || '') && (params.get('posterUrl') || '').length <= 2048 ? params.get('posterUrl') : '';
   document.documentElement.classList.add('watch-root');
   if (embed) document.documentElement.classList.add('watch-embed');
   container.innerHTML = '<main class="watch"><div class="watch-msg" role="status"><div class="watch-spinner" aria-hidden="true"></div><p>Loading video…</p></div></main>';
@@ -242,6 +244,7 @@ export async function mountWatchPage(container, ref, deps = {}) {
   const playerBody = `<section class="watch-player" aria-label="${esc(title)}">
         <div class="watch-frame" data-frame>
           <div class="watch-stage" data-stage></div>
+          ${coverUrl ? `<img class="watch-cover" data-cover src="${esc(coverUrl)}" alt="" />` : ''}
           <button type="button" class="watch-bigplay" data-bigplay aria-label="Play video"><span aria-hidden="true">▶</span></button>
           ${usesAiVoice(video.project) ? '<span class="watch-ai-voice" title="The voice in this video is AI-generated">AI-generated voice</span>' : ''}
         </div>
@@ -333,6 +336,7 @@ export async function mountWatchPage(container, ref, deps = {}) {
       $('[data-play]').setAttribute('aria-label', playing ? 'Pause' : 'Play');
       // The big play button never covers a form the viewer must fill in.
       $('[data-bigplay]').hidden = playing || time > 0.05 || !!gating;
+      const cover = $('[data-cover]'); if (cover) cover.hidden = playing || time > 0.05;
       $('[data-time]').textContent = fmt(time);
       $('[data-dur]').textContent = fmt(duration);
       if (!scrubbing) $('[data-seek]').value = String(Math.round((time / Math.max(0.001, duration)) * 1000));

@@ -37,6 +37,16 @@ describe('Personalize panel', () => {
     const texts = onApply.mock.calls[0][0].layers.filter((l: any) => l.kind === 'text').map((l: any) => l.text).join(' ')
     expect(texts).not.toMatch(/Alex|Sample Business|example\.com/)
   })
+  it('applies no sample location or duration when nothing was entered', () => {
+    const onApply = vi.fn()
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={onApply} />)
+    fireEvent.click(screen.getAllByLabelText('Use Real estate spotlight')[0])
+    const [project, info] = onApply.mock.calls[0]
+    const texts = project.layers.filter((l: any) => l.kind === 'text').map((l: any) => l.text).join(' | ')
+    expect(texts).not.toMatch(/Austin|1:30/)
+    expect(info.data.location).toBe('')
+    expect(info.data.durationSeconds).toBeNull()
+  })
   it('rejects a non-image upload with a clear message', async () => {
     render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
     const input = screen.getByLabelText('Upload website screenshot') as HTMLInputElement

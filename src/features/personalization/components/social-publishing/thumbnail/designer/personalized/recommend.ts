@@ -38,7 +38,8 @@ export function scoreTemplates(d: ThumbData, ctx: RecommendContext = {}): Recomm
 /** 3-6 genuinely different suggestions: at most one per layout first, then fill by score. */
 export function recommendTemplates(d: ThumbData, ctx: RecommendContext = {}, count = 4): Recommendation[] {
   const n = Math.max(3, Math.min(6, count))
-  const ranked = scoreTemplates(d, ctx).filter((r) => r.score > -20)
+  // A QR card without a QR is never suggested unless the thumbnail is for print, where the card is the point.
+  const ranked = scoreTemplates(d, ctx).filter((r) => r.score > -20 && (r.template.layout !== 'qr-card' || !!d.qrUrl || ctx.channel === 'print'))
   const out: Recommendation[] = []
   const layouts = new Set<string>()
   for (const r of ranked) if (!layouts.has(r.template.layout) && out.length < n) { layouts.add(r.template.layout); out.push(r) }
