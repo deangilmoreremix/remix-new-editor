@@ -43,7 +43,7 @@ export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverr
   useEffect(() => {
     if (!open || languages.length > 0) return
     let live = true
-    void loadLanguages().then((l) => { if (live) { setLanguages(l); if (l.length && !l.includes('Spanish')) setLanguage(l[0]) } }).catch(() => { if (live) setError('The language list could not be loaded.') })
+    void loadLanguages().then((l) => { if (!live) return; if (!l.length) { setError('The language list could not be loaded.'); return } setLanguages(l); if (!l.includes('Spanish')) setLanguage(l[0]) }).catch(() => { if (live) setError('The language list could not be loaded.') })
     return () => { live = false }
   }, [open, languages.length])
 

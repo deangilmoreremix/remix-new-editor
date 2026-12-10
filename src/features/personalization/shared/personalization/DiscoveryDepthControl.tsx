@@ -1,5 +1,6 @@
 'use client'
 /** Quick / Deep / Complete profile choice, shared by the Advanced Client section and Simple Mode step 1. */
+import { useEffect, useState } from 'react'
 import type { DiscoveryDepth } from './types'
 import { CONTENT_CATEGORIES, selectionSummary } from './discoveryContent'
 
@@ -24,6 +25,38 @@ export function depthScopeHint(depth: DiscoveryDepth): string {
   return n === null
     ? 'Scans the main pages with the standard engine.'
     : `Reads up to ${n} pages of this website, fewer if it has fewer. No AI credits are used for discovery.`
+}
+
+/** The page-limit box keeps what is being typed as plain text, so a half-typed number such as "1" on the way to "15" is not rewritten to the minimum. The limit is applied as soon as it is a valid number, and tidied on blur. */
+function PageLimitField({ depth, value, onChange, disabled, colors }: { depth: DiscoveryDepth; value: number | null | undefined; onChange: (n: number | null) => void; disabled?: boolean; colors: { muted: string; border: string } }) {
+  const shown = value === null || value === undefined ? '' : String(value)
+  const [text, setText] = useState(shown)
+  useEffect(() => { setText(shown) }, [shown])
+  const commit = (raw: string) => {
+    if (raw.trim() === '') return onChange(null)
+    const n = Number(raw)
+    if (Number.isFinite(n) && n >= 2) onChange(clampPageLimit(depth, n))
+  }
+  return (
+    <label className="mt-2 flex items-center text-[11px]" style={{ gap: 8, color: colors.muted }}>
+      Pages to read
+      <input
+        type="number"
+        inputMode="numeric"
+        data-testid="discovery-max-pages"
+        min={2}
+        max={DEPTH_PAGE_LIMIT[depth] ?? undefined}
+        placeholder={`up to ${DEPTH_PAGE_LIMIT[depth]}`}
+        disabled={disabled}
+        value={text}
+        onChange={(e) => { setText(e.target.value); commit(e.target.value) }}
+        onBlur={() => { const n = Number(text); if (text.trim() === '' || !Number.isFinite(n)) { setText(''); onChange(null); return } const c = clampPageLimit(depth, n); setText(c === null ? '' : String(c)); onChange(c) }}
+        className="rounded-[8px] text-[11px]"
+        style={{ width: 84, minHeight: 28, padding: '0 8px', border: `1px solid ${colors.border}`, background: 'transparent', color: 'inherit' }}
+      />
+      <span>Leave empty for the default. A limit, not a promise: a small site has fewer pages.</span>
+    </label>
+  )
 }
 
 interface Props {
@@ -66,25 +99,7 @@ export function DiscoveryDepthControl({ value, onChange, disabled, colors, categ
       ))}
     </div>
     <p data-testid="discovery-scope-hint" className="mt-1 text-[11px]" style={{ color: colors.muted }}>{depthScopeHint(value)}</p>
-    {onMaxPagesChange && value !== 'quick' && (
-      <label className="mt-2 flex items-center text-[11px]" style={{ gap: 8, color: colors.muted }}>
-        Pages to read
-        <input
-          type="number"
-          inputMode="numeric"
-          data-testid="discovery-max-pages"
-          min={2}
-          max={DEPTH_PAGE_LIMIT[value] ?? undefined}
-          placeholder={`up to ${DEPTH_PAGE_LIMIT[value]}`}
-          disabled={disabled}
-          value={maxPages ?? ''}
-          onChange={(e) => onMaxPagesChange(e.target.value === '' ? null : clampPageLimit(value, Number(e.target.value)))}
-          className="rounded-[8px] text-[11px]"
-          style={{ width: 84, minHeight: 28, padding: '0 8px', border: `1px solid ${colors.border}`, background: 'transparent', color: 'inherit' }}
-        />
-        <span>Leave empty for the default. A limit, not a promise: a small site has fewer pages.</span>
-      </label>
-    )}
+    {onMaxPagesChange && value !== 'quick' && <PageLimitField depth={value} value={maxPages} onChange={onMaxPagesChange} disabled={disabled} colors={colors} />}
     {onCategoriesChange && value !== 'quick' && (
       <div role="group" aria-label="Content to discover" data-testid="discovery-categories" className="mt-2 flex flex-wrap" style={{ gap: 6 }}>
         {CONTENT_CATEGORIES.map(({ id, label }) => {

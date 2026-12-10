@@ -64,4 +64,24 @@ describe('page limit', () => {
     fireEvent.change(screen.getByTestId('discovery-max-pages'), { target: { value: '' } })
     expect(seen).toEqual([12, 24, null])
   })
+  it('lets a number such as 15 be typed one digit at a time instead of rewriting the first digit', async () => {
+    const { fireEvent } = await import('@testing-library/react')
+    const { useState } = await import('react')
+    const seen: Array<number | null> = []
+    const Wrapper = () => {
+      const [n, setN] = useState<number | null>(null)
+      return <DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} maxPages={n} onMaxPagesChange={(v) => { seen.push(v); setN(v) }} />
+    }
+    render(<Wrapper />)
+    const input = () => screen.getByTestId('discovery-max-pages') as HTMLInputElement
+    fireEvent.change(input(), { target: { value: '1' } })
+    expect(input().value).toBe('1')
+    expect(seen).toEqual([])
+    fireEvent.change(input(), { target: { value: '15' } })
+    expect(input().value).toBe('15')
+    expect(seen).toEqual([15])
+    fireEvent.change(input(), { target: { value: '1' } })
+    fireEvent.blur(input())
+    expect(input().value).toBe('2')
+  })
 })
