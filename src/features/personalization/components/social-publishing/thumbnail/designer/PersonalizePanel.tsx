@@ -66,6 +66,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
+  /** Layouts come first: most people choose a look, then fill in the contact. Both views stay mounted so nothing typed is lost. */
+  const [view, setView] = useState<'layouts' | 'details'>('layouts');
 
   // Pictures that came with the business (logo, website screenshot, presenter, a product or service photo from the
   // Personalization Modal or Asset Finder) load as if uploaded. One that cannot be loaded is named, never silently dropped.
@@ -144,10 +146,10 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     if (pendingApply.current) { pendingApply.current = false; setNotice('You changed something while the template was loading, so it was not applied. Pick it again.'); }
   }, [width, height, form, pics, qr, fontFamily, editStamp]);
   const applyNow = (tpl: ThumbTemplate) => {
-    if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
+    if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name under Contact details to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });
     onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: { ...data, isSample: false }, sizes });
-    setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (upload one above and apply again).` : ''}`);
+    setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (add it under Contact details and apply again).` : ''}`);
   };
 
   const field = (label: string, key: keyof typeof form, ph: string, tip?: TipKey) => (
@@ -159,16 +161,49 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     </div>
   );
   const card = (tpl: ThumbTemplate, why?: string[]) => (
-    <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+    <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} title={why?.length ? `${tpl.description} (${why.join(', ')})` : tpl.description} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
       <Preview tpl={tpl} data={previewData} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
-      <span className="mt-1 block text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
-      <span className="block text-[10px] text-white/45">{why?.length ? why.join(' · ') : tpl.description}</span>
+      <span className="mt-1 block truncate text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
+      {why?.length ? <span className="block truncate text-[10px] text-white/45">{why.join(' · ')}</span> : null}
     </button>
   );
 
   return (
     <div className="space-y-3" data-testid="personalize-panel">
-      <p className="text-[10px] text-white/45">Free: drawn in your browser, no AI credits.<Hint tip={TIPS.tooltipHelp} /> Fill in what you know; anything left empty is simply left off, never invented.</p>
+      <p className="text-[10px] text-white/45">Free: drawn in your browser, no AI credits.<Hint tip={TIPS.tooltipHelp} /></p>
+      <div role="tablist" aria-label="Personalize" className="flex gap-1">
+        <button type="button" role="tab" id="personalize-view-layouts" aria-selected={view === 'layouts'} onClick={() => setView('layouts')} className="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(view === 'layouts')}>1. Choose a layout</button>
+        <button type="button" role="tab" id="personalize-view-details" aria-selected={view === 'details'} onClick={() => setView('details')} className="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(view === 'details')}>2. Contact details{hasAny ? ` · ${Object.values(form).filter(Boolean).length + Object.keys(pics).length} added` : ''}</button>
+      </div>
+      {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
+      {notice && <p role="status" className="text-[10px] text-amber-200">{notice} <button type="button" onClick={() => setView('details')} className="underline">Add details</button></p>}
+      {applied && <p role="status" data-testid="personalize-applied" className="text-[10px] text-emerald-300">{applied}</p>}
+
+      <div role="tabpanel" aria-labelledby="personalize-view-layouts" hidden={view !== 'layouts'} className="space-y-2">
+        {!hasAny && <p className="text-[10px] text-white/45">Previews use sample details. <button type="button" onClick={() => setView('details')} className="underline">Add your contact</button> to see their name, logo and website on each layout.</p>}
+        <div className="space-y-1.5">
+        <div className="relative mb-2"><Search size={12} className="absolute left-2 top-2 text-white/40" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: restaurant, website, offer…" aria-label="Search templates" className="w-full rounded-lg py-1.5 pl-7 pr-2 text-[11px]" style={inputStyle} /></div>
+        <div className="mb-2 flex flex-wrap gap-1" role="radiogroup" aria-label="Template category">
+          {(['All', ...CATEGORIES] as const).map((c) => <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className="rounded-full px-2 py-0.5 text-[10px]" style={chip(category === c)}>{c}</button>)}
+        </div>
+        </div>
+        <div className="max-h-[max(18rem,calc(100vh-25rem))] space-y-3 overflow-y-auto pr-1" data-testid="template-scroll">
+          {!query.trim() && category === 'All' && (
+            <div>
+              <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Sparkles size={12} />Suggested for this contact<Hint tip={TIPS.suggestions} /></h4>
+              <div className="grid grid-cols-2 gap-2">{suggestions.map((r) => card(r.template, r.reasons))}</div>
+              <p className="mt-1 text-[10px] text-white/40">Picked by simple rules from the industry and the pictures you have. Not AI.</p>
+            </div>
+          )}
+          <div>
+            <h4 className="mb-1.5 text-[11px] font-semibold text-white/80">{query.trim() || category !== 'All' ? `${list.length} matching layout${list.length === 1 ? '' : 's'}` : 'All 30 templates'}<Hint tip={TIPS.templates} /></h4>
+          {list.length === 0 ? <p className="text-[11px] text-white/45">No template matches &ldquo;{query}&rdquo;. Try a shorter word, or choose All.</p> : <div className="grid grid-cols-2 gap-2" data-testid="template-grid">{list.map((t) => card(t))}</div>}
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" aria-labelledby="personalize-view-details" hidden={view !== 'details'} className="space-y-3">
+        <p className="text-[10px] text-white/45">Fill in what you know; anything left empty is simply left off, never invented.</p>
       <div className="grid grid-cols-2 gap-2">
         {field('First name', 'firstName', 'e.g. Priya', 'firstName')}
         {field('Business name', 'businessName', 'e.g. Nair Dental', 'businessName')}
@@ -198,23 +233,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
           </span>
         ))}
       </div>
-      {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
-      {notice && <p role="status" className="text-[10px] text-amber-200">{notice}</p>}
-      {applied && <p role="status" data-testid="personalize-applied" className="text-[10px] text-emerald-300">{applied}</p>}
 
-      <div>
-        <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Sparkles size={12} />Suggested for this contact<Hint tip={TIPS.suggestions} /></h4>
-        <p className="mb-1.5 text-[10px] text-white/40">Picked by simple rules from the industry and the pictures you have. Not AI.</p>
-        <div className="grid grid-cols-2 gap-2">{suggestions.map((r) => card(r.template, r.reasons))}</div>
-      </div>
-
-      <div>
-        <h4 className="mb-1.5 text-[11px] font-semibold text-white/80">All 30 templates<Hint tip={TIPS.templates} /></h4>
-        <div className="relative mb-2"><Search size={12} className="absolute left-2 top-2 text-white/40" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: restaurant, website, offer…" aria-label="Search templates" className="w-full rounded-lg py-1.5 pl-7 pr-2 text-[11px]" style={inputStyle} /></div>
-        <div className="mb-2 flex flex-wrap gap-1" role="radiogroup" aria-label="Template category">
-          {(['All', ...CATEGORIES] as const).map((c) => <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className="rounded-full px-2 py-0.5 text-[10px]" style={chip(category === c)}>{c}</button>)}
-        </div>
-        {list.length === 0 ? <p className="text-[11px] text-white/45">No template matches &ldquo;{query}&rdquo;. Try a shorter word, or choose All.</p> : <div className="grid grid-cols-2 gap-2">{list.map((t) => card(t))}</div>}
+        <button type="button" onClick={() => setView('layouts')} className="rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(true)}>Back to layouts</button>
       </div>
     </div>
   );

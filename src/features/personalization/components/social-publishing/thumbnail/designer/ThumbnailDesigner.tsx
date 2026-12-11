@@ -128,7 +128,8 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [, bump] = useState(0);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>('layers');
+  // A new, empty design opens on the layouts, where the templates are; one that already has layers opens on them.
+  const [tab, setTab] = useState<Tab>(() => (project.layers.length === 0 ? 'personalize' : 'layers'));
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
