@@ -103,3 +103,11 @@ def test_block_check_still_catches_challenge_and_error_pages():
     assert is_captcha_or_block(short) is True
     assert is_captcha_or_block('<html><head><title>Access Denied</title></head><body>' + 'x ' * 3000 + '</body></html>') is True
     assert is_captcha_or_block("<html><body>Please verify you are human</body></html>") is True
+
+
+def test_ipv6_unspecified_and_discard_are_rejected():
+    import pytest
+    import security
+    for url in ("http://[::]:80/", "http://[::]/", "http://[100::1]/"):
+        with pytest.raises(security.SSRFError):
+            security.validate_url_pinned(url)

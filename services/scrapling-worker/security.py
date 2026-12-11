@@ -73,7 +73,9 @@ _PUBLIC_CDN_EXCEPTIONS = [
 # ── IPv6 private / reserved ranges ───────────────────────────────────────────
 
 _PRIVATE_IPV6_NETS = [
+    ipaddress.ip_network("::/128"),           # unspecified (connects to this host)
     ipaddress.ip_network("::1/128"),          # loopback
+    ipaddress.ip_network("100::/64"),         # discard-only
     ipaddress.ip_network("fe80::/10"),        # link-local
     ipaddress.ip_network("fc00::/7"),         # unique-local
     ipaddress.ip_network("ff00::/8"),         # multicast
