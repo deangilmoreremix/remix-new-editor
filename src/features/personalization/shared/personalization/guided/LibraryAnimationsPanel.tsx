@@ -153,7 +153,7 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
                 ) : (
                   <label style={{ display: 'grid', gap: 2, fontSize: 12 }}>
                     Plays
-                    <select style={inputStyle} value={placement} onChange={(e) => updateLibraryAnimation(a.id, { placement: e.target.value as LibraryPlacement })}>
+                    <select aria-label="Animation placement" style={inputStyle} value={placement} onChange={(e) => updateLibraryAnimation(a.id, { placement: e.target.value as LibraryPlacement })}>
                       <option value="intro">Before your video</option>
                       <option value="outro">After your video</option>
                     </select>

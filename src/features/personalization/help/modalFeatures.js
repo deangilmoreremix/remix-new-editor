@@ -487,4 +487,6 @@ export const MODAL_FEATURES = [
   f('use this audio', 'step3', 'captions-audio', 'Use this audio', 'Add the chosen audio to the video.', 'You can change its volume afterwards.'),
   f('invert', 'editor', 'personalize', 'Invert', 'Swap kept and removed areas of the mask.', 'The painted part becomes the unpainted part.'),
   f('find the subject for me', 'step3', 'personalize', 'Find the subject for me', 'Look for the main subject in the footage.', 'Free, on this device.'),
+  f('animation placement', 'step3', 'personalize', 'Animation placement', 'Play this animation before or after your video.', 'Before your video is an intro; after your video is an outro.'),
+  f('replace the person in this video', 'advanced', 'advanced', 'Replace the person in this video', 'Swap the presenter for someone else.', 'Optional. Needs permission from the person whose likeness is used.'),
 ];

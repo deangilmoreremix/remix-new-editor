@@ -19,7 +19,7 @@ export function RecastOption(): React.JSX.Element | null {
   return (
     <div data-testid="guided-recast-option" style={{ ...panelStyle }}>
       <details open={usingRecast || running || undefined}>
-        <summary style={{ cursor: 'pointer', color: C.text, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>
+        <summary data-help="replace the person in this video" style={{ cursor: 'pointer', color: C.text, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>
           Replace the person in this video <span style={{ color: C.muted2, fontWeight: 600, textTransform: 'none' }}>(optional)</span>
         </summary>
         <p data-testid="guided-recast-credit-note" style={{ ...hintStyle, margin: '8px 0 0' }}>
