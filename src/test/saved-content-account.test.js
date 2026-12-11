@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, deleteGate: null, deleted: [] };
+  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, insertGate: null, deleteGate: null, deleted: [] };
   let n = 0;
   // A tiny owner-scoped stand-in for content_library, enforcing the table's owner-only policies.
   const query = () => {
@@ -44,6 +44,7 @@ const h = vi.hoisted(() => {
         if (state.hangInsert && op === 'insert') return new Promise(() => {}).then(resolve, reject);
         // deleteGate holds a delete in flight until the test releases it.
         if (op === 'delete' && state.deleteGate) return state.deleteGate.then(run).then(resolve, reject);
+        if (op === 'insert' && state.insertGate) return state.insertGate.then(run).then(resolve, reject);
         return Promise.resolve(run()).then(resolve, reject);
       },
     };
@@ -68,7 +69,7 @@ const urls = (list) => list.map((i) => i.url).sort();
 
 beforeEach(() => {
   localStorage.clear();
-  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.deleteGate = null; h.state.deleted = [];
+  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.insertGate = null; h.state.deleteGate = null; h.state.deleted = [];
   h.deleteUploadedFiles.mockClear();
 });
 
@@ -241,17 +242,21 @@ describe('review fixes (#524)', () => {
     expect(urls(list)).toEqual(['https://cdn.test/a.mp4']); // still shown, waiting to be sent
   });
 
-  it('a hung account write does not block later saves', async () => {
+  it('a hung account write holds later ones in this browser: they stay shown, and nothing is written twice', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     h.state.user = 'user_C'; // its own account: the test above leaves user_A's write hung
     h.state.hangInsert = true;
     saveToContent({ url: 'https://cdn.test/a.mp4' }); // this write never finishes
     await vi.advanceTimersByTimeAsync(0);
     h.state.hangInsert = false;
-    saveToContent({ url: 'https://cdn.test/b.mp4' }); // queued behind it
-    await vi.advanceTimersByTimeAsync(SYNC_WAIT_MS);
-    expect(urls(h.state.rows)).toEqual(['https://cdn.test/a.mp4', 'https://cdn.test/b.mp4']);
-    expect(JSON.parse(localStorage.getItem('sv_saved_content:user_C') || '[]')).toEqual([]); // nothing left waiting
+    saveToContent({ url: 'https://cdn.test/b.mp4' }); // waits behind it, never alongside it
+    let list = null;
+    const pending = listContentLibrary().then((l) => { list = l; });
+    await vi.advanceTimersByTimeAsync(SYNC_WAIT_MS * 3);
+    await pending;
+    expect(urls(list)).toEqual(['https://cdn.test/a.mp4', 'https://cdn.test/b.mp4']); // both shown, waiting
+    expect(h.state.rows).toEqual([]);
+    expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_C')))).toEqual(['https://cdn.test/a.mp4', 'https://cdn.test/b.mp4']);
   });
 });
 
@@ -268,14 +273,25 @@ describe('review fixes, round 3 (#524)', () => {
   it('a full browser keeps the signed-out list, unclaimed, to try again later', () => {
     saveToContent({ url: 'https://cdn.test/a.mp4' });
     h.state.user = 'user_D';
-    // The claim's first write is the copy into the account's queue: the browser refuses it.
-    localStorage.setItem.mockImplementationOnce(() => { throw new Error('QuotaExceededError'); });
+    const store = localStorage.setItem.getMockImplementation();
+    // The browser refuses the copy into the account's queue.
+    localStorage.setItem.mockImplementation((key, value) => {
+      if (key === 'sv_saved_content:user_D') throw new Error('QuotaExceededError');
+      return store(key, value);
+    });
     claimSavedItems();
-    expect(urls(JSON.parse(localStorage.getItem(SAVED_KEY)))).toEqual(['https://cdn.test/a.mp4']);
-    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBeNull();
+    localStorage.setItem.mockImplementation(store);
+    expect(urls(JSON.parse(localStorage.getItem(SAVED_KEY)))).toEqual(['https://cdn.test/a.mp4']); // kept
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_D'); // still this account's
+    h.state.user = 'user_X';
+    claimSavedItems(); // another account signing in meanwhile gets nothing
+    expect(localStorage.getItem('sv_saved_content:user_X')).toBeNull();
+    h.state.user = 'user_D';
     claimSavedItems(); // room again: the next try moves it
     expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_D');
     expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_D')))).toEqual(['https://cdn.test/a.mp4']);
+    expect(localStorage.getItem(SAVED_KEY)).toBeNull();
+    expect(localStorage.getItem('sv_saved_claim_pending')).toBeNull();
   });
 
   it('"already saved" is per account: another account or a signed-out visitor does not see it', async () => {
@@ -314,5 +330,39 @@ describe('review fixes, round 3 (#524)', () => {
     for (let i = 0; i < 5; i += 1) await settle();
     expect(h.state.rows.map((r) => r.url)).toEqual(['https://cdn.test/h.mp4']);
     expect(urls(await listContentLibrary())).toEqual(['https://cdn.test/h.mp4']);
+  });
+
+  it('a delete slower than the Content wait still finishes before a re-save runs', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    h.state.user = 'user_I';
+    saveToContent({ url: 'https://cdn.test/i.mp4' });
+    await vi.advanceTimersByTimeAsync(0);
+    let release;
+    h.state.deleteGate = new Promise((r) => { release = r; });
+    removeSavedContent('https://cdn.test/i.mp4');
+    await vi.advanceTimersByTimeAsync(0); // the delete has started, and is held
+    saveToContent({ url: 'https://cdn.test/i.mp4' });
+    await vi.advanceTimersByTimeAsync(SYNC_WAIT_MS * 2); // well past the wait
+    h.state.deleteGate = null;
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.state.rows.map((r) => r.url)).toEqual(['https://cdn.test/i.mp4']);
+    vi.useRealTimers();
+  });
+
+  it('a save slower than the Content wait still finishes before a removal runs', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    h.state.user = 'user_J';
+    let release;
+    h.state.insertGate = new Promise((r) => { release = r; });
+    saveToContent({ url: 'https://cdn.test/j.mp4' });
+    await vi.advanceTimersByTimeAsync(0);
+    removeSavedContent('https://cdn.test/j.mp4');
+    await vi.advanceTimersByTimeAsync(SYNC_WAIT_MS * 2);
+    h.state.insertGate = null;
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.state.rows).toEqual([]);
+    vi.useRealTimers();
   });
 });

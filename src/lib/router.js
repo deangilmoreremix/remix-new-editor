@@ -1,5 +1,6 @@
 import { buildUrl } from './routeUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
+import { claimSavedItemsIfSignedIn } from './savedClaim.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -242,16 +243,6 @@ export function initRouter(container, callback) {
  * 'replace' swaps the current one (first load), 'none' leaves it alone (Back/Forward and
  * hand-edited URLs, where the browser already moved the URL).
  */
-// Items saved while signed out on this browser belong to the first account that signs in here. Checked on every page
-// change, so it happens right after sign-in, not only once Content is opened; the Content code loads only when needed.
-function claimSavedItemsIfSignedIn() {
-  try {
-    if (!window.Clerk?.user?.id || localStorage.getItem('sv_saved_owner') || !localStorage.getItem('sv_saved_content')) return;
-  } catch { return; }
-  import('./contentLibrary.js').then((m) => m.claimSavedItems())
-    .catch((err) => console.warn('[Router] Could not hand saved items to the signed-in account:', err?.message || err));
-}
-
 export async function navigate(page, params = {}, opts = {}) {
   if (!contentArea) return;
 

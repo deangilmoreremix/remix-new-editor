@@ -3,6 +3,7 @@
 import { supabase, isSupabaseConfigured, getUserKey, getClerkUserId, primeSupabaseIdentity } from './supabase.js';
 import { uploadFileToStorage } from '../lib/uploadService.js';
 import { formatErrorMessage } from './errorMessages.js';
+import { SAVED_KEY, SAVED_OWNER_KEY, SAVED_CLAIM_PENDING_KEY } from './savedClaim.js';
 
 // ── Saved content ────────────────────────────────────────────────────────
 // "Content" is where people keep what they want to come back to: generations
@@ -16,8 +17,7 @@ import { formatErrorMessage } from './errorMessages.js';
 //     in on this browser later never sees it.
 //   - Items saved while signed in wait in sv_saved_content:<account> until the
 //     account has them, so a failed write is retried instead of lost.
-export const SAVED_KEY = 'sv_saved_content';
-export const SAVED_OWNER_KEY = 'sv_saved_owner';
+export { SAVED_KEY, SAVED_OWNER_KEY };
 const pendingKey = (ownerId) => `${SAVED_KEY}:${ownerId}`;
 // Links removed while signed in whose account delete hasn't gone through yet: retried on each load, and hidden meanwhile.
 const deletedKey = (ownerId) => `sv_saved_deleted:${ownerId}`;
@@ -48,21 +48,28 @@ function savedOwner() {
 }
 
 /**
- * Hands this browser's signed-out list to `ownerId` if no account has claimed it yet. Synchronous. The list leaves the
- * signed-out key, and the claim is recorded, only once the copy is stored, so a full browser keeps it to retry later.
+ * Hands this browser's signed-out list to `ownerId` if no account has claimed it yet. Synchronous. The claim is recorded
+ * first, so it stays with this account; the list leaves the signed-out key only once its copy is stored. If the browser
+ * refuses the copy (storage full), the list stays put, marked as still owed, and only this account retries it.
  */
 function claimBrowserList(ownerId) {
   let owner = null;
-  try { owner = localStorage.getItem(SAVED_OWNER_KEY); } catch { return; }
-  if (owner) return;
+  let owed = false;
+  try {
+    owner = localStorage.getItem(SAVED_OWNER_KEY);
+    owed = !!localStorage.getItem(SAVED_CLAIM_PENDING_KEY);
+  } catch { return; }
+  if (owner && !(owner === ownerId && owed)) return;
+  if (!owner) { try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { return; } }
   const unowned = readList(SAVED_KEY);
-  if (unowned.length) {
-    const queued = readList(pendingKey(ownerId));
-    const seen = new Set(queued.map((i) => i.url));
-    if (!writeList(pendingKey(ownerId), [...queued, ...unowned.filter((i) => i.url && !seen.has(i.url))])) return;
-    if (!writeList(SAVED_KEY, [])) return; // copied, but not cleared: record the claim only once it's tidy (the next try dedupes)
-  }
-  try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { /* the list already moved; nothing is lost */ }
+  const queued = readList(pendingKey(ownerId));
+  const seen = new Set(queued.map((i) => i.url));
+  const moved = !unowned.length
+    || (writeList(pendingKey(ownerId), [...queued, ...unowned.filter((i) => i.url && !seen.has(i.url))]) && writeList(SAVED_KEY, []));
+  try {
+    if (moved) localStorage.removeItem(SAVED_CLAIM_PENDING_KEY);
+    else localStorage.setItem(SAVED_CLAIM_PENDING_KEY, '1');
+  } catch { /* the owner is recorded; the list is retried while it is still in the signed-out key */ }
 }
 
 /** Gives the browser's signed-out saved items to the account signed in now, if none has them yet (see router.js). */
@@ -114,20 +121,21 @@ export function fromSavedRow(row) {
   return { ...row, prompt: row.title || '', model: row.description || '' };
 }
 
-/** Settles with `work`, or with `false` after SYNC_WAIT_MS, so a hung request never holds up what waits on it. */
+/** Settles with `work`, or with `false` after SYNC_WAIT_MS, so a hung request never keeps Content from loading. */
 function withinSyncWait(work) {
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(false), SYNC_WAIT_MS); });
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
-// One account write at a time per account, saves and removals alike, in the order they were asked for. Each run reads
-// the queues as they are when it starts, so it acts on the latest intent: a save right after a load can't insert twice,
-// and a removal and a re-save of the same link can't finish out of order. Each run gets SYNC_WAIT_MS before the next may
-// start; a hung run's items stay queued, and the existing-URL check stops a late insert duplicating.
+// One account write at a time per account, saves and removals alike, in the order they were asked for: the next starts
+// only once the previous has really finished, never on a timer, so two writes for the same link can't overlap. Each run
+// reads the queues as they are when it starts, so it acts on the latest intent: a save right after a load can't insert
+// twice, and a removal and a re-save of the same link can't finish out of order. If a request hangs, later writes wait
+// in this browser's queues (still shown in Content, whose own wait is capped at SYNC_WAIT_MS) and go on the next load.
 const inFlight = new Map();
 function enqueue(ownerId, run) {
-  const next = (inFlight.get(ownerId) || Promise.resolve()).then(() => withinSyncWait(run(ownerId)));
+  const next = (inFlight.get(ownerId) || Promise.resolve()).then(() => run(ownerId));
   inFlight.set(ownerId, next);
   next.finally(() => { if (inFlight.get(ownerId) === next) inFlight.delete(ownerId); });
   return next;
