@@ -22,7 +22,7 @@ export function PersonalizedStatsSection() {
     const n = String(i + 1).padStart(2, '0');
     return `
       <figure class="overflow-hidden rounded-2xl border border-cyan-400/20 bg-white/5">
-        <video src="/landing-videos/personalized-stats/${n}.mp4" poster="/landing-videos/personalized-stats/${n}.jpg" controls playsinline preload="metadata"
+        <video src="/landing-videos/personalized-stats/${n}.mp4" poster="/landing-videos/personalized-stats/${n}.poster.webp" controls playsinline preload="metadata"
                aria-label="${stat.figure} ${stat.label}" class="aspect-video w-full bg-black"></video>
         <figcaption class="p-5">
           <p class="text-3xl font-black text-cyan-400">${stat.figure}</p>
