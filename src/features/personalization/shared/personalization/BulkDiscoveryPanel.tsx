@@ -83,6 +83,9 @@ export const browserBulkApi: BulkApi = {
 const SERVER_LABEL: Record<CampaignItemStatus, string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled' }
 const LABEL: Record<BulkItem['status'], string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled', skipped: 'Skipped' }
 
+/** Why refreshing saved businesses is not offered for a background run. */
+const REFRESH_IN_PAGE_NOTE = 'Refreshing saved businesses runs in this page. Choose 30 or fewer and turn off "Keep going if I close this page" to refresh.'
+
 export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, approvalsApi, roles, video, onOpenBusiness, renderPreview }: Props) {
   const [previewing, setPreviewing] = useState<Record<string, boolean>>({})
   const withSite = useMemo(() => results.filter((r) => hostOf(r.website)).slice(0, 500), [results])
@@ -209,6 +212,9 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
   }
 
   const begin = (refresh: boolean, ids?: ReadonlySet<string>) => {
+    // A background campaign reuses every saved business that is still fresh and has no way to be told to read it again, so a refresh would quietly
+    // do nothing. It is not started from here; the button is off in this mode and says why.
+    if (useServer && refresh) { setCampaignNote(REFRESH_IN_PAGE_NOTE); return }
     if (useServer) { void startCampaign(ids); return }
     const { items: planned } = planBulk(targets(ids), clients, { refresh, depth })
     setItems(planned)
@@ -284,7 +290,8 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
         {!running && sum.failed + items.filter((i) => i.status === 'cancelled').length > 0 && (
           <button type="button" data-testid="bulk-retry" onClick={() => { const next = retryFailed(items); setItems(next); void run(next) }} style={btn()}>Retry failed</button>
         )}
-        {!running && items.some((i) => i.status === 'cached') && <button type="button" data-testid="bulk-refresh" onClick={() => begin(true)} style={btn({ color: colors.muted })}>Refresh saved ones</button>}
+        {!running && items.some((i) => i.status === 'cached') && <button type="button" data-testid="bulk-refresh" onClick={() => begin(true)} disabled={useServer} title={useServer ? REFRESH_IN_PAGE_NOTE : undefined} style={btn({ color: colors.muted, ...(useServer ? { opacity: 0.5, cursor: 'not-allowed' } : {}) })}>Refresh saved ones</button>}
+        {!running && useServer && items.some((i) => i.status === 'cached') && <span data-testid="bulk-refresh-note" style={{ fontSize: 10, color: colors.muted }}>{REFRESH_IN_PAGE_NOTE}</span>}
         {items.length > 0 && <span role="status" style={{ fontSize: 10, color: colors.muted }}>{sum.done} saved · {sum.cached} already saved · {sum.failed} failed · {sum.skipped} skipped{sum.running ? ` · ${sum.running} in progress` : ''}</span>}
       </div>
       {rows.length > 0 && (

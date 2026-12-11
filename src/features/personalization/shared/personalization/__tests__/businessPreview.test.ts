@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clientFormForBusiness, layerForBusiness, libraryForBusiness } from '../businessPreview'
+import { businessPreviewInput, clientFormForBusiness, layerForBusiness, libraryForBusiness } from '../businessPreview'
 import type { PreviewLayer } from '../preview/types'
 import type { BusinessPrep, SlotChoice, SlotKey } from '../bulkPrep'
 
@@ -67,5 +67,27 @@ describe('layerForBusiness', () => {
     const original = layer({ kind: 'logo', imageUrl: 'https://other.test/x.png' })
     layerForBusiness(original)
     expect(original.imageUrl).toBe('https://other.test/x.png')
+  })
+})
+
+
+describe('businessPreviewInput', () => {
+  const settings = {
+    layout: 'centered', layers: [], brandColors: { primary: '#111', secondary: '#222', accent: '#333', text: '#fff' }, aspectRatio: '9:16', fps: 30, durationInFrames: 150,
+    showEndCard: false, width: 1080, height: 1920, audio: null,
+    captions: { enabled: true, style: {}, cues: [{ id: 'c1', startMs: 0, endMs: 1500, text: 'Hello from Bella Pizza' }] },
+    libraryAnimations: [{ id: 'a1', blockId: 'lt-clean-bar', placement: 'overlay', title: 'Lower third', startFrame: 0, durationInFrames: 60, props: { t1: 'Bella Pizza', t2: 'Call 555-0101' } }],
+  }
+
+  it('leaves the project\'s own customer\'s caption words and lower-third text off another business\'s preview', () => {
+    const input = businessPreviewInput({ source: null, previewSettings: settings as never, previewVideo: null }, null, null, 'Other Co')
+    expect(input.settings.captions).toBeUndefined()
+    expect(input.settings.libraryAnimations).toBeUndefined()
+    expect(JSON.stringify(input)).not.toMatch(/Bella Pizza|555-0101/)
+  })
+  it('does not change the project settings it was given', () => {
+    businessPreviewInput({ source: null, previewSettings: settings as never, previewVideo: null }, null, null, 'Other Co')
+    expect(settings.captions.cues).toHaveLength(1)
+    expect(settings.libraryAnimations).toHaveLength(1)
   })
 })

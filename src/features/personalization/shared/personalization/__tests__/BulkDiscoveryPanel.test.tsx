@@ -153,3 +153,41 @@ describe('plans per business', () => {
     expect(screen.getByTestId('bulk-plans-csv').getAttribute('href')).toContain('text/csv')
   })
 })
+
+
+describe('BulkDiscoveryPanel: refreshing saved businesses', () => {
+  const withFreshAlpha = async () => {
+    const { snapshotProfile } = await import('../savedProfile')
+    const fresh = snapshotProfile(prof, 'deep', 'alpha.example', new Date(), [])!
+    return [{ id: 'k', website: 'alpha.example', businessName: 'Alpha', savedProfile: fresh } as any]
+  }
+
+  it('reads a saved business again when asked, in this page', async () => {
+    const api = okApi()
+    const clients = await withFreshAlpha()
+    render(<BulkDiscoveryPanel results={results} clients={clients} saveClient={vi.fn()} colors={colors} api={api} campaignApi={campaignApi()} />)
+    fireEvent.click(screen.getByTestId('bulk-select-all'))
+    fireEvent.click(screen.getByTestId('bulk-start'))
+    await waitFor(() => expect(screen.getByTestId('bulk-refresh')).toBeTruthy())
+    expect(api.starts).toEqual(['https://beta.example']) // alpha was fresh, so it was not read
+    fireEvent.click(screen.getByTestId('bulk-refresh'))
+    await waitFor(() => expect(api.starts).toContain('https://alpha.example'))
+  })
+
+  it('does not offer a refresh for a background run, because the server would reuse every fresh business and do nothing', async () => {
+    const api = okApi()
+    const cApi = campaignApi()
+    const clients = await withFreshAlpha()
+    render(<BulkDiscoveryPanel results={results} clients={clients} saveClient={vi.fn()} colors={colors} api={api} campaignApi={cApi} />)
+    fireEvent.click(screen.getByTestId('bulk-select-all'))
+    fireEvent.click(screen.getByTestId('bulk-start'))
+    await waitFor(() => expect(screen.getByTestId('bulk-refresh')).toBeTruthy())
+    fireEvent.click(screen.getByTestId('bulk-background')) // "Keep going if I close this page"
+    const refresh = screen.getByTestId('bulk-refresh') as HTMLButtonElement
+    expect(refresh.disabled).toBe(true)
+    expect(screen.getByTestId('bulk-refresh-note').textContent).toMatch(/runs in this page/)
+    fireEvent.click(refresh)
+    expect(cApi.create).not.toHaveBeenCalled() // no ordinary campaign is started in its place
+    expect(api.starts).toEqual(['https://beta.example'])
+  })
+})

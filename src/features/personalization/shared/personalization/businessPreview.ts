@@ -73,6 +73,10 @@ export function businessPreviewInput(ctx: BusinessPreviewContext, plan: Business
   const settings: PersonalizationPreviewSettings = {
     ...ctx.previewSettings,
     layers: ctx.previewSettings.layers.map(layerForBusiness),
+    // Both draw text the project's own customer typed or had spoken (caption cues; the words of a lower third), over the frame
+    // the same way a layer's text does, so they are left off here instead of showing on a different business.
+    captions: undefined,
+    libraryAnimations: undefined,
   }
   return buildPreviewInput({ source: ctx.source, previewSettings: settings, previewVideo: ctx.previewVideo, clientForm: clientFormForBusiness(plan, name), assets: libraryForBusiness(prep) })
 }
