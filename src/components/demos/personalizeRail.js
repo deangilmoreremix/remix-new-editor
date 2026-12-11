@@ -241,10 +241,10 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     swatchRow.replaceChildren();
     swatchRow.style.display = palette.length > 1 ? 'flex' : 'none';
     if (palette.length < 2) return;
-    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: C.muted }, { textContent: 'Brand colour' }));
+    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: C.muted }, { textContent: 'Brand color' }));
     for (const hex of palette) {
       const b = el('button', { width: '18px', height: '18px', borderRadius: '50%', background: hex, cursor: 'pointer', padding: '0', border: hex === brand.accent ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)' }, { type: 'button' });
-      b.setAttribute('aria-label', `Use brand colour ${hex}`);
+      b.setAttribute('aria-label', `Use brand color ${hex}`);
       b.setAttribute('aria-pressed', String(hex === brand.accent));
       b.addEventListener('click', () => store.setAccent(hex));
       swatchRow.appendChild(b);
@@ -283,7 +283,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;
     status.style.color = C.danger;
-    if (!normalizeWebsiteUrl(website)) { status.textContent = 'Enter a website like acme.com'; return; }
+    if (!normalizeWebsiteUrl(website)) { status.textContent = 'Enter a website like acme.com.'; return; }
     abort?.abort();
     abort = new AbortController();
     fillBtn.disabled = true;
@@ -295,11 +295,11 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       if (store.epoch() !== ep) { status.textContent = ''; return; }
       store.applyBrand(brand);
       status.style.color = NEON;
-      status.textContent = 'Pulled your brand';
+      status.textContent = 'Pulled your brand.';
     } catch (err) {
       if (err?.name === 'AbortError') return;
       status.style.color = C.danger;
-      status.textContent = err?.message || 'Lookup failed';
+      status.textContent = err?.message || 'Lookup failed. Try again.';
     } finally {
       fillBtn.disabled = false;
     }
