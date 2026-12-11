@@ -3323,7 +3323,7 @@ export function OutreachStudio() {
         const base = safeFileName(String(l.name || `prospect-${i + 1}`)) || `prospect-${i + 1}`;
         const name = (suffix, url) => { let n = `${base}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; for (let k = 2; used.has(n); k += 1) n = `${base}-${k}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; used.add(n); return n; };
         // One picture that cannot be fetched is left out and named afterwards; it must not stop everyone else's.
-        try { files.push({ name: name('thumbnail', l.thumbnailUrl), data: await get(l.thumbnailUrl) }); } catch { missed.push(l.name || `prospect ${i + 1}`); continue; }
+        try { files.push({ name: name('thumbnail', l.thumbnailUrl), data: await get(l.thumbnailUrl) }); } catch { missed.push(l.name || `prospect ${i + 1}`); }
         if (l.stillUrl && l.stillUrl !== l.thumbnailUrl) { try { files.push({ name: name('outlook-still', l.stillUrl), data: await get(l.stillUrl) }); } catch { missed.push(`${l.name || `prospect ${i + 1}`} (Outlook still)`); } }
       }
       if (!files.length) throw new Error('none of the thumbnails could be downloaded');

@@ -5,6 +5,7 @@ import { Search, Sparkles, Upload } from 'lucide-react';
 import { type DesignProject, type Measure } from './model';
 import { renderProject, type DrawableImage } from './render';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
+import { ensureTemplateFonts, templateFontsLoaded } from './personalized/templateFonts';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { Hint, chip, inputStyle } from './designerUi';
 import {
@@ -125,7 +126,12 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
   };
 
+  /** Text is fitted with the template's own fonts, so wait for them if they are still loading. */
   const apply = (tpl: ThumbTemplate) => {
+    if (templateFontsLoaded() || typeof FontFace === 'undefined') applyNow(tpl);
+    else void ensureTemplateFonts().then(() => applyNow(tpl));
+  };
+  const applyNow = (tpl: ThumbTemplate) => {
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });
     onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: { ...data, isSample: false }, sizes });

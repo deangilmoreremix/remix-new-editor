@@ -368,6 +368,13 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   );
   const brokenPictures = Array.from(new Set(neededSources.filter((s) => loadErrors[s]).map((s) => loadErrors[s])));
   const pictureProblem = neededSources.some((src) => loadErrors[src]) ? 'A picture in this design failed to load. Replace it or upload it as a photo, then try again.' : neededSources.some((src) => !assets[src]) ? 'Wait for the pictures to finish loading, then try again.' : null;
+  // A GIF with video pictures replaces the original background in every frame, so a broken original background must not block it.
+  const gifPictureProblem = useMemo(() => {
+    const srcs = gifFrames.length ? project.layers.filter((l) => l.kind === 'image' && !l.hidden).map((l) => (l as ImageLayer).src).filter((x): x is string => !!x) : neededSources;
+    if (srcs.some((src) => loadErrors[src])) return 'A picture in this design failed to load. Replace it or upload it as a photo, then try again.';
+    if (srcs.some((src) => !assets[src])) return 'Wait for the pictures to finish loading, then try again.';
+    return null;
+  }, [gifFrames.length, project.layers, neededSources, loadErrors, assets]);
 
   const doExport = useCallback(async () => {
     setMessage(null);
@@ -508,7 +515,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel remote={designRemote} project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); }} />
-      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={pictureProblem} />
+      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={gifPictureProblem} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

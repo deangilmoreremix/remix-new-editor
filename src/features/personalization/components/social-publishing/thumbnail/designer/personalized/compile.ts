@@ -110,6 +110,8 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   const ink = light ? '#0f172a' : '#ffffff'
   const fonts: Record<'display' | 'serif' | 'sans' | 'hand' | 'marker', string> = { display: FONTS.impact, serif: FONTS.serif, sans: FONTS.sans, hand: FONTS.hand, marker: FONTS.marker }
   const family = [brandFamily(d.brandFont), FONTS[tpl.font]].filter(Boolean).join(', ')
+  /** The uploaded brand font leads every text stack, so text is fitted with the face that is finally drawn. */
+  const withBrand = (f: string) => [brandFamily(d.brandFont), f].filter(Boolean).join(', ')
 
   let project = createProject(W, H, { mode: 'gradient', from, to, angle: tall ? 90 : 35, color: from })
   const used: Slot[] = []
@@ -179,7 +181,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     const fs = sz ?? Math.round(H * 0.058)
     const layer = fitText({
       ...base, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h), rotation: r.rotation ?? 0, text: value,
-      fontFamily: fonts[font ?? 'sans'], fontSize: fs, color: ink, align: 'left', fontWeight: font === 'display' || font === 'serif' || font === 'marker' ? 400 : 700, strokeWidth: 0, shadow: null, ...rest,
+      fontFamily: withBrand(fonts[font ?? 'sans']), fontSize: fs, color: ink, align: 'left', fontWeight: font === 'display' || font === 'serif' || font === 'marker' ? 400 : 700, strokeWidth: 0, shadow: null, ...rest,
     } as TextLayer, measure, Math.round((min ?? 10) * (H / 720)))
     add(layer)
     return layer
@@ -190,7 +192,7 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     const base = makeTextLayer(project, kind, value)
     const size0 = sz ?? Math.round(H * (kind === 'headline' ? (tall ? 0.075 : 0.12) : tall ? 0.04 : 0.058))
     const layer = fitText({
-      ...base, ...r, text: value, fontFamily: font ? fonts[font] : kind === 'headline' ? family : FONTS.sans, fontSize: size0, color: ink, align: 'left',
+      ...base, ...r, text: value, fontFamily: font ? withBrand(fonts[font]) : kind === 'headline' ? family : withBrand(FONTS.sans), fontSize: size0, color: ink, align: 'left',
       strokeColor: light ? '#ffffff' : '#000000', strokeWidth: kind === 'headline' && !light && tpl.font === 'sans' ? Math.max(2, Math.round(size0 * 0.05)) : 0,
       shadow: kind === 'headline' ? { color: 'rgba(0,0,0,0.5)', blur: Math.round(size0 * 0.12), offsetX: 0, offsetY: Math.round(size0 * 0.05) } : null,
       fontWeight: kind === 'headline' ? (tpl.font === 'impact' || tpl.font === 'serif' || tpl.font === 'marker' ? 400 : tpl.font === 'hand' ? 700 : 800) : 600, ...rest,
@@ -334,6 +336,8 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     stdText('subtitle', subtitle, zone.sub, { color: tpl.look === 'follow-up' ? ink : accent, fontWeight: 800, ...(zone.subExtra ?? {}) })
   }
   durationBadge()
+  // Report every needed picture that is absent, whether or not this layout drew a placeholder for it.
+  for (const s of tpl.needs) if (!has(s) && !missing.includes(s)) missing.push(s)
   return { project, text: { headline, subtitle, badge }, used, missing, animation: tpl.animation ?? null, slotLayers, playLayers }
 }
 

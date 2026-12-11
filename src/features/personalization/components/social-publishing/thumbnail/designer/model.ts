@@ -452,10 +452,37 @@ function backgroundSamples(p: DesignProject, l: TextLayer): string[] {
     if (stops.some((c) => !c)) continue
     const cs = stops as Rgba[]
     if (cs.every((c) => c[3] * u.opacity < 0.02)) continue
-    bases = bases.flatMap((b) => cs.map((c) => over(c, u.opacity, b)))
-    if (bases.length > 6) { const by = [...bases].sort((x, y) => luminance(x) - luminance(y)); bases = [by[0], by[by.length - 1]] } // only the extremes matter for the worst case
+    const blended = bases.flatMap((b) => cs.map((c) => over(c, u.opacity, b)))
+    // Only a shape that covers the whole text box hides what is behind it; a partial or uncertain cover keeps both as possible backgrounds.
+    bases = coversText(u, l) ? blended : [...bases, ...blended]
+    bases = limitSamples(bases)
   }
   return bases.map(toHex)
+}
+
+/** True when the shape certainly covers every corner of the text box (circles and rotated shapes are tested exactly). */
+function coversText(u: ShapeLayer, l: TextLayer): boolean {
+  const cx = u.x + u.w / 2
+  const cy = u.y + u.h / 2
+  const a = -toRad(u.rotation || 0)
+  const corners: Array<[number, number]> = [[l.x, l.y], [l.x + l.w, l.y], [l.x, l.y + l.h], [l.x + l.w, l.y + l.h]]
+  return corners.every(([px, py]) => {
+    const dx = px - cx
+    const dy = py - cy
+    const lx = dx * Math.cos(a) - dy * Math.sin(a)
+    const ly = dx * Math.sin(a) + dy * Math.cos(a)
+    if (u.shape === 'circle') return (lx / (u.w / 2)) ** 2 + (ly / (u.h / 2)) ** 2 <= 1
+    return Math.abs(lx) <= u.w / 2 && Math.abs(ly) <= u.h / 2
+  })
+}
+
+/** Keeps the possible backgrounds from multiplying without bound, spread across the brightness range so no middle tone is dropped. */
+function limitSamples(bases: Array<[number, number, number]>): Array<[number, number, number]> {
+  const seen = new Set<string>()
+  const uniq = bases.filter((b) => { const k = b.map(Math.round).join(','); if (seen.has(k)) return false; seen.add(k); return true })
+  if (uniq.length <= 64) return uniq
+  const by = [...uniq].sort((x, y) => luminance(x) - luminance(y))
+  return Array.from({ length: 64 }, (_, i) => by[Math.round((i * (by.length - 1)) / 63)])
 }
 
 // ---------------------------------------------------------------- platform safe zones

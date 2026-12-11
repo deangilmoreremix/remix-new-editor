@@ -393,7 +393,9 @@ function drawLayer(ctx: CanvasRenderingContext2D, l: Layer, assets: RenderAssets
     const hasFill = l.fill !== 'rgba(0,0,0,0)'
     // A badge label, or a fill plus a stroke, overlap each other; compose at full opacity, then apply the opacity once.
     const overlaps = (l.shape === 'badge' && (!!l.label || hasStroke)) || ((l.shape === 'rect' || l.shape === 'circle') && hasFill && hasStroke)
-    const reach = Math.ceil(l.strokeWidth) + 24
+    // Room for the stroke and for the drop shadow (its blur plus how far it is pushed), so lowering the opacity does not clip either.
+    const shadowReach = l.shadow ? Math.ceil(l.shadow.blur + Math.max(Math.abs(l.shadow.offsetX), Math.abs(l.shadow.offsetY))) : 0
+    const reach = Math.ceil(l.strokeWidth) + 24 + shadowReach
     const sw = Math.ceil(l.w + reach * 2)
     const shh = Math.ceil(l.h + reach * 2)
     const surface = alpha < 1 && overlaps ? createSurface(sw, shh) : null

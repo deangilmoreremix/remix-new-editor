@@ -333,7 +333,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     bridge = B;
     if (gone) return;
     // the display fonts load once; repaint when they arrive so the preview matches the export
-    if (B.whenTemplateFontsReady) B.whenTemplateFontsReady(() => { if (!gone) draw(); });
+    if (B.whenTemplateFontsReady) fontsOff = B.whenTemplateFontsReady(() => { if (!gone) draw(); }) || null;
     B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; lookSel.appendChild(o); });
     lookSel.value = T.thumbSettings(t()).template;
     draw();
@@ -419,7 +419,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   }
 
   // ---- The live picture: the video plays behind it (a GIF loops its 3 seconds), redrawn on every frame.
-  let bridge = null; let video = null; let siteImg = null; let logoImg = null; let loopStart = 0; let gone = false;
+  let bridge = null; let video = null; let siteImg = null; let logoImg = null; let loopStart = 0; let gone = false; let fontsOff = null;
   const draw = () => {
     if (gone) return;
     const s = T.thumbSettings(t());
@@ -478,6 +478,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   function close() {
     if (gone) return;
     gone = true;
+    try { fontsOff?.(); } catch { /* already released */ }
     if (suggestRun) suggestRun.aborted = true;
     document.removeEventListener('keydown', onKey, true);
     releaseFocus?.();

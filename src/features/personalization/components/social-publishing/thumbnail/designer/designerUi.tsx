@@ -43,6 +43,8 @@ export function withAlpha(hex: string, alpha: number): string {
  */
 export function Hint({ tip }: { tip: { title: string; body: string } }) {
   const [open, setOpen] = React.useState(false);
+  // Hover or focus that opened the hint just before this tap must not be undone by the same tap.
+  const fresh = React.useRef(false);
   const [alignRight, setAlignRight] = React.useState(false);
   const id = React.useId();
   const wrap = React.useRef<HTMLSpanElement>(null);
@@ -53,16 +55,16 @@ export function Hint({ tip }: { tip: { title: string; body: string } }) {
     setAlignRight(r.left + 232 > (typeof window !== 'undefined' ? window.innerWidth : 0) - 8 && r.right - 232 > 8);
   }, [open]);
   return (
-    <span ref={wrap} className="relative inline-flex align-middle" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <span ref={wrap} className="relative inline-flex align-middle" onMouseEnter={() => { if (!open) fresh.current = true; setOpen(true); }} onMouseLeave={() => { fresh.current = false; setOpen(false); }}>
       <button
         type="button"
         aria-label={`About ${tip.title}`}
         aria-describedby={open ? id : undefined}
         aria-expanded={open}
         data-testid="hint-button"
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (fresh.current) { fresh.current = false; setOpen(true); } else setOpen((v) => !v); }}
+        onFocus={() => { if (!open) fresh.current = true; setOpen(true); }}
+        onBlur={() => { fresh.current = false; setOpen(false); }}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}
         className="ml-1 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-bold leading-none text-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d9ff00]"
         style={{ border: '1px solid rgba(255,255,255,0.3)', background: 'transparent' }}

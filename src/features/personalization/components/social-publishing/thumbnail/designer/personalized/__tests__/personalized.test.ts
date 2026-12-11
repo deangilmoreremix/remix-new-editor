@@ -112,8 +112,10 @@ describe('personalization', () => {
     const label = head ?? c.project.layers.find((l) => l.kind === 'text')
     expect(label && label.kind === 'text').toBe(true)
     const color = (label as { color: string }).color
-    // readable against the card or the background it sits on (white card in the greeting layout, else the background)
-    expect(Math.max(ratio(color, c.project.background.from), ratio(color, '#ffffff'))).toBeGreaterThanOrEqual(3)
+    // The greeting headline is written on the whiteboard, so that is the surface it must be readable on.
+    const board = c.project.layers.find((l) => l.kind === 'shape' && l.name === 'Whiteboard') as { fill: string } | undefined
+    expect(board).toBeTruthy()
+    expect(ratio(color, board!.fill)).toBeGreaterThanOrEqual(3)
   })
 })
 

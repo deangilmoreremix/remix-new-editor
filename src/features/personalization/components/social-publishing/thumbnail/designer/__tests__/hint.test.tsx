@@ -19,6 +19,18 @@ describe('Hint tooltip', () => {
     fireEvent.keyDown(b, { key: 'Escape' });
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
+  it('a tap that follows the hover or focus which opened the hint keeps it open', () => {
+    render(<Hint tip={TIPS.firstName} />);
+    const b = screen.getByTestId('hint-button');
+    fireEvent.focus(b);
+    fireEvent.click(b);
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+    fireEvent.click(b);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    fireEvent.mouseEnter(b.parentElement as HTMLElement);
+    fireEvent.click(b);
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+  });
   it('toggles on tap and never submits a surrounding form', () => {
     const onSubmit = (e: React.FormEvent) => { e.preventDefault(); throw new Error('submitted'); };
     render(<form onSubmit={onSubmit}><Hint tip={TIPS.firstName} /></form>);

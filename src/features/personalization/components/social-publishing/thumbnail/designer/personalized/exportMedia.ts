@@ -59,7 +59,13 @@ export function describeReduction(from: GifSettings, to: GifSettings): string[] 
 }
 
 export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportDeps, o: GifExportOptions = {}): Promise<GifExportResult> {
-  await ensureTemplateFonts();
+  if (o.signal?.aborted) throw aborted()
+  // Wait for the fonts, but let Cancel end this wait without cancelling the font load other exports share.
+  await new Promise<void>((resolve, reject) => {
+    const onAbort = () => reject(aborted())
+    o.signal?.addEventListener('abort', onAbort, { once: true })
+    ensureTemplateFonts().then(resolve, resolve).finally(() => o.signal?.removeEventListener('abort', onAbort))
+  })
   const start: GifSettings = { ...EMAIL_GIF_DEFAULT, ...o.settings }
   start.height = heightFor(c.project, start.width)
   const maxBytes = o.maxBytes ?? EMAIL_GIF_MAX_BYTES
