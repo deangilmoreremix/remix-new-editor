@@ -53,6 +53,21 @@ describe('useBulkApprovals conflicts', () => {
     await settle()
     expect(loadSync().conflicts['bella.com']).toBeTruthy() // mounting did not wipe the stored copy
   })
+  it('a refused approval is not pushed after a reload, even when the saved revision already matches the server', async () => {
+    // The saved copy sits at the server's revision (3), so reading the server does not rebuild the conflict by itself.
+    // Only the conflict kept in the browser stops this copy from being uploaded over the other device's approval.
+    const base = markChanged(emptySync(), 'bella.com', { approvedSig: 'mine' })
+    saveSync({ ...base, meta: { 'bella.com': { revision: 3, dirty: true } }, conflicts: { 'bella.com': conflict } })
+    const put = vi.fn(async () => ({ status: 'ok' as const, results: [] }))
+    const list = vi.fn(async () => ({ status: 'ok' as const, approvals: [{ host: 'bella.com', campaignId: 'c1', sourceVideo: null, review: { approvedSig: 'theirs' }, plan: null, approved: true, approvedAt: null, revision: 3, updatedAt: '' }] }))
+    const api: ApprovalsApi = { list, put }
+    const view = renderHook(() => useBulkApprovals({ campaignId: 'c1', sourceVideo: null as never, plansRef: { current: {} }, api }))
+    await settle()
+    expect(list).toHaveBeenCalled()
+    expect(put).not.toHaveBeenCalled() // never uploaded over the other device's approval
+    expect(view.result.current.conflicts.map((c) => c.host)).toEqual(['bella.com']) // still waiting for "Keep this device's" or "Use the other device's"
+    expect(loadSync().conflicts['bella.com']).toBeTruthy()
+  })
   it('a conflict another tab opened shows here, and one it resolved goes away', async () => {
     const { view } = setup()
     await settle()
