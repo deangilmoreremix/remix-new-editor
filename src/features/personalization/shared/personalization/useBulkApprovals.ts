@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import type { BusinessReview } from './bulkPrep'
 import { exclusively } from './webLock'
 import {
-  APPROVAL_CONFLICTS_KEY, APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
+  APPROVAL_CONFLICTS_KEY, APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce, refreshPendingPlans,
   type ApprovalConflict, type ApprovalsApi, type PendingContext, type ServerApproval, type SyncState, type SyncStatus,
 } from './bulkApprovalsSync'
 
@@ -106,6 +106,14 @@ export function useBulkApprovals({ campaignId, sourceVideo, plansRef, api }: Use
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
   }, [])
+
+  // The plan kept with a pending approval is captured during the click, before the panel shows the new choice. Once it has rendered, a pending
+  // approval made in the context on screen takes the plan shown now (a photo swap would otherwise upload the plan from before it).
+  useEffect(() => {
+    const c = ctxRef.current
+    const next = refreshPendingPlans(stateRef.current, { campaignId: c.campaignId, sourceVideo: c.sourceVideo, plans: c.plansRef.current })
+    if (next !== stateRef.current) commit(next)
+  })
 
   /** Where this approval is being made, captured now so a later campaign, video or panel cannot change what is uploaded for it. */
   const contextFor = useCallback((host: string): PendingContext => {

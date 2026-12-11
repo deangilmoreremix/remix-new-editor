@@ -142,6 +142,30 @@ describe('offline and signed out', () => {
   })
 })
 
+describe('a photo swap', () => {
+  it('is uploaded with the plan that shows the swapped photo, not the plan from before the swap', async () => {
+    const s = server()
+    s.set('offline')
+    mount(s.api)
+    // The first slot of Alpha Pizza that offers another photo.
+    const selects = (screen.getAllByTestId(/^replace-alpha\.example-/) as HTMLSelectElement[]).filter((el) => Array.from(el.options).some((o) => o.value && o.value !== '__none'))
+    expect(selects.length).toBeGreaterThan(0)
+    const select = selects[0]
+    const slotKey = select.getAttribute('data-testid')!.replace('replace-alpha.example-', '')
+    const swapTo = Array.from(select.options).find((o) => o.value && o.value !== '__none')!.value
+    fireEvent.change(select, { target: { value: swapTo } })
+    await waitFor(() => expect(screen.getByTestId('approval-sync').textContent).toMatch(/offline/i), { timeout: 4000 })
+    expect(s.rows.size).toBe(0)
+    s.set('up')
+    fireEvent.click(screen.getByTestId('approval-retry'))
+    await waitFor(() => expect(s.rows.get('alpha.example')).toBeTruthy(), { timeout: 4000 })
+    const sent = s.rows.get('alpha.example')!
+    const slot = ((sent.plan as any)?.slots ?? []).find((x: any) => x.key === slotKey)
+    expect(slot?.refId).toBe(swapTo)
+    expect(slot?.chosenByPerson).toBe(true)
+  })
+})
+
 describe('another tab', () => {
   it('an approval made in one tab appears in the other, through the storage event, without a reload', async () => {
     const s = server()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyPutOutcomes, applyServerList, rebaseAfterSync, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, planSnapshot, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
+  applyPutOutcomes, applyServerList, rebaseAfterSync, refreshPendingPlans, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, planSnapshot, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
   type ApprovalsApi, type PendingContext, type PutItem, type PutOutcome, type ServerApproval, type SyncContext, type SyncState,
 } from '../bulkApprovalsSync'
 import type { BusinessReview } from '../bulkPrep'
@@ -461,5 +461,44 @@ describe('an approval keeps the context it was made in', () => {
     const conflicted = applyServerList(markChanged(emptySync(), 'bella.com', rev('mine'), madeInA), [row('bella.com', rev('theirs'), 3)])
     const kept = resolveConflict(conflicted, 'bella.com', 'mine')
     expect(kept.meta['bella.com'].ctx).toEqual(madeInA)
+  })
+})
+
+describe('the plan kept with a pending approval follows the panel after a photo swap', () => {
+  const video = { id: 'vA', title: 'Video A', roles: ['logo'] }
+  const before = { signature: 'sig-before', slots: [{ key: 'product-1', refId: 'old' }] }
+  const after = { signature: 'sig-after', slots: [{ key: 'product-1', refId: 'new' }] }
+  const captured = (): SyncState => markChanged(emptySync(), 'bella.com', rev('x'), { campaignId: 'campA', sourceVideo: video, plan: before })
+  const now = (over: Partial<{ campaignId: string; sourceVideo: typeof video | null; plans: Record<string, Record<string, unknown> | null> }> = {}) => ({ campaignId: 'campA', sourceVideo: video, plans: { 'bella.com': after }, ...over })
+
+  it('takes the plan now on screen when the campaign and video are the same', () => {
+    const out = refreshPendingPlans(captured(), now())
+    expect(out.meta['bella.com'].ctx?.plan).toEqual(after)
+    expect(out.meta['bella.com'].dirty).toBe(true)
+  })
+  it('uploads the plan after the swap, not the one captured during the click', async () => {
+    const server = fakeServer()
+    const out = await syncOnce(refreshPendingPlans(captured(), now()), server.api, { campaignId: 'campA', sourceVideo: video, plans: { 'bella.com': after } })
+    expect(out.status).toBe('synced')
+    expect(server.calls.items[0][0].plan).toEqual(after)
+  })
+  it('leaves an approval made for another campaign or another video with the plan it was captured with', () => {
+    expect(refreshPendingPlans(captured(), now({ campaignId: 'campB' })).meta['bella.com'].ctx?.plan).toEqual(before)
+    expect(refreshPendingPlans(captured(), now({ sourceVideo: { id: 'vB', title: 'Video B', roles: [] } })).meta['bella.com'].ctx?.plan).toEqual(before)
+    expect(refreshPendingPlans(captured(), now({ sourceVideo: null })).meta['bella.com'].ctx?.plan).toEqual(before)
+  })
+  it('keeps the captured plan for a business that is not on screen or has no plan now', () => {
+    expect(refreshPendingPlans(captured(), now({ plans: {} })).meta['bella.com'].ctx?.plan).toEqual(before)
+    expect(refreshPendingPlans(captured(), now({ plans: { 'bella.com': null } })).meta['bella.com'].ctx?.plan).toEqual(before)
+  })
+  it('does not touch an approval the server already accepted', () => {
+    const accepted: SyncState = { ...captured(), meta: { 'bella.com': { revision: 1, dirty: false } } }
+    expect(refreshPendingPlans(accepted, now())).toBe(accepted)
+  })
+  it('returns the very same state when the plan has not changed, so it cannot loop after every render', () => {
+    const state = captured()
+    expect(refreshPendingPlans(state, now({ plans: { 'bella.com': { ...before } } }))).toBe(state)
+    const once = refreshPendingPlans(state, now())
+    expect(refreshPendingPlans(once, now())).toBe(once)
   })
 })

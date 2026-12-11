@@ -73,6 +73,28 @@ export function markChanged(state: SyncState, host: string, review: BusinessRevi
   return next
 }
 
+/**
+ * The plan captured with a pending approval is read when the click happens, before the panel has re-rendered with the new choice, so a photo
+ * swap would carry the plan from before it. After each render, a pending approval that was made in the context now on screen (same campaign,
+ * same video) takes the plan the panel now shows. One made in another context keeps the plan it was captured with. Returns the same object
+ * when nothing changed, so calling it after every render cannot loop.
+ */
+export function refreshPendingPlans(state: SyncState, now: { campaignId: string; sourceVideo: ServerApproval['sourceVideo']; plans: Record<string, Record<string, unknown> | null> }): SyncState {
+  let meta: Record<string, SyncMeta> | null = null
+  for (const [host, m] of Object.entries(state.meta)) {
+    const own = m.ctx
+    if (!m.dirty || !own) continue
+    if (own.campaignId !== now.campaignId || (own.sourceVideo?.id ?? null) !== (now.sourceVideo?.id ?? null)) continue
+    const fresh = now.plans[host]
+    if (!fresh) continue // not on screen, or no plan to show: keep what was captured
+    const same = typeof own.plan?.signature === 'string' ? own.plan.signature === fresh.signature : JSON.stringify(own.plan) === JSON.stringify(fresh)
+    if (same) continue
+    meta ??= { ...state.meta }
+    meta[host] = { ...m, ctx: { ...own, plan: fresh } }
+  }
+  return meta ? { ...state, meta } : state
+}
+
 /** Fold what the server holds into local state. Never overwrites a local change that has not been pushed. */
 export function applyServerList(state: SyncState, server: readonly ServerApproval[]): SyncState {
   const reviews = { ...state.reviews }
