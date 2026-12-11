@@ -117,6 +117,10 @@ For each provider you use:
 5. Unchecked (imported) providers: also confirm the tag syntax against the provider's docs.
 6. Vendor-docs providers were verified from documentation only, not by a live send. A real test send is still the final proof.
 
+### What has and has not been live-tested
+
+No test email has been sent through any provider. All 15 hand-checked and all 24 vendor-docs providers are verified against the vendor's documentation only, and the other 60 are unchecked imports. An attempt to send test emails through Kit and MailerLite on 2026-12-11 did not complete: the Kit test was left as an unsent draft (since deleted) and MailerLite refused to add a recipient because its account was in the wrong status. Anyone using a provider should run the checklist above with their own account before a real campaign.
+
 ## OpenHiggsBolt
 
 OpenHiggsBolt has the Email tab but no public watch page. Point its "Video link" at a video published from this editor (the player here
