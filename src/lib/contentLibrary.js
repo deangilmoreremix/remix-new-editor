@@ -215,9 +215,12 @@ export function saveToContent({ url, type, prompt = '', model = '', studio = '',
   return entry;
 }
 
-/** Deletes the links `ownerId` removed from the account; each leaves the queue only once the delete succeeded. */
-async function sendDeletesOnce(ownerId) {
-  const urls = readList(deletedKey(ownerId));
+/**
+ * Deletes the links `ownerId` removed from the account; each leaves the queue only once the delete succeeded. `extra`
+ * are links that couldn't be queued (storage full): they are tried in this run only.
+ */
+async function sendDeletesOnce(ownerId, extra = []) {
+  const urls = [...new Set([...readList(deletedKey(ownerId)), ...extra])];
   if (!urls.length) return true;
   try {
     await primeSupabaseIdentity();
@@ -239,10 +242,12 @@ async function sendDeletesOnce(ownerId) {
  * and hidden until the delete goes through (retried on each load). The delete runs in the same queue as saves.
  */
 function queueRemoval(ownerId, urls) {
+  // The removal is recorded before the waiting save is dropped. If the browser refuses that record (storage full), the
+  // delete is still sent now, with the links held in memory; it just can't be retried on a later load.
+  const queued = writeList(deletedKey(ownerId), [...new Set([...readList(deletedKey(ownerId)), ...urls])]);
   writeList(pendingKey(ownerId), readList(pendingKey(ownerId)).filter((i) => !urls.has(i.url)));
   urls.forEach((u) => accountUrls(ownerId).delete(u));
-  writeList(deletedKey(ownerId), [...new Set([...readList(deletedKey(ownerId)), ...urls])]);
-  return sendDeletes(ownerId);
+  return queued ? sendDeletes(ownerId) : enqueue(ownerId, (id) => sendDeletesOnce(id, [...urls]));
 }
 
 /** Removes a saved item, from this browser and (signed in) from the account. */

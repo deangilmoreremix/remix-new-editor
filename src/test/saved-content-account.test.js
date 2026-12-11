@@ -481,4 +481,15 @@ describe('review fixes, round 4 (#524)', () => {
     await deleting;
     expect(isSavedToContent('https://cdn.test/s.mp4')).toBe(true);
   });
+
+  it('a removal the browser has no room to record is still sent to the account', async () => {
+    h.state.user = 'user_U';
+    saveToContent({ url: 'https://cdn.test/u.mp4' });
+    await settle();
+    const restore = failWrites((key) => key === 'sv_saved_deleted:user_U');
+    removeSavedContent('https://cdn.test/u.mp4');
+    restore();
+    for (let i = 0; i < 5; i += 1) await settle();
+    expect(h.state.rows).toEqual([]);
+  });
 });
