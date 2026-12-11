@@ -47,9 +47,9 @@ describe('the discovery client', () => {
   it('stops when aborted, and cancel reports whether the service accepted', async () => {
     const ac = new AbortController(); ac.abort()
     expect((await mk(async () => resp(200, { status: 'running' })).client.follow('j', { signal: ac.signal })).state).toBe('cancelled')
-    let method = ''
-    const { client } = mk(async (_u, init) => { method = String(init?.method); return resp(200, {}) })
-    expect(await client.cancel('j')).toEqual({ ok: true, status: 200 }); expect(method).toBe('DELETE')
+    let method = ''; let url = ''; let sent = ''
+    const { client } = mk(async (u, init) => { method = String(init?.method); url = String(u); sent = String(init?.body); return resp(200, {}) })
+    expect(await client.cancel('j')).toEqual({ ok: true, status: 200 }); expect(method).toBe('POST'); expect(url).toMatch(/\/discover-assets\/cancel$/); expect(JSON.parse(sent)).toEqual({ jobId: 'j' })
     expect(await mk(async () => { throw new Error('x') }).client.cancel('j')).toEqual({ ok: false, status: 0 })
   })
   it('maps service statuses', () => { expect(STATUS_MAP).toMatchObject({ pending: 'queued', running: 'running', complete: 'complete', error: 'failed' }) })

@@ -1,0 +1,88 @@
+"""
+Unit tests for the Scrapling Beam discovery worker.
+Run with: pytest tests/
+"""
+
+import sys
+import os
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from security import (
+    validate_url,
+    validate_redirect,
+    is_blocked_hostname,
+    is_blocked_address,
+    is_captcha_or_block,
+    SSRFError,
+)
+from crawler import ScraplingCrawler, CrawlConfig
+
+
+# ── SSRF tests ──────────────────────────────────────────────────────────────
+
+def test_validate_url_rejects_private_ip():
+    for url in [
+        "http://127.0.0.1/",
+        "http://10.0.0.1/",
+        "http://192.168.1.1/",
+        "http://172.16.0.1/",
+        "http://169.254.169.254/",
+        "http://0.0.0.0/",
+    ]:
+        try:
+            validate_url(url)
+            assert False, f"should have rejected {url}"
+        except SSRFError:
+            pass
+
+
+def test_validate_url_rejects_private_hostnames():
+    for host in ["localhost", "metadata.google.internal", "intranet", "router"]:
+        assert is_blocked_hostname(host) is True
+
+
+def test_validate_url_allows_public_https():
+    assert validate_url("https://example.com/") == "https://example.com/"
+    assert validate_url("http://example.com/page") == "http://example.com/page"
+
+
+def test_validate_redirect_blocks_private_target():
+    assert validate_redirect("http://127.0.0.1/admin", "https://example.com/") is None
+    assert validate_redirect("/about", "https://example.com/") == "https://example.com/about"
+
+
+def test_is_captcha_or_block():
+    assert is_captcha_or_block("<html>captcha verification required</html>") is True
+    assert is_captcha_or_block("<html>access denied</html>") is True
+    assert is_captcha_or_block("<html>welcome to our business</html>") is False
+
+
+# ── Crawler config tests ────────────────────────────────────────────────────
+
+def test_crawler_defaults():
+    crawler = ScraplingCrawler(CrawlConfig())
+    assert crawler.config.max_pages == 8
+    assert crawler.config.depth == "quick"
+    assert crawler._cancelled is False
+
+
+def test_crawler_fingerprint_dedup():
+    crawler = ScraplingCrawler(CrawlConfig())
+    fp1 = crawler._fingerprint("https://example.com/page")
+    fp2 = crawler._fingerprint("https://example.com/page")
+    assert fp1 == fp2
+    fp3 = crawler._fingerprint("https://example.com/other")
+    assert fp1 != fp3
+
+
+# ── Category classification (deterministic, credit-free) ────────────────────
+
+def test_classify_by_url():
+    crawler = ScraplingCrawler(CrawlConfig())
+    assert crawler._classify_by_url("/images/logo.png", "", "") == "logo"
+    assert crawler._classify_by_url("/team/jane.jpg", "", "") == "team"
+    assert crawler._classify_by_url("/products/widget.jpg", "", "") == "product"
+    assert crawler._classify_by_url("/services/plumbing.jpg", "", "") == "service"
+    assert crawler._classify_by_url("/storefront/front.jpg", "", "") == "storefront"
+    assert crawler._classify_by_url("/about/team.jpg", "", "") == "team"

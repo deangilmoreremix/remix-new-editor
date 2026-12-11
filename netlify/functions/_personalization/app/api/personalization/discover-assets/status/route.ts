@@ -4,6 +4,7 @@ import { updateDiscoveryJob } from '../../../../../src/server/discoveryJobs'
 import { loadJobForCaller } from '../../../../../src/server/discoveryJobAccess'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '../../../../../src/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '../../../../../src/server/discoveryJobResponse'
+import { syncBeamJob, beamJobIdOf } from '../../../../../src/server/discoveryBeamSync'
 
 export const dynamic = "force-dynamic";
 
@@ -44,9 +45,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Job not found' }, { status: 404 })
   }
 
+  // Deep / complete-profile jobs run on the Scrapling worker: bring its progress or result onto the job row (the owner is already checked).
+  const synced = await syncBeamJob(job, jobOwnerId, jobId)
+  if (synced) return NextResponse.json(synced)
+
   // Stale-job watchdog: recover jobs stuck in `running` that the background
   // worker will never finish.
-  if (job.status === 'running' && job.started_at) {
+  if (!beamJobIdOf(job) && job.status === 'running' && job.started_at) {
     const started = new Date(job.started_at).getTime()
     if (Date.now() - started > STALE_JOB_MS) {
       const updated = await updateDiscoveryJob(job.id, {

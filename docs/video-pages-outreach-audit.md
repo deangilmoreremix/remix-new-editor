@@ -117,3 +117,14 @@ No new dependency is justified yet. Each addition needs the written case the bri
 Where the Scrapling worker source lives. The brief says to deploy once, from RNE. Today the source is only in OHB.
 Options: copy `services/scrapling-worker/` into RNE as the single source and delete OHB's copy later, or keep OHB as the deploy home and
 only add the Beam client to RNE. Neither deploys anything; deploying needs your authorization and Beam credentials.
+
+## 8. Progress since this audit (checked in code and tests; nothing here has run against a live worker, Netlify or Supabase)
+
+| Item | State | Evidence |
+|---|---|---|
+| Create a Video Page from a website (profile, recommended design, approvals, checks, draft) | Implemented, tested in jsdom, not run in a real browser | `src/lib/landingPages/businessPage.js`, `templateMatch.js`, `pageChecks.js`, `businessPageModal.js`; 24 + 7 tests |
+| Consent and Do-Not-Track for page views and heat data | Implemented, tested | `src/pages/VideoPage.jsx`; `render.test.js` |
+| A Video Page for one prospect, link returned only after you publish it | Implemented, tested in jsdom | `src/lib/outreach/prospectPage.js`, Research card; 8 tests |
+| Research saved to the account (profiles and approvals, conflict-aware revisions) | Implemented and tested against an in-memory stand-in; **the migration is written but not applied** to any database | `supabase/migrations/20261211100000_outreach_research_sync.sql`, `research/cloudSync.js`; 12 tests |
+| One Scrapling worker, deployed from this repo | Source and Beam client merged here (Deep and Complete profile scans, status sync, cancel); **not deployed**, needs Beam credentials; with no Beam settings every scan stays on the free quick path | `services/scrapling-worker`, `src/server/discoveryBeam*.ts`, `discover-assets/cancel`; 11 route tests, 43 of 45 worker tests (2 need real DNS) |
+| Still open | Campaign tiers (30/100/250/500) and campaign-wide review; autosave and version history; interactive video inside pages; multi-step forms and lead scoring; QR codes, scheduled publish and expiry; the worker's usage, FAQ, event and rating routes | |

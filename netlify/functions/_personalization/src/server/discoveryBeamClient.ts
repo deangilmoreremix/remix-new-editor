@@ -1,0 +1,178 @@
+/**
+ * Client for the Scrapling-powered Beam discovery worker.
+ *
+ * Calls the on-demand Beam service (`smartvideo-personalization-discovery`)
+ * for Deep Discovery and Complete Business Profile. Quick discovery continues
+ * to use the existing TypeScript engine unchanged.
+ *
+ * The Beam URL and shared secret are server-side only — never exposed to the
+ * browser. All requests carry `x-internal-service-token` so the worker can
+ * reject public invocation.
+ */
+
+import { createCorrelationId } from './personalizationLog'
+
+const BEAM_URL = process.env.BEAM_DISCOVERY_URL || ''
+const INTERNAL_SECRET = process.env.BEAM_DISCOVERY_SECRET || process.env.INTERNAL_FUNCTION_SECRET || ''
+
+const REQUEST_TIMEOUT_MS = 30_000
+
+export interface BeamDiscoveryRequest {
+  website_url: string
+  depth: 'quick' | 'deep' | 'complete_profile'
+  max_pages?: number
+  max_assets?: number
+  categories?: string[]
+  cache_reuse?: boolean
+  job_id?: string
+  include_sections?: string[]
+  exclude_sections?: string[]
+}
+
+export interface BeamDiscoveryResponse {
+  job_id: string
+  status: string
+  depth: string
+  provider_used: string
+  pages_crawled: number
+  raw_candidates: number
+  discovered_assets: Array<{
+    id: string
+    source_url: string
+    preview_url: string
+    category: string
+    confidence?: number
+    quality_score?: number
+    relevance_score?: number
+    source_page?: string
+    alt_text?: string
+    context_text?: string
+    related_name?: string
+    related_kind?: string
+    extraction_method: string
+    extracted_at: string
+  }>
+  business_profile?: any
+  duration_ms: number
+  cache_hit: boolean
+  error?: string
+}
+
+export interface BeamJobStatus {
+  job_id: string
+  status: string
+  progress?: number
+  pages_discovered: number
+  pages_completed: number
+  result?: BeamDiscoveryResponse
+  error?: string
+}
+
+/**
+ * True when a status call failed in transit. The worker's status JSON always carries an `error` key
+ * (null for healthy jobs, a message for failed ones), so the key's presence says nothing: only a
+ * response with no `job_id` is a transport failure.
+ */
+export function isBeamTransportError(b: BeamJobStatus | { error: string }): b is { error: string } {
+  return !('job_id' in b)
+}
+
+/** True when the Beam worker is configured and reachable for configuration. */
+export function isBeamConfigured(): boolean {
+  return Boolean(BEAM_URL && INTERNAL_SECRET)
+}
+
+async function beamFetch(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
+  const url = `${BEAM_URL.replace(/\/+$/, '')}${path}`
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+    'x-internal-service-token': INTERNAL_SECRET,
+  }
+  return fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+    signal,
+  } as RequestInit)
+}
+
+/** Start a discovery job on the Beam worker. Returns the job id. */
+export async function startBeamDiscovery(
+  req: BeamDiscoveryRequest,
+  correlationId: string,
+): Promise<{ jobId: string; error?: string }> {
+  if (!isBeamConfigured()) {
+    return { jobId: '', error: 'BEAM_NOT_CONFIGURED' }
+  }
+
+  try {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    const response = await beamFetch('/discover', req, controller.signal)
+    clearTimeout(timer)
+
+    if (!response.ok) {
+      return { jobId: '', error: `BEAM_${response.status}` }
+    }
+
+    const data = (await response.json()) as { job_id?: string; status?: string; error?: string }
+    return { jobId: data.job_id || '', error: data.error }
+  } catch (err) {
+    return {
+      jobId: '',
+      error: `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`,
+    }
+  }
+}
+
+/** Poll job status from the Beam worker. */
+export async function getBeamJobStatus(
+  jobId: string,
+  correlationId: string,
+): Promise<BeamJobStatus | { error: string }> {
+  if (!isBeamConfigured()) {
+    return { error: 'BEAM_NOT_CONFIGURED' }
+  }
+
+  try {
+    const url = `${BEAM_URL.replace(/\/+$/, '')}/discover/status?job_id=${encodeURIComponent(jobId)}`
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'x-internal-service-token': INTERNAL_SECRET,
+      },
+      signal: controller.signal,
+    } as RequestInit)
+    clearTimeout(timer)
+
+    if (!response.ok) {
+      return { error: `BEAM_${response.status}` }
+    }
+    return (await response.json()) as BeamJobStatus
+  } catch (err) {
+    return {
+      error: `BEAM_UNREACHABLE: ${err instanceof Error ? err.message : 'unknown'}`,
+    }
+  }
+}
+
+/** Cancel a Beam discovery job. */
+export async function cancelBeamJob(jobId: string): Promise<boolean> {
+  if (!isBeamConfigured()) return false
+  try {
+    const url = `${BEAM_URL.replace(/\/+$/, '')}/discover/cancel`
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-internal-service-token': INTERNAL_SECRET,
+      },
+      body: JSON.stringify({ job_id: jobId }),
+    } as RequestInit)
+    return true
+  } catch {
+    return false
+  }
+}
