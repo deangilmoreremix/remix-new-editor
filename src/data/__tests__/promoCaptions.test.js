@@ -18,7 +18,7 @@ describe('promo video captions', () => {
     expect(existsSync(join(PUBLIC, p.captions))).toBe(true);
   });
 
-  it.each(entries)('%s captions are valid, ordered, inside the video and free of offer wording', (_name, p) => {
+  it.each(entries)('%s captions are valid, ordered, inside the video and free of offer wording', (name, p) => {
     const text = readFileSync(join(PUBLIC, p.captions), 'utf8');
     expect(text.startsWith('WEBVTT')).toBe(true);
     const cues = [...text.matchAll(/(\d\d:\d\d:\d\d\.\d{3}) --> (\d\d:\d\d:\d\d\.\d{3})\n([^\n]+)/g)];
@@ -31,6 +31,8 @@ describe('promo video captions', () => {
       expect(end).toBeGreaterThan(start);
       expect(end).toBeLessThanOrEqual(p.seconds + 1.5);
       expect(line).not.toMatch(/\$|lifetime|upgrade|\bincluded\b/i);
+      // The three promos make no pricing claims at all. The platform tour may say the Personalization steps are free.
+      if (name !== 'platform tour') expect(line).not.toMatch(/\bfree\b|no paid account|nothing'?s? charged/i);
       prevEnd = end;
     }
   });
