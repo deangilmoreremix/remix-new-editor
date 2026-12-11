@@ -3,6 +3,7 @@ import type { QualityIssue } from '../preview/placement/types'
 import type { PersonalizationPreviewSettings, PreviewLayer } from '../preview/types'
 import type { AssetReport } from './imageIntel'
 import { recommendGain, type AudioReport } from './audioIntel'
+import { isAddedImageLayer } from '../preview/presets'
 
 export const PLACEMENT_CODES: ReadonlySet<string> = new Set(['off-frame', 'overlay-collision', 'text-over-subject', 'media-over-subject', 'overlay-crowded', 'split-covers-footage'])
 export const READABILITY_CODES: ReadonlySet<string> = new Set(['low-contrast', 'text-contrast-bright', 'reading-speed', 'text-overflow'])
@@ -21,7 +22,7 @@ export const duplicateIdsToHide = (r: AssetReport | null): string[] => (r ? r.it
 /** The best product picture, only when the product layer is empty and free to change. */
 export function emptyProductAssignment(r: AssetReport | null, s: Pick<PersonalizationPreviewSettings, 'layers'>): { layerId: string; url: string } | null {
   if (!r) return null
-  const layer = s.layers.find((l) => l.kind === 'productImage')
+  const layer = s.layers.find((l) => l.kind === 'productImage' && !isAddedImageLayer(l))
   if (!layer || layer.imageUrl || layer.locked || layer.placementSource === 'manual') return null
   const best = r.items.find((i) => i.id === r.bestByRole.product)
   return best ? { layerId: layer.id, url: best.url } : null

@@ -9,6 +9,7 @@ import { getRemotionDesignFixedSvgIdWarning } from '../templates/catalog'
 import { suggestGoal } from '../templates/recommendations'
 import { DesignRecommendations } from './DesignRecommendations'
 import { LibraryAnimationsPanel } from './LibraryAnimationsPanel'
+import { CutoutPicturesPanel } from './CutoutPicturesPanel'
 import { C, hintStyle, labelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 
 /**
@@ -82,6 +83,7 @@ export function AddDesignsPanel(): React.JSX.Element | null {
       )}
       {/* One refusal message, above the recommendations and the library so it is never pushed below a long card grid. */}
       {remotionDesignError ? <p ref={errorRef} role="alert" style={{ ...hintStyle, color: C.danger, marginTop: 8, marginBottom: 8 }}>{remotionDesignError}</p> : null}
+      <CutoutPicturesPanel />
       <DesignRecommendations
         designs={remotionDesignTemplates}
         aspectRatio={previewSettings.aspectRatio}

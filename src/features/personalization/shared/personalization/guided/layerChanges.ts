@@ -42,6 +42,7 @@ export const DESIGN_CATEGORY_LABELS: Record<RemotionDesignCategory, string> = {
 export function layerLabel(layer: Pick<PreviewLayer, 'id' | 'kind'>): string {
   if (layer.kind === 'design' && layer.id === DESIGN_SLOT_LAYER_IDS.intro) return 'Opening scene'
   if (layer.kind === 'design' && layer.id === DESIGN_SLOT_LAYER_IDS.outro) return 'Closing scene'
+  if (layer.kind === 'productImage' && layer.id.startsWith('image-')) return `Picture ${layer.id.slice('image-'.length)}`
   return LAYER_LABELS[layer.kind] ?? layer.kind
 }
 

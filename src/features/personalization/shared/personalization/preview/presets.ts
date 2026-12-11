@@ -15,7 +15,7 @@ import { normalizeKeyframes } from './keyframes'
 import { normalizeLayerEffects, normalizeLook } from './effects'
 import { normalizeCutout } from './cutout/cutoutSettings'
 import { contractFor, roleForLayer } from './mediaRoles'
-import { IMAGE_ROLES, normalizeImageStyle, type ImageHints, type ImageRole } from './imageStyle'
+import { IMAGE_ROLES, ORIGINAL_STYLE, normalizeImageStyle, type ImageHints, type ImageRole } from './imageStyle'
 import type {
   ProtectedZone,
   PersonalizationPreviewSettings,
@@ -631,7 +631,11 @@ export function applyLayoutPreset(
   return {
     ...settings,
     layout: layoutId,
-    layers: [...layers, ...designLayers.map((layer) => clampLayer({ ...layer }))],
+    layers: [
+      ...layers,
+      ...findAddedImageLayers(settings).map((layer) => clampLayer({ ...layer })),
+      ...designLayers.map((layer) => clampLayer({ ...layer })),
+    ],
     brandColors: { ...settings.brandColors },
     remotionDesignId: overlay ? (settings.remotionDesignId ?? overlay.designId ?? null) : null,
   }
@@ -680,7 +684,7 @@ export function resetLayoutToDefaults(
   const kinds = LAYER_IDS_BY_LAYOUT[layoutId] ?? LAYER_IDS_BY_LAYOUT['business-introduction']
   const previousByKind = new Map<string, PreviewLayer>()
   for (const layer of Array.isArray(settings.layers) ? settings.layers : []) {
-    if (layer && typeof layer.kind === 'string') previousByKind.set(layer.kind, layer)
+    if (layer && typeof layer.kind === 'string' && !isAddedImageLayer(layer)) previousByKind.set(layer.kind, layer)
   }
   const layers = kinds.map((kind) => {
     const seeded = createSeededLayer(kind, ctx, layoutId, settings.aspectRatio)
@@ -701,7 +705,8 @@ export function resetLayoutToDefaults(
   const reset: PersonalizationPreviewSettings = {
     ...settings,
     layout: layoutId,
-    layers,
+    // Pictures the customer added stay: restoring the layout resets the layout, not their own pictures.
+    layers: [...layers, ...findAddedImageLayers(settings)],
     brandColors: { ...settings.brandColors },
     remotionDesignId: null,
   }
@@ -991,6 +996,66 @@ export function removeDesignLayer(prev: PersonalizationPreviewSettings, layerId:
   if (layers.length === (prev.layers ?? []).length) return prev
   const remaining = layers.find((l) => l.kind === 'design' && l.designId)
   return { ...prev, layers, remotionDesignId: remaining?.designId ?? null }
+}
+
+/** Id prefix of a picture the customer added on top of the layout (e.g. a background-removed cutout). */
+export const ADDED_IMAGE_ID_PREFIX = 'image-'
+/** How many extra pictures one video can hold. */
+export const MAX_ADDED_IMAGES = 6
+
+/** True for a free-floating picture added on top of the layout (not one of the fixed logo/product/service slots). */
+export function isAddedImageLayer(layer: Pick<PreviewLayer, 'id' | 'kind'> | null | undefined): boolean {
+  return Boolean(layer) && layer!.kind === 'productImage' && layer!.id.startsWith(ADDED_IMAGE_ID_PREFIX)
+}
+
+/** Every picture added on top of the layout, in layer order. */
+export function findAddedImageLayers(settings: Pick<PersonalizationPreviewSettings, 'layers'>): PreviewLayer[] {
+  return (Array.isArray(settings.layers) ? settings.layers : []).filter((layer) => isAddedImageLayer(layer))
+}
+
+/**
+ * Adds a picture (typically a transparent, background-removed cutout) to the video as its own layer, centred and
+ * ready to drag. It is appended AFTER every other layer, so the layout's own product/service slots keep being the
+ * first layers of their kind. It has no frame or backdrop, so transparent pixels stay see-through.
+ *
+ * Pure. Returns `{ settings, layerId }`, or `{ error }` when the video already holds the maximum.
+ */
+export function addImageLayer(
+  prev: PersonalizationPreviewSettings,
+  url: string,
+): { settings: PersonalizationPreviewSettings; layerId: string; error?: undefined } | { error: string } {
+  const clean = (url ?? '').trim()
+  if (!clean) return { error: 'That picture has no image to add.' }
+  const layers = Array.isArray(prev.layers) ? prev.layers : []
+  const existing = layers.filter((l) => isAddedImageLayer(l))
+  if (existing.length >= MAX_ADDED_IMAGES) {
+    return { error: `A video holds up to ${MAX_ADDED_IMAGES} added pictures. Remove one first.` }
+  }
+  let n = existing.length + 1
+  while (layers.some((l) => l.id === `${ADDED_IMAGE_ID_PREFIX}${n}`)) n += 1
+  const layerId = `${ADDED_IMAGE_ID_PREFIX}${n}`
+  // Staggered so a second picture never lands exactly on top of the first.
+  const offset = ((existing.length % 4) * 0.05)
+  const layer = createLayer('productImage', {
+    id: layerId,
+    visible: true,
+    imageUrl: clean,
+    // The picture as it is: no frame, backdrop or crop, so transparent pixels stay see-through.
+    // auto: false marks it as the customer's own choice, so the automatic frame never replaces it.
+    imageStyle: { ...ORIGINAL_STYLE, auto: false },
+    x: 0.3 + offset,
+    y: 0.2 + offset,
+    scale: 0.5,
+    placementSource: 'manual',
+  })
+  return { settings: { ...prev, layers: [...layers, layer] }, layerId }
+}
+
+/** Takes ONE added picture off the video (the layout's own layers are untouched). */
+export function removeImageLayer(prev: PersonalizationPreviewSettings, layerId: string): PersonalizationPreviewSettings {
+  const all = Array.isArray(prev.layers) ? prev.layers : []
+  const layers = all.filter((l) => !(l.id === layerId && isAddedImageLayer(l)))
+  return layers.length === all.length ? prev : { ...prev, layers }
 }
 
 /**
