@@ -6,6 +6,7 @@ import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
 import { createDemoPlayer, tourFor, reelFor, promoFor, formatDuration } from '../common/demoPlayer.js';
 import { attachClipPreviews, startClip, stopClip } from '../common/clipPreview.js';
 import { onAnchorClick } from '../common/scrollToSection.js';
+import { upgradeProductFor, openUpgradePricing } from '../common/upgradePricing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -76,6 +77,7 @@ export function StudioDemosSection() {
             <p data-demo-desc class="text-sm text-gray-400 mt-1"></p>
           </div>
           <span class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <button type="button" data-demo-upgrade hidden class="text-sm font-bold rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 text-black px-4 py-1.5 whitespace-nowrap hover:opacity-90">Upgrade: see pricing</button>
             <a data-demo-features href="#timeline-editor-demos" hidden class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">See all feature demos →</a>
             <a data-demo-guide href="#" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">Read the full guide →</a>
           </span>
@@ -101,6 +103,8 @@ export function StudioDemosSection() {
   // The Timeline Editor also has one demo clip per feature (the Timeline Editor section below): link to it from its tile.
   const featuresEl = section.querySelector('[data-demo-features]');
   featuresEl.addEventListener('click', onAnchorClick('timeline-editor-demos'));
+  const upgradeEl = section.querySelector('[data-demo-upgrade]');
+  upgradeEl.addEventListener('click', () => openUpgradePricing(currentSlug));
   const picker = section.querySelector('[data-demo-picker]');
   const tabButtons = Array.from(section.querySelectorAll('[data-demo-tab]'));
   const modeBox = section.querySelector('[data-demo-mode]');
@@ -152,6 +156,7 @@ export function StudioDemosSection() {
     descEl.textContent = guide.shortDescription || '';
     guideEl.href = `/studios/${guide.slug}/`;
     featuresEl.hidden = guide.slug !== 'timeline-editor';
+    upgradeEl.hidden = !upgradeProductFor(guide.slug);
     markSelected();
   };
 
@@ -173,7 +178,7 @@ export function StudioDemosSection() {
             <span data-clip-frame class="absolute inset-0 block"></span>
             <span class="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">${formatDuration(tour.seconds)}</span>
           </span>
-          <span class="block px-3 py-2 text-sm font-semibold text-gray-200 group-hover:text-white">${esc(guide.name)}</span>
+          <span class="block px-3 py-2 text-sm font-semibold text-gray-200 group-hover:text-white">${esc(guide.name)}${upgradeProductFor(guide.slug) ? ' <span class="ml-1 rounded-full bg-cyan-400/15 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-cyan-200">Upgrade</span>' : ''}</span>
         </button>
       </li>`).join('');
     markSelected();

@@ -1,0 +1,139 @@
+// Pricing and sign-off pop-up for the separately sold upgrades, opened from the studio demos.
+// Each product lists every feature, the current price of each billing option and a Stripe checkout button.
+// Checkout links are Stripe Payment Links. An option with no link set shows a disabled button, never a wrong price.
+// Override a link at build time with VITE_CHECKOUT_<PRODUCT>_<OPTION> (e.g. VITE_CHECKOUT_SMART_WARMUP_YEARLY).
+
+const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
+
+const opt = (product, id, billing, label, price, period, extra = {}) => ({
+  id, billing, label, price, period,
+  checkoutUrl: (env[`VITE_CHECKOUT_${product}_${id}`.toUpperCase().replace(/-/g, '_')] || extra.checkoutUrl || '').trim(),
+  ...extra,
+});
+
+export const UPGRADE_PRODUCTS = [
+  {
+    id: 'go-viral',
+    slugs: ['smart-video-viral', 'go-ai-viral'],
+    name: 'GO-Viral & Smart Video Viral',
+    tagline: 'The viral prompt feed. One payment, yours to keep.',
+    options: [opt('GO_VIRAL', 'once', 'once', 'Lifetime access', 99, 'one time', { highlight: true })],
+    features: [
+      { group: 'Prompt library', items: ['The full viral prompt feed, searchable and filterable by category and model', 'Seedance video prompts behind videos that already work', 'Copy any prompt to use anywhere'] },
+      { group: 'Send and personalize', items: ['One-click send of any prompt to the studio that can run it', 'Personalize any viral prompt for a client business'] },
+    ],
+  },
+  {
+    id: 'smart-warmup',
+    slugs: ['smartwarmupai'],
+    name: 'SmartWarmupAI',
+    tagline: 'Warm up your mailboxes and land in the inbox.',
+    options: [
+      opt('SMART_WARMUP', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,049 a year vs monthly' }),
+      opt('SMART_WARMUP', 'monthly', 'monthly', 'Monthly', 129, '/month'),
+    ],
+    features: [
+      { group: 'Warm-up', items: ['Automatic mailbox warm-up on autopilot', 'Connect your own mailboxes', 'Add-on to SmartVideo GO'] },
+      { group: 'Deliverability', items: ['Analytics and deliverability dashboard', 'Every campaign in one dashboard'] },
+    ],
+  },
+  {
+    id: 'video-outreach',
+    slugs: ['video-outreach'],
+    name: 'Video Outreach',
+    tagline: 'Personalized prospecting videos, from list to send.',
+    options: [
+      opt('VIDEO_OUTREACH', 'yearly', 'yearly', 'Yearly', 399, '/year', { highlight: true, blurb: 'Save $789 a year vs monthly' }),
+      opt('VIDEO_OUTREACH', 'monthly', 'monthly', 'Monthly', 99, '/month'),
+    ],
+    features: [
+      { group: 'Campaigns', items: ['Personalized video campaigns', 'One message with merge tags, one email per person', 'Import your list from a CSV'] },
+      { group: 'Send', items: ['Per-recipient preview', 'Copy and mail-merge export'] },
+    ],
+  },
+  {
+    id: 'smart-agent-sdr',
+    slugs: ['smartagentsdr'],
+    name: 'SmartAgentSDR',
+    tagline: 'Your AI sales rep, working your pipeline for you.',
+    options: [
+      opt('SMART_AGENT_SDR', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,889 a year vs monthly' }),
+      opt('SMART_AGENT_SDR', 'monthly', 'monthly', 'Monthly', 199, '/month'),
+    ],
+    features: [
+      { group: 'Prospecting', items: ['Lead database and enrichment', 'Email and LinkedIn outreach sequences'] },
+      { group: 'Replies and follow-up', items: ['AI drafts every reply, you approve it', 'Your own private workspace'] },
+    ],
+  },
+  {
+    id: 'ai-apps',
+    slugs: ['apps'],
+    name: 'SmartVideo GO AI Apps',
+    tagline: 'The full app collection, source code included. Pay once, resell as your own.',
+    options: [
+      opt('AI_APPS', 'diy', 'once', 'DIY App Builder', 197, 'one time', { blurb: 'Build at your own pace', checkoutUrl: 'https://buy.stripe.com/3cI5kC74Ed6w8m95Ac5Rm0s' }),
+      opt('AI_APPS', 'training', 'once', 'Apps + Training', 597, 'one time', {
+        highlight: true, blurb: 'Most complete', checkoutUrl: 'https://buy.stripe.com/7sY00igFefeEdGt4w85Rm0r',
+        extras: ['Instructor-led training', 'Guided implementation lessons', 'Deployment walkthroughs in the Academy'],
+      }),
+    ],
+    features: [
+      { group: 'Included in both packages', items: ['Every application in the reseller collection', 'Complete source code for each app', 'Setup documentation and the Deployment Center guide', 'Shared Supabase setup and Vercel deployment flow', 'Rebrand, change the copy and set your own pricing'] },
+    ],
+  },
+];
+
+export const upgradeProductFor = (key) => (key ? UPGRADE_PRODUCTS.find((p) => p.id === key || p.slugs.includes(key)) : undefined);
+export const formatUpgradePrice = (n) => `$${Number(n).toLocaleString('en-US')}`;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const optionHtml = (o) => {
+  const label = `Buy ${o.label} — ${formatUpgradePrice(o.price)}${o.billing === 'once' ? '' : o.period}`;
+  const button = o.checkoutUrl
+    ? `<a data-checkout="${esc(o.id)}" href="${esc(o.checkoutUrl)}" class="mt-4 block w-full rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 py-3 text-center text-sm font-bold text-black hover:opacity-90">${esc(label)}</a>`
+    : `<button type="button" data-checkout="${esc(o.id)}" disabled class="mt-4 block w-full rounded-xl bg-white/10 py-3 text-sm font-bold text-white/50">Checkout opening soon</button>`;
+  return `<div data-price="${esc(o.id)}" class="flex flex-col rounded-2xl border p-4 ${o.highlight ? 'border-cyan-400/50 bg-cyan-400/[0.06]' : 'border-white/10 bg-white/[0.03]'}">
+      <div class="flex items-center justify-between gap-2"><h4 class="text-sm font-black uppercase tracking-widest text-white">${esc(o.label)}</h4>${o.blurb ? `<span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-200">${esc(o.blurb)}</span>` : ''}</div>
+      <p class="mt-2 text-3xl font-black text-white">${formatUpgradePrice(o.price)} <span class="text-sm font-semibold text-white/60">${esc(o.period)}</span></p>
+      ${o.extras ? `<ul class="mt-2 space-y-1 text-xs text-white/70">${o.extras.map((f) => `<li>+ ${esc(f)}</li>`).join('')}</ul>` : ''}
+      ${button}
+    </div>`;
+};
+
+/** Opens the pricing pop-up for a product (id or studio slug). Returns the overlay element, or null for an unknown key. */
+export function openUpgradePricing(key) {
+  const p = upgradeProductFor(key);
+  if (!p) return null;
+  const prev = document.activeElement;
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm';
+  overlay.setAttribute('data-testid', 'upgrade-pricing-modal');
+  const recurring = p.options.some((o) => o.billing !== 'once');
+  overlay.innerHTML = `
+    <div role="dialog" aria-modal="true" aria-label="${esc(p.name)} pricing" class="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/10 bg-[#0a0a0a] p-6 shadow-2xl">
+      <button type="button" data-close aria-label="Close" class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-xl leading-none text-white/40 hover:bg-white/10 hover:text-white">&times;</button>
+      <p class="text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">Upgrade</p>
+      <h2 class="mt-1 text-2xl font-black text-white">${esc(p.name)}</h2>
+      <p class="mt-1 text-sm text-white/60">${esc(p.tagline)}</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        ${p.features.map((g) => `<section aria-label="${esc(g.group)}"><h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">${esc(g.group)}</h3><ul class="mt-2 space-y-1.5">${g.items.map((f) => `<li class="flex items-start gap-2 text-sm text-white/80"><span class="text-cyan-300" aria-hidden="true">✓</span>${esc(f)}</li>`).join('')}</ul></section>`).join('')}
+      </div>
+      <div class="mt-6 grid gap-3 ${p.options.length > 1 ? 'sm:grid-cols-2' : ''}">${p.options.map(optionHtml).join('')}</div>
+      <p class="mt-4 text-center text-xs text-white/40">Secure checkout by Stripe. ${recurring ? 'Subscriptions renew until you cancel; cancel any time.' : 'One payment, no renewals.'}</p>
+    </div>`;
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    document.body.style.overflow = prevOverflow;
+    overlay.remove();
+    if (prev && prev.focus) prev.focus();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  overlay.addEventListener('click', (e) => { if (e.target === overlay || e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(overlay);
+  overlay.querySelector('[data-close]').focus();
+  return overlay;
+}
