@@ -139,4 +139,12 @@ describe('studios name themselves so their alerts use their own notice and link'
     expect(STUDIO_NOTICES.edit.route).toBe('/edit');
     expect(STUDIO_NOTICES.commercial.route).toBe('/commercial');
   });
+  it('Template Studio generation params carry their studioType, so alerts link to /templates and stay quiet while the studio is open', async () => {
+    const fs = await import('node:fs');
+    const tpl = fs.readFileSync('src/components/TemplateStudio.js', 'utf8');
+    expect(tpl).toMatch(/const params = \{ \.\.\.\(template\.defaultParams \|\| \{\}\), model: [^;]*studioType: 'template-studio' \};/);
+    expect(STUDIO_NOTICES['template-studio'].route).toBe('/templates');
+    expect(jobEvents('template-studio', { rid: 'r1', url: 'https://cdn/v.mp4' })).toMatchObject({ type: 'studio.template_studio.completed' });
+    expect(jobEvents('template-studio', { rid: 'r1', error: 'x' })).toMatchObject({ type: 'studio.template_studio.failed', url: '/templates' });
+  });
 });
