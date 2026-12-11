@@ -1,0 +1,30 @@
+/**
+ * Crops a discovered photo to a target aspect ratio, on the device, for free. The photo is read the same way background
+ * removal reads it (a data URL as it is, a website image directly or through the same-origin download proxy), then cut with
+ * `cropToAspect`. The original is never changed: the caller stores the result as an edit and can restore the original.
+ */
+import { loadImageBlob } from './backgroundRemoval/loadImageBlob'
+import { cropToAspect } from './imageFit'
+
+/** The largest side of a saved crop. Big enough for a 1080p frame, small enough to keep a data URL light. */
+export const CROP_MAX_SIDE = 2048
+
+const blobToDataUrl = (blob: Blob): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('This image could not be read.'))
+    reader.readAsDataURL(blob)
+  })
+
+export async function cropAssetToAspect(
+  url: string,
+  aspect: string,
+  opts: { signal?: AbortSignal; anonymous?: boolean; transparent?: boolean } = {},
+): Promise<string> {
+  const dataUrl = url.startsWith('data:') ? url : await blobToDataUrl(await loadImageBlob(url, { signal: opts.signal, anonymous: opts.anonymous }))
+  // A cutout keeps its transparent edges (PNG); a photo is saved smaller as JPEG.
+  return cropToAspect(dataUrl, aspect, opts.transparent
+    ? { maxSide: CROP_MAX_SIDE, type: 'image/png' }
+    : { maxSide: CROP_MAX_SIDE, type: 'image/jpeg', quality: 0.92 })
+}

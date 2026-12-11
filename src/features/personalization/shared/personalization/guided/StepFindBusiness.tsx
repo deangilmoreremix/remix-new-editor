@@ -93,6 +93,7 @@ export function StepFindBusiness({
     rejectDiscoveredAsset,
     updateDiscoveredAssetCategory,
     revertDiscoveredAssetEdit,
+    cropDiscoveredAsset,
     autoCutout,
     removeDiscoveredAssetFromSection,
     moveDiscoveredAssetToSection,
@@ -550,6 +551,8 @@ export function StepFindBusiness({
                         onCategoryChange={updateDiscoveredAssetCategory}
                         onEdit={onEditAsset}
                         onRevert={revertDiscoveredAssetEdit}
+                        onCrop={isAnonymous ? undefined : cropDiscoveredAsset}
+                        cropLabel={`Crop to ${ctx.previewSettings.aspectRatio}`}
                         cutout={autoCutout}
                         onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
                         onRemoveFromSection={removeDiscoveredAssetFromSection}

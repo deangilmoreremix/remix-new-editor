@@ -2216,6 +2216,7 @@ function ConfigurationView(props: any) {
     setCreationMethod: ctxSetCreationMethod,
     moveDiscoveredAssetToSection: ctxMoveDiscoveredAssetToSection,
     previewSettings: ctxPreviewSettings,
+    cropDiscoveredAsset: ctxCropDiscoveredAsset,
     promptNotice,
     updatePreviewComposition: ctxUpdatePreviewComposition,
   } = useDemoPersonalize()
@@ -4905,6 +4906,8 @@ function ConfigurationView(props: any) {
             onCategoryChange={updateDiscoveredAssetCategory}
             onEdit={onEditDiscovered || undefined}
             onRevert={revertDiscoveredAssetEdit}
+            onCrop={isAnonymous ? undefined : ctxCropDiscoveredAsset}
+            cropLabel={`Crop to ${ctxPreviewSettings?.aspectRatio ?? 'video shape'}`}
             cutout={autoCutout}
             onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
             onRemoveFromSection={removeDiscoveredAssetFromSection}

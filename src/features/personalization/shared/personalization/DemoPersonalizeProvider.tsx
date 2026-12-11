@@ -118,6 +118,7 @@ import { imageLoadsInBrowser } from './imageLoadProbe'
 import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
+import { cropAssetToAspect } from './cropAsset'
 import { useImageSimilarity } from './useImageSimilarity'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
@@ -929,6 +930,8 @@ export type DemoPersonalizeContextValue = {
   removeDiscoveredAssetFromSection: (id: string) => void
   moveDiscoveredAssetToSection: (id: string, section: AssignedSection) => void
   revertDiscoveredAssetEdit: (id: string) => void
+  /** Crops one discovered photo to the video's shape on the device (a saved edit; the original can be restored). Rejects with a readable message. */
+  cropDiscoveredAsset: (id: string) => Promise<void>
   /** On-device background removal for discovered assets (auto queue + manual controls). */
   autoCutout: AutoCutoutControls
   selectRecommendedDiscoveredAssets: () => void
@@ -4313,6 +4316,24 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     )
   }, [])
 
+  const discoveredAssetsLatest = useRef(discoveredAssets)
+  discoveredAssetsLatest.current = discoveredAssets
+
+  const cropDiscoveredAsset = useCallback(async (id: string): Promise<void> => {
+    const asset = discoveredAssetsLatest.current.find((a) => a.id === id)
+    if (!asset) return
+    const source = asset.editedDataUrl || asset.previewUrl
+    const cropped = await cropAssetToAspect(source, previewSettingsRef.current.aspectRatio, {
+      anonymous: access === 'anonymous',
+      transparent: Boolean(asset.hasTransparency),
+    })
+    // Same fields an edit uses, so the tile shows it as edited and Restore Original works. Automatic background removal
+    // leaves an edited photo alone, and the untouched picture stays reachable as the original.
+    setDiscoveredAssetsState((prev) => prev.map((a) => (a.id === id
+      ? { ...a, originalPreviewUrl: a.originalPreviewUrl || a.previewUrl, editedDataUrl: cropped, edited: true, showOriginal: false, editMetadata: { operation: 'crop', engine: 'canvas' } }
+      : a)))
+  }, [access])
+
   const revertDiscoveredAssetEdit = useCallback((id: string) => {
     setDiscoveredAssetsState((prev) =>
       prev.map((a) => (a.id === id ? {
@@ -7145,6 +7166,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     removeDiscoveredAssetFromSection,
     moveDiscoveredAssetToSection,
     revertDiscoveredAssetEdit,
+    cropDiscoveredAsset,
     autoCutout,
     selectRecommendedDiscoveredAssets,
     importDiscoveredAssets,

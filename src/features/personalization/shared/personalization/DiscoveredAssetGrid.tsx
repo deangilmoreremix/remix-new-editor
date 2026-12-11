@@ -312,6 +312,8 @@ export function DiscoveredAssetLightbox({
   onRevert,
   cutout,
   onSaveToAssets,
+  onCrop,
+  cropLabel,
 }: {
   assets: DiscoveredAsset[]
   index: number
@@ -324,8 +326,14 @@ export function DiscoveredAssetLightbox({
   cutout?: AutoCutoutControls
   /** Save this asset to the project's assets (imports it). */
   onSaveToAssets?: (id: string) => void | Promise<unknown>
+  /** Crops this asset to the video's shape on the device (a saved edit; the original can be restored). */
+  onCrop?: (id: string) => void | Promise<unknown>
+  /** Names the shape on the button, e.g. "Crop to 9:16". */
+  cropLabel?: string
 }) {
   const [compare, setCompare] = useState(false)
+  const [cropping, setCropping] = useState<ReadonlySet<string>>(() => new Set())
+  const [cropError, setCropError] = useState<string | null>(null)
   // One Save per asset: a second click while its import is pending would add the asset twice.
   const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set())
   const asset = assets[index]
@@ -440,6 +448,7 @@ export function DiscoveredAssetLightbox({
         )}
       </div>
 
+      {cropError && <div role="alert" data-testid="viewer-crop-error" style={{ textAlign: 'center', color: '#fca5a5', fontSize: 12 }}>{cropError}</div>}
       <div
         onClick={(e) => e.stopPropagation()}
         style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: 16, flexWrap: 'wrap' }}
@@ -491,6 +500,29 @@ export function DiscoveredAssetLightbox({
               </button>
             )}
           </>
+        )}
+        {onCrop && !asset.rejected && !bgBusy && !cutDone && (
+          <button
+            type="button"
+            data-testid="viewer-crop"
+            disabled={cropping.has(asset.id)}
+            onClick={() => {
+              const id = asset.id
+              setCropError(null)
+              setCropping((prev) => new Set(prev).add(id))
+              void Promise.resolve(onCrop(id))
+                .catch((e: unknown) => setCropError(e instanceof Error ? e.message : 'This image could not be cropped.'))
+                .finally(() => setCropping((prev) => { const next = new Set(prev); next.delete(id); return next }))
+            }}
+            style={actionStyle}
+          >
+            {cropping.has(asset.id) ? 'Cropping…' : cropLabel ?? 'Crop to video shape'}
+          </button>
+        )}
+        {onRevert && !cutDone && asset.edited && asset.editMetadata?.operation === 'crop' && (
+          <button type="button" data-testid="viewer-restore-crop" onClick={() => onRevert(asset.id)} style={actionStyle}>
+            Restore Original
+          </button>
         )}
         {onSaveToAssets && (
           <button
@@ -827,6 +859,8 @@ export function DiscoveredAssetGrid({
   onDropToSection,
   cutout: cutoutProp,
   onSaveToAssets,
+  onCrop,
+  cropLabel,
   pageSize,
   variant = 'default',
 }: {
@@ -848,6 +882,9 @@ export function DiscoveredAssetGrid({
   cutout?: AutoCutoutControls
   /** Save one asset to the project's assets from the viewer. */
   onSaveToAssets?: (id: string) => void | Promise<unknown>
+  /** Crop one asset to the video's shape from the viewer. Omitted = not offered. */
+  onCrop?: (id: string) => void | Promise<unknown>
+  cropLabel?: string
   onDropToSection?: (id: string, section: AssignedSection) => void
   /** Show at most this many per category, with "Show more" (omitted: show all). */
   pageSize?: number
@@ -958,6 +995,8 @@ export function DiscoveredAssetGrid({
           onRevert={onRevert}
           cutout={cutout}
           onSaveToAssets={onSaveToAssets}
+          onCrop={onCrop}
+          cropLabel={cropLabel}
         />
       )}
       {cutout && assets.length > 0 && (simple ? <SimpleBackgroundTools assets={assets} cutout={cutout} /> : <BackgroundRemovalBar assets={assets} cutout={cutout} />)}
