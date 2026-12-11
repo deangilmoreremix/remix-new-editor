@@ -32,15 +32,15 @@ const SmartVideoDemo = () => {
     <div className="demo-section">
       <h2>🎯 SmartVideo Integration Overview</h2>
       <p className="section-description">
-        Complete Sendspark-style video personalization platform with AI-powered video generation,
-        neural text-to-speech, and professional avatar creation.
+        A complete Sendspark-style video personalization platform.
+        It offers AI-powered video generation, neural text-to-speech, and professional avatar creation.
       </p>
 
       <div className="feature-grid">
         <div className="feature-card">
           <div className="feature-icon">🎬</div>
           <h3>AI Video Generation</h3>
-          <p>Create professional videos from text scripts using 200+ AI models</p>
+          <p>Create professional videos from text scripts using 200+ AI models.</p>
           <ul>
             <li>Text-to-Video (40+ models)</li>
             <li>Image-to-Video (60+ models)</li>
@@ -52,7 +52,7 @@ const SmartVideoDemo = () => {
         <div className="feature-card">
           <div className="feature-icon">🗣️</div>
           <h3>Neural Text-to-Speech</h3>
-          <p>Natural voice synthesis with multiple providers and languages</p>
+          <p>Natural voice synthesis with multiple providers and languages.</p>
           <ul>
             <li>OpenAI TTS (6 voices)</li>
             <li>ElevenLabs (premium + cloning)</li>
@@ -64,7 +64,7 @@ const SmartVideoDemo = () => {
         <div className="feature-card">
           <div className="feature-icon">👤</div>
           <h3>AI Avatar System</h3>
-          <p>Professional avatar generation with emotional expressions</p>
+          <p>Professional avatar generation with emotional expressions.</p>
           <ul>
             <li>8 avatar styles</li>
             <li>Emotional context analysis</li>
@@ -76,7 +76,7 @@ const SmartVideoDemo = () => {
         <div className="feature-card">
           <div className="feature-icon">✨</div>
           <h3>Video Enhancement</h3>
-          <p>AI-powered video quality improvements</p>
+          <p>AI-powered video quality improvements.</p>
           <ul>
             <li>AI upscaling (2x-4x)</li>
             <li>Color grading</li>
@@ -88,7 +88,7 @@ const SmartVideoDemo = () => {
 
       <div className="api-key-section">
         <h3>🔑 API Configuration</h3>
-        <p>Enter your Muapi.ai API key to enable AI features:</p>
+        <p>Enter your Muapi.ai API key to enable AI features.</p>
         <input
           type="password"
           value={apiKey}
@@ -97,7 +97,7 @@ const SmartVideoDemo = () => {
           className="api-key-input"
         />
         <p className="api-help">
-          Get your API key from <a href="https://muapi.ai" target="_blank" rel="noopener noreferrer">muapi.ai</a>
+          Get your API key from <a href="https://muapi.ai" target="_blank" rel="noopener noreferrer">muapi.ai</a>.
         </p>
       </div>
     </div>
@@ -113,7 +113,7 @@ const SmartVideoDemo = () => {
       <div className="demo-section">
         <h2>🤖 Available AI Models</h2>
         <p className="section-description">
-          200+ state-of-the-art AI models for video and image generation
+          More than 200 state-of-the-art AI models for video and image generation.
         </p>
 
         <div className="models-container">
@@ -169,13 +169,13 @@ const SmartVideoDemo = () => {
       <div className="demo-section">
         <h2>🗣️ Text-to-Speech Providers</h2>
         <p className="section-description">
-          Multiple TTS providers with natural voice synthesis and voice cloning
+          Multiple TTS providers with natural voice synthesis and voice cloning.
         </p>
 
         <div className="tts-providers">
           <div className="provider-card">
             <h3>OpenAI TTS</h3>
-            <p>High-quality neural voices</p>
+            <p>High-quality neural voices.</p>
             <div className="voice-list">
               {voices.filter(v => !v.quality || v.quality === 'high').map(voice => (
                 <span key={voice.id} className="voice-tag">{voice.name}</span>
@@ -185,7 +185,7 @@ const SmartVideoDemo = () => {
 
           <div className="provider-card">
             <h3>ElevenLabs</h3>
-            <p>Premium voices with cloning</p>
+            <p>Premium voices with cloning.</p>
             <div className="voice-list">
               <span className="voice-tag premium">Adam (Professional)</span>
               <span className="voice-tag premium">Bella (Friendly)</span>
@@ -196,7 +196,7 @@ const SmartVideoDemo = () => {
 
           <div className="provider-card">
             <h3>Azure TTS</h3>
-            <p>Enterprise-grade speech</p>
+            <p>Enterprise-grade speech.</p>
             <div className="voice-list">
               <span className="voice-tag">Brian (Professional)</span>
               <span className="voice-tag">Zira (Professional)</span>
@@ -222,7 +222,7 @@ const SmartVideoDemo = () => {
     <div className="demo-section">
       <h2>👤 AI Avatar Templates</h2>
       <p className="section-description">
-        Professional avatar styles with emotional context awareness
+        Professional avatar styles with emotional context awareness.
       </p>
 
       <div className="avatar-grid">
@@ -242,7 +242,7 @@ const SmartVideoDemo = () => {
           <p><strong>Input Script:</strong> "I'm so excited to welcome you to our amazing company!"</p>
           <p><strong>Detected Tone:</strong> <span className="tone-excited">Excited</span></p>
           <p><strong>Energy Level:</strong> <span className="energy-high">High</span></p>
-          <p><strong>Recommended Avatar:</strong> Enthusiastic style with bright expression</p>
+          <p><strong>Recommended Avatar:</strong> Enthusiastic style with a bright expression.</p>
         </div>
       </div>
     </div>
@@ -257,7 +257,7 @@ const SmartVideoDemo = () => {
       <div className="demo-section">
         <h2>✨ Video Enhancement Options</h2>
         <p className="section-description">
-          AI-powered video quality improvements and professional finishing
+          AI-powered video quality improvements and professional finishing.
         </p>
 
         <div className="enhancement-list">
@@ -317,7 +317,7 @@ const SmartVideoDemo = () => {
     <div className="demo-section">
       <h2>🔗 Integration Status</h2>
       <p className="section-description">
-        Complete feature checklist for Sendspark parity
+        A complete feature checklist for Sendspark parity.
       </p>
 
       <div className="integration-checklist">
@@ -372,7 +372,7 @@ const SmartVideoDemo = () => {
     <>
       <Head>
         <title>SmartVideo Integration Demo</title>
-        <meta name="description" content="Complete AI video personalization platform demo" />
+        <meta name="description" content="A complete demo of the AI video personalization platform." />
       </Head>
 
       <div className="smartvideo-demo">

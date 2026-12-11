@@ -60,7 +60,7 @@ const CHAPTERS = [
   {
     key: 'advanced',
     title: 'Advanced Editing',
-    summary: 'Switch to Advanced Editing for full control: Client, Assets, Full Body Recast and Overlays & Create. Saved clients, the six asset slots and the engine options all live here, and Simple Mode is one click away.',
+    summary: 'Switch to Advanced Editing for full control. It has four parts: Client, Assets, Full Body Recast and Overlays & Create. Saved clients, the six asset slots and the engine options all live here. Simple Mode is one click away.',
     guideSlugs: ['personalizer', 'brand-dna-editor'],
   },
   {
@@ -108,7 +108,7 @@ const CHAPTERS = [
   {
     key: 'result',
     title: 'The finished video',
-    summary: "Your personalized video: the business's own logo, name and offer over the video you chose, ready to download and share.",
+    summary: "This is your personalized video. It shows the business's own logo, name and offer over the video you chose, and it is ready to download and share.",
     guideSlugs: ['personalizer', 'video-outreach'],
   },
 ];
@@ -120,7 +120,7 @@ export const PERSONALIZATION_TOUR = {
   full: {
     id: 'full-tour',
     title: 'The full walkthrough',
-    summary: 'From a website address to a finished personalized video: find the business, pull its real logo and photos, personalize the details, preview, approve and render. Recorded on the real app.',
+    summary: 'This goes from a website address to a finished personalized video. Find the business, pull its real logo and photos, personalize the details, preview, approve and render. Recorded on the real app.',
     guideSlugs: ['personalizer', 'lead-finder', 'find-my-brand', 'video-outreach'],
     seconds: SECONDS.full,
     mp4: `${base}/tour.mp4`,
