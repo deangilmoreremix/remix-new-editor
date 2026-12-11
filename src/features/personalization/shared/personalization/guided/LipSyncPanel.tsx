@@ -44,6 +44,10 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
   const [resolution, setResolution] = useState<string | null>(null)
   const [agreed, setAgreed] = useState(false)
   const [stage, setStage] = useState<LipSyncStage | null>(null)
+  // True from the click until the job ends, including the moment before the first stage is reported (loading the provider code). A ref as well as
+  // state, so a second click in the same instant is refused too: each start is an upload and a charged generation.
+  const [starting, setStarting] = useState(false)
+  const inFlight = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<{ url: string } | null>(null)
   const original = useRef<typeof previewVideo>(null)
@@ -65,11 +69,13 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
   useEffect(() => { if (model) { setModelId(model.id); setResolution((r) => (r && model.resolutions.includes(r) ? r : model.defaultResolution)) } }, [model])
 
   const ready = lipSyncReadiness({ hasAudio: !!audio, sampleAudio, stale, videoUrl: previewVideo?.url, hasKey: !!apiKey })
-  const running = stage !== null
+  const running = stage !== null || starting
   const longer = speechSec != null && videoSec != null && speechSec > videoSec + 0.25
 
   const start = async () => {
-    if (!audio || !model || !previewVideo?.url || !ready.ok || !agreed || running) return
+    if (!audio || !model || !previewVideo?.url || !ready.ok || !agreed || running || inFlight.current) return
+    inFlight.current = true
+    setStarting(true)
     setError(null); setDone(null)
     const ctl = new AbortController(); abort.current = ctl
     const before = previewVideo
@@ -85,7 +91,7 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
       if (!mounted.current) return
       if (e instanceof LipSyncCancelled) setError('Stopped waiting. The provider may still finish a job it already accepted.')
       else setError(e instanceof Error ? e.message : String(e))
-    } finally { setStage(null); abort.current = null }
+    } finally { inFlight.current = false; if (mounted.current) setStarting(false); setStage(null); abort.current = null }
   }
   const undo = () => { if (original.current) { setPreviewVideo?.(original.current); original.current = null; setDone(null) } }
 

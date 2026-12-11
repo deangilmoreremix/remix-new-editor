@@ -181,8 +181,14 @@ function picksFromPrep(prep: BusinessPrep): PhotoPick[] {
   return out
 }
 
+/**
+ * One CSV cell. These cells hold text taken from websites (business names, headlines, offers, product names), so a value that starts with
+ * = + - @ (or a tab or carriage return) would run as a formula when the file is opened in Excel or Sheets. It is prefixed with a quote so it
+ * opens as plain text; then quoted per RFC 4180 when it holds a comma, quote or line break.
+ */
 const cell = (v: unknown): string => {
-  const s = String(v ?? '')
+  let s = String(v ?? '')
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

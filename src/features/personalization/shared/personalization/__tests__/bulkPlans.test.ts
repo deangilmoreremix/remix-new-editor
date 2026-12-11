@@ -75,6 +75,19 @@ describe('summarizeBusinessPlan', () => {
     expect(csv.split('\r\n')[1]).toContain('"Alpha, Tea"')
     expect(csv.trim().split('\r\n')).toHaveLength(2)
   })
+  it('does not let text from a website run as a spreadsheet formula', () => {
+    for (const evil of ['=HYPERLINK("http://x.test","Click")', '+1+1', '-2+3', '@SUM(A1)', '\t=1+1']) {
+      const csv = plansToCsv([summarizeBusinessPlan({ name: evil, website: 'https://alpha.test' }, A, roles)])
+      const row = csv.split('\r\n')[1]
+      const first = row.startsWith('"') ? row.slice(1) : row
+      expect(first.startsWith("'" + evil.slice(0, 1))).toBe(true)
+      expect(first[0]).toBe("'")
+    }
+  })
+  it('leaves ordinary values, and a plain minus or number inside text, alone', () => {
+    const csv = plansToCsv([summarizeBusinessPlan({ name: 'Alpha - Tea', website: 'https://alpha.test' }, A, roles)])
+    expect(csv.split('\r\n')[1].startsWith('Alpha - Tea,')).toBe(true)
+  })
 })
 
 describe('copy follows the campaign strategy', () => {
