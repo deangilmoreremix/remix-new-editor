@@ -465,7 +465,14 @@ function coversText(u: ShapeLayer, l: TextLayer): boolean {
   const cx = u.x + u.w / 2
   const cy = u.y + u.h / 2
   const a = -toRad(u.rotation || 0)
-  const corners: Array<[number, number]> = [[l.x, l.y], [l.x + l.w, l.y], [l.x, l.y + l.h], [l.x + l.w, l.y + l.h]]
+  // The text is rotated about its own centre, so its corners move before they are tested against the shape.
+  const tcx = l.x + l.w / 2
+  const tcy = l.y + l.h / 2
+  const tr = toRad(l.rotation || 0)
+  const rot = ([px, py]: [number, number]): [number, number] => [tcx + (px - tcx) * Math.cos(tr) - (py - tcy) * Math.sin(tr), tcy + (px - tcx) * Math.sin(tr) + (py - tcy) * Math.cos(tr)]
+  // Only rectangles and circles are known exactly; any other shape (burst, star…) does not paint its whole box, so it is never taken as a full cover.
+  if (u.shape !== 'circle' && u.shape !== 'rect') return false
+  const corners = ([[l.x, l.y], [l.x + l.w, l.y], [l.x, l.y + l.h], [l.x + l.w, l.y + l.h]] as Array<[number, number]>).map(rot)
   return corners.every(([px, py]) => {
     const dx = px - cx
     const dy = py - cy

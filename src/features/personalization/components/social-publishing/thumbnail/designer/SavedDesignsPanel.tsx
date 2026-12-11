@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Save, Trash2 } from 'lucide-react';
 import type { DesignProject } from './model';
 import { chip, inputStyle } from './designerUi';
-import { clerkUserId, deleteDesign, listDesigns, noteDeleted, restoreBrandFonts, saveDesign, syncDesigns, type DesignRemote, type SavedDesign } from './personalized';
+import { clerkUserId, deleteDesign, listDesigns, noteDeleted, resetForAccount, restoreBrandFonts, saveDesign, syncDesigns, type DesignRemote, type SavedDesign } from './personalized';
 
 interface Props { project: DesignProject; onOpen: (project: DesignProject) => void; /** The account copy. Left out where the app has no signed-in client: then designs stay in this browser. */ remote?: DesignRemote | null; /** Signed-in user id; defaults to the Clerk session. */ userId?: string | null }
 
@@ -16,6 +16,7 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
   const [error, setError] = useState<string | null>(null);
 
   const [cloud, setCloud] = useState<string | null>(null);
+  const [foreign, setForeign] = useState(false);
   const uid = userId === undefined ? clerkUserId() : userId;
   const online = !!remote && !!uid;
 
@@ -25,6 +26,7 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
     if (!remote || !uid) { setCloud(null); return; }
     setCloud('Syncing with your account…');
     const r = await syncDesigns({ remote, uid });
+    setForeign(!!r.foreign);
     if (r.error) setCloud(r.error);
     else setCloud(r.tooLarge ? `In your account. ${r.tooLarge} design${r.tooLarge === 1 ? ' is' : 's are'} too large to send and stay on this device.` : 'Saved to your account.');
     await refresh();
@@ -51,6 +53,9 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
       </div>
       <p className="text-[10px] text-white/40">{online ? 'Kept in this browser and in your account, so other devices can open them.' : 'Kept in this browser only (sign in to keep them in your account).'} Saving the same name again keeps the earlier versions.</p>
       {cloud && <p role="status" data-testid="saved-designs-cloud" className="text-[10px] text-white/50">{cloud}</p>}
+      {foreign && uid && (
+        <button type="button" data-testid="saved-designs-reset" onClick={async () => { await resetForAccount(uid); setForeign(false); await refresh(); void sync(); }} className="rounded-lg px-2 py-1 text-[10px] text-white/80" style={chip(false)}>Start over with this account (clears the designs saved here)</button>
+      )}
       {note && <p role="status" className="text-[10px] text-emerald-300">{note}</p>}
       {error && <p role="alert" className="text-[10px] text-amber-300">{error}</p>}
       {list.length === 0 ? <p className="text-[10px] text-white/40">Nothing saved yet.</p> : (
@@ -58,7 +63,11 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
           {list.map((d) => (
             <li key={d.id} className="flex items-center gap-1.5 text-[11px] text-white/70">
               <button type="button" onClick={async () => { if (d.fonts) await restoreBrandFonts(d.fonts); onOpen(structuredClone(d.project)); }} className="min-w-0 flex-1 truncate rounded-lg px-2 py-1 text-left hover:bg-white/10" title="Open this version">{d.name} <span className="text-white/40">· {d.width}×{d.height} · {when(d.at)}</span></button>
-              <button type="button" aria-label={`Delete ${d.name}`} onClick={async () => { await deleteDesign(d.id); if (online) await noteDeleted(d.id); await refresh(); void sync(); }} className="rounded-lg p-1 text-white/50 hover:bg-white/10"><Trash2 size={12} /></button>
+              <button type="button" aria-label={`Delete ${d.name}`} onClick={async () => {
+                // Record the delete first: if that fails the design stays, instead of coming back from the account later.
+                if (online && !(await noteDeleted(d.id))) { setError('The delete could not be recorded, so the design was kept. Try again.'); return; }
+                await deleteDesign(d.id); await refresh(); void sync();
+              }} className="rounded-lg p-1 text-white/50 hover:bg-white/10"><Trash2 size={12} /></button>
             </li>
           ))}
         </ul>

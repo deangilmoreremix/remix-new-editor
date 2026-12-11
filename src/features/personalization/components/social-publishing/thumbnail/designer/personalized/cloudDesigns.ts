@@ -6,11 +6,12 @@
  * A design too big for the table (large embedded pictures) stays on this device and is counted, never sent half-way.
  */
 import type { DesignProject } from '../model'
-import { applyRemoteDesigns, designStore, listDesigns, type SavedDesign } from './savedDesigns'
+import { applyRemoteDesigns, clearDesigns, designStore, listDesigns, type SavedDesign } from './savedDesigns'
 import type { HistoryKV } from './exportHistory'
 
 export const CLOUD_MAX_BYTES = 2_800_000
 const TOMBSTONES = 'thumbnail-design-tombstones'
+const OWNER = 'thumbnail-designs-owner'
 
 export interface DesignRow { id: string; name: string; width: number; height: number; project: { project: DesignProject; fonts?: Record<string, string> } | Record<string, never>; updated_at: string; deleted_at: string | null }
 export interface DesignRemote {
@@ -18,7 +19,7 @@ export interface DesignRemote {
   upsert(uid: string, rows: DesignRow[]): Promise<void>
 }
 
-export interface SyncResult { pushed: number; pulled: number; removed: number; tooLarge: number; error?: string }
+export interface SyncResult { pushed: number; pulled: number; removed: number; tooLarge: number; error?: string; /** This browser's saved designs belong to another account; nothing was sent or pulled. */ foreign?: boolean }
 
 const sizeOf = (d: SavedDesign): number => { try { return JSON.stringify({ project: d.project, fonts: d.fonts }).length } catch { return Infinity } }
 
@@ -51,9 +52,17 @@ export function appRemote(loadClient: (uid: string) => Promise<any>): DesignRemo
   return {
     async list(uid) {
       const c = await loadClient(uid)
-      const { data, error } = await c.from('thumbnail_designs').select('id, name, width, height, project, updated_at, deleted_at').eq('clerk_user_id', uid).order('updated_at', { ascending: false }).limit(400)
-      if (error) throw new Error(error.message || 'list failed')
-      return Array.isArray(data) ? data : []
+      // Page through everything (stable order): delete markers count toward a page, so one window of 400 could hide live designs.
+      const all: DesignRow[] = []
+      const PAGE = 500
+      for (let from = 0; from < PAGE * 20; from += PAGE) {
+        const { data, error } = await c.from('thumbnail_designs').select('id, name, width, height, project, updated_at, deleted_at').eq('clerk_user_id', uid).order('updated_at', { ascending: false }).order('id', { ascending: true }).range(from, from + PAGE - 1)
+        if (error) throw new Error(error.message || 'list failed')
+        const page = Array.isArray(data) ? data : []
+        all.push(...page)
+        if (page.length < PAGE) break
+      }
+      return all
     },
     async upsert(uid, rows) {
       const c = await loadClient(uid)
@@ -70,18 +79,29 @@ export function appRemote(loadClient: (uid: string) => Promise<any>): DesignRemo
 const readTombs = async (kv: HistoryKV): Promise<Record<string, number>> => { try { const t = await kv.get(TOMBSTONES); return t && typeof t === 'object' ? (t as Record<string, number>) : {} } catch { return {} } }
 
 /** Remembers a delete so the next sync tells the account (and so the other devices). Call it after deleting locally. */
-export async function noteDeleted(id: string, at = Date.now(), kv?: HistoryKV): Promise<void> {
+export async function noteDeleted(id: string, at = Date.now(), kv?: HistoryKV): Promise<boolean> {
+  try {
+    const store = kv ?? (await designStore())
+    return await changeTombs(store, (t) => { t[id] = at })
+  } catch { return false }
+}
+
+/** Starts this browser's saved designs over for the signed-in account: clears what an earlier account left here. Only on the user's say-so. */
+export async function resetForAccount(uid: string, kv?: HistoryKV): Promise<void> {
   const store = kv ?? (await designStore())
-  await changeTombs(store, (t) => { t[id] = at })
+  await store.set(TOMBSTONES, {})
+  await clearDesigns(store)
+  await store.set(OWNER, uid)
 }
 
 /** Reads and writes the tombstones in one step where the store allows it, so two quick deletes cannot lose one. */
-async function changeTombs(kv: HistoryKV, change: (t: Record<string, number>) => void): Promise<void> {
+async function changeTombs(kv: HistoryKV, change: (t: Record<string, number>) => void): Promise<boolean> {
   const next = (raw: unknown) => { const t = raw && typeof raw === 'object' ? { ...(raw as Record<string, number>) } : {}; change(t); return t }
   try {
-    if (kv.update) { await kv.update(TOMBSTONES, next); return }
-    await kv.set(TOMBSTONES, next(await kv.get(TOMBSTONES)))
-  } catch { /* ignore */ }
+    if (kv.update) await kv.update(TOMBSTONES, next)
+    else await kv.set(TOMBSTONES, next(await kv.get(TOMBSTONES)))
+    return true
+  } catch { return false }
 }
 
 /**
@@ -94,6 +114,11 @@ export async function syncDesigns(opts: { remote: DesignRemote | null; uid?: str
   if (!opts.remote || !uid) return out
   try {
     const kv = opts.kv ?? (await designStore())
+    // Designs cached here by another account must never be sent to this one; the user starts over explicitly.
+    const owner = await kv.get(OWNER).catch(() => null)
+    if (typeof owner === 'string' && owner && owner !== uid) {
+      return { ...out, foreign: true, error: 'The saved designs in this browser belong to another account, so they are not synced to this one.' }
+    }
     const rows = await opts.remote.list(uid)
     const byId = new Map(rows.map((r) => [r.id, r]))
     const tombs = await readTombs(kv)
@@ -102,16 +127,23 @@ export async function syncDesigns(opts: { remote: DesignRemote | null; uid?: str
     const removeIds = rows.filter((r) => r.deleted_at).map((r) => r.id)
     const add = rows.map(fromRow).filter((d): d is SavedDesign => !!d && !tombs[d.id])
     const push: DesignRow[] = []
+    const deviceOnly = new Set<string>()
     for (const d of local) {
       if (byId.has(d.id) || tombs[d.id]) continue
-      if (sizeOf(d) > CLOUD_MAX_BYTES) { out.tooLarge += 1; continue }
+      if (sizeOf(d) > CLOUD_MAX_BYTES) { out.tooLarge += 1; deviceOnly.add(d.id); continue }
       push.push(toRow(d))
     }
-    for (const [id, at] of Object.entries(tombs)) push.push(tombRow(id, at))
+    // A delete is stamped no earlier than the stored revision, so a device with a fast clock cannot make it lose.
+    const tombPush = Object.entries(tombs).map(([id, at]) => tombRow(id, Math.max(at, (Date.parse(byId.get(id)?.updated_at ?? '') || 0) + 1)))
 
+    // Deletes go first and on their own, so a live design the account refuses (limit reached) cannot roll them back.
+    if (tombPush.length) await opts.remote.upsert(uid, tombPush)
     if (push.length) await opts.remote.upsert(uid, push)
-    out.pushed = push.filter((r) => !r.deleted_at).length
-    await applyRemoteDesigns(add, removeIds, kv)
+    await kv.set(OWNER, uid)
+    out.pushed = push.length
+    // A design deleted while this sync ran must not come back with the merge.
+    const nowTombs = await readTombs(kv)
+    await applyRemoteDesigns(add.filter((d) => !nowTombs[d.id]), removeIds, kv, deviceOnly)
     out.pulled = add.filter((d) => !local.some((l) => l.id === d.id)).length
     out.removed = removeIds.filter((id) => local.some((l) => l.id === id)).length
     // Forget only the deletes that were just sent; one made while this sync ran is kept for the next.

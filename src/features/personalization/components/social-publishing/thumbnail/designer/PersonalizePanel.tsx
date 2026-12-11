@@ -127,10 +127,14 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   };
 
   /** Text is fitted with the template's own fonts, so wait for them if they are still loading. */
+  const applyId = useRef(0);
   const apply = (tpl: ThumbTemplate) => {
+    const mine = ++applyId.current;
     if (templateFontsLoaded() || typeof FontFace === 'undefined') applyNow(tpl);
-    else void ensureTemplateFonts().then(() => applyNow(tpl));
+    // A newer click, or a change to the size, replaces this one: it must not land late and overwrite what was done since.
+    else void ensureTemplateFonts().then(() => { if (applyId.current === mine) applyNow(tpl); });
   };
+  useEffect(() => { applyId.current += 1; }, [width, height]);
   const applyNow = (tpl: ThumbTemplate) => {
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });

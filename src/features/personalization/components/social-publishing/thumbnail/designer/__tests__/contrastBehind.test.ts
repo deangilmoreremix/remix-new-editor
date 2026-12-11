@@ -27,6 +27,18 @@ describe('contrast is judged against the card under the text', () => {
     expect(textOn('#ffffff', 'rgba(255,255,255,0.94)', '#0f172a')).toHaveLength(1)
     expect(textOn('#ffffff', 'rgba(0,0,0,0.3)', '#0f172a')).toHaveLength(0)
   })
+  it('does not take a rotated text as covered by a box that only covers it unrotated', () => {
+    const p = createProject(1280, 720, { mode: 'solid', color: '#ffffff' })
+    p.layers.push({ ...makeShapeLayer(p, 'rect'), x: 100, y: 100, w: 400, h: 120, fill: '#000000' })
+    p.layers.push({ ...makeTextLayer(p, 'headline', 'Hello'), x: 100, y: 100, w: 400, h: 120, rotation: 90, color: '#ffffff', strokeWidth: 0 })
+    expect(designChecks(p, heuristicMeasure).filter((w) => w.id === 'low-contrast')).toHaveLength(1)
+  })
+  it('does not take a burst as covering the corners of its box', () => {
+    const p = createProject(1280, 720, { mode: 'solid', color: '#ffffff' })
+    p.layers.push({ ...makeShapeLayer(p, 'burst'), x: 100, y: 100, w: 600, h: 300, fill: '#000000' })
+    p.layers.push({ ...makeTextLayer(p, 'headline', 'Hi'), x: 110, y: 110, w: 120, h: 60, color: '#ffffff', strokeWidth: 0 })
+    expect(designChecks(p, heuristicMeasure).filter((w) => w.id === 'low-contrast')).toHaveLength(1)
+  })
   it('does not treat a circle that misses the text as covering it', () => {
     const p = createProject(1280, 720, { mode: 'solid', color: '#ffffff' })
     p.layers.push({ ...makeShapeLayer(p, 'circle'), x: 100, y: 100, w: 200, h: 200, fill: '#000000' })

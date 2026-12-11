@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, noteDeleted, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow } from '..'
+import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, noteDeleted, resetForAccount, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow } from '..'
 import { createProject } from '../../model'
 
 const fakeRemote = (seed: DesignRow[] = [], opts: { failList?: string; failUpsert?: string } = {}) => {
@@ -111,6 +111,46 @@ describe('cloud designs', () => {
     const r = await syncDesigns({ remote, uid: 'user_a', kv })
     expect(r.error).toBeTruthy()
     expect(r.error).toMatch(/too large to sync/)
+  })
+  it("never sends another account's cached designs; starting over is an explicit step", async () => {
+    const kv = memoryHistoryKV()
+    await saveDesign('A design', proj(), kv, 1_000)
+    const a = fakeRemote()
+    await syncDesigns({ remote: a.remote, uid: 'user_a', kv })
+    const b = fakeRemote()
+    const r = await syncDesigns({ remote: b.remote, uid: 'user_b', kv })
+    expect(r.foreign).toBe(true)
+    expect(b.writes).toHaveLength(0)
+    expect(b.rows.size).toBe(0)
+    await resetForAccount('user_b', kv)
+    expect(await listDesigns(kv)).toHaveLength(0)
+    expect((await syncDesigns({ remote: b.remote, uid: 'user_b', kv })).foreign).toBeUndefined()
+  })
+  it('sends deletes in their own request before new designs, stamped no earlier than the stored revision', async () => {
+    const kv = memoryHistoryKV()
+    const fast = Date.now() + 5 * 60_000
+    const old = await saveDesign('Fast clock', proj(), kv, fast)
+    if (!old.ok) throw new Error('save')
+    const { remote, writes } = fakeRemote([toRow(old.design)])
+    await deleteDesign(old.design.id, kv)
+    await noteDeleted(old.design.id, Date.now(), kv)
+    await saveDesign('New one', proj(), kv, Date.now())
+    await syncDesigns({ remote, uid: 'user_a', kv })
+    expect(writes).toHaveLength(2)
+    expect(writes[0].every((r) => r.deleted_at)).toBe(true)
+    expect(Date.parse(writes[0][0].updated_at)).toBeGreaterThan(fast)
+    expect(writes[1].every((r) => !r.deleted_at)).toBe(true)
+  })
+  it('keeps a device-only (too large) design when remote designs fill the limit', async () => {
+    const kv = memoryHistoryKV()
+    const big = createProject(10, 10); (big.background as { imageSrc?: string }).imageSrc = 'data:image/png;base64,' + 'A'.repeat(CLOUD_MAX_BYTES + 10)
+    const huge = await saveDesign('Huge', big, kv, 1)
+    if (!huge.ok) throw new Error('save')
+    const other = memoryHistoryKV()
+    const seed: DesignRow[] = []
+    for (let i = 0; i < 40; i++) { const m = await saveDesign(`Remote ${i}`, proj(), other, 1_000 + i); if (m.ok) seed.push(toRow(m.design)) }
+    await syncDesigns({ remote: fakeRemote(seed).remote, uid: 'user_a', kv })
+    expect((await listDesigns(kv)).some((d) => d.id === huge.design.id)).toBe(true)
   })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()

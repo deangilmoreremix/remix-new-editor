@@ -84,17 +84,26 @@ export function deleteDesign(id: string, kv?: HistoryKV): Promise<void> {
 }
 
 /** Adds designs that came from the cloud copy and drops ones deleted elsewhere, in one read-and-write. Newest first, same limits as a local save. */
-export function applyRemoteDesigns(add: SavedDesign[], removeIds: string[], kv?: HistoryKV): Promise<void> {
+export function applyRemoteDesigns(add: SavedDesign[], removeIds: string[], kv?: HistoryKV, keep: ReadonlySet<string> = new Set()): Promise<void> {
   return serial(async () => {
     const store = kv ?? (await defaultKV())
     await mutate(store, (all) => {
       const drop = new Set(removeIds)
       const have = new Set(all.map((d) => d.id))
       const merged = [...all.filter((d) => !drop.has(d.id)), ...add.filter((d) => !have.has(d.id) && !drop.has(d.id) && ok(d))].sort((a, b) => b.at - a.at)
+      // Designs that exist only on this device (too large for the account) are protected from both limits; remote ones fill the rest.
+      const kept = merged.filter((d) => keep.has(d.id))
+      const rest = merged.filter((d) => !keep.has(d.id))
       const seen = new Map<string, number>()
-      return merged.filter((d) => { const n = (seen.get(d.name) ?? 0) + 1; seen.set(d.name, n); return n <= REVISIONS_PER_NAME }).slice(0, SAVED_LIMIT)
+      const fit = rest.filter((d) => { const n = (seen.get(d.name) ?? 0) + 1; seen.set(d.name, n); return n <= REVISIONS_PER_NAME }).slice(0, Math.max(0, SAVED_LIMIT - kept.length))
+      return [...kept, ...fit].sort((a, b) => b.at - a.at)
     })
   })
+}
+
+/** Empties this browser's saved designs (used when a different account signs in and the user chooses to start over). */
+export function clearDesigns(kv?: HistoryKV): Promise<void> {
+  return serial(async () => { const store = kv ?? (await defaultKV()); await mutate(store, () => []) })
 }
 
 /** The browser store used for saved designs (also holds the pending cloud deletes). */
