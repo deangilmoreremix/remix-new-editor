@@ -241,11 +241,13 @@ export function FreeStylesSection() {
         <p class="text-4xl font-black text-white">${escapeHtml(c.value)}</p>
         <p class="mt-1 text-sm font-bold text-white/90">${escapeHtml(c.label)}</p>
         <p class="mt-1 text-xs leading-5 text-white/65">${escapeHtml(c.note)}</p>`;
+      const cue = `<p class="mt-3 text-xs font-bold text-[#d9ff00]" data-tile-cue>See what\u2019s inside <span aria-hidden="true" class="inline-block transition group-hover:translate-x-1">\u2192</span></p>`;
       const target = TILE_TAB[c.id];
-      // Every tile is a button, so every tile wears the site's lime button outline (the look the first three tiles always had); the open one gets the full lime.
+      // Tiles rest as plain rounded cards; the yellow outline marks only the tile that is open. The cue line is what tells a visitor to click.
+      const cardLook = ' !rounded-2xl !border-transparent !bg-transparent hover:!border-white/35';
       return `<li class="rounded-2xl border border-white/10 bg-white/[0.03]">${
         target
-          ? `<button type="button" data-open-tab="${target[0]}"${target[1] ? ` data-open-group="${target[1]}"` : ''} class="block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 aria-pressed:!border-[#d9ff00] aria-pressed:bg-white/[0.06]">${body}</button>`
+          ? `<button type="button" data-open-tab="${target[0]}"${target[1] ? ` data-open-group="${target[1]}"` : ''} class="group block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 aria-pressed:!border-[#d9ff00] aria-pressed:bg-white/[0.06]${cardLook}">${body}${cue}</button>`
           : `<div class="p-5">${body}</div>`
       }</li>`;
     })
@@ -258,6 +260,7 @@ export function FreeStylesSection() {
         <h2 id="free-styles-heading" class="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white md:text-4xl lg:text-5xl">Endless ways to make one video yours.</h2>
         <p class="mt-5 text-base leading-relaxed text-gray-400 md:text-lg">Pick a layout, a photo style, a look, captions, scenes and animated designs in the Personalization modal. The video is rendered right in your browser, so there is no sign-up, no upload to a server and no render credits.</p>
       </div>
+      <p class="mb-4 text-center text-sm font-semibold text-white/70">Tap a square to see everything inside.</p>
       <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-label="What you can mix">${tiles}</ul>
       <div class="mt-16">
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Style gallery" data-tabs></div>
@@ -299,7 +302,11 @@ export function FreeStylesSection() {
     return group !== 'all' ? items.filter((l) => l.group === group) : items;
   }
 
+  // Nothing is outlined until the visitor opens something: the gallery shows Captions at first, but no tile is picked.
+  let engaged = false;
+
   function openTab(next, nextGroup = 'all') {
+    engaged = true;
     stopSound();
     tab = next;
     group = nextGroup;
@@ -310,7 +317,7 @@ export function FreeStylesSection() {
   function renderChrome() {
     // The tile that belongs to the open tab (and group) lights up, just like its pill.
     section.querySelectorAll('[data-open-tab]').forEach((el) => {
-      const on = el.getAttribute('data-open-tab') === tab && (el.getAttribute('data-open-group') || 'all') === group;
+      const on = engaged && el.getAttribute('data-open-tab') === tab && (el.getAttribute('data-open-group') || 'all') === group;
       el.setAttribute('aria-pressed', String(on));
     });
     tabsHost.replaceChildren();

@@ -91,6 +91,19 @@ describe('Made free in your browser landing section', () => {
     expect(cards()).toHaveLength(n('logos'));
   });
 
+  it('tells visitors what to click: every tile carries a cue, and none is lit until one is opened', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    expect(s.textContent).toContain('Tap a square to see everything inside.');
+    const tiles = [...s.querySelectorAll('ul[aria-label="What you can mix"] button[data-open-tab]')];
+    expect(tiles).toHaveLength(COUNTS.length);
+    for (const b of tiles) expect(b.querySelector('[data-tile-cue]')?.textContent, b.textContent).toContain('See what');
+    const lit = () => tiles.filter((b) => b.getAttribute('aria-pressed') === 'true');
+    expect(lit()).toHaveLength(0); // Captions is showing, but nothing is outlined until the visitor clicks
+    tiles[3].click();
+    expect(lit()).toEqual([tiles[3]]);
+  });
+
   it('the tile of the open pill lights up, and only that tile', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
