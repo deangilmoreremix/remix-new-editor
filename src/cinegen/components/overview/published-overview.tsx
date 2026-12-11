@@ -16,6 +16,7 @@ const OPEN_RETARGET_PROJECT = 'remix_open_retarget_project'; // set by a studio'
 
 export function PublishedOverview({ onOpenProject, onPublish }: { onOpenProject?: (id: string) => void; onPublish?: () => void }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const [toast, setToast] = useState(''); // a button's failure ("Project not found", ...) used to vanish: nothing showed it
   const [refresh, setRefresh] = useState(0); // bumped when a video is turned on for Retarget, so its card appears
   // Callers pass inline functions that change on every render. Held in refs, so a re-render of the parent does not rebuild the panel:
   // rebuilding it dropped the Retarget view a studio's button had just asked for (the request is used up by the first panel).
@@ -28,7 +29,7 @@ export function PublishedOverview({ onOpenProject, onPublish }: { onOpenProject?
     const host = hostRef.current;
     if (!host) return undefined;
     const open = (id: string) => (openRef.current ? openRef.current(id) : window.dispatchEvent(new CustomEvent(OPEN_PROJECT_EVENT, { detail: { id } })));
-    const panel = renderProjectsPanel(host, createOverviewDeps({ onOpenProject: open, onPublish: hasPublish ? () => publishRef.current?.() : undefined }));
+    const panel = renderProjectsPanel(host, createOverviewDeps({ onOpenProject: open, onToast: (m: string) => setToast(m), onPublish: hasPublish ? () => publishRef.current?.() : undefined }));
     // The header bell lands here (home screen) on the project with the most unread alerts.
     const showAlerts = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } void panel.openMostUnread?.(); };
     try { if (sessionStorage.getItem(OPEN_FLAG)) showAlerts(); } catch { /* storage unavailable */ }
@@ -40,5 +41,5 @@ export function PublishedOverview({ onOpenProject, onPublish }: { onOpenProject?
     window.addEventListener('remix:open-projects', showAlerts);
     return () => { window.removeEventListener('remix:open-projects', showAlerts); panel.destroy?.(); };
   }, [hasPublish, refresh]);
-  return <div className="cg-analytics cg-analytics--embedded" data-testid="published-overview"><ExternalVideoCard onAdded={() => setRefresh((n) => n + 1)} /><UnlinkedVideos onEnabled={() => setRefresh((n) => n + 1)} /><div ref={hostRef} className="prj-root-host" /></div>;
+  return <div className="cg-analytics cg-analytics--embedded" data-testid="published-overview">{toast && <p className="cg-analytics__toast" role="alert" data-testid="overview-toast">{toast}</p>}<ExternalVideoCard onAdded={() => setRefresh((n) => n + 1)} /><UnlinkedVideos onEnabled={() => setRefresh((n) => n + 1)} /><div ref={hostRef} className="prj-root-host" /></div>;
 }
