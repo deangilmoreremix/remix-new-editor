@@ -235,4 +235,17 @@ describe('review fixes (#524)', () => {
     await pending;
     expect(urls(list)).toEqual(['https://cdn.test/a.mp4']); // still shown, waiting to be sent
   });
+
+  it('a hung account write does not block later saves', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    h.state.user = 'user_C'; // its own account: the test above leaves user_A's write hung
+    h.state.hangInsert = true;
+    saveToContent({ url: 'https://cdn.test/a.mp4' }); // this write never finishes
+    await vi.advanceTimersByTimeAsync(0);
+    h.state.hangInsert = false;
+    saveToContent({ url: 'https://cdn.test/b.mp4' }); // queued behind it
+    await vi.advanceTimersByTimeAsync(SYNC_WAIT_MS);
+    expect(urls(h.state.rows)).toEqual(['https://cdn.test/a.mp4', 'https://cdn.test/b.mp4']);
+    expect(JSON.parse(localStorage.getItem('sv_saved_content:user_C') || '[]')).toEqual([]); // nothing left waiting
+  });
 });

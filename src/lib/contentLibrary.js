@@ -98,11 +98,19 @@ export function fromSavedRow(row) {
   return { ...row, prompt: row.title || '', model: row.description || '' };
 }
 
+/** Settles with `work`, or with `false` after SYNC_WAIT_MS, so a hung request never holds up what waits on it. */
+function withinSyncWait(work) {
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(false), SYNC_WAIT_MS); });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
 // One write to the account at a time per account: a second call waits for the first, then sends only what is still
-// waiting, so a save followed straight away by a load can't insert the same item twice.
+// waiting, so a save followed straight away by a load can't insert the same item twice. Each write gets SYNC_WAIT_MS
+// before the next may start; a hung write's items stay queued, and the existing-URL check stops a late insert duplicating.
 const inFlight = new Map();
 function sendSaved(ownerId) {
-  const next = (inFlight.get(ownerId) || Promise.resolve()).then(() => sendSavedOnce(ownerId));
+  const next = (inFlight.get(ownerId) || Promise.resolve()).then(() => withinSyncWait(sendSavedOnce(ownerId)));
   inFlight.set(ownerId, next);
   next.finally(() => { if (inFlight.get(ownerId) === next) inFlight.delete(ownerId); });
   return next;
@@ -162,12 +170,11 @@ export function saveToContent({ url, type, prompt = '', model = '', studio = '',
   };
   list.unshift(entry);
   writeList(key, list);
-  const owner = savedOwner();
+  const ownerId = savedOwner();
   // Saved again after a removal that hadn't reached the account yet: don't delete it after all.
-  if (owner) writeList(deletedKey(owner), readList(deletedKey(owner)).filter((u) => u !== url));
+  if (ownerId) writeList(deletedKey(ownerId), readList(deletedKey(ownerId)).filter((u) => u !== url));
   notify();
   // Signed in: the account keeps it (the entry stays queued here until that write succeeds).
-  const ownerId = savedOwner();
   if (ownerId && source === 'saved') void sendSaved(ownerId).then(notify);
   return entry;
 }
@@ -200,8 +207,7 @@ export function removeSavedContent(idOrUrl) {
   if (ownerId && urls.size) {
     urls.forEach((u) => accountUrls.delete(u));
     // Queued first, so a failed delete is retried on the next load and the item stays hidden until it goes through.
-    const queued = readList(deletedKey(ownerId));
-    writeList(deletedKey(ownerId), [...queued, ...[...urls].filter((u) => !queued.includes(u))]);
+    writeList(deletedKey(ownerId), [...new Set([...readList(deletedKey(ownerId)), ...urls])]);
     void sendDeletes(ownerId).then(notify);
   }
   notify();
@@ -213,10 +219,7 @@ export async function listContentLibrary() {
   if (!ownerId) return readList(SAVED_KEY);
   claimBrowserList(ownerId);
   // Send what this browser still owes the account, but never let a hung request keep Content from loading.
-  await Promise.race([
-    Promise.all([sendSaved(ownerId), sendDeletes(ownerId)]),
-    new Promise((resolve) => { setTimeout(resolve, SYNC_WAIT_MS); }),
-  ]);
+  await withinSyncWait(Promise.all([sendSaved(ownerId), sendDeletes(ownerId)]));
   const removed = new Set(readList(deletedKey(ownerId)));
   const waiting = readList(pendingKey(ownerId)).filter((i) => !removed.has(i.url));
   const { data, error } = await supabase
