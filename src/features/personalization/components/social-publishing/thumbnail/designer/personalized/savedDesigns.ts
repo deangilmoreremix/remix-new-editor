@@ -82,3 +82,20 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
 export function deleteDesign(id: string, kv?: HistoryKV): Promise<void> {
   return serial(async () => { try { const store = kv ?? (await defaultKV()); await mutate(store, (all) => all.filter((d) => d.id !== id)) } catch { /* ignore */ } })
 }
+
+/** Adds designs that came from the cloud copy and drops ones deleted elsewhere, in one read-and-write. Newest first, same limits as a local save. */
+export function applyRemoteDesigns(add: SavedDesign[], removeIds: string[], kv?: HistoryKV): Promise<void> {
+  return serial(async () => {
+    const store = kv ?? (await defaultKV())
+    await mutate(store, (all) => {
+      const drop = new Set(removeIds)
+      const have = new Set(all.map((d) => d.id))
+      const merged = [...all.filter((d) => !drop.has(d.id)), ...add.filter((d) => !have.has(d.id) && !drop.has(d.id) && ok(d))].sort((a, b) => b.at - a.at)
+      const seen = new Map<string, number>()
+      return merged.filter((d) => { const n = (seen.get(d.name) ?? 0) + 1; seen.set(d.name, n); return n <= REVISIONS_PER_NAME }).slice(0, SAVED_LIMIT)
+    })
+  })
+}
+
+/** The browser store used for saved designs (also holds the pending cloud deletes). */
+export const designStore = defaultKV

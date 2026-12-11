@@ -1,0 +1,114 @@
+/**
+ * Cloud copy of the saved designs (table `thumbnail_designs`, owner-only access for the signed-in user). The browser copy
+ * stays the first place a design is saved and keeps working signed out or offline; when a sign-in exists a design is also
+ * sent to the account and the other devices' designs are pulled in. Each save is its own revision (its own id), so the
+ * merge is a union by id; a delete travels as a tombstone so a design removed on one device is removed on the others.
+ * A design too big for the table (large embedded pictures) stays on this device and is counted, never sent half-way.
+ */
+import type { DesignProject } from '../model'
+import { applyRemoteDesigns, designStore, listDesigns, type SavedDesign } from './savedDesigns'
+import type { HistoryKV } from './exportHistory'
+
+export const CLOUD_MAX_BYTES = 2_800_000
+const TOMBSTONES = 'thumbnail-design-tombstones'
+
+export interface DesignRow { id: string; name: string; width: number; height: number; project: { project: DesignProject; fonts?: Record<string, string> } | Record<string, never>; updated_at: string; deleted_at: string | null }
+export interface DesignRemote {
+  list(uid: string): Promise<DesignRow[]>
+  upsert(uid: string, rows: DesignRow[]): Promise<void>
+}
+
+export interface SyncResult { pushed: number; pulled: number; removed: number; tooLarge: number; error?: string }
+
+const sizeOf = (d: SavedDesign): number => { try { return JSON.stringify({ project: d.project, fonts: d.fonts }).length } catch { return Infinity } }
+
+export const toRow = (d: SavedDesign): DesignRow => ({ id: d.id, name: d.name.slice(0, 120), width: d.width, height: d.height, project: { project: d.project, ...(d.fonts ? { fonts: d.fonts } : {}) }, updated_at: new Date(d.at).toISOString(), deleted_at: null })
+const tombRow = (id: string, at: number): DesignRow => ({ id, name: 'Deleted design', width: 16, height: 16, project: {}, updated_at: new Date(at).toISOString(), deleted_at: new Date(at).toISOString() })
+
+export function fromRow(r: DesignRow): SavedDesign | null {
+  const wrap = r?.project as { project?: DesignProject; fonts?: Record<string, string> } | undefined
+  const project = wrap?.project
+  if (!r || r.deleted_at || !project || !Array.isArray(project.layers) || typeof r.id !== 'string') return null
+  const at = Date.parse(r.updated_at)
+  if (!Number.isFinite(at)) return null
+  return { id: r.id, name: String(r.name || 'Untitled thumbnail'), at, width: Number(r.width) || project.width, height: Number(r.height) || project.height, project, ...(wrap?.fonts ? { fonts: wrap.fonts } : {}) }
+}
+
+const SYNC_ERRORS: Array<[RegExp, string]> = [
+  [/PGRST205|42P01|Could not find the table|does not exist/i, 'Cloud saving is not set up on the server yet. Your designs are still saved in this browser.'],
+  [/JWT|permission|row-level|401|403/i, 'Sign in again to keep your designs in your account. They are still saved in this browser.'],
+  [/limit of 200/i, 'Your account already holds 200 saved designs. Delete some to save more online. They are still saved in this browser.'],
+]
+const explain = (e: unknown): string => {
+  const m = String((e as Error)?.message || e || '')
+  return SYNC_ERRORS.find(([re]) => re.test(m))?.[1] ?? 'Cloud saving failed. Your designs are still saved in this browser.'
+}
+
+export const clerkUserId = (): string | null => { try { return (globalThis as { Clerk?: { user?: { id?: string } } }).Clerk?.user?.id || null } catch { return null } }
+
+/** The table through the app's signed-in client; null where the app has no such client (the browser copy is then all there is). */
+export function appRemote(loadClient: (uid: string) => Promise<any>): DesignRemote {
+  return {
+    async list(uid) {
+      const c = await loadClient(uid)
+      const { data, error } = await c.from('thumbnail_designs').select('id, name, width, height, project, updated_at, deleted_at').eq('clerk_user_id', uid).order('updated_at', { ascending: false }).limit(400)
+      if (error) throw new Error(error.message || 'list failed')
+      return Array.isArray(data) ? data : []
+    },
+    async upsert(uid, rows) {
+      const c = await loadClient(uid)
+      let first: unknown = null
+      for (let i = 0; i < rows.length; i += 10) {
+        const { error } = await c.from('thumbnail_designs').upsert(rows.slice(i, i + 10).map((r) => ({ ...r, clerk_user_id: uid })), { onConflict: 'clerk_user_id,id' })
+        if (error && !first) first = error
+      }
+      if (first) throw first
+    },
+  }
+}
+
+const readTombs = async (kv: HistoryKV): Promise<Record<string, number>> => { try { const t = await kv.get(TOMBSTONES); return t && typeof t === 'object' ? (t as Record<string, number>) : {} } catch { return {} } }
+const writeTombs = async (kv: HistoryKV, t: Record<string, number>) => { try { await kv.set(TOMBSTONES, t) } catch { /* ignore */ } }
+
+/** Remembers a delete so the next sync tells the account (and so the other devices). Call it after deleting locally. */
+export async function noteDeleted(id: string, at = Date.now(), kv?: HistoryKV): Promise<void> {
+  const store = kv ?? (await designStore())
+  const t = await readTombs(store); t[id] = at; await writeTombs(store, t)
+}
+
+/**
+ * Brings this browser and the account into step: sends designs the account lacks, sends pending deletes, pulls designs
+ * made on other devices and drops the ones deleted there. Never throws: a failure is reported and the browser copy is untouched.
+ */
+export async function syncDesigns(opts: { remote: DesignRemote | null; uid?: string | null; kv?: HistoryKV }): Promise<SyncResult> {
+  const out: SyncResult = { pushed: 0, pulled: 0, removed: 0, tooLarge: 0 }
+  const uid = opts.uid === undefined ? clerkUserId() : opts.uid
+  if (!opts.remote || !uid) return out
+  try {
+    const kv = opts.kv ?? (await designStore())
+    const rows = await opts.remote.list(uid)
+    const byId = new Map(rows.map((r) => [r.id, r]))
+    const tombs = await readTombs(kv)
+    const local = await listDesigns(kv)
+
+    const removeIds = rows.filter((r) => r.deleted_at).map((r) => r.id)
+    const add = rows.map(fromRow).filter((d): d is SavedDesign => !!d && !tombs[d.id])
+    const push: DesignRow[] = []
+    for (const d of local) {
+      if (byId.has(d.id) || tombs[d.id]) continue
+      if (sizeOf(d) > CLOUD_MAX_BYTES) { out.tooLarge += 1; continue }
+      push.push(toRow(d))
+    }
+    for (const [id, at] of Object.entries(tombs)) push.push(tombRow(id, at))
+
+    if (push.length) await opts.remote.upsert(uid, push)
+    out.pushed = push.filter((r) => !r.deleted_at).length
+    await applyRemoteDesigns(add, removeIds, kv)
+    out.pulled = add.filter((d) => !local.some((l) => l.id === d.id)).length
+    out.removed = removeIds.filter((id) => local.some((l) => l.id === id)).length
+    if (Object.keys(tombs).length) await writeTombs(kv, {})
+  } catch (e) {
+    out.error = explain(e)
+  }
+  return out
+}

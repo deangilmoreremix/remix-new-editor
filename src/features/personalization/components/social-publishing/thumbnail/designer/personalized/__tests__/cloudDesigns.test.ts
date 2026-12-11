@@ -1,0 +1,97 @@
+// @vitest-environment node
+import { describe, it, expect } from 'vitest'
+import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, noteDeleted, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow } from '..'
+import { createProject } from '../../model'
+
+const fakeRemote = (seed: DesignRow[] = [], opts: { failList?: string; failUpsert?: string } = {}) => {
+  const rows = new Map<string, DesignRow>(seed.map((r) => [r.id, r]))
+  const writes: DesignRow[][] = []
+  const remote: DesignRemote = {
+    async list() { if (opts.failList) throw new Error(opts.failList); return [...rows.values()] },
+    async upsert(_uid, batch) { if (opts.failUpsert) throw new Error(opts.failUpsert); writes.push(batch); for (const r of batch) { const old = rows.get(r.id); if (!old || Date.parse(r.updated_at) >= Date.parse(old.updated_at)) rows.set(r.id, r) } },
+  }
+  return { remote, rows, writes }
+}
+const proj = (w = 600, h = 338) => createProject(w, h)
+
+describe('cloud designs', () => {
+  it('sends a design the account lacks, and a second sync sends nothing again', async () => {
+    const kv = memoryHistoryKV()
+    const s = await saveDesign('Welcome Acme', proj(), kv, 1_000)
+    expect(s.ok).toBe(true)
+    const { remote, rows, writes } = fakeRemote()
+    const r1 = await syncDesigns({ remote, uid: 'user_a', kv })
+    expect(r1).toMatchObject({ pushed: 1, pulled: 0, removed: 0 })
+    expect(rows.size).toBe(1)
+    const r2 = await syncDesigns({ remote, uid: 'user_a', kv })
+    expect(r2.pushed).toBe(0)
+    expect(writes).toHaveLength(1)
+  })
+  it('pulls a design made on another device, and it reopens with the same layers', async () => {
+    const other = memoryHistoryKV()
+    const made = await saveDesign('From laptop', proj(1280, 720), other, 5_000)
+    if (!made.ok) throw new Error('save failed')
+    const remote = fakeRemote([toRow(made.design)])
+    const kv = memoryHistoryKV()
+    const r = await syncDesigns({ remote: remote.remote, uid: 'user_a', kv })
+    expect(r.pulled).toBe(1)
+    const list = await listDesigns(kv)
+    expect(list).toHaveLength(1)
+    expect(list[0]).toMatchObject({ name: 'From laptop', width: 1280, height: 720 })
+    expect(list[0].project.layers).toEqual(made.design.project.layers)
+  })
+  it('a delete on one device removes the design on the others and does not come back', async () => {
+    const a = memoryHistoryKV(); const b = memoryHistoryKV()
+    const made = await saveDesign('Temp', proj(), a, 2_000)
+    if (!made.ok) throw new Error('save failed')
+    const { remote, rows } = fakeRemote()
+    await syncDesigns({ remote, uid: 'u', kv: a })
+    await syncDesigns({ remote, uid: 'u', kv: b })
+    expect(await listDesigns(b)).toHaveLength(1)
+    await deleteDesign(made.design.id, a); await noteDeleted(made.design.id, 3_000, a)
+    await syncDesigns({ remote, uid: 'u', kv: a })
+    expect(rows.get(made.design.id)?.deleted_at).toBeTruthy()
+    const r = await syncDesigns({ remote, uid: 'u', kv: b })
+    expect(r.removed).toBe(1)
+    expect(await listDesigns(b)).toHaveLength(0)
+    await syncDesigns({ remote, uid: 'u', kv: a })
+    expect(await listDesigns(a)).toHaveLength(0) // not re-pulled
+  })
+  it('signed out or without a remote it does nothing and never throws', async () => {
+    const kv = memoryHistoryKV()
+    await saveDesign('Local only', proj(), kv, 1)
+    expect(await syncDesigns({ remote: null, uid: 'u', kv })).toEqual({ pushed: 0, pulled: 0, removed: 0, tooLarge: 0 })
+    const { remote, writes } = fakeRemote()
+    expect(await syncDesigns({ remote, uid: null, kv })).toMatchObject({ pushed: 0 })
+    expect(writes).toHaveLength(0)
+    expect(await listDesigns(kv)).toHaveLength(1)
+  })
+  it('keeps the browser copy and says why when the account cannot be reached', async () => {
+    const kv = memoryHistoryKV()
+    await saveDesign('Keep me', proj(), kv, 1)
+    for (const [msg, re] of [['JWT expired', /Sign in again/], ['relation "thumbnail_designs" does not exist', /not set up/], ['limit of 200 saved designs reached', /200/], ['boom', /Cloud saving failed/]] as const) {
+      const r = await syncDesigns({ remote: fakeRemote([], { failList: msg }).remote, uid: 'u', kv })
+      expect(r.error).toMatch(re)
+    }
+    const up = await syncDesigns({ remote: fakeRemote([], { failUpsert: 'row-level security' }).remote, uid: 'u', kv })
+    expect(up.error).toMatch(/Sign in again/)
+    expect(await listDesigns(kv)).toHaveLength(1)
+  })
+  it('a design too large for the table stays on this device and is counted', async () => {
+    const kv = memoryHistoryKV()
+    const big = proj()
+    const huge = 'data:image/png;base64,' + 'A'.repeat(CLOUD_MAX_BYTES + 10)
+    await saveDesign('Big', { ...big, background: { ...big.background, mode: 'image' as const, imageSrc: huge } } as any, kv, 1)
+    await saveDesign('Small', proj(), kv, 2)
+    const { remote, rows } = fakeRemote()
+    const r = await syncDesigns({ remote, uid: 'u', kv })
+    expect(r).toMatchObject({ pushed: 1, tooLarge: 1 })
+    expect([...rows.values()].map((x) => x.name)).toEqual(['Small'])
+    expect(await listDesigns(kv)).toHaveLength(2)
+  })
+  it('fromRow ignores deleted or damaged rows', () => {
+    expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()
+    expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: { project: {} as any }, updated_at: new Date().toISOString(), deleted_at: null })).toBeNull()
+    expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: { project: proj() }, updated_at: 'nope', deleted_at: null })).toBeNull()
+  })
+})

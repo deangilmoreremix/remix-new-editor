@@ -16,6 +16,7 @@ import ThumbnailVersions from '../thumbnail/ThumbnailVersions';
 import ThumbnailExtras, { type DesignerGraphic } from '../thumbnail/ThumbnailExtras';
 import { describeUsage } from '@ohb/shared/api/imageUsage';
 import ThumbnailDesigner, { type DesignerResult } from '../thumbnail/designer/ThumbnailDesigner';
+import { brandToThumbData } from '../thumbnail/designer/personalized';
 import type { CanvasAdjustments } from '../thumbnail/thumbnailPrompt';
 
 const ASPECT_PRESETS = [
@@ -405,6 +406,7 @@ export default function ThumbnailStep({
       {designing && (
         <ThumbnailDesigner
           initialProject={thumbnail.design}
+          personalization={asset.personalization ? brandToThumbData(asset.personalization) : undefined}
           backgroundImageUrl={activeImageUrl}
           aspectRatio={aspectRatio}
           headline={headline || copy.headline || ''}

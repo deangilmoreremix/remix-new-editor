@@ -64,6 +64,31 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [notice, setNotice] = useState<string | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
 
+  // Pictures that came with the business (logo, website screenshot, presenter, a product or service photo from the
+  // Personalization Modal or Asset Finder) load as if uploaded. One that cannot be loaded is named, never silently dropped.
+  useEffect(() => {
+    if (!initialData) return undefined;
+    const wanted: Array<[PicKey, string | undefined, string]> = [
+      ['logoUrl', initialData.logoUrl, 'logo'], ['screenshotUrl', initialData.screenshotUrl, 'website screenshot'], ['presenterUrl', initialData.presenterUrl, 'presenter photo'],
+      ['contactPhotoUrl', initialData.contactPhotoUrl, 'contact photo'], ['photo', initialData.photoUrls?.[0] || initialData.productUrls?.[0] || initialData.serviceUrls?.[0], 'business photo'],
+    ];
+    const todo = wanted.filter(([, src]) => !!src);
+    if (!todo.length) return undefined;
+    let live = true;
+    void Promise.all(todo.map(async ([key, src, label]) => {
+      try {
+        const img = await loadImage(src as string);
+        const sz = naturalSize(img);
+        if (live) setPics((p) => (p[key] ? p : { ...p, [key]: { src: src as string, w: sz.w, h: sz.h, img } }));
+        return null;
+      } catch { return label; }
+    })).then((failed) => {
+      const names = failed.filter(Boolean) as string[];
+      if (live && names.length) setError(`The business ${names.join(', ')} could not be loaded here (the site may not allow editing it). Upload ${names.length === 1 ? 'it' : 'them'} instead.`);
+    });
+    return () => { live = false; };
+  }, [initialData]);
+
   // `blank` holds no sample values: what is applied or exported only ever carries what the user typed or uploaded.
   const buildData = useCallback((base: ThumbData): ThumbData => {
     let domain = '';

@@ -23,6 +23,7 @@ import PersonalizePanel from './PersonalizePanel';
 import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
 import SavedDesignsPanel from './SavedDesignsPanel';
+import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
 import PlayButtonPanel from './PlayButtonPanel';
 import { compileThumbnail, isUniformScale, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
@@ -108,6 +109,8 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
     </div>
   );
 }
+
+const designRemote = defaultDesignRemote();
 
 export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, compact, onDone, onCancel }: ThumbnailDesignerProps) {
   const [project, setProject] = useState<DesignProject>(() => {
@@ -504,7 +507,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
       </div>
 
-      <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); }} />
+      <SavedDesignsPanel remote={designRemote} project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); }} />
       <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={pictureProblem} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />

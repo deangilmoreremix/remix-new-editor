@@ -153,26 +153,41 @@ export async function setContactPosters(client, pageId, rows, { chunk = 100 } = 
     clean.push({ id: r.id, page_id: pageId, fields });
   }
   let saved = 0;
+  const T = 'landing_page_contacts';
+  // Inserts that do nothing when the id already exists, and say which rows really went in.
+  const insertNew = async (rows) => {
+    const r = await client.from(T).upsert(rows, { onConflict: 'id', ignoreDuplicates: true }).select('id');
+    return r.error ? null : (Array.isArray(r.data) ? r.data.length : rows.length);
+  };
   for (let i = 0; i < clean.length; i += chunk) {
-    // An id is unique across ALL pages, and an upsert on it alone would overwrite a row that belongs to another page.
-    // So look the ids up first: a row on another page is skipped, and a row already on this page keeps its other fields.
+    // An id is unique across ALL pages. Look the ids up first: a row on another page is skipped, and a row already on
+    // this page keeps its other fields. The writes below cannot overwrite a row that appears after the lookup: new rows
+    // are inserted with "do nothing on conflict", and existing rows are updated only where they still belong to this page.
     const wanted = clean.slice(i, i + chunk);
-    const found = await client.from('landing_page_contacts').select('id, page_id, fields').in('id', wanted.map((r) => r.id));
+    const found = await client.from(T).select('id, page_id, fields').in('id', wanted.map((r) => r.id));
     if (found.error) { skipped += wanted.length; continue; } // cannot tell whose they are, so write nothing
     const have = new Map((found.data || []).map((r) => [r.id, r]));
-    const part = [];
+    const fresh = [];
+    const mine = [];
     for (const row of wanted) {
       const old = have.get(row.id);
-      if (!old) part.push(row);
-      else if (old.page_id === pageId) part.push({ ...row, fields: { ...(old.fields && typeof old.fields === 'object' ? old.fields : {}), ...row.fields } });
+      if (!old) fresh.push(row);
+      else if (old.page_id === pageId) mine.push({ ...row, fields: { ...(old.fields && typeof old.fields === 'object' ? old.fields : {}), ...row.fields } });
       else skipped += 1;
     }
-    if (!part.length) continue;
-    const { error } = await client.from('landing_page_contacts').upsert(part, { onConflict: 'id' });
-    if (!error) { saved += part.length; continue; }
-    for (const row of part) {
-      const one = await client.from('landing_page_contacts').upsert(row, { onConflict: 'id' });
-      if (one.error) skipped += 1; else saved += 1;
+    if (fresh.length) {
+      const n = await insertNew(fresh);
+      if (n !== null) { saved += n; skipped += fresh.length - n; }
+      else {
+        for (const row of fresh) {
+          const one = await insertNew([row]);
+          if (one) saved += 1; else skipped += 1;
+        }
+      }
+    }
+    for (const row of mine) {
+      const u = await client.from(T).update({ fields: row.fields }).eq('id', row.id).eq('page_id', pageId).select('id');
+      if (!u.error && Array.isArray(u.data) && u.data.length) saved += 1; else skipped += 1;
     }
   }
   return { saved, skipped };

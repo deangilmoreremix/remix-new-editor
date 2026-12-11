@@ -19,4 +19,23 @@ describe('SavedDesignsPanel', () => {
     fireEvent.click(screen.getByLabelText('Delete Dental spring'))
     await waitFor(() => expect(screen.getByText('Nothing saved yet.')).toBeTruthy(), { timeout: 5000 })
   })
+
+  it('says it is browser-only when signed out, and keeps working', () => {
+    render(<SavedDesignsPanel project={createProject(600, 338)} onOpen={() => {}} userId={null} remote={{ list: async () => [], upsert: async () => {} }} />)
+    expect(screen.getByText(/Kept in this browser only/)).toBeTruthy()
+    expect(screen.queryByTestId('saved-designs-cloud')).toBeNull()
+  })
+  it('signed in: saving sends the design to the account and the status says so', async () => {
+    const sent: any[] = []
+    render(<SavedDesignsPanel project={createProject(600, 338)} onOpen={() => {}} userId="user_a" remote={{ list: async () => [], upsert: async (_u, rows) => { sent.push(...rows) } }} />)
+    fireEvent.change(screen.getByLabelText('Design name'), { target: { value: 'Cloud one' } })
+    fireEvent.click(screen.getByText('Save'))
+    await waitFor(() => expect(sent.some((r) => r.name === 'Cloud one')).toBe(true), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByTestId('saved-designs-cloud').textContent).toMatch(/Saved to your account/), { timeout: 5000 })
+    expect(screen.getByText(/in your account, so other devices/)).toBeTruthy()
+  })
+  it('signed in but the account is unreachable: says so and the browser copy stays', async () => {
+    render(<SavedDesignsPanel project={createProject(600, 338)} onOpen={() => {}} userId="user_a" remote={{ list: async () => { throw new Error('JWT expired') }, upsert: async () => {} }} />)
+    await waitFor(() => expect(screen.getByTestId('saved-designs-cloud').textContent).toMatch(/Sign in again/), { timeout: 5000 })
+  })
 })

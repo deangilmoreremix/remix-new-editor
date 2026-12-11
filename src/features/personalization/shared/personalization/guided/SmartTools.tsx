@@ -665,7 +665,7 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
         {shareNote && <span data-testid="final-share-note" style={hintStyle}>{shareNote}</span>}
         <button type="button" data-testid="final-publish" disabled={!mediaUrl || !publish || !result.ready}
           title={!mediaUrl ? 'Create the video first' : !publish ? 'Social publishing is not available here' : !result.ready ? 'Fix the items above first' : ''}
-          onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
+          onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', personalization: { ...brand }, title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
           style={{ ...small, opacity: !mediaUrl || !publish || !result.ready ? 0.5 : 1 }}>Send to social publishing</button>
       </div>
       <TokenFixer />
