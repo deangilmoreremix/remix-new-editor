@@ -56,6 +56,32 @@ describe('Personalize panel', () => {
   })
 })
 
+describe('Personalize panel tabs', () => {
+  it('links each tab to its panel and supports arrow keys, Home and End with a single tab stop', () => {
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
+    const layouts = screen.getByRole('tab', { name: /Choose a layout/ })
+    const details = screen.getByRole('tab', { name: /Contact details/ })
+    for (const t of [layouts, details]) {
+      const panel = document.getElementById(t.getAttribute('aria-controls') as string)
+      expect(panel?.getAttribute('role')).toBe('tabpanel')
+      expect(panel?.getAttribute('aria-labelledby')).toBe(t.id)
+    }
+    expect(layouts.tabIndex).toBe(0); expect(details.tabIndex).toBe(-1)
+    fireEvent.keyDown(layouts, { key: 'ArrowRight' })
+    expect(details.getAttribute('aria-selected')).toBe('true'); expect(details.tabIndex).toBe(0); expect(layouts.tabIndex).toBe(-1)
+    expect(document.activeElement).toBe(details)
+    fireEvent.keyDown(details, { key: 'Home' })
+    expect(layouts.getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(layouts, { key: 'End' })
+    expect(details.getAttribute('aria-selected')).toBe('true')
+  })
+  it('gives two mounted panels different ids', () => {
+    render(<><PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} /><PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} /></>)
+    const ids = screen.getAllByRole('tab', { name: /Choose a layout/ }).map((t) => t.id)
+    expect(new Set(ids).size).toBe(2)
+  })
+})
+
 describe('Quality panel', () => {
   it('shows the score, unmeasured categories and the no-CTR disclaimer', () => {
     const p = compileThumbnail(TEMPLATES[0], { ...SAMPLE_DATA, isSample: false }, { width: 1280, height: 720, measure }).project

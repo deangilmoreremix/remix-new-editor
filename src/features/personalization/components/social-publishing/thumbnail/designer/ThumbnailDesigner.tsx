@@ -128,8 +128,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [, bump] = useState(0);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  // A new, empty design opens on the layouts, where the templates are; one that already has layers opens on them.
-  const [tab, setTab] = useState<Tab>(() => (project.layers.length === 0 ? 'personalize' : 'layers'));
+  // A new design opens on the layouts, where the templates are (the headline from the post is only a starting layer);
+  // reopening a saved design opens on its layers.
+  const [tab, setTab] = useState<Tab>(() => (sanitizeProject(initialProject) ? 'layers' : 'personalize'));
   const [assets, setAssets] = useState<RenderAssets>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);

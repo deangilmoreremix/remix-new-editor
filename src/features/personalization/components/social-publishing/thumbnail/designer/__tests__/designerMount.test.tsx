@@ -2,6 +2,7 @@ import React from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import ThumbnailDesigner from '../ThumbnailDesigner'
+import { addLayer, createProject, makeTextLayer } from '../model'
 
 const mount = () => render(<ThumbnailDesigner aspectRatio="16:9" headline="Hello" onDone={vi.fn()} onCancel={vi.fn()} />)
 
@@ -52,5 +53,17 @@ describe('ThumbnailDesigner (whole component)', () => {
     await waitFor(() => expect(square().disabled).toBe(true)) // the template record went back with the design
     fireEvent.click(screen.getByLabelText('Redo'))
     await waitFor(() => expect(square().disabled).toBe(false))
+  })
+})
+
+describe('ThumbnailDesigner opening tab', () => {
+  it('opens a new design on Personalize (even with a starting headline), but a reopened saved design on Layers', () => {
+    const { unmount } = mount()
+    expect(screen.getByRole('tab', { name: 'Personalize' }).getAttribute('aria-selected')).toBe('true')
+    unmount()
+    const project = addLayer(createProject(1280, 720), makeTextLayer(createProject(1280, 720), 'headline', 'Saved design'))
+    render(<ThumbnailDesigner aspectRatio="16:9" headline="Hello" initialProject={project} onDone={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('tab', { name: 'Layers' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: 'Personalize' }).getAttribute('aria-selected')).toBe('false')
   })
 })

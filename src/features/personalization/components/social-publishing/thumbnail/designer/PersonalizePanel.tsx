@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search, Sparkles, Upload } from 'lucide-react';
 import { type DesignProject, type Measure } from './model';
 import { renderProject, type DrawableImage } from './render';
@@ -68,6 +68,20 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [applied, setApplied] = useState<string | null>(null);
   /** Layouts come first: most people choose a look, then fill in the contact. Both views stay mounted so nothing typed is lost. */
   const [view, setView] = useState<'layouts' | 'details'>('layouts');
+  const uid = useId();
+  const tabId = (v: 'layouts' | 'details') => `${uid}-view-${v}`;
+  const panelId = (v: 'layouts' | 'details') => `${uid}-panel-${v}`;
+  const tabRefs = useRef<Record<'layouts' | 'details', HTMLButtonElement | null>>({ layouts: null, details: null });
+  // WAI-ARIA tabs: Left/Right/Home/End move between the two views and focus follows.
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const order: Array<'layouts' | 'details'> = ['layouts', 'details'];
+    const i = order.indexOf(view);
+    const next = e.key === 'ArrowRight' ? order[(i + 1) % 2] : e.key === 'ArrowLeft' ? order[(i + 1) % 2] : e.key === 'Home' ? order[0] : e.key === 'End' ? order[1] : null;
+    if (!next) return;
+    e.preventDefault();
+    setView(next);
+    tabRefs.current[next]?.focus();
+  };
 
   // Pictures that came with the business (logo, website screenshot, presenter, a product or service photo from the
   // Personalization Modal or Asset Finder) load as if uploaded. One that cannot be loaded is named, never silently dropped.
@@ -172,14 +186,14 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     <div className="space-y-3" data-testid="personalize-panel">
       <p className="text-[10px] text-white/45">Free: drawn in your browser, no AI credits.<Hint tip={TIPS.tooltipHelp} /></p>
       <div role="tablist" aria-label="Personalize" className="flex gap-1">
-        <button type="button" role="tab" id="personalize-view-layouts" aria-selected={view === 'layouts'} onClick={() => setView('layouts')} className="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(view === 'layouts')}>1. Choose a layout</button>
-        <button type="button" role="tab" id="personalize-view-details" aria-selected={view === 'details'} onClick={() => setView('details')} className="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(view === 'details')}>2. Contact details{hasAny ? ` · ${Object.values(form).filter(Boolean).length + Object.keys(pics).length} added` : ''}</button>
+        <button type="button" role="tab" ref={(el) => { tabRefs.current.layouts = el; }} id={tabId('layouts')} aria-controls={panelId('layouts')} tabIndex={view === 'layouts' ? 0 : -1} aria-selected={view === 'layouts'} onKeyDown={onTabKey} onClick={() => setView('layouts')} className="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(view === 'layouts')}>1. Choose a layout</button>
+        <button type="button" role="tab" ref={(el) => { tabRefs.current.details = el; }} id={tabId('details')} aria-controls={panelId('details')} tabIndex={view === 'details' ? 0 : -1} aria-selected={view === 'details'} onKeyDown={onTabKey} onClick={() => setView('details')} className="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(view === 'details')}>2. Contact details{hasAny ? ` · ${Object.values(form).filter(Boolean).length + Object.keys(pics).length} added` : ''}</button>
       </div>
       {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
       {notice && <p role="status" className="text-[10px] text-amber-200">{notice} <button type="button" onClick={() => setView('details')} className="underline">Add details</button></p>}
       {applied && <p role="status" data-testid="personalize-applied" className="text-[10px] text-emerald-300">{applied}</p>}
 
-      <div role="tabpanel" aria-labelledby="personalize-view-layouts" hidden={view !== 'layouts'} className="space-y-2">
+      <div role="tabpanel" id={panelId('layouts')} aria-labelledby={tabId('layouts')} hidden={view !== 'layouts'} className="space-y-2">
         {!hasAny && <p className="text-[10px] text-white/45">Previews use sample details. <button type="button" onClick={() => setView('details')} className="underline">Add your contact</button> to see their name, logo and website on each layout.</p>}
         <div className="space-y-1.5">
         <div className="relative mb-2"><Search size={12} className="absolute left-2 top-2 text-white/40" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: restaurant, website, offer…" aria-label="Search templates" className="w-full rounded-lg py-1.5 pl-7 pr-2 text-[11px]" style={inputStyle} /></div>
@@ -202,7 +216,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         </div>
       </div>
 
-      <div role="tabpanel" aria-labelledby="personalize-view-details" hidden={view !== 'details'} className="space-y-3">
+      <div role="tabpanel" id={panelId('details')} aria-labelledby={tabId('details')} hidden={view !== 'details'} className="space-y-3">
         <p className="text-[10px] text-white/45">Fill in what you know; anything left empty is simply left off, never invented.</p>
       <div className="grid grid-cols-2 gap-2">
         {field('First name', 'firstName', 'e.g. Priya', 'firstName')}
