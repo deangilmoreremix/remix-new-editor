@@ -79,6 +79,9 @@ CRAWLERS: dict[str, ScraplingCrawler] = {}
 # request's job id to it.
 INFLIGHT: dict[tuple, str] = {}
 ALIASES: dict[str, str] = {}
+# Requests that started a crawl, were then cancelled by their requester, while another request still shares it. The crawl keeps
+# running for the others; this requester sees it as cancelled and the crawl stops once the last one still using it cancels too.
+DETACHED: set[str] = set()
 
 CHECKPOINT_DIR = "/tmp/scrapling_checkpoints"
 
@@ -145,11 +148,23 @@ def budget_state() -> dict:
     return out
 
 
+# Pages read per depth: what is used when the caller gives none, and the most a caller may ask for. A number given is the whole page
+# budget (it is never multiplied by the depth), so a person's limit on pages, compute and load on the site is honoured.
+DEPTH_DEFAULT_PAGES = {"quick": 8, "deep": 24, "complete_profile": 40}
+DEPTH_MAX_PAGES = {"quick": 50, "deep": 24, "complete_profile": 40}
+
+
+def effective_max_pages(req: DiscoverAssetsRequest) -> int:
+    if req.max_pages is None:
+        return DEPTH_DEFAULT_PAGES[req.depth]
+    return max(1, min(req.max_pages, DEPTH_MAX_PAGES[req.depth]))
+
+
 def crawl_key(req: DiscoverAssetsRequest) -> tuple:
     """What makes two requests the same crawl: the same site (www ignored) read the same way."""
     host = (urlparse(str(req.website_url)).hostname or "").lower()
     host = host[4:] if host.startswith("www.") else host
-    return (host, req.depth, req.max_pages, req.max_assets, req.include_assets, tuple(sorted(req.categories or [])),
+    return (host, req.depth, effective_max_pages(req), req.max_assets, req.include_assets, tuple(sorted(req.categories or [])),
             tuple(sorted(req.profile_sections or [])), tuple(sorted(req.include_sections or [])), tuple(sorted(req.exclude_sections or [])))
 
 
@@ -235,7 +250,7 @@ async def discover(req: DiscoverAssetsRequest):
         )
 
     config = CrawlConfig(
-        max_pages=req.max_pages,
+        max_pages=effective_max_pages(req),
         max_assets=req.max_assets,
         depth=req.depth,
         categories=req.categories,
@@ -277,6 +292,9 @@ async def discover(req: DiscoverAssetsRequest):
 async def discover_status(job_id: str):
     shared = job_id in ALIASES and ALIASES[job_id] in JOBS
     job = JOBS.get(ALIASES[job_id]) if shared else JOBS.get(job_id)
+    if job and job_id in DETACHED:
+        # This requester cancelled; the crawl itself carries on for the requests still sharing it.
+        return JobStatusResponse(job_id=job_id, status="cancelled", progress=job.get("progress", 0.0), pages_discovered=job.get("pages_discovered", 0), pages_completed=job.get("pages_completed", 0))
     if not job:
         # A restart (scale to zero, redeploy) empties JOBS. If a checkpoint was saved, say so: posting the same
         # job id to /discover again resumes from it instead of starting over.
@@ -315,16 +333,34 @@ async def discover_cancel(body: CancelRequest):
     job_id = body.job_id
     if job_id in ALIASES:
         # This request only shares another request's crawl; stopping it must not stop the one that is doing the work.
-        ALIASES.pop(job_id, None)
+        owner = ALIASES.pop(job_id, None)
+        _stop_if_unused(owner)
         return {"ok": True, "job_id": job_id, "shared_crawl": True}
     crawler = CRAWLERS.get(job_id)
     if crawler is None:
         raise HTTPException(status_code=404, detail="Job not found")
+    if any(owner == job_id for owner in ALIASES.values()):
+        # Other requests still depend on this crawl: it keeps running for them, and stops when the last of them cancels.
+        DETACHED.add(job_id)
+        return {"ok": True, "job_id": job_id, "kept_running_for_others": True}
     crawler.cancel()
     job = JOBS.get(job_id)
     if job:
         job["status"] = "cancelled"
     return {"ok": True, "job_id": job_id}
+
+
+def _stop_if_unused(owner: str | None) -> None:
+    """Stop a crawl whose own requester cancelled earlier once no other request is still sharing it."""
+    if owner is None or owner not in DETACHED or any(o == owner for o in ALIASES.values()):
+        return
+    DETACHED.discard(owner)
+    crawler = CRAWLERS.get(owner)
+    if crawler is not None:
+        crawler.cancel()
+    job = JOBS.get(owner)
+    if job and job["status"] not in ("complete", "error"):
+        job["status"] = "cancelled"
 
 
 async def _run_crawl(job_id: str, website_url: str) -> None:

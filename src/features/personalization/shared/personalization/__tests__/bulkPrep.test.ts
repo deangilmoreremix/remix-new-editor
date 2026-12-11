@@ -147,6 +147,26 @@ describe('review: a person’s choices survive a rerun', () => {
     expect(withPresenter.status).toBe('needs_approval')
     expect(withPresenter.signature).not.toBe(prep({ sourceVideoId: 'v1' }).signature)
   })
+  it('an approval lapses when the profile text or brand values change, even with the same photos', () => {
+    const approved = approvePrep(null, prep())
+    const edited = (patch: Record<string, unknown>) => ({ ...(pizza as object), ...patch }) as unknown as BeamBusinessProfile
+    for (const patch of [
+      { offers: [{ text: '3 for 1', ...src }] },
+      { phone: { value: '555 0199', ...src } },
+      { ctas: [{ text: 'Order now', url: 'https://pizza.example/order', intent: 'purchase', ...src }] },
+      { brand: { primary_color: '#ff0000' } },
+      { brand: { heading_font: 'Oswald', heading_weight: 700 } },
+      { brand: { tone_of_voice: 'playful' } },
+    ]) {
+      const changed = prep({ review: approved, profile: edited(patch) })
+      expect(changed.status, JSON.stringify(patch)).toBe('needs_approval')
+      expect(changed.statusWhy).toMatch(/changed since you approved/i)
+    }
+  })
+  it('an approval holds when the profile is unchanged or only reordered noise that the plan does not show changes', () => {
+    const approved = approvePrep(null, prep())
+    expect(prep({ review: approved, profile: { ...(pizza as object), content_hash: 'other', about_source_url: 'https://pizza.example/about' } as unknown as BeamBusinessProfile }).status).toBe('approved')
+  })
   it('the order the roles are listed in does not change the approval', () => {
     const approved = approvePrep(null, prep({ sourceVideoId: 'v1' }))
     expect(prep({ review: approved, sourceVideoId: 'v1', roles: [...ROLES].reverse() }).status).toBe('approved')

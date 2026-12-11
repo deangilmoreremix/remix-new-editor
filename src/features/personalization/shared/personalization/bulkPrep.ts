@@ -145,6 +145,28 @@ export interface PrepareInput {
   runStatus?: 'queued' | 'running' | 'failed' | 'cancelled' | 'done' | 'cached' | 'skipped'
 }
 
+/**
+ * A short fingerprint of the profile values the plan shows and exports besides the photos: the name, contact details, the offers and
+ * calls to action, the headline, slogan and messaging, the brand colors, fonts and tone, and the product and service names. An approval is
+ * only valid for the values it was given on, so a refreshed profile that changes any of them asks for another review.
+ */
+export function approvalDigest(profile: BeamBusinessProfile | null | undefined): string {
+  if (!profile) return '-'
+  const b = profile.brand
+  const parts: unknown[] = [
+    profile.name, profile.category, profile.address, profile.phone?.value, profile.email?.value,
+    (profile.offers ?? []).map((o) => [o.text, o.valid_until]),
+    (profile.ctas ?? []).map((c) => [c.text, c.url, c.intent]),
+    (profile.selling_points ?? []).map((x) => x.text),
+    (profile.products ?? []).map((x) => x.name), (profile.services ?? []).map((x) => x.name),
+    b && [b.headline, b.slogan, b.messaging, b.primary_color, b.accent_color, b.palette, b.typography, b.heading_font, b.body_font, b.heading_weight, b.body_weight, b.heading_style, b.body_style, b.tone_of_voice, b.personality],
+  ]
+  const text = JSON.stringify(parts)
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
+  return h.toString(36)
+}
+
 export function prepareBusiness(input: PrepareInput): BusinessPrep {
   const host = input.host || hostOf(input.website)
   const assets = assetsFromRefs(input.refs, host)
@@ -206,7 +228,7 @@ export function prepareBusiness(input: PrepareInput): BusinessPrep {
   const lowConfidence = slots.filter((s) => s.pick && s.confidence === 'low').map((s) => s.label)
   // The video and the roles it supports are part of what was approved: changing the video (or its presenter role) lapses the approval.
   const roleIds = input.roles.map((r) => r.id).sort().join(',')
-  const signature = [input.strategy, `video=${input.sourceVideoId ?? '-'}`, `roles=${roleIds}`, ...slots.map((s) => `${s.key}=${s.pick?.refId ?? '-'}`)].join('|')
+  const signature = [input.strategy, `video=${input.sourceVideoId ?? '-'}`, `roles=${roleIds}`, `content=${approvalDigest(input.profile)}`, ...slots.map((s) => `${s.key}=${s.pick?.refId ?? '-'}`)].join('|')
   const { status, why } = deriveStatus(input, { missing, lowConfidence, signature })
   return { host, strategy: input.strategy, slots, presenterCandidates, status, statusWhy: why, signature, missing, lowConfidence, photosFound: assets.length }
 }

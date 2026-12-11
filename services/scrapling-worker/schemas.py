@@ -30,7 +30,7 @@ ALLOWED_PROFILE_SECTIONS = frozenset({
 class DiscoverAssetsRequest(BaseModel):
     website_url: HttpUrl
     depth: Literal["quick", "deep", "complete_profile"] = Field(default="quick", description="quick | deep | complete_profile")
-    max_pages: int = Field(default=8, ge=1, le=50)
+    max_pages: int | None = Field(default=None, ge=1, le=50, description="Total pages to read. Omit it to use the depth's default (quick 8, deep 24, complete_profile 40). A number given is the whole budget, up to the depth's ceiling.")
     max_assets: int = Field(default=60, ge=1, le=500)
     categories: list[str] = Field(default_factory=list, description="Optional category filter: logo, product, service, team, storefront, office, brand, person, completed_work, branded_vehicle")
     cache_reuse: bool = Field(default=True, description="Reuse cached results when available")

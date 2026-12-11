@@ -20,10 +20,10 @@ def _env(monkeypatch):
         return None
 
     monkeypatch.setattr(worker, "_run_crawl", idle)
-    for d in (worker.JOBS, worker.CRAWLERS, worker.INFLIGHT, worker.ALIASES):
+    for d in (worker.JOBS, worker.CRAWLERS, worker.INFLIGHT, worker.ALIASES, worker.DETACHED):
         d.clear()
     yield
-    for d in (worker.JOBS, worker.CRAWLERS, worker.INFLIGHT, worker.ALIASES):
+    for d in (worker.JOBS, worker.CRAWLERS, worker.INFLIGHT, worker.ALIASES, worker.DETACHED):
         d.clear()
 
 
@@ -79,3 +79,43 @@ def test_cancelling_a_shared_request_does_not_stop_the_crawl_doing_the_work():
         # The one doing the work can still be cancelled.
         assert client.post("/discover/cancel", json={"job_id": "one"}, headers=HEADERS).json()["ok"] is True
         assert worker.JOBS["one"]["status"] == "cancelled"
+
+
+def test_cancelling_the_request_that_started_a_shared_crawl_keeps_it_running_for_the_others():
+    with TestClient(worker.app) as client:
+        client.post("/discover", json=body("one"), headers=HEADERS)
+        client.post("/discover", json=body("two"), headers=HEADERS)
+        r = client.post("/discover/cancel", json={"job_id": "one"}, headers=HEADERS)
+        assert r.json() == {"ok": True, "job_id": "one", "kept_running_for_others": True}
+        # The crawl was not stopped, and the other request still sees it running.
+        assert worker.JOBS["one"]["status"] == "pending"
+        assert client.get("/discover/status", params={"job_id": "two"}, headers=HEADERS).json()["status"] == "pending"
+        # The one who cancelled sees it as cancelled.
+        assert client.get("/discover/status", params={"job_id": "one"}, headers=HEADERS).json()["status"] == "cancelled"
+        # Once the last request still using it cancels too, the crawl stops.
+        client.post("/discover/cancel", json={"job_id": "two"}, headers=HEADERS)
+        assert worker.JOBS["one"]["status"] == "cancelled"
+        assert "one" not in worker.DETACHED
+
+
+def test_a_page_limit_the_caller_gives_is_the_whole_budget_and_depth_only_sets_the_default():
+    from schemas import DiscoverAssetsRequest
+
+    def req(depth, pages=None):
+        return DiscoverAssetsRequest(website_url="https://shop.example/", depth=depth, **({} if pages is None else {"max_pages": pages}))
+
+    assert worker.effective_max_pages(req("quick")) == 8
+    assert worker.effective_max_pages(req("deep")) == 24
+    assert worker.effective_max_pages(req("complete_profile")) == 40
+    # A limit given is not multiplied by the depth.
+    assert worker.effective_max_pages(req("deep", 2)) == 2
+    assert worker.effective_max_pages(req("complete_profile", 3)) == 3
+    # It cannot go past the depth's ceiling.
+    assert worker.effective_max_pages(req("deep", 50)) == 24
+    assert worker.effective_max_pages(req("complete_profile", 50)) == 40
+    # The same site with a different page limit is not the same crawl.
+    with TestClient(worker.app) as client:
+        client.post("/discover", json=body("one", max_pages=2), headers=HEADERS)
+        assert client.post("/discover", json=body("two", max_pages=3), headers=HEADERS).json()["shared_crawl"] is False
+        assert client.post("/discover", json=body("three", max_pages=2), headers=HEADERS).json()["shared_crawl"] is True
+        assert worker.CRAWLERS["one"].config.max_pages == 2

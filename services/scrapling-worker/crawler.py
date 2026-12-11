@@ -426,11 +426,8 @@ class ScraplingCrawler:
         links = self._extract_links(website_url, homepage_html)
         priority_links = self._score_links(links)
 
+        # The total page budget: the caller's number, or the depth's default resolved by the API (app.effective_max_pages). Not multiplied here.
         max_pages = self.config.max_pages
-        if self.config.depth == "deep":
-            max_pages = min(max_pages * 3, 50)
-        elif self.config.depth == "complete_profile":
-            max_pages = min(max_pages * 5, 100)
 
         if self.config.depth in ("deep", "complete_profile"):
             try:
