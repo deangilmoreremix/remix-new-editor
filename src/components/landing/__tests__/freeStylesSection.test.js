@@ -73,17 +73,34 @@ describe('Made free in your browser landing section', () => {
     }
   });
 
-  it('the headline and logo tiles open the designs gallery on that group, modal designs and library ones together', () => {
+  it('the headline and logo tiles open their own pill, modal designs and library ones together', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
     const n = (id) => COUNTS.find((c) => c.id === id).value;
     const cards = () => s.querySelectorAll('article[data-look]');
-    s.querySelector('[data-open-group="animated-headline"]').click();
+    const tab = (id) => s.querySelector(`[data-tab="${id}"]`);
+    s.querySelector('[data-open-tab="headlines"]').click();
+    expect(tab('headlines').getAttribute('aria-selected')).toBe('true');
+    expect(tab('headlines').textContent).toContain(`(${n('headlines')})`);
     expect(cards()).toHaveLength(12); // a big group starts short
     s.querySelector('[data-more] button').click();
     expect(cards()).toHaveLength(n('headlines'));
-    s.querySelector('[data-open-group="logo-reveal"]').click();
+    s.querySelector('[data-open-tab="logos"]').click();
+    expect(tab('logos').getAttribute('aria-selected')).toBe('true');
+    s.querySelector('[data-more] button').click();
     expect(cards()).toHaveLength(n('logos'));
+  });
+
+  it('the tile of the open pill lights up, and only that tile', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    const pressed = () => [...s.querySelectorAll('ul[aria-label="What you can mix"] button[aria-pressed="true"]')].map((b) => b.getAttribute('data-open-tab'));
+    s.querySelector('[data-open-tab="looks"]').click();
+    expect(pressed()).toEqual(['looks']);
+    s.querySelector('[data-tab="logos"]').click(); // clicking the pill lights its tile too
+    expect(pressed()).toEqual(['logos']);
+    s.querySelector('[data-tab="sounds"]').click(); // no tile for sound effects
+    expect(pressed()).toEqual([]);
   });
 
   it('every library animation is listed under a group the gallery has, with a poster', () => {

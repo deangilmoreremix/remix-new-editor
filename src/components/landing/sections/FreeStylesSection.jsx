@@ -69,6 +69,16 @@ const TABS = [
     intro: 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Most play over the same sample clip, so you can compare them; items marked \u201cplays on its own\u201d show the animation by itself.',
   },
   {
+    id: 'headlines', label: 'Animated headlines', items: allDesigns.filter((d) => d.group === 'animated-headline'), noun: 'headlines',
+    title: (n) => `${n} animated headlines`,
+    intro: 'Kinetic, typed, glitch and brush-stroke text. Most play over the same sample clip; items marked \u201cplays on its own\u201d show the animation by itself.',
+  },
+  {
+    id: 'logos', label: 'Logo reveals', items: allDesigns.filter((d) => d.group === 'logo-reveal'), noun: 'logo reveals',
+    title: (n) => `${n} logo reveals`,
+    intro: 'Your logo, animated in. Each plays over the same sample clip, so you can compare them.',
+  },
+  {
     id: 'looks', label: 'Colour looks', items: styleItems('looks'), noun: 'colour looks',
     title: (n) => `${n} colour looks`,
     intro: 'The same clip with each look applied, from warm and cinematic to black & white and film stocks.',
@@ -103,15 +113,15 @@ const TILE_TAB = {
   captions: ['captions'],
   scenes: ['scene'],
   transitions: ['transition'],
-  headlines: ['designs', 'animated-headline'],
-  logos: ['designs', 'logo-reveal'],
+  headlines: ['headlines'],
+  logos: ['logos'],
   looks: ['looks'],
   imageStyles: ['photo'],
   layouts: ['layout'],
   shapes: ['shape'],
 };
 
-const KIND_BY_TAB = { designs: 'Design', captions: 'Caption look', scene: 'Scene', transition: 'Transition', looks: 'Colour look', photo: 'Photo style', layout: 'Layout', shape: 'Video shape' };
+const KIND_BY_TAB = { designs: 'Design', headlines: 'Headline', logos: 'Logo reveal', captions: 'Caption look', scene: 'Scene', transition: 'Transition', looks: 'Colour look', photo: 'Photo style', layout: 'Layout', shape: 'Video shape' };
 const kindOf = (look, tab) => (look.group === 'scene' ? 'Scene' : look.group === 'transition' ? 'Transition' : KIND_BY_TAB[tab] || 'Design');
 
 const PILL_ON = 'border-cyan-300 bg-cyan-300/15 text-white';
@@ -238,7 +248,7 @@ export function FreeStylesSection() {
       const cardLook = ORIGINAL_TILES.has(c.id) ? '' : ' !rounded-2xl !border-transparent !bg-transparent hover:!border-[rgba(217,255,0,0.55)] focus-visible:!border-[rgba(217,255,0,0.55)]';
       return `<li class="rounded-2xl border border-white/10 bg-white/[0.03]">${
         target
-          ? `<button type="button" data-open-tab="${target[0]}"${target[1] ? ` data-open-group="${target[1]}"` : ''} class="block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70${cardLook}">${body}</button>`
+          ? `<button type="button" data-open-tab="${target[0]}"${target[1] ? ` data-open-group="${target[1]}"` : ''} class="block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 aria-pressed:!border-[rgba(217,255,0,0.55)] aria-pressed:bg-white/[0.06]${cardLook}">${body}</button>`
           : `<div class="p-5">${body}</div>`
       }</li>`;
     })
@@ -301,6 +311,11 @@ export function FreeStylesSection() {
   }
 
   function renderChrome() {
+    // The tile that belongs to the open tab (and group) lights up, just like its pill.
+    section.querySelectorAll('[data-open-tab]').forEach((el) => {
+      const on = el.getAttribute('data-open-tab') === tab && (el.getAttribute('data-open-group') || 'all') === group;
+      el.setAttribute('aria-pressed', String(on));
+    });
     tabsHost.replaceChildren();
     TABS.forEach((t) => {
       const b = pill(`${t.label} (${t.items.length})`, tab === t.id, 'px-5 py-2 text-sm');
