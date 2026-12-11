@@ -162,9 +162,13 @@ describe('cloud designs', () => {
   })
   it('reading the account list refuses to silently stop partway', async () => {
     const { appRemote } = await import('..')
-    const full = Array.from({ length: 500 }, (_, i) => ({ id: `r${i}`, name: 'n', width: 1, height: 1, project: {}, updated_at: new Date(i).toISOString(), deleted_at: null }))
-    const client = { from: () => ({ select: () => ({ eq: () => ({ order: () => ({ order: () => ({ range: async () => ({ data: full, error: null }) }) }) }) }) }) }
-    await expect(appRemote(async () => client).list('u')).rejects.toThrow(/too many/)
+    const row = (i: number) => ({ id: `r${i}`, name: 'n', width: 1, height: 1, project: {}, updated_at: new Date(i).toISOString(), deleted_at: null })
+    const clientFor = (total: number) => ({ from: () => ({ select: () => ({ eq: () => ({ order: () => ({ order: () => ({ range: async (a: number, b: number) => ({ data: Array.from({ length: Math.max(0, Math.min(b + 1, total) - a) }, (_, k) => row(a + k)), error: null }) }) }) }) }) }) })
+    // More than one page reads through to the end.
+    expect(await appRemote(async () => clientFor(1_200)).list('u')).toHaveLength(1_200)
+    // Exactly the 200-page cap is fine; a list that still has a full page after it is refused instead of cut off.
+    expect(await appRemote(async () => clientFor(100_000)).list('u')).toHaveLength(100_000)
+    await expect(appRemote(async () => clientFor(100_500)).list('u')).rejects.toThrow(/too many/)
   })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()

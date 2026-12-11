@@ -130,14 +130,19 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
 
   /** Text is fitted with the template's own fonts, so wait for them if they are still loading. */
   const applyId = useRef(0);
+  const pendingApply = useRef(false);
   const apply = (tpl: ThumbTemplate) => {
     const mine = ++applyId.current;
-    if (templateFontsLoaded() || typeof FontFace === 'undefined') applyNow(tpl);
+    if (templateFontsLoaded() || typeof FontFace === 'undefined') { pendingApply.current = false; applyNow(tpl); return; }
     // A newer click, or a change to the size, replaces this one: it must not land late and overwrite what was done since.
-    else void ensureTemplateFonts().then(() => { if (applyId.current === mine) applyNow(tpl); });
+    pendingApply.current = true;
+    void ensureTemplateFonts().then(() => { if (applyId.current === mine) { pendingApply.current = false; applyNow(tpl); } });
   };
-  // Any later change (size, the fields or pictures here, or an edit made in the editor) replaces a template still waiting on fonts.
-  useEffect(() => { applyId.current += 1; }, [width, height, form, pics, fontFamily, editStamp]);
+  // Any later change (size, the fields, pictures or QR here, or an edit made in the editor) replaces a template still waiting on fonts. Say so, so the click does not look ignored.
+  useEffect(() => {
+    applyId.current += 1;
+    if (pendingApply.current) { pendingApply.current = false; setNotice('You changed something while the template was loading, so it was not applied. Pick it again.'); }
+  }, [width, height, form, pics, qr, fontFamily, editStamp]);
   const applyNow = (tpl: ThumbTemplate) => {
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });

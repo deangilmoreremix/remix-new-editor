@@ -38,6 +38,7 @@ export function fromRow(r: DesignRow): SavedDesign | null {
 const SYNC_ERRORS: Array<[RegExp, string]> = [
   [/PGRST205|42P01|Could not find the table|does not exist/i, 'Cloud saving is not set up on the server yet. Your designs are still saved in this browser.'],
   [/JWT|permission|row-level|401|403/i, 'Sign in again to keep your designs in your account. They are still saved in this browser.'],
+  [/too many saved rows/i, 'Your account holds more saved-design records than can be read at once. Delete some designs to sync. They are still saved in this browser.'],
   [/limit of 200/i, 'Your account already holds 200 saved designs. Delete some to save more online. They are still saved in this browser.'],
 ]
 const explain = (e: unknown): string => {
@@ -57,7 +58,8 @@ export function appRemote(loadClient: (uid: string) => Promise<any>): DesignRemo
       const PAGE = 500
       const MAX_PAGES = 200
       let done = false
-      for (let from = 0, n = 0; n < MAX_PAGES; from += PAGE, n += 1) {
+      // One page past the cap is read as a probe, so an account holding exactly the cap is not mistaken for an overflow.
+      for (let from = 0, n = 0; n <= MAX_PAGES; from += PAGE, n += 1) {
         const { data, error } = await c.from('thumbnail_designs').select('id, name, width, height, project, updated_at, deleted_at').eq('clerk_user_id', uid).order('updated_at', { ascending: false }).order('id', { ascending: true }).range(from, from + PAGE - 1)
         if (error) throw new Error(error.message || 'list failed')
         const page = Array.isArray(data) ? data : []

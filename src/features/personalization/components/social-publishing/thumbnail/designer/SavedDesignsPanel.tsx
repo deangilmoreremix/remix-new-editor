@@ -35,9 +35,10 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
 
   const save = async () => {
     setError(null); setNote(null);
-    // A design saved while signed in belongs to this account from now on, even if it is never sent.
-    if (online && uid) await claimOwner(uid);
+    const hadDesigns = (await listDesigns()).length > 0;
     const r = await saveDesign(name, project);
+    // A first design saved while signed in belongs to this account even if it is never sent. Designs that were already here are left to the first sync.
+    if (r.ok && online && uid && !hadDesigns) await claimOwner(uid);
     if (r.ok) {
       if (r.durable) setNote(`Saved "${r.design.name}".`);
       else setError(`Kept for now as "${r.design.name}", but this browser is blocking storage, so it will be gone when you close or reload this page. Download your thumbnail to keep it.`);
@@ -56,7 +57,7 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
       <p className="text-[10px] text-white/40">{online ? 'Kept in this browser and in your account, so other devices can open them.' : 'Kept in this browser only (sign in to keep them in your account).'} Saving the same name again keeps the earlier versions.</p>
       {cloud && <p role="status" data-testid="saved-designs-cloud" className="text-[10px] text-white/50">{cloud}</p>}
       {foreign && uid && (
-        <button type="button" data-testid="saved-designs-reset" onClick={async () => { try { await resetForAccount(uid); setForeign(false); await refresh(); void sync(); } catch { setError('The saved designs in this browser could not be cleared. Nothing was changed.'); } }} className="rounded-lg px-2 py-1 text-[10px] text-white/80" style={chip(false)}>Start over with this account (clears the designs saved here)</button>
+        <button type="button" data-testid="saved-designs-reset" onClick={async () => { try { await resetForAccount(uid); setForeign(false); await refresh(); void sync(); } catch { setError('Clearing the saved designs in this browser did not finish. Some may already be gone; the list below shows what is left.'); await refresh(); } }} className="rounded-lg px-2 py-1 text-[10px] text-white/80" style={chip(false)}>Start over with this account (clears the designs saved here)</button>
       )}
       {note && <p role="status" className="text-[10px] text-emerald-300">{note}</p>}
       {error && <p role="alert" className="text-[10px] text-amber-300">{error}</p>}
