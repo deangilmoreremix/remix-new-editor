@@ -217,6 +217,18 @@ describe('cloud designs', () => {
     expect(refused.ok).toBe(false)
     expect((await listDesigns(kv)).length).toBe(SAVED_HARD_LIMIT)
   })
+  it('at the ceiling, saving a name that already has ten revisions still works because the oldest revision is pruned', async () => {
+    const src = memoryHistoryKV()
+    const all: SavedDesign[] = []
+    for (let i = 0; i < 10; i++) { const r = await saveDesign('Same', proj(), src, 1_000 + i); if (r.ok) all.push(r.design) }
+    for (let i = 0; i < SAVED_HARD_LIMIT - 10; i++) { const r = await saveDesign(`D ${i}`, proj(), src, 2_000 + i); if (r.ok) all.push(r.design) }
+    const kv = memoryHistoryKV()
+    await applyRemoteDesigns(all, [], kv, new Set(all.map((d) => d.id)))
+    expect((await listDesigns(kv)).length).toBe(SAVED_HARD_LIMIT)
+    const again = await saveDesign('Same', proj(), kv, 99_000)
+    expect(again.ok).toBe(true)
+    expect((await listDesigns(kv)).filter((d) => d.name === 'Same').length).toBe(10)
+  })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: { project: {} as any }, updated_at: new Date().toISOString(), deleted_at: null })).toBeNull()
