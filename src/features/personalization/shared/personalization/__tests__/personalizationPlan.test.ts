@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPlan, catalogChoices, planReadiness, rankLogos, spokespersonCandidates, type PlanContext } from '../personalizationPlan'
+import { buildPlan, catalogChoices, faqLines, upcomingEvents, planReadiness, rankLogos, spokespersonCandidates, type PlanContext } from '../personalizationPlan'
 import { deriveVideoRoles } from '../roleSuggestions'
 import type { BeamBusinessProfile } from '../beamProfileContent'
 import type { DiscoveredAsset } from '../types'
@@ -335,5 +335,65 @@ describe('buildPlan: published reviews', () => {
   it('shows nothing about reviews when none were published', () => {
     const plan = buildPlan(ctx({ profile: { ...profile, testimonials: [], rating_summary: null } }))
     expect(plan.some((i) => i.group === 'proof')).toBe(false)
+  })
+})
+
+describe('buildPlan: published events and questions', () => {
+  const E = 'https://tea.example/events'
+  const withEvents: BeamBusinessProfile = { ...profile, events: [
+    { name: 'Spring tasting', start_date: '2026-12-20', end_date: '2026-12-21', location: 'Main shop', source_url: E },
+    { name: 'Last summer fair', start_date: '2026-06-01', source_url: E },
+    { name: 'Open house', source_url: E },
+  ], faqs: [
+    { question: 'Do you ship abroad', answer: 'Yes, to most countries.', source_url: 'https://tea.example/faq' },
+    { question: '', answer: 'No question', source_url: S },
+    { question: 'Is it organic?', answer: '', source_url: S },
+  ] }
+
+  it('lists only events that have not finished, soonest first, and keeps an undated one with a warning', () => {
+    const list = upcomingEvents(withEvents, new Date('2026-12-10'))
+    expect(list.map((e) => e.name)).toEqual(['Spring tasting', 'Open house'])
+    expect(list[0].line).toBe('Spring tasting, Dec 20, 2026 to Dec 21, 2026, Main shop')
+    expect(list[0].dated).toBe(true)
+    expect(list[1].dated).toBe(false)
+  })
+  it('keeps an event that ends today', () => {
+    const p: BeamBusinessProfile = { ...profile, events: [{ name: 'Today only', start_date: '2026-12-10', source_url: E }] }
+    expect(upcomingEvents(p, new Date('2026-12-10T18:00:00Z')).map((e) => e.name)).toEqual(['Today only'])
+  })
+  it('fills the offer slot only when the video has one and nothing else is proposed for it', () => {
+    const plan = buildPlan(ctx({ profile: { ...withEvents, offers: [] } }))
+    expect(byId(plan, 'event.1')).toMatchObject({ status: 'ready', selectedByDefault: false, sourceUrl: E, action: { type: 'client', layer: 'offer' } })
+    expect((byId(plan, 'event.1')!.action as { patch: { offer: string } }).patch.offer).toContain('Spring tasting')
+    // A real offer exists, so the event is text to review instead of replacing it.
+    expect(byId(buildPlan(ctx({ profile: withEvents })), 'event.1')).toMatchObject({ status: 'info', action: { type: 'copy' } })
+    // The user already wrote an offer.
+    expect(byId(buildPlan(ctx({ profile: { ...withEvents, offers: [] }, client: { offer: 'My own deal' } })), 'event.1')).toMatchObject({ status: 'info' })
+  })
+  it('never ticks an event by default, and says when it has no date', () => {
+    const plan = buildPlan(ctx({ profile: { ...withEvents, offers: [] } }))
+    expect(plan.filter((i) => i.id.startsWith('event.')).every((i) => !i.selectedByDefault)).toBe(true)
+    expect(byId(plan, 'event.2')!.reason).toMatch(/no date/i)
+  })
+  it('cuts a long answer at a sentence end and never rewords it', () => {
+    const long = `${'Our teas are sourced from small farms. '.repeat(8)}This last sentence runs past the limit and must be dropped entirely.`
+    const [q] = faqLines({ ...profile, faqs: [{ question: 'Where from', answer: long, source_url: S }] })
+    expect(q.line.startsWith('Where from? Our teas are sourced')).toBe(true)
+    expect(q.line.endsWith('farms.')).toBe(true)
+    expect(q.line).not.toContain('last sentence')
+  })
+  it('skips incomplete questions, adds the question mark once, and keeps the source', () => {
+    const lines = faqLines(withEvents)
+    expect(lines).toEqual([{ line: 'Do you ship abroad? Yes, to most countries.', sourceUrl: 'https://tea.example/faq' }])
+    expect(faqLines({ ...profile, faqs: [{ question: 'Is it fresh??', answer: 'Yes.', source_url: S }] })[0].line).toBe('Is it fresh? Yes.')
+  })
+  it('shows questions as copy-only text, never spoken or ticked', () => {
+    const item = byId(buildPlan(ctx({ profile: withEvents })), 'script.faq')!
+    expect(item).toMatchObject({ group: 'script', status: 'info', selectedByDefault: false, action: { type: 'copy' } })
+    expect(item.sourceUrl).toBe('https://tea.example/faq')
+  })
+  it('adds nothing when the website published none', () => {
+    const plan = buildPlan(ctx())
+    expect(plan.some((i) => i.id.startsWith('event.') || i.id === 'script.faq')).toBe(false)
   })
 })

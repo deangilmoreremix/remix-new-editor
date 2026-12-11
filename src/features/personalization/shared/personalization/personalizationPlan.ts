@@ -154,6 +154,49 @@ function priceLine(p: ProfileProduct): string | undefined {
   return shown || undefined
 }
 
+// ── Published events and questions ─────────────────────────────────────────
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}/
+const dayOf = (v: string | null | undefined): number | null => {
+  const t = clean(v)
+  if (!t) return null
+  const ms = Date.parse(DATE_ONLY.test(t) ? `${t.slice(0, 10)}T00:00:00Z` : t)
+  return Number.isNaN(ms) ? null : ms
+}
+const showDate = (v: string | null | undefined): string => {
+  const ms = dayOf(v)
+  return ms === null ? '' : new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+}
+/** Events that have not finished. An event with no date the page gave is kept (and said to be undated), never dropped or guessed. */
+export function upcomingEvents(profile: BeamBusinessProfile | null | undefined, now: Date): Array<{ name: string; line: string; dated: boolean; sourceUrl?: string }> {
+  const startOfToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const out: Array<{ name: string; line: string; dated: boolean; sourceUrl?: string; sort: number }> = []
+  for (const e of profile?.events ?? []) {
+    const name = clean(e.name)
+    if (!name) continue
+    const end = dayOf(e.end_date) ?? dayOf(e.start_date)
+    if (end !== null && end < startOfToday) continue
+    const when = [showDate(e.start_date), showDate(e.end_date)].filter(Boolean)
+    const date = when.length === 2 && when[0] !== when[1] ? `${when[0]} to ${when[1]}` : when[0] ?? ''
+    const where = clean(e.location)
+    out.push({ name, line: `${name}${date ? `, ${date}` : ''}${where ? `, ${where}` : ''}`, dated: end !== null, sourceUrl: e.source_url ?? e.url ?? undefined, sort: dayOf(e.start_date) ?? Number.MAX_SAFE_INTEGER })
+  }
+  return out.sort((a, b) => a.sort - b.sort).map(({ sort: _s, ...rest }) => { void _s; return rest })
+}
+
+/** Questions the site itself answers, as short reviewable lines. An answer is cut at a sentence end, never reworded. */
+export function faqLines(profile: BeamBusinessProfile | null | undefined, limit = 3): Array<{ line: string; sourceUrl?: string }> {
+  const out: Array<{ line: string; sourceUrl?: string }> = []
+  for (const f of profile?.faqs ?? []) {
+    const q = clean(f.question).replace(/\?*$/, '?')
+    let a = clean(f.answer)
+    if (!q || q === '?' || !a) continue
+    if (a.length > 220) { const cut = a.slice(0, 220); const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); a = end > 60 ? cut.slice(0, end + 1) : `${cut.replace(/\s+\S*$/, '')}…` }
+    out.push({ line: `${q} ${a}`, sourceUrl: f.source_url ?? undefined })
+    if (out.length >= limit) break
+  }
+  return out
+}
+
 export function buildPlan(ctx: PlanContext): PlanItem[] {
   const now = ctx.now ?? new Date()
   const profile = ctx.profile
@@ -393,6 +436,31 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
       reason: 'The average the website itself publishes, worded as it states it. Not calculated or rounded here.',
       action: { type: 'client', patch: { brandDescription: rating }, layer: 'tagline' },
       ...(conflict ? { note: 'The video already has a supporting line. Tick to replace it.' } : {}),
+    })
+  }
+
+  // ── Upcoming events and published questions: facts the site published, as text to review ─────────────────
+  const events = upcomingEvents(profile, now)
+  const hasOffer = items.some((i) => i.id === 'text.offer' && i.proposed)
+  events.slice(0, 2).forEach((e, i) => {
+    const current = clean(ctx.client.offer)
+    // A promotional line can fill the video's offer slot only when it has one, nothing else is proposed for it, and it is empty.
+    const fills = roleIds.has('offer') && !hasOffer && !current && i === 0
+    push({
+      id: `event.${i + 1}`, group: 'text', label: i === 0 ? 'Upcoming event' : 'Another upcoming event', proposed: e.line, sourceUrl: e.sourceUrl,
+      status: fills ? 'ready' : 'info', selectedByDefault: false,
+      reason: `${e.dated ? 'Listed on the website as not finished yet.' : 'The website gave no date for this event, so check it is still on before using it.'} ${fills ? 'Fills the promotional message, which has nothing else.' : 'Text to review; paste it into a promotional line, caption or the script.'}`,
+      action: fills ? { type: 'client', patch: { offer: e.line }, layer: 'offer' } : { type: 'copy', text: e.line },
+    })
+  })
+  const questions = faqLines(profile)
+  if (questions.length > 0) {
+    const text = questions.map((q) => q.line).join('\n')
+    push({
+      id: 'script.faq', group: 'script', label: 'Questions the website answers', proposed: questions.map((q) => q.line).join(' · '), sourceUrl: questions[0].sourceUrl,
+      status: 'info', selectedByDefault: false,
+      reason: 'The website’s own questions and answers, cut at a sentence end and never reworded. Text to review for a script, captions or the landing page; it is not spoken or generated here.',
+      action: { type: 'copy', text },
     })
   }
 
