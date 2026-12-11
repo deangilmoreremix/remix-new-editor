@@ -6,6 +6,17 @@ import ThumbnailDesigner from '../ThumbnailDesigner'
 const mount = () => render(<ThumbnailDesigner aspectRatio="16:9" headline="Hello" onDone={vi.fn()} onCancel={vi.fn()} />)
 
 describe('ThumbnailDesigner (whole component)', () => {
+  it('never puts one button inside another, on any tab (invalid HTML that screen readers and React both flag)', () => {
+    const { container } = mount()
+    for (const name of ['Personalize', 'Layers', 'Video frames', 'Background']) {
+      fireEvent.click(screen.getByRole('tab', { name }))
+      expect(container.querySelectorAll('button button, a button, button a').length).toBe(0)
+    }
+    fireEvent.click(screen.getByRole('button', { name: /Animated GIF and email-ready picture/ }))
+    expect(container.querySelectorAll('button button').length).toBe(0)
+    // the help button for the GIF section is still there, beside the toggle
+    expect(screen.getByRole('button', { name: /About Animated GIF/ })).toBeTruthy()
+  })
   it('mounts and shows every tab, including Personalize and Video frames', () => {
     mount()
     for (const name of ['Personalize', 'Layers', 'Video frames', 'Background']) expect(screen.getByRole('tab', { name })).toBeTruthy()

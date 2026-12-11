@@ -107,9 +107,13 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
           {!customOk && <span className="text-amber-300">{MIN_SIDE} to {MAX_SIDE} pixels</span>}
         </div>
       </div>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-medium text-white/80 hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-        <span className="flex items-center gap-1.5"><Mail size={12} />Animated GIF and email-ready picture<Hint tip={TIPS.gif} /></span><span className="text-white/40">{open ? 'Hide' : 'Show'}</span>
-      </button>
+      {/* The "?" help button sits beside the toggle, not inside it: a button must not contain another button. */}
+      <div className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium text-white/80 hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex flex-1 items-center justify-between text-left">
+          <span className="flex items-center gap-1.5"><Mail size={12} />Animated GIF and email-ready picture</span><span className="text-white/40">{open ? 'Hide' : 'Show'}</span>
+        </button>
+        <Hint tip={TIPS.gif} />
+      </div>
       {open && (
         <div className="space-y-2" data-testid="gif-controls">
           <p className="text-[10px] text-white/45">Made in your browser, free. The first frame is your full thumbnail, and you also get that frame as a JPEG for email apps that do not play GIFs.</p>

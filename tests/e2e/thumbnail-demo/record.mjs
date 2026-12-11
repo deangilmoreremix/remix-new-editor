@@ -30,6 +30,14 @@ await ctx.addInitScript(OVERLAY);
 await ctx.addInitScript(() => { localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: '2026-01-01T00:00:00.000Z' } })); });
 const created = Date.now();
 const page = await ctx.newPage();
+// A full page load after the recording has started means the page was reloaded (the dev server does that when ANY watched
+// file changes, including docs and tests, or when it re-optimises a dependency). All page state is then lost, so fail at once
+// with the real cause instead of waiting minutes for a result that can never appear.
+let started = false;
+let reloaded = false;
+page.on('load', () => { if (started) reloaded = true; });
+const guard = () => { if (reloaded) throw new Error('The page reloaded while recording. The dev server reloads when a watched file changes, so do not edit files during a recording, or record a production build: npm run build && npx vite preview --port 3100 (set THUMBNAIL_DEMO_URL).'); };
+const waitFor = async (locator, timeout) => { await Promise.race([locator.waitFor({ timeout }), new Promise((_, rej) => { const t = setInterval(() => { if (reloaded) { clearInterval(t); try { guard(); } catch (e) { rej(e); } } }, 500); })]); };
 page.on('pageerror', (e) => console.log('PAGEERROR', String(e.message).slice(0, 200)));
 await page.goto(`${BASE}/?dev#/thumbnail-demo`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
@@ -37,8 +45,10 @@ await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
 await page.addStyleTag({ content: '#__cap{bottom:12px !important;padding:8px 22px !important;font-size:22px !important;line-height:1.3 !important;max-width:1500px !important}' });
 await sleep(2500);
 const t0 = Date.now();
+started = true;
 const chapters = [];
 const say = async (title, text, hold = 3500) => {
+  guard();
   chapters.push({ title, text, start: (Date.now() - t0) / 1000 });
   await caption(page, text);
   await sleep(hold);
@@ -115,7 +125,7 @@ try {
   await sleep(900);
   await say('Animated GIF', 'Make a small animated GIF for email, built on your device. The first frame carries the full message, and you also get a still picture for apps that do not animate.', 6200);
   await glide(page, page.getByRole('button', { name: /^Create GIF$/ }).first());
-  await page.getByTestId('gif-result').waitFor({ timeout: 180000 });
+  await waitFor(page.getByTestId('gif-result'), 120000);
   await sleep(2200);
   await say('Download', 'Download the GIF and its still picture, or finish the thumbnail and save it as a PNG, JPEG or WebP.', 5200);
   await glide(page, page.getByRole('button', { name: /Use this thumbnail/ }));
