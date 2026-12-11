@@ -15,9 +15,9 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 336 |
-| PARTIAL — Requires additional implementation | 88 |
-| Missing or not verified | 142 |
+| Complete and verified | 339 |
+| PARTIAL — Requires additional implementation | 89 |
+| Missing or not verified | 138 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
 | PRODUCTION VERIFIED | 0 |
@@ -30,18 +30,18 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 1. Development instructions | 7 | 2 | 2 | 0 |
 | 2. Part A: business discovery and personalization (Scrapling) | 32 | 1 | 4 | 0 |
 | 3. Part A: Scrapling-powered video outreach personalization | 23 | 3 | 0 | 0 |
-| 4. Part B: screen and camera recording | 7 | 0 | 21 | 0 |
+| 4. Part B: screen and camera recording | 8 | 0 | 20 | 0 |
 | 5. Part B: teleprompter and script-assisted recording | 11 | 2 | 4 | 0 |
 | 6. Part B: intelligent face framing (MediaPipe) | 17 | 0 | 0 | 0 |
 | 7. Part B: eye contact analysis and correction | 9 | 0 | 1 | 4 |
 | 8. Part B: background removal and virtual backgrounds | 10 | 2 | 9 | 0 |
 | 9. Part B: presenter touch-up and video enhancement | 9 | 1 | 12 | 0 |
 | 10. Part B: audio enhancement | 15 | 3 | 6 | 0 |
-| 11. Part B: presenter speech coaching | 13 | 1 | 2 | 0 |
-| 12. Part B: free transcription and automatic captions | 26 | 3 | 4 | 0 |
+| 11. Part B: presenter speech coaching | 14 | 1 | 1 | 0 |
+| 12. Part B: free transcription and automatic captions | 27 | 3 | 3 | 0 |
 | 13. Part B: video editing and advanced playback | 17 | 5 | 8 | 0 |
 | 14. Part B: recording recovery and local storage | 7 | 1 | 5 | 0 |
-| 15. Part B: local video rendering and export | 14 | 5 | 5 | 0 |
+| 15. Part B: local video rendering and export | 14 | 6 | 4 | 0 |
 | 16. Part C: personalized thumbnails | 27 | 7 | 4 | 0 |
 | 17. Part D: personalized video landing pages | 22 | 5 | 6 | 0 |
 | 18. Part D: interactive video and lead conversion | 5 | 5 | 11 | 0 |
@@ -124,7 +124,7 @@ The recorder is shared with other studios (components/modals/RecorderModal.jsx, 
 | Draggable presenter window; Resizable presenter window; Circular presenter frame; Rectangular presenter frame; Rounded presenter frame (5) | Missing or not verified | RecorderModal.jsx, lib/recorder/composeBoth.jsx | - | - | None | Pointer handlers, a size control and circular and rounded styles appear in the code; not tested individually. |
 | Presenter position presets (1) | Complete and verified | draft.js background.bubble (corner presets, spotlight) | - | - | None | draft tests; 300-contact run. |
 | Record without uploading to a server (1) | Complete and verified | lib/recorder/{session,fileStorage}.js | MediaRecorder, OPFS | Browser | None | Recording stays in the browser until the person shares or generates. Not network-traced on a real recording. |
-| Download original recording (1) | Missing or not verified | RecorderModal.jsx | - | - | None | A download action exists in the modal; not tested. |
+| Download original recording (1) | Complete and verified | OutreachStudio.js renderSoundCheck (data-download-original) | Blob, fetch | Browser | None | Real Chromium: the download starts and is a .webm; outreach-speech.spec.js. |
 
 ## 5. Part B: teleprompter and script-assisted recording
 
@@ -200,7 +200,8 @@ New in this work. Uses the Whisper words already made for the captions.
 |---|---|---|---|---|---|---|
 | Words-per-minute calculation; Speaking speed analysis; Filler-word detection; Detect repeated words; Detect long pauses; Speaking duration analysis; Speaking versus silence percentage; Presenter coaching recommendations; Display detected issues on the timeline; Selectively remove filler words; Selectively remove long pauses; Automatically remove approved unwanted sections; Undo speech edits (13) | Complete and verified | lib/outreach/speechCoach.js, components/outreach/SpeechCoachPanel.js, OutreachStudio.js (Captions tool) | Whisper words, Web Audio not needed | Browser | None | 19 unit tests (with deliberate-break checks), 8 panel tests, and 2 real-Chromium runs (tests/e2e/outreach-scale/outreach-speech.spec.js): problems listed, Play moves the preview, only ticked items are cut into the saved edit, undo restores it, no dialog, no external request. Limits: Whisper sometimes leaves "um" out, word times are estimates, "like"/"you know" are listed but never cut, undo history lasts one session (the cut list stays editable). Found and fixed a real bug in the browser run: the cut tools had not loaded yet. |
 | Preview changes before applying (1) | PARTIAL — Requires additional implementation | SpeechCoachPanel.js | - | - | None | Each problem can be played and the time saved is shown; the result is heard only after cutting (then Undo). |
-| Audio volume consistency analysis; Speech clarity indicators (2) | Missing or not verified | - | - | - | None | Not built. |
+| Audio volume consistency analysis (1) | Complete and verified | lib/outreach/audioQuality.js volumeConsistency, OutreachStudio.js renderSoundCheck | Web Audio decode | Browser | None | Unit tests (steady, quiet stretch, silence ignored, too little speech); shown in the sound check in real Chromium (only the steady case: the test recording is a tone). |
+| Speech clarity indicators (1) | Missing or not verified | - | - | - | None | Not built. The sound check reports loudness, background noise and distortion, not clarity of words. |
 
 ## 12. Part B: free transcription and automatic captions
 
@@ -211,7 +212,8 @@ New in this work. Uses the Whisper words already made for the captions.
 | Editable transcripts; Editable captions; Searchable transcripts; Click transcript to jump to video position; Text transcript download; SRT download; VTT download (7) | Complete and verified | OutreachStudio.js renderCaptionsPanel, transcript.js, transcriptSearch.js, pages/WatchPage.jsx | - | Browser | None | Tests: transcriptSearch, captionStudio; viewer search and seek checked in a browser earlier. |
 | Burn captions into exported video; Caption positioning; Caption size controls; Caption color controls; Caption style templates; Animated captions; Karaoke-style captions; Word-by-word highlighting; Caption translation using supported local models (9) | Complete and verified | editTools.js CAPTIONS, CAPTION_STYLES (classic, word highlight, boxed, karaoke, minimal), lib/editor/ml/localAI.js | Remotion renderer, M2M100 | Browser | None | Tests: editTools, captions-panel. |
 | Caption background controls; Transcript-based video editing; Automatic punctuation (3) | PARTIAL — Requires additional implementation | CAPTION_STYLES boxed, speechCoach.js | - | - | None | A boxed style only; word-based cutting exists for filler words and pauses only; punctuation is whatever Whisper outputs (not checked). |
-| Automatic language detection; Caption timing adjustment; Caption font controls; Keyword highlighting (4) | Missing or not verified | - | - | - | None | Not built. Captions are stored as English; there is no timing editor or font picker for captions. |
+| Caption timing adjustment (1) | Complete and verified | lib/outreach/captionTiming.js, OutreachStudio.js renderCaptionsPanel | - | Browser | None | Moves every line and the saved word times by 0.5 s steps (up to 5 s); unit tests and real Chromium (a line never starts before 0). |
+| Automatic language detection; Caption font controls; Keyword highlighting (3) | Missing or not verified | - | - | - | None | Not built. Captions are stored as English; there is no timing editor or font picker for captions. |
 
 ## 13. Part B: video editing and advanced playback
 
@@ -238,7 +240,8 @@ Reuses the studio's existing editor; no second editor was added.
 |---|---|---|---|---|---|---|
 | Local MP4 export where supported; Local WebM export; Animated GIF export; Static image export; Export quality selection; Video compression; Export progress indicator; Cancel export; Batch export; Include captions in export; Include presenter enhancements; Include background effects; Include personalized overlays; Include approved business assets (14) | Complete and verified | lib/outreach/{contactVideo,videoEdit,mediaTools,gifEncode,thumbnail}.js, OutreachStudio.js | Remotion web renderer, FFmpeg.wasm, WebCodecs, gifenc | Browser | None | Tests: contactVideo, mediaTools, gifEncode/gifWorker; 100 and 300 contacts generated in a real browser (stand-ins). |
 | Hardware acceleration where supported; Background rendering; Verify local export without unnecessary server uploads; Handle unsupported codecs and browsers; Estimated file size (5) | PARTIAL — Requires additional implementation | capabilities.js, recorder/codec.js | - | - | None | Left to the renderer; the browser check reports what is supported; the finished video is uploaded when you generate or share (by design); sizes are capped for GIFs only. |
-| Audio-only export; Export resolution selection; Export frame rate selection; Audio and video synchronization; Verify preview and export parity (5) | Missing or not verified | - | - | - | None | Not built or not tested (quality presets only; no sync or parity test). |
+| Audio-only export (1) | PARTIAL — Requires additional implementation | lib/outreach/audioQuality.js encodeWav, OutreachStudio.js (data-download-wav) | Web Audio decode | Browser | None | Downloads the recording's sound as a .wav (speech quality: 16 kHz mono, not the edited cut). Real Chromium: a valid RIFF file downloads. |
+| Export resolution selection; Export frame rate selection; Audio and video synchronization; Verify preview and export parity (4) | Missing or not verified | - | - | - | None | Not built or not tested (quality presets only; no sync or parity test). |
 
 ## 16. Part C: personalized thumbnails
 

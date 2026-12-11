@@ -27,7 +27,8 @@ import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
-import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
+import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
+import { analyzeAudio, soundCheckFor, volumeConsistency, encodeWav } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel, storageSummary } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
@@ -966,7 +967,22 @@ export function OutreachStudio() {
       dl.appendChild(b);
     }
     box.appendChild(dl);
-    box.appendChild(speechCoach.render({ captionsHaveWords: true }));
+    const timing = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+    timing.setAttribute('data-captions-timing', '');
+    timing.appendChild(el('span', 'text-white/60', 'Captions show too early or late?'));
+    const nudge = (by, label) => {
+      const b = button(label, { small: true });
+      b.setAttribute('data-captions-shift', String(by));
+      b.addEventListener('click', () => {
+        c.lines = shiftLines(c.lines, by);
+        draft.speechWords = shiftWords(draft.speechWords, by);
+        speechCoach.reset();
+        persist(); render();
+      });
+      return b;
+    };
+    timing.append(nudge(-500, '0.5 s earlier'), nudge(500, '0.5 s later'));
+    box.append(timing, speechCoach.render({ captionsHaveWords: true }));
     const trRow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
     const sel = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-white');
     for (const [code, label] of TRANSLATE_LANGS) { if (code === c.lang) continue; const o = el('option', 'bg-neutral-900', label); o.value = code; o.selected = code === captionLang; sel.appendChild(o); }
@@ -1339,6 +1355,7 @@ export function OutreachStudio() {
         const { decodeAudio } = await import('../lib/captionStudio/transcribeClient.js');
         const samples = await decodeAudio(source().url);
         const result = analyzeAudio(samples, 16000);
+        if (result) result.consistency = volumeConsistency(samples, 16000);
         if (!soundCheckFor({ url: checked }, source()?.url)) return; // the recording changed while this was running: ignore the answer
         soundCheck = result ? { state: 'done', url: checked, result } : { state: 'error', url: checked, message: 'There is no sound in this recording to check.' };
       } catch (err) { if (!soundCheckFor({ url: checked }, source()?.url)) return; soundCheck = { state: 'error', url: checked, message: err?.message || 'The sound could not be read.' }; }
@@ -1351,9 +1368,33 @@ export function OutreachStudio() {
       const tone = r.level === 'good' ? 'text-emerald-300' : r.level === 'ok' ? 'text-amber-300' : 'text-red-300';
       status.appendChild(el('p', `text-sm font-bold ${tone}`, `${r.score} out of 100 · ${r.level === 'good' ? 'Good' : r.level === 'ok' ? 'Could be better' : 'Needs work'}`));
       r.notes.forEach((n) => status.appendChild(el('p', 'text-white/70', n)));
+      if (r.consistency) {
+        const q = r.consistency.quietParts.map(([a, b]) => `${a}\u2013${b}s`).join(', ');
+        status.appendChild(el('p', r.consistency.level === 'even' ? 'text-white/70' : 'text-amber-300', `${r.consistency.note}${q ? ` Quieter at ${q}.` : ''}`)).setAttribute('data-sound-consistency', r.consistency.level);
+      }
       status.appendChild(el('p', 'text-[11px] text-white/45', `Voice about ${r.loudnessDb} dB, background about ${r.noiseFloorDb} dB, ${r.clippedPercent}% distorted. A guide only: it does not predict replies.`));
     }
-    box.append(run, status);
+    const saves = el('div', 'flex flex-wrap items-center gap-2');
+    const saveFile = (blob, name) => { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+    const base = (draft.name || 'recording').replace(/[^\w-]+/g, '-');
+    const orig = button('Download original recording', { small: true });
+    orig.setAttribute('data-download-original', '');
+    orig.disabled = !has;
+    orig.addEventListener('click', async () => {
+      try { const blob = await (await fetch(source().url)).blob(); saveFile(blob, `${base}.${/mp4/.test(blob.type) ? 'mp4' : 'webm'}`); } catch { notice = 'The recording could not be read to save it.'; render(); }
+    });
+    const wav = button('Download audio only (.wav)', { small: true });
+    wav.setAttribute('data-download-wav', '');
+    wav.disabled = !has;
+    wav.addEventListener('click', async () => {
+      try {
+        const { decodeAudio } = await import('../lib/captionStudio/transcribeClient.js');
+        const samples = await decodeAudio(source().url);
+        saveFile(new Blob([encodeWav(samples, 16000)], { type: 'audio/wav' }), `${base}.wav`);
+      } catch { notice = 'The sound could not be read to save it.'; render(); }
+    });
+    saves.append(orig, wav, el('span', 'text-[11px] text-white/45', 'The .wav is speech quality (16 kHz mono). Both are made in this browser.'));
+    box.append(run, status, saves);
     return box;
   }
 

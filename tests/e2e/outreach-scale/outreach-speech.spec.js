@@ -88,4 +88,38 @@ test.describe('Video Outreach: speech coach', () => {
       expect(errors).toEqual([]);
     } finally { await context.close(); }
   });
+  test('moves the captions and the saved word times together, and offers the two downloads', async ({ browser, baseURL }) => {
+    const contacts = [{ id: 'c0', firstName: 'Ann', lastName: 'T', email: 'ann@co.test', company: 'Co', website: 'https://ok-0.test' }];
+    const { context, page, errors, dialogs } = await openStudio(browser, baseURL, { contacts, recording, sitePage: renderer.page, draftExtra: { speechWords: WORDS } });
+    try {
+      await page.getByRole('button', { name: /Record/ }).first().click({ timeout: 60_000 });
+      await page.locator('[data-editor-tool="captions"]').first().click({ timeout: 60_000 });
+      const before = await savedDraft(page);
+      await page.locator('[data-captions-shift="500"]').click();
+      const later = await savedDraft(page);
+      expect(later.captions.lines[1].startMs).toBe(before.captions.lines[1].startMs + 500);
+      expect(later.speechWords[0].s).toBe(before.speechWords[0].s + 500);
+      await page.locator('[data-captions-shift="-500"]').click();
+      await page.locator('[data-captions-shift="-500"]').click();
+      const earlier = await savedDraft(page);
+      expect(earlier.captions.lines[0].startMs).toBe(0); // a line never starts before the video
+      expect(earlier.captions.lines[1].startMs).toBe(before.captions.lines[1].startMs - 500);
+      // Both downloads are made in this browser: the original recording, and the sound alone as a .wav.
+      await page.locator('[data-editor-tool="checks"]').first().click({ timeout: 10_000 });
+      const [d1] = await Promise.all([page.waitForEvent('download', { timeout: 20_000 }), page.locator('[data-download-original]').first().click()]);
+      expect(d1.suggestedFilename()).toMatch(/\.(webm|mp4)$/);
+      const [d2] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.locator('[data-download-wav]').first().click()]);
+      expect(d2.suggestedFilename()).toMatch(/\.wav$/);
+      const bytes = fs.readFileSync(await d2.path());
+      expect(bytes.subarray(0, 4).toString()).toBe('RIFF');
+      expect(bytes.length).toBeGreaterThan(1000);
+      log('wav bytes', bytes.length, 'original', d1.suggestedFilename());
+      // The sound check also reports how even the voice is.
+      await page.locator('[data-sound-check-run]').click();
+      await expect(page.locator('[data-outreach-sound-check] [role="status"]')).toContainText(/out of 100|no sound/, { timeout: 60_000 });
+      log('sound check', (await page.locator('[data-outreach-sound-check] [role="status"]').innerText()).replace(/\s+/g, ' ').slice(0, 260));
+      expect(errors).toEqual([]);
+      expect(dialogs).toEqual([]);
+    } finally { await context.close(); }
+  });
 });
