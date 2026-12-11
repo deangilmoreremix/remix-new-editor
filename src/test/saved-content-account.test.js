@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, insertGate: null, deleteGate: null, deleted: [] };
+  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, insertGate: null, deleteGate: null, deleted: [], tokenReady: undefined };
   let n = 0;
   // A tiny owner-scoped stand-in for content_library, enforcing the table's owner-only policies.
   const query = () => {
@@ -14,7 +14,8 @@ const h = vi.hoisted(() => {
     let payload = null;
     const visible = () => state.rows.filter((r) => r.uploaded_by === state.user && filters.every((f) => f(r)));
     const run = () => {
-      if (!state.user) return { data: null, error: { message: 'permission denied' } };
+      // tokenReady === false: the Supabase sign-in token isn't ready yet, so the owner-only policy refuses the request.
+      if (!state.user || state.tokenReady === false) return { data: null, error: { message: 'permission denied' } };
       if (op === 'insert') {
         if (state.failInsert) return { data: null, error: { message: 'network' } };
         const list = Array.isArray(payload) ? payload : [payload];
@@ -58,18 +59,20 @@ vi.mock('../lib/supabase.js', () => ({
   isSupabaseConfigured: () => true,
   getUserKey: () => h.state.user || 'anonymous',
   getClerkUserId: () => h.state.user,
-  primeSupabaseIdentity: async () => {},
+  primeSupabaseIdentity: async () => { if (h.state.tokenReady === false) h.state.tokenReady = true; },
 }));
 vi.mock('../lib/uploadService.js', () => ({ uploadFileToStorage: vi.fn(), deleteUploadedFiles: h.deleteUploadedFiles }));
 
 import { saveToContent, listContentLibrary, deleteFromContentLibrary, removeSavedContent, isSavedToContent, claimSavedItems, SAVED_KEY, SAVED_OWNER_KEY, SYNC_WAIT_MS } from '../lib/contentLibrary.js';
+import { claimSavedItemsIfSignedIn } from '../lib/savedClaim.js';
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const urls = (list) => list.map((i) => i.url).sort();
 
 beforeEach(() => {
   localStorage.clear();
-  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.insertGate = null; h.state.deleteGate = null; h.state.deleted = [];
+  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.insertGate = null; h.state.deleteGate = null; h.state.deleted = []; h.state.tokenReady = undefined;
+  delete window.Clerk;
   h.deleteUploadedFiles.mockClear();
 });
 
@@ -282,7 +285,7 @@ describe('review fixes, round 3 (#524)', () => {
     claimSavedItems();
     localStorage.setItem.mockImplementation(store);
     expect(urls(JSON.parse(localStorage.getItem(SAVED_KEY)))).toEqual(['https://cdn.test/a.mp4']); // kept
-    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_D'); // still this account's
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('pending:user_D'); // still this account's, and still owed
     h.state.user = 'user_X';
     claimSavedItems(); // another account signing in meanwhile gets nothing
     expect(localStorage.getItem('sv_saved_content:user_X')).toBeNull();
@@ -291,7 +294,6 @@ describe('review fixes, round 3 (#524)', () => {
     expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_D');
     expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_D')))).toEqual(['https://cdn.test/a.mp4']);
     expect(localStorage.getItem(SAVED_KEY)).toBeNull();
-    expect(localStorage.getItem('sv_saved_claim_pending')).toBeNull();
   });
 
   it('"already saved" is per account: another account or a signed-out visitor does not see it', async () => {
@@ -364,5 +366,119 @@ describe('review fixes, round 3 (#524)', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(h.state.rows).toEqual([]);
     vi.useRealTimers();
+  });
+});
+
+describe('review fixes, round 4 (#524)', () => {
+  const failWrites = (pred) => {
+    const store = localStorage.setItem.getMockImplementation();
+    localStorage.setItem.mockImplementation((key, value) => {
+      if (pred(key, value)) throw new Error('QuotaExceededError');
+      return store(key, value);
+    });
+    return () => localStorage.setItem.mockImplementation(store);
+  };
+
+  it('the claim stays with the account that signed in, even if another signs in while the Content code loads', async () => {
+    saveToContent({ url: 'https://cdn.test/k.mp4' });
+    h.state.user = 'user_K';
+    window.Clerk = { user: { id: 'user_K' } };
+    claimSavedItemsIfSignedIn(); // main.js, on user_K's sign-in
+    h.state.user = 'user_L'; // user_K signs out and user_L signs in before the import finishes
+    window.Clerk = { user: { id: 'user_L' } };
+    for (let i = 0; i < 5; i += 1) await settle();
+    expect(localStorage.getItem('sv_saved_content:user_L')).toBeNull();
+    expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_K')))).toEqual(['https://cdn.test/k.mp4']);
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_K');
+  });
+
+  it('a full browser that refuses both the copy and the bookkeeping still lets that account finish the claim later', () => {
+    saveToContent({ url: 'https://cdn.test/m.mp4' });
+    h.state.user = 'user_M';
+    // Only the first write (the reservation) fits; the copy and anything after it are refused.
+    let first = true;
+    const restore = failWrites(() => { if (first) { first = false; return false; } return true; });
+    claimSavedItems();
+    restore();
+    expect(urls(JSON.parse(localStorage.getItem(SAVED_KEY)))).toEqual(['https://cdn.test/m.mp4']);
+    claimSavedItems(); // room again
+    expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_M')))).toEqual(['https://cdn.test/m.mp4']);
+    expect(localStorage.getItem(SAVED_KEY)).toBeNull();
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_M');
+  });
+
+  it('a claim whose last bookkeeping write fails is finished on the next try', () => {
+    saveToContent({ url: 'https://cdn.test/n.mp4' });
+    h.state.user = 'user_N';
+    const restore = failWrites((key, value) => key === SAVED_OWNER_KEY && value === 'user_N');
+    claimSavedItems();
+    restore();
+    expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_N')))).toEqual(['https://cdn.test/n.mp4']);
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('pending:user_N');
+    claimSavedItems();
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_N');
+  });
+
+  it('Content lists the account\'s items even when nothing is owed and the sign-in token is not ready yet', async () => {
+    h.state.user = 'user_O';
+    h.state.rows.push({ id: 'o-1', uploaded_by: 'user_O', url: 'https://cdn.test/o.mp4', source: 'saved', storage_path: '', created_at: new Date().toISOString() });
+    h.state.tokenReady = false;
+    expect(urls(await listContentLibrary())).toEqual(['https://cdn.test/o.mp4']);
+  });
+
+  it('a removal queued for one account is kept, not dropped, if another account is signed in when it runs', async () => {
+    h.state.user = 'user_P';
+    saveToContent({ url: 'https://cdn.test/p1.mp4' });
+    await settle();
+    let release;
+    h.state.insertGate = new Promise((r) => { release = r; });
+    saveToContent({ url: 'https://cdn.test/p2.mp4' }); // held in flight
+    await settle();
+    removeSavedContent('https://cdn.test/p1.mp4'); // waits behind the save
+    h.state.user = 'user_Q'; // another account signs in before it runs
+    h.state.insertGate = null;
+    release();
+    for (let i = 0; i < 5; i += 1) await settle();
+    h.state.user = 'user_P';
+    expect(urls(await listContentLibrary())).toEqual(['https://cdn.test/p2.mp4']);
+    expect(h.state.rows.map((r) => r.url)).not.toContain('https://cdn.test/p1.mp4');
+  });
+
+  it('deleting a saved row from Content and saving it again at once keeps it', async () => {
+    h.state.user = 'user_R';
+    saveToContent({ url: 'https://cdn.test/r.mp4' });
+    await settle();
+    const [row] = await listContentLibrary();
+    let release;
+    h.state.deleteGate = new Promise((r) => { release = r; });
+    const deleting = deleteFromContentLibrary(row.id, row.url);
+    for (let i = 0; i < 3; i += 1) await settle(); // the delete has started, and is held
+    saveToContent({ url: 'https://cdn.test/r.mp4' }); // saved again before it finishes
+    await settle();
+    h.state.deleteGate = null;
+    release();
+    await deleting;
+    for (let i = 0; i < 5; i += 1) await settle();
+    expect(h.state.rows.map((r) => r.url)).toEqual(['https://cdn.test/r.mp4']);
+  });
+
+  it('a Content delete clears "already saved" for the row\'s account, not whoever signs in meanwhile', async () => {
+    h.state.user = 'user_S';
+    saveToContent({ url: 'https://cdn.test/s.mp4' });
+    await settle();
+    await listContentLibrary();
+    h.state.user = 'user_T';
+    saveToContent({ url: 'https://cdn.test/s.mp4' });
+    await settle();
+    const [row] = await listContentLibrary();
+    let release;
+    h.state.deleteGate = new Promise((r) => { release = r; });
+    const deleting = deleteFromContentLibrary(row.id, row.url);
+    for (let i = 0; i < 3; i += 1) await settle();
+    h.state.user = 'user_S'; // another account signs in while the delete is held
+    h.state.deleteGate = null;
+    release();
+    await deleting;
+    expect(isSavedToContent('https://cdn.test/s.mp4')).toBe(true);
   });
 });

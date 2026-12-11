@@ -3,7 +3,7 @@
 import { supabase, isSupabaseConfigured, getUserKey, getClerkUserId, primeSupabaseIdentity } from './supabase.js';
 import { uploadFileToStorage } from '../lib/uploadService.js';
 import { formatErrorMessage } from './errorMessages.js';
-import { SAVED_KEY, SAVED_OWNER_KEY, SAVED_CLAIM_PENDING_KEY } from './savedClaim.js';
+import { SAVED_KEY, SAVED_OWNER_KEY, SAVED_OWED_PREFIX, reserveSavedItems } from './savedClaim.js';
 
 // ── Saved content ────────────────────────────────────────────────────────
 // "Content" is where people keep what they want to come back to: generations
@@ -48,34 +48,40 @@ function savedOwner() {
 }
 
 /**
- * Hands this browser's signed-out list to `ownerId` if no account has claimed it yet. Synchronous. The claim is recorded
- * first, so it stays with this account; the list leaves the signed-out key only once its copy is stored. If the browser
- * refuses the copy (storage full), the list stays put, marked as still owed, and only this account retries it.
+ * Hands this browser's signed-out list to `ownerId` if no account has claimed it yet. Synchronous. The claim is reserved
+ * first, in one write (`pending:<id>` in the owner key), so it stays with this account; the list leaves the signed-out
+ * key only once its copy is stored, and the owner key becomes plain `<id>` after that. If the browser refuses the copy
+ * (storage full), the list stays put, still reserved, and only this account retries it.
  */
 function claimBrowserList(ownerId) {
-  let owner = null;
-  let owed = false;
-  try {
-    owner = localStorage.getItem(SAVED_OWNER_KEY);
-    owed = !!localStorage.getItem(SAVED_CLAIM_PENDING_KEY);
-  } catch { return; }
-  if (owner && !(owner === ownerId && owed)) return;
-  if (!owner) { try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { return; } }
+  if (!reserveSavedItems(ownerId)) return;
   const unowned = readList(SAVED_KEY);
   const queued = readList(pendingKey(ownerId));
   const seen = new Set(queued.map((i) => i.url));
   const moved = !unowned.length
     || (writeList(pendingKey(ownerId), [...queued, ...unowned.filter((i) => i.url && !seen.has(i.url))]) && writeList(SAVED_KEY, []));
-  try {
-    if (moved) localStorage.removeItem(SAVED_CLAIM_PENDING_KEY);
-    else localStorage.setItem(SAVED_CLAIM_PENDING_KEY, '1');
-  } catch { /* the owner is recorded; the list is retried while it is still in the signed-out key */ }
+  // If this write fails the reservation stays `pending:`, and the next try finds an empty list and just finishes it.
+  if (moved) { try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { /* retried */ } }
 }
 
 /** Gives the browser's signed-out saved items to the account signed in now, if none has them yet (see router.js). */
 export function claimSavedItems() {
   const ownerId = savedOwner();
   if (ownerId) claimBrowserList(ownerId);
+}
+
+/**
+ * Finishes a claim savedClaim.js reserved for `userId` before this module loaded: it goes to that account even if
+ * someone else is signed in by now. Without a shared database there is no account to keep it, so the reservation is
+ * undone and the list stays this browser's.
+ */
+export function claimSavedItemsFor(userId) {
+  if (!userId) return;
+  if (!isSupabaseConfigured()) {
+    try { if (localStorage.getItem(SAVED_OWNER_KEY) === SAVED_OWED_PREFIX + userId) localStorage.removeItem(SAVED_OWNER_KEY); } catch { /* blocked */ }
+    return;
+  }
+  claimBrowserList(userId);
 }
 
 /** The list this browser shows for whoever is here now: the account's waiting items, or the signed-out list. */
@@ -150,6 +156,8 @@ async function sendSavedOnce(ownerId) {
   let ok = true;
   try {
     await primeSupabaseIdentity();
+    // Another account is signed in now: its token can't write this account's rows. Kept for this account's next load.
+    if (getClerkUserId() !== ownerId) return false;
     const { data: have, error } = await supabase.from('content_library').select('url')
       .eq('uploaded_by', ownerId).eq('source', 'saved').in('url', queued.map((i) => i.url));
     if (error) return false;
@@ -213,6 +221,8 @@ async function sendDeletesOnce(ownerId) {
   if (!urls.length) return true;
   try {
     await primeSupabaseIdentity();
+    // Another account's token would delete nothing, without an error: keep the links queued for this account instead.
+    if (getClerkUserId() !== ownerId) return false;
     const { error } = await supabase.from('content_library').delete().eq('uploaded_by', ownerId).eq('source', 'saved').in('url', urls);
     if (error) { console.error('Failed to remove from Content:', error); return false; }
     const done = new Set(urls);
@@ -224,6 +234,17 @@ async function sendDeletesOnce(ownerId) {
   }
 }
 
+/**
+ * Queues `urls` for removal from `ownerId`'s account: dropped from its waiting saves and its "already saved" cache,
+ * and hidden until the delete goes through (retried on each load). The delete runs in the same queue as saves.
+ */
+function queueRemoval(ownerId, urls) {
+  writeList(pendingKey(ownerId), readList(pendingKey(ownerId)).filter((i) => !urls.has(i.url)));
+  urls.forEach((u) => accountUrls(ownerId).delete(u));
+  writeList(deletedKey(ownerId), [...new Set([...readList(deletedKey(ownerId)), ...urls])]);
+  return sendDeletes(ownerId);
+}
+
 /** Removes a saved item, from this browser and (signed in) from the account. */
 export function removeSavedContent(idOrUrl) {
   const key = localKey();
@@ -232,12 +253,7 @@ export function removeSavedContent(idOrUrl) {
   writeList(key, list.filter((i) => !gone.includes(i)));
   const ownerId = savedOwner();
   const urls = new Set([...gone.map((i) => i.url), ...(String(idOrUrl).startsWith('local-') ? [] : [idOrUrl])]);
-  if (ownerId && urls.size) {
-    urls.forEach((u) => accountUrls(ownerId).delete(u));
-    // Queued first, so a failed delete is retried on the next load and the item stays hidden until it goes through.
-    writeList(deletedKey(ownerId), [...new Set([...readList(deletedKey(ownerId)), ...urls])]);
-    void sendDeletes(ownerId).then(notify);
-  }
+  if (ownerId && urls.size) void queueRemoval(ownerId, urls).then(notify);
   notify();
 }
 
@@ -246,8 +262,9 @@ export async function listContentLibrary() {
   const ownerId = savedOwner();
   if (!ownerId) return readList(SAVED_KEY);
   claimBrowserList(ownerId);
-  // Send what this browser still owes the account, but never let a hung request keep Content from loading.
-  await withinSyncWait(Promise.all([sendSaved(ownerId), sendDeletes(ownerId)]));
+  // Send what this browser still owes the account, but never let a hung request keep Content from loading. The
+  // sign-in token is readied even when nothing is owed, or the owner-only query below would come back empty.
+  await withinSyncWait(Promise.all([primeSupabaseIdentity().catch(() => {}), sendSaved(ownerId), sendDeletes(ownerId)]));
   const removed = new Set(readList(deletedKey(ownerId)));
   const waiting = readList(pendingKey(ownerId)).filter((i) => !removed.has(i.url));
   const { data, error } = await supabase
@@ -411,7 +428,7 @@ export async function deleteFromContentLibrary(id, url) {
   // First, fetch the record to get the storage path
   const { data, error: fetchError } = await supabase
     .from('content_library')
-    .select('storage_path, source, url')
+    .select('storage_path, source, url, uploaded_by')
     .eq('id', id)
     .single();
 
@@ -420,8 +437,16 @@ export async function deleteFromContentLibrary(id, url) {
     return;
   }
 
-  // A saved item has no file of ours: its link is the original result, which stays in the Library. Only uploads have a file to delete.
-  if (data.source !== 'saved' && data.storage_path) {
+  // A saved item has no file of ours: its link is the original result, which stays in the Library. Its row is removed
+  // through the same queue as saves, under the row's own account, so a re-save at the same moment keeps the user's
+  // order, and a failed delete stays hidden and is retried when Content opens.
+  if (data.source === 'saved') {
+    const ownerId = data.uploaded_by || savedOwner();
+    if (ownerId) await withinSyncWait(queueRemoval(ownerId, new Set([data.url])));
+    notify();
+    return;
+  }
+  if (data.storage_path) {
     // Signed-in users' files are deleted on the server (see uploadService.deleteUploadedFiles); never throws.
     const { deleteUploadedFiles } = await import('./uploadService.js');
     await deleteUploadedFiles([data.storage_path]);
@@ -437,5 +462,4 @@ export async function deleteFromContentLibrary(id, url) {
     console.error('Failed to delete from content library:', deleteError);
     throw deleteError;
   }
-  if (data.source === 'saved') knownByOwner.get(savedOwner())?.delete(data.url);
 }
