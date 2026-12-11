@@ -1846,6 +1846,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const viewModeRef = useRef<PersonalizationViewMode>('simple')
   viewModeRef.current = viewMode // notifications read the mode without making the run callbacks depend on it
   isOpenRef.current = isOpen
+  // The mode a guided hand-off replaced, so Simple there never overwrites an explicit Advanced choice.
+  const handoffPrevViewRef = useRef<PersonalizationViewMode | null>(null)
+  const showSimpleForHandoff = () => {
+    if (handoffPrevViewRef.current === null) handoffPrevViewRef.current = viewMode
+    setViewMode('simple')
+  }
   const [advancedTab, setAdvancedTab] = useState<AdvancedEditingTab>('client')
   const [advancedSections, setAdvancedSections] = useState<AdvancedEditingSections>(DEFAULT_ADVANCED_SECTIONS)
   const setAdvancedSection = useCallback((tab: AdvancedEditingTab, section: string) => {
@@ -2170,7 +2176,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       if (again) {
         initialIntentRef.current = null
         if (again.client) setClientForm(again.client)
-        if (again.step) setGuidedStepState(again.step)
+        if (again.step) { setGuidedStepState(again.step); showSimpleForHandoff() }
       }
       return
     }
@@ -2213,7 +2219,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (intent) {
       initialIntentRef.current = null
       if (intent.client) setClientForm(intent.client)
-      if (intent.step) setGuidedStepState(intent.step)
+      if (intent.step) { setGuidedStepState(intent.step); showSimpleForHandoff() }
+    } else if (handoffPrevViewRef.current !== null) {
+      // A later open without a hand-off gets the visitor's own mode back.
+      setViewMode(handoffPrevViewRef.current)
+      handoffPrevViewRef.current = null
     }
   }, [source?.id, source, endBusinessSession])
 
