@@ -1504,6 +1504,7 @@ export default function PersonalizationModal() {
 
   return (
       <div
+        data-pz-modal=""
         className="fixed inset-0 z-[250] flex items-center justify-center p-3 sm:p-5"
         style={{
           background: 'radial-gradient(circle at top, rgba(217,255,0,.07), transparent 30%), #0a0a0a',

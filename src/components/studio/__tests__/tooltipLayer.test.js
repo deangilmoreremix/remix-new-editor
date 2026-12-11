@@ -256,3 +256,27 @@ describe('Find My Brand and Motion Director labels', () => {
     expect(findHelp(document.querySelector('button'))?.entry).toEqual({ name: 'Face photo', summary: 'Opens the file picker to upload an image.' });
   });
 });
+
+describe('findHelp inside the personalization modal', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  it('uses the modal copy ahead of the shared studio copy', () => {
+    document.body.innerHTML = '<div data-pz-modal><button>Search by name and location</button></div>';
+    expect(findHelp(document.querySelector('button'))?.entry.summary).toMatch(/business/i);
+  });
+
+  it('keeps the shared copy for the same words outside the modal', () => {
+    document.body.innerHTML = '<button>Search by name and location</button>';
+    expect(findHelp(document.querySelector('button'))?.entry.name).toBe('Search');
+  });
+
+  it('reads the step name from data-help', () => {
+    document.body.innerHTML = '<div data-pz-modal><button data-help="find your business">1Find your businessStep 1</button></div>';
+    expect(findHelp(document.querySelector('button'))?.entry.name).toBe('Step 1: Find your business');
+  });
+
+  it('stays out of controls that already have their own <Tip>', () => {
+    document.body.innerHTML = '<div data-pz-modal><span data-tip-id="undo"><button aria-label="Undo">Undo</button></span></div>';
+    expect(findHelp(document.querySelector('button'))).toBeNull();
+  });
+});
