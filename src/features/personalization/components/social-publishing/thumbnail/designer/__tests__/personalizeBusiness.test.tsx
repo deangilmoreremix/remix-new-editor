@@ -33,6 +33,7 @@ describe('Personalize panel starts from the business', () => {
   it('fills the fields and loads the business pictures; one that cannot load is named', async () => {
     render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}}
       initialData={{ businessName: 'Nair Dental', website: 'https://nairdental.com', offer: 'Free consult', logoUrl: 'https://cdn.example/logo-ok.png', screenshotUrl: 'https://cdn.example/site-blocked.png', serviceUrls: ['https://cdn.example/svc-ok.jpg'] }} />)
+    fireEvent.click(screen.getByRole('tab', { name: /Contact details/ }))
     expect((screen.getByRole('textbox', { name: /Business name/ }) as HTMLInputElement).value).toBe('Nair Dental')
     expect((screen.getByRole('textbox', { name: /Offer/ }) as HTMLInputElement).value).toBe('Free consult')
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/website screenshot could not be loaded/))
