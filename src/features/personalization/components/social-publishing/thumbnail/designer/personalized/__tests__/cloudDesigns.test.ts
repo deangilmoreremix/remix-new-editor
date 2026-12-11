@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, noteDeleted, resetForAccount, claimOwner, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow } from '..'
+import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, applyRemoteDesigns, noteDeleted, resetForAccount, claimOwner, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow, type SavedDesign } from '..'
 import { createProject } from '../../model'
 
 const fakeRemote = (seed: DesignRow[] = [], opts: { failList?: string; failUpsert?: string } = {}) => {
@@ -169,6 +169,18 @@ describe('cloud designs', () => {
     // Exactly the 200-page cap is fine; a list that still has a full page after it is refused instead of cut off.
     expect(await appRemote(async () => clientFor(100_000)).list('u')).toHaveLength(100_000)
     await expect(appRemote(async () => clientFor(100_500)).list('u')).rejects.toThrow(/too many/)
+  })
+  it('device-only designs are never dropped by a merge, and account designs still get slots', async () => {
+    const kv = memoryHistoryKV()
+    for (let i = 0; i < 30; i++) await saveDesign(`Local ${i}`, proj(), kv, 1_000 + i)
+    const mine = await listDesigns(kv)
+    const other = memoryHistoryKV()
+    const remote: SavedDesign[] = []
+    for (let i = 0; i < 20; i++) { const m = await saveDesign(`Remote ${i}`, proj(), other, 5_000 + i); if (m.ok) remote.push(m.design) }
+    await applyRemoteDesigns(remote, [], kv, new Set(mine.map((d) => d.id)))
+    const after = await listDesigns(kv)
+    expect(mine.every((d) => after.some((a) => a.id === d.id))).toBe(true)
+    expect(after.filter((d) => d.name.startsWith('Remote')).length).toBe(10)
   })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()

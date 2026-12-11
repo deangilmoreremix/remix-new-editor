@@ -9,6 +9,8 @@ import { memoryHistoryKV, type HistoryKV } from './exportHistory'
 
 export interface SavedDesign { id: string; name: string; at: number; width: number; height: number; project: DesignProject; /** Uploaded brand fonts the design uses (family -> data URL), so it reopens with the same type. */ fonts?: Record<string, string> }
 export const SAVED_LIMIT = 30
+/** Slots an account sync can always use for the account's own designs, even when designs that exist only on this device fill the list. */
+const MIN_REMOTE_SLOTS = 10
 export const REVISIONS_PER_NAME = 10
 const KEY = 'thumbnail-saved-designs'
 
@@ -92,12 +94,11 @@ export function applyRemoteDesigns(add: SavedDesign[], removeIds: string[], kv?:
       const have = new Set(all.map((d) => d.id))
       const merged = [...all.filter((d) => !drop.has(d.id)), ...add.filter((d) => !have.has(d.id) && !drop.has(d.id) && ok(d))].sort((a, b) => b.at - a.at)
       // Designs that exist only on this device (too large for the account) are protected from both limits; remote ones fill the rest.
-      // Protected at most half the list (newest first), so a pile of oversized designs cannot push every account design out.
-      const protectedIds = new Set(merged.filter((d) => keep.has(d.id)).slice(0, Math.floor(SAVED_LIMIT / 2)).map((d) => d.id))
-      const kept = merged.filter((d) => protectedIds.has(d.id))
-      const rest = merged.filter((d) => !protectedIds.has(d.id))
+      // Designs that exist nowhere else are never dropped, and a few slots are always left for the account's designs.
+      const kept = merged.filter((d) => keep.has(d.id))
+      const rest = merged.filter((d) => !keep.has(d.id))
       const seen = new Map<string, number>()
-      const fit = rest.filter((d) => { const n = (seen.get(d.name) ?? 0) + 1; seen.set(d.name, n); return n <= REVISIONS_PER_NAME }).slice(0, Math.max(0, SAVED_LIMIT - kept.length))
+      const fit = rest.filter((d) => { const n = (seen.get(d.name) ?? 0) + 1; seen.set(d.name, n); return n <= REVISIONS_PER_NAME }).slice(0, Math.max(MIN_REMOTE_SLOTS, SAVED_LIMIT - kept.length))
       return [...kept, ...fit].sort((a, b) => b.at - a.at)
     })
   })
