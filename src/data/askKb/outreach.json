@@ -93,7 +93,9 @@
     "Speech coach: after captions are made, open Speech coach to see your pace, how much of the recording is speech, and every \"um\", repeated word and long pause marked on a timeline. Tick the ones to cut, press Cut, and they go into the same cut list as Cut and tidy, with Undo.",
     "Browser storage readout: the speech-model panel shows how much of your browser's storage the site is using, so you know before downloading a model.",
     "Sound check goes further: it also says how steady your voice is and marks any stretch that is much quieter than the rest, and you can download your original recording or just the sound as a .wav, all made in your browser.",
-    "Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together."
+    "Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together.",
+    "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, and turning the sound off for chosen seconds. They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
+    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots. These are ordinary filters, not AI, and skin smoothing is not offered."
   ],
   "featureExplanations": [
     {
@@ -510,6 +512,11 @@
       "feature": "Captions timing",
       "explanation": "Under the caption download buttons, 0.5 s earlier and 0.5 s later move every line and the speech coach's saved word times by the same amount. A line never starts before the video does and never gets shorter.",
       "whyToUse": "Fix captions that appear slightly before or after the words are spoken."
+    },
+    {
+      "feature": "Finishing touches",
+      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain and steady. Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
+      "whyToUse": "Tidy a recording's sound and picture, or bleep a slip of the tongue, without leaving the studio or paying for anything."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -611,7 +618,8 @@
     "Partly built: the page drawn for each prospect (colour, logo, galleries, background, introduction, proposal, offer) shows on the video watch page when the prospect opens their own link and the settings are on; fonts and testimonials are shown on the research card but not applied anywhere, and the Find My Brand screen is unchanged. Everything is tested in a simulated browser, not yet live.",
     "Prospect research is saved to your account, but the campaign draft (contacts, recording, settings) is kept in this browser, so another device sees a campaign’s approvals only when it has the same campaign.",
     "Speech coach needs captions made after it was added; older captions keep only sentences, so it asks you to make them again. Word times are estimates from the speech model, which sometimes leaves out an \"um\". Cut history for Undo lasts until you leave the page.",
-    "The audio-only download is speech quality (16 kHz mono) of the whole recording, not of your edited cut, and it is not a replacement for the full export."
+    "The audio-only download is speech quality (16 kHz mono) of the whole recording, not of your edited cut, and it is not a replacement for the full export.",
+    "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply."
   ],
   "limitationDetails": [
     {
@@ -764,7 +772,8 @@
     "src/lib/outreach/research/review.js",
     "src/lib/outreach/speechCoach.js",
     "src/components/outreach/SpeechCoachPanel.js",
-    "src/lib/outreach/captionTiming.js"
+    "src/lib/outreach/captionTiming.js",
+    "src/lib/outreach/finishFilters.js"
   ],
   "verification": {
     "status": "code-review",

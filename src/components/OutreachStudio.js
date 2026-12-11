@@ -27,6 +27,7 @@ import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
+import { finishWanted } from '../lib/outreach/finishFilters.js';
 import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
 import { analyzeAudio, soundCheckFor, volumeConsistency, encodeWav } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
@@ -612,7 +613,7 @@ export function OutreachStudio() {
   // B-roll, transitions): the timeline renderer (the same composition the preview shows), then FFmpeg when asked.
   const onlyCuts = () => {
     const b = tools.blankEdit();
-    return JSON.stringify([edit.look, edit.audio, edit.captions.burn, edit.transition, edit.quality]) === JSON.stringify([b.look, b.audio, false, 'none', 'standard'])
+    return JSON.stringify([edit.look, edit.audio, edit.captions.burn, edit.transition, edit.quality, finishWanted(edit.finish)]) === JSON.stringify([b.look, b.audio, false, 'none', 'standard', false])
       && !edit.overlays.some((o) => !tools.isPersonal(o)) && !edit.broll.some((o) => !tools.isPersonal(o));
   };
   const busyText = (t) => { busy = t; const b = container.querySelector('[data-outreach-busy]'); if (b) b.textContent = busy; };
@@ -663,9 +664,9 @@ export function OutreachStudio() {
         const { project, seconds, aspect } = tools.editProject({ main, edit, lines: draft.captions?.lines || [] });
         const model = timelineToComposition(project, { quality: '1080p', aspect });
         blob = await exportModel(model, { container: 'mp4', signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
-        if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality })) {
+        if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
-          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`) });
+          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`) });
         }
         duration = seconds;
       }

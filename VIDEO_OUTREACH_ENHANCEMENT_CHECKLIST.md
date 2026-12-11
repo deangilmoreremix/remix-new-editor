@@ -15,9 +15,9 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 339 |
+| Complete and verified | 351 |
 | PARTIAL — Requires additional implementation | 89 |
-| Missing or not verified | 138 |
+| Missing or not verified | 126 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
 | PRODUCTION VERIFIED | 0 |
@@ -35,8 +35,8 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 6. Part B: intelligent face framing (MediaPipe) | 17 | 0 | 0 | 0 |
 | 7. Part B: eye contact analysis and correction | 9 | 0 | 1 | 4 |
 | 8. Part B: background removal and virtual backgrounds | 10 | 2 | 9 | 0 |
-| 9. Part B: presenter touch-up and video enhancement | 9 | 1 | 12 | 0 |
-| 10. Part B: audio enhancement | 15 | 3 | 6 | 0 |
+| 9. Part B: presenter touch-up and video enhancement | 15 | 2 | 5 | 0 |
+| 10. Part B: audio enhancement | 21 | 2 | 1 | 0 |
 | 11. Part B: presenter speech coaching | 14 | 1 | 1 | 0 |
 | 12. Part B: free transcription and automatic captions | 27 | 3 | 3 | 0 |
 | 13. Part B: video editing and advanced playback | 17 | 5 | 8 | 0 |
@@ -178,7 +178,11 @@ OpenCV.js is not installed and was not needed for what exists.
 | Brightness adjustment; Contrast adjustment; Saturation adjustment; White balance adjustment; Color temperature adjustment; Adjustable enhancement intensity; Include all enhancements in final export (7) | Complete and verified | editTools.js LOOK (brightness, contrast, saturation, warmth), videoEdit.jsx | Canvas / Remotion renderer | Browser | None | Tests: editTools, videoEdit. One control (warmth) covers white balance and colour temperature. |
 | Natural skin smoothing; Natural presenter touch-up (2) | Complete and verified | lib/recorder/effects.js touchUp | Canvas | Browser | None | Applied while recording (effects.test.js). |
 | Cinematic filters (1) | PARTIAL — Requires additional implementation | editTools.js LOOK vignette | - | - | None | A vignette only. |
-| Automatic lighting improvement; Automatic exposure correction; Highlight adjustment; Shadow adjustment; Video sharpening; Video noise reduction; Skin tone adjustment; Automatic color correction; LUT support; Video stabilization; Before-and-after comparison; Reset enhancement settings (12) | Missing or not verified | - | - | - | None | Not built. Sharpening exists for still pictures only (mediaTools.sharpenPixels). |
+| Automatic lighting improvement; Automatic exposure correction (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Look and Audio tabs) | FFmpeg.wasm normalize filter | Browser | None | Runs when you press Apply, in the FFmpeg Video Outreach already loads. Filter accepted by the real wasm core in Chromium (outreach-finish.spec.js); the effect on a real shaky or dark recording was not judged by eye. |
+| Highlight adjustment; Shadow adjustment (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Look and Audio tabs) | FFmpeg.wasm curves filter | Browser | None | Two sliders. Accepted by the real wasm core; the look was not judged by eye. |
+| Video sharpening; Video noise reduction (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Look and Audio tabs) | FFmpeg.wasm unsharp, hqdn3d | Browser | None | A sharpen slider and a grain toggle. Accepted by the real wasm core; the look was not judged by eye. |
+| Video stabilization (1) | PARTIAL — Requires additional implementation | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Look and Audio tabs) | FFmpeg.wasm deshake | Browser | None | Mild: FFmpeg deshake, which crops a little. Runs in the real wasm core; not tried on a genuinely shaky recording, and there is no vidstab-quality stabilizer. |
+| Skin tone adjustment; Automatic color correction; LUT support; Before-and-after comparison; Reset enhancement settings (5) | Missing or not verified | - | - | - | None | Not built. Skin smoothing is deliberately not offered. Colour sliders already exist (brightness, contrast, saturation, warmth) but are not a LUT or automatic colour correction, and there is no before/after toggle. |
 
 ## 10. Part B: audio enhancement
 
@@ -189,8 +193,12 @@ OpenCV.js is not installed and was not needed for what exists.
 | Voice volume normalization; Audio limiter (2) | Complete and verified | lib/recorder/voiceLeveler.{js,worklet.js}, mediaTools.js loudnorm | AudioWorklet, FFmpeg.wasm | Browser | None | Tests: voiceLeveler.test.js, mediaTools.test.js. Off by default; falls back to the plain recording. |
 | Silence detection; Long pause detection; Automatic silence removal (3) | Complete and verified | speechPauses.js, speechCoach.js, editTools.js silencesToCuts | Silero VAD, ONNX Runtime Web | Browser | None | Voice-aware (listens for speech); falls back to loudness. Tests: speechPauses, speechCoach. Real model run in Chromium earlier. |
 | Background music mixing; Adjustable background music volume; Export enhanced audio (3) | Complete and verified | editTools.js AUDIO.music, videoEdit.jsx | Remotion renderer | Browser | None | Tests: editTools. |
-| Voice clarity enhancement; Audio compression; Preview enhanced audio (3) | PARTIAL — Requires additional implementation | voiceLeveler.js | - | - | None | The leveler gates noise and normalizes level; no clarity or true compressor setting, and no before/after listen. |
-| Advanced background noise removal; Audio equalizer; Audio fade-in; Audio fade-out; Mute selected sections; Automatic music ducking during speech (6) | Missing or not verified | - | - | - | None | Not built. RNNoise was not added: its WebAssembly build and licence were not checked. |
+| Preview enhanced audio (1) | PARTIAL — Requires additional implementation | voiceLeveler.js | - | - | None | The leveler gates noise and normalizes level; no clarity or true compressor setting, and no before/after listen. |
+| Advanced background noise removal (1) | PARTIAL — Requires additional implementation | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm afftdn | Browser | None | Mild steady-noise reduction only: about 2 to 3 dB on test noise in native FFmpeg, speech level unchanged. Not RNNoise (a trained model), so it will not remove a TV or other voices. |
+| Audio equalizer; Voice clarity enhancement (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm highpass, equalizer | Browser | None | One "clearer voice" curve (rumble out, mud down, presence up), not a user-adjustable equalizer. Accepted by the real wasm core; the sound was not judged by ear. |
+| Audio compression (1) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm acompressor | Browser | None | Measured: speech level rose about 9 dB on a test clip (native FFmpeg). |
+| Audio fade-in; Audio fade-out; Mute selected sections (3) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm afade, volume | Browser | None | Real wasm core in Chromium: a muted 1.5 s section measured silent, the first and last 0.3 s with 1 s fades were over 15 dB below the middle, the duration was unchanged. Controls save into the edit in the real studio. Seconds are on the finished video. |
+| Automatic music ducking during speech (1) | Missing or not verified | - | - | - | None | Not built. |
 
 ## 11. Part B: presenter speech coaching
 

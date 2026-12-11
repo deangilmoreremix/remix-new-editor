@@ -202,6 +202,57 @@ function look(body, o) {
   const reset = btn('Reset look');
   reset.addEventListener('click', () => o.update((e) => { e.look = { ...e.look, rotate: 0, flipH: false, flipV: false, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 }; }));
   body.append(reset, note('Colour runs on your graphics card (Remotion effects) and is burned in when you apply.'));
+  pictureFinish(body, o);
+}
+
+/** Picture finishing: FFmpeg filters run in the browser when you apply (sharpen, grain, exposure, shadows, shake). */
+function pictureFinish(body, o) {
+  const f = o.edit.finish;
+  const set = (key) => (v, soft) => o.update((e) => { e.finish[key] = v; }, { soft });
+  body.append(
+    heading('Finishing touches (FFmpeg, when you apply)'),
+    slider('Sharpen', f.sharpen, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-finish-sharpen' }, set('sharpen')),
+    slider('Shadows', f.shadows, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-shadows' }, set('shadows')),
+    slider('Highlights', f.highlights, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-highlights' }, set('highlights')),
+    check('Even out the exposure (dark and bright shots)', f.autoLight, (on) => o.update((e) => { e.finish.autoLight = on; }), 'data-finish-autolight'),
+    check('Reduce picture grain', f.smooth, (on) => o.update((e) => { e.finish.smooth = on; }), 'data-finish-smooth'),
+    check('Steady a shaky picture (mild: it crops a little)', f.steady, (on) => o.update((e) => { e.finish.steady = on; }), 'data-finish-steady'),
+    note('These are signal filters, not AI, and they change the picture only when you press Apply. Skin smoothing is not offered.'),
+  );
+}
+
+/** Sound finishing: fades, a mute for chosen sections, and light clean-up, run by FFmpeg in the browser when you apply. */
+function soundFinish(body, o) {
+  const f = o.edit.finish;
+  body.append(
+    heading('Finishing touches (FFmpeg, when you apply)'),
+    check('Reduce steady background noise (mild: a hum or fan, not a voice)', f.noise, (on) => o.update((e) => { e.finish.noise = on; }), 'data-finish-noise'),
+    check('Clearer voice (thins rumble and mud, lifts the presence)', f.voice, (on) => o.update((e) => { e.finish.voice = on; }), 'data-finish-voice'),
+    check('Even out loud and quiet words', f.compress, (on) => o.update((e) => { e.finish.compress = on; }), 'data-finish-compress'),
+    slider('Fade in', f.fadeIn, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadein' }, (v, soft) => o.update((e) => { e.finish.fadeIn = v; }, { soft })),
+    slider('Fade out', f.fadeOut, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadeout' }, (v, soft) => o.update((e) => { e.finish.fadeOut = v; }, { soft })),
+  );
+  const list = el('div', 'flex flex-col gap-1 text-xs');
+  list.setAttribute('data-finish-mutes', '');
+  f.mute.forEach(([a, b], i) => {
+    const row = el('div', 'flex items-center gap-2 text-white/75');
+    const rm = btn('Remove');
+    rm.setAttribute('data-finish-mute-remove', String(i));
+    rm.addEventListener('click', () => o.update((e) => { e.finish.mute.splice(i, 1); }));
+    row.append(el('span', '', `Sound off from ${a} s to ${b} s`), rm);
+    list.appendChild(row);
+  });
+  const add = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const num = (label, attr) => { const i = el('input', 'w-20 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-white'); Object.assign(i, { type: 'number', min: '0', step: '0.1', placeholder: label }); i.setAttribute('aria-label', label); i.setAttribute(attr, ''); return i; };
+  const from = num('From (s)', 'data-finish-mute-from'); const to = num('To (s)', 'data-finish-mute-to');
+  const go = btn('Turn the sound off', { attr: 'data-finish-mute-add' });
+  go.addEventListener('click', () => {
+    const a = Number(from.value); const b = Number(to.value);
+    if (!(a >= 0) || !(b - a >= 0.1)) return;
+    o.update((e) => { e.finish.mute.push([a, b]); });
+  });
+  add.append(from, to, go);
+  body.append(list, add, note('Seconds are on the finished video (after your cuts). The picture keeps playing; only the sound goes quiet. Useful for a slip of the tongue or a bleep.'));
 }
 
 function background(body, o) {
@@ -239,8 +290,9 @@ function audio(body, o) {
     wave,
     slider('Volume', a.volume, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-audio-volume' }, (v, soft) => o.update((e) => { e.audio.volume = v; }, { soft })),
     check('Make it louder and even (loudness to -16 LUFS with FFmpeg when you apply)', a.louder, (on) => o.update((e) => { e.audio.louder = on; }), 'data-audio-louder'),
-    heading('Background music'),
   );
+  soundFinish(body, o);
+  body.append(heading('Background music'));
   if (a.music) {
     const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
     const rm = btn('Remove'); rm.addEventListener('click', () => o.update((e) => { e.audio.music = null; }));
