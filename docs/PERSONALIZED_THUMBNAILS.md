@@ -102,7 +102,7 @@ Production build (`vite build`) passes. The wider test run has two failures that
 - `video-events` accepts only a fixed list of fields, so the thumbnail look is not sent with page events. The A/B comparison joins each prospect's look to that prospect's recorded views instead.
 - Direct thumbnail publishing exists only where the existing integration supports it (YouTube thumbnail, Instagram video cover); others are download and manual.
 - Face detection uses the browser's own detector when present, otherwise the app's MediaPipe model after the usual download prompt; if neither is available frames are ranked without faces and the panel says so.
-- OpenHiggsBolt was not touched. The bulk screen is the Outreach step (CSV and contact import already there); Lead Finder, Asset Finder and Brand DNA feed it through the existing research data (website pictures, logos, brand colours).
+- The bulk screen is the Outreach step. Contacts come from CSV, the phone's contacts, or the existing "Add from Lead Finder" picker (saved leads with an email). Industry and city are filled only from the research data the person approves in the Research panel, never guessed from a business name; website pictures, logos and brand colours come from Asset Finder and Brand DNA through the same research data.
 - Free vs hosted: rendering is free; screenshots, discovery, storage and delivery have their own costs.
 
 ## Template designs, quality checker and measured results (this update)
