@@ -35,6 +35,24 @@ Code: `src/features/personalization/components/social-publishing/thumbnail/desig
 
 The same project is previewed, edited (Layers tab) and exported, so preview and export match by construction. 30 templates are data over 8 shared layouts. Each template lists its wordings from most to least personal; the first wording whose `{{tokens}}` all resolve is used, so a missing name falls back to a shorter line and **no token or placeholder can reach an export**. Stand-in boxes appear only in template previews, never in an applied design.
 
+## How the personalization works (plain words)
+
+1. **One video, many contacts.** The video never changes. Each contact gets a thumbnail (still or GIF) whose text and pictures come from that contact.
+2. **Data in.** `toThumbData()` reads a contact or business through the same `tokenSchema` resolver the Personalization Modal uses (first name, business name, website, industry, city, offer, call to action, brand colour and font, logo, screenshot, photos, landing link). Nothing is renamed or invented.
+3. **A layout decides what to show.** Each of the 30 templates lists its wordings from most to least personal ("{{firstName}}, I looked at {{domain}}" before "Hello!"). The first wording whose fields are all present is used, so a missing name gives a general line, never a blank or a `{{token}}`.
+4. **Pictures are slots.** A slot (screenshot, presenter, logo, photo, contact photo, before/after, QR) is drawn only when a picture exists. A missing one is left off. A logo, screenshot or name is never made up.
+5. **Brand colour and text contrast.** A brand colour replaces the template's accent; the text colour is chosen from the colour's luminance so it stays readable.
+6. **One renderer.** The compiled `DesignProject` is previewed, edited in Layers and exported by the same `renderProject()`, so what you see is what you download.
+7. **Suggestions are rules, not AI.** `recommendTemplates()` scores layouts by industry, the pictures you have, the channel and the shape. No model, no credits.
+
+The explanations in the designer's "?" tooltips, the demo page and this section share one source: `personalized/tips.ts`.
+
+## Tooltips, demo page and deep-dive video
+
+- **Tooltips.** A small "?" (`Hint` in `designerUi.tsx`) sits beside the Personalize fields and picture uploads, Size and shape, the GIF controls, Video frames and Design quality. It opens on hover, keyboard focus or tap, closes on Escape, flips to the left near the screen edge, and is read by screen readers (`role="tooltip"`, `aria-describedby`). It sits outside the `<label>` so the label still points at its input.
+- **Demo page** `#/thumbnail-demo` (`src/components/ThumbnailDemoPage.js`, `src/components/thumbnail-demo/ThumbnailDemo.tsx`): how it works in four steps, a live preview with sample contacts and a layout picker, switches that show what is left off when information is missing, one layout for six contacts, every field with its tip, the free designer opened in place, and the deep-dive video. The sample contacts are made up and labelled as samples; the pictures are the app's own demo images (a synthetic stock portrait, a product photo, the app window standing in for a prospect's site).
+- **Deep-dive video** (`public/thumbnail-tour/tour.mp4`, poster and `tour.vtt` captions): recorded from the real demo page and designer with `node tests/e2e/thumbnail-demo/record.mjs --publish` (needs `npm run dev`; nothing is generated, saved or sent). It is silent with burned-in captions and a matching caption file, like the other tour videos; a voiceover is a later step. The page shows the video only when the file is deployed.
+
 ## What was added (all free, in the browser)
 
 - **Social Publishing Thumbnail Designer**: Personalize tab (30 templates, search, categories, rule-based suggestions, picture uploads, landing-link QR code, brand font upload), Video frames tab (12-30 sampled frames, best six, rejects dark/blurry/flat/duplicate, face framing when a detector is available, manual scrubber), Layers (play button size and style), Checks (0-100 design-quality score, not a click predictor), Export (8 sizes plus custom, PNG/JPEG/WebP, email-ready animated GIF with size limit, auto-reduce, still JPEG fallback, real video frames moving behind the design).

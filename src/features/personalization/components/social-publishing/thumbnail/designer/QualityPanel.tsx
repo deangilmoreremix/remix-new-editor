@@ -3,7 +3,8 @@
 import React, { useMemo } from 'react';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { DesignProject, Measure } from './model';
-import { checkQuality } from './personalized';
+import { Hint } from './designerUi';
+import { TIPS, checkQuality } from './personalized';
 
 /** The 0-100 design-quality score with the plain reason for every category. It is a design check, not a click prediction. */
 export default function QualityPanel({ project, measure }: { project: DesignProject; measure: Measure }) {
@@ -11,7 +12,7 @@ export default function QualityPanel({ project, measure }: { project: DesignProj
   return (
     <div className="space-y-2 rounded-lg p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="quality-panel">
       <div className="flex items-baseline justify-between">
-        <span className="text-[11px] font-semibold text-white/85">Design quality</span>
+        <span className="text-[11px] font-semibold text-white/85">Design quality<Hint tip={TIPS.quality} /></span>
         <span className="text-sm font-semibold text-white" aria-label={`Design quality ${report.score} out of 100`}>{report.score}<span className="text-[10px] font-normal text-white/40"> / 100</span></span>
       </div>
       <p className="text-[10px] text-white/55">{report.label}</p>

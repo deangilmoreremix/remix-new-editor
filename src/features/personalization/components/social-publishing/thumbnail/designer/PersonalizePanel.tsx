@@ -5,16 +5,16 @@ import { Search, Sparkles, Upload } from 'lucide-react';
 import { type DesignProject, type Measure } from './model';
 import { renderProject, type DrawableImage } from './render';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
-import { chip, inputStyle } from './designerUi';
+import { Hint, chip, inputStyle } from './designerUi';
 import {
-  CATEGORIES, SAMPLE_DATA, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+  CATEGORIES, SAMPLE_DATA, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
 type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo';
 type Pic = { src: string; w: number; h: number; img: DrawableImage };
-const PIC_FIELDS: { key: PicKey; label: string }[] = [
-  { key: 'screenshotUrl', label: 'Website screenshot' }, { key: 'presenterUrl', label: 'Presenter photo' }, { key: 'logoUrl', label: 'Business logo' },
-  { key: 'photo', label: 'Business photo' }, { key: 'contactPhotoUrl', label: 'Contact photo' },
+const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
+  { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
+  { key: 'photo', label: 'Business photo', tip: 'photo' }, { key: 'contactPhotoUrl', label: 'Contact photo', tip: 'contactPhoto' },
 ];
 
 export interface PersonalizePanelProps {
@@ -105,10 +105,13 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (upload one above and apply again).` : ''}`);
   };
 
-  const field = (label: string, key: keyof typeof form, ph: string) => (
-    <label className="block text-[10px] text-white/50">{label}
-      <input value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} placeholder={ph} maxLength={120} className="mt-0.5 w-full rounded-lg px-2 py-1.5 text-[11px]" style={inputStyle} />
-    </label>
+  const field = (label: string, key: keyof typeof form, ph: string, tip?: TipKey) => (
+    <div className="relative">
+      <label className="block text-[10px] text-white/50">{label}
+        <input value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} placeholder={ph} maxLength={120} className="mt-0.5 w-full rounded-lg px-2 py-1.5 text-[11px]" style={inputStyle} />
+      </label>
+      {tip && <span className="absolute right-0 top-0"><Hint tip={TIPS[tip]} /></span>}
+    </div>
   );
   const card = (tpl: ThumbTemplate, why?: string[]) => (
     <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -120,18 +123,18 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
 
   return (
     <div className="space-y-3" data-testid="personalize-panel">
-      <p className="text-[10px] text-white/45">Free: drawn in your browser, no AI credits. Fill in what you know; anything left empty is simply left off, never invented.</p>
+      <p className="text-[10px] text-white/45">Free: drawn in your browser, no AI credits.<Hint tip={TIPS.tooltipHelp} /> Fill in what you know; anything left empty is simply left off, never invented.</p>
       <div className="grid grid-cols-2 gap-2">
-        {field('First name', 'firstName', 'e.g. Priya')}
-        {field('Business name', 'businessName', 'e.g. Nair Dental')}
-        {field('Website', 'website', 'nairdental.com')}
-        {field('Industry', 'industry', 'e.g. dental, restaurant')}
-        {field('Offer', 'offer', 'e.g. Free first consult')}
-        {field('Call to action', 'cta', 'e.g. Watch your video')}
-        {field('Landing page link (makes a QR code)', 'landingUrl', 'https://…')}
-        <label className="block text-[10px] text-white/50">Brand colour
+        {field('First name', 'firstName', 'e.g. Priya', 'firstName')}
+        {field('Business name', 'businessName', 'e.g. Nair Dental', 'businessName')}
+        {field('Website', 'website', 'nairdental.com', 'website')}
+        {field('Industry', 'industry', 'e.g. dental, restaurant', 'industry')}
+        {field('Offer', 'offer', 'e.g. Free first consult', 'offer')}
+        {field('Call to action', 'cta', 'e.g. Watch your video', 'cta')}
+        {field('Landing page link (makes a QR code)', 'landingUrl', 'https://…', 'landingUrl')}
+        <div className="relative"><label className="block text-[10px] text-white/50">Brand colour
           <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '#2563eb'} onChange={(e) => setForm((f) => ({ ...f, brandColor: e.target.value }))} aria-label="Brand colour" className="mt-0.5 h-7 w-full rounded-lg" />
-        </label>
+        </label><span className="absolute right-0 top-0"><Hint tip={TIPS.brandColor} /></span></div>
         {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -139,11 +142,15 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
           <Upload size={11} />{fontFamily ? 'Brand font ✓' : 'Brand font'}
           <input type="file" accept=".woff,.woff2,.ttf,.otf" className="sr-only" aria-label="Upload brand font" onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadFont(file); e.target.value = ''; }} />
         </label>
+        <span className="self-end pb-1.5"><Hint tip={TIPS.brandFont} /></span>
         {PIC_FIELDS.map((f) => (
-          <label key={f.key} className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#d9ff00]" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pics[f.key] ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
+          <span key={f.key} className="inline-flex items-center">
+          <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#d9ff00]" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pics[f.key] ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
             <Upload size={11} />{pics[f.key] ? `${f.label} ✓` : f.label}
             <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`Upload ${f.label.toLowerCase()}`} onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(f.key, file); e.target.value = ''; }} />
           </label>
+          <Hint tip={TIPS[f.tip]} />
+          </span>
         ))}
       </div>
       {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
@@ -151,13 +158,13 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       {applied && <p role="status" data-testid="personalize-applied" className="text-[10px] text-emerald-300">{applied}</p>}
 
       <div>
-        <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Sparkles size={12} />Suggested for this contact</h4>
+        <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Sparkles size={12} />Suggested for this contact<Hint tip={TIPS.suggestions} /></h4>
         <p className="mb-1.5 text-[10px] text-white/40">Picked by simple rules from the industry and the pictures you have. Not AI.</p>
         <div className="grid grid-cols-2 gap-2">{suggestions.map((r) => card(r.template, r.reasons))}</div>
       </div>
 
       <div>
-        <h4 className="mb-1.5 text-[11px] font-semibold text-white/80">All 30 templates</h4>
+        <h4 className="mb-1.5 text-[11px] font-semibold text-white/80">All 30 templates<Hint tip={TIPS.templates} /></h4>
         <div className="relative mb-2"><Search size={12} className="absolute left-2 top-2 text-white/40" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: restaurant, website, offer…" aria-label="Search templates" className="w-full rounded-lg py-1.5 pl-7 pr-2 text-[11px]" style={inputStyle} /></div>
         <div className="mb-2 flex flex-wrap gap-1" role="radiogroup" aria-label="Template category">
           {(['All', ...CATEGORIES] as const).map((c) => <button key={c} type="button" role="radio" aria-checked={category === c} onClick={() => setCategory(c)} className="rounded-full px-2 py-0.5 text-[10px]" style={chip(category === c)}>{c}</button>)}

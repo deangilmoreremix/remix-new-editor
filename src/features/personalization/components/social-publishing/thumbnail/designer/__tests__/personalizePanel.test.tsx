@@ -19,8 +19,8 @@ describe('Personalize panel', () => {
   it('applies a template with the typed name, no tokens, and says what is missing', () => {
     const onApply = vi.fn()
     render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={onApply} />)
-    fireEvent.change(screen.getByLabelText(/First name/), { target: { value: 'Priya' } })
-    fireEvent.change(screen.getByLabelText(/Business name/), { target: { value: 'Nair Dental' } })
+    fireEvent.change(screen.getByRole('textbox', { name: /First name/ }), { target: { value: 'Priya' } })
+    fireEvent.change(screen.getByRole('textbox', { name: /Business name/ }), { target: { value: 'Nair Dental' } })
     fireEvent.click(screen.getAllByLabelText('Use Personal greeting')[0])
     expect(onApply).toHaveBeenCalledTimes(1)
     const [project, info] = onApply.mock.calls[0]

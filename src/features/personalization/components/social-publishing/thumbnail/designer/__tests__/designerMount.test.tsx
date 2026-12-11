@@ -14,7 +14,7 @@ describe('ThumbnailDesigner (whole component)', () => {
   it('applies a template, then re-lays it out at another size', async () => {
     mount()
     fireEvent.click(screen.getByRole('tab', { name: 'Personalize' }))
-    fireEvent.change(screen.getByLabelText(/First name/), { target: { value: 'Priya' } })
+    fireEvent.change(screen.getByRole('textbox', { name: /First name/ }), { target: { value: 'Priya' } })
     fireEvent.click(screen.getAllByLabelText('Use Personal greeting')[0])
     await waitFor(() => expect(screen.getAllByText(/applied/i).length).toBeGreaterThan(0))
     fireEvent.click(screen.getByRole('radio', { name: /Square/ }))

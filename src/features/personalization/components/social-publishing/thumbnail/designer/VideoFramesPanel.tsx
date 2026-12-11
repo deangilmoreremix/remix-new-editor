@@ -2,8 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Film, Loader2 } from 'lucide-react';
-import { chip } from './designerUi';
-import { extractBest, openFrameSource, type ExtractResult, type FrameSource } from './personalized';
+import { Hint, chip } from './designerUi';
+import { TIPS, extractBest, openFrameSource, type ExtractResult, type FrameSource } from './personalized';
 
 const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -89,7 +89,7 @@ export default function VideoFramesPanel({ videoUrl, onUseBackground, onUsePictu
   const btn = 'rounded-lg px-2 py-1.5 text-[11px] font-medium'
   return (
     <div className="space-y-3" data-testid="video-frames-panel">
-      <p className="text-[11px] text-white/55">Pick a frame from your own video. This runs in your browser: nothing is uploaded and no credits are used.</p>
+      <p className="text-[11px] text-white/55">Pick a frame from your own video. This runs in your browser: nothing is uploaded and no credits are used.<Hint tip={TIPS.frames} /></p>
       <div className="flex flex-wrap gap-2">
         <label className={`${btn} cursor-pointer`} style={chip(false)}>
           <Film className="mr-1 inline h-3 w-3" aria-hidden />Choose a video

@@ -4,8 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, Mail } from 'lucide-react';
 import type { DesignProject } from './model';
 import type { RenderAssets } from './render';
-import { chip, inputStyle } from './designerUi';
-import { OUTPUT_FORMATS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, recordExport, isUniformScale, type AnimationKind, type GifExportResult, type OutputFormat } from './personalized';
+import { Hint, chip, inputStyle } from './designerUi';
+import { OUTPUT_FORMATS, TIPS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, recordExport, isUniformScale, type AnimationKind, type GifExportResult, type OutputFormat } from './personalized';
 
 const ANIMS: { id: AnimationKind; label: string }[] = [
   { id: 'play-pulse', label: 'Pulsing play button' }, { id: 'presenter-bob', label: 'Moving presenter' }, { id: 'website-pan', label: 'Drifting website' }, { id: 'greeting-sweep', label: 'Greeting fade' },
@@ -91,7 +91,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   return (
     <div className="space-y-2 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="export-panel">
       <div>
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-white/30">Size and shape</p>
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-white/30">Size and shape<Hint tip={TIPS.size} /></p>
         <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Output size">
           {OUTPUT_FORMATS.map((f) => {
             const on = f.width === project.width && f.height === project.height;
@@ -108,7 +108,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
         </div>
       </div>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-medium text-white/80 hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-        <span className="flex items-center gap-1.5"><Mail size={12} />Animated GIF and email-ready picture</span><span className="text-white/40">{open ? 'Hide' : 'Show'}</span>
+        <span className="flex items-center gap-1.5"><Mail size={12} />Animated GIF and email-ready picture<Hint tip={TIPS.gif} /></span><span className="text-white/40">{open ? 'Hide' : 'Show'}</span>
       </button>
       {open && (
         <div className="space-y-2" data-testid="gif-controls">
@@ -121,7 +121,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
             <label className="block text-[10px] text-white/50">Colours
               <select value={colors} onChange={(e) => setColors(Number(e.target.value))} className="mt-0.5 w-full rounded-lg px-2 py-1 text-[11px]" style={inputStyle}>{[256, 128, 64, 32].map((c) => <option key={c} value={c}>{c}</option>)}</select>
             </label>
-            {num('Max size (MB)', maxMb, setMaxMb, 0.2, 10, 0.1)}
+            <div>{num('Max size (MB)', maxMb, setMaxMb, 0.2, 10, 0.1)}<span className="text-[10px] text-white/40">Why a limit?<Hint tip={TIPS.gifLimit} /></span></div>
             <label className="block text-[10px] text-white/50">Movement
               <select value={anim} onChange={(e) => setAnim(e.target.value as AnimationKind)} className="mt-0.5 w-full rounded-lg px-2 py-1 text-[11px]" style={inputStyle}>{ANIMS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select>
             </label>
