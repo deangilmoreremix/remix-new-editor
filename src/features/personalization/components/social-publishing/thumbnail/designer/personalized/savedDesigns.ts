@@ -9,6 +9,8 @@ import { memoryHistoryKV, type HistoryKV } from './exportHistory'
 
 export interface SavedDesign { id: string; name: string; at: number; width: number; height: number; project: DesignProject; /** Uploaded brand fonts the design uses (family -> data URL), so it reopens with the same type. */ fonts?: Record<string, string> }
 export const SAVED_LIMIT = 30
+/** Over SAVED_LIMIT a save keeps every design (some exist only on this device), but never beyond this many, so storage cannot grow without bound. */
+export const SAVED_HARD_LIMIT = SAVED_LIMIT * 2
 /** Slots an account sync can always use for the account's own designs, even when designs that exist only on this device fill the list. */
 const MIN_REMOTE_SLOTS = 10
 export const REVISIONS_PER_NAME = 10
@@ -70,13 +72,16 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
     const store = kv ?? (await defaultKV())
     const fonts = fontsUsedBy(project)
     const design: SavedDesign = { id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: clean, at, width: project.width, height: project.height, project: structuredClone(project), ...(Object.keys(fonts).length ? { fonts } : {}) }
+    let full = false
     await mutate(store, (all) => {
+      if (all.length >= SAVED_HARD_LIMIT) { full = true; return all }
       let seen = 0
       // Up to SAVED_LIMIT the oldest entry goes, as it always did. After an account merge the list can already be over the limit and hold
       // designs that exist only on this device, so a save then adds one and drops nothing; the next sync re-trims the account's own copies.
       const cap = all.length > SAVED_LIMIT ? all.length + 1 : SAVED_LIMIT
       return [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME).slice(0, cap)
     })
+    if (full) return { ok: false, message: `This browser already holds ${SAVED_HARD_LIMIT} saved designs. Delete some you no longer need and save again.` }
     return { ok: true, design, durable: store.durable !== false }
   } catch (e) {
     const quota = (e as Error)?.name === 'QuotaExceededError' || /quota/i.test(String((e as Error)?.message))

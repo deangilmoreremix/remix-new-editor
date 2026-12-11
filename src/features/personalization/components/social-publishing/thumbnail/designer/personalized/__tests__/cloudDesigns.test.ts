@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, applyRemoteDesigns, noteDeleted, resetForAccount, claimOwner, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow, type SavedDesign } from '..'
+import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, applyRemoteDesigns, noteDeleted, resetForAccount, claimOwner, toRow, fromRow, CLOUD_MAX_BYTES, SAVED_HARD_LIMIT, type DesignRemote, type DesignRow, type SavedDesign } from '..'
 import { createProject } from '../../model'
 
 const fakeRemote = (seed: DesignRow[] = [], opts: { failList?: string; failUpsert?: string } = {}) => {
@@ -205,6 +205,17 @@ describe('cloud designs', () => {
     expect(after.some((d) => d.name === 'Fresh')).toBe(true)
     expect(after.length).toBe(before.length + 1) // over the limit a save adds one and drops nothing
     expect(mine.every((d) => after.some((x) => x.id === d.id))).toBe(true)
+  })
+  it('over the limit a save keeps everything, but stops at the hard ceiling instead of growing without bound', async () => {
+    const src = memoryHistoryKV()
+    const all: SavedDesign[] = []
+    for (let i = 0; i < SAVED_HARD_LIMIT; i++) { const r = await saveDesign(`D ${i}`, proj(), src, 1_000 + i); if (r.ok) all.push(r.design) }
+    const kv = memoryHistoryKV()
+    await applyRemoteDesigns(all, [], kv, new Set(all.map((d) => d.id)))
+    expect((await listDesigns(kv)).length).toBe(SAVED_HARD_LIMIT)
+    const refused = await saveDesign('One more', proj(), kv, 99_000)
+    expect(refused.ok).toBe(false)
+    expect((await listDesigns(kv)).length).toBe(SAVED_HARD_LIMIT)
   })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()
