@@ -85,6 +85,62 @@ describe('Create follow-up in CineGen', () => {
   });
 });
 
+describe('Create follow-up from the editor\'s real saved state (database rows)', () => {
+  // What persistWorkspace writes: snake_case clip rows, markers as a JSON string, overlays under workflow.
+  const clipRow = (id: string, start: number, dur: number, trimStart = 0) => ({
+    id, timeline_id: 'tl-1', track_id: 'trk-v', asset_id: 'a1', name: id, start_time: start, duration: dur, trim_start: trimStart, trim_end: 0,
+    speed: 1, opacity: 1, volume: 1, flip_h: 0, flip_v: 0, linked_clip_id: null, created_at: '', keyframes: [],
+  });
+  const rowSaved = () => ({
+    project: { id: 'cloud_orig', name: 'Roof promo' },
+    assets: [{ id: 'a1' }],
+    timelines: [{
+      id: 'tl-1', project_id: 'cloud_orig', name: 'Timeline 1', duration: 40, markers: '[]', master_volume: null, range_in: null, range_out: null,
+      tracks: [{ id: 'trk-v', timeline_id: 'tl-1', kind: 'video', name: 'V1', position: 0 }],
+      clips: [clipRow('c1', 0, 10), clipRow('c2', 10, 10), clipRow('c3', 20, 20)],
+      transitions: [],
+    }],
+    workflow: { overlays: [] },
+    exports: [],
+  });
+  const withMap = { ...original, settings: { ...original.settings, interestMap: [
+    { id: 's1', title: 'Intro', start: 0, end: 10, interest: { type: 'topic', label: 'Intro' } },
+    { id: 's2', title: 'Pricing', start: 10, end: 20, interest: { type: 'pricing', label: 'Pricing' } },
+  ] } };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    projects.loadAvailableProject.mockResolvedValue(rowSaved());
+    projects.createAvailableProject.mockResolvedValue({ project: { id: 'cloud_new' } });
+    projects.saveAvailableProject.mockResolvedValue(undefined);
+    store.createFollowupProject.mockResolvedValue({ id: 'row-new' });
+  });
+
+  it('trims the saved rows to the mapped section, adds the call-to-action card and the brief marker', async () => {
+    await openCinegenFollowup({ client: {}, original: withMap, followup: { interest: 'Pricing', ctaPurpose: 'request_quote', suggestedMessage: 'Explain pricing' } });
+    const [, copy] = projects.saveAvailableProject.mock.calls[0];
+    const tl = copy.timelines[0];
+    expect(tl.clips).toHaveLength(1);
+    expect(tl.clips[0]).toMatchObject({ start_time: 0, duration: 10, trim_start: 0, track_id: 'trk-v', timeline_id: 'tl-1' });
+    expect(tl.duration).toBe(10);
+    expect(tl.project_id).toBe('cloud_new');
+    expect(tl.tracks).toHaveLength(1);
+    const markers = JSON.parse(tl.markers);
+    expect(markers[0]).toMatchObject({ time: 0 });
+    expect(markers[0].label).toContain('Pricing');
+    expect(copy.workflow.overlays.length).toBeGreaterThan(0);
+    expect(copy.overlays).toBeUndefined();
+  });
+
+  it('keeps the whole video (still with the card and marker) when no section is mapped to the interest', async () => {
+    await openCinegenFollowup({ client: {}, original: withMap, followup: { interest: 'Unmapped thing', ctaPurpose: 'request_quote' } });
+    const [, copy] = projects.saveAvailableProject.mock.calls[0];
+    expect(copy.timelines[0].clips).toHaveLength(3);
+    expect(copy.timelines[0].duration).toBe(40);
+    expect(copy.workflow.overlays.length).toBeGreaterThan(0);
+  });
+});
+
 describe('Create follow-up for a video made elsewhere', () => {
   const external = { id: 'row-ext', name: 'Webinar', settings: { source: 'external' }, data: { timelineSeconds: 90, tracks: [{ id: 'v', items: [{ src: 'https://cdn/webinar.mp4' }] }] } };
   const fresh = () => ({ project: { id: 'cloud_new' }, assets: [], timelines: [{ id: 'tl-new', project_id: 'cloud_new', clips: [], duration: 0, tracks: [{ id: 'trk-a', kind: 'audio' }, { id: 'trk-v', kind: 'video' }] }] });

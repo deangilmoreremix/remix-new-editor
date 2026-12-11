@@ -2,6 +2,7 @@
 // original timeline with its media), linked to the original (parent_project_id + the brief) and opened in the timeline editor.
 // The copy is then edited to follow the brief (followup-brief.ts). The classic editor keeps its own flow (the Personalizer handoff in retarget/followup.js).
 import { createAvailableProject, loadAvailableProject, saveAvailableProject } from '@cinegen/lib/cloud/projects';
+import { clipToRow, timelineFromRows, transitionToRow } from '@cinegen/lib/db-converters';
 import { linkedProjectId } from './project-link';
 import { applyBriefToTimeline } from './followup-brief';
 import type { OverlayClip } from '@cinegen/types/workspace';
@@ -12,16 +13,44 @@ import { createFollowupProject } from '../../../lib/editor/projectLibrary/projec
 
 interface OriginalRow { id: string; name?: string; settings?: Record<string, unknown> | null }
 interface FollowupBrief { interest?: string | null; [key: string]: unknown }
-interface SavedProject { project: Record<string, unknown>; timelines?: Array<Record<string, unknown>>; exports?: unknown[]; overlays?: unknown[] }
+interface SavedProject { project: Record<string, unknown>; timelines?: Array<Record<string, unknown>>; exports?: unknown[]; overlays?: unknown[]; workflow?: { overlays?: unknown[]; [key: string]: unknown } & Record<string, unknown> }
+
+/** The editor's SQLite save keeps timelines as database rows (snake_case clips, markers as a JSON string, overlays under workflow); the JSON-file save keeps the in-memory shape. */
+const isRowShaped = (t: Record<string, unknown>): boolean => typeof t.markers === 'string' || (Array.isArray(t.clips) && t.clips.length > 0 && typeof (t.clips[0] as Record<string, unknown>)?.start_time === 'number');
+
+/** Back to the row shape persistWorkspace writes, keeping every other field of the original row. */
+function timelineToRow(row: Record<string, unknown>, tl: Timeline): Record<string, unknown> {
+  return {
+    ...row,
+    duration: tl.duration,
+    clips: tl.clips.map((clip) => ({
+      ...clipToRow(clip, tl.id),
+      created_at: '',
+      keyframes: (clip.keyframes ?? []).map((kf) => ({ id: '', clip_id: clip.id, time: kf.time, property: kf.property, value: kf.value })),
+    })),
+    transitions: tl.transitions.map((tr) => transitionToRow(tr, tl.id)),
+    markers: JSON.stringify(tl.markers ?? []),
+    master_volume: tl.masterVolume ?? null,
+    range_in: tl.range?.in ?? null,
+    range_out: tl.range?.out ?? null,
+  };
+}
 
 /** Make the copy say what the brief says: only the sections mapped to the interest, a call-to-action card, the brief as a marker. */
 function applyBrief(state: SavedProject, timelineId: string, original: OriginalRow, followup: FollowupBrief): void {
   const list = state.timelines ?? [];
   const at = list.findIndex((t) => t.id === timelineId);
   if (at < 0 || !Array.isArray(list[at].clips)) return;
-  const done = applyBriefToTimeline(list[at] as unknown as Timeline, (Array.isArray(state.overlays) ? state.overlays : []) as OverlayClip[], followup, original.settings?.interestMap, { ownsOverlays: list.length === 1 });
-  list[at] = done.timeline as unknown as Record<string, unknown>;
-  state.overlays = done.overlays;
+  const row = list[at];
+  const rows = isRowShaped(row);
+  const overlays = (rows ? state.workflow?.overlays : state.overlays) as OverlayClip[] | undefined;
+  const tl = rows
+    ? timelineFromRows(row, (row.tracks ?? []) as Record<string, unknown>[], row.clips as Array<Record<string, unknown>>, (row.transitions ?? []) as Record<string, unknown>[])
+    : (row as unknown as Timeline);
+  const done = applyBriefToTimeline(tl, Array.isArray(overlays) ? overlays : [], followup, original.settings?.interestMap, { ownsOverlays: list.length === 1 });
+  list[at] = rows ? timelineToRow(row, done.timeline) : (done.timeline as unknown as Record<string, unknown>);
+  if (rows) state.workflow = { ...(state.workflow ?? {}), overlays: done.overlays };
+  else state.overlays = done.overlays;
 }
 
 /** The CineGen project and timeline a published row was mirrored from (set when it was published or opened in Analytics). */
