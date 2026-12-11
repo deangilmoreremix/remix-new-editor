@@ -233,6 +233,24 @@ describe('personalize sidebar on template cards', () => {
     expect(document.querySelector('[data-pz-stage]').style.backgroundImage).toContain('poster.jpg');
   });
 
+  it('uses the card video\'s <source> children when it has no currentSrc yet', () => {
+    document.body.innerHTML = CARD();
+    const cardVideo = document.querySelector('.mmx-frame video');
+    cardVideo.innerHTML = '<source src="https://cdn.example.com/a.webm" type="video/webm"><source src="https://cdn.example.com/a.mp4" type="video/mp4">';
+    cardVideo.canPlayType = (t) => (t === 'video/mp4' ? 'probably' : '');
+    startPersonalizeRails({ store });
+    openTab();
+    expect(document.querySelector('[data-pz-stage] video').getAttribute('src')).toBe('https://cdn.example.com/a.mp4');
+  });
+
+  it('shows the poster when the card has no video at all (poster-mode or reduced motion)', () => {
+    document.body.innerHTML = CARD().replace('<video></video>', '<img class="mmx-poster" src="https://cdn.example.com/p.jpg">');
+    startPersonalizeRails({ store });
+    openTab();
+    expect(document.querySelector('[data-pz-stage] video')).toBeNull();
+    expect(document.querySelector('[data-pz-stage]').style.backgroundImage).toContain('p.jpg');
+  });
+
   it('stopping the rails while the stage is open removes it and unlocks the page', () => {
     document.body.innerHTML = CARD();
     startPersonalizeRails({ store });

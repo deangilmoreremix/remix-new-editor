@@ -229,15 +229,23 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // The same clip as the card, full size: it starts where the card's video is and loops, muted, with the overlays on top.
   function mountStageVideo() {
     const source = frame.querySelector('video');
-    const url = source?.currentSrc || source?.src || source?.getAttribute('data-src') || '';
+    const posterUrl = source?.poster || frame.querySelector('img.mmx-poster')?.currentSrc || frame.querySelector('img.mmx-poster')?.src || '';
+    const showPoster = () => {
+      if (posterUrl) Object.assign(stage.stageFrame.style, { backgroundImage: `url("${posterUrl.replace(/"/g, '%22')}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
+    };
+    // The card builds its <video> lazily with <source> children (webm + mp4), and not at all for poster-mode cards or
+    // reduced-motion visitors: use what is there, else fall back to the poster so the stage is never a black box.
+    const sources = source ? [...source.querySelectorAll('source')] : [];
+    const playable = sources.find((n) => n.src && (!n.type || !source.canPlayType || source.canPlayType(n.type))) || sources.find((n) => n.src);
+    const url = source?.currentSrc || source?.src || playable?.src || source?.getAttribute('data-src') || '';
     stage.stageFrame.replaceChildren();
     stage.stageFrame.style.backgroundImage = '';
     for (const k of ['mmxSlug', 'demoSlug']) { if (frame.dataset[k]) stage.stageFrame.dataset[k] = frame.dataset[k]; else delete stage.stageFrame.dataset[k]; }
-    if (!url) return;
+    if (!url) { showPoster(); return; }
     const v = document.createElement('video');
     Object.assign(v.style, { position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: '#000' });
     v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
-    if (source?.poster) v.poster = source.poster;
+    if (posterUrl) v.poster = posterUrl;
     v.setAttribute('aria-label', 'Demo video with your details');
     v.src = url;
     v.addEventListener('loadedmetadata', () => {
@@ -245,10 +253,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       try { Promise.resolve(v.play?.()).catch(() => {}); } catch { /* autoplay blocked: the poster still shows */ }
     }, { once: true });
     // A clip that fails to load leaves the poster, not a silent black box.
-    v.addEventListener('error', () => {
-      v.remove();
-      if (source?.poster) Object.assign(stage.stageFrame.style, { backgroundImage: `url("${source.poster.replace(/"/g, '%22')}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
-    }, { once: true });
+    v.addEventListener('error', () => { v.remove(); showPoster(); }, { once: true });
     stage.stageFrame.appendChild(v);
   }
 
