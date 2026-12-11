@@ -16,13 +16,14 @@
 import { fetchBrandFromUrl, normalizeWebsiteUrl } from './brandDiscovery.js';
 import { MAX_FIELD_LENGTH } from './personalizeLiveRecipes.js';
 import { isApprovalStale } from './personalizeStore.js';
+import { trapFocus } from '../../lib/outreach/focusTrap.js';
 // The same tokens the personalization modal uses, so the rail looks like the modal (and follows each app's palette).
 import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as modalInput } from '../../features/personalization/shared/personalization/guided/tokens';
 
 const NEON = C.cyan;
 const TAB_W = 26;
-const PANEL_W = 300;
-const SHEET_BELOW = 520; // frames narrower than this get a bottom sheet, not a side panel
+const STAGE_FORM_W = 340; // the form column of the pop-out stage
+const PHONE_BELOW = 720; // viewports narrower than this get a bottom sheet with the video on top
 
 const FIELDS = [
   { key: 'firstName', label: 'First name', placeholder: 'Alex' },
@@ -46,8 +47,12 @@ function el(tag, style = {}, props = {}) {
 export function createPersonalizeRail(frame, { store, onPreviewApprove = null, onPractice = null }) {
   const id = `sv-pz-rail-${++uid}`;
   let open = false;
-  let sheet = false;
+  let phone = false;
   let abort = null;
+  let stage = null; // built on first open: { backdrop, dialog, formCol, videoCol, stageFrame }
+  let releaseTrap = null;
+  let prevOverflow = '';
+  let pausedCard = null; // the card's own video, paused while the stage plays the same clip
 
   const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none' });
   root.setAttribute('data-pz-rail', '');
@@ -144,13 +149,6 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
   panel.appendChild(approveRow);
 
-  // On small cards the sheet covers most of the video, so offer the full-screen studio (what is typed carries over).
-  const bigLink = el('button', { display: 'none', background: 'none', border: '0', padding: '0 0 8px', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '12px', fontWeight: '700', textAlign: 'left' }, { type: 'button', textContent: 'Type in a bigger window ↗' });
-  bigLink.setAttribute('aria-label', 'Open the full-screen studio to type and see your details on the video');
-  bigLink.addEventListener('click', () => practiceBtn.click());
-  bigLink.style.padding = '0'; bigLink.style.fontSize = '11px';
-  titleWrap.append(bigLink);
-
   root.append(tab, panel);
 
   // Before / After / Split bar: floats on the video while the panel is closed, so the
@@ -184,57 +182,137 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     approveNote.textContent = stale ? 'Changed since you approved.' : '';
   }
 
-  // ---- layout ---------------------------------------------------------------
-  function layout() {
-    sheet = frame.clientWidth > 0 && frame.clientWidth < SHEET_BELOW;
-    bigLink.style.display = open && sheet && onPractice ? 'block' : 'none';
-    // In the sheet the header (with the bigger-window link) stays pinned while the fields scroll.
-    Object.assign(header.style, sheet ? { position: 'sticky', top: '-12px', zIndex: '2', background: C.panel, padding: '12px 0 6px', margin: '-12px 0 4px' } : { position: 'static', top: '', zIndex: '', background: '', padding: '', margin: '0 0 8px' });
-    // Collapsed: a slim tab on the left edge. Expanded: a column slides out from the left edge (a short sheet from
-    // the bottom on phones) and the rest of the video stays visible beside it, so the visitor watches while typing.
-    if (open) {
-      if (sheet) {
-        Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '66%', flexDirection: 'column', alignItems: 'stretch' });
-        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '12px 14px' });
-      } else {
-        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '58%', height: '', flexDirection: 'row', alignItems: 'stretch' });
-        // The card draws its category badge above the frame's top-left: leave that strip clear.
-        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '48px 16px 16px' });
-      }
-    } else {
-      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
-      Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
-    }
-    // With the panel open, park the Before / After / Split bar just right of it so it stays on the visible video.
-    if (open && !sheet) Object.assign(bar.style, { left: `${(root.offsetWidth || PANEL_W) + 8}px`, transform: 'none' });
-    else Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
+  // ---- pop-out stage ----------------------------------------------------------
+  // The card is only ~390px wide, so nothing fits beside its video. Opening slides a stage out over the page: the
+  // existing panel on the left and the SAME clip, full size and playing, on the right with the visitor's details
+  // live on it. The card, its video and its buttons are never covered or changed.
+  const reduceMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function onStageKey(e) { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }
+
+  function buildStage() {
+    const backdrop = el('div', { position: 'fixed', top: '0', right: '0', bottom: '0', left: '0', zIndex: '2147483000', background: 'rgba(0,0,0,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center' });
+    backdrop.setAttribute('data-pz-stage-root', '');
+    const dialog = el('div', { position: 'relative', display: 'flex', background: C.panel, color: C.text, border: `1px solid ${C.borderStrong}`, overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,.6)', fontFamily: 'inherit' });
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', 'Personalize this demo');
+    const formCol = el('div', { minWidth: '0', overflowY: 'auto', display: 'flex', flexDirection: 'column' });
+    const videoCol = el('div', { minWidth: '0', minHeight: '0', position: 'relative', background: '#000', display: 'flex', flexDirection: 'column' });
+    const stageFrame = el('div', { position: 'relative', flex: '1', minHeight: '0', background: '#000', overflow: 'hidden' });
+    stageFrame.setAttribute('data-pz-stage', '');
+    videoCol.appendChild(stageFrame);
+    dialog.append(formCol, videoCol);
+    backdrop.appendChild(dialog);
+    backdrop.addEventListener('mousedown', (e) => { if (e.target === backdrop) setOpen(false); });
+    return { backdrop, dialog, formCol, videoCol, stageFrame };
   }
 
-  function slideIn() {
-    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { panel.style.transition = 'none'; panel.style.transform = 'none'; return; }
-    panel.style.transition = 'none';
-    panel.style.transform = sheet ? 'translateY(100%)' : 'translateX(-100%)';
-    void panel.offsetWidth; // commit the start position so the slide animates
-    panel.style.transition = 'transform .18s ease-out';
-    panel.style.transform = 'none';
+  function layoutStage() {
+    phone = typeof window.matchMedia === 'function' ? window.matchMedia(`(max-width: ${PHONE_BELOW - 1}px)`).matches : window.innerWidth < PHONE_BELOW;
+    const { backdrop, dialog, formCol, videoCol } = stage;
+    if (phone) {
+      Object.assign(backdrop.style, { alignItems: 'flex-end' });
+      Object.assign(dialog.style, { width: '100%', height: '92vh', maxHeight: '92vh', flexDirection: 'column', borderRadius: '14px 14px 0 0', borderBottom: '0' });
+      Object.assign(videoCol.style, { order: '1', flex: '0 0 40%', width: '', height: '' });
+      Object.assign(formCol.style, { order: '2', flex: '1 1 0', width: '', borderRight: '0' });
+    } else {
+      Object.assign(backdrop.style, { alignItems: 'center' });
+      Object.assign(dialog.style, { width: 'min(860px, calc(100vw - 32px))', height: 'min(560px, calc(100vh - 32px))', maxHeight: '', flexDirection: 'row', borderRadius: '14px', borderBottom: `1px solid ${C.borderStrong}` });
+      Object.assign(videoCol.style, { order: '2', flex: '1 1 0', width: '', height: '' });
+      Object.assign(formCol.style, { order: '1', flex: `0 0 ${STAGE_FORM_W}px`, width: `${STAGE_FORM_W}px`, borderRight: `1px solid ${C.borderStrong}` });
+    }
+    Object.assign(panel.style, { width: '100%', height: 'auto', minHeight: '100%', borderRight: '0', borderTop: '0', padding: '16px', overflowY: 'visible', transform: 'none', transition: 'none' });
+    Object.assign(header.style, { position: 'static', top: '', zIndex: '', background: '', padding: '', margin: '0 0 10px' });
+  }
+
+  // The same clip as the card, full size: it starts where the card's video is and loops, muted, with the overlays on top.
+  function mountStageVideo() {
+    const source = frame.querySelector('video');
+    const posterUrl = source?.poster || frame.querySelector('img.mmx-poster')?.currentSrc || frame.querySelector('img.mmx-poster')?.src || '';
+    const showPoster = () => {
+      if (posterUrl) Object.assign(stage.stageFrame.style, { backgroundImage: `url("${posterUrl.replace(/"/g, '%22')}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
+    };
+    // The card builds its <video> lazily with <source> children (webm + mp4), and not at all for poster-mode cards or
+    // reduced-motion visitors: use what is there, else fall back to the poster so the stage is never a black box.
+    const sources = source ? [...source.querySelectorAll('source')] : [];
+    const playable = sources.find((n) => n.src && (!n.type || !source.canPlayType || source.canPlayType(n.type))) || sources.find((n) => n.src);
+    const url = source?.currentSrc || source?.src || playable?.src || source?.getAttribute('data-src') || '';
+    stage.stageFrame.replaceChildren();
+    stage.stageFrame.style.backgroundImage = '';
+    for (const k of ['mmxSlug', 'demoSlug']) { if (frame.dataset[k]) stage.stageFrame.dataset[k] = frame.dataset[k]; else delete stage.stageFrame.dataset[k]; }
+    if (!url) { showPoster(); return; }
+    const v = document.createElement('video');
+    Object.assign(v.style, { position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: '#000' });
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+    if (posterUrl) v.poster = posterUrl;
+    v.setAttribute('aria-label', 'Demo video with your details');
+    v.src = url;
+    v.addEventListener('loadedmetadata', () => {
+      try { if (source && Number.isFinite(source.currentTime)) v.currentTime = source.currentTime; } catch { /* not seekable yet */ }
+      try { Promise.resolve(v.play?.()).catch(() => {}); } catch { /* autoplay blocked: the poster still shows */ }
+    }, { once: true });
+    // A clip that fails to load leaves the poster, not a silent black box.
+    v.addEventListener('error', () => { v.remove(); showPoster(); }, { once: true });
+    stage.stageFrame.appendChild(v);
+  }
+
+  function openStage(focus) {
+    stage ||= buildStage();
+    layoutStage();
+    mountStageVideo();
+    stage.formCol.appendChild(panel);
+    stage.stageFrame.appendChild(bar);
+    panel.style.display = 'block';
+    document.body.appendChild(stage.backdrop);
+    prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    // The compare bar and split divider stop key events from bubbling, so Escape is caught before them.
+    document.addEventListener('keydown', onStageKey, true);
+    const cardVideo = frame.querySelector('video');
+    if (cardVideo && !cardVideo.paused && typeof cardVideo.pause === 'function') { cardVideo.pause(); pausedCard = cardVideo; }
+    if (!reduceMotion()) {
+      const { dialog, backdrop } = stage;
+      dialog.style.transition = 'none'; backdrop.style.transition = 'none';
+      dialog.style.transform = phone ? 'translateY(40px)' : 'translateX(-48px)';
+      dialog.style.opacity = '0'; backdrop.style.opacity = '0';
+      void dialog.offsetWidth; // commit the start position so the slide animates
+      dialog.style.transition = 'transform .18s ease-out, opacity .18s ease-out'; backdrop.style.transition = 'opacity .18s ease-out';
+      dialog.style.transform = 'none'; dialog.style.opacity = '1'; backdrop.style.opacity = '1';
+    }
+    releaseTrap = trapFocus(stage.dialog, { initial: focus ? (inputs.get('firstName') || siteInput) : null });
+  }
+
+  function closeStage(focus) {
+    releaseTrap?.(); releaseTrap = null; // returns focus to the tab that opened it
+    document.removeEventListener('keydown', onStageKey, true);
+    document.body.style.overflow = prevOverflow;
+    if (pausedCard) { try { Promise.resolve(pausedCard.play?.()).catch(() => {}); } catch { /* autoplay blocked */ } pausedCard = null; }
+    stage.backdrop.remove();
+    stage.stageFrame.replaceChildren();
+    panel.style.display = 'none';
+    root.appendChild(panel);
+    frame.appendChild(bar);
+    Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
+    if (focus) tab.focus();
+  }
+
+  // ---- layout ---------------------------------------------------------------
+  function layout() {
+    // The card itself only ever shows the slim tab on its left edge; the stage is where the inputs live.
+    Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
+    Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
+    if (open && stage) layoutStage();
   }
 
   function setOpen(next, { focus = true } = {}) {
+    if (next === open) return;
     open = next;
-    layout();
-    panel.style.display = open ? 'block' : 'none';
-    tab.style.display = open ? 'none' : 'flex';
-    if (open) slideIn();
+    if (open) openStage(focus); else closeStage(focus);
     tab.setAttribute('aria-expanded', String(open));
+    layout();
     syncBar();
-    if (open) {
-      store.stopDemo?.();
-      store.enable();
-      if (focus) (inputs.get('firstName') || siteInput).focus();
-    } else if (focus) {
-      tab.focus();
-    }
+    if (open) { store.stopDemo?.(); store.enable(); }
   }
 
   // ---- state sync (never overwrite the field being typed in) ---------------
@@ -293,6 +371,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // Opening can take a few seconds while an unloaded clip reports its length and shape, so show that it's working.
   fullBtn.addEventListener('click', () => {
     if (fullBtn.disabled) return;
+    if (open) setOpen(false, { focus: false }); // the full preview opens above the page: it must not sit under the stage
     const label = fullBtn.textContent;
     fullBtn.disabled = true;
     fullBtn.setAttribute('aria-busy', 'true');
@@ -331,7 +410,6 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // happens in the sidebar may reach it, or typing a space would open the demo.
   [root, bar].forEach((node) => ['click', 'dblclick', 'pointerdown', 'mousedown', 'touchstart', 'keydown', 'keyup', 'keypress', 'focusin'].forEach((type) => {
     node.addEventListener(type, (e) => {
-      if (type === 'keydown' && e.key === 'Escape' && open) setOpen(false);
       e.stopPropagation();
     });
   }));
@@ -343,6 +421,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   }
 
   if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
+  const onWindowResize = () => { if (open && stage) layoutStage(); };
+  window.addEventListener('resize', onWindowResize);
   layout();
   frame.appendChild(root);
   frame.appendChild(bar);
@@ -356,6 +436,9 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       abort?.abort();
       unsubscribe();
       resizeObs?.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+      if (open) closeStage(false);
+      open = false;
       root.remove();
       bar.remove();
     },
