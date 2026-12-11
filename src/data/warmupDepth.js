@@ -627,7 +627,7 @@ export const DEPTH = {
       },
       {
         h2: 'One pool, shared on purpose',
-        lead: 'Clients share a sending allowance, with limits that still protect every mailbox.',
+        lead: 'Clients share one sending pool, with limits that still protect every mailbox.',
         items: [
           { title: 'A shared send pool', text: 'Every client workspace sends from one monthly pool, with an optional cap per client.' },
           { title: 'Per-mailbox safety still applies', text: 'One client cannot push a mailbox past its own limits, whatever is left in the pool.' },

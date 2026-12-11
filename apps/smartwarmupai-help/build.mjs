@@ -34,9 +34,9 @@ const upstreamHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
 const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i, /^https?:\/\/github\.com\/warmbly(\/|$)/i];
 // Pages that are about the project's source repository, its CI and its release process rather than using the product. They are not built, and links to them become plain text.
 // The whole self-hosting section (development/) is not published: SmartWarmupAI is a hosted service.
-const isOmitted = (url) => url.startsWith("development/") || url === "guides/warmbly-cloud/"; // the cloud-link guide is only for self-hosted instances
+const isOmitted = (url) => url.startsWith("development/") || ["guides/warmbly-cloud/", "guides/billing/", "guides/ai-credits/", "guides/partnership/"].includes(url); // no self-hosting and no billing pages // the cloud-link guide is only for self-hosted instances
 // Exact sentences in the vendored source that point at the project's repository or community channels. Applied at build time; the source is not edited.
-import { dropSelfHosting } from "./selfhost.mjs";
+import { dropSelfHosting, stripSentences } from "./selfhost.mjs";
 const SCRUB = [
   ["Ask in [Discord](https://dc.warmbly.com) or open a [GitHub issue](https://github.com/warmbly/warmbly/issues) with the output of `make doctor` and the first 50 lines of the failing service's log.", "Collect the output of `make doctor` and the first 50 lines of the failing service's log before you contact support."],
   ["Warmbly does not provide support for self-hosted instances. The community helps on [Discord](https://dc.warmbly.com).", "Warmbly does not provide support for self-hosted instances."],
@@ -216,6 +216,7 @@ function jsxHandler(state, node) {
 function render(page) {
   const { body: rawBody, fm } = frontmatterOf(page.file);
   const body = dropSelfHosting(scrub(rawBody));
+  if (fm.description) { const r = stripSentences(String(fm.description)); fm.description = r === null ? "" : r; } // the filter must clean the description too
   const ctx = { url: page.url, toc: [] };
   const base = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm);
   const processor = (page.md ? base : base.use(remarkMdx)).use(remarkBrand, ctx)

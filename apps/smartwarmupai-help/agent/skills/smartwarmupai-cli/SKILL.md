@@ -117,7 +117,7 @@ Everything else is safe to run freely.
 - When a campaign sends less than expected, `warmbly campaign plan CAMPAIGN_ID`
   is the answer: today's projected sends and every limit that lowered them
   (easing out of warmup, the campaign limit, other campaigns on the same
-  mailboxes, the plan's allowance, leads due). Read it before touching a cap.
+  Read it before touching a cap.
 - To send each lead inside their own working day, set the campaign's
   `timezone_mode` to `recipient`, then run `warmbly campaign timezones
   CAMPAIGN_ID`: its leads by timezone and how many have no location (those are
@@ -226,8 +226,7 @@ Streams the live event stream as newline-delimited JSON. Needs a key with
 
 - Connect a mailbox. That needs OAuth consent or a credential form in a
   browser: `warmbly browse mailboxes --no-browser` prints the URL to hand over.
-- Manage members, roles, invitations, workspace exports or billing. Every
-  `/organization/*` and `/subscription/*` route is session-only and refuses an
+- Every
   API key, so there is no command for them. `warmbly browse settings --no-browser` prints the URL to hand over.
 - Create accounts, reset passwords, grant platform admin, back up or restore an
   instance.

@@ -11,8 +11,8 @@ execFileSync("node", [path.join(here, "build.mjs"), OUT], { stdio: "pipe" });
 const brand = JSON.parse(fs.readFileSync(path.join(here, "../smartwarmupai-brand/brand.json"), "utf8"));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const pages = walk(OUT).filter((f) => f.endsWith("index.html"));
-const OMITTED = ["development", "guides/warmbly-cloud"]; // the self-hosting section and the cloud-link guide: SmartWarmupAI is hosted, see isOmitted in build.mjs
-const srcCount = walk(path.join(here, "content/docs")).filter((f) => /\.mdx?$/.test(f)).length + walk(path.join(here, "agent")).filter((f) => f.endsWith(".md")).length - walk(path.join(here, "content/docs/development")).filter((f) => f.endsWith(".mdx")).length - 1 /* guides/warmbly-cloud */;
+const OMITTED = ["development", "guides/warmbly-cloud", "guides/billing", "guides/ai-credits", "guides/partnership"]; // the self-hosting section, the cloud-link guide and the billing guides: SmartWarmupAI is hosted with no billing, see isOmitted in build.mjs
+const srcCount = walk(path.join(here, "content/docs")).filter((f) => /\.mdx?$/.test(f)).length + walk(path.join(here, "agent")).filter((f) => f.endsWith(".md")).length - walk(path.join(here, "content/docs/development")).filter((f) => f.endsWith(".mdx")).length - 4 /* guides/warmbly-cloud, billing, ai-credits, partnership */;
 const prose = (h) => h.replace(/<(pre|code|script|footer)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
 
 test("every upstream docs page and every agent document is built, plus the landing page", () => assert.equal(pages.length, srcCount + 1));
@@ -94,4 +94,8 @@ test("nothing is about self-hosting", () => {
     assert.ok(!/self[- ]?host|bare[- ]metal|coolify|fargate|docker[- ]compose|pool[-_]link|cloud[-_]link/i.test(t), `${f}: ${(t.match(/.{0,40}(self[- ]?host|bare[- ]metal|coolify|fargate|docker[- ]compose|pool[-_]link|cloud[-_]link).{0,40}/i) || [""])[0]}`);
   }
   for (const f of walk(path.join(here, "agent")).filter((f) => f.endsWith(".md"))) assert.ok(!/self[- ]?host|warmblyctl/i.test(fs.readFileSync(f, "utf8")), f);
+});
+test("nothing is about billing, plans, prices or an allowance", () => {
+  const re = /billing|invoice|stripe|top-?ups?\b|\b(ai|workspace|usage) balance\b|\bsubscriptions? (plan|fee)|paid plan|free trial|\bpartnership plan\b|price list|ai credits/i;
+  for (const f of pages) { const t = prose(fs.readFileSync(f, "utf8")); assert.ok(!re.test(t), `${f}: ${(t.match(new RegExp(`.{0,40}(${re.source}).{0,40}`, "i")) || [""])[0]}`); }
 });

@@ -2,12 +2,12 @@
 // the markdown source before it is rendered: a paragraph, list item, table row, code block or whole section that talks about
 // self-hosting is dropped, and a heading left with nothing under it goes with it. Pages that are only about self-hosting are
 // not published at all (see OMITTED in build.mjs).
-export const HOSTING = /self[- ]?host|\bwarmblyctl\b|\bwarmbly-ops\b|bare[- ]metal|\bcoolify\b|\bfargate\b|\bdocker[- ]compose\b|\bhelm chart\b|\bthat instance\b|\b(your|own) own instance\b|\bown instance\b|runs your instance|pool[-_]link|cloud[-_]link|linked[- ]instance|\boperators?\b|CREDENTIALS_ENCRYPTION_KEY|instance panel|your own (server|infrastructure|hardware)\b|on your (own )?(server|machine|hardware)\b/i;
+export const HOSTING = /self[- ]?host|\bwarmblyctl\b|\bwarmbly-ops\b|bare[- ]metal|\bcoolify\b|\bfargate\b|\bdocker[- ]compose\b|\bhelm chart\b|\bthat instance\b|\b(your|own) own instance\b|\bown instance\b|runs your instance|pool[-_]link|cloud[-_]link|linked[- ]instance|\boperators?\b|CREDENTIALS_ENCRYPTION_KEY|instance panel|your own (server|infrastructure|hardware)\b|on your (own )?(server|machine|hardware)\b|billing|\ballowance\b|\bsubscriptions?\b|invoice|\bstripe\b|\btop[- ]?ups?\b|\b(ai|workspace|usage|shared) balance\b|\bspend(ing)? (cap|limit)s?\b|\bpaid plans?\b|\bfree trial\b|\bpartnership\b|\bpricing\b|\bprice list\b|\bmetered\b|\bai credits?\b|\b(plan|payment|insufficient|balance|billing|quota)_[a-z_]+|_allowance|allowance_/i;
 
 const isFence = (l) => /^\s*(```|~~~)/.test(l);
 const isTag = (l) => /^\s*<\/?[A-Za-z][^>]*>\s*$/.test(l) || /^\s*<[A-Za-z][^>]*>\s*$/.test(l);
 // Drops the sentences of one line that talk about self-hosting and keeps the rest; null when nothing is left.
-function stripSentences(line) {
+export function stripSentences(line) {
   const m = /^(\s*(?:[-*+]|\d+[.)])\s+)?([\s\S]*)$/.exec(line); const lead = m[1] ?? "", text = m[2];
   const parts = text.split(/(?<=[.!?])\s+(?=[A-Z`*\[(])/); const kept = parts.filter((x) => !HOSTING.test(x));
   if (kept.length === parts.length) return line;
