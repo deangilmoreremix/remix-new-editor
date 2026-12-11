@@ -3286,6 +3286,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // React commits the asset.
     const commitDurableUrl = (durableUrl: string) => {
       releaseJobBlobUrls(asset.id, asset, { superseded: [localBlobUrl, asset.uploadedUrl] })
+      // A cutout added to the video while the upload was running points at the
+      // local blob; move it to the durable URL before that blob goes away.
+      if (localBlobUrl) setPreviewSettings((prev) => retargetLayerImages(prev, [localBlobUrl], durableUrl))
       setAssets((prev) => {
         const updater = (list: PersonalizationAsset[]) => list.map((a) => (a.id === asset.id ? { ...a, url: durableUrl, uploadedUrl: durableUrl } : a))
         return {

@@ -55,14 +55,14 @@ export function CutoutPicturesPanel(): React.JSX.Element | null {
             Pictures on your video. Drag one on the video to move it, drag a corner to resize it, or use the handle to turn it.
           </p>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
-            {addedImages.map((layer, i) => (
+            {addedImages.map((layer) => (
               <li key={layer.id} data-testid={`added-image-${layer.id}`} style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <img src={layer.imageUrl} alt="" style={{ width: 34, height: 34, objectFit: 'contain', borderRadius: 6, border: `1px solid ${C.border}`, background: checkerboard }} />
-                <span style={{ flex: 1, fontSize: 12, color: C.text }}>Picture {i + 1}</span>
+                <span style={{ flex: 1, fontSize: 12, color: C.text }}>Picture {layer.id.slice('image-'.length)}</span>
                 <button
                   type="button"
                   data-testid={`remove-added-${layer.id}`}
-                  aria-label={`Remove picture ${i + 1} from the video`}
+                  aria-label={`Remove picture ${layer.id.slice('image-'.length)} from the video`}
                   onClick={() => removeImageLayer(layer.id)}
                   style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 10, padding: '0 8px' }}
                 >

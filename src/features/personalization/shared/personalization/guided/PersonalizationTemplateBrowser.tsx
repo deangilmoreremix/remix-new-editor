@@ -83,6 +83,7 @@ const CATEGORY_SEARCH_ALIASES: Partial<Record<PersonalizationCategoryKey, string
   'promo-cta': 'calls to action',
   'data-visualization': 'charts & data charts and data',
   'full-scene': 'full scenes',
+  other: 'other',
 }
 
 /** How many cards are rendered before "Show more". */

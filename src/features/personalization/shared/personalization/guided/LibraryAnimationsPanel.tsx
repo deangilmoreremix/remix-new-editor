@@ -81,7 +81,8 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
     void (async () => {
       const next: Record<string, TextKey[]> = {}
       for (const blockId of new Set(addedIds.split('|').filter(Boolean))) {
-        const item = await resolveLibraryItem(blockId)
+        // One item that cannot be resolved must not take the others' text fields with it.
+        const item = await resolveLibraryItem(blockId).catch(() => null)
         if (item) next[blockId] = item.editables.filter((e) => e.type === 'text').map((e) => ({ key: e.key, label: e.label || e.key }))
       }
       if (!cancelled) setTextKeys(next)

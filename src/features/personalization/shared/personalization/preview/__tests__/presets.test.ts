@@ -22,6 +22,8 @@ import {
   layoutLayerGeometry,
   reflowLayersForAspect,
 } from '../presets'
+import { addDesignWithRules, canAddDesign } from '../designAddons'
+import { listRemotionDesignTemplates } from '../../templates'
 import { DEFAULT_PREVIEW_BRAND_COLORS } from '../types'
 import { DESIGN_FONT_STACK } from '../../templates/typography'
 
@@ -793,6 +795,17 @@ describe('pictures added on top of the layout (background-removed cutouts)', () 
     const round = normalizePreviewSettings(JSON.parse(JSON.stringify(added)))
     expect(findAddedImageLayers(round)).toHaveLength(1)
     expect(findAddedImageLayers(round)[0].imageUrl).toBe('data:image/png;base64,AAA')
+  })
+
+  it('adding an overlay design and restoring the default layout keeps the added pictures', () => {
+    const added = (addImageLayer(base(), 'data:image/png;base64,AAA') as { settings: ReturnType<typeof base> }).settings
+    const avail = { logo: true, product: true, service: true }
+    const design = listRemotionDesignTemplates().find((d) => canAddDesign(added, d, avail).ok)!
+    const withDesign = addDesignWithRules(added, design.id, { logoUrl: 'logo.png', productUrl: 'p.png', serviceUrl: 's.png' })
+    expect('error' in withDesign && withDesign.error).toBeFalsy()
+    const settings = (withDesign as { settings: typeof added }).settings
+    expect(findAddedImageLayers(settings)).toHaveLength(1)
+    expect(findAddedImageLayers(resetLayoutToDefaults(settings, 'product-showcase'))).toHaveLength(1)
   })
 
   it('a moved or resized added picture keeps its place when the layout changes', () => {

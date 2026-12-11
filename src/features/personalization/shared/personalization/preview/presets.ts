@@ -831,8 +831,9 @@ export function applyDesignTemplate(
   // are separate slots and stay). A scene stacks on top of everything else, replacing only its own slot's previous
   // scene. Scenes are drawn last, so they cover the video and any overlay while they play.
   const existingLayers = Array.isArray(prev.layers) ? prev.layers : []
+  // Pictures the customer added are theirs, not the layout's: a design replaces the layout, never their pictures.
   const others = slot === 'overlay'
-    ? existingLayers.filter((entry) => entry && isSceneLayer(entry))
+    ? existingLayers.filter((entry) => entry && (isSceneLayer(entry) || isAddedImageLayer(entry)))
     : existingLayers.filter((entry) => entry && entry.id !== layerId)
   const layers = [...(slot === 'overlay' ? [layer] : []), ...others, ...(slot === 'overlay' ? [] : [layer])].sort((a, b) => sceneOrder(a) - sceneOrder(b))
 

@@ -5,7 +5,7 @@ import type { PlayerRef } from '@remotion/player'
 import { PersonalizationPlayer } from './PersonalizationPlayer'
 import { ViewerMirrorProvider } from './viewerMirror'
 import type { PreviewInputProps } from './types'
-import { totalDurationInFrames } from './presets'
+import { sceneLengths, totalDurationInFrames } from './presets'
 import { planLibraryTimeline } from './libraryAnimations'
 
 export type BeforeAfterMode = 'toggle' | 'split'
@@ -204,9 +204,13 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
   )
 
   // A library intro shifts AFTER's timeline; BEFORE (the plain footage) is not shifted.
+  // BEFORE hides every layer, native opening and closing scenes included, so it plays the footage alone: AFTER's footage
+  // starts after the library intros AND the native opening scene.
   const syncTimeline = useMemo<PreviewSyncTimeline>(() => {
-    const beforeFrames = Math.max(1, totalDurationInFrames(inputProps.settings))
-    return { afterOffset: planLibraryTimeline(inputProps.settings.libraryAnimations ?? [], beforeFrames).introFrames, beforeFrames }
+    const footageFrames = Math.max(1, Math.round(inputProps.settings.durationInFrames || 1))
+    const nativeIntro = sceneLengths(inputProps.settings).intro
+    const libraryIntro = planLibraryTimeline(inputProps.settings.libraryAnimations ?? [], totalDurationInFrames(inputProps.settings)).introFrames
+    return { afterOffset: libraryIntro + nativeIntro, beforeFrames: footageFrames }
   }, [inputProps.settings])
 
   // While AFTER shows a library intro or outro, BEFORE is held (paused at its edge) and AFTER stays the only authority:

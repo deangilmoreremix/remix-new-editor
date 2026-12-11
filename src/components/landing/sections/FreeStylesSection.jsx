@@ -76,7 +76,7 @@ const TABS = [
   {
     id: 'logos', label: 'Logo reveals', items: allDesigns.filter((d) => d.group === 'logo-reveal'), noun: 'logo reveals',
     title: (n) => `${n} logo reveals`,
-    intro: 'Your logo, animated in. Each plays over the same sample clip, so you can compare them.',
+    intro: 'Your logo, animated in. Most play over the same sample clip so you can compare them; a few show a still picture.',
   },
   {
     id: 'looks', label: 'Colour looks', items: styleItems('looks'), noun: 'colour looks',
