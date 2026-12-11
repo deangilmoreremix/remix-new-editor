@@ -18,6 +18,7 @@ import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
 import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
 import { trapFocus } from '../../../lib/outreach/focusTrap.js'
+import { MAX_FIELD_LENGTH } from '../../../components/demos/personalizeLiveRecipes.js'
 
 const live = new WeakMap() // frame -> { root, host }
 const pending = new WeakSet() // frames whose studio is still opening (metadata is awaited)
@@ -352,7 +353,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
             <div>
               <div style={label}>Your details</div>
               {[['firstName', 'First name', 'Alex'], ['company', 'Company', 'Acme Co'], ['painPoint', 'Offer or message', 'Cut your editing time in half']].map(([key, name, ph]) => (
-                <input key={key} aria-label={name} value={state.inputs?.[key] || ''} maxLength={80} placeholder={name + ' (e.g. ' + ph + ')'} onChange={(e) => store.setInput(key, e.target.value)}
+                <input key={key} aria-label={name} value={state.inputs?.[key] || ''} maxLength={MAX_FIELD_LENGTH} placeholder={name + ' (e.g. ' + ph + ')'} onChange={(e) => store.setInput(key, e.target.value)}
                   style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', marginBottom: 6, borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', background: 'rgba(255,255,255,.06)', color: '#fff', font: '13px system-ui' }} />
               ))}
               <div style={label}>Layout</div>
