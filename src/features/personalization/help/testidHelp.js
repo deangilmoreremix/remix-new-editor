@@ -174,6 +174,13 @@ export const TESTID_HELP = {
   'captions-ass': ['Download .ass', 'Save the captions with their styling.', 'For editors that read Advanced SubStation files.'],
   'captions-copy': ['Copy text', 'Copy the caption words.', 'No timing, just the words.'],
   'captions-remove': ['Remove captions', 'Delete the captions from this project.', 'You can transcribe again from Caption Studio.'],
+
+  // ── Step 2 / Step 3 small controls ───────────────────────────────────────────────────────────────────────
+  'pz-business-rating-chip': ['Use their rating', 'Use this rating line as your tagline.', 'Taken from the business profile. Check it is current before you use it.'],
+  'pz-rating-chip': ['Use the rating from their website', 'Use this rating line as your tagline.', 'Found on the business\'s own site. Check it is current before you use it.'],
+  'demo-clear-filters': ['Clear filters', 'Show every demo video again.', 'Removes the category and search filters.'],
+  'demo-empty-clear-filters': ['Clear filters', 'Show every demo video again.', 'Nothing matched, so remove the filters.'],
+  'demo-show-more': ['Show more', 'Show more demo videos.', 'Adds the next batch to the list.'],
 };
 
 export function testIdHelpKeys() {

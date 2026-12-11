@@ -431,4 +431,23 @@ export const MODAL_FEATURES = [
   f('tips for a great result', 'advanced', 'advanced', 'Tips for a great result', 'How to get the best recast.', 'One person in frame, a steady camera and a good photo.'),
   f('in use', 'advanced', 'advanced', 'In use', 'This is the video being used.', 'Choose another to switch.'),
   f('use as presenter video', 'advanced', 'advanced', 'Use', 'Use this video as the presenter.', 'Replaces the presenter video in the preview.'),
+
+  // ── Steps 1 to 4: remaining small controls ───────────────────────────────────────────────────────────────
+  f('business type', 'step1', 'find-business', 'Business type', 'The kind of business to look for.', 'Choose from the list, for example dentist or plumber.'),
+  f('location', 'step1', 'find-business', 'Location', 'The town or city to search near.', 'Type a city or area.'),
+  f('search for businesses', 'step1', 'find-business', 'Search', 'Look up businesses of this type nearby.', 'Needs a business type and a location first.'),
+  f('business name', 'step1', 'find-business', 'Business name', 'The name shown on the video.', 'Used for the headline and the end card.'),
+  f('website', 'step1', 'find-business', 'Website', 'The business\'s website address.', 'Used to load their logo, photos and offer.'),
+  f('save this business', 'step1', 'find-business', 'Save this business', 'Keep these details as a saved client.', 'You can reuse it later from Select Existing Client.'),
+  f('review assets in advanced editing', 'step1', 'find-business', 'Review assets in Advanced Editing', 'Open the full Assets tab.', 'Switches to Advanced Editing so you can check every picture.'),
+  f('use business proof', 'step3', 'personalize', 'Mention rating and opening hours', 'Add their rating and hours to the video.', 'Uses the details found for the business. Untick to leave them out.'),
+  f('show end card', 'step3', 'personalize', 'End card', 'Show the closing card.', 'The end card shows your logo, contact details and final call to action.'),
+  f('approved', 'step4', 'preview-approve', 'Approved', 'This personalization is approved.', 'Change anything and you will be asked to approve again.'),
+  f('commercial rights', 'step4', 'preview-approve', 'Commercial rights', 'Confirm you may use this video commercially.', 'Required for videos that need it. The note above says why.'),
+  f('your key', 'step4', 'preview-approve', 'Your key', 'Your own API key for the service.', 'Images are made on OpenAI and videos on MuAPI, with your own key. It is kept in this browser only.'),
+  f('save key and generate', 'step4', 'preview-approve', 'Save key and generate', 'Keep the key here and start.', 'The key stays in this browser only.'),
+  f('cancel render', 'step4', 'preview-approve', 'Cancel render', 'Stop making the video.', 'Nothing is saved from this run.'),
+  f('download video', 'step4', 'preview-approve', 'Download video', 'Save the finished video to your device.', 'The file is saved from this browser.'),
+  f('upload to asset library', 'step4', 'preview-approve', 'Upload to Asset Library', 'Save the video to your asset library.', 'Uploads the finished video so you can use it again.'),
+  f('video file', 'step2', 'your-video', 'Video file', 'Choose a video from your device.', 'Uploaded videos stay in this browser preview. Nothing is uploaded to a server.'),
 ];

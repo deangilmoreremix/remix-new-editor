@@ -18,6 +18,10 @@ for (const file of files) {
   const sf = ts.createSourceFile(file, fs.readFileSync(file,'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const strOf = (init) => { if (!init) return null; if (ts.isStringLiteral(init)) return init.text; if (ts.isJsxExpression(init) && init.expression) { const e=init.expression; if (ts.isStringLiteral(e)||ts.isNoSubstitutionTemplateLiteral(e)) return e.text; if (ts.isTemplateExpression(e)) return e.head.text+'${…}'+e.templateSpans.map(s=>s.literal.text).join('${…}'); } return init.text ?? null; };
   const textOf = (el) => (el.children||[]).map(c => ts.isJsxText(c) ? c.text : ts.isJsxExpression(c) && c.expression && (ts.isStringLiteral(c.expression)) ? c.expression.text : ts.isJsxElement(c) && !/^(button|select|input)$/.test(c.openingElement.tagName.getText()) ? textOf(c) : '').join(' ').replace(/\s+/g,' ').trim();
+  // <label htmlFor="x">Text</label>: the hover layer reads that text for the control with id x.
+  const labelFor = {};
+  const pre = (n) => { if (ts.isJsxElement(n) && n.openingElement.tagName.getText() === 'label') { for (const a of n.openingElement.attributes.properties) if (ts.isJsxAttribute(a) && a.name.getText() === 'htmlFor') { const id = strOf(a.initializer); const tx = textOf(n); if (id && tx) labelFor[id] = tx; } } ts.forEachChild(n, pre); };
+  pre(sf);
   const visit = (n, tipped) => {
     let t = tipped;
     if (ts.isJsxElement(n) && n.openingElement.tagName.getText()==='Tip') t = true;
@@ -32,7 +36,7 @@ for (const file of files) {
         // A label picked by a ternary, e.g. {on ? 'Hide' : 'Show'}: every string it can show must resolve.
         const lits = [];
         if (!text && ts.isJsxElement(n)) for (const c of n.children) if (ts.isJsxExpression(c) && c.expression) { const w = (e) => { if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) lits.push(e.text); else ts.forEachChild(e, w); }; w(c.expression); }
-        const label = attrs['data-help'] || attrs['aria-label'] || text || attrs.placeholder || attrs.title || '';
+        const label = attrs['data-help'] || attrs['aria-label'] || text || (attrs.id && labelFor[attrs.id]) || attrs.placeholder || attrs.title || '';
         const dynamic = !label && ('aria-label' in attrs || ts.isJsxElement(n));
         const clean = label.replace(/&amp;/g,'&').replace(/\$\{…\}/g,' ').replace(/\s+/g,' ').trim();
         const own = !!(attrs['data-help-text'] || attrs['data-help-name'] || 'data-help-text' in attrs);

@@ -244,7 +244,7 @@ export function StepFindBusiness({
                   {radius} mi
                 </button>
               ))}
-              <button
+              <button data-help="search for businesses"
                 type="button"
                 onClick={runSearch}
                 disabled={!searchReady || busy}
@@ -290,7 +290,7 @@ export function StepFindBusiness({
                       </div>
                     )}
                   </div>
-                  <button
+                  <button data-help="use this business"
                     type="button"
                     onClick={() => selectBusiness(business)}
                     style={{
@@ -337,7 +337,7 @@ export function StepFindBusiness({
             />
           </div>
           {isAnonymous ? (
-            <button
+            <button data-help="find my brand"
               type="button"
               onClick={handleWebsiteDiscovery}
               disabled={!website.trim() || busy}
@@ -347,7 +347,7 @@ export function StepFindBusiness({
               {busy && discoveryStatus === 'discovering' ? 'Finding…' : ctx.source?.sourceMetadata?.freeDiscovery === true ? 'Find my brand' : 'Find business assets'}
             </button>
           ) : (
-            <button
+            <button data-help="find business assets"
               type="button"
               onClick={handleFindAssets}
               disabled={!website.trim() || busy}
@@ -410,7 +410,7 @@ export function StepFindBusiness({
                       </div>
                     )}
                   </div>
-                  <button
+                  <button data-help="saved client"
                     type="button"
                     onClick={() => selectClient(client.id)}
                     style={{
@@ -571,7 +571,7 @@ export function StepFindBusiness({
                 </p>
               )}
               <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-                <button
+                <button data-help="use selected assets"
                   type="button"
                   onClick={() => importDiscoveredAssets()}
                   disabled={selectedDiscoveredCount === 0 || discoveryStatus === 'importing'}
@@ -584,7 +584,7 @@ export function StepFindBusiness({
                   {discoveryStatus === 'importing' ? 'Importing…' : `Use ${selectedDiscoveredCount || 'selected'} asset${selectedDiscoveredCount === 1 ? '' : 's'}`}
                 </button>
                 {!isAnonymous && (
-                  <button
+                  <button data-help="add all cutouts to assets"
                     type="button"
                     onClick={() => {
                       const idSet = new Set(cutoutIds)

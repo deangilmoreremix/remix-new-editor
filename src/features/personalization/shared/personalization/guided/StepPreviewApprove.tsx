@@ -209,7 +209,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         </h3>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
           {PREVIEW_LAYOUTS.map((layout) => (
-            <button
+            <button data-help-name={layout.name} data-help-text="Switch the overlay to this layout."
               key={layout.id}
               type="button"
               onClick={() => setPreviewLayout(layout.id)}
@@ -296,7 +296,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           </div>
         </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.text, fontSize: 12, marginTop: 12, cursor: 'pointer' }}>
-          <input
+          <input data-help="show end card"
             type="checkbox"
             checked={previewSettings.showEndCard}
             onChange={(event) => updatePreviewComposition({ showEndCard: event.target.checked })}
@@ -333,7 +333,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           selected video, while AI generation is only for changes that need new imagery.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button
+          <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"
             onClick={() => approvePersonalization()}
             disabled={generating || previewApproved || tokenGate}
@@ -430,7 +430,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               />
               {quality.rightsNeedConfirmation && (
                 <label data-testid="guided-rights-confirm" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: C.text, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ marginTop: 2 }} />
+                  <input data-help="commercial rights" type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ marginTop: 2 }} />
                   <span>
                     {quality.profile.rightsNote} I confirm I have the right to use this video commercially in my own
                     personalized video.
@@ -533,7 +533,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               <Download size={14} />
               Download video
             </button>
-            <button
+            <button data-help="upload to asset library"
               type="button"
               onClick={handleUpload}
               disabled={isUploading || uploadSuccess}
