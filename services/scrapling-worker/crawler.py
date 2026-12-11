@@ -704,8 +704,9 @@ class ScraplingCrawler:
 
     def _render_sync(self, url: str) -> str | None:
         """Scrapling's StealthyFetcher (headless Chromium) for pages that are empty without JavaScript.
-        The address was checked before the request; the final address is checked again after, because a browser
-        follows redirects on its own. Any failure returns None so the static HTML is used instead."""
+        Every request the browser makes is fetched by this class to an address it validated and pinned (see _fetch_for_browser),
+        so the browser cannot be sent to a private address by a name that resolves differently the second time. The final
+        address is checked once more after. Any failure returns None so the static HTML is used instead."""
         if self._rendered_pages >= self.MAX_RENDERED_PAGES:
             return None
         self._rendered_pages += 1
@@ -713,31 +714,27 @@ class ScraplingCrawler:
             from scrapling.fetchers import StealthyFetcher
 
             guard_ready = {"set": False}
-            checked: dict[str, bool] = {}
-
-            def _allowed(request_url: str) -> bool:
-                # data:, blob: and about: never touch the network; everything else must pass the same check as a direct request.
-                if request_url.split(":", 1)[0].lower() in ("data", "blob", "about"):
-                    return True
-                origin = "/".join(request_url.split("/", 3)[:3])
-                if origin not in checked:
-                    try:
-                        validate_url(request_url)
-                        checked[origin] = True
-                    except Exception:
-                        checked[origin] = False
-                return checked[origin]
 
             def _guard(page_obj: Any) -> None:
-                # Runs before navigation. Every request the page makes (redirects and subresources included) is checked
-                # before it leaves the browser, so a public page cannot point the browser at a private address.
+                # Runs before navigation. The browser never opens a connection of its own: every request it makes (redirects and
+                # subresources included) is fetched here, to the address that was just validated, and handed back. Letting
+                # Chromium resolve the name itself would let a host answer with a public address for the check and a private one
+                # for the connection. Nothing is remembered between requests, so each one is checked again.
                 def _handler(route: Any) -> None:
-                    if _allowed(route.request.url):
-                        route.fallback()
-                    else:
+                    req = route.request
+                    if req.url.split(":", 1)[0].lower() in ("data", "blob", "about"):
+                        route.fallback()  # never touches the network
+                        return
+                    got = self._fetch_for_browser(req.url, str(getattr(req, "method", "GET") or "GET"), dict(getattr(req, "headers", {}) or {}))
+                    if got is None:
                         route.abort("blockedbyclient")
+                    else:
+                        status, headers, body = got
+                        route.fulfill(status=status, headers=headers, body=body)
 
                 page_obj.route("**/*", _handler)
+                # Sockets are not requests the route above sees, so they are refused outright.
+                page_obj.route_web_socket("**/*", lambda ws: ws.close())
                 guard_ready["set"] = True
 
             def _read_style(page_obj: Any) -> Any:
@@ -763,6 +760,37 @@ class ScraplingCrawler:
             return None
 
     _transport: Any = None  # tests only: a stand-in for the network
+
+    # What one browser request may carry back. Larger responses are refused rather than cut, because a cut file breaks the page.
+    MAX_BROWSER_RESPONSE_BYTES = 8_000_000
+    _HOP_HEADERS = frozenset({"content-encoding", "content-length", "transfer-encoding", "connection", "keep-alive", "set-cookie", "set-cookie2"})
+
+    def _fetch_for_browser(self, url: str, method: str, request_headers: dict[str, str]) -> tuple[int, dict[str, str], bytes] | None:
+        """One request the headless browser asked for, made here to the address validated for it (same pinning as _http_get).
+        Only GET and HEAD are allowed. A redirect is passed back as it is, so the browser asks again and the new address is
+        validated the same way. None means refuse the request."""
+        if method.upper() not in ("GET", "HEAD"):
+            return None
+        try:
+            _, host_name, address = validate_url_pinned(url)
+        except SSRFError:
+            return None
+        try:
+            pinned_url, hop_headers, hop_ext = self._pin_request(url, host_name, address)
+            send = {k: v for k, v in request_headers.items() if k.lower() not in ("host", "cookie", "authorization", "proxy-authorization", "content-length")}
+            send.update(hop_headers)
+            with httpx.Client(follow_redirects=False, timeout=10, transport=self._transport,
+                              limits=httpx.Limits(max_keepalive_connections=0)) as client:
+                with client.stream(method.upper(), pinned_url, headers=send, extensions=hop_ext) as resp:
+                    body = bytearray()
+                    for chunk in resp.iter_bytes():
+                        body.extend(chunk)
+                        if len(body) > self.MAX_BROWSER_RESPONSE_BYTES:
+                            return None
+                    out = {k: v for k, v in resp.headers.items() if k.lower() not in self._HOP_HEADERS}
+                    return resp.status_code, out, bytes(body)
+        except Exception:
+            return None
 
     @staticmethod
     def _pin_request(url: str, host_name: str, address: str) -> tuple[str, dict, dict]:

@@ -56,6 +56,10 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
   // replaced (or that arrives after the person left this step) must never overwrite the newer choice.
   const currentUrl = useRef<string | undefined>(previewVideo?.url)
   currentUrl.current = previewVideo?.url
+  // The speech that is chosen right now. A result made for earlier speech (replaced, or its timing edited, while the job ran) would
+  // show mouth movements that do not match what the video now plays, so it is not applied.
+  const currentAudio = useRef<Blob | null>(audio)
+  currentAudio.current = audio
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; abort.current?.abort() } }, [])
 
@@ -79,11 +83,13 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
     setError(null); setDone(null)
     const ctl = new AbortController(); abort.current = ctl
     const before = previewVideo
+    const speech = audio
     try {
       const d = deps ?? await loadDeps()
       const r = await runLipSync(d, { apiKey, audio, videoUrl: previewVideo.url, model, resolution, signal: ctl.signal, onStage: setStage })
       if (!mounted.current) return
       if (currentUrl.current !== before.url) { setError('The video was changed while the lips were being matched, so that result was not applied. Start again on the video you want.'); return }
+      if (currentAudio.current !== speech) { setError('The speech was changed while the lips were being matched, so that result was not applied. Start again with the speech you want.'); return }
       original.current = before
       setPreviewVideo?.({ url: r.url, poster: null, title: `Lip-synced: ${before.title}`, kind: 'uploaded' })
       setDone({ url: r.url })

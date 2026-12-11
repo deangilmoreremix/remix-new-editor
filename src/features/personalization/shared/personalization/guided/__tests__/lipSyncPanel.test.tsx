@@ -64,6 +64,17 @@ describe('LipSyncPanel', () => {
     await waitFor(() => expect(screen.getByTestId('lipsync-error').textContent).toMatch(/video was changed/))
     expect(h.setPreviewVideo).not.toHaveBeenCalled()
   })
+  it('does not apply a result when the speech was replaced while the lips were being matched', async () => {
+    let finish: (v: { url: string }) => void = () => {}
+    const deps = { uploadFile: vi.fn(async () => 'https://cdn.test/a.wav'), processLipSync: vi.fn(() => new Promise<{ url: string }>((r) => { finish = r })) }
+    const { rerender } = render(<LipSyncPanel audio={audio} sampleAudio={false} stale={false} deps={deps} models={MODELS} />)
+    fireEvent.click(screen.getByTestId('lipsync-toggle')); fireEvent.click(screen.getByTestId('lipsync-agree')); fireEvent.click(screen.getByTestId('lipsync-start'))
+    await waitFor(() => expect(deps.processLipSync).toHaveBeenCalled())
+    rerender(<LipSyncPanel audio={new Blob(['new-wav'], { type: 'audio/wav' })} sampleAudio={false} stale={false} deps={deps} models={MODELS} />)
+    finish({ url: 'https://cdn.test/out.mp4' })
+    await waitFor(() => expect(screen.getByTestId('lipsync-error').textContent).toMatch(/speech was changed/))
+    expect(h.setPreviewVideo).not.toHaveBeenCalled()
+  })
   it('does not apply a result that arrives after the panel was left', async () => {
     let finish: (v: { url: string }) => void = () => {}
     const deps = { uploadFile: vi.fn(async () => 'https://cdn.test/a.wav'), processLipSync: vi.fn(() => new Promise<{ url: string }>((r) => { finish = r })) }
