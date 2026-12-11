@@ -604,7 +604,7 @@ export function PersonalizationPlayer(
         borderTop: '1px solid rgba(161,161,170, 0.25)',
       }}
     >
-      <button
+      <button data-help={playing ? 'pause preview' : 'play preview'}
         type="button"
         onClick={handleTogglePlay}
         aria-label={playing ? 'Pause preview' : 'Play preview'}
@@ -687,7 +687,7 @@ export function PersonalizationPlayer(
           </div>
         ) : null}
       </div>
-      <button
+      <button data-help={isMuted ? 'unmute preview' : 'mute preview'}
         type="button"
         onClick={handleToggleMute}
         aria-label={isMuted ? 'Unmute preview' : 'Mute preview'}
@@ -727,7 +727,7 @@ export function PersonalizationPlayer(
       >
         <RotateCcw size={16} />
       </button>
-      <button
+      <button data-help={advanced ? 'switch to simple view' : 'switch to advanced view'}
         type="button"
         onClick={toggleAdvanced}
         aria-pressed={advanced}

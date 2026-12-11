@@ -316,8 +316,8 @@
         "slug": "personalizer",
         "name": "Personalizer",
         "route": "personalizer",
-        "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-        "features": 31,
+        "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
+        "features": 13,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {

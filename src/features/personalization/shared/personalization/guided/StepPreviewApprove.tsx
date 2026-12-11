@@ -217,7 +217,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         </h3>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
           {PREVIEW_LAYOUTS.map((layout) => (
-            <button
+            <button data-help-name={layout.name} data-help-text="Switch the overlay to this layout."
               key={layout.id}
               type="button"
               onClick={() => setPreviewLayout(layout.id)}
@@ -236,7 +236,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               {SCENE_TABS.map((tab) => {
                 const chosen = remotionDesignTemplates.find((design) => design.id === activeRemotionSceneIds[tab.slot])
                 return (
-                  <button key={tab.slot} type="button" role="tab" aria-selected={sceneTab === tab.slot} onClick={() => setSceneTab(tab.slot)} style={{ ...chipStyle(sceneTab === tab.slot), display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, padding: '6px 12px', borderRadius: 10 }}>
+                  <button key={tab.slot} type="button" role="tab" data-help={tab.label.toLowerCase()} aria-selected={sceneTab === tab.slot} onClick={() => setSceneTab(tab.slot)} style={{ ...chipStyle(sceneTab === tab.slot), display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, padding: '6px 12px', borderRadius: 10 }}>
                     <span>{tab.label}</span>
                     <span style={{ fontSize: 9, fontWeight: 600, color: chosen ? C.cyan : C.muted }}>{chosen ? chosen.name : 'None'}</span>
                   </button>
@@ -277,6 +277,7 @@ export function StepPreviewApprove(): React.JSX.Element {
             <label style={labelStyle} htmlFor="guided-fps">Smoothness (frames per second)</label>
             <select
               id="guided-fps"
+              aria-label="Smoothness"
               value={previewSettings.fps}
               onChange={(event) => updatePreviewComposition({ fps: Number(event.target.value) })}
               style={{ ...softPanelStyle, width: '100%', color: C.text, fontSize: 12 }}
@@ -303,7 +304,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           </div>
         </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.text, fontSize: 12, marginTop: 12, cursor: 'pointer' }}>
-          <input
+          <input data-help="show end card"
             type="checkbox"
             checked={previewSettings.showEndCard}
             onChange={(event) => updatePreviewComposition({ showEndCard: event.target.checked })}
@@ -340,7 +341,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           selected video, while AI generation is only for changes that need new imagery.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button
+          <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"
             onClick={() => approvePersonalization()}
             disabled={generating || previewApproved || tokenGate}
@@ -437,7 +438,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               />
               {quality.rightsNeedConfirmation && (
                 <label data-testid="guided-rights-confirm" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: C.text, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ marginTop: 2 }} />
+                  <input data-help="commercial rights" type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ marginTop: 2 }} />
                   <span>
                     {quality.profile.rightsNote} I confirm I have the right to use this video commercially in my own
                     personalized video.
@@ -540,7 +541,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               <Download size={14} />
               Download video
             </button>
-            <button
+            <button data-help="upload to asset library"
               type="button"
               onClick={handleUpload}
               disabled={isUploading || uploadSuccess}

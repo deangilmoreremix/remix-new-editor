@@ -752,7 +752,7 @@ export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean }
                           {/* Play overlay — makes the card clearly a playable video, not a static image.
                               The selected card is the player itself, which has its own play control, so it has no overlay. */}
                           {!active && (
-                          <button
+                          <button data-help-name={`Play ${demo.title}`} data-help-text="Choose this demo video and play it."
                             type="button"
                             onClick={(e) => { e.stopPropagation(); pickDemo(demo) }}
                             onMouseEnter={() => setHoveredDemoKey(demo.id)}
@@ -870,7 +870,7 @@ export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean }
             {savedVideos.map(({ entry, url }) => {
               const active = selectedUrl === url
               return (
-                <button
+                <button data-help-name="Saved video" data-help-text="Use this video you used before."
                   key={entry.id}
                   type="button"
                   onClick={() => pick({ url, poster: null, title: entry.sourceDemoSlug || 'Saved video', kind: 'saved' })}

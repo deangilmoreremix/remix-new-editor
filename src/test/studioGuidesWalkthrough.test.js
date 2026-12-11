@@ -23,16 +23,18 @@ describe('guide pages: personalization walkthrough', () => {
     }
   });
 
-  it.each(PERSONALIZATION_GUIDE_SLUGS)('%s lists the full tour and all 13 chapters, and keeps its own studio tour', (slug) => {
+  it.each(PERSONALIZATION_GUIDE_SLUGS)('%s lists the full tour and all 13 chapters, and keeps its own studio tour (Personalizer: the walkthrough is its tour)', (slug) => {
     const html = renderGuideHtml(getGuide(slug), GUIDES.length);
     expect(html).toContain('id="walkthrough"');
     expect(html.match(/class="sg-wt-item"/g)).toHaveLength(14);
     for (const c of PERSONALIZATION_TOUR.chapters) expect(html, `${slug}: ${c.key}`).toContain(c.mp4);
     expect(html).toContain(PERSONALIZATION_TOUR.full.mp4);
     expect(html).toContain('<track kind="captions"');
-    // The guide's own tour video is still there, before the walkthrough.
-    expect(html.indexOf('id="tour"')).toBeGreaterThan(-1);
-    expect(html.indexOf('id="tour"')).toBeLessThan(html.indexOf('id="walkthrough"'));
+    // The guide's own tour video is still there, before the walkthrough. Personalizer has none: the walkthrough is its tour.
+    if (slug !== 'personalizer') {
+      expect(html.indexOf('id="tour"')).toBeGreaterThan(-1);
+      expect(html.indexOf('id="tour"')).toBeLessThan(html.indexOf('id="walkthrough"'));
+    }
     expect(html.indexOf('id="walkthrough"')).toBeLessThan(html.indexOf('id="overview"'));
   });
 

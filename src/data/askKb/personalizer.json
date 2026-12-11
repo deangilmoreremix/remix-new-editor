@@ -2,49 +2,37 @@
   "id": "personalizer",
   "name": "Personalizer",
   "route": "#/personalizer",
-  "description": "A drag-and-drop canvas for building personalized web pages and creatives. You place text, images, buttons, forms and videos, drop in {{tokens}} such as {{firstName}}, and preview the page as each contact would see it.",
-  "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-  "fullDescription": "Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container) from the left sidebar and position them freely. You can type tokens like {{firstName}} or {{company}} into text and link fields. Choose an Active Contact, and the canvas shows the page with that person's details filled in. Preview Personalized refreshes it, and Export HTML produces a standalone page.\n\nA Personalization hub in the sidebar holds client profiles, an asset library, AI Assist and website discovery. Content sent from other studios arrives as a Source panel with a Return button.\n\nThe top bar also has Personalize, Video Pages and Record a video. Personalize is the personalization window, which the Personalize buttons in other studios also use. The window opens in Simple Mode with four steps: Find your business, Your video, Personalize, and Preview and approve. An Advanced Editing toggle adds the tabs Client, Assets, Full Body Recast and Overlays & Create. The result view has Prompt, Images or Videos. When your words contain {{tokens}}, it also has an Email tab that builds one merge-tag link for an email campaign.",
-  "bestFor": "Marketers, agencies and freelancers who need many personalized variants of one page or creative, each filled with a contact's or client's own name, company, logo and offer.",
+  "description": "The personalization window turns one video into a version made for each business. It guides you through four steps: find the business, choose and check the video, personalize it, then preview, fix and approve.",
+  "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
+  "fullDescription": "Personalizer opens the personalization window, where you make a video for one business at a time. Simple Mode has four steps: Find your business, Your video, Personalize, and Preview and approve. Advanced Editing adds the Client, Assets, Full Body Recast and Overlays & Create tabs. Many tools run free on your device; actions that use AI say 'uses credits' before they run. Hover any control for a short explanation, or press the ? button in the header for a searchable list of every feature.",
+  "bestFor": "Marketers, agencies and freelancers who make many versions of one video, each with a business's own name, logo, colours and offer.",
   "whenToUse": [
-    "You want one landing page or creative that shows a different name, company or offer per contact.",
-    "You want to preview how a page looks for a specific contact before sending.",
-    "You received content from another studio and want to personalize it.",
-    "You need a quick standalone HTML export of a designed page.",
-    "You want to store client profiles and brand assets once and reuse them."
+    "You want one video to show a different business's name, logo, colours and offer.",
+    "You want to check a video for soft focus, low sound or long pauses before sending it.",
+    "You want captions, a translation or an audio mix on the video.",
+    "You need to approve a finished version and download it or share it by email merge link.",
+    "You want to see every feature the window offers in plain words."
   ],
   "whenToUseAnother": [
-    "Use Lead Finder (#/leadfinder) when you need to find local businesses to personalize for.",
-    "Use Find My Brand (#/find-my-brand) when you only want to pull a business's logo, photos and branding from its website.",
-    "Use Timeline Editor (#/timeline) when the thing to personalize is a video edit.",
-    "Use Website Builder (#/website-builder) when you want a full website rather than one canvas page.",
-    "Use Video Render (#/render) to export an existing video."
+    "Use Lead Finder (#/leadfinder) when you need to find local businesses to make videos for.",
+    "Use Find My Brand (#/find-my-brand) when you only want a business's logo, photos and colours from its website.",
+    "Use Timeline Editor (#/timeline) when you want to cut or arrange the video yourself.",
+    "Use Website Builder (#/website-builder) when you want a full website rather than a video."
   ],
   "keyFeatures": [
-    "Canvas with 8 element types: Heading, Text, Image, Button, Form, Video, Spacer, Container",
-    "Canvas size presets: Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920, Banner 728x90, plus custom W and H with Apply Size",
-    "Token chips such as {{firstName}} that insert into the selected element",
-    "Active Contact dropdown (default - None -) to preview with real contact data",
-    "Preview Personalized and Export HTML actions",
-    "Save Canvas and Load Canvas (stored in your browser, with an integrity check)",
-    "Properties panel per element (position in percent, size in pixels, text, source URL, link URL, colors, fonts)",
-    "Upload image... / Replace asset... stored in your Asset Library",
-    "Personalization hub: client profiles, asset library, AI Assist, Discover from website",
-    "Source panel with Return to <studio> and Dismiss Source for content sent from other studios",
-    "Delete or Backspace removes the selected element",
-    "Drag tiles onto the canvas, move and resize elements, double-click text to edit, × button to delete.",
-    "Clear Canvas button with a confirmation prompt.",
-    "Social profile tokens such as {{social.linkedin.url}} from the active profile.",
-    "Personalize and Video Pages buttons in the top bar (Video Pages opens the landing page picker with your newest video or picture).",
-    "Record a video button: opens the Recorder studio.",
-    "Personalization window: Simple Mode in four steps with an optional free Captions panel in Step 3, or Advanced Editing.",
-    "Email tab: one merge-tag link for Mailchimp, Klaviyo, HubSpot and other providers, with recipient id, UTM, a checklist, an email snippet and one link per saved lead.",
-    "Optimize assets (Step 1): finds duplicate, blurry and small pictures, likely logos and products and a suggested brand palette, with product crop and optional text reading, all on this device.",
-    "Check my video (Step 2): scene changes, sharpness, brightness, loudness, clipping and silent pauses, plus one-click Fix audio, Voice clarity, Improve video and background looks.",
-    "Follow the subject: tracks the main person or object so the crop follows it and overlays move out of its way, with Undo and approval for layers you placed or locked.",
-    "One-click fixes and Final checks (Step 4): fixes for placement, readability, cropping, audio and assets, a checklist that says what was verified, safe-zone guides for social apps, and a block on unfilled {{tokens}}.",
-    "Captions tools: translate captions keeping their timing and the original, find words, suggested chapters, highlights and cuts, with captions that stay off the subject.",
-    "Speak this script: the video script written in Step 3 can be voiced in one click with Smart Speech (free local voice first) and added to the audio mix as a voiceover.",
+    "Find your business",
+    "Optimize assets",
+    "Choose and check your video",
+    "Personalize",
+    "Captions and audio",
+    "Remove branding",
+    "Video shape",
+    "Fix and approve",
+    "Download video",
+    "Advanced editing and help",
+    "Create with or without AI",
+    "Full Body Recast",
+    "Email merge links",
     "Business discovery in the personalization modal: Quick, Deep or Complete profile, a 12-category checklist, and a review panel where every fact shows its source page and nothing is used until you click it",
     "Prepare from the website: tick the products or services a video is about and apply their own photos, headline, call to action, offer and brand colors in one step, with undo",
     "Bulk business plans: one sourced plan per business for the video you picked (photos from that business's own pages, what is missing), exportable as CSV; nothing is applied or generated",
@@ -61,162 +49,95 @@
   ],
   "featureExplanations": [
     {
-      "feature": "Element palette",
-      "explanation": "Click Heading, Text, Image, Button, Form, Video, Spacer or Container in the sidebar to add that element. A toast says 'Added <name>'. New text elements start with the text 'Double-click to edit text. Use {{token}} for personalization.'",
-      "whyToUse": "Builds the page layout.",
+      "feature": "Find your business",
+      "explanation": "Step 1. Search by name and city, or paste a website with Find My Brand. The window collects the logo, photos, colours and social links, and you review them before anything is used.",
+      "whyToUse": "Gets the business's own material into the video.",
+      "inputRequired": "A business name and city, or a website.",
+      "restrictions": "Search uses public map data; website reading uses the public page."
+    },
+    {
+      "feature": "Optimize assets",
+      "explanation": "Checks on your device for duplicates, blurry or small pictures and likely logos, and suggests brand colours. Nothing changes until you choose.",
+      "whyToUse": "Tidies what was found.",
+      "inputRequired": "Found pictures.",
+      "restrictions": "Free; runs on your device."
+    },
+    {
+      "feature": "Choose and check your video",
+      "explanation": "Step 2. Pick the clip, then Check my video to find scene changes, soft focus, brightness, loudness, clipping and long pauses.",
+      "whyToUse": "Finds problems before you personalize.",
+      "inputRequired": "A video.",
+      "restrictions": "Free and on-device; it reports and does not edit the clip."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "Step 3. Edit each layer's text, picture and shape and the preview updates straight away. Save this look reuses the colours and fonts on another video.",
+      "whyToUse": "Makes the video specific to the business.",
+      "inputRequired": "Layer text and pictures.",
+      "restrictions": "Saved looks live in this browser."
+    },
+    {
+      "feature": "Captions and audio",
+      "explanation": "Caption Studio adds captions on your device, translation keeps their timing, and the audio mix sets voice, music and original sound levels.",
+      "whyToUse": "Makes the video readable and balanced.",
+      "inputRequired": "Captions or an audio file (MP3, M4A, WAV, OGG or AAC).",
+      "restrictions": "Free; no credits."
+    },
+    {
+      "feature": "Remove branding",
+      "explanation": "Uses AI to erase an existing logo or watermark from a clip that carries one. It uses credits, the window asks you to confirm first, and your original is kept.",
+      "whyToUse": "Cleans a clip that already shows someone else's logo.",
+      "inputRequired": "A video.",
+      "restrictions": "Uses credits. Clips with no logo do not need it."
+    },
+    {
+      "feature": "Video shape",
+      "explanation": "Step 4. Choose 16:9, 9:16, 1:1 or 4:5 to match where it will be posted: wide for YouTube, tall for Reels, TikTok and Shorts.",
+      "whyToUse": "Fits the video to the platform.",
       "inputRequired": "None.",
-      "restrictions": "Spacer and similar elements do not support tokens."
+      "restrictions": "Changes the shape of the output."
     },
     {
-      "feature": "Canvas size",
-      "explanation": "Pick a preset (Blank, Landing Page, Email, Social Post, Story, Banner) or type W and H and click Apply Size. If a field is empty it falls back to 1280 by 720.",
-      "whyToUse": "Match the page to where it will be used.",
-      "inputRequired": "Optional width and height in pixels.",
-      "restrictions": "None stated."
-    },
-    {
-      "feature": "Tokens",
-      "explanation": "Tokens are placeholders in double curly braces. The chips in the sidebar fall into several groups. Name tokens are firstName, lastName and fullName. Company tokens are company and companyName. Other personal and business tokens are title, email, location, industry, companySummary, painPoint, product, service, interest, buyingSignal, tone, brandColor, logoUrl and avatarUrl.\n\nImage tokens are productImageUrl, brandImageUrl, ctaImageUrl, firstFrameUrl and lastFrameUrl. Social link tokens are github, linkedin, twitter and website. Business field tokens are businessName, businessPhone, productService, offer, ctaHeadline, callToAction and brandDescription.\n\nSelect an element and click a chip, or type the token yourself. Older labels like {{First Name}} also still work.",
-      "whyToUse": "One design, many personalized results.",
-      "inputRequired": "A selected element and a contact with data.",
-      "restrictions": "If no element is selected you get 'Select an element first'; some element types give 'This element type does not support tokens'. Without a contact you see 'No contact selected - showing base content'."
-    },
-    {
-      "feature": "Active Contact and preview",
-      "explanation": "The Active Contact dropdown lists your saved profiles. Choosing one fills tokens with that contact's data. Preview Personalized refreshes the view and shows 'Preview updated'.",
-      "whyToUse": "Check the result for each recipient.",
-      "inputRequired": "At least one saved contact profile.",
-      "restrictions": "Empty token values may stay blank or show the base text."
-    },
-    {
-      "feature": "Export HTML",
-      "explanation": "Export HTML opens the personalized page in a new window as a standalone page titled Personalized Page.",
-      "whyToUse": "Share or host the page elsewhere.",
-      "inputRequired": "A built canvas.",
-      "restrictions": "If the browser blocks the window you see 'Popup blocked - please allow popups for this site'."
-    },
-    {
-      "feature": "Save Canvas / Load Canvas",
-      "explanation": "Save Canvas stores your elements and size in this browser and says 'Canvas saved'. Load Canvas restores it ('Canvas loaded'). The saved data has a checksum so damaged data is rejected.",
-      "whyToUse": "Continue later on the same browser.",
+      "feature": "Fix and approve",
+      "explanation": "Fix all safe issues applies every low-risk fix at once, with one Undo. Approve marks this version as final.",
+      "whyToUse": "Finishes the video with a clear sign-off.",
       "inputRequired": "None.",
-      "restrictions": "Saved only in this browser (local storage); not shared across devices. Messages: 'Save failed - storage may be full', 'No saved canvas found', 'Saved canvas appears corrupted', 'Saved canvas integrity check failed', 'Failed to load canvas'."
+      "restrictions": "Changing anything after approval asks you to approve again."
     },
     {
-      "feature": "Properties panel",
-      "explanation": "Selecting an element shows '<type> Properties' with X (%), Y (%), Width (px) and Height (px). It also shows Text, Source URL, Link URL, Background, Color, Font Size, Font Family and Font Weight where they apply. 'Tokens in this element' lists detected tokens. X and Y are limited to 0-95 percent, and width and height must be at least 40.",
-      "whyToUse": "Fine tune each element.",
-      "inputRequired": "A selected element.",
-      "restrictions": "If nothing is selected: 'Select an element to edit its properties.'"
+      "feature": "Download video",
+      "explanation": "Saves the finished video file from your browser.",
+      "whyToUse": "Gets the file out of the window.",
+      "inputRequired": "An approved video.",
+      "restrictions": "The file is saved from this browser."
     },
     {
-      "feature": "Image upload",
-      "explanation": "On an Image element, Upload image... stores the file in your Asset Library so it can be reused across studios without re-uploading (hint: 'Stored in your Asset Library - reused across studios without re-uploading.'). The button then reads Replace asset...",
-      "whyToUse": "Use your own logos and photos.",
-      "inputRequired": "An image file.",
-      "restrictions": "If the upload fails the button shows an error message or 'Upload failed'."
+      "feature": "Advanced editing and help",
+      "explanation": "Advanced Editing opens every tab. The ? button opens a searchable list of every feature, and Show me jumps to its step.",
+      "whyToUse": "Gives full control and a way to find any feature.",
+      "inputRequired": "None.",
+      "restrictions": "Your choices carry over when you switch modes."
     },
     {
-      "feature": "Personalization hub",
-      "explanation": "At the bottom of the sidebar. It holds client profiles ('No client profile yet. Create one to personalize every studio render.'), an asset library with categories such as Person, Logo, Product, Brand, First frame and Last frame, an AI Assist box (placeholder: describe the edit, e.g. 'remove the background and brighten the logo') and 'Discover from website', where you paste a website URL to import its images.",
-      "whyToUse": "Reuse client data and brand assets everywhere.",
-      "inputRequired": "Optional: client details, website URL.",
-      "restrictions": "Website discovery needs sign-in ('Sign in to run website discovery'). Messages include 'Enter a website URL to discover its images.', 'The discovery service is busy - try again in a moment.', 'Discovery timed out. The site may be too slow - try again.', 'No assets found on that page.'"
+      "feature": "Create with or without AI",
+      "explanation": "Create without AI renders your overlays, text and assets on the chosen video in this browser for free. Generate with AI uses credits to change people or scenes.",
+      "whyToUse": "Chooses between a free render and an AI change.",
+      "inputRequired": "A video.",
+      "restrictions": "AI generation uses credits."
     },
     {
-      "feature": "Source handoff from other studios",
-      "explanation": "When another studio sends content here, a Source section lists the fields. Return to <studio> goes back, and Dismiss Source clears it ('Source content dismissed').",
-      "whyToUse": "Move generated content into personalization and back.",
-      "inputRequired": "Content sent from another studio.",
-      "restrictions": "Handoff lives only in the current tab (session storage). A bad route shows 'Invalid return route'."
+      "feature": "Full Body Recast",
+      "explanation": "Replaces the person in a video with someone from your photos. The credit notice is shown before it runs and the original video stays selectable.",
+      "whyToUse": "Swaps in a different presenter.",
+      "inputRequired": "A video and photos of the person.",
+      "restrictions": "Uses credits."
     },
     {
-      "feature": "Personalization modal in other studios",
-      "explanation": "Personalize buttons in other studios open a full-screen modal. It opens in Simple Mode with four steps: Find your business, Your video, Personalize, and Preview and approve.\n\nThe Advanced Editing button switches to these tabs: Client (Find business, Profile), Assets (Your assets, Found on website, Business content), Full Body Recast, and Overlays & Create (Overlays, Prompt, Output & engine). The same button then reads Simple Mode.\n\nYou can pick Me, My Business or Client. You can save a client ('Save Client' or 'Update Client'), write a prompt and click Personalize Prompt, then generate. Output choices include Prompt, Video or Image, and Everything (prompt plus media plus assets plus CTA).\n\nVideo modes include Face Only, Full Presenter, Recreate For Client and Complete Personalization. Image modes include Keep This Design, Replace Face, Replace Person, Recreate For Client and Complete Personalization. The Engine section offers SmartVideo Recommended plus aspect ratio, resolution, quality and duration selectors.",
-      "whyToUse": "Turn a demo or creative into a version for a specific business.",
-      "inputRequired": "Business or client details and assets.",
-      "restrictions": "Results show Original and Personalized side by side; failures say 'We Could Not Complete This Personalization' while keeping your inputs."
-    },
-    {
-      "feature": "Place, move, resize and delete elements",
-      "explanation": "You can click an element in the sidebar to add it. You can also drag its tile from the sidebar onto the canvas. A dashed outline shows the drop area, and the element lands where you let go.\n\nClick an element to select it. It gets a highlighted outline, and its Properties panel opens. Heading and Text elements are edited right on the canvas: double-click and type.\n\nSelected or hovered elements show a small red × button at the top-right corner to delete them. Pressing Delete or Backspace removes the selected element (toast \"Element deleted\") unless you are typing in a field. Where the drag library loads, you can drag elements to move them. You can also pull them by their right or bottom edge to resize them, never smaller than 40 px.",
-      "whyToUse": "Lay out the page by hand instead of typing numbers.",
-      "inputRequired": "None",
-      "restrictions": "Dragging and edge-resizing depend on a helper script loading; if it is missing you can still place elements and set X, Y, Width and Height in the Properties panel. Dragged positions are limited to 0-95 percent of the canvas."
-    },
-    {
-      "feature": "Clear Canvas",
-      "explanation": "The \"Clear Canvas\" button in the Actions group removes every element after you confirm \"Clear all elements from the canvas?\".",
-      "whyToUse": "Start a fresh layout quickly.",
-      "inputRequired": "Confirm the prompt",
-      "restrictions": "It clears the canvas on screen. A canvas you saved earlier with Save Canvas stays in your browser until you save over it."
-    },
-    {
-      "feature": "Social profile tokens",
-      "explanation": "When the active profile has social profiles (for example LinkedIn or GitHub), extra token chips appear below a divider in the Tokens list, one for each platform and field: {{social.<platform>.username}} and {{social.<platform>.url}}. The chip tooltip reads for example \"Linkedin url\". Click one with an element selected to add it, like any other token.",
-      "whyToUse": "Insert a contact's own social handle or link into a page or button.",
-      "inputRequired": "A profile with social profiles saved",
-      "restrictions": "The chips only appear for profiles that have social profiles. If no element is selected the toast says \"Select an element first\"; elements without text, link or image fields say \"This element type does not support tokens\"."
-    },
-    {
-      "feature": "Personalize and Video Pages buttons",
-      "explanation": "In the top bar, Personalize opens the personalization window. Its label becomes the first name of your active contact.\n\nNext to it, Video Pages (tooltip 'Put this video or picture on a landing page') opens the landing page picker. The picker already has your newest video or picture loaded. That is the latest one made in this session, or otherwise the newest in your generation history. The Personalizer has no finished video of its own to pass, so it never sends the canvas.",
-      "whyToUse": "Turn something you already made into a landing page without leaving the Personalizer.",
-      "inputRequired": "A video or picture made earlier (in any studio) for Video Pages; a contact for Personalize.",
-      "restrictions": "Video Pages uses your newest creation, not what is on the canvas. If you have never made anything, the picker starts from its upload chooser."
-    },
-    {
-      "feature": "Record a video",
-      "explanation": "The 'Record a video' button in the top bar (tooltip 'Open the Recorder to record your screen and camera') opens the Recorder studio (#/recorder) as an ordinary page. There you record, edit and export a video.",
-      "whyToUse": "Make a video for your page or email without leaving the app.",
-      "inputRequired": "Camera, microphone or screen permission in the Recorder.",
-      "restrictions": "It only opens the Recorder: the exported video is not sent back to the canvas. 'Use this video' appears only when the Recorder is opened from Video Outreach, so download the export and add it yourself (for example as a Video element's Source URL)."
-    },
-    {
-      "feature": "Simple Mode steps in the personalization window",
-      "explanation": "Step 1, 'Find your business', takes a business name, website, type or city and finds its assets (logo, social links). 'Find business assets' reads the website.\n\nStep 2, 'Your video', picks a demo video or your own ('Use this video'). An uploaded video stays in this browser preview.\n\nStep 3, 'Personalize', sets the Headline, Call to action and Business name. It also has 'Shade behind text' and 'Personalize automatically', and the optional Captions panel.\n\nStep 4, 'Preview and approve', shows the preview. After 'Approve this personalization', you can 'Render branded video'. You can also set 'Opening and closing scenes', 'Remove branding' and 'Also export other shapes'.",
-      "whyToUse": "Get a branded, personalized video in four guided steps.",
-      "inputRequired": "A business (name or website) and a video.",
-      "restrictions": "Step 1 says 'Pick or enter your business to continue.' until a business is chosen. Step 2 says 'Choose a video to brand.' until a video is chosen."
-    },
-    {
-      "feature": "Captions (optional) in Step 3",
-      "explanation": "Step 3 has a 'Captions (optional)' panel marked 'Free · no credits'. 'Open Caption Studio' opens the on-device Caption Studio on your video. Apply the result with 'Use these captions in the video'.\n\nOnce captions exist, the button reads 'Edit in the Caption Studio'. You can then 'Download .srt', 'Download .vtt', 'Download .txt' or 'Download .ass'. You can also 'Copy text' and 'Remove captions'. 'Move them clear' helps when the captions cover other text. You can keep editing the captions in Step 4.",
-      "whyToUse": "Add animated captions now, without leaving the window or paying credits.",
-      "inputRequired": "A video with speech (or your own subtitles).",
-      "restrictions": "Captions are made on your device from the video's speech; without a video it says 'Add a video first. The Caption Studio writes captions from its speech.' A project keeps at most 200 caption lines; extra lines are left out and it tells you."
-    },
-    {
-      "feature": "Email tab and merge-tag links",
-      "explanation": "When the personalized result contains {{tokens}}, the result window has an Email tab. Paste your published video's link under 'Video link'. The link is remembered in this browser. Then pick the 'Email provider' and 'Copy link'. You get one link with your provider's merge tags (for example firstName and company). The provider fills them in for each recipient when it sends.\n\nThe provider list has Mailchimp, ActiveCampaign, Klaviyo, HubSpot, Constant Contact, Brevo, MailerLite, Kit, GetResponse, Campaign Monitor, Salesforce Marketing Cloud, AWeber, Drip, Zoho Campaigns and 'Custom (your own format)'. For the custom format, set 'Starts with', 'Ends with' and optional field names such as firstName=FirstName. The list also has 'More providers (not checked)'.\n\n'Preload video' can be switched off. 'Campaign options' has a 'Recipient id tag (to see views per recipient)', a 'Campaign name for analytics (UTM, optional)' and 'Put email and phone in the link (they will be visible in the URL)'.\n\nA 'Before you send' list checks the recipient id. It checks that every token has a field in your provider. It also checks that every token has a fallback (write {{d firstName \"there\"}}). It offers 'Preview as a recipient ↗'.\n\n'Email snippet' gives HTML with a picture or button that opens the video (optional poster image URL), with 'Copy snippet'. 'One link per saved lead' loads your saved leads ('Load saved leads'). 'Download CSV (N)' saves personal-links.csv with a link per lead.",
-      "whyToUse": "Send one personalized video to a whole email list from your own email tool.",
-      "inputRequired": "A published video link (https), a personalized result with {{tokens}}, and an email provider.",
-      "restrictions": "Without tokens, the tab says to use {{tokens}} such as {{firstName}}. Image tokens cannot be merge tags and are left out. Providers under 'More providers (not checked)' are not checked against their own docs, so send yourself a test.\n\nEmail and phone are left out of the link unless you tick the box. The link must point to a page that reads token values from the link. Saved leads need sign-in ('Sign in to use your saved leads.'). When the sender has stored a recipient's details, the watch page looks them up from the recipient id instead of the address."
-    },
-    {
-      "feature": "Optimize assets, duplicates and brand colours",
-      "explanation": "In Step 1, 'Optimize discovered assets' checks the found pictures on your device. It lists near-duplicates, blurry or small pictures, likely logos and products, and a suggested brand palette. Nothing changes until you choose.\n\n'Hide duplicates' only hides them, and Restore all brings them back. 'Use these brand colours' asks before replacing your colours. 'Assign best pictures to the video' only fills empty slots. 'Detect product' and 'Crop to product' add a cropped copy and keep the original. Advanced adds 'Crop by hand'.\n\n'Read text' reads words in a picture after you agree to a one-time download. Prices and offers must be ticked as accurate before they can be copied.",
-      "whyToUse": "Pick the best pictures quickly without losing any original."
-    },
-    {
-      "feature": "Check my video, audio and pauses",
-      "explanation": "In Step 2, 'Analyze video' samples frames and the sound on your device. It reports scenes, sharpness, brightness, loudness, clipping and long pauses.\n\n'Fix audio' only lowers a clipping sound. 'Voice clarity' makes a cleaner voice track with a low-cut, presence and even levels. It is not AI noise removal. 'Undo' restores the original. 'Improve video' applies a gentle look over a neutral one. 'Blur / Brand colour / Brand gradient' use the in-browser background removal.\n\nPauses are suggestions only. Nothing is cut, and you can copy or download the list. 'Time overlays to scenes' times only overlays you have not timed yourself.",
-      "whyToUse": "Catch distorted sound, soft footage and dead air before you approve."
-    },
-    {
-      "feature": "Follow the subject",
-      "explanation": "'Track the subject' finds the main person or object in sampled frames. It uses a free on-device detector and asks before downloading it. It shows how many frames the subject was found in.\n\n'Make the crop follow the subject' moves the crop of narrow video shapes. 'Keep overlays clear of the subject' adds keyframes that move overlays away. Locked, hand-placed or already keyframed layers are only changed if you tick them in Advanced. Undo restores everything. The crop is re-planned for each shape when you change shape or export other formats.",
-      "whyToUse": "Keep faces and products visible in 9:16, 1:1 and 4:5 versions."
-    },
-    {
-      "feature": "One-click fixes, final checks and safe zones",
-      "explanation": "Step 4 has 'One-click fixes' for placement, readability, cropping, audio and assets. They come with 'Fix all safe issues', 'Review all' and one Undo. A fix whose check was not run says 'not checked'.\n\n'Final checks' lists what was verified. It flags overlays that cover the subject or text inside a picture. It blocks Approve and export while a raw placeholder such as {{firstname}} remains, and you choose the replacement text.\n\n'Show guides for' draws a social app's covered area on the preview, as an estimate. Advanced lets you adjust the margins.",
-      "whyToUse": "Publish with nothing hidden under app buttons and no raw placeholders."
-    },
-    {
-      "feature": "Speak this script (voiceover)",
-      "explanation": "In Step 3, 'Generate free content' writes a short video script from your business details. 'Speak this script' opens Smart Speech with that text already in it. It uses exactly what is in the box, including your edits.\n\nPick the free local voice, which is a one-time download that asks first. You can also pick one of your own MiniMax/OpenAI voices. Nothing switches to a paid voice by itself.\n\nWhen you add the voice, it is saved to the audio mix as a voiceover. You can set its volume, start time and fades under Audio in Step 4. This is the same Smart Speech and the same 'Spoken personalization' option as before. There is no extra step.",
-      "whyToUse": "Turn the script into a spoken voiceover without retyping it."
+      "feature": "Email merge links",
+      "explanation": "The Email tab gives paste-ready text and an image with one merge-tag link that works in Mailchimp, Klaviyo, HubSpot and others.",
+      "whyToUse": "Shares each person's own version by email.",
+      "inputRequired": "An approved video.",
+      "restrictions": "The window does not send email; you paste the link into your email tool."
     },
     {
       "feature": "Business discovery depth",
@@ -262,219 +183,179 @@
       "restrictions": "Uses credits; the note shows the provider's estimate when it has one and never an invented price. Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Check names, numbers and pronunciation before you approve it. Not yet run against the real provider."
     }
   ],
-  "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself.\n\n6. Under Personalization, choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",
+  "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",
   "howToSteps": [
-    "Pick a canvas size.",
-    "Add elements from the palette.",
-    "Insert tokens into text or link fields.",
-    "Choose an Active Contact.",
-    "Click Preview Personalized.",
-    "Click Save Canvas and then Export HTML."
+    "Open the window with the Personalize button.",
+    "Step 1: search for the business or paste its website, then pick its assets.",
+    "Step 2: choose the video and run Check my video.",
+    "Step 3: personalize the layers, captions and audio.",
+    "Step 4: choose the video shape, apply the safe fixes and approve.",
+    "Download the video or copy the email merge links."
   ],
   "gettingStarted": [
-    "Start with the Landing Page preset and add a Heading containing {{firstName}}.",
-    "Create or pick a contact in the Personalization hub so previews have data.",
-    "Save Canvas early; storage is local to your browser."
+    "Start with Step 1 and search for a business by name and city.",
+    "Press the ? button in the header to see what every feature does.",
+    "Hover a control for a quick explanation; features that use credits say so first."
   ],
   "inputs": [
-    "Elements",
-    "Tokens",
-    "Contact profiles",
-    "Images",
-    "Canvas size",
-    "Website URL (hub discovery)"
+    "Business name and city, or a website",
+    "Pictures, logo and brand colours",
+    "A video clip",
+    "Layer text and pictures",
+    "Captions and audio"
   ],
   "requiredInputs": [],
   "optionalInputs": [
-    "Active Contact",
-    "Uploaded images",
-    "Website URL",
-    "Client profile",
-    "AI Assist instruction"
+    "Audio file",
+    "Presenter photo",
+    "Saved client profile",
+    "Saved look"
   ],
   "inputDetails": [
     {
-      "name": "Active Contact",
-      "description": "Which saved profile fills the tokens.",
+      "name": "Business search",
+      "description": "A business name and city, or a website to read.",
       "required": false,
-      "whenToUse": "When previewing or exporting for one person.",
-      "restrictions": "Default is - None -, which shows base content."
+      "whenToUse": "At Step 1.",
+      "restrictions": "You review what is found before anything is used."
     },
     {
-      "name": "Canvas size",
-      "description": "Width and height in pixels.",
+      "name": "Video",
+      "description": "The clip you personalize.",
       "required": false,
-      "whenToUse": "At the start.",
-      "restrictions": "Defaults to 1280 x 720."
+      "whenToUse": "At Step 2.",
+      "restrictions": "Check my video runs on your device and only reports; it does not edit the clip."
     },
     {
-      "name": "Tokens",
-      "description": "Placeholders like {{company}} in text or URL fields.",
+      "name": "Audio file",
+      "description": "An MP3, M4A, WAV, OGG or AAC file to add.",
       "required": false,
-      "whenToUse": "Where content should change per contact.",
-      "restrictions": "Only some element types support tokens."
-    },
-    {
-      "name": "Image file",
-      "description": "Uploaded to your Asset Library from an Image element.",
-      "required": false,
-      "whenToUse": "For logos and photos.",
-      "restrictions": "Upload errors are shown on the button."
-    },
-    {
-      "name": "Website URL",
-      "description": "Used by Discover from website to import images.",
-      "required": false,
-      "whenToUse": "To pull a brand's images.",
-      "restrictions": "Requires sign-in."
+      "whenToUse": "When you want music or a voiceover.",
+      "restrictions": "You can change its volume after adding it."
     }
   ],
   "generationModes": [],
   "modeExplanations": [
     {
-      "mode": "Canvas editor",
-      "description": "Free-form page building with tokens.",
-      "useCase": "Personalized landing pages and creatives."
+      "mode": "Simple Mode",
+      "description": "Four guided steps from finding the business to approving the video.",
+      "useCase": "Most videos."
     },
     {
-      "mode": "Personalization modal (other studios)",
-      "description": "Prompt and asset personalization for generated images and videos.",
-      "useCase": "Client-specific versions of demos."
+      "mode": "Advanced Editing",
+      "description": "Adds the Client, Assets, Full Body Recast and Overlays & Create tabs.",
+      "useCase": "Full control; your choices carry over when you switch."
     }
   ],
   "modelCapabilities": "",
   "outputs": [
-    "Standalone HTML page (Export HTML)",
-    "Saved canvas in the browser",
-    "Personalized prompts, images or videos (from the personalization modal in generative studios)"
+    "A personalized, approved video you can download",
+    "Email merge-tag links for Mailchimp, Klaviyo, HubSpot and others",
+    "Captions, translations and audio mixes applied to the video"
   ],
   "limitations": [
-    "Saved canvases live in this browser only.",
-    "Token resolution needs a contact with data.",
-    "Website discovery needs sign-in.",
-    "Pop-up blockers can stop Export HTML.",
     "The on-device tools estimate; they can miss a subject, misread text or hear speech only partly, so check the preview.",
-    "Silent pauses and suggested cuts are lists only: the personalization window does not cut your video.",
+    "Silent pauses and suggested cuts are lists only: the window does not cut your video.",
+    "Remove branding and other AI actions use credits and ask you to confirm first.",
+    "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
+    "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
     "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it."
   ],
   "limitationDetails": [
     {
-      "limitation": "Local-only save",
-      "impact": "Clearing browser data loses the canvas.",
-      "workaround": "Export HTML when finished."
+      "limitation": "On-device checks are estimates",
+      "impact": "A check can miss a subject or mishear speech.",
+      "workaround": "Watch the preview and fix anything it missed."
     },
     {
-      "limitation": "Popup blocked",
-      "impact": "Export HTML window does not open.",
-      "workaround": "Allow popups for this site and click again."
+      "limitation": "Approval resets on change",
+      "impact": "Changing anything after you approve asks for approval again.",
+      "workaround": "Make your edits first, then approve."
     }
   ],
   "troubleshooting": [
-    "Select an element first: click an element on the canvas before inserting a token.",
-    "This element type does not support tokens: use a Text, Heading, Button or similar element.",
-    "No contact selected - showing base content: choose an Active Contact.",
-    "Popup blocked: allow popups for this site and click Export HTML again.",
-    "Save failed - storage may be full: free up browser storage or export your HTML.",
-    "Saved canvas integrity check failed: the saved data was altered or damaged; rebuild and save again.",
-    "Discovery asks you to sign in: sign in, then paste the website URL again."
+    "Remove branding is greyed out: choose a video first.",
+    "Add a presenter photo: the presenter mode needs a photo of the person before it can run.",
+    "Fix buttons say a fix was not checked: review that change in the preview before approving."
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Tokens show as raw {{text}}",
+      "issue": "A fix changed something I did not want",
       "steps": [
-        "Choose an Active Contact.",
-        "Check the token name matches a chip (for example firstName).",
-        "Click Preview Personalized."
+        "Click Undo; one Undo reverses Fix all safe issues.",
+        "Apply the fixes one at a time with each Fix button instead."
       ]
     },
     {
-      "issue": "Cannot load a saved canvas",
+      "issue": "Cannot find a feature",
       "steps": [
-        "Click Load Canvas.",
-        "If you see No saved canvas found, it was never saved in this browser.",
-        "If corrupted, rebuild the page."
+        "Press the ? button in the header.",
+        "Type a word into Search features.",
+        "Click Show me to jump to its step."
       ]
     }
   ],
   "commonProblems": [
     {
-      "problem": "Preview shows no personal details",
-      "whyItHappens": "No contact is selected or the profile lacks that field.",
-      "howToFix": "Pick a contact and fill in the missing field."
-    },
-    {
-      "problem": "Element cannot be moved off the edge",
-      "whyItHappens": "X and Y are limited to 0-95 percent.",
-      "howToFix": "Use width and height to resize instead."
+      "problem": "Captions look wrong to me but not in the saved video",
+      "whyItHappens": "Caption controls change only what you see in the player.",
+      "howToFix": "Use Reset captions to return to the project design."
     }
   ],
   "exampleWorkflows": [
     {
-      "title": "Personalized landing page",
+      "title": "A video for one business",
       "steps": [
-        "Choose the Landing Page preset.",
-        "Add a Heading with 'Hi {{firstName}}'.",
-        "Add Text mentioning {{company}}.",
-        "Add a Button linking to your offer.",
-        "Pick an Active Contact and click Preview Personalized.",
-        "Click Export HTML."
-      ]
-    },
-    {
-      "title": "Brand-based personalization",
-      "steps": [
-        "Open the Personalization hub.",
-        "Use Discover from website with the client's URL.",
-        "Import the logo and photos.",
-        "Drop the logo into an Image element and export."
+        "Search the business by name and city.",
+        "Run Optimize assets and pick the logo and photos.",
+        "Check my video.",
+        "Personalize the layers and add captions.",
+        "Choose the video shape, apply Fix all safe issues and Approve.",
+        "Download video."
       ]
     }
   ],
   "useCases": [
     {
-      "title": "Cold outreach page",
-      "description": "A page per prospect with their company and pain point.",
+      "title": "Outreach video per prospect",
+      "description": "One video with each prospect's name, logo and colours.",
       "steps": [
-        "Create tokens for company and painPoint.",
-        "Preview each contact.",
-        "Export HTML."
+        "Find the business.",
+        "Personalize the layers.",
+        "Approve and download."
       ],
-      "expectedOutput": "One HTML page per contact."
+      "expectedOutput": "One approved video per business."
     }
   ],
   "faqs": [
     {
-      "question": "What are tokens?",
-      "answer": "Placeholders written like {{firstName}} that are replaced with a contact's real details when you preview or export."
+      "question": "Does it cost credits?",
+      "answer": "Most tools run free on your device. Actions that use AI, such as Remove branding, say 'uses credits' and ask you to confirm before they run."
     },
     {
-      "question": "Where is my canvas saved?",
-      "answer": "Save Canvas stores it in your browser. It is not synced to other devices."
+      "question": "Can I undo the safe fixes?",
+      "answer": "Yes. One Undo reverses Fix all safe issues."
     },
     {
-      "question": "How do I delete an element?",
-      "answer": "Select it and press Delete or Backspace; you will see 'Element deleted'."
-    },
-    {
-      "question": "What canvas sizes are available?",
-      "answer": "Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920 and Banner 728x90, or any custom size."
+      "question": "Where do I see every feature?",
+      "answer": "Press the ? button in the window header for a searchable list with a Show me button that jumps to the step."
     }
   ],
   "glossary": {
-    "Token": "A placeholder in double curly braces that is replaced with a contact detail.",
-    "Canvas": "The free-form area where elements are placed.",
-    "Active Contact": "The profile used to fill tokens in the preview.",
-    "Handoff": "Content sent from another studio into Personalizer."
+    "Simple Mode": "The four guided steps.",
+    "Advanced Editing": "The full editor with every tab.",
+    "Merge link": "An email link that shows each person their own version.",
+    "Check my video": "A free on-device check of scenes, sharpness, sound and pauses."
   },
   "tips": [
-    "Keep a few sample contacts so you can flip between them while previewing.",
-    "Use short, clear tokens like {{company}} in headings.",
-    "Save before you leave the page."
+    "Hover a control for a quick explanation.",
+    "Run Check my video before you personalize.",
+    "Approve last: changing anything afterwards asks for approval again."
   ],
   "bestPractices": [
-    "Preview with at least two different contacts.",
-    "Export HTML as your backup copy.",
-    "Reuse uploaded images through the Asset Library."
+    "Review what was found before using it.",
+    "Watch the preview after applying Fix all safe issues.",
+    "Choose the video shape for where it will be posted."
   ],
   "relatedStudios": [
     "leadfinder",
@@ -505,28 +386,23 @@
     }
   ],
   "notConfirmed": [
-    "Whether Export HTML includes uploaded images as hosted links or embedded data.",
-    "How form submissions from exported pages are handled.",
-    "Credit costs of generation in the personalization modal.",
-    "Exact token behavior when a contact field is empty.",
+    "Credit amounts for AI actions, which depend on the account.",
+    "How long a saved client profile is kept.",
     "Live results of Deep and Complete discovery against real sites (the shared worker has not been run end to end from this repository)."
   ],
   "sourceFiles": [
-    "src/components/Personalizer.js",
-    "src/components/personalize/tokenSchema.js",
-    "src/components/personalize/PersonalizationHubPanel.js",
-    "src/lib/personalizerHandoff.js",
     "src/features/personalization/mount.jsx",
     "src/features/personalization/shared/personalization/PersonalizationModal.tsx",
-    "src/components/AppsHub.js",
+    "src/features/personalization/shared/personalization/HelpDrawer.tsx",
+    "src/features/personalization/help/modalFeatures.js",
     "src/features/personalization/shared/personalization/guided/SmartTools.tsx",
-    "src/features/personalization/shared/personalization/guided/FixCenter.tsx",
-    "src/features/personalization/shared/personalization/intelligence/subjectTrack.ts"
+    "src/features/personalization/shared/personalization/guided/RemoveBrandingControl.tsx",
+    "src/features/personalization/shared/personalization/guided/FixCenter.tsx"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read Personalizer.js sidebar, actions and properties code, tokenSchema.js, hub panel strings and the modal source. Added the on-device tools from SmartTools.tsx and FixCenter.tsx.",
-    "verifiedAt": "2026-12-09",
+    "evidence": "Read the modal source, HelpDrawer, the modal feature copy and the Remove branding control. Rewrote the guide around the personalization window.",
+    "verifiedAt": "2026-12-11",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

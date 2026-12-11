@@ -97,7 +97,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
               <p className="text-[10px]" style={{ color: C.muted }}>Ask for help with assets, prompts, or generation.</p>
             </div>
           </div>
-          <button type="button" onClick={onDismiss} className="rounded-lg p-1" style={{ color: C.muted }}>
+          <button type="button" aria-label="Close assistant" onClick={onDismiss} className="rounded-lg p-1" style={{ color: C.muted }}>
             <X size={14} />
           </button>
         </div>
@@ -105,7 +105,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
           <input
             ref={inputRef}
             type="text"
-            value={input}
+            aria-label="Ask the assistant" value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Try: &quot;What assets do I need?&quot; or &quot;Personalize my prompt&quot;"
@@ -121,7 +121,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
           />
           <button
             type="button"
-            onClick={handleSend}
+            aria-label="Send question" onClick={handleSend}
             disabled={!input.trim() || isSending || disabled}
             className="rounded-[10px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
             style={{
@@ -163,7 +163,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
             </span>
           )}
         </div>
-        <button type="button" onClick={onDismiss} className="rounded-lg p-1" style={{ color: C.muted }}>
+        <button type="button" aria-label="Close assistant" onClick={onDismiss} className="rounded-lg p-1" style={{ color: C.muted }}>
           <X size={14} />
         </button>
       </div>
@@ -283,7 +283,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => handleConfirmAction(action)}
+                        data-help="assistant confirm" onClick={() => handleConfirmAction(action)}
                         disabled={confirmingAction === action.id + (action.targetAssetId || '')}
                         className="rounded-[8px] text-[10px] font-extrabold uppercase tracking-wide disabled:opacity-50"
                         style={{
@@ -299,7 +299,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
                       </button>
                       <button
                         type="button"
-                        onClick={() => onDismissAction(action.id + (action.targetAssetId || ''))}
+                        data-help="assistant dismiss" onClick={() => onDismissAction(action.id + (action.targetAssetId || ''))}
                         className="rounded-[8px] text-[10px] font-extrabold uppercase tracking-wide"
                         style={{
                           minHeight: 32,
@@ -369,7 +369,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
       <div className="flex gap-2 px-4 pb-4">
         <input
           type="text"
-          value={input}
+          aria-label="Ask the assistant" value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ask for help..."
@@ -385,7 +385,7 @@ export default function AIAssistPanel({ state, onSendMessage, onConfirmAction, o
         />
         <button
           type="button"
-          onClick={handleSend}
+          aria-label="Send question" onClick={handleSend}
           disabled={!input.trim() || isSending || disabled || state.status === 'thinking' || state.status === 'executing'}
           className="rounded-[10px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
           style={{
