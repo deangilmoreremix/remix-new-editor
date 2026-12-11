@@ -363,6 +363,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     [project.background.mode, project.background.imageSrc, project.layers],
   );
   const brokenPictures = Array.from(new Set(neededSources.filter((s) => loadErrors[s]).map((s) => loadErrors[s])));
+  const pictureProblem = neededSources.some((src) => loadErrors[src]) ? 'A picture in this design failed to load. Replace it or upload it as a photo, then try again.' : neededSources.some((src) => !assets[src]) ? 'Wait for the pictures to finish loading, then try again.' : null;
 
   const doExport = useCallback(async () => {
     setMessage(null);
@@ -503,7 +504,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       </div>
 
       <SavedDesignsPanel project={project} onOpen={(p) => { applied.current = null; gifGen.current += 1; setGifFrames([]); commit(p); }} />
-      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} />
+      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} pictureProblem={pictureProblem} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

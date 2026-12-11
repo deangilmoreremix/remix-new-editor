@@ -21,7 +21,7 @@ async function defaultKV(): Promise<HistoryKV> {
         const idb = await import('idb-keyval')
         const store = idb.createStore('smartvideo-thumbnail-designs', 'designs')
         await Promise.race([idb.keys(store), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))])
-        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store), durable: true }
+        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store), update: (k: string, f: (o: unknown) => unknown) => idb.update(k, f, store), durable: true }
       } catch { return memoryHistoryKV() }
     })()
   }
@@ -31,6 +31,14 @@ async function defaultKV(): Promise<HistoryKV> {
 const ok = (d: unknown): d is SavedDesign => {
   const o = d as SavedDesign
   return !!o && typeof o.id === 'string' && typeof o.name === 'string' && typeof o.at === 'number' && !!o.project && Array.isArray((o.project as DesignProject).layers)
+}
+
+const listOf = (raw: unknown): SavedDesign[] => (Array.isArray(raw) ? raw.filter(ok).sort((a, b) => b.at - a.at) : [])
+
+/** Changes the stored list in one read-and-write, so a second tab saving at the same moment cannot lose this change (or the other's). */
+async function mutate(store: HistoryKV, change: (list: SavedDesign[]) => SavedDesign[]): Promise<void> {
+  if (store.update) { await store.update(KEY, (raw) => change(listOf(raw))); return }
+  await store.set(KEY, change(listOf(await store.get(KEY))))
 }
 
 /** Reads the stored list and throws on a read error, so a failed read can never be written back as an empty list. */
@@ -60,10 +68,10 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
     const store = kv ?? (await defaultKV())
     const fonts = fontsUsedBy(project)
     const design: SavedDesign = { id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: clean, at, width: project.width, height: project.height, project: structuredClone(project), ...(Object.keys(fonts).length ? { fonts } : {}) }
-    const all = await readDesigns(store)
-    let seen = 0
-    const kept = [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME).slice(0, SAVED_LIMIT)
-    await store.set(KEY, kept)
+    await mutate(store, (all) => {
+      let seen = 0
+      return [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME).slice(0, SAVED_LIMIT)
+    })
     return { ok: true, design, durable: store.durable !== false }
   } catch (e) {
     const quota = (e as Error)?.name === 'QuotaExceededError' || /quota/i.test(String((e as Error)?.message))
@@ -72,5 +80,5 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
 }
 
 export function deleteDesign(id: string, kv?: HistoryKV): Promise<void> {
-  return serial(async () => { try { const store = kv ?? (await defaultKV()); await store.set(KEY, (await readDesigns(store)).filter((d) => d.id !== id)) } catch { /* ignore */ } })
+  return serial(async () => { try { const store = kv ?? (await defaultKV()); await mutate(store, (all) => all.filter((d) => d.id !== id)) } catch { /* ignore */ } })
 }

@@ -23,6 +23,8 @@ export interface ExportPanelProps {
   /** Real video pictures (from the Video frames tab) to use as the moving background. */
   videoFrames?: string[];
   defaultAnimation?: AnimationKind | null;
+  /** Set while a picture the design needs is still loading or failed to load: a GIF would silently leave it out. */
+  pictureProblem?: string | null;
   onGif?: (r: GifExportResult) => void;
 }
 
@@ -34,7 +36,7 @@ function download(blob: Blob, name: string, meta?: { kind: 'gif' | 'still'; widt
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export default function ExportPanel({ project, assets, canRelayout, onResize, videoFrames, defaultAnimation, onGif }: ExportPanelProps) {
+export default function ExportPanel({ project, assets, canRelayout, onResize, videoFrames, defaultAnimation, pictureProblem, onGif }: ExportPanelProps) {
   const [open, setOpen] = useState(false);
   const [cw, setCw] = useState(project.width);
   const [ch, setCh] = useState(project.height);
@@ -54,12 +56,15 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => { abort.current?.abort(); }, []);
+  // A template that moves something (for example the presenter) sets its own movement; a later manual choice stays until another template is applied.
+  useEffect(() => { if (defaultAnimation) setAnim(defaultAnimation); }, [defaultAnimation]);
   useEffect(() => () => { if (gifUrl) URL.revokeObjectURL(gifUrl); }, [gifUrl]);
 
   const email = () => { setSeconds(3); setFps(8); setColors(256); setWidth(600); setMaxMb(2); setAuto(true); };
   const shapeOk = (f: Pick<OutputFormat, 'width' | 'height'>) => isUniformScale(f, project) || canRelayout;
 
   const run = async () => {
+    if (pictureProblem) { setError(pictureProblem); return; } // same rule as the still export: never offer a GIF with a picture missing
     setError(null); setBusy(true); setStatus('Starting…');
     const ac = new AbortController(); abort.current = ac;
     try {

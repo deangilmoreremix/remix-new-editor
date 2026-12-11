@@ -16,6 +16,8 @@ export interface ExportRecord {
 export interface HistoryKV {
   get(key: string): Promise<unknown>
   set(key: string, value: unknown): Promise<void>
+  /** Reads and writes in one step, so two tabs saving at once cannot overwrite each other. Optional: without it the caller reads then writes. */
+  update?(key: string, change: (old: unknown) => unknown): Promise<void>
   /** False for the in-memory stand-in used when browser storage is blocked: what it holds is gone on reload. */
   durable?: boolean
 }
@@ -25,7 +27,7 @@ export const HISTORY_LIMIT = 50
 
 export function memoryHistoryKV(): HistoryKV {
   const m = new Map<string, unknown>()
-  return { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, structuredClone(v)) }, durable: false }
+  return { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, structuredClone(v)) }, update: async (k, f) => { m.set(k, structuredClone(f(m.get(k)))) }, durable: false }
 }
 
 let shared: Promise<HistoryKV> | null = null
@@ -37,7 +39,7 @@ async function defaultHistoryKV(): Promise<HistoryKV> {
         const idb = await import('idb-keyval')
         const store = idb.createStore('smartvideo-thumbnails', 'history')
         await Promise.race([idb.keys(store), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))])
-        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store), durable: true }
+        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store), update: (k: string, f: (o: unknown) => unknown) => idb.update(k, f, store), durable: true }
       } catch { return memoryHistoryKV() }
     })()
   }
@@ -72,8 +74,10 @@ export function recordExport(r: Omit<ExportRecord, 'id' | 'at'> & { at?: number 
       const store = kv ?? (await defaultHistoryKV())
       const at = r.at ?? Date.now()
       const rec: ExportRecord = { ...r, at, id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, label: String(r.label || '').slice(0, 80) }
-      const next = [rec, ...(await listExports(store))].slice(0, HISTORY_LIMIT)
-      await store.set(KEY, next)
+      // One read-and-write: a failed read cannot be written back as an empty list, and two tabs cannot overwrite each other.
+      const change = (raw: unknown) => [rec, ...(Array.isArray(raw) ? raw.filter(clean).sort((a, b) => b.at - a.at) : [])].slice(0, HISTORY_LIMIT)
+      if (store.update) await store.update(KEY, change)
+      else await store.set(KEY, change(await store.get(KEY)))
     } catch { /* history is a convenience */ }
   })
 }

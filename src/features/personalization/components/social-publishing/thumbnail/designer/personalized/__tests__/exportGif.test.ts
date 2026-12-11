@@ -27,6 +27,22 @@ function parseGif(b: Uint8Array) {
   return { sig, width, height, frames, delays, loops }
 }
 
+describe('GIF memory budget', () => {
+  it('refuses a size that no step can fit, before drawing any frame', async () => {
+    let drawn = 0
+    const counting: ExportDeps = { ...deps, renderRgba: (...a) => { drawn++; return deps.renderRgba(...a) } }
+    const tall = compiledFromProject({ ...compileThumbnail(TEMPLATES[28], { ...SAMPLE_DATA, isSample: false, firstName: 'Priya' }, { width: 600, height: 338, measure }).project, width: 200, height: 40000 }, 'play-pulse')
+    await expect(exportGif(tall, {}, counting, { settings: { width: 1280, seconds: 6, fps: 15, colors: 256 } })).rejects.toThrow(/too large for a GIF/)
+    expect(drawn).toBe(0)
+  })
+  it('steps down to a smaller size that fits instead of failing', async () => {
+    const c0 = compileThumbnail(TEMPLATES[28], { ...SAMPLE_DATA, isSample: false, firstName: 'Priya' }, { width: 600, height: 338, measure })
+    const r = await exportGif(c0, {}, deps, { settings: { width: 1280, seconds: 6, fps: 15, colors: 256 }, maxBytes: 50 * 1048576 })
+    expect(r.settings.width * r.settings.height * r.frames).toBeLessThanOrEqual(100_000_000)
+    expect(r.gif.size).toBeGreaterThan(0)
+  }, 120000)
+})
+
 describe('animated GIF export (real encoder, real pixels)', () => {
   const c = compileThumbnail(TEMPLATES[28], { ...SAMPLE_DATA, isSample: false, firstName: 'Priya', businessName: 'Nair Dental' }, { width: 600, height: 338, measure })
 

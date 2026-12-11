@@ -23,6 +23,23 @@ describe('saved designs', () => {
     expect(list).toHaveLength(REVISIONS_PER_NAME)
     expect(list[0].at).toBe(REVISIONS_PER_NAME + 4)
   })
+  it('changes the list in one read-and-write, so a second tab cannot overwrite it', async () => {
+    // A store whose separate get/set would lose a write: only update() is safe, and the save must use it.
+    const m = new Map<string, unknown>()
+    let updates = 0
+    const kv = {
+      get: async () => { throw new Error('a separate read would race another tab') },
+      set: async () => { throw new Error('a separate write would race another tab') },
+      update: async (k: string, f: (o: unknown) => unknown) => { updates++; m.set(k, f(m.get(k))) },
+    }
+    const a = await saveDesign('A', createProject(1280, 720), kv, 1)
+    const b = await saveDesign('B', createProject(1280, 720), kv, 2)
+    expect(a.ok && b.ok).toBe(true)
+    expect(updates).toBe(2)
+    expect((m.get('thumbnail-saved-designs') as { name: string }[]).map((d) => d.name)).toEqual(['B', 'A'])
+    if (b.ok) await deleteDesign(b.design.id, kv)
+    expect((m.get('thumbnail-saved-designs') as { name: string }[]).map((d) => d.name)).toEqual(['A'])
+  })
   it('reports a failed save instead of throwing', async () => {
     const bad = { get: async () => [], set: async () => { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e } }
     const r = await saveDesign('x', createProject(1280, 720), bad)

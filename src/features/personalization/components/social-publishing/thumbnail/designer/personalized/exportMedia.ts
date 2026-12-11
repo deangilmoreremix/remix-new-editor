@@ -44,6 +44,8 @@ const heightFor = (p: DesignProject, w: number) => Math.max(2, Math.round((w * p
 /** The animation renderer draws at most this many frames, so a longer or faster request is shortened to match what is really made. */
 export const MAX_GIF_FRAMES = 60
 const framesFor = (s: GifSettings) => Math.min(MAX_GIF_FRAMES, frameCount(s))
+/** Every frame is held as raw pixels (4 bytes each) before it is encoded, so a size and length that would need more than about 400 MB is skipped. */
+export const GIF_PIXEL_BUDGET = 100_000_000
 const aborted = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' })
 
 export function describeReduction(from: GifSettings, to: GifSettings): string[] {
@@ -65,9 +67,10 @@ export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportD
   let attempts = 0
   for (const s of steps) {
     if (o.signal?.aborted) throw aborted()
+    const n = framesFor(s)
+    if (s.width * s.height * n > GIF_PIXEL_BUDGET) continue // would need too much memory: try the next, smaller step
     attempts++
     o.onProgress?.(`Making the GIF (${s.width}×${s.height}, ${s.fps} fps, ${s.colors} colours)…`)
-    const n = framesFor(s)
     const key = `${s.width}x${n}`
     let rgba = cache.get(key)
     if (!rgba) {
@@ -81,7 +84,8 @@ export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportD
     last = { settings: s, blob }
     if (blob.size <= maxBytes) break
   }
-  const { settings, blob } = last!
+  if (!last) throw new Error('This size is too large for a GIF. Choose a smaller size, or a shorter or slower animation.')
+  const { settings, blob } = last
   const n = framesFor(settings)
   const first = animationFrames(c, n, { backgrounds: o.backgrounds })[0]
   const still = await deps.renderJpeg(first, assets, settings.width, settings.height)
