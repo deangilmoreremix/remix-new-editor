@@ -72,9 +72,9 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
     const design: SavedDesign = { id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: clean, at, width: project.width, height: project.height, project: structuredClone(project), ...(Object.keys(fonts).length ? { fonts } : {}) }
     await mutate(store, (all) => {
       let seen = 0
-      // A save never shrinks the list: after an account merge it can hold more than SAVED_LIMIT, and trimming to the limit would drop
-      // designs that exist only on this device. The one oldest entry goes, as it always did.
-      const cap = Math.max(SAVED_LIMIT, all.length)
+      // Up to SAVED_LIMIT the oldest entry goes, as it always did. After an account merge the list can already be over the limit and hold
+      // designs that exist only on this device, so a save then adds one and drops nothing; the next sync re-trims the account's own copies.
+      const cap = all.length > SAVED_LIMIT ? all.length + 1 : SAVED_LIMIT
       return [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME).slice(0, cap)
     })
     return { ok: true, design, durable: store.durable !== false }

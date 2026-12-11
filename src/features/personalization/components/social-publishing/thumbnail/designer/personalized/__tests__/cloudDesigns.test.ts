@@ -203,8 +203,8 @@ describe('cloud designs', () => {
     await saveDesign('Fresh', proj(), kv, 9_000)
     const after = await listDesigns(kv)
     expect(after.some((d) => d.name === 'Fresh')).toBe(true)
-    expect(after.length).toBe(before.length) // one oldest entry goes, the list does not shrink to the limit
-    expect(after.filter((d) => d.name.startsWith('Local')).length).toBeGreaterThanOrEqual(before.filter((d) => d.name.startsWith('Local')).length - 1)
+    expect(after.length).toBe(before.length + 1) // over the limit a save adds one and drops nothing
+    expect(mine.every((d) => after.some((x) => x.id === d.id))).toBe(true)
   })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()
