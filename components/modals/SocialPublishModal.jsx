@@ -541,6 +541,10 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
   const [scheduleMode, setScheduleMode] = useState(opts.mode === 'schedule' ? '1h' : 'now');
   const [customWhen, setCustomWhen] = useState('');
   const [scheduledFor, setScheduledFor] = useState(null);
+  // Explicit permission to publish with the customer's Muapi key while they are away (required to schedule).
+  const [consentUnattended, setConsentUnattended] = useState(false);
+  // Idempotency id for scheduling: a double click or a retry with the same inputs can never create a second post.
+  const scheduleRequestId = useRef(null);
   const [noteMsg, setNoteMsg] = useState(''); // non-fatal follow-up result, e.g. the YouTube thumbnail
 
   const [enhancing, setEnhancing] = useState(null); // field currently being AI-enhanced
@@ -983,6 +987,10 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       setErrorMsg(timeError);
       return;
     }
+    if (!consentUnattended) {
+      setErrorMsg('Tick the box to let SmartVideo publish this for you while you are away.');
+      return;
+    }
 
     setStatus('publishing');
     setErrorMsg(null);
@@ -992,14 +1000,25 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       // as their own columns and rebuilds the call from them.
       const { account_id: _a, media_url: _m, ...payload } = buildPayload(platform);
       const thumb = form.thumbnail?.imageUrl;
+      // Same inputs -> same id (a retry after a lost response returns the original post); changed inputs -> a new id.
+      const fingerprint = JSON.stringify([mediaUrl, selectedAccount.id, platform, when.getTime(), form.title, form.caption, form.description]);
+      if (scheduleRequestId.current?.fingerprint !== fingerprint) {
+        scheduleRequestId.current = { fingerprint, id: `req_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}` };
+      }
       const post = await createScheduledPost({
         platform,
         accountId: selectedAccount.id,
         mediaUrl,
+        mediaType,
         thumbnailUrl: /^https:\/\//.test(thumb || '') ? thumb : null,
         runAt: when,
         payload,
+        title: form.title,
+        caption: form.caption || form.description,
+        authorizeUnattended: consentUnattended,
+        clientRequestId: scheduleRequestId.current.id,
       });
+      scheduleRequestId.current = null;
       setScheduledFor(when);
       setStatus('scheduled');
       if (typeof opts.onScheduled === 'function') opts.onScheduled({ platform, post });
@@ -1007,7 +1026,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       setErrorMsg(e.message || 'Could not schedule the post.');
       setStatus('error');
     }
-  }, [mediaUrl, selectedAccount, form, opts, buildPayload, scheduleMode, customWhen]);
+  }, [mediaUrl, mediaType, selectedAccount, form, opts, buildPayload, scheduleMode, customWhen, consentUnattended]);
 
   const isScheduling = scheduleMode !== 'now';
   const handlePrimary = isScheduling ? handleSchedule : handlePublish;
@@ -1493,7 +1512,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         <div role="status" style={{ color: C.green, fontSize: 14, margin: '0 0 12px', padding: '12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.35)', borderRadius: 10 }}>
           🗓️ Scheduled for {scheduledFor.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.
           <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8 }}>
-            Your Muapi key is stored encrypted until this post has published, then removed.
+            This will publish even if your browser is closed, using your own Muapi account. Your key is kept encrypted until nothing is waiting to publish, and you can revoke it any time.
           </div>
         </div>
       )}
@@ -1540,6 +1559,30 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
               onChange={(e) => setCustomWhen(e.target.value)}
               style={{ ...inputStyle, marginTop: 8, maxWidth: 260 }}
             />
+          )}
+          {isScheduling && (
+            <div style={{ marginTop: 10, fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>
+              <div>
+                Time zone: {(() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return 'UTC'; } })()}
+                {(() => {
+                  const at = resolveScheduleTime(scheduleMode, customWhen);
+                  return at ? ` · ${at.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short' })}` : '';
+                })()}
+              </div>
+              <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={consentUnattended}
+                  onChange={(e) => setConsentUnattended(e.target.checked)}
+                  aria-label="Let SmartVideo publish this for me while I am away"
+                  style={{ marginTop: 2 }}
+                />
+                <span>
+                  Publish this for me at the scheduled time, even if my browser is closed. This uses my own Muapi key and account
+                  (my Muapi charges apply), stored encrypted on the server. I can revoke this at any time.
+                </span>
+              </label>
+            </div>
           )}
         </div>
       )}

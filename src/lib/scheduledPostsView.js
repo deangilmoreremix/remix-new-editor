@@ -43,11 +43,12 @@ export function groupPostsByDay(posts, locale) {
 }
 
 export function summarizePosts(posts) {
-  const summary = { total: 0, scheduled: 0, inFlight: 0, published: 0, failed: 0, cancelled: 0, byPlatform: {} };
+  const summary = { total: 0, scheduled: 0, inFlight: 0, published: 0, failed: 0, cancelled: 0, needsAttention: 0, byPlatform: {} };
   for (const post of posts || []) {
     summary.total += 1;
-    if (post.status === 'scheduled') summary.scheduled += 1;
-    else if (post.status === 'publishing' || post.status === 'processing') summary.inFlight += 1;
+    if (post.status === 'scheduled' || post.status === 'retry_scheduled' || post.status === 'draft') summary.scheduled += 1;
+    else if (post.status === 'publishing' || post.status === 'processing' || post.status === 'submitted') summary.inFlight += 1;
+    else if (post.status === 'authorization_required' || post.status === 'outcome_unknown') summary.needsAttention += 1;
     else if (post.status === 'published') summary.published += 1;
     else if (post.status === 'failed') summary.failed += 1;
     else if (post.status === 'cancelled') summary.cancelled += 1;
