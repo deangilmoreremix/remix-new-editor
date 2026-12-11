@@ -27,7 +27,7 @@ vi.mock('../discoveryBeamClient', () => ({
 
 import { GET } from '../../../app/api/personalization/discover-assets/status/route'
 import { NextRequest } from '../../../shims/next-server'
-import { getDiscoveryJobById, getDiscoveryJobForUser } from '../discoveryJobs'
+import { getDiscoveryJobById, getDiscoveryJobForUser, updateDiscoveryJob } from '../discoveryJobs'
 import { startBeamDiscovery } from '../discoveryBeamClient'
 
 const row = {
@@ -54,5 +54,15 @@ describe('resuming an interrupted crawl', () => {
       job_id: 'beam-1', depth: 'deep', max_pages: 12, categories: ['logo'],
       include_sections: ['/menu', '/shop'], exclude_sections: ['/blog'],
     })
+  })
+
+  it('ends the job with an error once the allowed restarts are used up, instead of reporting it as running', async () => {
+    const used = { ...row, telemetry_json: { ...row.telemetry_json, beamResumes: 2 } }
+    vi.mocked(getDiscoveryJobForUser).mockResolvedValue(used as never)
+    vi.mocked(getDiscoveryJobById).mockResolvedValue(used as never)
+    await GET(new NextRequest('http://localhost/api/personalization/discover-assets/status?jobId=job-1'))
+    expect(startBeamDiscovery).not.toHaveBeenCalled()
+    expect(vi.mocked(updateDiscoveryJob)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(updateDiscoveryJob).mock.calls[0]).toEqual(['job-1', expect.objectContaining({ status: 'error', errorCode: 'BEAM_INTERRUPTED', expectedStatus: 'running' })])
   })
 })

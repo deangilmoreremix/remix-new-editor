@@ -72,12 +72,27 @@ export async function GET(req: NextRequest) {
           errorMessage: beam.status === 'error' ? (beam.error || 'Deep discovery failed') : undefined,
           expectedStatus: job.status as 'queued' | 'running',
         })
-        const current = updated ?? (await getDiscoveryJobForUser(job.id, jobOwnerId))
+        const current = updated ?? (await loadJobForCaller(job.id, jobOwnerId))
         if (current) return NextResponse.json(buildDiscoveryJobResponse(current))
       } else {
         // The worker lost the job (it restarted) but kept a checkpoint: post the same job id again so it resumes
         // from the pages already visited. Tried at most twice, so a worker that keeps dying cannot loop forever.
         const resumes = typeof telemetry?.['beamResumes'] === 'number' ? (telemetry['beamResumes'] as number) : 0
+        // The worker lost it again after the allowed restarts: nothing can finish this job any more (the stale-job watchdog skips jobs that
+        // have a worker id), so end it here with what was found and an error the caller can show, instead of reporting "running" forever.
+        if (beam.status === 'interrupted' && resumes >= 2) {
+          const updated = await updateDiscoveryJob(job.id, {
+            status: 'error',
+            completedAt: new Date().toISOString(),
+            finalResult: normalizeBeamResult(beam.result) ?? undefined,
+            telemetry: progress,
+            errorCode: 'BEAM_INTERRUPTED',
+            errorMessage: 'Discovery was interrupted and could not be resumed. The pages found so far are kept. Try again.',
+            expectedStatus: job.status as 'queued' | 'running',
+          })
+          const current = updated ?? (await loadJobForCaller(job.id, jobOwnerId))
+          if (current) return NextResponse.json(buildDiscoveryJobResponse(current))
+        }
         let resumed = progress as Record<string, unknown>
         if (beam.status === 'interrupted' && resumes < 2) {
           const depth: 'deep' | 'complete_profile' = telemetry?.['depth'] === 'complete_profile' ? 'complete_profile' : 'deep'

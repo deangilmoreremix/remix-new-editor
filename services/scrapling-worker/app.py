@@ -160,11 +160,24 @@ def effective_max_pages(req: DiscoverAssetsRequest) -> int:
     return max(1, min(req.max_pages, DEPTH_MAX_PAGES[req.depth]))
 
 
-def crawl_key(req: DiscoverAssetsRequest) -> tuple:
-    """What makes two requests the same crawl: the same site (www ignored) read the same way."""
-    host = (urlparse(str(req.website_url)).hostname or "").lower()
+def _entry_of(url: str) -> tuple:
+    """The page a crawl starts from. The crawler reads this very URL first, so two different starting pages are two different crawls.
+    Only the host's www prefix, its case, a trailing slash and a fragment are ignored."""
+    u = urlparse(url)
+    scheme = (u.scheme or "https").lower()
+    host = (u.hostname or "").lower()
     host = host[4:] if host.startswith("www.") else host
-    return (host, req.depth, effective_max_pages(req), req.max_assets, req.include_assets, tuple(sorted(req.categories or [])),
+    try:
+        port = u.port
+    except ValueError:
+        port = None
+    port = port or (443 if scheme == "https" else 80)
+    return (scheme, host, port, u.path.rstrip("/") or "/", u.query)
+
+
+def crawl_key(req: DiscoverAssetsRequest) -> tuple:
+    """What makes two requests the same crawl: the same starting page on the same site (www ignored), read the same way."""
+    return (_entry_of(str(req.website_url)), req.depth, effective_max_pages(req), req.max_assets, req.include_assets, tuple(sorted(req.categories or [])),
             tuple(sorted(req.profile_sections or [])), tuple(sorted(req.include_sections or [])), tuple(sorted(req.exclude_sections or [])))
 
 

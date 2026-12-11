@@ -35,10 +35,21 @@ def test_a_second_request_for_the_same_site_shares_the_running_crawl(monkeypatch
     monkeypatch.setenv("SCRAPLING_MAX_CONCURRENT_JOBS", "1")
     with TestClient(worker.app) as client:
         assert client.post("/discover", json=body("one"), headers=HEADERS).json()["shared_crawl"] is False
-        r = client.post("/discover", json=body("two", "https://www.SHOP.example/other-path"), headers=HEADERS)
+        r = client.post("/discover", json=body("two", "https://www.SHOP.example"), headers=HEADERS)
         assert r.status_code == 200  # no slot used, so the cap of 1 does not refuse it
         assert r.json() == {**r.json(), "job_id": "two", "shared_crawl": True}
         assert list(worker.JOBS) == ["one"] and list(worker.CRAWLERS) == ["one"]
+
+
+def test_a_different_starting_page_port_scheme_or_query_is_its_own_crawl(monkeypatch):
+    monkeypatch.setenv("SCRAPLING_MAX_CONCURRENT_JOBS", "10")
+    with TestClient(worker.app) as client:
+        assert client.post("/discover", json=body("one", "https://shop.example/branch-a"), headers=HEADERS).json()["shared_crawl"] is False
+        # Same page written another way (www, case, trailing slash, fragment, explicit default port) is the same crawl.
+        same = client.post("/discover", json=body("two", "https://www.SHOP.example:443/branch-a/#top"), headers=HEADERS).json()
+        assert same["shared_crawl"] is True
+        for i, url in enumerate(["https://shop.example/branch-b", "https://shop.example:8443/branch-a", "http://shop.example/branch-a", "https://shop.example/branch-a?store=2"]):
+            assert client.post("/discover", json=body(f"d{i}", url), headers=HEADERS).json()["shared_crawl"] is False, url
 
 
 def test_status_through_the_shared_id_shows_the_real_progress_and_result():
