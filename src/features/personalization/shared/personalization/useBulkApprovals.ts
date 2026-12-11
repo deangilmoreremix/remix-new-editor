@@ -3,12 +3,14 @@
  * authority. See bulkApprovalsSync.ts for the rules. This hook only wires them to the page:
  *  - a change is saved locally at once and pushed after a short pause (a campaign-wide approval is one push);
  *  - a failed push is retried every 20 seconds and when the browser comes back online;
- *  - the server is read again every 30 seconds, so another device's approval shows up without a reload;
+ *  - the server is read again every 30 seconds, and as soon as the tab is shown or focused again, so another device's approval shows up without a reload;
+ *  - tabs of one browser take turns (Web Locks) instead of pushing at the same time;
  *  - another tab's change arrives through the `storage` event;
  *  - a refused write becomes a conflict the person resolves; it is never sent again on its own.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import type { BusinessReview } from './bulkPrep'
+import { exclusively } from './webLock'
 import {
   APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, syncOnce,
   type ApprovalConflict, type ApprovalsApi, type ServerApproval, type SyncState, type SyncStatus,
@@ -50,7 +52,8 @@ export function useBulkApprovals({ campaignId, sourceVideo, plansRef, api }: Use
     try {
       const snapshot = stateRef.current
       const c = ctxRef.current
-      const out = await syncOnce(snapshot, client, { campaignId: c.campaignId, sourceVideo: c.sourceVideo, plans: c.plansRef.current })
+      // One tab at a time per browser: a second tab waits instead of pushing the same approvals alongside the first.
+      const out = await exclusively('pz-bulk-approvals-sync', () => syncOnce(snapshot, client, { campaignId: c.campaignId, sourceVideo: c.sourceVideo, plans: c.plansRef.current }))
       if (!alive.current) return
       commit(rebaseAfterSync(out.state, snapshot, stateRef.current))
       setStatus(out.status)
@@ -78,8 +81,15 @@ export function useBulkApprovals({ campaignId, sourceVideo, plansRef, api }: Use
   useEffect(() => {
     const id = setInterval(() => { if (status !== 'signed_out' && status !== 'syncing') void sync() }, status === 'offline' || status === 'unavailable' ? RETRY_MS : REFRESH_MS)
     const onOnline = () => { void sync() }
-    if (typeof window !== 'undefined') window.addEventListener('online', onOnline)
-    return () => { clearInterval(id); if (typeof window !== 'undefined') window.removeEventListener('online', onOnline) }
+    // Coming back to this tab (or window) reads the server straight away, so another device's approval is there on arrival.
+    const onVisible = () => { if (typeof document !== 'undefined' && document.visibilityState === 'visible' && status !== 'signed_out') void sync() }
+    if (typeof window !== 'undefined') { window.addEventListener('online', onOnline); window.addEventListener('focus', onVisible) }
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(id)
+      if (typeof window !== 'undefined') { window.removeEventListener('online', onOnline); window.removeEventListener('focus', onVisible) }
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [status, sync])
 
   // Another tab on this device changed the browser copy.
