@@ -49,6 +49,25 @@ describe('crop to the video shape in the viewer', () => {
     fireEvent.click(screen.getByTestId('viewer-restore-crop'))
     expect(onRevert).toHaveBeenCalledWith('a1')
   })
+  it('is not offered on a photo that was edited with AI, so restoring cannot drop that edit', () => {
+    mount(asset({ edited: true, editedDataUrl: 'data:image/png;base64,X', editMetadata: { operation: 'edit', model: 'gpt-image' } }), { onCrop: vi.fn() })
+    expect(screen.queryByTestId('viewer-crop')).toBeNull()
+  })
+  it('shows a failed crop only on the photo it failed for', async () => {
+    let fail: (e: Error) => void = () => {}
+    const onCrop = vi.fn(() => new Promise<void>((_, reject) => { fail = reject }))
+    const two = [asset({ id: 'a1' }), asset({ id: 'a2', sourceUrl: 'https://s.test/b.jpg', previewUrl: 'https://s.test/b.jpg' })]
+    const props = { assets: two, onIndexChange: () => {}, onClose: () => {}, onToggle: () => {}, onRemove: () => {}, onCrop }
+    const { rerender } = render(<DiscoveredAssetLightbox {...props} index={0} />)
+    fireEvent.click(screen.getByTestId('viewer-crop'))
+    rerender(<DiscoveredAssetLightbox {...props} index={1} />)
+    fail(new Error('This image could not be read.'))
+    await waitFor(() => expect(onCrop).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 10))
+    expect(screen.queryByTestId('viewer-crop-error')).toBeNull()
+    rerender(<DiscoveredAssetLightbox {...props} index={0} />)
+    expect(screen.getByTestId('viewer-crop-error').textContent).toMatch(/could not be read/)
+  })
   it('is not offered on a background-removed cutout, which has its own Restore Original', () => {
     mount(asset({ edited: true, editedDataUrl: 'data:image/png;base64,X', hasTransparency: true, editMetadata: { engine: 'bg0' } }), { onCrop: vi.fn() })
     expect(screen.queryByTestId('viewer-crop')).toBeNull()

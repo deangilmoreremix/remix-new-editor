@@ -333,7 +333,8 @@ export function DiscoveredAssetLightbox({
 }) {
   const [compare, setCompare] = useState(false)
   const [cropping, setCropping] = useState<ReadonlySet<string>>(() => new Set())
-  const [cropError, setCropError] = useState<string | null>(null)
+  // The error belongs to the photo whose crop failed, so stepping to another photo does not show it there.
+  const [cropError, setCropError] = useState<{ id: string; message: string } | null>(null)
   // One Save per asset: a second click while its import is pending would add the asset twice.
   const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set())
   const asset = assets[index]
@@ -360,6 +361,8 @@ export function DiscoveredAssetLightbox({
   const cutDone = hasBgCutout(asset)
   const bgBusy = asset.bgRemoval?.status === 'running' || asset.bgRemoval?.status === 'queued'
   const showCompare = cutDone && compare && Boolean(asset.editedDataUrl)
+  // An AI edit is not offered a crop: Restore Original would then drop the AI edit along with the crop.
+  const canCrop = !asset.edited || asset.editMetadata?.operation === 'crop'
   const arrowStyle = {
     position: 'absolute' as const,
     top: '50%',
@@ -448,7 +451,7 @@ export function DiscoveredAssetLightbox({
         )}
       </div>
 
-      {cropError && <div role="alert" data-testid="viewer-crop-error" style={{ textAlign: 'center', color: '#fca5a5', fontSize: 12 }}>{cropError}</div>}
+      {cropError && cropError.id === asset.id && <div role="alert" data-testid="viewer-crop-error" style={{ textAlign: 'center', color: '#fca5a5', fontSize: 12 }}>{cropError.message}</div>}
       <div
         onClick={(e) => e.stopPropagation()}
         style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: 16, flexWrap: 'wrap' }}
@@ -501,7 +504,7 @@ export function DiscoveredAssetLightbox({
             )}
           </>
         )}
-        {onCrop && !asset.rejected && !bgBusy && !cutDone && (
+        {onCrop && !asset.rejected && !bgBusy && !cutDone && canCrop && (
           <button
             type="button"
             data-testid="viewer-crop"
@@ -511,7 +514,7 @@ export function DiscoveredAssetLightbox({
               setCropError(null)
               setCropping((prev) => new Set(prev).add(id))
               void Promise.resolve(onCrop(id))
-                .catch((e: unknown) => setCropError(e instanceof Error ? e.message : 'This image could not be cropped.'))
+                .catch((e: unknown) => setCropError({ id, message: e instanceof Error ? e.message : 'This image could not be cropped.' }))
                 .finally(() => setCropping((prev) => { const next = new Set(prev); next.delete(id); return next }))
             }}
             style={actionStyle}
