@@ -91,6 +91,17 @@ describe('Made free in your browser landing section', () => {
     expect(cards()).toHaveLength(n('logos'));
   });
 
+  it('keeps the landing page personalization layer off every gallery card, on every tab', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    const tiles = [...s.querySelectorAll('ul[aria-label="What you can mix"] button[data-open-tab]')];
+    for (const tile of tiles) {
+      tile.click();
+      const cards = s.querySelectorAll('article[data-look]');
+      for (const card of cards) expect(card.hasAttribute('data-no-personalize'), tile.textContent).toBe(true);
+    }
+  });
+
   it('tells visitors what to click: every tile carries a cue, and none is lit until one is opened', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);

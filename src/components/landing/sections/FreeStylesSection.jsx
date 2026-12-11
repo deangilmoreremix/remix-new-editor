@@ -194,6 +194,10 @@ function createLookCard(look, tab) {
   card.className =
     'mmx-card mmx-reveal flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]';
   card.setAttribute('data-look', look.id);
+  // These clips already ARE the design being shown. Without this the landing page's live personalization layer
+  // (personalizeOverlayManager, which decorates every .mmx-card video) would draw its own PERSONALIZE tag, company
+  // chip and call to action on top of them.
+  card.setAttribute('data-no-personalize', '');
   if (look.library && !look.video) return fillLibraryCard(card, look);
 
   const frame = createMediaFrame(
