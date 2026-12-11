@@ -473,4 +473,18 @@ export const MODAL_FEATURES = [
   f('assistant confirm', 'assistant', 'overview', 'Confirm suggestion', 'Do what the assistant suggested.', 'Nothing changes until you confirm.'),
   f('assistant dismiss', 'assistant', 'overview', 'Dismiss suggestion', 'Ignore this suggestion.', 'Nothing is changed.'),
   f('pick a color from the screen', 'editor', 'personalize', 'Pick a colour from the screen', 'Sample any colour you can see.', 'Click, then click a spot on your screen.'),
+
+  // ── Remaining panels ─────────────────────────────────────────────────────────────────────────────────────
+  f('before and after position', 'step4', 'preview-approve', 'Before / after slider', 'Drag to compare original and personalized.', 'Left shows one version, right the other.'),
+  f('move earlier', 'step3', 'personalize', 'Move earlier', 'Play this design sooner.', 'Moves it up the order.'),
+  f('move later', 'step3', 'personalize', 'Move later', 'Play this design later.', 'Moves it down the order.'),
+  f('restore defaults', 'step3', 'personalize', 'Restore defaults', 'Put the designs back in their default order.', 'Your own ordering is replaced.'),
+  f('use as the product image', 'step2', 'your-video', 'Use as the product image', 'Use this picture as the product image.', 'Sets which picture is the product image.'),
+  f('use as the service image', 'step2', 'your-video', 'Use as the service image', 'Use this picture as the service image.', 'Sets which picture is the service image.'),
+  f('use as the main logo', 'step2', 'your-video', 'Use as the main logo', 'Use this picture as the main logo.', 'Sets which picture is the main logo.'),
+  f('remove from the video', 'step2', 'your-video', 'Remove from the video', 'Stop using this picture.', 'It stays in your list; you can add it again.'),
+  f('audio file', 'step3', 'captions-audio', 'Audio file', 'Choose an audio file to add.', 'MP3, M4A, WAV, OGG or AAC.'),
+  f('use this audio', 'step3', 'captions-audio', 'Use this audio', 'Add the chosen audio to the video.', 'You can change its volume afterwards.'),
+  f('invert', 'editor', 'personalize', 'Invert', 'Swap kept and removed areas of the mask.', 'The painted part becomes the unpainted part.'),
+  f('find the subject for me', 'step3', 'personalize', 'Find the subject for me', 'Look for the main subject in the footage.', 'Free, on this device.'),
 ];

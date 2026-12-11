@@ -253,6 +253,61 @@ export const TESTID_HELP = {
   'keyframe-seek': ['Go to keyframe', 'Move the playhead to this keyframe.', 'Lets you see or edit it.'],
   'keyframe-easing': ['Easing', 'How the motion eases after this keyframe.', 'Controls the speed curve to the next keyframe.'],
   'keyframe-delete': ['Delete keyframe', 'Remove this keyframe.', 'The layer then glides between the keyframes that remain.'],
+
+  // ── Lead insights, outreach, recovery ────────────────────────────────────────────────────────────────────
+  'outreach-toggle': ['Outreach draft', 'Show or hide a draft message to this business.', 'Built from what was found about them. You can edit it before copying.'],
+  'outreach-text': ['Outreach message', 'Edit the draft before you copy it.', 'Nothing is sent from here.'],
+  'outreach-copy': ['Copy subject + message', 'Copy the subject and message.', 'Paste it into your own email.'],
+  'pz-error-retry': ['Try again', 'Run the step that failed again.', 'Use this if the problem was temporary.'],
+  'pz-error-return': ['Return to editing', 'Go back to where you were.', 'Your work is kept.'],
+  'pz-readiness-more': ['More suggestions', 'Show the rest of the checklist.', 'Extra things worth fixing before you approve.'],
+
+  // ── Pictures, layout, subject ────────────────────────────────────────────────────────────────────────────
+  'caption-drag-handle': ['Move captions', 'Drag to move the captions up or down.', 'Release where you want them.'],
+  'layout-quality-apply': ['Apply recommended placement', 'Move layers to the suggested spots.', 'Never moves a layer you placed by hand or locked.'],
+  'layout-quality-restore': ['Restore recommended placement', 'Put layers back to the suggested spots.', 'Replaces hand placement. Locked layers stay.'],
+  'subject-find': ['Find the subject for me', 'Look for the main subject in the footage.', 'Free, on this device. May ask to download a small model once.'],
+  'subject-find-clear': ['Clear found subject', 'Forget the subject it found.', 'Layout goes back to the default.'],
+  'local-ai-confirm': ['Download and continue', 'Download the free on-device model once.', 'It runs on this device, costs nothing, and stays in this browser.'],
+  'local-ai-decline': ['Not now', 'Skip the download.', 'Nothing is downloaded or changed.'],
+  'local-ai-cancel': ['Cancel', 'Stop the on-device job.', 'You can run it again later.'],
+  'look-reset': ['Reset look', 'Undo the colour look.', 'Puts the colour adjustments back to normal.'],
+  'fx-reset': ['Reset effects', 'Undo this layer\'s effects.', 'Puts its effects back to normal.'],
+  'options-edit': ['Change these options', 'Go back to step 3 to change them.', 'Your choices are kept.'],
+
+  // ── Presenter background ─────────────────────────────────────────────────────────────────────────────────
+  'cutout-toggle-panel': ['Presenter background', 'Cut out the person and change what is behind them.', 'Done in your browser, no credits used.'],
+  'cutout-bg-file': ['Background file', 'Choose a picture or video for the background.', 'It is placed behind the cut-out person.'],
+  'cutout-bg-business': ['Use a business picture', 'Put this picture behind the person.', 'One of the pictures already found for the business.'],
+
+  // ── Remove branding (uses credits) ───────────────────────────────────────────────────────────────────────
+  'remove-branding-rights': ['I have the right', 'Confirm you may edit this video.', 'Required before the button turns on.'],
+  'remove-branding-confirm-button': ['Remove branding', 'Erase logos, watermarks and captions with AI.', 'Uses your account credits. Your original is kept.'],
+  'remove-branding-stop': ['Stop waiting', 'Stop waiting for the result.', 'Cannot recall the job; it may still use credits.'],
+
+  // ── Spoken line, copy ideas, brand kit, tour ─────────────────────────────────────────────────────────────
+  'spoken-toggle': ['Spoken personalization', 'Say a personalised line in the video.', 'Open to write or generate the line.'],
+  'spoken-open': ['Write a spoken line', 'Write what the video says out loud.', 'You can include variables such as the name.'],
+  'copy-suggest-toggle': ['Wording ideas', 'Show or hide suggested wording.', 'Pick one to use it.'],
+  'brand-kit-apply': ['Apply brand kit', 'Use your brand colours and logo here.', 'Changes the look of the layers in this video.'],
+  'design-browse-all': ['Browse the full library', 'Show or hide every design.', 'Instead of just the recommended ones.'],
+  'review-all': ['Review all', 'Show every final check.', 'Click again to hide the full list.'],
+  'extra-formats-run': ['Download shapes', 'Render the shapes you ticked and download them.', 'Each shape is rendered from the approved video. You can cancel while it runs.'],
+  'pz-export-all-shapes': ['Export every shape', 'Render the approved video in every shape.', 'Includes 16:9, 9:16 and 1:1.'],
+  'editor-tour-next': ['Next', 'Go to the next tip.', 'The tour is only about the layer editor.'],
+  'editor-tour-done': ['Done', 'Finish the tour.', 'You can reopen it later.'],
+  'editor-tour-skip': ['Skip tour', 'Close the tour.', 'It will not interrupt again.'],
+
+  // ── Timeline, library, templates ─────────────────────────────────────────────────────────────────────────
+  'timeline-start': ['Start time', 'When this layer appears.', 'Drag or use arrow keys to change it.'],
+  'timeline-end': ['End time', 'When this layer disappears.', 'Drag or use arrow keys to change it.'],
+  'timeline-audio-move': ['Move audio on the timeline', 'Slide this audio earlier or later.', 'Changes when it starts.'],
+  'timeline-audio-end': ['Audio plays until', 'Drag to change when this audio stops.', 'Arrow keys work too.'],
+  'library-group': ['Animation category', 'Show only this kind of animation.', 'All shows everything. Pick a category to narrow the list.'],
+  'personalization-template-show-more': ['Show more', 'Show more templates.', 'Loads the next set.'],
+  'personalization-template-use': ['Use this template', 'Start from this template.', 'You can edit every layer afterwards.'],
+  'personalization-template-card': ['Template', 'Select this template.', 'Preview before you use it.'],
+  'motion-template-use': ['Use this motion', 'Apply this motion template.', 'You can change it afterwards.'],
 };
 
 export function testIdHelpKeys() {
