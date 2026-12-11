@@ -127,13 +127,13 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
     for (const k of kinds) next[k.key] = pick(k.items.slice(1)).id
     next.image = pick(IMAGE_STYLE_CHOICES).id
     next.captions = pick(CAPTION_CHOICES).id
-    set({ style: next })
+    set({ style: next, captionsOff: false })
   }
   const fromReel = (id) => {
     const rec = REEL_RECIPES.find((r) => r.id === id)
     if (!rec) return
     const { style, look } = styleFromRecipe(rec)
-    set({ style, look })
+    set({ style, look, captionsOff: false })
   }
   return (
     <div>
@@ -350,6 +350,11 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           </div>
           {tab === 'style' && (
             <div>
+              <div style={label}>Your details</div>
+              {[['firstName', 'First name', 'Alex'], ['company', 'Company', 'Acme Co'], ['painPoint', 'Offer or message', 'Cut your editing time in half']].map(([key, name, ph]) => (
+                <input key={key} aria-label={name} value={state.inputs?.[key] || ''} maxLength={80} placeholder={name + ' (e.g. ' + ph + ')'} onChange={(e) => store.setInput(key, e.target.value)}
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', marginBottom: 6, borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', background: 'rgba(255,255,255,.06)', color: '#fff', font: '13px system-ui' }} />
+              ))}
               <div style={label}>Layout</div>
               <Chips name="Layout" items={LAYOUT_ITEMS} value={opts.layout} onPick={(id) => set({ layout: id })} />
               <div style={label}>Look</div>
