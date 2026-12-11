@@ -30,6 +30,14 @@ describe('Made free in your browser landing section', () => {
     if (missing) expect(missing).toEqual([]);
   });
 
+  it('keeps the personalize rail off every style preview (they are not template demos)', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    const frames = s.querySelectorAll('article[data-look] .mmx-frame');
+    expect(frames.length).toBeGreaterThan(0);
+    for (const f of frames) expect(f.hasAttribute('data-no-personalize')).toBe(true);
+  });
+
   it('shows the heading, copy and one tile per count', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
