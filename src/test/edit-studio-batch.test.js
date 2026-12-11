@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Edit Studio: the Batch view (one free tool over many pictures, results as a ZIP).
+// #454 removed the Free tools section from the gallery, Batch card included, on purpose. Batch still opens from a
+// ?tool=batch link, so these tests open it that way.
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../lib/muapi.js', () => ({
@@ -88,6 +90,11 @@ function mount() {
   return el;
 }
 const q = (el, name) => el.querySelector(`[data-batch-${name}]`);
+/** Open Edit Studio straight on the Batch view, the way a ?tool=batch link does. */
+function mountBatch() {
+  window.history.replaceState(null, '', '/?tool=batch#/edit');
+  return mount();
+}
 const file = (name, type = 'image/jpeg') => new File([`data of ${name}`], name, { type });
 function addFiles(el, files) {
   const input = q(el, 'file-input');
@@ -97,18 +104,16 @@ function addFiles(el, files) {
 const rows = (el) => [...el.querySelectorAll('[data-batch-row]')];
 
 describe('Batch card and view', () => {
-  test('the gallery has a Batch card with its own attribute; the 16 paid tools and the free-tool grid counts do not change', () => {
+  test('the gallery has no Batch card or Free tools grid since #454; the 16 paid tools stay', () => {
     const el = mount();
-    const card = el.querySelector('[data-edit-batch="card"]');
-    expect(card).toBeTruthy();
+    expect(el.querySelector('[data-edit-batch="card"]')).toBeNull();
     expect(el.querySelectorAll('[data-edit-tool]').length).toBe(16);
-    expect(el.querySelectorAll('[data-edit-free-tool]').length).toBe(FREE_ENGINE_TOOLS.length);
+    expect(el.querySelectorAll('[data-edit-free-tool]').length).toBe(0);
     expect(el.querySelector('[data-batch-view]')).toBeNull(); // built only when opened
   });
 
-  test('clicking it opens the batch view (own URL), back returns to the gallery', () => {
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+  test('the batch view has its own URL, and back returns to the gallery', () => {
+    const el = mountBatch();
     const view = q(el, 'view');
     expect(view.classList.contains('hidden')).toBe(false);
     expect(el.querySelector('[data-edit-view="gallery"]').classList.contains('hidden')).toBe(true);
@@ -126,8 +131,7 @@ describe('Batch card and view', () => {
   });
 
   test('lists every pixel tool plus Compress & Convert, Remove Metadata and Apply LUT, and nothing else', () => {
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     const slugs = [...q(el, 'tool').querySelectorAll('option')].map((o) => o.value);
     expect(slugs).toEqual(getBatchToolSlugs());
     expect(slugs).toEqual(expect.arrayContaining(['resize', 'adjust-colors', 'apply-lut', 'compress-convert', 'remove-metadata']));
@@ -138,8 +142,7 @@ describe('Batch card and view', () => {
   });
 
   test('renders the chosen tool controls with the studio renderer, including show-when', () => {
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     const select = q(el, 'tool');
     select.value = 'apply-lut'; select.dispatchEvent(new Event('change'));
     const controls = q(el, 'controls');
@@ -151,8 +154,7 @@ describe('Batch card and view', () => {
   });
 
   test('"Apply to all" presets pick the tool and set its values', () => {
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     el.querySelector('[data-batch-preset="resize-1080"]').click();
     expect(q(el, 'tool').value).toBe('resize');
     expect(q(el, 'controls').querySelector('[data-control-key="mode"]').value).toBe('Longest side in pixels');
@@ -168,16 +170,14 @@ describe('Batch card and view', () => {
     expect(isPictureFile(file('a.PSD', ''))).toBe(true);
     expect(isPictureFile(file('a.tiff', ''))).toBe(true);
     expect(isPictureFile(file('notes.txt', 'text/plain'))).toBe(false);
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     addFiles(el, [file('a.jpg'), file('notes.txt', 'text/plain'), file('layered.psd', '')]);
     expect(rows(el).map((r) => r.dataset.batchRow)).toEqual(['a.jpg', 'layered.psd']);
     expect(q(el, 'count').textContent).toBe('2 pictures');
   });
 
   test('drag and drop adds files too', () => {
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     const ev = new Event('drop', { bubbles: true, cancelable: true });
     ev.dataTransfer = { files: [file('dropped.png', 'image/png')] };
     q(el, 'dropzone').dispatchEvent(ev);
@@ -185,8 +185,7 @@ describe('Batch card and view', () => {
   });
 
   test('runs the chosen tool over every picture; a bad one fails with its error and the others still finish', async () => {
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     el.querySelector('[data-batch-preset="resize-1080"]').click();
     addFiles(el, [file('one.jpg'), file('bad.jpg'), file('three.png', 'image/png')]);
     q(el, 'run').click();
@@ -211,8 +210,7 @@ describe('Batch card and view', () => {
       active -= 1;
       return { blob: new Blob(['x'], { type: 'image/png' }), url: 'blob:x', width: 1, height: 1, type: 'image/png' };
     });
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     addFiles(el, [file('a.jpg'), file('b.jpg'), file('c.jpg')]);
     q(el, 'run').click();
     await vi.waitFor(() => expect(q(el, 'run').textContent).toBe('Process again'));
@@ -220,8 +218,7 @@ describe('Batch card and view', () => {
   });
 
   test('offers the ZIP of everything that worked, with the right files inside', async () => {
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     expect(q(el, 'zip').disabled).toBe(true);
     addFiles(el, [file('one.jpg'), file('bad.jpg'), file('same.jpg'), file('same.jpg')]);
     q(el, 'run').click();
@@ -244,8 +241,7 @@ describe('Batch card and view', () => {
   test('Cancel stops after the current picture and leaves the rest cancelled', async () => {
     let release;
     runFreeEdit.mockImplementation(() => new Promise((resolve) => { release = () => resolve({ blob: new Blob(['x'], { type: 'image/png' }), url: 'blob:x', width: 1, height: 1, type: 'image/png' }); }));
-    const el = mount();
-    el.querySelector('[data-edit-batch="card"]').click();
+    const el = mountBatch();
     addFiles(el, [file('a.jpg'), file('b.jpg'), file('c.jpg')]);
     q(el, 'run').click();
     await vi.waitFor(() => expect(runFreeEdit).toHaveBeenCalledTimes(1));

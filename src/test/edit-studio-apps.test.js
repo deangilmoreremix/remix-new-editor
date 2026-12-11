@@ -41,7 +41,7 @@ vi.mock('../lib/muapiStudioMedia.js', () => ({
   ingestStudioUpload: vi.fn(),
 }));
 
-import { EditStudio, EDIT_TOOLS, FREE_STUDIO_TOOLS } from '../components/EditStudio.js';
+import { EditStudio, EDIT_TOOLS } from '../components/EditStudio.js';
 import { EDIT_APPS } from '../lib/muapiEditApps.js';
 import { muapi } from '../lib/muapi.js';
 import { registerGeneration } from '../lib/generationHistory.js';
@@ -102,8 +102,9 @@ describe('Edit Studio gallery with apps', () => {
   test('the Switch tool list includes the apps, grouped', () => {
     const el = mount();
     const select = el.querySelector('select[aria-label="Switch tool"]');
-    expect(select.querySelectorAll('option').length).toBe(16 + FREE_STUDIO_TOOLS.length + EDIT_APPS.length);
-    expect([...select.querySelectorAll('optgroup')].map((g) => g.label)).toContain('Free · Basics');
+    // #454 removed the Free tools from the gallery and from this list on purpose: only the 16 tools and the apps.
+    expect(select.querySelectorAll('option').length).toBe(16 + EDIT_APPS.length);
+    expect([...select.querySelectorAll('optgroup')].map((g) => g.label).filter((l) => l.startsWith('Free'))).toEqual([]);
     expect([...select.querySelectorAll('optgroup')].map((g) => g.label)).toContain('Apps · Professional');
   });
 

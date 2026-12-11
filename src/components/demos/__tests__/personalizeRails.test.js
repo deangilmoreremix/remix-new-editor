@@ -308,7 +308,8 @@ describe('Preview and approve hand-off', () => {
     expect(btn.textContent).toBe('Opening…');
     expect(btn.getAttribute('aria-busy')).toBe('true');
     finish(true);
-    await new Promise((r) => setTimeout(r, 0));
+    // Timers are faked for every test in this file, so a real setTimeout would never fire: let the hand-off settle instead.
+    await vi.advanceTimersByTimeAsync(0);
     expect(btn.textContent).toBe('Preview and approve →');
     expect(btn.disabled).toBe(false);
   });
