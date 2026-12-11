@@ -67,6 +67,13 @@ export const EMBEDDED_FACES: Readonly<Record<string, FaceSet>> = Object.freeze({
  */
 export const MAX_BRAND_WEIGHT = 800
 
+/**
+ * The weights the text roles are drawn at when the website gives none: headline, business name, offer and call to action 800, the end-card
+ * body 600, the tagline 500. Fonts load these ahead of a frame. Kept here (not read from `preview/textStyle.ts`, which would make an import
+ * cycle); `__tests__/brandFont.test.ts` fails if a role's weight is not in this list.
+ */
+export const ROLE_DEFAULT_WEIGHTS: readonly number[] = Object.freeze([500, 600, 800])
+
 export type BrandFontStyle = 'normal' | 'italic'
 
 const byLowerName = new Map(Object.entries(EMBEDDED_FACES).map(([name, set]) => [name.toLowerCase(), set]))

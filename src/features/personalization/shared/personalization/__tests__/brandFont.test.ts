@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { BRAND_FONT_PREFIX, brandFontId, brandFontName, brandFontStack, brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, normalizeBrandFonts } from '../templates/brandFont'
 import { fontStackById } from '../preview/presets'
+import { roleFontWeight } from '../preview/textStyle'
+import { ROLE_DEFAULT_WEIGHTS } from '../templates/fontFaces'
 import { DESIGN_FONT_STACK, DESIGN_FONT_OVERRIDE_CSS } from '../templates/typography'
 import { BUNDLED_FONTS } from '../fontRecommend'
 
@@ -62,9 +64,11 @@ describe('brand font weight and style', () => {
   it('keeps a valid weight and style next to its font and drops the rest', () => {
     expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: 700, headingStyle: 'italic', body: 'brand:Lato', bodyWeight: 400, bodyStyle: 'normal' }))
       .toEqual({ heading: 'brand:Inter', headingWeight: 700, headingStyle: 'italic', body: 'brand:Lato', bodyWeight: 400, bodyStyle: 'normal' })
-    // Not a CSS weight, above the cap, or an unknown style: dropped.
+    // Not a CSS weight or an unknown style: dropped.
     expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: 650, headingStyle: 'oblique' })).toEqual({ heading: 'brand:Inter' })
-    expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: 900 })).toEqual({ heading: 'brand:Inter' })
+    // A valid weight above the cap is kept at the cap (a text box is sized from the 800 face), never silently lost.
+    expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: 900, body: 'brand:Lato', bodyWeight: 900 }))
+      .toEqual({ heading: 'brand:Inter', headingWeight: 800, body: 'brand:Lato', bodyWeight: 800 })
     expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: '700' })).toEqual({ heading: 'brand:Inter' })
     // A weight with no font to belong to is dropped with it.
     expect(normalizeBrandFonts({ headingWeight: 700, body: 'brand:Lato' })).toEqual({ body: 'brand:Lato' })
@@ -102,5 +106,13 @@ describe('brand font weight and style', () => {
 
   it('a font that is not embedded adds nothing', () => {
     expect(brandRoleTypography({ heading: 'georgia', headingWeight: 700 }, 'heading', 800)).toEqual({})
+  })
+})
+
+describe('the weights loaded ahead of a frame', () => {
+  it('include the weight every text role is drawn at, so the two lists cannot drift', () => {
+    for (const kind of ['headline', 'businessName', 'offer', 'tagline', 'cta'] as const) expect(ROLE_DEFAULT_WEIGHTS).toContain(roleFontWeight(kind))
+    // the end card draws its name at 800 and its contact lines at 600
+    expect(ROLE_DEFAULT_WEIGHTS).toEqual(expect.arrayContaining([600, 800]))
   })
 })

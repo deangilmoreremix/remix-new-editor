@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useDelayRender } from 'remotion'
 import { embeddedFont, fontStack, loadEmbeddedFont } from '../captions/studioFonts'
 import { fontWidthFactor } from './fontWidth'
-import { MAX_BRAND_WEIGHT, isBrandStyle, isCssWeight, snapTypography, type BrandFontStyle } from './fontFaces'
+import { MAX_BRAND_WEIGHT, ROLE_DEFAULT_WEIGHTS, isBrandStyle, isCssWeight, snapTypography, type BrandFontStyle } from './fontFaces'
 
 export const BRAND_FONT_PREFIX = 'brand:'
 
@@ -57,12 +57,12 @@ export function normalizeBrandFonts(raw: unknown): BrandFonts | undefined {
   const body = typeof r.body === 'string' ? brandFontId(brandFontName(r.body)) : null
   if (heading) {
     out.heading = heading
-    if (isCssWeight(r.headingWeight) && r.headingWeight <= MAX_BRAND_WEIGHT) out.headingWeight = r.headingWeight
+    if (isCssWeight(r.headingWeight)) out.headingWeight = Math.min(r.headingWeight, MAX_BRAND_WEIGHT)
     if (isBrandStyle(r.headingStyle)) out.headingStyle = r.headingStyle
   }
   if (body) {
     out.body = body
-    if (isCssWeight(r.bodyWeight) && r.bodyWeight <= MAX_BRAND_WEIGHT) out.bodyWeight = r.bodyWeight
+    if (isCssWeight(r.bodyWeight)) out.bodyWeight = Math.min(r.bodyWeight, MAX_BRAND_WEIGHT)
     if (isBrandStyle(r.bodyStyle)) out.bodyStyle = r.bodyStyle
   }
   return out.heading || out.body ? out : undefined
@@ -142,7 +142,7 @@ function roleRequests(brandFonts: BrandFonts | undefined): Map<string, { weights
     if (!name) continue
     const entry = wanted.get(name) ?? { weights: new Set<number>(), italic: false }
     // The weights a role can be drawn at: its snapped value and each text role's default (tagline 500, end card 600), in roman and italic.
-    for (const base of [500, 600, 800]) {
+    for (const base of ROLE_DEFAULT_WEIGHTS) {
       const t = brandRoleTypography(brandFonts, role, base)
       if (t.fontWeight !== undefined) entry.weights.add(t.fontWeight)
       if (t.fontStyle === 'italic') entry.italic = true
