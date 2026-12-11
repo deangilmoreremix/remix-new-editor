@@ -1,23 +1,65 @@
 // getUserKey here is the shared-database identity: the verified Clerk id when signed in, else 'anonymous'
 // (not the offline per-MuAPI-key hash from userKey.js), so rows are owned by the account.
-import { supabase, isSupabaseConfigured, getUserKey, getClerkUserId } from './supabase.js';
+import { supabase, isSupabaseConfigured, getUserKey, getClerkUserId, primeSupabaseIdentity } from './supabase.js';
 import { uploadFileToStorage } from '../lib/uploadService.js';
 import { formatErrorMessage } from './errorMessages.js';
 
-// ── Saved content (local store) ──────────────────────────────────────────
+// ── Saved content ────────────────────────────────────────────────────────
 // "Content" is where people keep what they want to come back to: generations
-// they saved from a studio or the Library, plus uploads and stock media. Saved
-// generations live in localStorage so saving always works (with or without
-// Supabase) and deleting one never touches a storage bucket.
-const SAVED_KEY = 'sv_saved_content';
+// they saved from a studio or the Library, plus uploads and stock media.
+// Signed in, a saved item is a `content_library` row with source 'saved' and no
+// storage file (storage_path ''), so it follows the account to any browser and
+// deleting it never touches a storage bucket. Signed out, it is kept in this
+// browser only (sv_saved_content).
+//   - The browser's signed-out list moves to the first account that signs in
+//     here (SAVED_OWNER_KEY records which one), once. Another account signing
+//     in on this browser later never sees it.
+//   - Items saved while signed in wait in sv_saved_content:<account> until the
+//     account has them, so a failed write is retried instead of lost.
+export const SAVED_KEY = 'sv_saved_content';
+export const SAVED_OWNER_KEY = 'sv_saved_owner';
+const pendingKey = (ownerId) => `${SAVED_KEY}:${ownerId}`;
+// Saved URLs known to be in the signed-in account (filled when Content is listed), for isSavedToContent.
+const accountUrls = new Set();
 
-function readSaved() {
-  try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; }
+function readList(key) {
+  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }
-function writeSaved(list) {
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch { /* storage full/blocked */ }
+function writeList(key, list) {
+  try { if (list.length) localStorage.setItem(key, JSON.stringify(list)); else localStorage.removeItem(key); } catch { /* storage full/blocked */ }
+}
+function notify() {
   try { window.dispatchEvent(new CustomEvent('sv:content-saved')); } catch { /* non-browser */ }
 }
+
+/** The signed-in account's id, or null (signed out, or no shared database). */
+function savedOwner() {
+  return isSupabaseConfigured() ? getClerkUserId() || null : null;
+}
+
+/** Hands this browser's signed-out list to `ownerId` if no account has claimed it yet. Synchronous. */
+function claimBrowserList(ownerId) {
+  let owner = null;
+  try { owner = localStorage.getItem(SAVED_OWNER_KEY); } catch { return; }
+  if (owner) return;
+  try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { return; }
+  const unowned = readList(SAVED_KEY);
+  if (!unowned.length) return;
+  const queued = readList(pendingKey(ownerId));
+  const seen = new Set(queued.map((i) => i.url));
+  writeList(pendingKey(ownerId), [...queued, ...unowned.filter((i) => i.url && !seen.has(i.url))]);
+  writeList(SAVED_KEY, []);
+}
+
+/** The list this browser shows for whoever is here now: the account's waiting items, or the signed-out list. */
+function localKey() {
+  const ownerId = savedOwner();
+  if (!ownerId) return SAVED_KEY;
+  claimBrowserList(ownerId);
+  return pendingKey(ownerId);
+}
+
+function readSaved() { return readList(localKey()); }
 
 function inferType(url, type) {
   if (type === 'video' || type === 'audio' || type === 'image' || type === 'pdf') return type;
@@ -28,14 +70,67 @@ function inferType(url, type) {
   return 'image';
 }
 
+const MIME_FOR = { video: 'video/mp4', audio: 'audio/mpeg', pdf: 'application/pdf', image: 'image/png' };
+
+/** A saved entry as a `content_library` row: no storage file, prompt in title, model in description. */
+export function savedRow(entry, ownerId) {
+  return {
+    filename: String(entry.filename || 'saved').slice(0, 200),
+    type: entry.type,
+    url: entry.url,
+    storage_path: '',
+    size: 0,
+    mime_type: MIME_FOR[entry.type] || 'application/octet-stream',
+    title: String(entry.prompt || '').slice(0, 2000),
+    description: String(entry.model || '').slice(0, 200),
+    source: 'saved',
+    uploaded_by: ownerId,
+    ...(entry.attribution ? { attribution: String(entry.attribution) } : {}),
+  };
+}
+
+/** A saved `content_library` row as the entry Content shows. */
+export function fromSavedRow(row) {
+  return { ...row, prompt: row.title || '', model: row.description || '' };
+}
+
+/** Writes `ownerId`'s waiting items to the account (skipping URLs it already has); each leaves the queue once written. */
+async function sendSaved(ownerId) {
+  const queued = readList(pendingKey(ownerId));
+  if (!queued.length) return true;
+  let ok = true;
+  try {
+    await primeSupabaseIdentity();
+    const { data: have, error } = await supabase.from('content_library').select('url')
+      .eq('uploaded_by', ownerId).eq('source', 'saved').in('url', queued.map((i) => i.url));
+    if (error) return false;
+    const present = new Set((have || []).map((r) => r.url));
+    const fresh = queued.filter((i) => !present.has(i.url));
+    if (fresh.length) {
+      const { error: insertError } = await supabase.from('content_library').insert(fresh.map((i) => savedRow(i, ownerId)));
+      if (insertError) { console.error('Failed to save to Content:', insertError); ok = false; }
+    }
+    if (ok) {
+      queued.forEach((i) => accountUrls.add(i.url));
+      const sent = new Set(queued.map((i) => i.url));
+      writeList(pendingKey(ownerId), readList(pendingKey(ownerId)).filter((i) => !sent.has(i.url)));
+    }
+  } catch (e) {
+    console.error('Failed to save to Content:', e);
+    ok = false;
+  }
+  return ok;
+}
+
 export function isSavedToContent(url) {
-  return readSaved().some((i) => i.url === url);
+  return accountUrls.has(url) || readSaved().some((i) => i.url === url);
 }
 
 /** Save a generation (or any media URL) to Content. Returns the saved entry. */
 export function saveToContent({ url, type, prompt = '', model = '', studio = '', filename, source = 'saved', attribution } = {}) {
   if (!url) return null;
-  const list = readSaved();
+  const key = localKey();
+  const list = readList(key);
   const existing = list.find((i) => i.url === url);
   if (existing) return existing;
   const kind = inferType(url, type);
@@ -52,20 +147,41 @@ export function saveToContent({ url, type, prompt = '', model = '', studio = '',
     created_at: new Date().toISOString(),
   };
   list.unshift(entry);
-  writeSaved(list);
+  writeList(key, list);
+  notify();
+  // Signed in: the account keeps it (the entry stays queued here until that write succeeds).
+  const ownerId = savedOwner();
+  if (ownerId && source === 'saved') void sendSaved(ownerId).then(notify);
   return entry;
 }
 
+/** Removes a saved item, from this browser and (signed in) from the account. */
 export function removeSavedContent(idOrUrl) {
-  writeSaved(readSaved().filter((i) => i.id !== idOrUrl && i.url !== idOrUrl));
+  const key = localKey();
+  const list = readList(key);
+  const gone = list.filter((i) => i.id === idOrUrl || i.url === idOrUrl);
+  writeList(key, list.filter((i) => !gone.includes(i)));
+  const ownerId = savedOwner();
+  const urls = new Set([...gone.map((i) => i.url), ...(String(idOrUrl).startsWith('local-') ? [] : [idOrUrl])]);
+  if (ownerId && urls.size) {
+    urls.forEach((u) => accountUrls.delete(u));
+    void (async () => {
+      try {
+        await primeSupabaseIdentity();
+        await supabase.from('content_library').delete().eq('uploaded_by', ownerId).eq('source', 'saved').in('url', [...urls]);
+      } catch { /* the page shows what is left on the next load */ }
+    })();
+  }
+  notify();
 }
 
 export async function listContentLibrary() {
-  const saved = readSaved();
   // Only the signed-in account's own rows (the table's policies also allow only those, see 20261210120000).
-  if (!isSupabaseConfigured()) return saved;
-  const ownerId = getClerkUserId();
-  if (!ownerId) return saved;
+  const ownerId = savedOwner();
+  if (!ownerId) return readList(SAVED_KEY);
+  claimBrowserList(ownerId);
+  await sendSaved(ownerId);
+  const waiting = readList(pendingKey(ownerId));
   const { data, error } = await supabase
     .from('content_library')
     .select('*')
@@ -74,11 +190,14 @@ export async function listContentLibrary() {
 
   if (error) {
     console.error('Failed to list content library:', error);
-    return saved;
+    return waiting;
   }
 
-  const seen = new Set(saved.map((i) => i.url));
-  return [...saved, ...(data || []).filter((i) => !seen.has(i.url))]
+  const rows = (data || []).map((r) => (r.source === 'saved' ? fromSavedRow(r) : r));
+  accountUrls.clear();
+  rows.filter((r) => r.source === 'saved').forEach((r) => accountUrls.add(r.url));
+  const seen = new Set(rows.map((i) => i.url));
+  return [...waiting.filter((i) => !seen.has(i.url)), ...rows]
     .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 }
 
@@ -221,7 +340,7 @@ export async function deleteFromContentLibrary(id) {
   // First, fetch the record to get the storage path
   const { data, error: fetchError } = await supabase
     .from('content_library')
-    .select('storage_path')
+    .select('storage_path, source, url')
     .eq('id', id)
     .single();
 
@@ -230,10 +349,12 @@ export async function deleteFromContentLibrary(id) {
     return;
   }
 
-  // Delete the file from storage
-  // Signed-in users' files are deleted on the server (see uploadService.deleteUploadedFiles); never throws.
-  const { deleteUploadedFiles } = await import('./uploadService.js');
-  await deleteUploadedFiles([data.storage_path]);
+  // A saved item has no file of ours: its link is the original result, which stays in the Library. Only uploads have a file to delete.
+  if (data.source !== 'saved' && data.storage_path) {
+    // Signed-in users' files are deleted on the server (see uploadService.deleteUploadedFiles); never throws.
+    const { deleteUploadedFiles } = await import('./uploadService.js');
+    await deleteUploadedFiles([data.storage_path]);
+  }
 
   // Delete the metadata record
   const { error: deleteError } = await supabase
@@ -245,4 +366,5 @@ export async function deleteFromContentLibrary(id) {
     console.error('Failed to delete from content library:', deleteError);
     throw deleteError;
   }
+  if (data.source === 'saved') accountUrls.delete(data.url);
 }
