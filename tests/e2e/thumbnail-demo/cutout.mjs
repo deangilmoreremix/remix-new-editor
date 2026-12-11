@@ -3,6 +3,7 @@
 //   node tests/e2e/thumbnail-demo/cutout.mjs --out /some/dir [--url http://localhost:3100]
 // Cuts the background out of a real portrait, checks the result is a PNG with real transparency around the edges and an opaque
 // subject in the middle, places it on a coloured background and on a website picture, and lists every network request made.
+// Passes only if the page made NO request outside this site except web fonts (MediaPipe's own usage-log call is blocked by the app).
 import fs from 'node:fs'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -38,5 +39,5 @@ save('cutout.png', r.cutPng); save('on-website.png', r.onShot); save('on-colour.
 const rep = { ms: r.ms, size: `${r.w}x${r.h}`, cornerAlpha: r.corners, centreAlpha: r.centre, clearShare: +r.clearShare.toFixed(3), solidShare: +r.solidShare.toFixed(3), nonLocalRequests: outside, pageErrors: errors };
 fs.writeFileSync(`${OUT}/cutout.json`, JSON.stringify(rep, null, 1)); console.log(JSON.stringify(rep, null, 1));
 await b.close();
-const ok = r.corners.every((a) => a < 40) && r.centre > 200 && r.clearShare > 0.1 && r.solidShare > 0.1 && outside.every((o) => /^https:\/\/odml\.pa\.googleapis\.com\/v1\/log/.test(o.url) && o.bodyBytes < 20000) && errors.length === 0;
+const ok = r.corners.every((a) => a < 40) && r.centre > 200 && r.clearShare > 0.1 && r.solidShare > 0.1 && outside.length === 0 && errors.length === 0;
 console.log(ok ? 'PASS: background removed locally' : 'FAIL'); process.exit(ok ? 0 : 1);

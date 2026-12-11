@@ -91,9 +91,19 @@ Rendering time only. Uploads, website discovery and hosting are not included and
 
 Production build (`vite build`) passes. The wider test run has two failures that also fail on the starting commit.
 
+## WebKit engine check (WebKitGTK, not Safari)
+
+`tests/e2e/thumbnail-demo/webkit.mjs` drives WebKitGTK 2.52 (the WebKit engine Safari is built on; installed from the Ubuntu archive with `webkit2gtk-driver`) through WebKitWebDriver under a virtual display. It is **not Safari**: Safari has its own media stack, codecs and release schedule, so this is engine evidence only.
+
+- **Passes:** all 30 templates exported as valid JPEG and PNG (checked by file signature); a valid GIF89a email GIF, 600x338, 24 frames, 741 KB, with its JPEG first-frame still; images load; Workers, OffscreenCanvas, `createImageBitmap`, `requestVideoFrameCallback`, FontFace, IndexedDB are present; best-frame search on a 12 s WebM made from a real photo with camera motion sampled 12 frames and picked the best 6.
+- **WebP is not produced** by this engine; the app falls back to JPEG, names the file `.jpg` and tells the person ("this browser cannot make WebP, so a JPEG was made"). All 30 fell back this way.
+- **H.264 MP4 does not play** in this WebKitGTK build (no codec plugins in the container), so the app says "Try an MP4 or WebM". WebM plays. Apple's Safari plays H.264 natively, so this is a limit of the test build, not a finding about Safari.
+- **Not covered in WebKit:** tooltips, drag-and-drop canvas editing, downloads through the browser's download UI, mobile layouts and bulk generation were run in Chromium only.
+
+
 ## Known limits
 
-- Firefox, Safari, Edge and mobile devices were not tested. Chromium only. A phone-width layout check against the real stylesheet was not run.
+- **Firefox: not tested** (the sandbox cannot download it: every Mozilla host is refused). **Safari: not tested**; WebKitGTK (the WebKit engine, not Safari) was tested, see the WebKit section above. Edge and real phones: not tested. Chromium phone/tablet widths were checked by emulation.
 - OPFS, WebCodecs and OpenCV.js were not added: canvas, `requestVideoFrameCallback`-free seeking and MediaPipe cover the need, and the spec says to use them only where required.
 - Export history lives in this browser only. Saved designs sync to the account in remix-new-editor; OpenHiggsBolt has no signed-in Supabase client in the designer, so there they stay in the browser.
 - Each prospect's link shows their own thumbnail as the landing page's video cover. This reuses the existing per-contact `image` value (stored on the contact's own row, picture only, no name or email), so no database change was needed. The page's social-share preview (page-meta) stays generic for personal links by design.
@@ -118,7 +128,7 @@ Per-template results (needs, optional assets, static and GIF export sizes, quali
 ## Free-processing and background-removal checks (real Chromium)
 
 - **No hosted or AI calls** (`tests/e2e/thumbnail-demo/credits.mjs`): all 30 templates were rendered as JPEG stills and three as email GIFs (with their JPEG first-frame still) through the real engine, while every network request the page made was recorded. 78 requests during the work: all to the local server (page code and the repo's own pictures), none to a function, API, storage or AI host, no non-GET request, no page error. This is a request check, not a read of the credit ledger.
-- **Presenter background removal** (`tests/e2e/thumbnail-demo/cutout.mjs`): the existing free cut-out tool (MediaPipe, model and runtime shipped under `/mediapipe/`) removed the background from a real 1024x1024 portrait in about 0.6 s. All four corners are fully transparent, the subject is fully opaque, about 49% of pixels clear and 50% solid. It was placed on a website picture and on a colour with no fringe. One side effect: MediaPipe makes a small usage-log POST (140 bytes, no picture) to `odml.pa.googleapis.com`; the picture itself is not sent anywhere. The test allows only that request, and only if it stays small.
+- **Presenter background removal** (`tests/e2e/thumbnail-demo/cutout.mjs`): the existing free cut-out tool (MediaPipe, model and runtime shipped under `/mediapipe/`) removed the background from a real 1024x1024 portrait in about 0.6 s. All four corners are fully transparent, the subject is fully opaque, about 49% of pixels clear and 50% solid. It was placed on a website picture and on a colour with no fringe. MediaPipe's engine tries to send a small usage-log request (a 140-byte protobuf POST, no picture) to `odml.pa.googleapis.com`; the app now answers that one host locally (`localAI/mediapipeTelemetry.ts`, called before MediaPipe loads in the cut-out and face loaders), so a cut-out makes no request outside this site. The check fails if any outside request (other than the page's web fonts) appears.
 - **Walkthrough plays inside the app** (production build served locally): the `#/thumbnail-demo` page loaded `/thumbnail-tour/tour.mp4` (H.264, 146 s, 1280x720) with its captions track, playback started and advanced past 2 s, and no request failed. The deployed Netlify preview was not reachable from here, so playback there is not checked.
 
 
