@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { useAuthConfig } from '@ohb/lib/authConfig'
+import { hasVideoRetiming } from '../preview/videoTiming'
 import {
   LipSyncCancelled, lipSyncDisclosure, lipSyncReadiness, runLipSync, toLipSyncModels,
   type LipSyncDeps, type LipSyncModel, type LipSyncStage,
@@ -35,7 +36,7 @@ async function loadModels() {
  * Uses the person's MuAPI credits, so it only ever starts from the Start button, after the cost note is on screen and they have ticked the confirmation.
  */
 export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, deps, models: modelsProp, apiKeyOverride }: Props): React.JSX.Element {
-  const { previewVideo, setPreviewVideo } = useDemoPersonalize()
+  const { previewVideo, setPreviewVideo, previewSettings } = useDemoPersonalize()
   const { apiKey: storedKey } = useAuthConfig()
   const apiKey = apiKeyOverride ?? storedKey ?? ''
   const [open, setOpen] = useState(false)
@@ -60,6 +61,10 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
   // show mouth movements that do not match what the video now plays, so it is not applied.
   const currentAudio = useRef<Blob | null>(audio)
   currentAudio.current = audio
+  // The returned video is played with the preview's trim and speed, so a result made from the whole video only lines up while both are untouched.
+  const retimed = previewSettings ? hasVideoRetiming(previewSettings) : false
+  const currentRetimed = useRef(retimed)
+  currentRetimed.current = retimed
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; abort.current?.abort() } }, [])
 
@@ -72,7 +77,7 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
   const model = useMemo(() => models.find((m) => m.id === modelId) ?? models[0], [models, modelId])
   useEffect(() => { if (model) { setModelId(model.id); setResolution((r) => (r && model.resolutions.includes(r) ? r : model.defaultResolution)) } }, [model])
 
-  const ready = lipSyncReadiness({ hasAudio: !!audio, sampleAudio, stale, videoUrl: previewVideo?.url, hasKey: !!apiKey })
+  const ready = lipSyncReadiness({ hasAudio: !!audio, sampleAudio, stale, videoUrl: previewVideo?.url, hasKey: !!apiKey, retimed })
   const running = stage !== null || starting
   const longer = speechSec != null && videoSec != null && speechSec > videoSec + 0.25
 
@@ -89,6 +94,7 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
       const r = await runLipSync(d, { apiKey, audio, videoUrl: previewVideo.url, model, resolution, signal: ctl.signal, onStage: setStage })
       if (!mounted.current) return
       if (currentUrl.current !== before.url) { setError('The video was changed while the lips were being matched, so that result was not applied. Start again on the video you want.'); return }
+      if (currentRetimed.current) { setError('The video was trimmed or its speed was changed while the lips were being matched, so that result was not applied. Reset the trim and speed, then start again.'); return }
       if (currentAudio.current !== speech) { setError('The speech was changed while the lips were being matched, so that result was not applied. Start again with the speech you want.'); return }
       original.current = before
       setPreviewVideo?.({ url: r.url, poster: null, title: `Lip-synced: ${before.title}`, kind: 'uploaded' })

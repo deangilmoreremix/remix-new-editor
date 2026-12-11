@@ -31,6 +31,7 @@ describe('lipSyncReadiness', () => {
     [{ videoUrl: null }, /Choose a video/],
     [{ videoUrl: 'blob:http://x/1' }, /Asset Library/],
     [{ videoUrl: 'http://cdn.test/v.mp4' }, /Asset Library/],
+    [{ retimed: true }, /trimmed or sped up/],
     [{ hasKey: false }, /MuAPI key/],
   ])('blocks %j', (patch, re) => {
     const r = lipSyncReadiness({ ...ok, ...patch })

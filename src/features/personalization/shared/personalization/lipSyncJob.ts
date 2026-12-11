@@ -39,6 +39,8 @@ export type LipSyncReadinessInput = {
   stale: boolean
   videoUrl?: string | null
   hasKey: boolean
+  /** The preview trims the start of the video or changes its speed. */
+  retimed?: boolean
 }
 
 /** Whether lip sync can start, and the plain reason when it cannot. The video must be at a public address: the provider fetches it itself. */
@@ -48,6 +50,7 @@ export function lipSyncReadiness(i: LipSyncReadinessInput): { ok: true } | { ok:
   if (i.stale) return { ok: false, reason: 'The script or details changed. Preview the speech again so the lips match what is said.' }
   if (!i.videoUrl) return { ok: false, reason: 'Choose a video in the Your video step first.' }
   if (!/^https:\/\//i.test(i.videoUrl)) return { ok: false, reason: 'This video only exists in your browser. Upload it to the Asset Library first, because the provider has to be able to fetch it.' }
+  if (i.retimed) return { ok: false, reason: 'This video is trimmed or sped up in the preview. Lip sync works from the whole original video, so the mouth movements would not line up with the speech. Reset the trim and speed in Your video first.' }
   if (!i.hasKey) return { ok: false, reason: 'Add your MuAPI key in Settings first. Lip sync runs on that account.' }
   return { ok: true }
 }
