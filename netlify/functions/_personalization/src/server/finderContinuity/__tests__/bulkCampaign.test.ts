@@ -81,6 +81,13 @@ describe('canReuse', () => {
     expect(canReuse(saved('deep', 1000, null), 'deep', NOW)).toBe(false)
     expect(canReuse(saved('deep', 1000, []), 'deep', NOW)).toBe(true)
   })
+  it('does not reuse the snapshot of a filtered run: a campaign reads everything', () => {
+    const filtered = { client_id: 'c', client: {}, saved_profile: { schemaVersion: 1, savedAt: iso(1000), depth: 'complete_profile', assets: [], sections: ['products'], categories: ['product'] } }
+    expect(canReuse(filtered, 'deep', NOW)).toBe(false)
+    expect(canReuse(filtered, 'complete_profile', NOW)).toBe(false)
+    expect(canReuse(filtered, 'complete_profile', NOW, { sections: ['products'], categories: ['product'] })).toBe(true)
+    expect(canReuse(saved('complete_profile', 1000), 'complete_profile', NOW)).toBe(true) // an unfiltered one still is
+  })
 })
 
 describe('drainTick: starting work', () => {

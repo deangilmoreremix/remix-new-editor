@@ -6,7 +6,7 @@
  * Pure logic with injected network calls so concurrency, cancel, retry and caching are testable.
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
-import { hostOf, isProfileStale, restoreAssetRefs, restoreProfile, type SavedAssetRef, type SavedBusinessProfile } from './savedProfile'
+import { coversRequest, hostOf, isProfileStale, restoreAssetRefs, restoreProfile, type RequestScope, type SavedAssetRef, type SavedBusinessProfile } from './savedProfile'
 import type { DiscoveryDepth } from './types'
 
 /** Proposed ceiling. Larger batches (100/250/500) stay off until measured on real sites. */
@@ -47,7 +47,7 @@ export function satisfiesDepth(saved: DiscoveryDepth | undefined, wanted: Exclud
 export function planBulk(
   targets: BulkTarget[],
   existing: ExistingClient[] = [],
-  opts: { refresh?: boolean; maxBatch?: number; now?: Date; depth?: Exclude<DiscoveryDepth, 'quick'> } = {},
+  opts: { refresh?: boolean; maxBatch?: number; now?: Date; depth?: Exclude<DiscoveryDepth, 'quick'>; scope?: RequestScope } = {},
 ): { items: BulkItem[]; overLimit: number } {
   const max = opts.maxBatch ?? BULK_MAX_BATCH
   const seen = new Set<string>()
@@ -63,8 +63,9 @@ export function planBulk(
       const sp = c.savedProfile
       // A profile saved before photo references existed is read once more so this business gets its own photos.
       // A saved profile is reused only when it is at least as deep as the depth asked for (the server queue applies the same rule): a Deep profile
-      // does not satisfy a Complete profile run, which reads more (brand fonts and colors, extra pages).
-      return sp && sp.host === host && restoreProfile(sp, c.website) && Array.isArray(sp.assets) && !isProfileStale(sp, opts.now) && satisfiesDepth(sp.depth, opts.depth ?? 'deep')
+      // does not satisfy a Complete profile run, which reads more (brand fonts and colors, extra pages). A snapshot of a filtered run (only some
+      // content asked for) is reused only for a request it covers, so a photos-only read never stands in for a full profile.
+      return sp && sp.host === host && restoreProfile(sp, c.website) && Array.isArray(sp.assets) && !isProfileStale(sp, opts.now) && satisfiesDepth(sp.depth, opts.depth ?? 'deep') && coversRequest(sp, opts.scope)
     })
     items.push(cached
       ? { target, host, status: 'cached', profile: restoreProfile(cached.savedProfile, cached.website), assets: restoreAssetRefs(cached.savedProfile, cached.website) }

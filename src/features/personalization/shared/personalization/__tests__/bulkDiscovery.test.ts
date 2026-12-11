@@ -52,6 +52,20 @@ describe('planBulk', () => {
     expect(status(complete, 'deep')).toBe('cached')
     expect(status(complete, 'complete_profile')).toBe('cached')
   })
+  it('does not reuse the snapshot of a filtered run for a request that asks for everything', () => {
+    // The reproduction: Complete discovery with only product images, saved, then a full-profile campaign.
+    const now = new Date('2026-12-09T00:00:00Z')
+    const at = new Date('2026-12-08T00:00:00Z')
+    const photo = { id: 'a', category: 'product', url: 'https://biz1.example/p.jpg', sourcePage: 'https://biz1.example/' } as never
+    const photosOnly = snapshotProfile(prof, 'complete_profile', 'biz1.example', at, [photo], { sections: ['products'], categories: ['product'] })!
+    const full = snapshotProfile(prof, 'complete_profile', 'biz1.example', at, [photo])!
+    const status = (saved: typeof full, scope?: { sections?: string[]; categories?: string[] }) =>
+      planBulk([t(1)], [{ website: 'biz1.example', savedProfile: saved }], { now, depth: 'complete_profile', scope }).items[0].status
+    expect(status(photosOnly)).toBe('queued') // read again: contact, services and branding were never read
+    expect(status(photosOnly, { sections: ['products'], categories: ['product'] })).toBe('cached') // the same filtered request is met
+    expect(status(full)).toBe('cached')
+    expect(status(full, { sections: ['products'] })).toBe('cached')
+  })
   it('reads a business once more when its saved profile has no photo references yet, then reuses it', () => {
     const now = new Date('2026-12-09T00:00:00Z')
     const before = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-12-08T00:00:00Z'))!

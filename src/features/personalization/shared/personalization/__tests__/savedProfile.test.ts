@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diffProfiles, hostOf, isProfileStale, restoreProfile, sanitizeProfile, snapshotForSave, snapshotProfile } from '../savedProfile'
+import { coversRequest, diffProfiles, hostOf, isProfileStale, restoreProfile, sanitizeProfile, sanitizeScope, snapshotForSave, snapshotProfile } from '../savedProfile'
 
 const src = { source_url: 'https://acme.example/p' }
 const profile = { name: 'Acme', products: [{ name: 'Faucet', price: '$49', ...src }], offers: [{ text: '20% off', ...src }] }
@@ -75,5 +75,37 @@ describe('snapshotForSave', () => {
   it('keeps what was saved when there is no profile on screen', () => {
     expect(snapshotForSave(null, null, 'deep', 'https://bella.com', old)).toBe(old)
     expect(snapshotForSave(null, null, 'deep', 'https://bella.com', null)).toBeNull()
+  })
+})
+
+describe('what a run asked for', () => {
+  const photo = { id: 'a', category: 'product', url: 'https://bella.com/p.jpg', sourcePage: 'https://bella.com/' } as never
+  it('is not recorded for a run that read everything, and is recorded for a filtered one', () => {
+    const everything = snapshotProfile(profile, 'complete_profile', 'bella.com', new Date(), [photo], { sections: [], categories: [] })!
+    expect('sections' in everything).toBe(false)
+    expect('categories' in everything).toBe(false)
+    const photosOnly = snapshotProfile(profile, 'complete_profile', 'bella.com', new Date(), [photo], { sections: ['products'], categories: ['product'] })!
+    expect(photosOnly.sections).toEqual(['products'])
+    expect(photosOnly.categories).toEqual(['product'])
+  })
+  it('a filtered snapshot does not cover a request for everything, or for something it did not read', () => {
+    const photosOnly = { sections: ['products'], categories: ['product'] }
+    expect(coversRequest(photosOnly, {})).toBe(false) // a full-profile campaign asks for everything
+    expect(coversRequest(photosOnly, undefined)).toBe(false)
+    expect(coversRequest(photosOnly, { sections: ['contact'] })).toBe(false)
+    expect(coversRequest(photosOnly, { sections: ['products'], categories: ['product'] })).toBe(true)
+  })
+  it('an unfiltered snapshot covers any request, including a filtered one', () => {
+    expect(coversRequest({}, {})).toBe(true)
+    expect(coversRequest({}, { sections: ['offers'], categories: ['logo'] })).toBe(true)
+    expect(coversRequest(null, { sections: ['offers'] })).toBe(true)
+  })
+  it('keeps only plain short names, so a pasted value cannot smuggle anything in', () => {
+    expect(sanitizeScope({ sections: ['products', 'products', '<script>', 'x'.repeat(80), 7], categories: 'logo' })).toEqual({ sections: ['products'] })
+    expect(sanitizeScope(null)).toEqual({})
+  })
+  it('saving a filtered run records it, so the saved copy is not mistaken for a full profile later', () => {
+    const saved = snapshotForSave(profile, null, 'complete_profile', 'bella.com', null, new Date(), [photo], { sections: ['products'], categories: ['product'] })!
+    expect(coversRequest(saved, {})).toBe(false)
   })
 })

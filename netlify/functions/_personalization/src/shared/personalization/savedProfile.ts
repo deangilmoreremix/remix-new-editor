@@ -49,7 +49,42 @@ export interface SavedBusinessProfile {
   profile: BeamBusinessProfile
   /** Present once a run has looked at the photos (possibly empty). Older saved profiles have none. */
   assets?: SavedAssetRef[]
+  /**
+   * What the run asked for, kept only when it asked for part of the website: the business-profile sections and the photo kinds.
+   * Absent means everything was asked for. A snapshot of a filtered run is never reused for a request it does not cover.
+   */
+  sections?: string[]
+  categories?: string[]
 }
+
+/** The part of a website a discovery run was asked to read. Empty or absent means everything. */
+export interface RequestScope { sections?: readonly string[]; categories?: readonly string[] }
+
+const SCOPE_NAME = /^[a-z][a-z_]{0,39}$/
+const scopeList = (input: unknown): string[] => {
+  if (!Array.isArray(input)) return []
+  const seen = new Set<string>()
+  for (const v of input) if (typeof v === 'string' && SCOPE_NAME.test(v)) { seen.add(v); if (seen.size >= 30) break }
+  return [...seen]
+}
+
+/** The scope to store: only the dimensions that were narrowed, each a short list of plain names. Nothing for a run that asked for everything. */
+export function sanitizeScope(input: unknown): { sections?: string[]; categories?: string[] } {
+  const r = input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
+  const sections = scopeList(r.sections)
+  const categories = scopeList(r.categories)
+  return { ...(sections.length ? { sections } : {}), ...(categories.length ? { categories } : {}) }
+}
+
+const dimensionCovers = (saved: readonly string[] | undefined, wanted: readonly string[] | undefined): boolean => {
+  if (!saved || saved.length === 0) return true // the saved run read everything
+  if (!wanted || wanted.length === 0) return false // asking for everything is not met by part of it
+  return wanted.every((w) => saved.includes(w))
+}
+
+/** Whether a saved snapshot read at least what a new request asks for. A snapshot of a filtered run does not satisfy a wider request. */
+export const coversRequest = (saved: RequestScope | null | undefined, wanted?: RequestScope | null): boolean =>
+  dimensionCovers(saved?.sections, wanted?.sections) && dimensionCovers(saved?.categories, wanted?.categories)
 
 /** The most photo references kept per business. */
 export const MAX_ASSET_REFS = 40
@@ -158,6 +193,7 @@ export function snapshotProfile(
   website: string | undefined,
   now: Date = new Date(),
   assets?: readonly SavedAssetRef[] | null,
+  scope?: RequestScope | null,
 ): SavedBusinessProfile | null {
   const host = hostOf(website)
   const clean = sanitizeProfile(profile)
@@ -165,7 +201,7 @@ export function snapshotProfile(
   if (!clean || depth === 'quick' || !host) return null
   const refs = sanitizeAssetRefs(assets)
   // An empty list is kept when the run looked at the photos (nothing usable found), so it is not read again for nothing.
-  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean, ...(assets != null ? { assets: refs } : {}) }
+  return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean, ...(assets != null ? { assets: refs } : {}), ...sanitizeScope(scope) }
 }
 
 /** The photo references stored with a saved business, only when they belong to this website. */

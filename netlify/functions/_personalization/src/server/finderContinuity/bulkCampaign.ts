@@ -10,7 +10,7 @@
  *
  * It only gathers information. It never makes a video and never spends an AI credit.
  */
-import { SAVED_PROFILE_SCHEMA_VERSION, hostOf, isProfileStale, refsFromAssets, snapshotProfile } from '../../shared/personalization/savedProfile'
+import { SAVED_PROFILE_SCHEMA_VERSION, coversRequest, hostOf, isProfileStale, refsFromAssets, snapshotProfile, type RequestScope } from '../../shared/personalization/savedProfile'
 import { normalizeBeamAsset } from '../discoveryBeamPoll'
 import type { BeamJobStatus } from '../discoveryBeamClient'
 
@@ -137,12 +137,14 @@ async function existingProfile(deps: DrainDeps, item: QueueItem): Promise<Existi
 }
 
 /** A fresh saved profile that is at least as deep as the campaign asks for needs no new crawl. */
-export function canReuse(existing: ExistingProfileRow | null, depth: CampaignDepth, now: Date): boolean {
-  const sp = existing?.saved_profile as { schemaVersion?: number; savedAt?: string; depth?: string; assets?: unknown } | null | undefined
+export function canReuse(existing: ExistingProfileRow | null, depth: CampaignDepth, now: Date, scope?: RequestScope): boolean {
+  const sp = existing?.saved_profile as { schemaVersion?: number; savedAt?: string; depth?: string; assets?: unknown; sections?: string[]; categories?: string[] } | null | undefined
   if (!sp || sp.schemaVersion !== SAVED_PROFILE_SCHEMA_VERSION || typeof sp.savedAt !== 'string') return false
   // A profile saved before photo references existed is read once more so each business gets its own photos.
   if (!Array.isArray(sp.assets)) return false
   if (isProfileStale({ savedAt: sp.savedAt }, now)) return false
+  // A snapshot of a filtered run (only some content asked for) does not stand in for a wider request. A campaign reads everything.
+  if (!coversRequest(sp, scope)) return false
   return depth === 'deep' ? sp.depth === 'deep' || sp.depth === 'complete_profile' : sp.depth === 'complete_profile'
 }
 

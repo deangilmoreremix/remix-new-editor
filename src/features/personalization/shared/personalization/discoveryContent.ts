@@ -49,6 +49,12 @@ export function resolveContentSelection(ids: readonly string[]): DiscoverySelect
   }
 }
 
+/** What a checklist choice reads, in the form a saved profile records it. Nothing is narrowed when the choice is "everything". */
+export function scopeOfSelection(ids: readonly string[]): { sections: string[]; categories: string[] } {
+  const sel = resolveContentSelection(ids)
+  return { sections: sel.profileSections, categories: sel.categories }
+}
+
 /** Short summary under the checklist: "3 of 12 selected" / "Everything". */
 export function selectionSummary(ids: readonly string[]): string {
   const n = CONTENT_CATEGORIES.filter((c) => ids.includes(c.id)).length
