@@ -37,19 +37,40 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('all')
   const [limit, setLimit] = useState(PAGE)
+  // An add downloads the item first: only one at a time, and a failure is shown, never swallowed.
+  const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState<string | null>(null)
+  const addItem = async (id: string, placement: 'overlay' | 'intro' | 'outro') => {
+    if (adding) return
+    setAdding(true)
+    setAddError(null)
+    try {
+      await addLibraryAnimation(id, placement)
+    } catch {
+      setAddError('That animation could not be loaded. Check your connection and try again.')
+    } finally {
+      setAdding(false)
+    }
+  }
   const [textKeys, setTextKeys] = useState<Record<string, TextKey[]>>({})
 
   // The library list is large, so it is only loaded when this panel opens.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [loadTry, setLoadTry] = useState(0)
   useEffect(() => {
     let cancelled = false
+    setLoadFailed(false)
     void import('../../../../../data/libraryDesigns.json').then((m) => {
       if (cancelled) return
       setItems((m.default as PickItem[]).map(({ id, name, group: g, mode, poster }) => ({ id, name, group: g, mode, poster })))
+    }).catch(() => {
+      // A failed chunk (stale deploy, flaky network) must not leave the panel on "Loading…" for ever.
+      if (!cancelled) setLoadFailed(true)
     })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [loadTry])
 
   const added = previewSettings.libraryAnimations ?? []
 
@@ -171,8 +192,15 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
           </button>
         ))}
       </div>
-      {items === null ? <p style={hintStyle}>Loading the library…</p> : null}
+      {items === null && !loadFailed ? <p style={hintStyle}>Loading the library…</p> : null}
+      {items === null && loadFailed ? (
+        <p role="alert" data-testid="library-load-failed" style={{ ...hintStyle, color: C.danger }}>
+          The animation library could not be loaded.{' '}
+          <button type="button" onClick={() => setLoadTry((n) => n + 1)} style={{ ...secondaryButtonStyle, minHeight: 24, fontSize: 10, padding: '0 8px' }}>Try again</button>
+        </p>
+      ) : null}
       {full ? <p style={hintStyle}>You can add up to {MAX_LIBRARY_ANIMATIONS} library animations.</p> : null}
+      {addError ? <p role="alert" data-testid="library-add-error" style={{ ...hintStyle, color: C.danger }}>{addError}</p> : null}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
         {shown.map((i) => (
           <div key={i.id} data-testid="library-card" style={{ border: `1px solid ${C.border ?? '#e4e4e7'}`, borderRadius: 8, overflow: 'hidden', display: 'grid' }}>
@@ -184,15 +212,15 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
                 {i.mode === 'standalone' ? ' · full frame' : ''}
               </span>
               {i.mode === 'overlay' ? (
-                <button type="button" data-testid="library-animation-add" disabled={full} style={secondaryButtonStyle} onClick={() => void addLibraryAnimation(i.id, 'overlay')}>
+                <button type="button" data-testid="library-animation-add" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'overlay')}>
                   + Add
                 </button>
               ) : (
                 <div style={{ display: 'flex', gap: 4 }}>
-                  <button type="button" data-testid="library-animation-add-intro" disabled={full} style={secondaryButtonStyle} onClick={() => void addLibraryAnimation(i.id, 'intro')}>
+                  <button type="button" data-testid="library-animation-add-intro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'intro')}>
                     + Intro
                   </button>
-                  <button type="button" data-testid="library-animation-add-outro" disabled={full} style={secondaryButtonStyle} onClick={() => void addLibraryAnimation(i.id, 'outro')}>
+                  <button type="button" data-testid="library-animation-add-outro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'outro')}>
                     + Outro
                   </button>
                 </div>

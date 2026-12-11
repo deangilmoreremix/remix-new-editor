@@ -182,6 +182,8 @@ export function PersonalizationPlayer(
     // The project's own inputProps, never the viewing-only adjustments: the capture matches the download.
     const result = await captureCompositionFrame({ inputProps: captureProps(), applyViewerAdjustments: includedNow(), frame: toVideoFrame(ref.current?.getCurrentFrame?.() ?? frame, introFrames, baseFrames), signal: controller.signal })
     if (!result.ok) { setCapture({ busy: false, message: result.error }); return }
+    // A cancel that arrived while the frame was drawing must not still copy or download it.
+    if (controller.signal.aborted) { setCapture({ busy: false, message: 'Capture cancelled.' }); return }
     try {
       if (mode === 'copy') {
         const ClipItem = (globalThis as { ClipboardItem?: new (items: Record<string, Blob>) => unknown }).ClipboardItem
@@ -231,6 +233,8 @@ export function PersonalizationPlayer(
       // A cancel during the last frame must not still produce a download.
       if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
       const blob = await encodeFrames(frames, size.width, size.height, plan.fps)
+      // Cancelling while the GIF was encoding must not still download it.
+      if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

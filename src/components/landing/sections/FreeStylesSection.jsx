@@ -119,7 +119,7 @@ const PILL_OFF = 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[
 
 let playing = null;
 function stopSound() {
-  if (playing) { playing.audio.pause(); playing.button.textContent = 'Play'; playing.button.setAttribute('aria-pressed', 'false'); playing = null; }
+  if (playing) { playing.audio.removeEventListener('ended', playing.onEnded); playing.audio.pause(); playing.button.textContent = 'Play'; playing.button.setAttribute('aria-pressed', 'false'); playing = null; }
 }
 
 function createSoundCard(sound) {
@@ -141,8 +141,10 @@ function createSoundCard(sound) {
     if (playing && playing.button === button) { stopSound(); return; }
     stopSound();
     const audio = new Audio(sound.audio);
-    audio.addEventListener('ended', stopSound);
-    playing = { audio, button };
+    // Only THIS sound's own end stops it: a late 'ended' from a sound that was already replaced must not stop the new one.
+    const onEnded = () => { if (playing && playing.audio === audio) stopSound(); };
+    audio.addEventListener('ended', onEnded);
+    playing = { audio, button, onEnded };
     button.textContent = 'Stop';
     button.setAttribute('aria-pressed', 'true');
     // A rejection of a sound that is no longer the active one (it was paused for another) must not stop the new sound.

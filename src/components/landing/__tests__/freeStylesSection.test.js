@@ -120,7 +120,7 @@ describe('Made free in your browser landing section', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
     const played = [];
-    globalThis.Audio = class { constructor(src) { this.src = src; } addEventListener() {} play() { played.push(this.src); return Promise.resolve(); } pause() {} };
+    globalThis.Audio = class { constructor(src) { this.src = src; } addEventListener() {} removeEventListener() {} play() { played.push(this.src); return Promise.resolve(); } pause() {} };
     s.querySelector('[data-tab="sounds"]').click();
     const first = s.querySelector('article[data-look] button');
     first.click();
@@ -138,6 +138,7 @@ describe('Made free in your browser landing section', () => {
     globalThis.Audio = class {
       constructor(src) { this.src = src; this.paused = false; audios.push(this); }
       addEventListener() {}
+      removeEventListener() {}
       pause() { this.paused = true; }
       play() { return audios.length === 1 ? new Promise((_, reject) => { rejectFirst = reject; }) : Promise.resolve(); }
     };

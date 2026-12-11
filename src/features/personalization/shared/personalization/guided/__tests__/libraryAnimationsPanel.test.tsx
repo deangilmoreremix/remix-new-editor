@@ -43,10 +43,19 @@ describe('LibraryAnimationsPanel', () => {
     const { add } = setup()
     await waitFor(() => expect(screen.getAllByTestId('library-group').some((g) => /^Charts/.test(g.textContent ?? ''))).toBe(true))
     fireEvent.click(screen.getAllByTestId('library-group').find((g) => /^Charts/.test(g.textContent ?? ''))!)
+    // One add at a time: the next button is live again once the first has finished.
     fireEvent.click(screen.getAllByTestId('library-animation-add-intro')[0])
+    await waitFor(() => expect((screen.getAllByTestId('library-animation-add-outro')[0] as HTMLButtonElement).disabled).toBe(false))
     fireEvent.click(screen.getAllByTestId('library-animation-add-outro')[0])
     expect(add).toHaveBeenNthCalledWith(1, expect.any(String), 'intro')
     expect(add).toHaveBeenNthCalledWith(2, expect.any(String), 'outro')
+  })
+  it('tells the customer when an animation could not be loaded instead of doing nothing', async () => {
+    const { add } = setup()
+    add.mockRejectedValueOnce(new Error('library-item-unavailable'))
+    await waitFor(() => expect(screen.getAllByTestId('library-animation-add').length).toBeGreaterThan(1))
+    fireEvent.click(screen.getAllByTestId('library-animation-add')[0])
+    await waitFor(() => expect(screen.getByTestId('library-add-error').textContent).toMatch(/could not be loaded/))
   })
   it('filters by search and shows more on request', async () => {
     setup()

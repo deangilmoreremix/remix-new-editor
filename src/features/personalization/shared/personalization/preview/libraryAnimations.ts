@@ -298,6 +298,8 @@ export async function addLibraryAnimationsToVideo(
       ...(options.videoCodec ? { videoCodec: options.videoCodec } : {}),
       ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
       ...(options.muted !== undefined ? { muted: options.muted } : {}),
+      // Every animation here was asked for by the customer: a failure to draw one is an error, never a silent gap.
+      strictCode: true,
       quality: size.height > 1200 ? '4k' : '1080p',
       onProgress: (p: number) => options.onProgress?.(Math.min(1, Math.max(0, Number(p) || 0))),
       signal: options.signal,
@@ -363,7 +365,7 @@ export async function compositeLibraryOverStill(
     const { blob: jpeg, codeErrors } = (await renderStill(model, frame)) as { blob: Blob; codeErrors?: Record<string, unknown> }
     if (signal?.aborted) return cancelled
     // A block that could not load (a missing file, a failed script) is reported here, not thrown: never save an image without its animation.
-    const fatal = Object.values(codeErrors ?? {}).map(String).filter((m) => m.startsWith('[hyperframes:error] ')).map((m) => m.replace('[hyperframes:error] ', ''))
+    const fatal = Object.values(codeErrors ?? {}).map(String).filter((m) => !m.startsWith('[hyperframes:note] ')).map((m) => m.replace('[hyperframes:error] ', ''))
     if (fatal.length) return { ok: false, error: `The animations could not be drawn on the frame: ${fatal.join(' ')}` }
     const bitmap = await createImageBitmap(jpeg)
     const w = Math.max(2, Math.round((size.width * scale) / 2) * 2)

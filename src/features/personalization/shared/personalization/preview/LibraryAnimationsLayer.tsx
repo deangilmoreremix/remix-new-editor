@@ -45,6 +45,9 @@ export function LibraryAnimationsLayer({ animations, width, height, fps, frame, 
         previewRef.current.frame(frameRef.current)
         pendingModelRef.current = null
       }
+    }).catch((error: unknown) => {
+      // A failed chunk load leaves no animation layer; say so in the console instead of an unhandled rejection.
+      if (!cancelled) console.warn('[library-animations] the preview frame could not load', error)
     })
     return () => {
       cancelled = true
@@ -57,7 +60,13 @@ export function LibraryAnimationsLayer({ animations, width, height, fps, frame, 
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const model = await libraryPreviewModel(animations, { width, height, fps, durationInFrames })
+      let model: Awaited<ReturnType<typeof libraryPreviewModel>>
+      try {
+        model = await libraryPreviewModel(animations, { width, height, fps, durationInFrames })
+      } catch (error) {
+        if (!cancelled) console.warn('[library-animations] the preview could not be prepared', error)
+        return
+      }
       if (cancelled) return
       // The frame may still be loading, however long that takes: keep the latest model and it is sent the moment the frame exists.
       if (!previewRef.current) {

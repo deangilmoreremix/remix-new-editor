@@ -62,6 +62,12 @@ describe('library animation layers and export pass', () => {
     expect(options.muted).toBe(true)
   })
 
+  it('asks the runner to treat ANY animation failure as fatal (a motion graphic that fails must not leave a silent gap)', async () => {
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/mp4' }))
+    await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 })
+    expect((exportModel.mock.calls.at(-1)![1] as { strictCode?: boolean }).strictCode).toBe(true)
+  })
+
   it('leaves the audio choice to the renderer when the caller gives none', async () => {
     exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/mp4' }))
     await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 })
@@ -211,6 +217,16 @@ describe('overlays stay inside the personalized video', () => {
       const result = await compositeLibraryOverStill(new Blob(['p'], { type: 'image/png' }), settings, size, 0)
       expect(result).toMatchObject({ ok: false })
       expect((result as { error: string }).error).toMatch(/could not be loaded/)
+    })
+
+    it('also fails the capture for an animation error that carries no prefix (a motion graphic), but not for a note', async () => {
+      renderStill.mockResolvedValueOnce({ blob: new Blob(['j'], { type: 'image/jpeg' }), codeErrors: { mg: 'Unexpected token in animation code' } })
+      const failed = await compositeLibraryOverStill(new Blob(['p'], { type: 'image/png' }), settings, size, 0)
+      expect(failed).toMatchObject({ ok: false })
+      expect((failed as { error: string }).error).toMatch(/Unexpected token/)
+      renderStill.mockResolvedValueOnce({ blob: new Blob(['j'], { type: 'image/jpeg' }), codeErrors: { a: '[hyperframes:note] Used the fallback font.' } })
+      const noted = await compositeLibraryOverStill(new Blob(['p'], { type: 'image/png' }), settings, size, 0)
+      expect((noted as { error?: string }).error ?? '').not.toMatch(/fallback font/)
     })
 
     it('stops before drawing when the capture was cancelled', async () => {

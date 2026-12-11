@@ -63,7 +63,7 @@ export async function inlineLocalMedia(model) {
  * Render `model` to a video Blob.
  * @returns {Promise<Blob>}
  */
-export async function exportModel(model, { container = 'mp4', videoCodec, audioCodec, muted, quality = '1080p', videoBitrate, onProgress, signal } = {}) {
+export async function exportModel(model, { container = 'mp4', videoCodec, audioCodec, muted, strictCode, quality = '1080p', videoBitrate, onProgress, signal } = {}) {
   const r = ensureRunner();
   const payload = await inlineLocalMedia(model);
   await r.ready;
@@ -90,7 +90,7 @@ export async function exportModel(model, { container = 'mp4', videoCodec, audioC
     const onAbort = () => r.iframe.contentWindow?.postMessage({ type: 'cancel', id }, '*');
     window.addEventListener('message', onMsg);
     signal?.addEventListener('abort', onAbort, { once: true });
-    r.iframe.contentWindow.postMessage({ type: 'render', id, model: payload, options: { container, ...(videoCodec ? { videoCodec } : {}), ...(audioCodec !== undefined ? { audioCodec } : {}), ...(typeof muted === 'boolean' ? { muted } : {}), quality, ...(Number.isFinite(videoBitrate) ? { videoBitrate } : {}) } }, '*');
+    r.iframe.contentWindow.postMessage({ type: 'render', id, model: payload, options: { container, ...(videoCodec ? { videoCodec } : {}), ...(audioCodec !== undefined ? { audioCodec } : {}), ...(typeof muted === 'boolean' ? { muted } : {}), ...(strictCode ? { strictCode: true } : {}), quality, ...(Number.isFinite(videoBitrate) ? { videoBitrate } : {}) } }, '*');
   });
 }
 

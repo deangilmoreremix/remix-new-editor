@@ -6759,7 +6759,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const epoch = sessionEpochRef.current
     const { resolveLibraryItem, brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
     const item = await resolveLibraryItem(blockId)
-    if (!item || epoch !== sessionEpochRef.current) return
+    if (epoch !== sessionEpochRef.current) return
+    // Nothing to add: the item is gone, or its catalog could not be downloaded. The caller says so; it is never a silent no-op.
+    if (!item) throw new Error('library-item-unavailable')
     markSessionStarted()
     setPreviewSettings((prev) => {
       const current = prev.libraryAnimations ?? []
