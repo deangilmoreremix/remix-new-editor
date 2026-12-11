@@ -67,3 +67,14 @@ describe('ThumbnailDesigner opening tab', () => {
     expect(screen.getByRole('tab', { name: 'Personalize' }).getAttribute('aria-selected')).toBe('false')
   })
 })
+
+describe('ThumbnailDesigner saved designs', () => {
+  it('opening a saved design switches from Personalize to Layers', async () => {
+    mount()
+    expect(screen.getByRole('tab', { name: 'Personalize' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.change(screen.getByLabelText('Design name'), { target: { value: 'Kept one' } })
+    fireEvent.click(screen.getByText('Save'))
+    fireEvent.click(await screen.findByTitle('Open this version', {}, { timeout: 5000 }))
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Layers' }).getAttribute('aria-selected')).toBe('true'))
+  })
+})

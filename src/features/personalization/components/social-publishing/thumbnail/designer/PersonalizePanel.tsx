@@ -73,6 +73,11 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const panelId = (v: 'layouts' | 'details') => `${uid}-panel-${v}`;
   const tabRefs = useRef<Record<'layouts' | 'details', HTMLButtonElement | null>>({ layouts: null, details: null });
   // WAI-ARIA tabs: Left/Right/Home/End move between the two views and focus follows.
+  // In-panel buttons hide the panel that holds them, so focus moves to the tab for the view they open.
+  const goTo = (v: 'layouts' | 'details') => {
+    setView(v);
+    setTimeout(() => tabRefs.current[v]?.focus(), 0);
+  };
   const onTabKey = (e: React.KeyboardEvent) => {
     const order: Array<'layouts' | 'details'> = ['layouts', 'details'];
     const i = order.indexOf(view);
@@ -190,11 +195,11 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         <button type="button" role="tab" ref={(el) => { tabRefs.current.details = el; }} id={tabId('details')} aria-controls={panelId('details')} tabIndex={view === 'details' ? 0 : -1} aria-selected={view === 'details'} onKeyDown={onTabKey} onClick={() => setView('details')} className="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(view === 'details')}>2. Contact details{hasAny ? ` · ${Object.values(form).filter(Boolean).length + Object.keys(pics).length} added` : ''}</button>
       </div>
       {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
-      {notice && <p role="status" className="text-[10px] text-amber-200">{notice} <button type="button" onClick={() => setView('details')} className="underline">Add details</button></p>}
+      {notice && <p role="status" className="text-[10px] text-amber-200">{notice} <button type="button" onClick={() => goTo('details')} className="underline">Add details</button></p>}
       {applied && <p role="status" data-testid="personalize-applied" className="text-[10px] text-emerald-300">{applied}</p>}
 
       <div role="tabpanel" id={panelId('layouts')} aria-labelledby={tabId('layouts')} hidden={view !== 'layouts'} className="space-y-2">
-        {!hasAny && <p className="text-[10px] text-white/45">Previews use sample details. <button type="button" onClick={() => setView('details')} className="underline">Add your contact</button> to see their name, logo and website on each layout.</p>}
+        {!hasAny && <p className="text-[10px] text-white/45">Previews use sample details. <button type="button" onClick={() => goTo('details')} className="underline">Add your contact</button> to see their name, logo and website on each layout.</p>}
         <div className="space-y-1.5">
         <div className="relative mb-2"><Search size={12} className="absolute left-2 top-2 text-white/40" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: restaurant, website, offer…" aria-label="Search templates" className="w-full rounded-lg py-1.5 pl-7 pr-2 text-[11px]" style={inputStyle} /></div>
         <div className="mb-2 flex flex-wrap gap-1" role="radiogroup" aria-label="Template category">
@@ -248,7 +253,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         ))}
       </div>
 
-        <button type="button" onClick={() => setView('layouts')} className="rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(true)}>Back to layouts</button>
+        <button type="button" onClick={() => goTo('layouts')} className="rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(true)}>Back to layouts</button>
       </div>
     </div>
   );

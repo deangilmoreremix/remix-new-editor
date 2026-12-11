@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import PersonalizePanel from '../PersonalizePanel'
 import QualityPanel from '../QualityPanel'
 import { compileThumbnail, TEMPLATES, SAMPLE_DATA } from '../personalized'
@@ -79,6 +79,18 @@ describe('Personalize panel tabs', () => {
     render(<><PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} /><PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} /></>)
     const ids = screen.getAllByRole('tab', { name: /Choose a layout/ }).map((t) => t.id)
     expect(new Set(ids).size).toBe(2)
+  })
+})
+
+describe('Personalize panel focus', () => {
+  it('moves focus to the tab it opens when an in-panel button switches views', async () => {
+    render(<PersonalizePanel width={1280} height={720} measure={measure} onApply={() => {}} />)
+    const layouts = screen.getByRole('tab', { name: /Choose a layout/ })
+    const details = screen.getByRole('tab', { name: /Contact details/ })
+    fireEvent.click(screen.getByRole('button', { name: 'Add your contact' }))
+    await waitFor(() => expect(document.activeElement).toBe(details))
+    fireEvent.click(screen.getByRole('button', { name: 'Back to layouts' }))
+    await waitFor(() => expect(document.activeElement).toBe(layouts))
   })
 })
 
