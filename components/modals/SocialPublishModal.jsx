@@ -1566,7 +1566,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
                 Time zone: {(() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return 'UTC'; } })()}
                 {(() => {
                   const at = resolveScheduleTime(scheduleMode, customWhen);
-                  return at ? ` · ${at.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short' })}` : '';
+                  return at ? ` · ${at.toLocaleString([], { dateStyle: 'medium', timeStyle: 'long' })}` : '';
                 })()}
               </div>
               <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, cursor: 'pointer' }}>

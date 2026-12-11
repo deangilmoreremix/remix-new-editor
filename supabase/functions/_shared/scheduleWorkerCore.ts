@@ -468,6 +468,8 @@ export async function runWorkerPass(db: WorkerDb, d: PassDeps): Promise<PassSumm
       if (note) { try { await db.notify(note); } catch { /* notifications never affect publishing */ } }
       if (submitting && d.spacingMs) await d.sleep(d.spacingMs);
     }
+    // Out of time, or MuAPI asked for a pause: stop claiming. (Handed-back rows must not be claimed again in this same run.)
+    if (summary.stoppedEarly) break;
   }
 
   summary.keysDeleted = await db.sweepKeys();
