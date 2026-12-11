@@ -354,6 +354,18 @@ describe('imported (unverified) providers from the upstream list', () => {
     expect(isUnreplacedMergeTag('{x}')).toBe(false)
     expect(isUnreplacedMergeTag('$5$')).toBe(false)
   })
+
+  it('the short-wrapper guard also covers providers verified from vendor docs', () => {
+    const byKey = (k: string) => EMAIL_PROVIDERS.find((p) => p.key === k)
+    // short wrappers (sitecore $..$, mailwizz [..]) are vendor-docs providers: ordinary values must not be flagged
+    expect(byKey('sitecore')?.source).toBe('vendor-docs')
+    expect(byKey('mailwizz')?.source).toBe('vendor-docs')
+    expect(isUnreplacedMergeTag('$FNAME$')).toBe(false)
+    expect(isUnreplacedMergeTag('[FNAME]')).toBe(false)
+    // a vendor-docs provider with a normal wrapper still flags its own unreplaced tag
+    expect(byKey('mailjet')?.source).toBe('vendor-docs')
+    expect(isUnreplacedMergeTag('[[data:firstname]]')).toBe(true)
+  })
 })
 
 describe('picker groups and the unverified note', () => {
