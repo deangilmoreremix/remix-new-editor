@@ -5,6 +5,8 @@ import type { PlayerRef } from '@remotion/player'
 import { PersonalizationPlayer } from './PersonalizationPlayer'
 import { ViewerMirrorProvider } from './viewerMirror'
 import type { PreviewInputProps } from './types'
+import { totalDurationInFrames } from './presets'
+import { planLibraryTimeline } from './libraryAnimations'
 
 export type BeforeAfterMode = 'toggle' | 'split'
 
@@ -67,13 +69,24 @@ export function isPreviewSyncEcho(
   return Math.abs(frame - lastSeekedIntoOrigin) <= threshold
 }
 
-/** Mirrors one player's frame into the other, echo-guarded. */
+/**
+ * Where the two timelines meet. A library intro makes AFTER start `afterOffset` frames earlier than the footage does
+ * (BEFORE has no library animations), so BEFORE frame f shows the same moment as AFTER frame f + afterOffset.
+ * `beforeFrames` is the length of BEFORE; AFTER's outro lies past it.
+ */
+export interface PreviewSyncTimeline {
+  afterOffset: number
+  beforeFrames: number
+}
+
+/** Mirrors one player's frame into the other, echo-guarded, across the intro shift. */
 export function syncPreviewFrame(
   from: 'before' | 'after',
   frame: number,
   players: PreviewSyncPlayerRefs,
   state: PreviewSyncState,
   threshold: number = PREVIEW_SYNC_FRAME_THRESHOLD,
+  timeline: PreviewSyncTimeline = { afterOffset: 0, beforeFrames: Number.POSITIVE_INFINITY },
 ): PreviewSyncState {
   if (!Number.isFinite(frame)) return state
   const echo = isPreviewSyncEcho(frame, state[from], threshold)
@@ -83,19 +96,24 @@ export function syncPreviewFrame(
   const target = players[targetKey].current
   if (!target) return state
 
-  let current = frame
+  // The same moment of the footage on the other player. Inside AFTER's intro BEFORE rests on its first frame; inside
+  // AFTER's outro it rests on its last.
+  const offset = Math.max(0, Math.round(timeline.afterOffset) || 0)
+  const lastBefore = Math.max(0, (Number.isFinite(timeline.beforeFrames) ? Math.round(timeline.beforeFrames) : Number.MAX_SAFE_INTEGER) - 1)
+  const mapped = from === 'before' ? frame + offset : Math.min(lastBefore, Math.max(0, frame - offset))
+  let current = mapped
   try {
     current = target.getCurrentFrame()
   } catch {
-    current = frame
+    current = mapped
   }
-  if (Math.abs(current - frame) <= threshold) return state
+  if (Math.abs(current - mapped) <= threshold) return state
   try {
-    target.seekTo(frame)
+    target.seekTo(mapped)
   } catch {
     return state
   }
-  return { ...state, [targetKey]: frame }
+  return { ...state, [targetKey]: mapped }
 }
 
 /** Mirrors one player's play/pause state into the other. */
@@ -180,18 +198,24 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
     [],
   )
 
+  // A library intro shifts AFTER's timeline; BEFORE (the plain footage) is not shifted.
+  const syncTimeline = useMemo<PreviewSyncTimeline>(() => {
+    const beforeFrames = Math.max(1, totalDurationInFrames(inputProps.settings))
+    return { afterOffset: planLibraryTimeline(inputProps.settings.libraryAnimations ?? [], beforeFrames).introFrames, beforeFrames }
+  }, [inputProps.settings])
+
   const handleBeforeFrame = useCallback(
     (frame: number) => {
-      syncStateRef.current = syncPreviewFrame('before', frame, players, syncStateRef.current)
+      syncStateRef.current = syncPreviewFrame('before', frame, players, syncStateRef.current, undefined, syncTimeline)
     },
-    [players],
+    [players, syncTimeline],
   )
 
   const handleAfterFrame = useCallback(
     (frame: number) => {
-      syncStateRef.current = syncPreviewFrame('after', frame, players, syncStateRef.current)
+      syncStateRef.current = syncPreviewFrame('after', frame, players, syncStateRef.current, undefined, syncTimeline)
     },
-    [players],
+    [players, syncTimeline],
   )
 
   const handleBeforePlaying = useCallback(
