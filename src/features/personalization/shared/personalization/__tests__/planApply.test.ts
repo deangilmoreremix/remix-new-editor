@@ -10,7 +10,7 @@ function fakes(over: Partial<PlanPorts> = {}) {
     client: state.form,
     updateClientForm: (p) => { Object.assign(state.form, p) },
     getLayerText: (l) => state.layers[l],
-    setLayerText: (l, t) => { state.layers[l] = t },
+    setLayerText: (l, t) => { state.layers[l] = t as string },
     importAsset: async (id) => { const lib = `lib-${id}`; state.lib.push(lib); return [lib] },
     removeLibraryAsset: (id) => { state.lib = state.lib.filter((x) => x !== id) },
     brandColors: state.colors,

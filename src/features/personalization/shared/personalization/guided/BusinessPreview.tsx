@@ -5,6 +5,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { businessPreviewInput } from '../businessPreview'
 import type { BusinessPlanSummary } from '../bulkPlans'
 import type { BusinessPrep } from '../bulkPrep'
+import type { PreviewLayoutId } from '../preview/types'
 import { TemplateLivePreview } from './PersonalizationTemplateBrowser'
 import { C } from './tokens'
 
@@ -20,7 +21,7 @@ export function BusinessPreview({ name, plan, prep }: { name: string; plan: Busi
     [previewSettings, source, previewVideo, plan, prep, name],
   )
   if (!input) return <div style={{ fontSize: 10, color: C.muted2 }}>Choose a source video to see this business on it.</div>
-  const item = { kind: 'layout' as const, id: `bulk-${name}`, name, description: 'Business plan preview', category: 'layouts' as const }
+  const item = { kind: 'layout' as const, id: `bulk-${name}` as PreviewLayoutId, name, description: 'Business plan preview', category: 'layouts' as const }
   return (
     <div data-testid="business-preview" style={{ width: 240, margin: '4px 0' }}>
       <TemplateLivePreview item={item} inputProps={input} playing={false} />
