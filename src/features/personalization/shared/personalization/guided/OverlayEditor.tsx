@@ -7,6 +7,7 @@ import { ProtectedZonesEditor, SafeZoneControls, TranscriptToolsPanel } from './
 import { VideoCheckPanel } from './SmartTools'
 import { SavedStylesBar } from './SavedStylesBar'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
+import { planLibraryTimeline } from '../preview/libraryAnimations'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Unlock } from 'lucide-react'
@@ -329,8 +330,13 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const [playFrame, setPlayFrame] = useState(0)
   // The player plays: opening scene, then the video, then the closing scene. `playFrame` is the player's own frame; the
   // timeline, captions and keyframes work on the VIDEO's clock, which starts after the opening scene.
-  const { intro: introLen, outro: outroLen } = sceneLengths(settings)
+  const { intro: nativeIntro, outro: nativeOutro } = sceneLengths(settings)
   const mainLen = Math.max(1, Math.round(settings.durationInFrames))
+  // Library intros and outros wrap the whole composition (the player shifts it by their length), so they lengthen the
+  // opening and closing scenes as far as this transport is concerned.
+  const libraryPlan = planLibraryTimeline(settings.libraryAnimations ?? [], nativeIntro + mainLen + nativeOutro)
+  const introLen = nativeIntro + libraryPlan.introFrames
+  const outroLen = nativeOutro + libraryPlan.outroFrames
   const totalLen = introLen + mainLen + outroLen
   const videoPlayFrame = Math.max(0, Math.min(mainLen - 1, playFrame - introLen))
   const sceneNow: 'intro' | 'outro' | null = playFrame < introLen ? 'intro' : playFrame >= introLen + mainLen ? 'outro' : null
