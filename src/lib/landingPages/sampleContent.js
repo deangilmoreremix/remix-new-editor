@@ -31,7 +31,8 @@ const withoutNested = (props) => {
     if (Array.isArray(v) && v.length && v.every((x) => x && typeof x.type === 'string' && x.props)) return;
     o[k] = v;
   });
-  return stable(o);
+  // Through JSON first, exactly as before: keys holding undefined or functions drop out and toJSON applies, so only JSON values reach stable().
+  return stable(JSON.parse(JSON.stringify(o)));
 };
 
 const isProof = (c, extraTypes) => {

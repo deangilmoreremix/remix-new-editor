@@ -45,6 +45,14 @@ describe('sample-content guard', () => {
         expect(ids(sampleSections(reorder(clone(t.editorData), cmp), t.editorData, t.sampleTypes || []))).toEqual(want);
       });
     });
+    it('an undefined-valued prop counts as absent (as plain JSON would have it), a null one does not', () => {
+      const withUndefined = clone(starter.editorData);
+      withUndefined.content.find((c) => c.type === 'Strip').props.extra = undefined;
+      expect(ids(sampleSections(withUndefined, starter.editorData, starter.sampleTypes || []))).toEqual(['quote-starter', 'strip-starter']);
+      const withNull = clone(starter.editorData);
+      withNull.content.find((c) => c.type === 'Strip').props.extra = null;
+      expect(ids(sampleSections(withNull, starter.editorData, starter.sampleTypes || []))).toEqual(['quote-starter']);
+    });
     it('a section the user really edited is still not flagged', () => {
       const stored = reorder(clone(starter.editorData), jsonbOrder);
       const strip = stored.content.find((c) => c.type === 'Strip');
