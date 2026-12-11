@@ -450,4 +450,13 @@ export const MODAL_FEATURES = [
   f('download video', 'step4', 'preview-approve', 'Download video', 'Save the finished video to your device.', 'The file is saved from this browser.'),
   f('upload to asset library', 'step4', 'preview-approve', 'Upload to Asset Library', 'Save the video to your asset library.', 'Uploads the finished video so you can use it again.'),
   f('video file', 'step2', 'your-video', 'Video file', 'Choose a video from your device.', 'Uploaded videos stay in this browser preview. Nothing is uploaded to a server.'),
+
+  // ── Image style controls ─────────────────────────────────────────────────────────────────────────────────
+  f('image role', 'step3', 'personalize', 'This picture is', 'What the picture is used as.', 'Sets how the picture is placed and styled.'),
+  f('split screen side', 'step3', 'personalize', 'Panel side', 'Which side the panel sits on.', 'Left, Right, Top or Bottom.'),
+  f('corner radius', 'step3', 'personalize', 'Corner radius', 'How round the picture\'s corners are.', 'Zero is square corners.'),
+  f('promo badge text', 'step3', 'personalize', 'Promo badge', 'A short badge on the picture, such as 20% OFF.', 'Optional. Up to 24 characters.'),
+  f('crop horizontal', 'step3', 'personalize', 'Crop: left to right', 'Slide the crop left or right.', 'Chooses which part of the picture shows.'),
+  f('crop vertical', 'step3', 'personalize', 'Crop: top to bottom', 'Slide the crop up or down.', 'Chooses which part of the picture shows.'),
+  f('reset image style', 'step3', 'personalize', 'Reset image style', 'Put the picture back to its default style.', 'Clears the shape, border, shadow and crop you set.'),
 ];

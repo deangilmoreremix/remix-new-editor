@@ -181,6 +181,43 @@ export const TESTID_HELP = {
   'demo-clear-filters': ['Clear filters', 'Show every demo video again.', 'Removes the category and search filters.'],
   'demo-empty-clear-filters': ['Clear filters', 'Show every demo video again.', 'Nothing matched, so remove the filters.'],
   'demo-show-more': ['Show more', 'Show more demo videos.', 'Adds the next batch to the list.'],
+
+  // ── Audio mix ────────────────────────────────────────────────────────────────────────────────────────────
+  'audio-video-volume': ['Video sound volume', 'How loud the video\'s own sound is.', 'Your original video\'s sound is never changed; this sets how it is mixed.'],
+  'audio-video-mute': ['Mute video sound', 'Silence the video\'s own sound.', 'Music and voiceover tracks keep playing.'],
+  'audio-video-solo': ['Solo video sound', 'Hear only the video\'s own sound.', 'Other tracks are muted while this is on.'],
+  'audio-track-mute': ['Mute this track', 'Silence this track.', 'Click again to bring it back.'],
+  'audio-track-solo': ['Solo this track', 'Hear only this track.', 'Other tracks are muted while this is on.'],
+  'audio-track-volume': ['Track volume', 'How loud this track is.', 'Slide between silent and full volume.'],
+  'audio-track-kind': ['Track type', 'Say whether this is music or a voiceover.', 'Music or Voiceover.'],
+  'audio-file': ['Add audio file', 'Upload music or a voiceover.', 'Free, no credits. MP3, M4A, WAV, OGG or AAC, up to 25 MB each.'],
+
+  // ── Talking photo (practice preview) ─────────────────────────────────────────────────────────────────────
+  'talking-toggle': ['Talking photo (practice preview)', 'Make a photo appear to speak.', 'Free, in your browser. It is a practice preview with simple cartoon-style mouth movement, labelled AI-generated.'],
+  'talking-consent': ['Permission', 'Confirm you may use the photo and the voice.', 'You need permission from the person in the photo, and from the speaker for their voice or audio.'],
+  'talking-photo-file': ['Photo', 'Choose the photo to animate.', 'Switched on after you tick the permission box.'],
+  'talking-face': ['Face to animate', 'Choose which face to animate.', 'The largest face is the default.'],
+  'talking-script': ['What it says', 'The words the photo will speak.', 'Spoken by the free local voice. The voice model downloads once, about 93 MB.'],
+  'talking-audio-file': ['Audio file', 'Use your own audio instead of typed words.', 'You need permission from the speaker.'],
+  'talking-run': ['Make the talking photo', 'Create the practice video.', 'Runs in your browser. Models download once after you agree.'],
+  'batchvideo-toggle': ['Batch talking-photo videos', 'Make one talking-photo video per saved contact.', 'Free, in your browser, one at a time. Keep the tab visible while it renders.'],
+  'batchvideo-consent': ['Permission', 'Confirm you may animate this person.', 'You need permission from the person in the photo to animate their likeness in every video.'],
+  'batchvideo-photo': ['Spokesperson photo', 'The photo used for every contact.', 'Switched on after you tick the permission box.'],
+  'batchvideo-script': ['Line for each contact', 'The sentence spoken in every video.', 'Use your variables, like the name, so each video is different.'],
+  'batchvideo-start': ['Make the videos', 'Create one video per saved contact.', 'Contacts missing a value the line uses will fail. A reload keeps finished videos but does not resume an unfinished batch.'],
+  'batchvideo-pause': ['Pause', 'Pause the batch.', 'Carry on later with Resume.'],
+  'batchvideo-resume': ['Resume', 'Carry on with the batch.', 'Starts again where it paused.'],
+  'batchvideo-retry': ['Retry failed', 'Try the failed contacts again.', 'Only the ones that failed.'],
+  'batchvideo-save': ['Save video', 'Save this contact\'s video.', 'Downloads the finished video.'],
+
+  // ── Translate text ───────────────────────────────────────────────────────────────────────────────────────
+  'translate-toggle': ['Translate text', 'Translate your text on this device.', 'Free: no credits, nothing uploaded. Variables like names are kept.'],
+  'translate-src': ['Text to translate', 'The words to translate.', 'Variables are allowed and stay as they are.'],
+  'translate-from': ['From', 'The language you wrote in.', 'Choose the language of the text.'],
+  'translate-to': ['To', 'The language to translate into.', 'Choose the language you want.'],
+  'translate-run': ['Translate', 'Translate the text.', 'Runs in your browser. May ask before a one-time download.'],
+  'translate-out': ['Translation', 'The translated text. Edit it if needed.', 'Machine translation can miss domain words, so read it before you use it.'],
+  'translate-copy': ['Copy', 'Copy the translation.', 'Copies it to the clipboard.'],
 };
 
 export function testIdHelpKeys() {
