@@ -213,15 +213,15 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
                 {i.mode === 'standalone' ? ' · full frame' : ''}
               </span>
               {i.mode === 'overlay' ? (
-                <button type="button" data-testid="library-animation-add" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'overlay')}>
+                <button type="button" data-testid="library-animation-add" data-help="add animation" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'overlay')}>
                   + Add
                 </button>
               ) : (
                 <div style={{ display: 'flex', gap: 4 }}>
-                  <button type="button" data-testid="library-animation-add-intro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'intro')}>
+                  <button type="button" data-testid="library-animation-add-intro" data-help="add as intro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'intro')}>
                     + Intro
                   </button>
-                  <button type="button" data-testid="library-animation-add-outro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'outro')}>
+                  <button type="button" data-testid="library-animation-add-outro" data-help="add as outro" disabled={full || adding} style={secondaryButtonStyle} onClick={() => void addItem(i.id, 'outro')}>
                     + Outro
                   </button>
                 </div>
@@ -231,7 +231,7 @@ export function LibraryAnimationsPanel(): React.JSX.Element | null {
         ))}
       </div>
       {matching.length > shown.length ? (
-        <button type="button" data-testid="library-show-more" style={{ ...secondaryButtonStyle, marginTop: 8 }} onClick={() => setLimit((n) => n + PAGE)}>
+        <button type="button" data-testid="library-show-more" data-help="show more animations" style={{ ...secondaryButtonStyle, marginTop: 8 }} onClick={() => setLimit((n) => n + PAGE)}>
           Show more ({matching.length - shown.length} left)
         </button>
       ) : null}

@@ -319,6 +319,7 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
       <button
         type="button"
         onClick={() => setMode('toggle')}
+        data-help="switch before after"
         aria-pressed={mode === 'toggle'}
         style={modeButtonStyle(mode === 'toggle')}
       >

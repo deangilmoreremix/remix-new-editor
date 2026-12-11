@@ -9,6 +9,8 @@
 //   node scripts/audit-tooltip-coverage.mjs --chrome       # also audit the sidebar + header once (reported as the pseudo-route "chrome")
 //   node scripts/audit-tooltip-coverage.mjs --states       # also click each tab / toggle and add the controls it reveals
 //   node scripts/audit-tooltip-coverage.mjs --routes image,video --verbose
+//   node scripts/audit-tooltip-coverage.mjs --modal --routes none   # only the personalization modal (opened from the Personalizer page): its 4 Simple Mode steps,
+//                                                                   # then Advanced Editing and its tabs. Controls with the editor's own <Tip> count as covered.
 //   node scripts/audit-tooltip-coverage.mjs --all --chrome --states --check   # exit 1 below the thresholds (95% primary, 85% others)
 //   node scripts/audit-tooltip-coverage.mjs --out /tmp/coverage.json
 //
@@ -49,7 +51,7 @@ function allRoutes() {
 }
 
 let routes = opt('routes') ? opt('routes').split(',') : flag('all') ? allRoutes() : [...PRIMARY, ...OTHERS];
-routes = [...new Set(routes)];
+routes = [...new Set(routes)].filter((r) => r !== 'none');
 
 const SELECTOR = 'button, select, input:not([type=hidden]), textarea, [role=button], [role=tab], [title], [data-tooltip], [data-help]';
 
@@ -69,6 +71,12 @@ async function collect(page, scope) {
       if (r.width < 6 || r.height < 6 || cs.visibility === 'hidden' || cs.display === 'none') return false;
       if (el.tagName === 'IFRAME') return false; // the layer cannot see pointer events inside an embedded app
       if (el.closest(content)) return false;
+      if (scope === 'modal') {
+        // Gallery cards and layer rows describe themselves (name, "Uses your ..." line, a title) and the tour has its own text: content, not controls.
+        const gallery = '[data-testid^="design-"], [data-testid^="layout-thumb-"], [data-testid="library-card"], [data-testid^="editor-tour-"], [role=button][aria-label^="Select "], [data-tip-id], [draggable=true]';
+        const card = /^Hover to play/.test((el.textContent || '').trim());
+        return !!el.closest('[data-pz-modal]') && !el.matches(gallery) && !el.closest('[data-testid="design-recommended"], [data-testid="layout-picker"]') && !card;
+      }
       return scope === 'chrome' ? !!el.closest(CHROME) : !el.closest(CHROME);
     });
     // A row of 6+ sibling buttons with no ids is an option list or card grid (model picker, effect cards, scene chips). Audit it once,
@@ -82,7 +90,7 @@ async function collect(page, scope) {
       || `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}`;
     // Written copy always carries a summary; the plain title / data-tooltip fallback is just { name }.
     // findHelp walks up to 6 ancestors, and a hit on an ancestor still means hovering this control shows help.
-    const statusOf = (el) => { const hit = findHelp(el); return hit ? (hit.entry.summary ? 'covered' : 'plain') : 'none'; };
+    const statusOf = (el) => { if (el.closest('[data-tip-id]')) return 'covered'; /* the editor's own <Tip> */ const hit = findHelp(el); return hit ? (hit.entry.summary ? 'covered' : 'plain') : 'none'; };
     visible.forEach((el) => {
       const group = el.tagName === 'BUTTON' && !el.id && siblings.get(el.parentElement) >= 6;
       let target = el;
@@ -137,7 +145,32 @@ async function openRoute(page, route) {
   await page.waitForTimeout(800);
 }
 
+// The personalization modal: open it over the Personalizer page, then visit each Simple Mode step and the Advanced Editing tabs.
+async function auditModal(page) {
+  await openRoute(page, 'personalizer');
+  await page.getByText("Don't show tours again").click({ timeout: 2000 }).catch(() => {});
+  await page.evaluate(async () => (await import('/src/features/personalization/mount.jsx')).openPersonalization({ studioId: 'personalizer', prompt: 'demo' }));
+  await page.waitForSelector('[data-pz-modal]', { timeout: 15000 });
+  await page.waitForTimeout(2500);
+  const merged = new Map();
+  const add = (records) => records.forEach((r) => { const k = `${r.tag}|${r.label}`; if (!merged.has(k) || (merged.get(k).status !== 'covered' && r.status === 'covered')) merged.set(k, r); });
+  add(await collect(page, 'modal'));
+  let states = 0;
+  const visit = async (name) => {
+    const hit = await page.getByRole('button', { name }).first().click({ timeout: 2500 }).then(() => true, () => false);
+    if (!hit) return;
+    states++;
+    await page.waitForTimeout(1500);
+    add(await collect(page, 'modal'));
+  };
+  for (const re of [/Your video.*Step 2/, /Personalize.*Step 3/, /Preview and approve.*Step 4/]) await visit(re);
+  await visit(/Advanced Editing/i);
+  for (const re of [/^\d?\s*Assets/, /Full Body Recast/, /Overlays & Create/]) await visit(re);
+  return { records: [...merged.values()], states };
+}
+
 async function auditRoute(page, route, scope) {
+  if (scope === 'modal') return auditModal(page);
   await openRoute(page, route);
   const merged = new Map();
   const add = (records) => records.forEach((r) => { const k = `${r.tag}|${r.label}`; if (!merged.has(k) || (merged.get(k).status !== 'covered' && r.status === 'covered')) merged.set(k, r); });
@@ -164,6 +197,7 @@ async function auditRoute(page, route, scope) {
   let failed = false;
 
   const jobs = routes.map((route) => ({ name: route, route, scope: 'studio' }));
+  if (flag('modal')) jobs.push({ name: 'personalization-modal', route: 'personalizer', scope: 'modal' });
   if (flag('chrome')) jobs.unshift({ name: 'chrome', route: routes[0] || 'image', scope: 'chrome' });
 
   for (const { name, route, scope } of jobs) {
@@ -173,7 +207,7 @@ async function auditRoute(page, route, scope) {
     const covered = records.filter((r) => r.status === 'covered').length;
     const ratio = records.length ? covered / records.length : 1;
     const bucket = MARKETING.has(name) ? 'marketing' : 'studio';
-    const need = PRIMARY.includes(name) ? THRESHOLD.primary : THRESHOLD.other;
+    const need = PRIMARY.includes(name) || name === 'personalization-modal' ? THRESHOLD.primary : THRESHOLD.other;
     const gaps = records.filter((r) => r.status !== 'covered');
     report[name] = { bucket, total: records.length, covered, ratio: Number(ratio.toFixed(3)), states, gaps };
     const ok = ratio >= need || bucket === 'marketing';
