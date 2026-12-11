@@ -355,7 +355,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
     if (!node || layer.kind === 'design' || !layer.keyframes?.length) return node
     const state = keyframeStateFor(layer.keyframes, frame)
     if (isNeutralKeyframeState(state)) return node
-    const m = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : resolveLayerText(layer, brand))
+    const m = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : resolveLayerText(layer, brand), settings.brandFonts)
     const cx = m.leftPx + m.widthPx / 2
     const cy = m.topPx + m.heightPx / 2
     return (
@@ -583,7 +583,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             drawnFallbackText.add(text.trim().toLowerCase())
           }
 
-          const box = toBox(layer, compW, compH, isText ? text : undefined)
+          const box = toBox(layer, compW, compH, isText ? text : undefined, settings.brandFonts)
           const entrance = entranceFor(layer, frame, settings.fps)
           // Text and CTA fade-and-lift out before their end frame (images have their own exit).
           const exit = isText ? exitFor(layer, frame) : { opacity: 1, translateY: 0 }
@@ -768,7 +768,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           }
 
           // A soft local scrim sits just behind the text and fades in and out with it.
-          const metrics = hasTextScrim(layer.kind) ? layerBoxMetrics(layer, compW, compH, text) : null
+          const metrics = hasTextScrim(layer.kind) ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
           // A rotated row is as tall as its rotated bounding box, so the band is sized to that (same center).
           const scrimBox = metrics
             ? (() => {

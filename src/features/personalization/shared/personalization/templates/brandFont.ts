@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDelayRender } from 'remotion'
 import { embeddedFont, fontStack, loadEmbeddedFont } from '../captions/studioFonts'
+import { fontWidthFactor } from './fontWidth'
 import { MAX_BRAND_WEIGHT, isBrandStyle, isCssWeight, snapTypography, type BrandFontStyle } from './fontFaces'
 
 export const BRAND_FONT_PREFIX = 'brand:'
@@ -105,6 +106,15 @@ export function effectiveLayerTypography(layer: { kind: string; fontFamily?: str
   if (layer.fontFamily) return { fontFamily }
   const role: BrandRole | null = layer.kind === 'tagline' ? 'body' : HEADING_KINDS.has(layer.kind) ? 'heading' : null
   return role ? { fontFamily, ...brandRoleTypography(brandFonts, role, defaultWeight) } : { fontFamily }
+}
+
+/**
+ * How much wider than the bundled face the font a text layer is drawn in runs (1 when it is the bundled face or a font inside the box's
+ * headroom). `toBox` and the editor's wrap estimate multiply their per-character width by it, so a wide brand font gets a wider box instead of
+ * wrapping one line more than the box was sized for. A layer with no brand font gets exactly 1, so projects without one are unchanged.
+ */
+export function layerWidthFactor(layer: { kind: string; fontFamily?: string }, brandFonts: BrandFonts | undefined): number {
+  return fontWidthFactor(brandFontName(effectiveLayerFont(layer, brandFonts)))
 }
 
 const SAMPLE = 'AaBbCc 0123 Open now'

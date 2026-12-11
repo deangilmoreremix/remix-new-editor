@@ -6,7 +6,7 @@
  * every x/y pair describes the CENTER of a layer box.
  */
 
-import { brandFontStack, normalizeBrandFonts } from '../templates/brandFont'
+import { brandFontStack, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
@@ -1058,7 +1058,7 @@ function clampTopToSafeArea(topPx: number, heightPx: number, frameHeight: number
 export const TEXT_CHAR_WIDTH_RATIO = 0.55
 
 /**
- * Converts normalized center coordinates plus scale into pixels.
+ * Converts normalized center coordinates plus scale into pixels. `brandFonts` widens a text box for a wide brand font (see `layerWidthFactor`).
  * Image layers use scale as a width fraction and are square; text layers use
  * scale as a fraction of the composition height for the font size; design
  * layers use scale as a fraction of the composition on BOTH axes, so the
@@ -1069,6 +1069,7 @@ export function toBox(
   compW: number,
   compH: number,
   resolvedText?: string,
+  brandFonts?: BrandFonts,
 ): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number } {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
@@ -1102,7 +1103,9 @@ export function toBox(
   // shows the brand's name/headline/etc.; sizing from `layer.text` alone made
   // those boxes ~4 characters wide and wrapped long names mid-word.
   const drawn = resolvedText ?? layer.text ?? ''
-  const chars = Math.max(4, (drawn.length || 8) * TEXT_CHAR_WIDTH_RATIO)
+  // A wide brand font (Cinzel, Orbitron, ...) draws wider than the bundled face this ratio was measured on; its box grows by the same factor,
+  // so it keeps one line where the bundled face would. Absent a brand font the factor is 1 and the box is what it always was.
+  const chars = Math.max(4, (drawn.length || 8) * TEXT_CHAR_WIDTH_RATIO * layerWidthFactor(layer, brandFonts))
   const widthPx = Math.round(Math.min(width * 0.9, fontSizePx * chars))
   const rawLeft = Math.round(x * width - widthPx / 2)
   const leftPx = contractFor(roleForLayer(layer)).clampToSafeArea

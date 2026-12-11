@@ -16,6 +16,7 @@
 import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { contractFor } from '../mediaRoles'
 import type { PreviewLayer } from '../types'
+import type { BrandFonts } from '../../templates/brandFont'
 import {
   inflate,
   area,
@@ -53,8 +54,9 @@ export function boxOf(
   width: number,
   height: number,
   imageAspect?: number,
+  brandFonts?: BrandFonts,
 ): PxRect {
-  const m = layerBoxMetrics({ ...layer, x, y }, width, height, text || undefined)
+  const m = layerBoxMetrics({ ...layer, x, y }, width, height, text || undefined, brandFonts)
   const box = { left: m.leftPx, top: m.topPx, width: m.widthPx, height: m.heightPx }
   if (m.isImage && imageAspect && Number.isFinite(imageAspect) && imageAspect > 0) {
     if (imageAspect >= 1) {
@@ -188,7 +190,7 @@ function scoreCandidate(
   const { width, height } = input
   const contract = contractFor(l.role)
   const sized = f === 1 ? l.layer : { ...l.layer, scale: l.layer.scale * f }
-  const box = boxOf(sized, l.text, x, y, width, height, l.imageAspect)
+  const box = boxOf(sized, l.text, x, y, width, height, l.imageAspect, input.brandFonts)
   const reasons: string[] = []
   if (contract.clampToSafeArea && outsideSafeArea(box, width, height)) {
     return { valid: false, penalty: Infinity, reasons: ['outside the safe area'] }
@@ -258,7 +260,7 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
     if (!l.layer.visible) { skipped.push({ layerId: l.layer.id, reason: 'hidden' }); continue }
     // an image layer with no image draws nothing: nothing to place, nothing to avoid
     if ((l.role === 'logo' || l.role === 'product-image' || l.role === 'service-image') && !(l.imageUrl ?? '').trim()) { skipped.push({ layerId: l.layer.id, reason: 'hidden' }); continue }
-    const box = boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect)
+    const box = boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect, input.brandFonts)
     if (l.layer.locked) { skipped.push({ layerId: l.layer.id, reason: 'locked' }); placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box }); continue }
     if (l.layer.placementSource === 'manual') { skipped.push({ layerId: l.layer.id, reason: 'manual' }); placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box }); continue }
     if (!contract.autoPlaceable || l.layer.kind === 'design') { skipped.push({ layerId: l.layer.id, reason: 'not-auto-placeable' }); continue }
@@ -268,7 +270,7 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
   // Text still to be placed is a soft obstacle for pictures (they are placed first).
   const soft = movable
     .filter((m) => m.role === 'text' && m.text)
-    .map((m) => ({ id: m.layer.id, box: boxOf(m.layer, m.text, m.layer.x, m.layer.y, width, height, m.imageAspect) }))
+    .map((m) => ({ id: m.layer.id, box: boxOf(m.layer, m.text, m.layer.x, m.layer.y, width, height, m.imageAspect, input.brandFonts) }))
   const panels = input.layers.filter((x) => x.layer.visible && x.presetId === 'split-screen').map((x) => splitPanelRect(x.splitSide, width, height))
   const proposals: PlacementProposal[] = []
   for (const l of [...movable].sort((a, b) => priority(a) - priority(b))) {
@@ -280,7 +282,7 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
     }
     if (!best) {
       skipped.push({ layerId: l.layer.id, reason: 'no-valid-candidate' })
-      placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect) })
+      placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect, input.brandFonts) })
       continue
     }
     // Keep a layer where it is unless the best candidate is meaningfully better.
@@ -299,7 +301,7 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
       moved: Math.abs(x - l.layer.x) > 1e-3 || Math.abs(y - l.layer.y) > 1e-3 || Math.abs(scale - l.layer.scale) > 1e-6,
       reasons: chosen.reasons,
     })
-    placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf({ ...l.layer, scale }, l.text, x, y, width, height, l.imageAspect) })
+    placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf({ ...l.layer, scale }, l.text, x, y, width, height, l.imageAspect, input.brandFonts) })
   }
 
   return {

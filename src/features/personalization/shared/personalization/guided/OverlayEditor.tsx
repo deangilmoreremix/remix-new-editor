@@ -452,9 +452,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           const self = settings.layers.find((l) => l.id === drag.layerId)
           const others = settings.layers
             .filter((l) => l.id !== drag.layerId && l.visible && l.kind !== 'endCard' && l.kind !== 'design' && (!isImageLayerKind(l.kind) || Boolean(layerImageUrl(l, brand))))
-            .map((l) => layerSnapBox(l, isImageLayerKind(l.kind) ? undefined : layerText(l, brand), compW, compH))
+            .map((l) => layerSnapBox(l, isImageLayerKind(l.kind) ? undefined : layerText(l, brand), compW, compH, settings.brandFonts))
           const text = self && !isImageLayerKind(self.kind) ? layerText(self, brand) : undefined
-          const res = snapMove(layerSnapBox(moved, text, compW, compH), snapTargets(others, SAFE_AREA_MARGIN))
+          const res = snapMove(layerSnapBox(moved, text, compW, compH, settings.brandFonts), snapTargets(others, SAFE_AREA_MARGIN))
           setGuides({ x: res.guidesX, y: res.guidesY })
           commitPosition(drag.layerId, clampLayerToBounds({ ...moved, x: moved.x + res.dx, y: moved.y + res.dy }, compW, compH))
         } else {
@@ -521,7 +521,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     if (mode === 'move' ? !allowed.userMovable : mode === 'rotate' ? !allowed.userRotatable : !allowed.userResizable) return
     if (layer.locked) return // locked: selectable, but not draggable until unlocked
     const origin = clampLayerToBounds(layer, compW, compH)
-    const m = layerBoxMetrics(origin, compW, compH, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : layerText(layer, brand))
+    const m = layerBoxMetrics(origin, compW, compH, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : layerText(layer, brand), settings.brandFonts)
     dragRef.current = {
       layerId: layer.id,
       pointerId: typeof event.pointerId === 'number' ? event.pointerId : null,
@@ -751,7 +751,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               // your text" placeholder you can still grab and move.
               const repeatsName = isRepeatedBusinessName(layer, brand, editableLayers)
               const text = repeatsName ? `${LAYER_LABELS[layer.kind]} — add your text` : layerText(layer, brand)
-              const box = toStageBox(layer, compW, compH, stageWidth, isDesign || isImageLayerKind(layer.kind) ? undefined : text)
+              const box = toStageBox(layer, compW, compH, stageWidth, isDesign || isImageLayerKind(layer.kind) ? undefined : text, settings.brandFonts)
               const imageUrl = layerImageUrl(layer, brand)
               if (!isDesign && !isImageLayerKind(layer.kind) && !text.trim()) return null
               if (isImageLayerKind(layer.kind) && !imageUrl) return null
@@ -780,7 +780,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               }
 
               // Same local scrim the render draws behind this text (stage pixels).
-              const scrimMetrics = !liveOn && hasTextScrim(layer.kind) && !repeatsName ? layerBoxMetrics(layer, compW, compH, text) : null
+              const scrimMetrics = !liveOn && hasTextScrim(layer.kind) && !repeatsName ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
               const stageScrim = scrimMetrics
                 ? scrimForBox(
                     { left: scrimMetrics.leftPx * factor, top: scrimMetrics.topPx * factor, width: scrimMetrics.widthPx * factor, height: scrimMetrics.heightPx * factor },
@@ -788,7 +788,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     compH * factor,
                   )
                 : null
-              const textMetrics = isTextStyleKind(layer.kind) && layer.kind !== 'cta' ? layerBoxMetrics(layer, compW, compH, text) : null
+              const textMetrics = isTextStyleKind(layer.kind) && layer.kind !== 'cta' ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
               const stageAlign = textMetrics ? textAlignFor(layer, textMetrics, compW) : 'center'
               const stageRule = scrimMetrics
                 ? accentRuleStyle(
@@ -867,7 +867,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               let toolbarTop = 0
               let rotateInside = false
               if (isSelected) {
-                const drawn = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : text)
+                const drawn = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : text, settings.brandFonts)
                 const h = drawn.heightPx * factor
                 const ext = rotatedExtent(box.width, h, layer.rotation ?? 0)
                 const mid = box.top + h / 2
