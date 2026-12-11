@@ -19,6 +19,10 @@ import { formatErrorMessage } from './errorMessages.js';
 export const SAVED_KEY = 'sv_saved_content';
 export const SAVED_OWNER_KEY = 'sv_saved_owner';
 const pendingKey = (ownerId) => `${SAVED_KEY}:${ownerId}`;
+// Links removed while signed in whose account delete hasn't gone through yet: retried on each load, and hidden meanwhile.
+const deletedKey = (ownerId) => `sv_saved_deleted:${ownerId}`;
+// How long Content waits for this browser's pending account writes before it lists anyway (they carry on in the background).
+export const SYNC_WAIT_MS = 8000;
 // Saved URLs known to be in the signed-in account (filled when Content is listed), for isSavedToContent.
 const accountUrls = new Set();
 
@@ -94,8 +98,18 @@ export function fromSavedRow(row) {
   return { ...row, prompt: row.title || '', model: row.description || '' };
 }
 
+// One write to the account at a time per account: a second call waits for the first, then sends only what is still
+// waiting, so a save followed straight away by a load can't insert the same item twice.
+const inFlight = new Map();
+function sendSaved(ownerId) {
+  const next = (inFlight.get(ownerId) || Promise.resolve()).then(() => sendSavedOnce(ownerId));
+  inFlight.set(ownerId, next);
+  next.finally(() => { if (inFlight.get(ownerId) === next) inFlight.delete(ownerId); });
+  return next;
+}
+
 /** Writes `ownerId`'s waiting items to the account (skipping URLs it already has); each leaves the queue once written. */
-async function sendSaved(ownerId) {
+async function sendSavedOnce(ownerId) {
   const queued = readList(pendingKey(ownerId));
   if (!queued.length) return true;
   let ok = true;
@@ -148,11 +162,31 @@ export function saveToContent({ url, type, prompt = '', model = '', studio = '',
   };
   list.unshift(entry);
   writeList(key, list);
+  const owner = savedOwner();
+  // Saved again after a removal that hadn't reached the account yet: don't delete it after all.
+  if (owner) writeList(deletedKey(owner), readList(deletedKey(owner)).filter((u) => u !== url));
   notify();
   // Signed in: the account keeps it (the entry stays queued here until that write succeeds).
   const ownerId = savedOwner();
   if (ownerId && source === 'saved') void sendSaved(ownerId).then(notify);
   return entry;
+}
+
+/** Deletes the links `ownerId` removed from the account; each leaves the queue only once the delete succeeded. */
+async function sendDeletes(ownerId) {
+  const urls = readList(deletedKey(ownerId));
+  if (!urls.length) return true;
+  try {
+    await primeSupabaseIdentity();
+    const { error } = await supabase.from('content_library').delete().eq('uploaded_by', ownerId).eq('source', 'saved').in('url', urls);
+    if (error) { console.error('Failed to remove from Content:', error); return false; }
+    const done = new Set(urls);
+    writeList(deletedKey(ownerId), readList(deletedKey(ownerId)).filter((u) => !done.has(u)));
+    return true;
+  } catch (e) {
+    console.error('Failed to remove from Content:', e);
+    return false;
+  }
 }
 
 /** Removes a saved item, from this browser and (signed in) from the account. */
@@ -165,12 +199,10 @@ export function removeSavedContent(idOrUrl) {
   const urls = new Set([...gone.map((i) => i.url), ...(String(idOrUrl).startsWith('local-') ? [] : [idOrUrl])]);
   if (ownerId && urls.size) {
     urls.forEach((u) => accountUrls.delete(u));
-    void (async () => {
-      try {
-        await primeSupabaseIdentity();
-        await supabase.from('content_library').delete().eq('uploaded_by', ownerId).eq('source', 'saved').in('url', [...urls]);
-      } catch { /* the page shows what is left on the next load */ }
-    })();
+    // Queued first, so a failed delete is retried on the next load and the item stays hidden until it goes through.
+    const queued = readList(deletedKey(ownerId));
+    writeList(deletedKey(ownerId), [...queued, ...[...urls].filter((u) => !queued.includes(u))]);
+    void sendDeletes(ownerId).then(notify);
   }
   notify();
 }
@@ -180,8 +212,13 @@ export async function listContentLibrary() {
   const ownerId = savedOwner();
   if (!ownerId) return readList(SAVED_KEY);
   claimBrowserList(ownerId);
-  await sendSaved(ownerId);
-  const waiting = readList(pendingKey(ownerId));
+  // Send what this browser still owes the account, but never let a hung request keep Content from loading.
+  await Promise.race([
+    Promise.all([sendSaved(ownerId), sendDeletes(ownerId)]),
+    new Promise((resolve) => { setTimeout(resolve, SYNC_WAIT_MS); }),
+  ]);
+  const removed = new Set(readList(deletedKey(ownerId)));
+  const waiting = readList(pendingKey(ownerId)).filter((i) => !removed.has(i.url));
   const { data, error } = await supabase
     .from('content_library')
     .select('*')
@@ -193,7 +230,7 @@ export async function listContentLibrary() {
     return waiting;
   }
 
-  const rows = (data || []).map((r) => (r.source === 'saved' ? fromSavedRow(r) : r));
+  const rows = (data || []).filter((r) => !(r.source === 'saved' && removed.has(r.url))).map((r) => (r.source === 'saved' ? fromSavedRow(r) : r));
   accountUrls.clear();
   rows.filter((r) => r.source === 'saved').forEach((r) => accountUrls.add(r.url));
   const seen = new Set(rows.map((i) => i.url));

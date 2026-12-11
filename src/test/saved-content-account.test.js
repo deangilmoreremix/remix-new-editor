@@ -2,10 +2,10 @@
 // Saved items ("Save to Content") follow the account: signed in they are content_library rows with source 'saved'
 // and no storage file; signed out they stay in this browser. A browser's signed-out list moves to the first account
 // that signs in here, once; another account never sees it.
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-  const state = { user: null, rows: [], failInsert: false, deleted: [] };
+  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, deleted: [] };
   let n = 0;
   // A tiny owner-scoped stand-in for content_library, enforcing the table's owner-only policies.
   const query = () => {
@@ -24,6 +24,7 @@ const h = vi.hoisted(() => {
         return { data: added, error: null };
       }
       if (op === 'delete') {
+        if (state.failDelete) return { data: null, error: { message: 'network' } };
         const gone = visible();
         state.deleted.push(...gone);
         state.rows = state.rows.filter((r) => !gone.includes(r));
@@ -39,7 +40,7 @@ const h = vi.hoisted(() => {
       in(col, vals) { filters.push((r) => vals.includes(r[col])); return q; },
       order() { return q; },
       single: async () => { const { data, error } = run(); return { data: data?.[0] ?? null, error: error || (data?.length ? null : { message: 'none' }) }; },
-      then: (resolve, reject) => Promise.resolve(run()).then(resolve, reject),
+      then: (resolve, reject) => (state.hangInsert && op === 'insert' ? new Promise(() => {}) : Promise.resolve(run())).then(resolve, reject),
     };
     return q;
   };
@@ -55,14 +56,14 @@ vi.mock('../lib/supabase.js', () => ({
 }));
 vi.mock('../lib/uploadService.js', () => ({ uploadFileToStorage: vi.fn(), deleteUploadedFiles: h.deleteUploadedFiles }));
 
-import { saveToContent, listContentLibrary, deleteFromContentLibrary, removeSavedContent, isSavedToContent, SAVED_KEY, SAVED_OWNER_KEY } from '../lib/contentLibrary.js';
+import { saveToContent, listContentLibrary, deleteFromContentLibrary, removeSavedContent, isSavedToContent, SAVED_KEY, SAVED_OWNER_KEY, SYNC_WAIT_MS } from '../lib/contentLibrary.js';
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const urls = (list) => list.map((i) => i.url).sort();
 
 beforeEach(() => {
   localStorage.clear();
-  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.deleted = [];
+  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.deleted = [];
   h.deleteUploadedFiles.mockClear();
 });
 
@@ -177,5 +178,61 @@ describe('removing a saved item', () => {
     await settle();
     expect(h.state.rows).toHaveLength(0);
     expect(h.deleteUploadedFiles).not.toHaveBeenCalled();
+  });
+});
+
+describe('review fixes (#524)', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('a removal whose account delete fails stays hidden, and the next load deletes the row', async () => {
+    h.state.user = 'user_A';
+    saveToContent({ url: 'https://cdn.test/a.mp4' });
+    await settle();
+    h.state.failDelete = true;
+    removeSavedContent('https://cdn.test/a.mp4');
+    await settle();
+    expect(h.state.rows).toHaveLength(1); // the delete failed
+    expect(await listContentLibrary()).toEqual([]); // ...but the item does not come back
+    h.state.failDelete = false;
+    expect(await listContentLibrary()).toEqual([]);
+    expect(h.state.rows).toHaveLength(0);
+    expect(localStorage.getItem('sv_saved_deleted:user_A')).toBeNull();
+  });
+
+  it('saving again after a removal that has not reached the account keeps the item', async () => {
+    h.state.user = 'user_A';
+    saveToContent({ url: 'https://cdn.test/a.mp4' });
+    await settle();
+    h.state.failDelete = true;
+    removeSavedContent('https://cdn.test/a.mp4');
+    await settle();
+    h.state.failDelete = false;
+    saveToContent({ url: 'https://cdn.test/a.mp4' });
+    await settle();
+    expect(urls(await listContentLibrary())).toEqual(['https://cdn.test/a.mp4']);
+    expect(h.state.rows).toHaveLength(1);
+  });
+
+  it('listing straight after a save adds one row, not two', async () => {
+    h.state.user = 'user_A';
+    saveToContent({ url: 'https://cdn.test/a.mp4' });
+    const list = await listContentLibrary(); // starts while the save's own write is still running
+    await settle();
+    expect(urls(list)).toEqual(['https://cdn.test/a.mp4']);
+    expect(h.state.rows).toHaveLength(1);
+  });
+
+  it('a hung account write does not keep Content from loading', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    h.state.user = 'user_A';
+    h.state.hangInsert = true;
+    saveToContent({ url: 'https://cdn.test/a.mp4' });
+    let list = null;
+    const pending = listContentLibrary().then((l) => { list = l; });
+    await vi.advanceTimersByTimeAsync(SYNC_WAIT_MS - 1);
+    expect(list).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(urls(list)).toEqual(['https://cdn.test/a.mp4']); // still shown, waiting to be sent
   });
 });
