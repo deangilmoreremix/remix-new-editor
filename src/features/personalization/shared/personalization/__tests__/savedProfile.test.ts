@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diffProfiles, hostOf, isProfileStale, restoreProfile, sanitizeProfile, snapshotProfile } from '../savedProfile'
+import { diffProfiles, hostOf, isProfileStale, restoreProfile, sanitizeProfile, snapshotForSave, snapshotProfile } from '../savedProfile'
 
 const src = { source_url: 'https://acme.example/p' }
 const profile = { name: 'Acme', products: [{ name: 'Faucet', price: '$49', ...src }], offers: [{ text: '20% off', ...src }] }
@@ -50,5 +50,30 @@ describe('sanitizeProfile rating summary', () => {
     expect(sanitizeProfile({ rating_summary: { value: 4.5, source_url: 'https://a.test/' } })?.rating_summary?.value).toBe(4.5)
     expect(sanitizeProfile({ rating_summary: { value: 4.5 } })?.rating_summary).toBeUndefined()
     expect(sanitizeProfile({ rating_summary: { value: 'lots', source_url: 'https://a.test/' } })?.rating_summary).toBeUndefined()
+  })
+})
+
+
+describe('snapshotForSave', () => {
+  const prof: any = { name: 'Bella', products: [{ name: 'Pizza', source_url: 'https://bella.com/p' }] }
+  const old = snapshotProfile(prof, 'deep', 'https://bella.com', new Date('2026-01-01T00:00:00Z'))!
+
+  it('keeps the snapshot (time and depth) of a profile that was only reopened from storage', () => {
+    const reopened = restoreProfile(old, 'https://bella.com')!
+    const saved = snapshotForSave(reopened, reopened, 'complete_profile', 'https://bella.com', old, new Date('2026-12-11T00:00:00Z'))
+    expect(saved).toBe(old)
+    expect(saved?.savedAt).toBe('2026-01-01T00:00:00.000Z')
+    expect(saved?.depth).toBe('deep')
+  })
+  it('writes a new snapshot for a profile that was just discovered', () => {
+    const reopened = restoreProfile(old, 'https://bella.com')!
+    const fresh = { ...reopened }
+    const saved = snapshotForSave(fresh, reopened, 'complete_profile', 'https://bella.com', old, new Date('2026-12-11T00:00:00Z'))
+    expect(saved?.depth).toBe('complete_profile')
+    expect(saved?.savedAt).toBe('2026-12-11T00:00:00.000Z')
+  })
+  it('keeps what was saved when there is no profile on screen', () => {
+    expect(snapshotForSave(null, null, 'deep', 'https://bella.com', old)).toBe(old)
+    expect(snapshotForSave(null, null, 'deep', 'https://bella.com', null)).toBeNull()
   })
 })

@@ -33,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit
 
 from security import (
     SSRFError,
@@ -42,6 +42,7 @@ from security import (
     is_captcha_or_block,
     validate_redirect,
     validate_url,
+    validate_url_pinned,
 )
 from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
@@ -755,6 +756,24 @@ class ScraplingCrawler:
         except Exception:
             return None
 
+    _transport: Any = None  # tests only: a stand-in for the network
+
+    @staticmethod
+    def _pin_request(url: str, host_name: str, address: str) -> tuple[str, dict, dict]:
+        """The request to send so it connects to `address` while still being for `url`: the address replaces the host in the
+        URL, the Host header keeps the real name, and TLS is told the real name (certificate check and SNI)."""
+        parts = urlsplit(url)
+        netloc = f"[{address}]" if ":" in address else address
+        if parts.port:
+            netloc += f":{parts.port}"
+        try:
+            ascii_host = host_name.encode("idna").decode("ascii")
+        except Exception:
+            ascii_host = host_name
+        host_header = ascii_host + (f":{parts.port}" if parts.port else "")
+        pinned = urlunsplit((parts.scheme, netloc, parts.path or "/", parts.query, ""))
+        return pinned, {"Host": host_header}, {"sni_hostname": ascii_host}
+
     def _http_get(self, url: str, max_bytes: int | None = None, html_only: bool = False) -> tuple[int | None, str]:
         """GET with every redirect hop validated BEFORE it is requested and a body cap.
         Returns (status, text); status None = refused or network failure."""
@@ -762,13 +781,18 @@ class ScraplingCrawler:
         current = url
         headers = {"User-Agent": "Mozilla/5.0 (compatible; OpenHiggsBoltBot/1.0)"}
         try:
-            with httpx.Client(follow_redirects=False, timeout=10, headers=headers) as client:
+            # No kept-alive connections: every hop connects to its own validated address, so a connection opened for one
+            # host name must never be reused for another that happens to share the address.
+            with httpx.Client(follow_redirects=False, timeout=10, headers=headers, transport=self._transport,
+                              limits=httpx.Limits(max_keepalive_connections=0)) as client:
                 for _ in range(self.MAX_REDIRECTS + 1):
                     try:
-                        validate_url(current)
+                        # One name lookup per hop: it is checked, and the request connects to that very address.
+                        _, host_name, address = validate_url_pinned(current)
                     except SSRFError:
                         return None, ""
-                    with client.stream("GET", current) as resp:
+                    pinned_url, hop_headers, hop_ext = self._pin_request(current, host_name, address)
+                    with client.stream("GET", pinned_url, headers=hop_headers, extensions=hop_ext) as resp:
                         if resp.is_redirect:
                             nxt = resp.headers.get("location")
                             if not nxt:

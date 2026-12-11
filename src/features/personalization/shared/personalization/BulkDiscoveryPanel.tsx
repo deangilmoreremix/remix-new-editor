@@ -5,7 +5,7 @@
  * opens each saved business afterwards, reviews it, and personalizes it through the normal flow.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BULK_MAX_BATCH, bulkReadiness, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkItem, type BulkTarget } from './bulkDiscovery'
+import { BULK_MAX_BATCH, RateLimitedError, bulkReadiness, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkItem, type BulkTarget } from './bulkDiscovery'
 import { CAMPAIGN_TIERS, campaignActive, campaignSummary, cancelCampaign, createCampaign, finishedCount, getCampaign, listCampaigns, type CampaignItemStatus, type CampaignTier, type CampaignView } from './bulkCampaignClient'
 import { createClient } from './clientProfile'
 import { hostOf, refsFromAssets, restoreAssetRefs, snapshotProfile, type SavedAssetRef } from './savedProfile'
@@ -58,6 +58,7 @@ export const browserBulkApi: BulkApi = {
   async start(websiteUrl, depth) {
     const res = await fetch('/api/personalization/discover-assets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ websiteUrl, depth }), credentials: 'same-origin' })
     const data = await json(res)
+    if (res.status === 429) { const secs = Number(res.headers.get('Retry-After')); throw new RateLimitedError((Number.isFinite(secs) && secs > 0 ? secs : 30) * 1000) }
     if (!res.ok) throw new Error(res.status === 401 ? 'Sign in to prepare businesses' : typeof data.error === 'string' ? data.error : `Discovery failed (HTTP ${res.status})`)
     return typeof data.jobId === 'string' && (data.status === 'processing' || data.status === 'pending' || data.browserQueued)
       ? { jobId: data.jobId }

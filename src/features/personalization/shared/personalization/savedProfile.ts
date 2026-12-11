@@ -168,6 +168,23 @@ export function snapshotProfile(
   return { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: now.toISOString(), depth, host, profile: clean, ...(assets != null ? { assets: refs } : {}) }
 }
 
+/**
+ * The snapshot to store when a business is saved. A profile that was only reopened from storage (`reopened` is that same
+ * object) keeps the snapshot it already had: it was not discovered now, so its time and depth must not change.
+ */
+export function snapshotForSave(
+  discovered: BeamBusinessProfile | null | undefined,
+  reopened: BeamBusinessProfile | null | undefined,
+  depth: DiscoveryDepth,
+  website: string | undefined,
+  existing: SavedBusinessProfile | null | undefined,
+  now: Date = new Date(),
+  assets?: readonly SavedAssetRef[] | null,
+): SavedBusinessProfile | null {
+  if (discovered != null && discovered === reopened) return existing ?? null
+  return snapshotProfile(discovered, depth, website, now, assets) ?? existing ?? null
+}
+
 /** The photo references stored with a saved business, only when they belong to this website. */
 export function restoreAssetRefs(saved: unknown, website: string | undefined): SavedAssetRef[] {
   if (!saved || typeof saved !== 'object') return []

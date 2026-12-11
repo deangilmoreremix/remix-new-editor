@@ -145,8 +145,8 @@ def is_blocked_address(address: str) -> bool:
     return _is_blocked_ipv4(address) or _is_blocked_ipv6(address)
 
 
-def validate_url(url: str) -> str:
-    """Validate and normalize a URL for scraping. Raises SSRFError on unsafe targets."""
+def _validate(url: str) -> tuple[str, str, list[str]]:
+    """Validate a URL once. Returns (url, hostname, the public addresses the host name resolved to). Raises SSRFError on unsafe targets."""
     if not url or not isinstance(url, str):
         raise SSRFError("A URL is required")
     url = url.strip()
@@ -187,12 +187,17 @@ def validate_url(url: str) -> str:
     try:
         import socket
         addr_info = socket.getaddrinfo(hostname, None)
+        addresses: list[str] = []
         for family, _, _, _, sockaddr in addr_info:
             ip = sockaddr[0]
             if is_blocked_address(ip):
                 raise SSRFError(
                     f"Destination rejected: resolved IP '{ip}' is not a public destination"
                 )
+            if ip not in addresses:
+                addresses.append(ip)
+        if not addresses:
+            raise SSRFError(f"Destination rejected: could not resolve host '{hostname}'")
     except socket.gaierror:
         raise SSRFError(f"Destination rejected: could not resolve host '{hostname}'")
     except SSRFError:
@@ -201,7 +206,19 @@ def validate_url(url: str) -> str:
         # Non-DNS errors: fail closed.
         raise SSRFError(f"Destination rejected: could not validate host '{hostname}'")
 
-    return url
+    return url, hostname, addresses
+
+
+def validate_url(url: str) -> str:
+    """Validate and normalize a URL for scraping. Raises SSRFError on unsafe targets."""
+    return _validate(url)[0]
+
+
+def validate_url_pinned(url: str) -> tuple[str, str, str]:
+    """Validate a URL and return (url, hostname, address) from ONE name lookup. The caller connects to that address, so the
+    connection cannot land somewhere the check did not see (a second lookup could return a different, private address)."""
+    checked, hostname, addresses = _validate(url)
+    return checked, hostname, addresses[0]
 
 
 def validate_redirect(location: str, current_url: str) -> Optional[str]:

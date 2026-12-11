@@ -88,6 +88,15 @@ export interface RunOptions {
   maxPolls?: number
 }
 
+/** The route said "too many requests". `retryAfterMs` is what it asked us to wait. */
+export class RateLimitedError extends Error {
+  retryAfterMs: number
+  constructor(retryAfterMs: number) { super('Too many requests'); this.name = 'RateLimitedError'; this.retryAfterMs = retryAfterMs }
+}
+/** A rate-limited start is retried this many times, each after the wait the route asked for (at most MAX_RATE_WAIT_MS). */
+const RATE_RETRIES = 5
+const MAX_RATE_WAIT_MS = 65_000
+
 /** Runs every `queued` item (so a retry just re-queues the failed ones). Resolves with the final list. */
 export async function runBulk(opts: RunOptions): Promise<BulkItem[]> {
   const { depth, api, signal = { cancelled: false } } = opts
@@ -103,7 +112,15 @@ export async function runBulk(opts: RunOptions): Promise<BulkItem[]> {
     item.status = 'running'; emit()
     let jobId: string | undefined
     try {
-      const started = await api.start(item.target.website, depth)
+      let started: Awaited<ReturnType<BulkApi['start']>> | undefined
+      for (let attempt = 0; ; attempt += 1) {
+        try { started = await api.start(item.target.website, depth); break } catch (e) {
+          // A rate limit is not a failure of this business: wait as asked and try the same one again.
+          if (!(e instanceof RateLimitedError) || attempt >= RATE_RETRIES || signal.cancelled) throw e
+          await sleep(Math.min(Math.max(e.retryAfterMs, 1000), MAX_RATE_WAIT_MS))
+          if (signal.cancelled) { item.status = 'cancelled'; emit(); return }
+        }
+      }
       jobId = started.jobId
       if (!jobId) {
         item.profile = started.profile ?? null; item.assetCount = started.assetCount; item.assets = started.assets
