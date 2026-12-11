@@ -51,6 +51,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   let abort = null;
   let stage = null; // built on first open: { backdrop, dialog, formCol, videoCol, stageFrame }
   let releaseTrap = null;
+  let prevOverflow = '';
+  let pausedCard = null; // the card's own video, paused while the stage plays the same clip
 
   const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none' });
   root.setAttribute('data-pz-rail', '');
@@ -186,6 +188,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // live on it. The card, its video and its buttons are never covered or changed.
   const reduceMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function onStageKey(e) { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }
+
   function buildStage() {
     const backdrop = el('div', { position: 'fixed', top: '0', right: '0', bottom: '0', left: '0', zIndex: '2147483000', background: 'rgba(0,0,0,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center' });
     backdrop.setAttribute('data-pz-stage-root', '');
@@ -201,7 +205,6 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     dialog.append(formCol, videoCol);
     backdrop.appendChild(dialog);
     backdrop.addEventListener('mousedown', (e) => { if (e.target === backdrop) setOpen(false); });
-    backdrop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } });
     return { backdrop, dialog, formCol, videoCol, stageFrame };
   }
 
@@ -212,7 +215,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       Object.assign(backdrop.style, { alignItems: 'flex-end' });
       Object.assign(dialog.style, { width: '100%', height: '92vh', maxHeight: '92vh', flexDirection: 'column', borderRadius: '14px 14px 0 0', borderBottom: '0' });
       Object.assign(videoCol.style, { order: '1', flex: '0 0 40%', width: '', height: '' });
-      Object.assign(formCol.style, { order: '2', flex: '1 1 0', width: '' });
+      Object.assign(formCol.style, { order: '2', flex: '1 1 0', width: '', borderRight: '0' });
     } else {
       Object.assign(backdrop.style, { alignItems: 'center' });
       Object.assign(dialog.style, { width: 'min(860px, calc(100vw - 32px))', height: 'min(560px, calc(100vh - 32px))', maxHeight: '', flexDirection: 'row', borderRadius: '14px', borderBottom: `1px solid ${C.borderStrong}` });
@@ -251,7 +254,12 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     stage.stageFrame.appendChild(bar);
     panel.style.display = 'block';
     document.body.appendChild(stage.backdrop);
+    prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // The compare bar and split divider stop key events from bubbling, so Escape is caught before them.
+    document.addEventListener('keydown', onStageKey, true);
+    const cardVideo = frame.querySelector('video');
+    if (cardVideo && !cardVideo.paused && typeof cardVideo.pause === 'function') { cardVideo.pause(); pausedCard = cardVideo; }
     if (!reduceMotion()) {
       const { dialog, backdrop } = stage;
       dialog.style.transition = 'none'; backdrop.style.transition = 'none';
@@ -266,7 +274,9 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
 
   function closeStage(focus) {
     releaseTrap?.(); releaseTrap = null; // returns focus to the tab that opened it
-    document.body.style.overflow = '';
+    document.removeEventListener('keydown', onStageKey, true);
+    document.body.style.overflow = prevOverflow;
+    if (pausedCard) { try { Promise.resolve(pausedCard.play?.()).catch(() => {}); } catch { /* autoplay blocked */ } pausedCard = null; }
     stage.backdrop.remove();
     stage.stageFrame.replaceChildren();
     panel.style.display = 'none';
@@ -350,6 +360,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // Opening can take a few seconds while an unloaded clip reports its length and shape, so show that it's working.
   fullBtn.addEventListener('click', () => {
     if (fullBtn.disabled) return;
+    if (open) setOpen(false, { focus: false }); // the full preview opens above the page: it must not sit under the stage
     const label = fullBtn.textContent;
     fullBtn.disabled = true;
     fullBtn.setAttribute('aria-busy', 'true');

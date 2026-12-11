@@ -31,6 +31,7 @@ afterEach(() => {
   stopPersonalizeRails();
   vi.useRealTimers();
   document.body.innerHTML = '';
+  document.body.style.overflow = '';
 });
 
 describe('personalize sidebar on template cards', () => {
@@ -154,6 +155,55 @@ describe('personalize sidebar on template cards', () => {
     reopen();
     stageRoot().dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     expect(stageRoot()).toBeNull();
+  });
+
+  it('Escape closes the stage even from the Before/After/Split bar', () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    openTab();
+    const viewBtn = stageRoot().querySelector('[data-pz-viewbar] button');
+    viewBtn.focus();
+    viewBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(stageRoot()).toBeNull();
+  });
+
+  it('restores the page scroll value it found and resumes the card video it paused', () => {
+    document.body.style.overflow = 'scroll';
+    document.body.innerHTML = CARD();
+    document.body.style.overflow = 'scroll';
+    const video = document.querySelector('.mmx-frame video');
+    Object.defineProperty(video, 'paused', { configurable: true, value: false });
+    video.pause = vi.fn(); video.play = vi.fn().mockResolvedValue();
+    startPersonalizeRails({ store });
+    openTab();
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(video.pause).toHaveBeenCalled();
+    document.querySelector('[data-pz-stage-root] [aria-label="Close personalize sidebar"]').click();
+    expect(document.body.style.overflow).toBe('scroll');
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it('"Preview and approve" closes the stage first so the full preview is not hidden under it', async () => {
+    document.body.innerHTML = CARD();
+    const onPreviewApprove = vi.fn().mockResolvedValue(true);
+    startPersonalizeRails({ store, onPreviewApprove });
+    openTab();
+    [...stageRoot().querySelectorAll('button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
+    expect(stageRoot()).toBeNull();
+    expect(onPreviewApprove).toHaveBeenCalledTimes(1);
+  });
+
+  it('crossing the phone breakpoint while open drops the desktop column border', () => {
+    document.body.innerHTML = CARD();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+    startPersonalizeRails({ store });
+    openTab();
+    const form = stageRoot().querySelector('[role=dialog]').children[0];
+    expect(form.style.borderRight).toContain('1px');
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+    window.dispatchEvent(new Event('resize'));
+    expect(form.style.borderRight).toMatch(/^(0|0px)$/);
+    delete window.matchMedia;
   });
 
   it('stopping the rails while the stage is open removes it and unlocks the page', () => {
