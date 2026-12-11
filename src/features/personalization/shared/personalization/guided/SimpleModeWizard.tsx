@@ -77,6 +77,7 @@ export function SimpleModeWizard({
                 type="button"
                 onClick={() => setGuidedStep(entry.step)}
                 aria-current={active ? 'step' : undefined}
+                data-help={entry.label.toLowerCase()}
                 style={{
                   width: '100%',
                   display: 'flex',
