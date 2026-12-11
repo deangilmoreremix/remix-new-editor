@@ -121,6 +121,59 @@ export const TESTID_HELP = {
   'pz-email-copy-snippet': ['Copy snippet', 'Copy the email snippet.', 'Email cannot play video, so this shows a picture or button that opens the personalized video.'],
   'pz-email-load-leads': ['Load saved leads', 'Make one link for each saved lead.', 'Reads your saved leads from the lead finder.'],
   'pz-email-download-csv': ['Download CSV', 'Save every lead\'s link as a spreadsheet file.', 'One row per lead, ready to import into your email tool.'],
+
+  // ── Full Body Recast ─────────────────────────────────────────────────────────────────────────────────────
+  'pz-recast-view-larger': ['View larger', 'Open the example result bigger.', 'Shows the example in a larger window.'],
+  'pz-recast-person': ['Choose this person', 'Use this photo as the new person.', 'The clip is recast with the person in the chosen photo.'],
+  'pz-recast-add-photo': ['Add photo', 'Add a photo of the person.', 'Greyed out when the photo limit is reached: remove one in Assets first.'],
+  'pz-recast-run': ['Recast full body', 'Replace the person in the clip with the person in the photo.', 'The clip\'s movement, camera and location are kept. The result is silent. Needs the likeness permission box ticked.'],
+
+  // ── Transcript variables (voice for names) ───────────────────────────────────────────────────────────────
+  'transcript-model': ['Transcription model', 'Choose between fast and more accurate timing.', 'Fast is 40 MB, Accurate timing 80 MB and Best timing 250 MB. The model downloads once and runs in your browser.'],
+  'transcript-start': ['Transcribe this video', 'Turn the speech into text, in your browser.', 'Free. The first use may download a model.'],
+  'transcript-variable': ['Turn back into words', 'Click to turn this variable back into the original words.', 'The words are left as they were spoken.'],
+  'transcript-word': ['Select word', 'Click a word to select it.', 'Shift-click another word to select a phrase.'],
+  'transcript-variable-pick': ['Variable', 'What this selection will be replaced with.', 'For example the business name or a contact name.'],
+  'transcript-make': ['Make variable', 'Mark the selected words as a variable.', 'Each contact then hears their own value in that spot.'],
+  'transcript-play': ['Play original part', 'Hear the part that will be replaced.', 'Use the nudge buttons until it covers exactly that word.'],
+  'transcript-start-minus': ['Start earlier', 'Move the start 0.05 seconds earlier.', 'Word times are approximate, so nudge until it covers exactly the word.'],
+  'transcript-start-plus': ['Start later', 'Move the start 0.05 seconds later.', 'Word times are approximate, so nudge until it covers exactly the word.'],
+  'transcript-end-minus': ['End earlier', 'Move the end 0.05 seconds earlier.', 'Word times are approximate, so nudge until it covers exactly the word.'],
+  'transcript-end-plus': ['End later', 'Move the end 0.05 seconds later.', 'Word times are approximate, so nudge until it covers exactly the word.'],
+  'transcript-voice': ['Voice', 'The voice that speaks the new words.', 'Used to say each variable value.'],
+  'transcript-download': ['Download the voice model', 'Download the voice once, about 93 MB.', 'Kept on your device afterwards. The voice then runs in your browser, free.'],
+  'transcript-build': ['Preview personalized audio', 'Build the audio with the new words in it.', 'Lets you listen before it is added to the video.'],
+  'transcript-add': ['Use this audio in the video', 'Add the personalized audio to the video.', 'Saves a copy of the audio to this project\'s storage, and asks first. It replaces any earlier version.'],
+  'transcript-cancel': ['Cancel', 'Stop what is running.', 'Nothing is added.'],
+
+  // ── Batch spoken lines ───────────────────────────────────────────────────────────────────────────────────
+  'batch-toggle': ['Batch spoken lines', 'Make a spoken line for each saved contact.', 'Runs in your browser: no credits, nothing uploaded.'],
+  'batch-resume-previous': ['Resume it', 'Carry on with the unfinished batch.', 'Continues where it stopped.'],
+  'batch-discard': ['Discard', 'Throw the unfinished batch away.', 'Nothing is saved.'],
+  'batch-script': ['Line for each contact', 'The sentence spoken for every contact.', 'Use your variables, like the name, so each recording is different.'],
+  'batch-voice': ['Voice', 'The voice that speaks each line.', 'The same voice is used for every contact.'],
+  'batch-download': ['Download the voice model', 'Download the voice once, about 93 MB.', 'Kept on your device afterwards. Runs in your browser, free.'],
+  'batch-start': ['Speak for contacts', 'Make one recording per saved contact.', 'Contacts missing a value the line uses will fail.'],
+  'batch-pause': ['Pause', 'Pause the batch.', 'Carry on later with Resume.'],
+  'batch-resume': ['Resume', 'Carry on with the batch.', 'Starts again where it paused.'],
+  'batch-cancel': ['Cancel', 'Stop the batch.', 'Finished recordings are kept.'],
+  'batch-retry': ['Retry failed', 'Try the failed contacts again.', 'Only the ones that failed or were cancelled.'],
+  'batch-clear': ['Clear batch', 'Empty the batch.', 'Removes the recordings from this list.'],
+  'batch-save': ['Save audio', 'Save this contact\'s recording.', 'Downloads the audio file.'],
+
+  // ── Captions panel ───────────────────────────────────────────────────────────────────────────────────────
+  'caption-translate-lang': ['Translate captions to', 'The language to translate into.', 'The translated captions are kept as another version.'],
+  'caption-translate-go': ['Translate', 'Translate the captions.', 'May ask before a one-time download. Check the result before using it.'],
+  'caption-version': ['Caption language', 'Show the captions in this language.', 'Switches between the original and any translations.'],
+  'captions-open-studio': ['Open Caption Studio', 'Transcribe, edit, restyle and recolour captions.', 'Free, on this device, in one window.'],
+  'captions-enabled': ['Show captions', 'Turn the captions on or off.', 'Off hides them from the video without deleting them.'],
+  'captions-clear-now': ['Move them clear', 'Move the captions out of the way of other layers.', 'Fixes an overlap flagged above.'],
+  'captions-srt': ['Download .srt', 'Save the captions as an SRT file.', 'The most widely accepted caption file.'],
+  'captions-vtt': ['Download .vtt', 'Save the captions as a WebVTT file.', 'The format for web video players.'],
+  'captions-txt': ['Download .txt', 'Save the words as plain text.', 'No timing, just the transcript.'],
+  'captions-ass': ['Download .ass', 'Save the captions with their styling.', 'For editors that read Advanced SubStation files.'],
+  'captions-copy': ['Copy text', 'Copy the caption words.', 'No timing, just the words.'],
+  'captions-remove': ['Remove captions', 'Delete the captions from this project.', 'You can transcribe again from Caption Studio.'],
 };
 
 export function testIdHelpKeys() {

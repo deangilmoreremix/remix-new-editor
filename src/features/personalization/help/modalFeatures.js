@@ -419,4 +419,16 @@ export const MODAL_FEATURES = [
   f('smaller', 'step4', 'preview-approve', 'Smaller', 'Make the mini player smaller.', 'A small step each press.'),
   f('larger', 'step4', 'preview-approve', 'Larger', 'Make the mini player larger.', 'A small step each press.'),
   f('restore the player', 'step4', 'preview-approve', 'Restore', 'Put the player back in the window.', 'Closes the floating mini player.'),
+
+  // ── Full Body Recast ─────────────────────────────────────────────────────────────────────────────────────
+  f('see an example result', 'advanced', 'advanced', 'See an example result', 'Show what a recast looks like.', 'A source clip next to its result.'),
+  f('use original video', 'advanced', 'advanced', 'Use original video', 'Go back to the video before the recast.', 'Restores the earlier preview video.'),
+  f('recast again', 'advanced', 'advanced', 'Recast again', 'Run the recast again.', 'Starts a new run with the settings on screen.'),
+  f('add a photo of the person', 'advanced', 'advanced', 'Add a photo of the person', 'Upload the person to put in the clip.', 'A well-lit, front-facing photo works best; full-body photos work best of all.'),
+  f('current video', 'advanced', 'advanced', 'Current video', 'Use the video already in the editor.', 'No upload needed.'),
+  f('upload a clip', 'advanced', 'advanced', 'Upload a clip', 'Choose a different video to recast.', 'Use a clip with one person, head to toe in frame, and a steady camera.'),
+  f('optional direction, e.g. keep the hand gesture natural', 'advanced', 'advanced', 'Direction', 'Tell the recast what to keep.', 'Optional. For example: keep the hand gesture natural.'),
+  f('tips for a great result', 'advanced', 'advanced', 'Tips for a great result', 'How to get the best recast.', 'One person in frame, a steady camera and a good photo.'),
+  f('in use', 'advanced', 'advanced', 'In use', 'This is the video being used.', 'Choose another to switch.'),
+  f('use as presenter video', 'advanced', 'advanced', 'Use', 'Use this video as the presenter.', 'Replaces the presenter video in the preview.'),
 ];
