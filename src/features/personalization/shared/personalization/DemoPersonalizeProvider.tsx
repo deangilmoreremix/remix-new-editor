@@ -131,6 +131,8 @@ import {
   normalizePreviewSettings,
   getCompositionDimensions,
   reflowLayersForAspect,
+  addImageLayer as addImageLayerToSettings,
+  removeImageLayer as removeImageLayerFromSettings,
 } from './preview/presets'
 import { addDesignWithRules, moveDesignLayer, removeDesignKeepingLayout } from './preview/designAddons'
 import {
@@ -1117,6 +1119,12 @@ export type DemoPersonalizeContextValue = {
   addRemotionDesign: (designId: string) => void
   /** Takes one design layer off the video, leaving the other layers. */
   removePreviewDesignLayer: (layerId: string) => void
+  /** Adds a picture (e.g. a background-removed cutout) to the video as its own movable layer. Returns false (and sets addedImageError) when the video holds the maximum. */
+  addImageLayer: (url: string) => boolean
+  /** Moves on whenever the project is closed or replaced: an async add (a downloaded sound) reads it before and after to know its project ended. */
+  getSessionEpoch: () => number
+  removeImageLayer: (layerId: string) => void
+  addedImageError: string | null
   /** Moves one added design earlier (-1) or later (+1) among the design layers. */
   moveAddedDesign: (layerId: string, direction: -1 | 1) => void
   /** Undo / redo of edits to the preview (layers, designs, layout). */
@@ -1143,8 +1151,13 @@ export type DemoPersonalizeContextValue = {
    apiKey: string
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
-   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
+   /** Resolves false (and adds nothing) when the video already has the most audio tracks it can hold. */
+   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<boolean>
    removeAudioTrack: (id: string) => void
+   /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
+   addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
+   removeLibraryAnimation: (id: string) => void
+   updateLibraryAnimation: (id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => void
    removePreviewAudio: () => void
    previewAudioError: string | null
   /** Set when the prompt was filled in without the AI (the AI call failed). */
@@ -1840,6 +1853,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   useEffect(() => {
     loadedProjectIdRef.current = loadedProject?.id
   }, [loadedProject])
+  /** Changes whenever the open source video, the open/closed state or the restored project changes, so a slow async addition (a library
+   *  animation whose catalog is still downloading) can tell it belongs to a session that has ended. */
+  const sessionEpochRef = useRef(0)
+  useEffect(() => {
+    sessionEpochRef.current += 1
+  }, [source?.id, isOpen, loadedProject?.id])
 
   // Guided Simple Mode + free Remotion preview
   const [viewMode, setViewMode] = useState<PersonalizationViewMode>('simple')
@@ -3284,6 +3303,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // React commits the asset.
     const commitDurableUrl = (durableUrl: string) => {
       releaseJobBlobUrls(asset.id, asset, { superseded: [localBlobUrl, asset.uploadedUrl] })
+      // A cutout added to the video while the upload was running points at the
+      // local blob; move it to the durable URL before that blob goes away.
+      if (localBlobUrl) setPreviewSettings((prev) => retargetLayerImages(prev, [localBlobUrl], durableUrl))
       setAssets((prev) => {
         const updater = (list: PersonalizationAsset[]) => list.map((a) => (a.id === asset.id ? { ...a, url: durableUrl, uploadedUrl: durableUrl } : a))
         return {
@@ -6128,6 +6150,25 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setPreviewSettings((prev) => removeDesignKeepingLayout(prev, layerId, previewSeedRef.current))
   }, [])
 
+  // A picture the customer adds on top of the layout (typically a background-removed cutout), placed by dragging.
+  const [addedImageError, setAddedImageError] = useState<string | null>(null)
+  const addImageLayer = useCallback((url: string): boolean => {
+    markSessionStarted()
+    const result = addImageLayerToSettings(previewSettingsRef.current, url)
+    if ('error' in result && result.error) { setAddedImageError(result.error); return false }
+    setAddedImageError(null)
+    setPreviewSettings((prev) => {
+      const next = addImageLayerToSettings(prev, url)
+      return 'error' in next && next.error ? prev : next.settings
+    })
+    return true
+  }, [])
+  const removeImageLayer = useCallback((layerId: string) => {
+    markSessionStarted()
+    setAddedImageError(null)
+    setPreviewSettings((prev) => removeImageLayerFromSettings(prev, layerId))
+  }, [])
+
   // ── Undo / redo for edits to the preview ─────────────────────────────────
   // Every change to the preview settings (a drag, a text edit, applying or replacing a design…) is one history
   // step; rapid-fire changes (a drag, typing) within 600 ms coalesce so one Undo takes back the whole gesture.
@@ -6697,7 +6738,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind) => {
+  // Counts the tracks synchronously, so two adds that overlap (a sound fetch and an uploaded file) cannot both take the last slot.
+  const audioTrackCountRef = useRef(0)
+  useEffect(() => {
+    audioTrackCountRef.current = (previewSettings.audioTracks ?? []).length
+  }, [previewSettings.audioTracks])
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind): Promise<boolean> => {
+    if (audioTrackCountRef.current >= MAX_AUDIO_TRACKS) {
+      setPreviewAudioError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
+      return false
+    }
+    audioTrackCountRef.current += 1
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
@@ -6733,7 +6784,49 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadStatus: 'error' as const, uploadError: message } : a)),
       }))
     }
+    return true
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
+
+  const addLibraryAnimation = useCallback(async (blockId: string, placement: import('./preview/libraryAnimations').LibraryPlacement = 'overlay') => {
+    // Remember which session the click belongs to: closing or replacing the project while the catalog downloads must drop the addition.
+    const epoch = sessionEpochRef.current
+    const { resolveLibraryItem, brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
+    const item = await resolveLibraryItem(blockId)
+    if (epoch !== sessionEpochRef.current) return
+    // Nothing to add: the item is gone, or its catalog could not be downloaded. The caller says so; it is never a silent no-op.
+    if (!item) throw new Error('library-item-unavailable')
+    markSessionStarted()
+    setPreviewSettings((prev) => {
+      const current = prev.libraryAnimations ?? []
+      if (current.length >= MAX_LIBRARY_ANIMATIONS) return prev
+      const fps = prev.fps > 0 ? prev.fps : 30
+      const brand = {
+        businessName: clientForm.businessName || clientForm.name || '',
+        headline: clientForm.businessName || '',
+        offer: clientForm.offer || '',
+        cta: '',
+      }
+      const length = Math.max(1, Math.round(item.seconds * fps))
+      const added = { id: `lib_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, blockId, placement, title: item.title, startFrame: 0, durationInFrames: length, props: brandPropsFor(item.editables, brand) }
+      return { ...prev, libraryAnimations: [...current, added] }
+    })
+  }, [clientForm.businessName, clientForm.name, clientForm.offer])
+
+  const removeLibraryAnimation = useCallback((id: string) => {
+    setPreviewSettings((prev) => {
+      const next = (prev.libraryAnimations ?? []).filter((a) => a.id !== id)
+      const { libraryAnimations: _dropped, ...rest } = prev
+      void _dropped
+      return next.length ? { ...prev, libraryAnimations: next } : (rest as typeof prev)
+    })
+  }, [])
+
+  const updateLibraryAnimation = useCallback((id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => {
+    setPreviewSettings((prev) => ({
+      ...prev,
+      libraryAnimations: (prev.libraryAnimations ?? []).map((a) => (a.id === id ? { ...a, ...patch, props: patch.props ? { ...a.props, ...patch.props } : a.props } : a)),
+    }))
+  }, [])
 
   const removeAudioTrack = useCallback((id: string) => {
     setAssets((prev) => {
@@ -7137,6 +7230,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setRemotionDesign,
     addRemotionDesign,
     removePreviewDesignLayer,
+    addImageLayer,
+    removeImageLayer,
+    addedImageError,
+    getSessionEpoch: () => sessionEpochRef.current,
     moveAddedDesign,
     undoPreview,
     redoPreview,
@@ -7155,6 +7252,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      setPreviewAudio,
      addAudioTrack,
      removeAudioTrack,
+     addLibraryAnimation,
+     removeLibraryAnimation,
+     updateLibraryAnimation,
      removePreviewAudio,
      previewAudioError,
     promptNotice,

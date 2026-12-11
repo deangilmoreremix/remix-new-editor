@@ -7,6 +7,7 @@ import { ProtectedZonesEditor, SafeZoneControls, TranscriptToolsPanel } from './
 import { VideoCheckPanel } from './SmartTools'
 import { SavedStylesBar } from './SavedStylesBar'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
+import { planLibraryTimeline } from '../preview/libraryAnimations'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Unlock } from 'lucide-react'
@@ -97,6 +98,10 @@ const LAYER_LABELS: Record<PreviewLayerKind, string> = {
   endCard: 'End card',
   design: 'Design',
 }
+
+/** The name a layer goes by in this editor: pictures the customer added are numbered. */
+const layerLabel = (layer: Pick<PreviewLayer, 'id' | 'kind'>): string =>
+  layer.kind === 'productImage' && layer.id.startsWith('image-') ? `Picture ${layer.id.slice('image-'.length)}` : LAYER_LABELS[layer.kind]
 
 /** Fonts the video renderer can actually draw. */
 const SELECTABLE_FONT_COUNT = PREVIEW_FONTS.filter((font) => font.available).length
@@ -325,8 +330,13 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const [playFrame, setPlayFrame] = useState(0)
   // The player plays: opening scene, then the video, then the closing scene. `playFrame` is the player's own frame; the
   // timeline, captions and keyframes work on the VIDEO's clock, which starts after the opening scene.
-  const { intro: introLen, outro: outroLen } = sceneLengths(settings)
+  const { intro: nativeIntro, outro: nativeOutro } = sceneLengths(settings)
   const mainLen = Math.max(1, Math.round(settings.durationInFrames))
+  // Library intros and outros wrap the whole composition (the player shifts it by their length), so they lengthen the
+  // opening and closing scenes as far as this transport is concerned.
+  const libraryPlan = planLibraryTimeline(settings.libraryAnimations ?? [], nativeIntro + mainLen + nativeOutro)
+  const introLen = nativeIntro + libraryPlan.introFrames
+  const outroLen = nativeOutro + libraryPlan.outroFrames
   const totalLen = introLen + mainLen + outroLen
   const videoPlayFrame = Math.max(0, Math.min(mainLen - 1, playFrame - introLen))
   const sceneNow: 'intro' | 'outro' | null = playFrame < introLen ? 'intro' : playFrame >= introLen + mainLen ? 'outro' : null
@@ -748,7 +758,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               // screen isn't drawn in the video, so here it's a faded "add
               // your text" placeholder you can still grab and move.
               const repeatsName = isRepeatedBusinessName(layer, brand, editableLayers)
-              const text = repeatsName ? `${LAYER_LABELS[layer.kind]} — add your text` : layerText(layer, brand)
+              const text = repeatsName ? `${layerLabel(layer)} — add your text` : layerText(layer, brand)
               const box = toStageBox(layer, compW, compH, stageWidth, isDesign || isImageLayerKind(layer.kind) ? undefined : text)
               const imageUrl = layerImageUrl(layer, brand)
               if (!isDesign && !isImageLayerKind(layer.kind) && !text.trim()) return null
@@ -769,7 +779,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               if (isSplit && look?.style) {
                 // A half-frame panel is placed in composition space (not a draggable box).
                 return (
-                  <div key={layer.id} role="button" tabIndex={0} aria-label={`Select ${LAYER_LABELS[layer.kind]}`} aria-pressed={isSelected}
+                  <div key={layer.id} role="button" tabIndex={0} aria-label={`Select ${layerLabel(layer)}`} aria-pressed={isSelected}
                     onClick={() => setSelectedId(layer.id)} onKeyDown={(event) => onLayerKeyDown(event, layer)}
                     style={{ position: 'absolute', left: 0, top: 0, width: compW * factor, height: compH * factor, opacity: layer.opacity, pointerEvents: 'none' }}>
                     <SplitPanel src={imageUrl} side={look.style.splitSide ?? (compH > compW * 1.1 ? 'bottom' : 'right')} imageStyle={look.style} compWidth={compW * factor} compHeight={compH * factor} />
@@ -885,7 +895,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                 <div
                   role="button"
                   tabIndex={0}
-                  aria-label={`Move ${LAYER_LABELS[layer.kind]}`}
+                  aria-label={`Move ${layerLabel(layer)}`}
                   aria-pressed={isSelected}
                   onPointerDown={(event) => startDrag(event, layer, 'move')}
                   onKeyDown={(event) => onLayerKeyDown(event, layer)}
@@ -918,7 +928,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           role="button"
                           tabIndex={0}
                           // The bottom-right handle keeps the plain name the app has always used; the others say where they are.
-                          aria-label={h.id === 'se' ? `Resize ${LAYER_LABELS[layer.kind]}` : `Resize ${LAYER_LABELS[layer.kind]} (${h.label})`}
+                          aria-label={h.id === 'se' ? `Resize ${layerLabel(layer)}` : `Resize ${layerLabel(layer)} (${h.label})`}
                           data-testid={`resize-handle-${h.id}`}
                           onPointerDown={(event) => startDrag(event, layer, 'resize', h.id)}
                           onKeyDown={(event) => onHandleKeyDown(event, layer)}
@@ -942,7 +952,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         <div
                           role="slider"
                           tabIndex={0}
-                          aria-label={`Rotate ${LAYER_LABELS[layer.kind]}`}
+                          aria-label={`Rotate ${layerLabel(layer)}`}
                           aria-valuemin={-180}
                           aria-valuemax={180}
                           aria-valuenow={layer.rotation ?? 0}
@@ -970,7 +980,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   {isSelected && layer.kind !== 'design' && (
                     <div
                       role="toolbar"
-                      aria-label={`${LAYER_LABELS[layer.kind]} actions`}
+                      aria-label={`${layerLabel(layer)} actions`}
                       data-testid="layer-toolbar"
                       onPointerDown={(event) => event.stopPropagation()}
                       onClick={(event) => event.stopPropagation()}
@@ -994,7 +1004,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         { id: 'forward', tip: 'layerForward', label: 'Bring forward', icon: <ArrowUp size={13} />, disabled: !canMoveLayer(settings.layers, layer.id, 'forward'), run: () => restack(layer.id, 'forward') },
                         { id: 'backward', tip: 'layerBackward', label: 'Send backward', icon: <ArrowDown size={13} />, disabled: !canMoveLayer(settings.layers, layer.id, 'backward'), run: () => restack(layer.id, 'backward') },
                         { id: 'lock', tip: 'layerLock', label: layer.locked ? 'Unlock position' : 'Lock position', icon: layer.locked ? <Unlock size={13} /> : <Lock size={13} />, disabled: false, pressed: !!layer.locked, run: () => setPreviewLayerLocked(layer.id, !layer.locked) },
-                        { id: 'hide', tip: 'layerHide', label: `Hide ${LAYER_LABELS[layer.kind]}`, icon: <EyeOff size={13} />, disabled: false, run: () => updatePreviewLayer(layer.id, { visible: false }) },
+                        { id: 'hide', tip: 'layerHide', label: `Hide ${layerLabel(layer)}`, icon: <EyeOff size={13} />, disabled: false, run: () => updatePreviewLayer(layer.id, { visible: false }) },
                       ] as { id: string; tip: EditorTipId; label: string; icon: React.ReactNode; disabled: boolean; pressed?: boolean; run: () => void }[]).map((a) => (
                         <Tip key={a.id} id={a.tip} side="top">
                         <button
@@ -1076,7 +1086,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {belowStage}
         <Timeline
           layers={editableLayers}
-          labels={Object.fromEntries(editableLayers.map((l) => [l.id, LAYER_LABELS[l.kind]]))}
+          labels={Object.fromEntries(editableLayers.map((l) => [l.id, layerLabel(l)]))}
           durationInFrames={settings.durationInFrames}
           fps={settings.fps}
           selectedId={selected?.id ?? ''}
@@ -1116,11 +1126,11 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                 ? getRemotionDesignTemplate(layer.designId)
                 : undefined
             return (
-              <SortableRow key={layer.id} id={layer.id} label={LAYER_LABELS[layer.kind]}>
+              <SortableRow key={layer.id} id={layer.id} label={layerLabel(layer)}>
               <div
                 role="button"
                 tabIndex={0}
-                aria-label={`Select ${LAYER_LABELS[layer.kind]}`}
+                aria-label={`Select ${layerLabel(layer)}`}
                 aria-pressed={selected?.id === layer.id}
                 onKeyDown={(event) => {
                   // Keys aimed at the row's own buttons (show/hide) are theirs.
@@ -1140,7 +1150,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   cursor: 'pointer',
                 }}
               >
-                <span style={{ color: C.text, fontSize: 12, fontWeight: 700, flex: 1 }}>{LAYER_LABELS[layer.kind]}</span>
+                <span style={{ color: C.text, fontSize: 12, fontWeight: 700, flex: 1 }}>{layerLabel(layer)}</span>
                 {layerDesign ? (
                   <span style={{ color: C.muted, fontSize: 10 }}>{layerDesign.name}</span>
                 ) : null}
@@ -1150,7 +1160,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   <Tip id="layerVisibility">
                   <button
                     type="button"
-                    aria-label={`${layer.visible ? 'Hide' : 'Show'} ${LAYER_LABELS[layer.kind]}`}
+                    aria-label={`${layer.visible ? 'Hide' : 'Show'} ${layerLabel(layer)}`}
                     aria-pressed={layer.visible}
                     onClick={(event) => {
                       event.stopPropagation()
@@ -1171,7 +1181,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
 
           {selected && selected.kind !== 'endCard' && (
             <div style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
-              <div style={{ color: C.text, fontSize: 12, fontWeight: 800 }}>{LAYER_LABELS[selected.kind]}</div>
+              <div style={{ color: C.text, fontSize: 12, fontWeight: 800 }}>{layerLabel(selected)}</div>
 
               <Tip id="inspectorTabs" side="top">
                 <div role="group" aria-label="Layer settings" data-testid="inspector-tabs" style={{ display: 'flex', gap: 4 }}>
@@ -1323,7 +1333,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   onStylesChange={(next) => updatePreviewComposition({ textStyles: next.length ? next : undefined })}
                   capture={() => captureTextStyle(selected, settings.brandColors)}
                   applyDisabled={Boolean(selected.locked)}
-                  defaultName={`${LAYER_LABELS[selected.kind]} style`}
+                  defaultName={`${layerLabel(selected)} style`}
                   onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors)) }}
                 />
               )}

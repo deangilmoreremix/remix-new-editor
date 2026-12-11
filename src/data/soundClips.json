@@ -1,0 +1,314 @@
+[
+  {
+    "id": "simple-whoosh",
+    "name": "Simple Whoosh",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 1.292,
+    "audio": "/sound-effects/simple-whoosh.mp3"
+  },
+  {
+    "id": "deep-short-whoosh",
+    "name": "Deep Short Whoosh",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 1.314,
+    "audio": "/sound-effects/deep-short-whoosh.mp3"
+  },
+  {
+    "id": "airy-short-whoosh",
+    "name": "Airy Short Whoosh",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 0.757,
+    "audio": "/sound-effects/airy-short-whoosh.mp3"
+  },
+  {
+    "id": "long-suspense-riser",
+    "name": "Long Suspense Riser",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 3.737,
+    "audio": "/sound-effects/long-suspense-riser.mp3"
+  },
+  {
+    "id": "fast-suspense-riser",
+    "name": "Fast Suspense Riser",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 4.375,
+    "audio": "/sound-effects/fast-suspense-riser.mp3"
+  },
+  {
+    "id": "sharp-bass-riser",
+    "name": "Sharp Bass Riser",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 0.891,
+    "audio": "/sound-effects/sharp-bass-riser.mp3"
+  },
+  {
+    "id": "short-drum-roll-sting",
+    "name": "Short Drum Roll Sting",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 0.704,
+    "audio": "/sound-effects/short-drum-roll-sting.mp3"
+  },
+  {
+    "id": "vine-boom-impact",
+    "name": "Vine Boom Impact",
+    "group": "reaction-mood",
+    "groupLabel": "Reaction & Mood",
+    "seconds": 2.875,
+    "audio": "/sound-effects/vine-boom-impact.mp3"
+  },
+  {
+    "id": "dramatic-thunder-roll",
+    "name": "Dramatic Thunder Roll",
+    "group": "reaction-mood",
+    "groupLabel": "Reaction & Mood",
+    "seconds": 8.142,
+    "audio": "/sound-effects/dramatic-thunder-roll.mp3"
+  },
+  {
+    "id": "anime-wow-reaction",
+    "name": "Anime Wow Reaction",
+    "group": "reaction-mood",
+    "groupLabel": "Reaction & Mood",
+    "seconds": 3.707,
+    "audio": "/sound-effects/anime-wow-reaction.mp3"
+  },
+  {
+    "id": "awkward-crow-flyby",
+    "name": "Awkward Crow Flyby",
+    "group": "reaction-mood",
+    "groupLabel": "Reaction & Mood",
+    "seconds": 1.72,
+    "audio": "/sound-effects/awkward-crow-flyby.mp3"
+  },
+  {
+    "id": "sitcom-laugh-track",
+    "name": "Sitcom Laugh Track",
+    "group": "reaction-mood",
+    "groupLabel": "Reaction & Mood",
+    "seconds": 2.459,
+    "audio": "/sound-effects/sitcom-laugh-track.mp3"
+  },
+  {
+    "id": "tiny-bubble-pop",
+    "name": "Tiny Bubble Pop",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.134,
+    "audio": "/sound-effects/tiny-bubble-pop.mp3"
+  },
+  {
+    "id": "synthetic-bubble-pop",
+    "name": "Synthetic Bubble Pop",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.319,
+    "audio": "/sound-effects/synthetic-bubble-pop.mp3"
+  },
+  {
+    "id": "keyboard-typing-loop",
+    "name": "Keyboard Typing Loop",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 15.534,
+    "audio": "/sound-effects/keyboard-typing-loop.mp3"
+  },
+  {
+    "id": "slow-dell-keyboard-typing",
+    "name": "Slow Dell Keyboard Typing",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 68.323,
+    "audio": "/sound-effects/slow-dell-keyboard-typing.mp3"
+  },
+  {
+    "id": "mouse-click",
+    "name": "Mouse Click",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.201,
+    "audio": "/sound-effects/mouse-click.mp3"
+  },
+  {
+    "id": "new-notification-ping",
+    "name": "New Notification Ping",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.504,
+    "audio": "/sound-effects/new-notification-ping.mp3"
+  },
+  {
+    "id": "ui-pop-up-alert",
+    "name": "UI Pop-up Alert",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.377,
+    "audio": "/sound-effects/ui-pop-up-alert.mp3"
+  },
+  {
+    "id": "phone-notification-ping",
+    "name": "Phone Notification Ping",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.783,
+    "audio": "/sound-effects/phone-notification-ping.mp3"
+  },
+  {
+    "id": "sent-message-ping",
+    "name": "Sent Message Ping",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.358,
+    "audio": "/sound-effects/sent-message-ping.mp3"
+  },
+  {
+    "id": "video-call-ringtone",
+    "name": "Video Call Ringtone",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 3.435,
+    "audio": "/sound-effects/video-call-ringtone.mp3"
+  },
+  {
+    "id": "record-scratch-stop",
+    "name": "Record Scratch Stop",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 0.636,
+    "audio": "/sound-effects/record-scratch-stop.mp3"
+  },
+  {
+    "id": "record-scratch-rewind",
+    "name": "Record Scratch Rewind",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 1.446,
+    "audio": "/sound-effects/record-scratch-rewind.mp3"
+  },
+  {
+    "id": "camera-shutter",
+    "name": "Camera Shutter",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 0.42,
+    "audio": "/sound-effects/camera-shutter.mp3"
+  },
+  {
+    "id": "vintage-camera-shutter",
+    "name": "Vintage Camera Shutter",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 0.327,
+    "audio": "/sound-effects/vintage-camera-shutter.mp3"
+  },
+  {
+    "id": "short-shutter-click",
+    "name": "Short Shutter Click",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 0.194,
+    "audio": "/sound-effects/short-shutter-click.mp3"
+  },
+  {
+    "id": "mechanical-clicking-loop",
+    "name": "Mechanical Clicking Loop",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 2.904,
+    "audio": "/sound-effects/mechanical-clicking-loop.mp3"
+  },
+  {
+    "id": "gear-turn-click",
+    "name": "Gear Turn Click",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 0.635,
+    "audio": "/sound-effects/gear-turn-click.mp3"
+  },
+  {
+    "id": "light-clock-tick",
+    "name": "Light Clock Tick",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 50.274,
+    "audio": "/sound-effects/light-clock-tick.mp3"
+  },
+  {
+    "id": "clean-ding",
+    "name": "Clean Ding",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 1.632,
+    "audio": "/sound-effects/clean-ding.mp3"
+  },
+  {
+    "id": "censor-beep",
+    "name": "Censor Beep",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.751,
+    "audio": "/sound-effects/censor-beep.mp3"
+  },
+  {
+    "id": "cash-register-success",
+    "name": "Cash Register Success",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 2.034,
+    "audio": "/sound-effects/cash-register-success.mp3"
+  },
+  {
+    "id": "glitchy-tv-signal",
+    "name": "Glitchy TV Signal",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 0.956,
+    "audio": "/sound-effects/glitchy-tv-signal.mp3"
+  },
+  {
+    "id": "tv-switch-off-noise",
+    "name": "TV Switch Off Noise",
+    "group": "device-texture",
+    "groupLabel": "Device & Texture",
+    "seconds": 0.199,
+    "audio": "/sound-effects/tv-switch-off-noise.mp3"
+  },
+  {
+    "id": "soft-air-whoosh",
+    "name": "Soft Air Whoosh",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 0.65,
+    "audio": "/sound-effects/soft-air-whoosh.mp3"
+  },
+  {
+    "id": "deep-impact-hit",
+    "name": "Deep Impact Hit",
+    "group": "transition-emphasis",
+    "groupLabel": "Transition & Emphasis",
+    "seconds": 1.1,
+    "audio": "/sound-effects/deep-impact-hit.mp3"
+  },
+  {
+    "id": "crisp-ui-click",
+    "name": "Crisp UI Click",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.14,
+    "audio": "/sound-effects/crisp-ui-click.mp3"
+  },
+  {
+    "id": "success-chime",
+    "name": "Success Chime",
+    "group": "ui-motion-feedback",
+    "groupLabel": "UI & Motion Feedback",
+    "seconds": 0.95,
+    "audio": "/sound-effects/success-chime.mp3"
+  }
+]
