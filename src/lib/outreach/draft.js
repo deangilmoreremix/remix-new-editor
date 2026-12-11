@@ -22,6 +22,7 @@
 import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
 import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
 import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
+import { cleanSpeechWords } from './speechCoach.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -108,6 +109,8 @@ export function defaultDraft() {
     language: 'English',
     // Captions of the recording (src/lib/outreach/transcript.js): { lang, lines, translations }.
     captions: null,
+    // The words Whisper heard, kept in this browser only for the speech coach (src/lib/outreach/speechCoach.js). Never published.
+    speechWords: [],
     // Lip-synced greetings already made (src/lib/outreach/lipsync.js): { [key]: our stored URL }, so Generate
     // doesn't pay again for the same recording and greeting.
     lipsyncCache: {},
@@ -168,6 +171,7 @@ export function loadDraft(storage = globalThis.localStorage) {
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       prospectPages: cleanProspectPages(saved.prospectPages),
+      speechWords: cleanSpeechWords(saved.speechWords),
       syncId: /^[A-Za-z0-9_-]{4,64}$/.test(String(saved.syncId || '')) ? String(saved.syncId) : '',
       syncRevisions: cleanSyncRevisions(saved.syncRevisions),
       scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
@@ -913,7 +917,7 @@ export function newDynamicVideo(from = {}, { keepVideo = false } = {}) {
   if (from.page) d.page = cleanPage(JSON.parse(JSON.stringify(from.page)));
   if (DYNAMIC_KINDS.some((k) => k.id === from.kind)) d.kind = from.kind;
   if (keepVideo && from.video) {
-    Object.assign(d, { video: from.video, captions: from.captions || null, script: from.script || '', greeting: from.greeting || d.greeting, header: from.header || d.header, message: from.message || d.message, background: { ...d.background, ...(from.background || {}) }, fallbacks: { ...d.fallbacks, ...(from.fallbacks || {}) } });
+    Object.assign(d, { video: from.video, captions: from.captions || null, speechWords: cleanSpeechWords(from.speechWords), script: from.script || '', greeting: from.greeting || d.greeting, header: from.header || d.header, message: from.message || d.message, background: { ...d.background, ...(from.background || {}) }, fallbacks: { ...d.fallbacks, ...(from.fallbacks || {}) } });
     d.voice = { ...d.voice, fallbackUrl: from.voice?.fallbackUrl || '', fallbackDuration: from.voice?.fallbackDuration || 0, lipsync: !!from.voice?.lipsync };
   }
   return d;

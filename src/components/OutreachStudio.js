@@ -29,9 +29,10 @@ import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
 import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
-import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
+import { chosenModel, chooseModel, modelStates, clearSpeechModel, storageSummary } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
 import { createPresenterCheck, arrowGlyph } from './outreach/PresenterCheck.js';
@@ -293,6 +294,22 @@ export function OutreachStudio() {
   });
   // Prospect research (Research card on the Prospects step): reads each prospect's own website through the same discovery service as the personalization modal.
   // The account keeps the authoritative copy of research (supabase/migrations/20261211100000_outreach_research_sync.sql); the browser is a fast local cache.
+  // Speech coach (Captions panel): pace, "um" sounds, repeats and long pauses from the words Whisper heard. Cuts go into the same cut list as "Remove pauses".
+  const speechCoach = createSpeechCoachPanel({
+    getWords: () => draft.speechWords || [],
+    getCuts: () => edit.cuts || [],
+    getDuration: () => source().duration || 0,
+    // The cut tools load the first time they are needed, so wait for them before using them.
+    addCuts: async (cuts) => { await ensureEditTools(); edit.cuts = editModule.normalizeCuts([...edit.cuts, ...cuts], source().duration); persist(); },
+    restoreCuts: async (list) => { await ensureEditTools(); edit.cuts = editModule.normalizeCuts(list, source().duration); persist(); },
+    // The preview plays the edited video, so a moment in the recording is mapped onto it; a moment that was cut cannot be played.
+    seekMs: (ms) => {
+      const hit = outLines([{ startMs: ms, endMs: ms + 1, text: '.' }])[0];
+      const v = container.querySelector('[data-editor-video] video');
+      if (hit && v) { v.currentTime = hit.startMs / 1000; v.play?.().catch(() => {}); }
+    },
+    rerender: () => render(), ui: { el, button },
+  });
   const researchStore = createResearchStore();
   const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
   const research = createResearchPanel({
@@ -393,7 +410,7 @@ export function OutreachStudio() {
       draft.videoSegs = null; draft.appliedKey = null; draft.bgCache = null;
       // A new recording means new captions, a new voice sample and greeting. Your look, text and graphics stay;
       // trims and cuts belonged to the old recording.
-      draft.captions = null; draft.chapters = [];
+      draft.captions = null; draft.chapters = []; draft.speechWords = []; speechCoach.reset();
       edit = { ...edit, trimStart: 0, trimEnd: null, cuts: [] };
       waveCache = null;
       draft.voice = { ...draft.voice, fallbackUrl: '', fallbackDuration: 0 };
@@ -882,6 +899,8 @@ export function OutreachStudio() {
         }
         body.appendChild(row);
       });
+      const space = await storageSummary().catch(() => null);
+      if (space) { const line = el('p', 'text-[11px] text-white/55', space.text); line.setAttribute('data-outreach-storage', ''); body.appendChild(line); }
       body.appendChild(msg);
     };
     paint();
@@ -947,6 +966,7 @@ export function OutreachStudio() {
       dl.appendChild(b);
     }
     box.appendChild(dl);
+    box.appendChild(speechCoach.render({ captionsHaveWords: true }));
     const trRow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
     const sel = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-white');
     for (const [code, label] of TRANSLATE_LANGS) { if (code === c.lang) continue; const o = el('option', 'bg-neutral-900', label); o.value = code; o.selected = code === captionLang; sel.appendChild(o); }
@@ -977,15 +997,17 @@ export function OutreachStudio() {
         }),
       });
       setBusy('Making captions: reading the audio…');
-      const [{ transcribeInBrowser }, { transcriptLines }] = await Promise.all([
+      const [{ transcribeInBrowser }, { transcriptLines }, { compactWords }] = await Promise.all([
         import('../lib/editor/remotion/transcribe.js'),
         import('../lib/outreach/transcript.js'),
+        import('../lib/outreach/speechCoach.js'),
       ]);
       const { captions } = await transcribeInBrowser(source().url, {
         signal: abort.signal, model: chosenModel(),
         onProgress: (p) => { busy = p.stage === 'download' ? `Downloading the speech model… ${Math.round((p.progress || 0) * 100)}%` : 'Making captions…'; const b = container.querySelector('[data-outreach-busy]'); if (b) b.textContent = busy; },
       });
       draft.captions = { lang: 'en', lines: transcriptLines(captions), translations: {} };
+      draft.speechWords = compactWords(captions); speechCoach.reset(); // local only: the coach reads these, they are never published
       persist();
       abort = null; busy = ''; notice = `Captions made: ${draft.captions.lines.length} lines. Fix any word by clicking it.`;
       render();

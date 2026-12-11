@@ -10,7 +10,7 @@ const port = Number(process.env.OUTREACH_SCALE_PORT || 5198);
 
 export default defineConfig({
   testDir: './tests/e2e/outreach-scale',
-  testMatch: /outreach-(scale|retry)\.spec\.js/,
+  testMatch: /outreach-(scale|retry|speech)\.spec\.js/,
   timeout: 25 * 60_000,
   workers: 1,
   // Not the default ./test-results: that folder is tracked in this repo and Playwright empties its output folder.

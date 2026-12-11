@@ -20,8 +20,8 @@ export async function startSiteRenderer() {
   return { browser, page };
 }
 
-/** @param {{ contacts:object[], greeting?:string, lipsync?:boolean, recording:string, sitePage:import('@playwright/test').Page }} o */
-export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{firstname}} at {{company}}', lipsync = false, recording, sitePage }) {
+/** @param {{ contacts:object[], greeting?:string, lipsync?:boolean, recording:string, sitePage:import('@playwright/test').Page, draftExtra?:object }} o */
+export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{firstname}} at {{company}}', lipsync = false, recording, sitePage, draftExtra = {} }) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const backend = await installBackend(context, { origin: baseURL, recording, siteBrowserPage: sitePage });
   const draft = {
@@ -36,6 +36,7 @@ export async function openStudio(browser, baseURL, { contacts, greeting = 'Hi {{
     background: { mode: 'website', fallbackSite: 'https://fallback-site.test/', bubble: { mode: 'fixed', corner: 'bottom-left' }, scroll: true, scrollBack: false, onMissing: 'fallback' },
     captions: { lang: 'en', lines: [{ startMs: 0, endMs: 2000, text: 'Hi, I looked at your website.' }, { startMs: 2000, endMs: 5000, text: 'Here are three quick ideas.' }] },
     contacts,
+    ...draftExtra,
   };
   await context.addInitScript((d) => { if (!localStorage.getItem('outreach-draft-v1')) localStorage.setItem('outreach-draft-v1', JSON.stringify(d)); }, draft);
   const page = await context.newPage();

@@ -89,7 +89,9 @@
     "Thumbnail fonts: a font every computer has, or one of 46 listed Google Fonts, can be used on the thumbnail text. A business's own custom font is shown by name only.",
     "A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them.",
     "Research saved to your account: business profiles and each prospect’s approvals are kept in your account as well as this browser, with a status line on the Research card. If another device saved a prospect first, that version is kept and you are told.",
-    "Long lists and a campaign review: a quick read can take up to 500 new websites in one run (deep and complete-profile reads stay at 30), and Campaign review shows who is ready, who is missing something and who failed, with a CSV of the exceptions to work through."
+    "Long lists and a campaign review: a quick read can take up to 500 new websites in one run (deep and complete-profile reads stay at 30), and Campaign review shows who is ready, who is missing something and who failed, with a CSV of the exceptions to work through.",
+    "Speech coach: after captions are made, open Speech coach to see your pace, how much of the recording is speech, and every \"um\", repeated word and long pause marked on a timeline. Tick the ones to cut, press Cut, and they go into the same cut list as Cut and tidy, with Undo.",
+    "Browser storage readout: the speech-model panel shows how much of your browser's storage the site is using, so you know before downloading a model."
   ],
   "featureExplanations": [
     {
@@ -496,6 +498,11 @@
       "explanation": "On a researched prospect, Make a page draft builds an editable Video Page with their own video and only what was found about their business plus the pictures you chose. It is saved as a draft: you review and publish it in Video Pages. After you publish, Check if published brings their personal link back onto the prospect.",
       "whyToUse": "Give an important prospect a page that is about their business.",
       "inputRequired": "A published campaign and research for the prospect."
+    },
+    {
+      "feature": "Speech coach",
+      "explanation": "Uses the word times from your captions. It lists fillers (um, uh), repeated words and pauses over 1.2 seconds, plus words like \"like\" or \"basically\" as 'maybe' that it never cuts for you. Play jumps the preview to a spot, Cut adds the ticked ones to your cut list, and Undo puts the list back. Nothing is uploaded.",
+      "whyToUse": "Tighten a recording before it goes to every prospect, without a paid service."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -595,7 +602,8 @@
     "Research only finds what the prospect publishes on the pages scanned; some businesses publish little. Where the scan cannot tell, an idea says \"not checked\".",
     "Deep scans need the shared discovery worker. Where it is not configured the quick scan is used and the card says so; quick scans find no contact details.",
     "Partly built: the page drawn for each prospect (colour, logo, galleries, background, introduction, proposal, offer) shows on the video watch page when the prospect opens their own link and the settings are on; fonts and testimonials are shown on the research card but not applied anywhere, and the Find My Brand screen is unchanged. Everything is tested in a simulated browser, not yet live.",
-    "Prospect research is saved to your account, but the campaign draft (contacts, recording, settings) is kept in this browser, so another device sees a campaign’s approvals only when it has the same campaign."
+    "Prospect research is saved to your account, but the campaign draft (contacts, recording, settings) is kept in this browser, so another device sees a campaign’s approvals only when it has the same campaign.",
+    "Speech coach needs captions made after it was added; older captions keep only sentences, so it asks you to make them again. Word times are estimates from the speech model, which sometimes leaves out an \"um\". Cut history for Undo lasts until you leave the page."
   ],
   "limitationDetails": [
     {
@@ -745,7 +753,9 @@
     "src/lib/outreach/prospectPage.js",
     "src/lib/outreach/research/cloudSync.js",
     "supabase/migrations/20261211100000_outreach_research_sync.sql",
-    "src/lib/outreach/research/review.js"
+    "src/lib/outreach/research/review.js",
+    "src/lib/outreach/speechCoach.js",
+    "src/components/outreach/SpeechCoachPanel.js"
   ],
   "verification": {
     "status": "code-review",
