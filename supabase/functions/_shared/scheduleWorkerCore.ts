@@ -183,9 +183,11 @@ export async function processTarget(row: TargetRow, post: PostInfo, deps: CoreDe
   }
   const endpoint = PUBLISH_ENDPOINTS[row.platform];
   if (!endpoint) return await failed("unsupported_platform", "This destination is not a supported publish target.");
-  if (!isHttpsUrl(post.media_url)) return await failed("invalid_media", "The video link is not a public https link, so it cannot be published.");
+  if (!isHttpsUrl(post.media_url)) {
+    return await failed("invalid_media", "The video file is no longer available, so it was not published. Schedule it again with the video.");
+  }
 
-  const body = buildPublishBody({ platform: row.platform, account_id: row.account_id, media_url: post.media_url, payload: row.payload });
+  const body = buildPublishBody({ platform: row.platform, account_id: row.account_id, media_url: post.media_url, payload: row.payload, thumbnail_url: post.thumbnail_url });
 
   // The duplicate guard: persisted BEFORE the request.
   if (!(await persist({ submit_started_at: iso(now()) }))) return { kind: "lease_lost", final: false };
@@ -375,6 +377,8 @@ export interface WorkerDb {
   notify(n: OwnerNotification): Promise<void>;
   /** Delete the stored key of any owner who revoked and has nothing in flight. */
   sweepKeys(): Promise<number>;
+  /** Delete uploaded files nothing can publish any more (bounded). Returns how many files were removed. */
+  sweepMedia(limit: number): Promise<number>;
 }
 
 export interface PassDeps {
@@ -398,6 +402,7 @@ export interface PassSummary {
   outcomes: Record<string, number>;
   released: number;
   keysDeleted: number;
+  mediaDeleted: number;
   stoppedEarly: boolean;
 }
 
@@ -405,7 +410,7 @@ export async function runWorkerPass(db: WorkerDb, d: PassDeps): Promise<PassSumm
   const started = d.now();
   const deadline = started + d.budgetMs;
   const summary: PassSummary = {
-    paused: false, recovered: { outcome_unknown: 0, released: 0 }, claimed: 0, outcomes: {}, released: 0, keysDeleted: 0, stoppedEarly: false,
+    paused: false, recovered: { outcome_unknown: 0, released: 0 }, claimed: 0, outcomes: {}, released: 0, keysDeleted: 0, mediaDeleted: 0, stoppedEarly: false,
   };
   const count = (k: string) => { summary.outcomes[k] = (summary.outcomes[k] ?? 0) + 1; };
 
@@ -473,5 +478,9 @@ export async function runWorkerPass(db: WorkerDb, d: PassDeps): Promise<PassSumm
   }
 
   summary.keysDeleted = await db.sweepKeys();
+  // Housekeeping only when there is time left: never at the cost of a due post.
+  if (d.now() < deadline - 6_000) {
+    try { summary.mediaDeleted = await db.sweepMedia(50); } catch { /* retried on the next run */ }
+  }
   return summary;
 }

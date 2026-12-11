@@ -58,7 +58,7 @@ export function validateScheduleTime(date, now = new Date()) {
   return null;
 }
 
-async function callScheduleFunction(body) {
+export async function callScheduleFunction(body) {
   const anon = getSupabaseAnonKey();
   const clerkToken = await getClerkSessionToken();
   const res = await fetch(`${getSupabaseUrl()}/functions/v1/social-schedule`, {
@@ -101,12 +101,14 @@ export function browserTimeZone() {
  * `clientRequestId` makes the call safe to repeat (double click, retry): the same id never creates a second post.
  */
 export async function createScheduledPost({
-  platform, accountId, targets, mediaUrl, mediaType, thumbnailUrl, runAt, payload,
+  platform, accountId, targets, mediaUrl, mediaPath, mediaType, thumbnailUrl, thumbnailPath, runAt, payload,
   title, description, caption, hashtags, timeZone, studio, authorizeUnattended, clientRequestId,
 }) {
   if (authorizeUnattended !== true) {
     throw new Error('Allow SmartVideo to publish for you while you are away to schedule this post.');
   }
+  // Nothing to publish (e.g. an empty timeline): stop here, before any request, upload or record exists.
+  if (!mediaPath && !mediaUrl) throw new Error('Choose a video to publish before scheduling.');
   const muapiKey = apiKeyManager.getMuapiKey();
   if (!muapiKey) throw new Error('Add your Muapi key in Settings so the post can be published at the scheduled time.');
   const destinations = Array.isArray(targets) && targets.length
@@ -115,9 +117,11 @@ export async function createScheduledPost({
   const { post, targets: saved } = await callScheduleFunction({
     action: 'create',
     client_request_id: clientRequestId || newClientRequestId(),
-    media_url: mediaUrl,
+    media_url: mediaUrl || undefined,
+    media_path: mediaPath || undefined,
     media_type: mediaType === 'image' ? 'image' : 'video',
     thumbnail_url: thumbnailUrl || null,
+    thumbnail_path: thumbnailPath || undefined,
     title: title || undefined,
     description: description || undefined,
     caption: caption || undefined,

@@ -1,7 +1,14 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireEntitlement, verifyClerkToken } from "../_shared/clerkAuth.ts";
-import { redact, validateCreateRequest } from "../_shared/scheduledPosts.ts";
+import {
+  MAX_THUMBNAIL_BYTES,
+  MAX_VIDEO_BYTES,
+  MEDIA_BUCKET,
+  redact,
+  UPLOAD_TYPES,
+  validateCreateRequest,
+} from "../_shared/scheduledPosts.ts";
 
 // social-schedule: the ONLY way a browser creates, cancels or authorizes scheduled posts (Clerk-verified, entitlement-checked,
 // service role). Listing is done directly by the client: owners can read their own rows (RLS).
@@ -9,6 +16,9 @@ import { redact, validateCreateRequest } from "../_shared/scheduledPosts.ts";
 // POST { action: "create", client_request_id, media_url, media_type?, title?, description?, caption?, hashtags?, thumbnail_url?,
 //        scheduled_for (ISO), time_zone?, studio?, targets: [{ platform, account_id, payload }],
 //        muapi_api_key?, authorize_unattended? }
+// POST { action: "prepare_upload", kind: "video"|"image"|"thumbnail", content_type, size }
+//        -> { path, token, signed_url }   a one-time upload link for a server-chosen path under the caller's own id.
+//        The browser uploads the file ONCE; create then references it by `media_path` / `thumbnail_path`.
 // POST { action: "cancel", post_id | target_id }
 // POST { action: "authorize", muapi_api_key, authorize_unattended: true }   store the key + resume posts that were waiting for it
 // POST { action: "revoke_key" }   stop unsent posts (they are flagged, not deleted) and delete the key as soon as nothing needs it
@@ -83,7 +93,7 @@ Deno.serve(async (req: Request) => {
   try {
     switch (body.action) {
       case "create": {
-        const parsed = validateCreateRequest(body);
+        const parsed = validateCreateRequest(body, new Date(), userId);
         if (!parsed.ok) return json(req, { error: parsed.error }, 400);
         const v = parsed.value;
 
@@ -98,6 +108,8 @@ Deno.serve(async (req: Request) => {
           p: {
             client_request_id: v.clientRequestId,
             media_url: v.mediaUrl,
+            media_path: v.mediaPath,
+            thumbnail_path: v.thumbnailPath,
             media_type: v.mediaType,
             title: v.title,
             description: v.description,
@@ -118,6 +130,9 @@ Deno.serve(async (req: Request) => {
           if (msg.includes("pending_limit")) {
             return json(req, { error: "You have too many pending scheduled posts. Cancel some or wait for them to publish.", code: "pending_limit" }, 429);
           }
+          if (msg.includes("media_limit")) {
+            return json(req, { error: "Too many uploaded files are waiting. Wait for your scheduled posts to finish, then try again.", code: "media_limit" }, 429);
+          }
           if (error.code === "22023") return json(req, { error: redact(msg, rawKey) }, 400);
           throw error;
         }
@@ -127,6 +142,30 @@ Deno.serve(async (req: Request) => {
           supabase.from("scheduled_post_targets").select(TARGET_COLUMNS).eq("post_id", postId).order("created_at"),
         ]);
         return json(req, { post, targets: targets ?? [], duplicate: (data as { duplicate: boolean }).duplicate }, (data as { duplicate: boolean }).duplicate ? 200 : 201);
+      }
+
+      case "prepare_upload": {
+        const kind = body.kind;
+        const contentType = typeof body.content_type === "string" ? body.content_type.toLowerCase() : "";
+        const size = Number(body.size);
+        if (kind !== "video" && kind !== "image" && kind !== "thumbnail") return json(req, { error: "kind must be video, image or thumbnail." }, 400);
+        if (!(UPLOAD_TYPES as readonly string[]).includes(contentType)) return json(req, { error: "Upload an MP4, MOV or WebM video, or a JPEG, PNG or WebP image." }, 400);
+        if (!Number.isSafeInteger(size) || size < 1 || size > (kind === "thumbnail" ? MAX_THUMBNAIL_BYTES : MAX_VIDEO_BYTES)) {
+          return json(req, { error: kind === "thumbnail" ? "Thumbnails must be under 2 MB." : "Files must be under 500 MB." }, 400);
+        }
+        const { data: path, error } = await supabase.rpc("register_scheduled_media", {
+          p_user: userId, p_kind: kind, p_content_type: contentType, p_size: size,
+        });
+        if (error) {
+          if (String(error.message ?? "").includes("media_limit")) {
+            return json(req, { error: "Too many uploaded files are waiting. Wait for your scheduled posts to finish, then try again.", code: "media_limit" }, 429);
+          }
+          if (error.code === "22023") return json(req, { error: "That file cannot be uploaded." }, 400);
+          throw error;
+        }
+        const signed = await supabase.storage.from(MEDIA_BUCKET).createSignedUploadUrl(path as string);
+        if (signed.error || !signed.data) throw signed.error ?? new Error("no upload link");
+        return json(req, { path, token: signed.data.token, signed_url: signed.data.signedUrl });
       }
 
       case "cancel": {

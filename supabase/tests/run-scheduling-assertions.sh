@@ -11,7 +11,7 @@ cd "$(dirname "$0")/../.."
 Q="psql -q -v ON_ERROR_STOP=1"
 CHAIN="20260730_create_distributed_rate_limiter 20261104120000_create_video_leads 20261105120000_create_published_videos 20261105160000_published_video_events 20261112000000_create_timeline_projects 20261112010000_publish_hardening_slugs 20261112020000_video_analytics 20261112030000_retargeting_notifications"
 OLD="20261125120000_scheduled_posts 20261126120000_scheduled_publishing"
-NEW="20261211120000_social_scheduling_consolidation"
+NEW="20261211120000_social_scheduling_consolidation 20261211130000_scheduled_media_durable"
 DBS=""
 cleanup() { for d in $DBS; do dropdb --if-exists "$d" >/dev/null 2>&1 || true; done; rm -rf "${WORK:-}"; }
 trap cleanup EXIT
@@ -23,11 +23,12 @@ run() { $Q -d "$1" -f "$2" 2>&1 | sed -n 's/^psql:.*NOTICE:  //p;/PASSED/p;/ERRO
 echo "=== 1. fresh database"
 F="schedfresh_$$"; base_db "$F"; for m in $OLD $NEW; do apply "$F" "$m"; done
 run "$F" supabase/tests/74_social_scheduling_assertions.sql
+run "$F" supabase/tests/77_scheduled_media_assertions.sql
 
 echo "=== 2. production-shaped database (old schema + legacy rows -> consolidation -> re-push)"
 P="schedprod_$$"; base_db "$P"; for m in $OLD; do apply "$P" "$m"; done
 $Q -d "$P" -f supabase/tests/75_social_scheduling_legacy_seed.sql >/dev/null
-apply "$P" $NEW
+for m in $NEW; do apply "$P" "$m"; done
 run "$P" supabase/tests/76_social_scheduling_legacy_migration_assertions.sql
 echo "--- re-push: old migrations and the new one applied AGAIN, nothing may change or be lost"
 for m in $OLD $NEW $NEW; do apply "$P" "$m"; done

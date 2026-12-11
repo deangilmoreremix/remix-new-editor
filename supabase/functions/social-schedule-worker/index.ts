@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { constantTimeEqual } from "../_shared/scheduledPosts.ts";
+import { constantTimeEqual, MEDIA_BUCKET } from "../_shared/scheduledPosts.ts";
 import {
   runWorkerPass,
   type MuapiCall,
@@ -24,6 +24,8 @@ const CRON_SECRET = Deno.env.get("SOCIAL_SCHEDULE_CRON_SECRET");
 const MUAPI_BASE_URL = (Deno.env.get("MUAPI_BASE_URL") || "https://api.muapi.ai").replace(/\/+$/, "");
 const BUDGET_MS = 45_000; // well inside the edge runtime limit
 const REQUEST_TIMEOUT_MS = 15_000;
+// A link signed for one destination only has to outlive the moment MuAPI fetches it; two hours covers a slow fetch and retries.
+const SIGNED_LINK_SECONDS = 2 * 60 * 60;
 
 const supabase = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) : null;
 
@@ -60,9 +62,22 @@ function makeDb(client: NonNullable<typeof supabase>): WorkerDb {
     recoverStuck: async () => must(await client.rpc("recover_stuck_scheduler_targets")) as { outcome_unknown: number; released: number },
     claim: async (limit, leaseSeconds, worker) =>
       (must(await client.rpc("claim_due_scheduler_targets", { p_limit: limit, p_lease_seconds: leaseSeconds, p_worker: worker })) ?? []) as TargetRow[],
+    // Uploaded files are signed NOW, when the destination is due, so a link can never have expired by the time MuAPI fetches it.
+    // A file that is gone gives an empty media link (the destination fails with a clear message and nothing is sent) or no
+    // thumbnail (the post still goes out).
     loadPost: async (postId) => {
-      const r = await client.from("scheduled_posts").select("media_url, thumbnail_url, title").eq("id", postId).maybeSingle();
-      return r.error ? null : (r.data as PostInfo | null);
+      const r = await client.from("scheduled_posts")
+        .select("media_url, media_path, thumbnail_url, thumbnail_path, title").eq("id", postId).maybeSingle();
+      if (r.error || !r.data) return null;
+      const row = r.data as { media_url: string | null; media_path: string | null; thumbnail_url: string | null; thumbnail_path: string | null; title: string | null };
+      const sign = async (path: string | null): Promise<string | null> => {
+        if (!path) return null;
+        const s = await client.storage.from(MEDIA_BUCKET).createSignedUrl(path, SIGNED_LINK_SECONDS);
+        return s.error || !s.data?.signedUrl ? null : s.data.signedUrl;
+      };
+      const media = row.media_path ? await sign(row.media_path) : row.media_url;
+      const thumb = row.thumbnail_path ? await sign(row.thumbnail_path) : row.thumbnail_url;
+      return { media_url: media ?? "", thumbnail_url: thumb, title: row.title } as PostInfo;
     },
     readKey: async (userId) => {
       const r = await client.rpc("read_schedule_key", { p_user: userId });
@@ -85,6 +100,16 @@ function makeDb(client: NonNullable<typeof supabase>): WorkerDb {
     },
     notify: async (n: OwnerNotification) => {
       await client.from("owner_notifications").upsert(n, { onConflict: "clerk_user_id,dedupe_key", ignoreDuplicates: true });
+    },
+    // Delete files no destination can publish any more. A failed removal leaves the row released, so it is offered again later.
+    sweepMedia: async (limit) => {
+      const r = await client.rpc("claim_scheduled_media_to_sweep", { p_limit: limit });
+      const rows = (r.data ?? []) as Array<{ id: string; path: string }>;
+      if (r.error || rows.length === 0) return 0;
+      const removed = await client.storage.from(MEDIA_BUCKET).remove(rows.map((x) => x.path));
+      if (removed.error) return 0;
+      const f = await client.rpc("forget_scheduled_media", { p_ids: rows.map((x) => x.id) });
+      return f.error ? 0 : rows.length;
     },
     sweepKeys: async () => {
       const r = await client.from("social_schedule_keys").select("clerk_user_id").not("revoked_at", "is", null);

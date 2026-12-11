@@ -15,6 +15,7 @@ import {
 import { enhanceSocialPostText, TONALITIES } from '../../lib/socialPostEnhancer';
 // Pure payload builder (muapi field names and limits per platform), shared with the personalization publisher.
 import { toPublicThumbnailUrl } from '../../src/lib/socialThumbnail.js';
+import { prepareScheduledMedia } from '../../src/lib/scheduledMedia.js';
 import { buildPublishPayload } from '../../src/features/personalization/shared/api/socialPayloads';
 import openaiConfig from '../../lib/config/openaiConfig.js';
 // Same palette as the "Personalize this demo" window (black, lime accent, 22px shell), so every publishing window looks like one app.
@@ -545,6 +546,8 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
   const [consentUnattended, setConsentUnattended] = useState(false);
   // Idempotency id for scheduling: a double click or a retry with the same inputs can never create a second post.
   const scheduleRequestId = useRef(null);
+  // Files already saved for a scheduling attempt, so a retry does not upload them again.
+  const preparedMedia = useRef(null);
   const [noteMsg, setNoteMsg] = useState(''); // non-fatal follow-up result, e.g. the YouTube thumbnail
 
   const [enhancing, setEnhancing] = useState(null); // field currently being AI-enhanced
@@ -992,14 +995,26 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       return;
     }
 
+    if (!isValidMediaUrl(mediaUrl)) {
+      setErrorMsg('Choose a video to publish before scheduling.'); // nothing is uploaded or saved
+      return;
+    }
+
     setStatus('publishing');
     setErrorMsg(null);
-    setProgress('Scheduling…');
+    setProgress('Saving your video for later…');
     try {
       // buildPayload also carries account_id/media_url; the server stores those
       // as their own columns and rebuilds the call from them.
       const { account_id: _a, media_url: _m, ...payload } = buildPayload(platform);
       const thumb = form.thumbnail?.imageUrl;
+      // The video and thumbnail must outlive the wait (upload links last an hour; a generated thumbnail exists only in this tab).
+      const mediaKey = JSON.stringify([mediaUrl, mediaType, thumb || '']);
+      if (preparedMedia.current?.key !== mediaKey) {
+        preparedMedia.current = { key: mediaKey, media: await prepareScheduledMedia({ mediaUrl, mediaType, thumbnailSource: thumb || null }) };
+      }
+      const saved = preparedMedia.current.media;
+      setProgress('Scheduling…');
       // Same inputs -> same id (a retry after a lost response returns the original post); changed inputs -> a new id.
       const fingerprint = JSON.stringify([mediaUrl, selectedAccount.id, platform, when.getTime(), form.title, form.caption, form.description]);
       if (scheduleRequestId.current?.fingerprint !== fingerprint) {
@@ -1008,9 +1023,11 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       const post = await createScheduledPost({
         platform,
         accountId: selectedAccount.id,
-        mediaUrl,
+        mediaUrl: saved.mediaUrl,
+        mediaPath: saved.mediaPath,
         mediaType,
-        thumbnailUrl: /^https:\/\//.test(thumb || '') ? thumb : null,
+        thumbnailUrl: saved.thumbnailUrl,
+        thumbnailPath: saved.thumbnailPath,
         runAt: when,
         payload,
         title: form.title,
@@ -1019,6 +1036,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         clientRequestId: scheduleRequestId.current.id,
       });
       scheduleRequestId.current = null;
+      preparedMedia.current = null;
       setScheduledFor(when);
       setStatus('scheduled');
       if (typeof opts.onScheduled === 'function') opts.onScheduled({ platform, post });

@@ -25,6 +25,33 @@ rows directly (row-level security on the Clerk user id).
 Destination states: `scheduled`, `processing`, `submitted`, `published`, `retry_scheduled`, `failed`, `cancelled`,
 `authorization_required`, `outcome_unknown`.
 
+## Durable media (videos and thumbnails)
+
+MuAPI's upload links last one hour and a generated thumbnail exists only in the browser tab, so neither can wait days.
+When a post is **scheduled**, the browser saves the video / thumbnail once into the private `scheduled-media` bucket:
+
+1. `social-schedule` `prepare_upload` registers the file (type, size, per-user caps) and returns a one-time upload link for a
+   **server-chosen** path `<owner id>/<uuid>.<ext>`. The browser never picks a path.
+2. The browser uploads to that link, then `create` references it as `media_path` / `thumbnail_path`.
+3. `create_scheduled_post` checks, in the database, that each file belongs to the caller, really exists in storage, is the right
+   kind, and is not already used. "Not yours" and "does not exist" give the same answer.
+4. When a destination becomes due, the worker **signs a fresh two-hour link** and sends that to MuAPI, so a link cannot expire
+   before MuAPI fetches it. A file that is gone fails the destination with a clear message and nothing is sent; a missing
+   thumbnail only means the post goes out without one.
+5. Instagram's cover is the post's own thumbnail (signed at publish time); a hand-typed cover link wins. YouTube's custom
+   thumbnail is applied right after the video is live. Facebook and TikTok take no thumbnail at publish time.
+
+Videos already at a public link in our own storage are referenced, not copied. Any other link is fetched by the browser and
+saved; a site that does not allow that is refused with a way forward rather than keeping a link that may expire.
+
+Files are kept while any destination can still publish, then swept by the same worker (14 days after the last destination
+finished, 1 day after a fully cancelled post, 24 hours for uploads that never became a post). Nothing referenced by an
+unfinished destination is ever offered for deletion. Caps: 25 not-yet-attached uploads and 300 stored files per customer,
+500 MB per video, 2 MB per thumbnail.
+
+Nothing is uploaded or recorded when there is nothing to publish (an empty timeline or an empty media link is refused in the
+browser, in the function and in the database).
+
 ## Duplicate-publication rules (a missed post is recoverable; a duplicate public post is not)
 
 1. A destination is claimed atomically (`FOR UPDATE SKIP LOCKED`) and given a lease.
@@ -54,7 +81,8 @@ explicit consent, and removed when they revoke and nothing is left in flight.
 The migration is safe to apply first: the new scheduler starts **paused**, the cron job is created **inactive**, and the old
 Netlify worker keeps working until step 7. Use the scripts in `supabase/cutover/`.
 
-1. Apply `20261211120000_social_scheduling_consolidation.sql`. Record `01_precheck.sql` output before and after.
+1. Apply `20261211120000_social_scheduling_consolidation.sql` and `20261211130000_scheduled_media_durable.sql`
+   (the second creates the private `scheduled-media` bucket). Record `01_precheck.sql` output before and after.
 2. Recheck pending and in-flight posts (precheck sections 1–3). Take a backup / point-in-time-recovery marker.
 3. Deploy the Edge Functions `social-schedule` and `social-schedule-worker`.
 4. Set `SOCIAL_SCHEDULE_CRON_SECRET` (functions) and `social_schedule_cron_secret` (Vault), same value.

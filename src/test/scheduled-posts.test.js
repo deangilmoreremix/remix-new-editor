@@ -11,6 +11,7 @@ import {
   pollResultState,
   redact,
   validateCreateRequest,
+  isOwnedMediaPath,
   SCHEDULE_PLATFORMS,
   PUBLISH_ENDPOINTS,
 } from '../../supabase/functions/_shared/scheduledPosts.ts';
@@ -183,5 +184,58 @@ describe('constantTimeEqual / redact', () => {
 
   test('redact ignores empty secrets', () => {
     expect(redact('plain text', '', null, undefined)).toBe('plain text');
+  });
+});
+
+
+describe('uploaded files (durable media)', () => {
+  const UUID = '3f2b8c1e-5d4a-4b7e-9a10-0c2d3e4f5a6b';
+  const own = (ext = 'mp4') => `user_abc/${UUID}.${ext}`;
+  const fromFile = (o = {}) => valid({ media_url: undefined, media_path: own(), ...o });
+
+  test('isOwnedMediaPath accepts only <owner>/<uuid>.<ext> under the caller', () => {
+    expect(isOwnedMediaPath(own(), 'user_abc')).toBe(true);
+    expect(isOwnedMediaPath(own(), 'user_other')).toBe(false);
+    expect(isOwnedMediaPath(`user_abc/../user_other/${UUID}.mp4`, 'user_abc')).toBe(false);
+    expect(isOwnedMediaPath('user_abc/x.mp4', 'user_abc')).toBe(false);
+    expect(isOwnedMediaPath(undefined, 'user_abc')).toBe(false);
+  });
+
+  test('an uploaded video needs no link', () => {
+    const res = validateCreateRequest(fromFile({ thumbnail_path: own('jpg') }), NOW, 'user_abc');
+    expect(res.ok).toBe(true);
+    expect(res.value).toMatchObject({ mediaUrl: null, mediaPath: own(), thumbnailPath: own('jpg') });
+  });
+
+  test("another user's file path is refused", () => {
+    expect(validateCreateRequest(fromFile(), NOW, 'user_other').ok).toBe(false);
+    expect(validateCreateRequest(fromFile({ thumbnail_path: own('jpg') }), NOW, 'user_other').ok).toBe(false);
+  });
+
+  test('a path cannot be used without knowing the caller', () => {
+    expect(validateCreateRequest(fromFile(), NOW).ok).toBe(false);
+  });
+
+  test('nothing to publish is refused up front (an empty timeline creates nothing)', () => {
+    for (const media of [{ media_url: undefined }, { media_url: '' }, { media_url: null }]) {
+      const res = validateCreateRequest(valid(media), NOW, 'user_abc');
+      expect(res.ok).toBe(false);
+      expect(res.error).toMatch(/choose a video/i);
+    }
+  });
+});
+
+describe('publish body: Instagram cover', () => {
+  const base = { platform: 'instagram', account_id: 3, media_url: 'https://x.example/v.mp4' };
+  test("the post's own thumbnail becomes the cover", () => {
+    expect(buildPublishBody({ ...base, payload: { caption: 'c' }, thumbnail_url: 'https://x.example/t.jpg' })).toMatchObject({ cover_url: 'https://x.example/t.jpg' });
+  });
+  test('a hand-typed cover wins', () => {
+    expect(buildPublishBody({ ...base, payload: { cover_url: 'https://x.example/mine.jpg' }, thumbnail_url: 'https://x.example/t.jpg' }).cover_url).toBe('https://x.example/mine.jpg');
+  });
+  test('other platforms never get a cover', () => {
+    for (const platform of ['facebook', 'tiktok', 'youtube']) {
+      expect(buildPublishBody({ platform, account_id: 3, media_url: 'https://x.example/v.mp4', payload: {}, thumbnail_url: 'https://x.example/t.jpg' })).not.toHaveProperty('cover_url');
+    }
   });
 });

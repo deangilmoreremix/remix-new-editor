@@ -175,6 +175,23 @@ describe('processTarget: submitting', () => {
     expect(muapi).not.toHaveBeenCalled();
   });
 
+  test('a video file that has gone missing fails the destination with a clear reason and sends nothing', async () => {
+    const muapi = vi.fn();
+    const { d, patches } = deps({ muapi });
+    const out = await processTarget(row(), post({ media_url: '' }), d);
+    expect(out).toMatchObject({ kind: 'failed', code: 'invalid_media' });
+    expect(out.message).toMatch(/no longer available/);
+    expect(patches.at(-1).status).toBe('failed');
+    expect(muapi).not.toHaveBeenCalled();
+  });
+
+  test('Instagram gets the post thumbnail (signed at publish time) as its cover', async () => {
+    const muapi = vi.fn(async (p) => (p.startsWith('predictions') ? res(200, { status: 'completed', output: {} }) : res(200, { request_id: 'r1' })));
+    const { d } = deps({ muapi });
+    await processTarget(row({ platform: 'instagram', payload: { caption: 'c' } }), post({ thumbnail_url: 'https://signed.example/t.jpg?token=fresh' }), d);
+    expect(muapi.mock.calls[0][1].body).toMatchObject({ cover_url: 'https://signed.example/t.jpg?token=fresh' });
+  });
+
   test('a non-https media link is refused before any send', async () => {
     const muapi = vi.fn();
     const { d } = deps({ muapi });
@@ -342,6 +359,7 @@ function fakeDb(rows, over = {}) {
       refreshPost: async (p) => { calls.refresh.push(p); },
       notify: async (n) => { calls.notify.push(n); },
       sweepKeys: async () => 0,
+      sweepMedia: async (limit) => { calls.sweeps = (calls.sweeps ?? 0) + 1; return over.mediaToSweep ? Math.min(limit, over.mediaToSweep) : 0; },
     },
     setPaused: (v) => { paused = v; },
   };
@@ -449,6 +467,32 @@ describe('runWorkerPass', () => {
     const { d } = passDeps(muapi);
     await runWorkerPass(f.db, d);
     expect(muapi.mock.calls.map(([p]) => p)).toEqual(['predictions/r7/result']);
+  });
+
+  test('stale uploaded files are cleaned up after the posts, in bounded batches', async () => {
+    const f = fakeDb([row({ id: 'a', status: 'scheduled', attempts: 0 })], { mediaToSweep: 7 });
+    const { d } = passDeps(okMuapi());
+    const s = await runWorkerPass(f.db, d);
+    expect(s.outcomes.published).toBe(1);
+    expect(s.mediaDeleted).toBe(7);
+    expect(f.calls.sweeps).toBe(1);
+  });
+
+  test('a failing cleanup never affects publishing', async () => {
+    const f = fakeDb([row({ id: 'a', status: 'scheduled', attempts: 0 })]);
+    f.db.sweepMedia = async () => { throw new Error('storage down'); };
+    const { d } = passDeps(okMuapi());
+    const s = await runWorkerPass(f.db, d);
+    expect(s.outcomes.published).toBe(1);
+    expect(s.mediaDeleted).toBe(0);
+  });
+
+  test('cleanup is skipped when the time budget is spent', async () => {
+    const f = fakeDb([]);
+    const clock = { t: T0 };
+    const { d } = passDeps(okMuapi(), { now: () => { clock.t += 40_000; return clock.t; } });
+    await runWorkerPass(f.db, d);
+    expect(f.calls.sweeps ?? 0).toBe(0);
   });
 
   test('a removed post fails its destination without any send', async () => {

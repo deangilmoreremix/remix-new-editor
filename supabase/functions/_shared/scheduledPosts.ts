@@ -36,6 +36,17 @@ const PAYLOAD_FIELDS: Record<SchedulePlatform, readonly string[]> = {
 
 const VIDEO_ONLY: readonly SchedulePlatform[] = ["youtube", "tiktok"];
 const CLIENT_REQUEST_ID = /^[A-Za-z0-9_-]{8,80}$/;
+/** Server-chosen path of an uploaded file: <owner id>/<uuid>.<ext> (see register_scheduled_media). */
+const MEDIA_PATH = /^[A-Za-z0-9_-]{1,80}\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/;
+export const MEDIA_BUCKET = "scheduled-media";
+export const UPLOAD_TYPES = ["video/mp4", "video/quicktime", "video/webm", "image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_VIDEO_BYTES = 524_288_000;
+export const MAX_THUMBNAIL_BYTES = 2_097_152;
+
+/** True when the path is a well-formed uploaded-file path that belongs to this owner. */
+export function isOwnedMediaPath(path: unknown, userId: string): path is string {
+  return typeof path === "string" && MEDIA_PATH.test(path) && path.startsWith(`${userId}/`);
+}
 
 export interface ValidTarget {
   platform: SchedulePlatform;
@@ -45,7 +56,10 @@ export interface ValidTarget {
 
 export interface ValidCreateRequest {
   clientRequestId: string;
-  mediaUrl: string;
+  /** An https link, or null when the video was uploaded (mediaPath). */
+  mediaUrl: string | null;
+  mediaPath: string | null;
+  thumbnailPath: string | null;
   mediaType: "image" | "video";
   title: string | null;
   description: string | null;
@@ -127,7 +141,7 @@ function validateTarget(t: unknown, mediaType: "image" | "video"): { ok: true; v
   return { ok: true, value: { platform: p, accountId, payload } };
 }
 
-export function validateCreateRequest(body: unknown, now: Date = new Date()): ValidationResult {
+export function validateCreateRequest(body: unknown, now: Date = new Date(), userId?: string): ValidationResult {
   if (!body || typeof body !== "object") return { ok: false, error: "Request body must be a JSON object." };
   const b = body as Record<string, unknown>;
 
@@ -136,8 +150,19 @@ export function validateCreateRequest(body: unknown, now: Date = new Date()): Va
     return { ok: false, error: "client_request_id must be 8 to 80 letters, digits, dashes or underscores." };
   }
 
-  if (!isHttpsUrl(b.media_url)) return { ok: false, error: "media_url must be a public https URL." };
+  // Something must be published: an uploaded file or a public https link. An empty request is refused here, before anything
+  // is stored, uploaded or queued.
+  const hasPath = b.media_path !== undefined && b.media_path !== null && b.media_path !== "";
+  if (hasPath) {
+    if (!userId || !isOwnedMediaPath(b.media_path, userId)) return { ok: false, error: "media_path is not a valid uploaded file." };
+  } else if (!isHttpsUrl(b.media_url)) {
+    return { ok: false, error: "Choose a video to publish: media_url must be a public https URL, or upload the file." };
+  }
   const mediaType = b.media_type === "image" ? "image" : "video";
+  const hasThumbPath = b.thumbnail_path !== undefined && b.thumbnail_path !== null && b.thumbnail_path !== "";
+  if (hasThumbPath && (!userId || !isOwnedMediaPath(b.thumbnail_path, userId))) {
+    return { ok: false, error: "thumbnail_path is not a valid uploaded file." };
+  }
   const thumbnailUrl = b.thumbnail_url == null || b.thumbnail_url === "" ? null : b.thumbnail_url;
   if (thumbnailUrl !== null && !isHttpsUrl(thumbnailUrl)) {
     return { ok: false, error: "thumbnail_url must be a public https URL." };
@@ -192,7 +217,9 @@ export function validateCreateRequest(body: unknown, now: Date = new Date()): Va
     ok: true,
     value: {
       clientRequestId,
-      mediaUrl: b.media_url as string,
+      mediaUrl: hasPath ? (isHttpsUrl(b.media_url) ? (b.media_url as string) : null) : (b.media_url as string),
+      mediaPath: hasPath ? (b.media_path as string) : null,
+      thumbnailPath: hasThumbPath ? (b.thumbnail_path as string) : null,
       mediaType,
       title: cleanText(b.title, 200) || null,
       description: cleanText(b.description, 5000) || null,
@@ -214,12 +241,18 @@ export function buildPublishBody(row: {
   account_id: number;
   media_url: string;
   payload: Record<string, unknown>;
+  /** The post's thumbnail as a link that is valid RIGHT NOW (signed when the destination became due). */
+  thumbnail_url?: string | null;
 }): Record<string, unknown> {
-  return {
+  const body: Record<string, unknown> = {
     ...pickPublishFields(row.platform, row.payload),
     account_id: row.account_id,
     media_url: row.media_url,
   };
+  // Only Instagram takes a cover image at publish time (YouTube's thumbnail is a follow-up call; Facebook and TikTok take none).
+  // A hand-typed cover link in the payload is kept; otherwise the post's own thumbnail is the cover.
+  if (row.platform === "instagram" && row.thumbnail_url && !body.cover_url) body.cover_url = row.thumbnail_url;
+  return body;
 }
 
 export function pollResultState(

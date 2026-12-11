@@ -28,3 +28,11 @@ select name from vault.decrypted_secrets where name in ('social_schedule_cron_se
 -- 7. Stored customer keys: count only
 select count(*) filter (where revoked_at is null) as active_keys, count(*) filter (where revoked_at is not null) as revoked_keys
   from public.social_schedule_keys;
+
+-- 8. Durable media (after the scheduled_media migration): files waiting for a post, attached, and awaiting deletion
+select count(*) filter (where post_id is null and released_at is null) as unattached,
+       count(*) filter (where post_id is not null and released_at is null) as attached,
+       count(*) filter (where released_at is not null) as awaiting_delete,
+       coalesce(sum(size_bytes), 0) as bytes_tracked
+  from public.scheduled_media;
+select id, public, file_size_limit from storage.buckets where id = 'scheduled-media';

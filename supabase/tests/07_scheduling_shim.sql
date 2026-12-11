@@ -30,3 +30,14 @@ create table if not exists net._calls (id bigserial primary key, url text, body 
 create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
   headers jsonb default '{}'::jsonb, timeout_milliseconds integer default 5000) returns bigint language sql as $$
   insert into net._calls (url, body, headers) values (url, body, headers) returning id $$;
+
+
+-- storage stub (the real Supabase Storage schema is not available in the local test database)
+create schema if not exists storage;
+create table if not exists storage.buckets (
+  id text primary key, name text, public boolean default false, file_size_limit bigint, allowed_mime_types text[]
+);
+create table if not exists storage.objects (
+  id uuid primary key default gen_random_uuid(), bucket_id text, name text, metadata jsonb,
+  unique (bucket_id, name)
+);

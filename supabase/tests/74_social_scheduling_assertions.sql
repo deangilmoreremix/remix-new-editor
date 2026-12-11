@@ -90,7 +90,7 @@ select t.fails_with('less than a minute ahead is refused', $$select public.creat
 select t.fails_with('more than 90 days ahead is refused', $$select public.create_scheduled_post('userB', jsonb_build_object('media_url', 'https://cdn.example.com/b.mp4', 'scheduled_for', (now() + interval '120 days')::text,
   'targets', jsonb_build_array(jsonb_build_object('platform', 'youtube', 'account_id', 21, 'payload', '{}'::jsonb))))$$, 'within 90 days');
 select t.fails_with('non-https media is refused by the database', $$select public.create_scheduled_post('userB', jsonb_build_object('media_url', 'http://cdn.example.com/b.mp4', 'scheduled_for', (now() + interval '1 hour')::text,
-  'targets', jsonb_build_array(jsonb_build_object('platform', 'youtube', 'account_id', 21, 'payload', '{}'::jsonb))))$$, 'violates check constraint');
+  'targets', jsonb_build_array(jsonb_build_object('platform', 'youtube', 'account_id', 21, 'payload', '{}'::jsonb))))$$, 'media is required');
 select t.fails_with('an unsupported platform is refused', $$select public.create_scheduled_post('userB', jsonb_build_object('media_url', 'https://cdn.example.com/b.mp4', 'scheduled_for', (now() + interval '1 hour')::text,
   'targets', jsonb_build_array(jsonb_build_object('platform', 'linkedin', 'account_id', 21, 'payload', '{}'::jsonb))))$$, 'violates check constraint');
 select t.fails_with('the same destination twice in one post is refused', $$select public.create_scheduled_post('userB', jsonb_build_object('media_url', 'https://cdn.example.com/b.mp4', 'scheduled_for', (now() + interval '1 hour')::text,
