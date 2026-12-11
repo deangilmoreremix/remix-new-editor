@@ -60,6 +60,8 @@ export interface ThumbnailDesignerProps {
   graphics?: DesignerGraphic[];
   /** Open on the "Edit a region" panel. */
   openEditRegion?: boolean;
+  /** Stack the picture above the panels. For a narrow host (a side panel), where the viewport width says nothing about the room. */
+  compact?: boolean;
   onDone: (result: DesignerResult) => void;
   onCancel?: () => void;
 }
@@ -106,7 +108,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
   );
 }
 
-export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, compact, onDone, onCancel }: ThumbnailDesignerProps) {
   const [project, setProject] = useState<DesignProject>(() => {
     const saved = sanitizeProject(initialProject);
     if (saved) return saved;
@@ -302,6 +304,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   }, [editBackground, readImageFile]);
 
   const [gifFrames, setGifFrames] = useState<string[]>([]);
+  // In a narrow host (compact) the picture sits above the panels, so bring it back into view after a change made below it.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const showStage = useCallback(() => { if (compact) stageRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [compact]);
   const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
     try {
       const img = await loadImage(dataUrl);
@@ -309,8 +314,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       setAssets((prev) => ({ ...prev, [dataUrl]: img }));
       if (as === 'background') editBackground({ mode: 'image', imageSrc: dataUrl });
       else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
+      showStage();
     } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
-  }, [addNew, editBackground]);
+  }, [addNew, editBackground, showStage]);
   const gifGen = useRef(0);
   const chooseGifFrames = useCallback(async (urls: string[]) => {
     const gen = gifGen.current;
@@ -439,9 +445,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       )}
 
       <div hidden={editing && canEditRegion}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll. */}
-        <div className="min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start">
+      <div className={compact ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'}>
+        {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll (side by side only). */}
+        <div ref={stageRef} className={compact ? 'min-w-0 scroll-mt-2 space-y-2' : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
           <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} />
           <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Arrow keys nudge, Delete removes. Hold Shift to keep proportions or snap the angle.</p>
         </div>
@@ -454,7 +460,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
-              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
+              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
               <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />
