@@ -33,7 +33,7 @@ Code: `src/features/personalization/components/social-publishing/thumbnail/desig
 
 `template (data) + contact data + size → compileThumbnail() → DesignProject → renderProject()`
 
-The same project is previewed, edited (Layers tab) and exported, so preview and export match by construction. 30 templates are data over 8 shared layouts. Each template lists its wordings from most to least personal; the first wording whose `{{tokens}}` all resolve is used, so a missing name falls back to a shorter line and **no token or placeholder can reach an export**. Stand-in boxes appear only in template previews, never in an applied design.
+The same project is previewed, edited (Layers tab) and exported, so preview and export match by construction. 30 templates are data over 8 shared layout families, and each one has its own composition (`personalized/looks.ts`: browser, laptop and phone mockups, whiteboard, coupon, listing card, story ring, QR card and more) built from the same shared shapes and fonts, so no two look alike. Each template lists its wordings from most to least personal; the first wording whose `{{tokens}}` all resolve is used, so a missing name falls back to a shorter line and **no token or placeholder can reach an export**. Stand-in boxes appear only in template previews, never in an applied design.
 
 ## How the personalization works (plain words)
 
@@ -41,7 +41,7 @@ The same project is previewed, edited (Layers tab) and exported, so preview and 
 2. **Data in.** `toThumbData()` reads a contact or business through the same `tokenSchema` resolver the Personalization Modal uses (first name, business name, website, industry, city, offer, call to action, brand colour and font, logo, screenshot, photos, landing link). Nothing is renamed or invented.
 3. **A layout decides what to show.** Each of the 30 templates lists its wordings from most to least personal ("{{firstName}}, I looked at {{domain}}" before "Hello!"). The first wording whose fields are all present is used, so a missing name gives a general line, never a blank or a `{{token}}`.
 4. **Pictures are slots.** A slot (screenshot, presenter, logo, photo, contact photo, before/after, QR) is drawn only when a picture exists. A missing one is left off. A logo, screenshot or name is never made up.
-5. **Brand colour and text contrast.** A brand colour replaces the template's accent; the text colour is chosen from the colour's luminance so it stays readable.
+5. **Brand colour and text contrast.** The brand colour tints the template's own palette (so a layout keeps its identity) and supplies the accent when it reads well on the background; the text colour is chosen from luminance so it stays readable. Display fonts (Anton, DM Serif Display, Caveat, Permanent Marker; open licences in `public/thumbnail-fonts/LICENSES.txt`) are bundled and loaded through the browser's FontFace API, so the preview and every export draw the same letters with no font-service call.
 6. **One renderer.** The compiled `DesignProject` is previewed, edited in Layers and exported by the same `renderProject()`, so what you see is what you download.
 7. **Suggestions are rules, not AI.** `recommendTemplates()` scores layouts by industry, the pictures you have, the channel and the shape. No model, no credits.
 
@@ -104,3 +104,12 @@ Production build (`vite build`) passes. The wider test run has two failures that
 - Face detection uses the browser's own detector when present, otherwise the app's MediaPipe model after the usual download prompt; if neither is available frames are ranked without faces and the panel says so.
 - OpenHiggsBolt was not touched. The bulk screen is the Outreach step (CSV and contact import already there); Lead Finder, Asset Finder and Brand DNA feed it through the existing research data (website pictures, logos, brand colours).
 - Free vs hosted: rendering is free; screenshots, discovery, storage and delivery have their own costs.
+
+## Template designs, quality checker and measured results (this update)
+
+- **Distinct compositions.** The design model gained gradient fills, shadows, corner radius, a starburst shape and a picture focus point; pill labels size to their text and a dark fade sits under the words on photo layouts. Tall and square canvases get their own arrangement (a stage on top and the words below, or a larger centred stage for card layouts).
+- **Quality checker.** Text contrast is judged against what is really under the text: its own box, then every card, panel or tint drawn beneath it (blended in order), then the page. When a picture is under the text the colour is unknown and nothing is judged. It is a design-quality heuristic, not a click-through predictor.
+- **All 30 templates exported from real pictures** (the repo's own images, 1280x720): PNG, JPEG and WebP all valid at the requested size, and an email GIF of 600x338, 16 frames at 130 ms, looping forever, 271 KB to 1.2 MB (all under 2 MB), whose first frame matches the still JPEG. Mean quality score 98 (lowest 93) with the sample contact; with every optional picture missing the lowest is 88 and no template shows a placeholder or an unresolved token.
+- **Bulk, real Chromium, real engine** (`tests/e2e/thumbnail-demo/bulk.mjs`): 6, 10, 100 and 1,000 contacts at 600x338 JPEG, at most 2 jobs at once, images loaded once and reused (8 loads for the whole run), heap steady (about 60 MB to 74 MB peak at 1,000). Two jobs per run were made to fail and Retry finished them; a cancel at 41 of 100 left 59 cancelled, none started afterwards, and resuming finished all 100. No contact received another contact's pictures, no unresolved tokens, and two contacts only got the same image when everything visible was identical.
+- **Email links, real browser** (`tests/e2e/thumbnail-demo/email.mjs`): the engine's thumbnail loads in the snippet, clicking it opens that contact's own landing page, a name containing script is escaped and runs nothing, and http, javascript:, relative and data: URLs are refused.
+
