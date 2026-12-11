@@ -48,6 +48,7 @@ export function ProductDemoSection() {
     label: 'SmartVideo full platform tour with narration',
     poster: PROMOS.platform.poster,
     src: PROMOS.platform.src,
+    captions: PROMOS.platform.captions,
     className: 'rounded-2xl border border-cyan-400/20 shadow-2xl shadow-cyan-400/10',
   });
   section.querySelector('[data-tour-slot]').replaceWith(tourPlayer);

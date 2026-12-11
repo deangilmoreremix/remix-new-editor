@@ -32,6 +32,7 @@ function openPromoDialog(promo, opener) {
     label: `${promo.name} overview`,
     poster: promo.poster,
     src: promo.src,
+    captions: promo.captions,
     className: 'rounded-xl border border-white/10',
   });
   box.append(head, player);
