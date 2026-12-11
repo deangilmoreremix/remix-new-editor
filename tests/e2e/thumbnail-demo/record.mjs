@@ -64,6 +64,7 @@ try {
   await say('30 layouts', 'There are thirty layouts. Each one rearranges the same details, so you choose the style, and the contact fills it in.', 5000);
   await glide(page, radio('Website spotlight'));
   await sleep(800);
+  await scrollTo(760); // the switches card mid-screen, so the tooltip is fully visible
   await point(page, page.getByRole('button', { name: 'About Website screenshot' }).first(), { pause: 400 });
   await page.getByRole('button', { name: 'About Website screenshot' }).first().focus();
   await say('Tooltips', 'Select the question mark beside any item for a plain explanation of what it does.', 5200);
