@@ -36,7 +36,7 @@ export function RenderProgress({ job, onCancel }: RenderProgressProps) {
         <span className="render-progress__percent">{Math.round(job.progress)}%</span>
 
         {(job.status === 'queued' || job.status === 'rendering') && onCancel && (
-          <button className="render-progress__cancel-btn" onClick={onCancel}>
+          <button className="render-progress__cancel-btn" data-help="export cancel render" onClick={onCancel}>
             Cancel
           </button>
         )}
@@ -44,6 +44,7 @@ export function RenderProgress({ job, onCancel }: RenderProgressProps) {
         {job.status === 'complete' && job.outputUrl && (
           <button
             className="render-progress__download-btn"
+            data-help="export open export"
             onClick={() => window.electronAPI.shell.openPath(job.outputUrl!)}
           >
             Open Export

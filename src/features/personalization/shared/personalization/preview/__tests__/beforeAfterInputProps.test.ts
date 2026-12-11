@@ -15,6 +15,12 @@ describe('buildBeforeInputProps', () => {
     expect(before.settings.showEndCard).toBe(false)
   })
 
+  it('shows none of the library animations (overlays, intros or outros) in Before', () => {
+    const withLibrary = { ...props, settings: { ...props.settings, libraryAnimations: [{ id: 'lib_1', blockId: 'lt-clean-bar', placement: 'overlay' }] } } as unknown as PreviewInputProps
+    expect(buildBeforeInputProps(withLibrary).settings.libraryAnimations).toBeUndefined()
+    expect(withLibrary.settings.libraryAnimations).toHaveLength(1)
+  })
+
   it('shows the original video when the after video replaced it (Full Body Recast)', () => {
     const before = buildBeforeInputProps(props, 'https://cdn.example.com/original.mp4')
     expect(before.videoUrl).toBe('https://cdn.example.com/original.mp4')

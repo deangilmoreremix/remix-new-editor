@@ -139,7 +139,7 @@ export function openShareModal({ name = '', link, thumbnailUrl = '', stillUrl = 
         const row = el('div', 'flex flex-wrap gap-2');
         const gif = isGifUrl(thumbnailUrl);
         const copy = btn(gif ? 'Copy GIF' : 'Copy thumbnail', { primary: true, attr: 'data-share-copy-gif' });
-        copy.addEventListener('click', () => { copyHtml(thumbnailHtml({ link, thumbnailUrl }), thumbnailUrl, copy, 'Copied: paste into your email'); actions.sent?.(); });
+        copy.addEventListener('click', () => { copyHtml(thumbnailHtml({ link, thumbnailUrl, alt: name ? `Play your personalized video, made for ${name}` : 'Play the video' }), thumbnailUrl, copy, 'Copied: paste into your email'); actions.sent?.(); });
         const dl = btn(gif ? 'Download GIF' : 'Download image', { attr: 'data-share-download' });
         dl.addEventListener('click', () => actions.download?.('main', dl));
         row.append(copy, dl);

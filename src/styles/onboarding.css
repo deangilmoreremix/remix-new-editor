@@ -35,6 +35,9 @@
 .ob-step { font-size: 13px; font-weight: 500; color: var(--obl-muted); }
 .ob-nav { background: none; border: 0; padding: 4px 2px; font-size: 14px; font-weight: 500; color: var(--obl-muted); display: inline-flex; align-items: center; gap: 4px; }
 .ob-nav:hover { color: var(--obl-text); }
+.ob-head-right { display: inline-flex; align-items: center; gap: 14px; }
+.ob-close { background: none; border: 1px solid var(--obl-border, rgba(255,255,255,.18)); border-radius: 999px; width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--obl-muted); }
+.ob-close:hover { color: var(--obl-text); }
 .ob-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .ob-logo-mark { width: 32px; height: 32px; border-radius: 9px; background: #fff; color: #000; display: grid; place-items: center; }
 

@@ -1,6 +1,7 @@
 // [hyperframes] HyperFrames catalog animations as an additive overlay kind. Modelled on lib/occ/mg-templates.ts
 // (library pick -> overlay on the lane -> sandboxed preview -> export), and OFF unless the feature flag is on.
 // Only verified, pinned catalog items (src/lib/hyperframes/catalog.enabled.json) can be added.
+import { libraryGroupOf } from '../occ/library-groups';
 import type { OverlayClip } from '@cinegen/types/workspace';
 // @ts-expect-error plain JSON from the main app's lib
 import enabledJson from '../../../lib/hyperframes/catalog.enabled.json';
@@ -65,7 +66,10 @@ export const HF_GROUPS: Array<[string, string[]]> = [
   ['Backgrounds & effects', ['background', 'camera', 'effect', 'webgl', 'hero', 'snow', 'starfield', 'vfx', 'camcorder', 'motion-primitive', 'placeholder']],
 ];
 /** Customer-facing group of an item. RemotionUI items already carry friendly categories and are shown as they are. */
-export const hfGroupOf = (i: HfItem): string => (i.type === 'remotionui' ? i.category : (HF_GROUPS.find(([, cats]) => cats.includes(i.category))?.[0] ?? 'More'));
+/** The group an item used to be filed under (kept so the old names still find it in search). */
+export const legacyHfGroupOf = (i: HfItem): string => (i.type === 'remotionui' ? i.category : (HF_GROUPS.find(([, cats]) => cats.includes(i.category))?.[0] ?? 'More'));
+/** Customer-facing group: the shared category from the taxonomy (same names as the landing page and the Personalization modal), else the old group. */
+export const hfGroupOf = (i: HfItem): string => libraryGroupOf(i.id) ?? legacyHfGroupOf(i);
 
 /** Search over title, description, tags and id; `tag` narrows to one category tag. */
 export function searchHyperframes(items: HfItem[], query: string, tag = 'all'): HfItem[] {

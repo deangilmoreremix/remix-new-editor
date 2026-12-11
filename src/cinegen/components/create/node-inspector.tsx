@@ -79,7 +79,7 @@ function JsonInspectorField({ field, value, onChange }: {
   return (
     <div className="inspector__field">
       <InspectorFieldLabel field={field} />
-      <textarea
+      <textarea data-help="spaces inspector json field"
         className={`inspector__textarea inspector__textarea--json${error ? ' inspector__textarea--error' : ''}`}
         rows={5}
         value={draft}
@@ -129,7 +129,7 @@ function InspectorField({ field, value, onChange }: {
       <div className="inspector__field">
         <InspectorFieldLabel field={field} />
         <div className="inspector__range-row">
-          <input
+          <input data-help="spaces inspector slider"
             type="range"
             min={field.min} max={field.max} step={field.step}
             value={rangeValue}
@@ -153,7 +153,7 @@ function InspectorField({ field, value, onChange }: {
     const isSeed = field.id === 'seed';
     const isRandom = isSeed && Number(value ?? field.default) === -1;
     const numberInput = (
-      <input
+      <input data-help="spaces inspector number"
         type="number"
         className={`inspector__number-input${isSeed ? '' : ' inspector__number-input--full'}`}
         value={Number(value ?? field.default ?? 0)}
@@ -168,7 +168,7 @@ function InspectorField({ field, value, onChange }: {
         {isSeed ? (
           <div className="inspector__seed-row">
             <label className="inspector__checkbox-label">
-              <input
+              <input data-help="spaces inspector random seed"
                 type="checkbox"
                 checked={isRandom}
                 onChange={(e) => onChange(e.target.checked ? -1 : 0)}
@@ -186,7 +186,7 @@ function InspectorField({ field, value, onChange }: {
     return (
       <div className="inspector__field">
         <InspectorFieldLabel field={field} />
-        <input
+        <input data-help="spaces inspector text"
           type="text"
           className="inspector__text-input"
           value={String(value ?? field.default ?? '')}
@@ -201,7 +201,7 @@ function InspectorField({ field, value, onChange }: {
     return (
       <div className="inspector__field">
         <InspectorFieldLabel field={field} />
-        <textarea
+        <textarea data-help="spaces inspector text"
           className="inspector__textarea"
           rows={3}
           value={String(value ?? field.default ?? '')}
@@ -217,7 +217,7 @@ function InspectorField({ field, value, onChange }: {
     return (
       <div className="inspector__field inspector__field--toggle">
         <label className="inspector__checkbox-label">
-          <input
+          <input data-help="spaces inspector checkbox"
             type="checkbox"
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
@@ -359,7 +359,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
 
           {advancedFields.length > 0 && (
             <details className="inspector__advanced">
-              <summary>
+              <summary data-help="spaces inspector advanced">
                 <span>Advanced</span>
                 <small>{advancedFields.length} options</small>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -391,7 +391,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
                   ? `${Math.floor(runpodElapsedSeconds / 60)}:${String(runpodElapsedSeconds % 60).padStart(2, '0')} elapsed`
                   : `${Math.round(progress)}%`}
               </span>
-              <button
+              <button data-help="spaces progress cancel"
                 type="button"
                 className="model-node__progress-cancel"
                 onClick={() => {}}
@@ -404,7 +404,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
             )}
           </div>
         ) : (
-          <button
+          <button data-help="spaces inspector run selected"
             type="button"
             className="node-inspector__run-btn"
             onClick={() => runNode(nodeId)}
@@ -416,7 +416,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
         {/* WhisperX Export */}
         {isTranscriptModel && data.result?.segments && data.result.segments.length > 0 && (
           <div className="whisperx-export">
-            <button
+            <button data-help="spaces inspector export srt"
               type="button"
               className="whisperx-export__btn"
               onClick={() => {
@@ -437,7 +437,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
             >
               Export SRT
             </button>
-            <button
+            <button data-help="spaces inspector export vtt"
               type="button"
               className="whisperx-export__btn"
               onClick={() => {

@@ -94,7 +94,7 @@ export function SyncAudioDialog({
       <div className="sync-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="sync-dialog__header">
           <span>Sync Audio</span>
-          <button className="sync-dialog__close" onClick={onClose}>&times;</button>
+          <button data-help="edit sync close" className="sync-dialog__close" onClick={onClose}>&times;</button>
         </div>
 
         <div className="sync-dialog__body">
@@ -110,7 +110,7 @@ export function SyncAudioDialog({
             {directAudioAsset ? (
               <div className="sync-dialog__file">{directAudioAsset.name}</div>
             ) : (
-              <select
+              <select data-help="edit sync audio pick"
                 className="sync-dialog__select"
                 value={selectedAudioAssetId ?? ''}
                 onChange={(e) => setSelectedAudioAssetId(e.target.value || null)}
@@ -145,11 +145,11 @@ export function SyncAudioDialog({
 
               {/* Nudge controls */}
               <div className="sync-dialog__nudge">
-                <button onClick={() => setOffsetNudge((n) => n - 0.01)}>-10ms</button>
-                <button onClick={() => setOffsetNudge((n) => n - 0.001)}>-1ms</button>
-                <button onClick={() => setOffsetNudge(0)}>Reset</button>
-                <button onClick={() => setOffsetNudge((n) => n + 0.001)}>+1ms</button>
-                <button onClick={() => setOffsetNudge((n) => n + 0.01)}>+10ms</button>
+                <button data-help="edit sync nudge" onClick={() => setOffsetNudge((n) => n - 0.01)}>-10ms</button>
+                <button data-help="edit sync nudge" onClick={() => setOffsetNudge((n) => n - 0.001)}>-1ms</button>
+                <button data-help="edit sync nudge reset" onClick={() => setOffsetNudge(0)}>Reset</button>
+                <button data-help="edit sync nudge" onClick={() => setOffsetNudge((n) => n + 0.001)}>+1ms</button>
+                <button data-help="edit sync nudge" onClick={() => setOffsetNudge((n) => n + 0.01)}>+10ms</button>
               </div>
             </>
           )}
@@ -158,13 +158,13 @@ export function SyncAudioDialog({
           <div className="sync-dialog__options">
             <label className="sync-dialog__label">Scratch audio</label>
             <div className="sync-dialog__toggles">
-              <button
+              <button data-help="edit sync scratch replace"
                 className={`sync-dialog__toggle ${scratchMode === 'replace' ? 'sync-dialog__toggle--active' : ''}`}
                 onClick={() => setScratchMode('replace')}
               >
                 Replace
               </button>
-              <button
+              <button data-help="edit sync scratch keep"
                 className={`sync-dialog__toggle ${scratchMode === 'keep' ? 'sync-dialog__toggle--active' : ''}`}
                 onClick={() => setScratchMode('keep')}
               >
@@ -176,7 +176,7 @@ export function SyncAudioDialog({
 
         <div className="sync-dialog__footer">
           <button className="sync-dialog__btn sync-dialog__btn--cancel" onClick={onClose}>Cancel</button>
-          <button
+          <button data-help="edit sync apply"
             className="sync-dialog__btn sync-dialog__btn--sync"
             disabled={!syncResult || syncing}
             onClick={() => onSync(initialAudioClipId, effectiveAudioAssetId ?? null, finalOffset, scratchMode)}

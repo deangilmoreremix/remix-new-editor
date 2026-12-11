@@ -31,6 +31,7 @@ afterEach(() => {
   stopPersonalizeRails();
   vi.useRealTimers();
   document.body.innerHTML = '';
+  document.body.style.overflow = '';
 });
 
 describe('personalize sidebar on template cards', () => {
@@ -76,43 +77,200 @@ describe('personalize sidebar on template cards', () => {
     expect(document.querySelector('#loose [data-pz-rail], #marked [data-pz-rail]')).toBeNull();
   });
 
-  it('slides out as a column beside the video instead of covering it, and keeps the Before/After bar', () => {
+  const stageRoot = () => document.querySelector('[data-pz-stage-root]');
+  const openTab = () => document.querySelector('[data-pz-rail] button').click();
+
+  it('opens a pop-out stage with the form beside a full-size video, and never covers the card', () => {
     document.body.innerHTML = CARD();
     startPersonalizeRails({ store });
-    document.querySelector('[data-pz-rail] button').click();
-    const root = document.querySelector('[data-pz-rail]');
-    expect(root.style.width).toBe('200px');   // a bounded column, not the whole frame
-    expect(root.style.maxWidth).toBe('52%');
-    expect(root.style.right).toBe('auto');
-    expect(root.style.left).toBe('0px');
-    expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
+    const frame = document.querySelector('.mmx-frame');
+    frame.querySelector('video').src = 'https://cdn.example.com/demo.mp4';
+    openTab();
+    const stage = stageRoot();
+    expect(stage).not.toBeNull();
+    expect(stage.parentElement).toBe(document.body);                       // over the page, not inside the card
+    const dialog = stage.querySelector('[role=dialog]');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.querySelector('[role=group] input[id$="-firstName"]')).not.toBeNull(); // the existing form, reparented
+    const video = dialog.querySelector('[data-pz-stage] video');
+    expect(video.getAttribute('src')).toBe('https://cdn.example.com/demo.mp4');            // the same clip
+    expect(video.muted).toBe(true);
+    expect(frame.querySelector('[data-pz-rail] [role=group]')).toBeNull();                 // nothing inside the card frame covers it
+    expect(dialog.querySelector('[data-pz-viewbar]').style.display).toBe('flex');          // Before/After/Split sits on the stage
+    expect(document.body.style.overflow).toBe('hidden');
   });
 
-  it('expands on click, focuses the first input, closes on Escape and returns focus', () => {
+  it('two columns on a desktop viewport: form 340px, video fills the rest', () => {
+    document.body.innerHTML = CARD();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+    startPersonalizeRails({ store });
+    openTab();
+    const dialog = stageRoot().querySelector('[role=dialog]');
+    expect(dialog.style.flexDirection).toBe('row');
+    expect(dialog.children[0].style.width).toBe('340px');
+    delete window.matchMedia;
+  });
+
+  it('phones get a bottom sheet with the video on top', () => {
+    document.body.innerHTML = CARD();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+    startPersonalizeRails({ store });
+    openTab();
+    const dialog = stageRoot().querySelector('[role=dialog]');
+    const [form, video] = dialog.children;
+    expect(dialog.style.flexDirection).toBe('column');
+    expect(Number(video.style.order)).toBeLessThan(Number(form.style.order));
+    expect(video.style.flex).toContain('40%');
+    delete window.matchMedia;
+  });
+
+  it('the stage video frame never gets its own rail, and shows the same overlays', async () => {
+    document.body.innerHTML = CARD('', 'data-mmx-slug="perfume"');
+    startPersonalizeRails({ store });
+    openTab();
+    store.setInput('firstName', 'Dana');
+    await tick(400);
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
+    expect(document.querySelector('[data-pz-stage] [data-pz-rail]')).toBeNull();
+    expect(document.querySelector('[data-pz-stage]').dataset.mmxSlug).toBe('perfume');
+    expect(document.querySelector('[data-pz-stage] [data-pz-overlay]')).not.toBeNull();
+  });
+
+  it('closes with the X, Escape or the backdrop, hands the form back to the card and restores focus', () => {
     document.body.innerHTML = CARD();
     startPersonalizeRails({ store });
     const tab = document.querySelector('[data-pz-rail] button');
-    tab.click();
-    const panel = document.querySelector('[data-pz-rail] [role=group]');
-    expect(panel.style.display).toBe('block');
+    const reopen = () => { tab.focus(); tab.click(); expect(stageRoot()).not.toBeNull(); };
+    tab.focus(); tab.click();
     expect(tab.getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement.id).toMatch(/-firstName$/);
     document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(panel.style.display).toBe('none');
+    expect(stageRoot()).toBeNull();
     expect(document.activeElement).toBe(tab);
+    expect(document.querySelector('[data-pz-rail] [role=group]').style.display).toBe('none'); // form is back in the card, hidden
+    expect(document.body.style.overflow).toBe('');
+    reopen();
+    stageRoot().querySelector('[aria-label="Close personalize sidebar"]').click();
+    expect(stageRoot()).toBeNull();
+    reopen();
+    stageRoot().dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    expect(stageRoot()).toBeNull();
+  });
+
+  it('Escape closes the stage even from the Before/After/Split bar', () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    openTab();
+    const viewBtn = stageRoot().querySelector('[data-pz-viewbar] button');
+    viewBtn.focus();
+    viewBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(stageRoot()).toBeNull();
+  });
+
+  it('restores the page scroll value it found and resumes the card video it paused', () => {
+    document.body.style.overflow = 'scroll';
+    document.body.innerHTML = CARD();
+    document.body.style.overflow = 'scroll';
+    const video = document.querySelector('.mmx-frame video');
+    Object.defineProperty(video, 'paused', { configurable: true, value: false });
+    video.pause = vi.fn(); video.play = vi.fn().mockResolvedValue();
+    startPersonalizeRails({ store });
+    openTab();
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(video.pause).toHaveBeenCalled();
+    document.querySelector('[data-pz-stage-root] [aria-label="Close personalize sidebar"]').click();
+    expect(document.body.style.overflow).toBe('scroll');
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it('"Preview and approve" closes the stage first so the full preview is not hidden under it', async () => {
+    document.body.innerHTML = CARD();
+    const onPreviewApprove = vi.fn().mockResolvedValue(true);
+    startPersonalizeRails({ store, onPreviewApprove });
+    openTab();
+    [...stageRoot().querySelectorAll('button')].find((b) => b.textContent.startsWith('Preview and approve')).click();
+    expect(stageRoot()).toBeNull();
+    expect(onPreviewApprove).toHaveBeenCalledTimes(1);
+  });
+
+  it('crossing the phone breakpoint while open drops the desktop column border', () => {
+    document.body.innerHTML = CARD();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+    startPersonalizeRails({ store });
+    openTab();
+    const form = stageRoot().querySelector('[role=dialog]').children[0];
+    expect(form.style.borderRight).toContain('1px');
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+    window.dispatchEvent(new Event('resize'));
+    expect(form.style.borderRight).toMatch(/^(0|0px)$/);
+    delete window.matchMedia;
+  });
+
+  it('overlays come back on the stage after closing and reopening', async () => {
+    document.body.innerHTML = CARD('', 'data-mmx-slug="perfume"');
+    startPersonalizeRails({ store });
+    openTab();
+    store.setInput('firstName', 'Dana');
+    await tick(400);
+    expect(document.querySelector('[data-pz-stage] [data-pz-overlay]')).not.toBeNull();
+    document.querySelector('[data-pz-stage-root] [aria-label="Close personalize sidebar"]').click();
+    await tick(400);
+    openTab();
+    await tick(400);
+    expect(document.querySelector('[data-pz-stage] [data-pz-overlay]')?.textContent).toContain('Dana');
+  });
+
+  it('a stage video that fails to load falls back to the poster', () => {
+    document.body.innerHTML = CARD();
+    const cardVideo = document.querySelector('.mmx-frame video');
+    cardVideo.src = 'https://cdn.example.com/demo.mp4';
+    cardVideo.poster = 'https://cdn.example.com/poster.jpg';
+    startPersonalizeRails({ store });
+    openTab();
+    const v = document.querySelector('[data-pz-stage] video');
+    v.dispatchEvent(new Event('error'));
+    expect(document.querySelector('[data-pz-stage] video')).toBeNull();
+    expect(document.querySelector('[data-pz-stage]').style.backgroundImage).toContain('poster.jpg');
+  });
+
+  it('uses the card video\'s <source> children when it has no currentSrc yet', () => {
+    document.body.innerHTML = CARD();
+    const cardVideo = document.querySelector('.mmx-frame video');
+    cardVideo.innerHTML = '<source src="https://cdn.example.com/a.webm" type="video/webm"><source src="https://cdn.example.com/a.mp4" type="video/mp4">';
+    cardVideo.canPlayType = (t) => (t === 'video/mp4' ? 'probably' : '');
+    startPersonalizeRails({ store });
+    openTab();
+    expect(document.querySelector('[data-pz-stage] video').getAttribute('src')).toBe('https://cdn.example.com/a.mp4');
+  });
+
+  it('shows the poster when the card has no video at all (poster-mode or reduced motion)', () => {
+    document.body.innerHTML = CARD().replace('<video></video>', '<img class="mmx-poster" src="https://cdn.example.com/p.jpg">');
+    startPersonalizeRails({ store });
+    openTab();
+    expect(document.querySelector('[data-pz-stage] video')).toBeNull();
+    expect(document.querySelector('[data-pz-stage]').style.backgroundImage).toContain('p.jpg');
+  });
+
+  it('stopping the rails while the stage is open removes it and unlocks the page', () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    openTab();
+    stopPersonalizeRails();
+    expect(stageRoot()).toBeNull();
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('typing in one card personalizes every card (shared state, live overlays)', async () => {
     document.body.innerHTML = CARD() + CARD();
     startPersonalizeRails({ store });
     document.querySelector('[data-pz-rail] button').click();
-    const input = document.querySelector('[data-pz-rail] input[id$="-firstName"]');
+    const input = document.querySelector('[data-pz-stage-root] input[id$="-firstName"]');
     input.value = 'Jordan';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await tick();
     const frames = [...document.querySelectorAll('.mmx-frame')];
     expect(frames.every((f) => f.querySelector('[data-pz-overlay]')?.textContent.includes('Jordan'))).toBe(true);
-    const otherInput = document.querySelectorAll('[data-pz-rail] input[id$="-firstName"]')[1];
+    const otherInput = document.querySelectorAll('.mmx-card')[1].querySelector('input[id$="-firstName"]');
     expect(otherInput.value).toBe('Jordan');
   });
 
@@ -140,6 +298,21 @@ describe('personalize sidebar on template cards', () => {
     document.body.insertAdjacentHTML('beforeend', CARD());
     await tick();
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(2);
+  });
+
+  it('disconnects the auto-demo observers of removed frames, and all of them on stop', async () => {
+    const made = [];
+    globalThis.IntersectionObserver = class { constructor() { this.disconnect = vi.fn(); made.push(this); } observe() {} unobserve() {} };
+    document.body.innerHTML = CARD() + CARD();
+    startPersonalizeRails({ store });
+    await tick();
+    expect(made.length).toBeGreaterThan(0);
+    document.querySelector('.mmx-card').remove();
+    document.body.appendChild(document.createElement('div')); // a mutation, so the rails rescan
+    await tick();
+    expect(made.some((io) => io.disconnect.mock.calls.length > 0)).toBe(true);
+    stopPersonalizeRails();
+    for (const io of made) expect(io.disconnect).toHaveBeenCalled();
   });
 
   it('is idempotent', () => {
@@ -275,7 +448,8 @@ describe('Preview and approve hand-off', () => {
     expect(btn.textContent).toBe('Opening…');
     expect(btn.getAttribute('aria-busy')).toBe('true');
     finish(true);
-    await new Promise((r) => setTimeout(r, 0));
+    // Timers are faked for every test in this file, so a real setTimeout would never fire: let the hand-off settle instead.
+    await vi.advanceTimersByTimeAsync(0);
     expect(btn.textContent).toBe('Preview and approve →');
     expect(btn.disabled).toBe(false);
   });

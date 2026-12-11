@@ -45,3 +45,22 @@ describe('Ask SmartVideo shows the personalization walkthrough', () => {
     expect(log.querySelector('select[aria-label="Choose a walkthrough video"]')).toBeNull();
   });
 });
+
+describe('Ask SmartVideo shows a studio promo video', () => {
+  beforeEach(() => { sessionStorage.clear(); });
+
+  it('smartwarmupai: a promo player that does not download until played', async () => {
+    const log = await open('#/smartwarmupai');
+    const promo = log.querySelector('[data-ask-promo]');
+    expect(promo, 'promo block').toBeTruthy();
+    const v = promo.querySelector('video');
+    expect(v.getAttribute('src')).toBe('/promo-videos/smartwarmupai-promo.mp4');
+    expect(v.preload).toBe('none');
+    expect(promo.textContent).not.toMatch(/\$\d/);
+  });
+
+  it('a studio without a promo shows none', async () => {
+    const log = await open('#/personalizer');
+    expect(log.querySelector('[data-ask-promo]')).toBeNull();
+  });
+});

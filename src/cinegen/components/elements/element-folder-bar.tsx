@@ -38,6 +38,7 @@ export function ElementFolderBar({
       <button
         type="button"
         className={`elements-tab__folder ${folder === 'all' ? 'elements-tab__folder--active' : ''}`}
+        data-help="elements folder all"
         onClick={() => onSelect('all')}
       >
         All
@@ -46,6 +47,7 @@ export function ElementFolderBar({
       <button
         type="button"
         className={`elements-tab__folder ${folder === 'unfiled' ? 'elements-tab__folder--active' : ''}`}
+        data-help="elements folder unfiled"
         onClick={() => onSelect('unfiled')}
       >
         Unfiled
@@ -56,6 +58,7 @@ export function ElementFolderBar({
           <input
             key={f.id}
             className="elements-tab__folder-input"
+            data-help="elements folder name"
             value={renameValue}
             autoFocus
             onChange={(e) => setRenameValue(e.target.value)}
@@ -70,6 +73,7 @@ export function ElementFolderBar({
             key={f.id}
             type="button"
             className={`elements-tab__folder ${folder === f.id ? 'elements-tab__folder--active' : ''}`}
+            data-help="elements folder"
             onClick={() => onSelect(f.id)}
             onDoubleClick={() => { setRenamingId(f.id); setRenameValue(f.name); }}
             onContextMenu={(e) => {
@@ -96,6 +100,7 @@ export function ElementFolderBar({
           <button
             type="button"
             className="workflow-context-menu__item"
+            data-help="elements folder rename"
             onClick={() => {
               const target = folders.find((f) => f.id === menu.id);
               if (target) { setRenamingId(target.id); setRenameValue(target.name); }
@@ -107,6 +112,7 @@ export function ElementFolderBar({
           <button
             type="button"
             className="workflow-context-menu__item workflow-context-menu__item--danger"
+            data-help="elements folder delete"
             onClick={() => { onDelete(menu.id); setMenu(null); }}
           >
             Delete folder

@@ -50,8 +50,8 @@ export function FollowSubjectDialog({ clip, src, width, height, onApply, onPin, 
             <p>Drag a box around a subject with clear detail at the start of the clip. The track shows on the picture after analysis.</p>
           </main>
           <aside>
-            <label><span>Zoom amount</span><strong>{mag.toFixed(1)}×</strong><input type="range" min={1.2} max={6} step={0.1} value={mag} disabled={running} onChange={(e) => setMag(Number(e.target.value))} /></label>
-            <label><span>Minimum confidence</span><strong>{minConfidence.toFixed(2)}</strong><input type="range" min={0.5} max={0.9} step={0.01} value={minConfidence} disabled={running} onChange={(e) => { setMinConfidence(Number(e.target.value)); setResult(null); }} /></label>
+            <label><span>Zoom amount</span><strong>{mag.toFixed(1)}×</strong><input data-help="edit follow zoom amount" type="range" min={1.2} max={6} step={0.1} value={mag} disabled={running} onChange={(e) => setMag(Number(e.target.value))} /></label>
+            <label><span>Minimum confidence</span><strong>{minConfidence.toFixed(2)}</strong><input data-help="edit follow confidence" type="range" min={0.5} max={0.9} step={0.01} value={minConfidence} disabled={running} onChange={(e) => { setMinConfidence(Number(e.target.value)); setResult(null); }} /></label>
             <div className="cc-tracking-progress"><div><span>{running ? 'Tracking…' : result ? 'Tracking done' : 'Waiting for a box'}</span><strong>{percent}%</strong></div><i><b style={{ transform: `scaleX(${percent / 100})` }} /></i></div>
             {result && <div className={`cc-tracking-result${result.stoppedBecauseLost ? ' warning' : ''}`}><strong>{result.points.length} tracked points</strong><span>average confidence {result.averageConfidence.toFixed(2)}</span>{result.stoppedBecauseLost && <small>The subject was lost for a while; tracking stopped early.</small>}</div>}
             {error && <p className="cc-tracking-error">{error}</p>}
@@ -59,8 +59,8 @@ export function FollowSubjectDialog({ clip, src, width, height, onApply, onPin, 
         </div>
         <footer><span /><div>
           {running ? <button type="button" onClick={() => abort.current?.abort()}>Cancel</button> : <button type="button" onClick={() => void run()}>{result ? 'Analyse again' : 'Start tracking'}</button>}
-          <button type="button" className="primary" disabled={!result || result.points.length < 2} onClick={() => { onApply(followZoomFromTrack(result!.points, mag)); onClose(); }}>Apply follow zoom</button>
-          {onPin && <button type="button" data-testid="pin-subject" disabled={!result || result.points.length < 2} onClick={() => { onPin(transformFromTrack(result!.points, ZOOM_BASIS_FPS, clip.transform)); onClose(); }}>Pin subject to centre (transform)</button>}
+          <button data-help="edit follow apply" type="button" className="primary" disabled={!result || result.points.length < 2} onClick={() => { onApply(followZoomFromTrack(result!.points, mag)); onClose(); }}>Apply follow zoom</button>
+          {onPin && <button data-help="edit follow pin" type="button" data-testid="pin-subject" disabled={!result || result.points.length < 2} onClick={() => { onPin(transformFromTrack(result!.points, ZOOM_BASIS_FPS, clip.transform)); onClose(); }}>Pin subject to centre (transform)</button>}
         </div></footer>
       </section>
     </div>, document.body);

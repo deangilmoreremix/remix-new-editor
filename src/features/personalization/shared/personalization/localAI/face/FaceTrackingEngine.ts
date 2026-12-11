@@ -2,6 +2,8 @@
  * Face tracking for the talking photo: find faces, pick one (automatically or by the person), and say when the result is not good enough to use.
  * MediaPipe Face Landmarker (478 landmarks) in the browser, on WebAssembly. The detector is injected so the selection and quality rules are testable.
  */
+import { blockMediaPipeTelemetry } from '../mediapipeTelemetry'
+
 export interface Landmark { x: number; y: number; z?: number }
 export interface TrackedFace {
   index: number
@@ -73,6 +75,7 @@ export const FACE_MODEL = {
 export async function createMediaPipeDetector(o: { confirmDownload?: () => Promise<boolean> | boolean } = {}): Promise<FaceDetector & { close(): void }> {
   const ok = o.confirmDownload ? await o.confirmDownload() : (typeof globalThis.confirm === 'function' && globalThis.confirm(`Finding the face runs in this browser and needs a one-time ${FACE_MODEL.sizeMB} MB model from Google (MediaPipe). Your photo stays on your device. Download now?`))
   if (!ok) throw Object.assign(new Error('The face model was not downloaded.'), { name: 'AbortError' })
+  blockMediaPipeTelemetry()
   const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision')
   const fileset = await FilesetResolver.forVisionTasks(FACE_MODEL.wasmPath)
   const lm = await FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: FACE_MODEL.url, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 4 })

@@ -4,7 +4,7 @@
   "route": "#/avatar",
   "description": "Avatar Studio creates talking avatar and lip sync videos. You pick a model, upload a source video or image and an audio file, and click Generate Avatar Video.",
   "shortDescription": "Create talking avatars and lip sync videos.",
-  "fullDescription": "Avatar Studio is a single-form studio for talking-avatar and lip sync models. You choose a model from the model button at the top, upload a 'Source Video/Image', upload 'Audio (for lip sync)', open Advanced for any model-specific options, and click 'Generate Avatar Video'. The result plays on the page with Download Video, Publish to Social and Add AI Captions buttons. The form adapts to the model: the audio uploader, prompt box and Native Audio toggle only show when the selected model supports them. This studio does not design avatars (no hair, clothes or expression controls) and has no saved avatar library; it animates the image or video that you supply.",
+  "fullDescription": "Avatar Studio is a single-form studio for talking-avatar and lip sync models. You choose a model from the model button at the top and upload a 'Source Video/Image'. Then upload 'Audio (for lip sync)', open Advanced for any model-specific options, and click 'Generate Avatar Video'.\n\nThe result plays on the page with Download Video, Publish to Social and Add AI Captions buttons. The form adapts to the model. The audio uploader, prompt box and Native Audio toggle only show when the selected model supports them.\n\nThis studio does not design avatars, so there are no hair, clothes or expression controls. It also has no saved avatar library. It animates the image or video that you supply.",
   "bestFor": "Beginners who want a quick talking avatar or lip sync video from an image or video plus a voice recording, using one simple form.",
   "whenToUse": [
     "You have a face image or a video and an audio track and want a talking avatar video.",
@@ -85,17 +85,17 @@
     },
     {
       "feature": "Source picker (upload, URL, paste)",
-      "explanation": "The 'Source Video/Image' button opens a panel with three ways to add the source: 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load') and drag-and-drop or paste (Ctrl+V / Cmd+V) into the panel. Earlier uploads are listed in the panel so you can pick one again, and each can be removed with its 'Remove from history' button. The Pexels compass button beside it browses stock videos and images.",
+      "explanation": "The 'Source Video/Image' button opens a panel with three ways to add the source. 'Upload new' lets you pick a file. 'From URL' lets you paste a link and press 'Load'. You can also drag and drop, or paste (Ctrl+V / Cmd+V), into the panel.\n\nEarlier uploads are listed in the panel so you can pick one again. Each can be removed with its 'Remove from history' button. The Pexels compass button beside it browses stock videos and images.",
       "whyToUse": "Reuse a face or clip without uploading it again.",
       "inputRequired": "An image or a video.",
-      "restrictions": "The studio remembers whether the source is an image or a video: models that need a portrait photo reject a video with 'This model needs a still portrait image, not a video.', and models that need a video reject a photo with 'This model needs a source video, not an image.'"
+      "restrictions": "The studio remembers whether the source is an image or a video. Models that need a portrait photo reject a video with 'This model needs a still portrait image, not a video.' Models that need a video reject a photo. The message is 'This model needs a source video, not an image.'"
     },
     {
       "feature": "Generate Avatar Video button",
-      "explanation": "'Generate Avatar Video' starts the job after checking your plan, that a source is set ('Upload a source video or image first'), and, for a model that requires a prompt, that the prompt is filled ('Please enter a prompt for this avatar model.'). While it runs the button shows 'Generating...'. Success shows 'Avatar generated successfully!' and the result is saved to your generation history.",
+      "explanation": "'Generate Avatar Video' starts the job after a few checks. It checks your plan and that a source is set ('Upload a source video or image first'). For a model that requires a prompt, it also checks that the prompt is filled ('Please enter a prompt for this avatar model.').\n\nWhile it runs, the button shows 'Generating...'. Success shows 'Avatar generated successfully!' and the result is saved to your generation history.",
       "whyToUse": "Runs the chosen model with the source, audio, prompt and options you set.",
       "inputRequired": "Source image or video; audio for the models that use it.",
-      "restrictions": "Needs you to be signed in with credits; if not, the sign-in window opens. Errors appear as 'Error: ...' toasts. No current model requires a prompt, so that message does not normally appear."
+      "restrictions": "You must be signed in with credits. If not, the sign-in window opens. Errors appear as 'Error: ...' toasts. No current model requires a prompt, so that message does not normally appear."
     },
     {
       "feature": "Thumbnail (custom thumbnail)",
@@ -107,7 +107,7 @@
     {
       "feature": "More tools menu and Personalize",
       "explanation": "When a model shows the prompt box, a three-dot 'More tools' menu next to it offers 'GTM Boost' (a prompt helper that fills the box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in the prompt are filled in at generation time.",
-      "whyToUse": "Write or personalise the prompt faster.",
+      "whyToUse": "Write or personalize the prompt faster.",
       "inputRequired": "None.",
       "restrictions": "Only available for models that accept a prompt, because the menu sits in the prompt area."
     },
@@ -126,7 +126,7 @@
       "restrictions": "Viewing-only: the downloaded file is not changed."
     }
   ],
-  "howToUse": "1. Open Avatar Studio from the side menu (#/avatar). 2. Click the model button at the top and choose a model. 3. Under 'Source Video/Image', upload your image or video (or browse Pexels). 4. If shown, upload your voice file under 'Audio (for lip sync)'. 5. If a 'Prompt (optional)' box appears, describe the animation you want. 6. If a 'Native Audio' toggle appears, switch it on only if you want the model's own audio. 7. Optionally open Advanced for extra options or click '🖼 Thumbnail' for a custom thumbnail. 8. Click 'Generate Avatar Video'. The button shows 'Generating...'. 9. When the video appears, click 'Download Video', 'Publish to Social' or '💬 Add AI Captions'.",
+  "howToUse": "1. Open Avatar Studio from the side menu (#/avatar). 2. Click the model button at the top and choose a model. 3. Under 'Source Video/Image', upload your image or video (or browse Pexels). 4. If shown, upload your voice file under 'Audio (for lip sync)'. 5. If a 'Prompt (optional)' box appears, describe the animation you want.\n\n6. If a 'Native Audio' toggle appears, switch it on only if you want the model's own audio. 7. Optionally open Advanced for extra options or click '🖼 Thumbnail' for a custom thumbnail. 8. Click 'Generate Avatar Video'. The button shows 'Generating...'. 9. When the video appears, click 'Download Video', 'Publish to Social' or '💬 Add AI Captions'.",
   "howToSteps": [
     "Choose a model with the model button.",
     "Upload the source video or image.",
@@ -207,7 +207,7 @@
       "useCase": "Dubbing or replacing speech in a clip."
     }
   ],
-  "modelCapabilities": "Avatar Studio lists the models in avatarModels (src/lib/models.js), in this order: LTX LipSync (default; described as real-time lip sync from audio), LTX 19B LipSync (high-quality lip sync with 19B model), VEED LipSync, Creatify LipSync (for marketing videos), LatentSync (advanced latent space lip synchronization), Kling Avatar v2 Pro (professional AI avatar generation), Kling Avatar v2 Standard, Kling Avatar v1 Pro, Kling Avatar v1 Standard, WAN 2.2 Speech to Video (animate image from audio speech), InfiniteTalk Image to Video (create talking video from still image), InfiniteTalk Video to Video (lip sync video to video), and FLUX 3 Avatar (which has prompt, image, audio, video and native audio inputs). All except FLUX 3 Avatar are flagged as needing a video/image source and audio, with no prompt. The code does not rank them for price, speed or quality; the comparison data file has no avatar or lip sync entries. Kling Standard vs Pro are described as standard vs premium/professional tiers. For a larger, categorized lip sync model list with resolution options, see Lip Sync Studio.",
+  "modelCapabilities": "Avatar Studio lists the models in avatarModels (src/lib/models.js), in this order. LTX LipSync is the default and is described as real-time lip sync from audio. LTX 19B LipSync is high-quality lip sync with a 19B model. VEED LipSync and Creatify LipSync follow. Creatify is for marketing videos. LatentSync is advanced latent space lip synchronization.\n\nThe Kling models are Kling Avatar v2 Pro (professional AI avatar generation), Kling Avatar v2 Standard, Kling Avatar v1 Pro and Kling Avatar v1 Standard. Standard and Pro are described as standard and premium or professional tiers.\n\nThe remaining models are WAN 2.2 Speech to Video (animate image from audio speech) and InfiniteTalk Image to Video (create talking video from still image). They also include InfiniteTalk Video to Video (lip sync video to video) and FLUX 3 Avatar. FLUX 3 Avatar has prompt, image, audio, video and native audio inputs.\n\nAll except FLUX 3 Avatar are flagged as needing a video or image source and audio. They take no prompt. The code does not rank them for price, speed or quality, and the comparison data file has no avatar or lip sync entries. For a larger, categorized lip sync model list with resolution options, see Lip Sync Studio.",
   "outputs": [
     "A talking avatar / lip-synced video shown on the page",
     "Downloadable video via 'Download Video'",
@@ -241,9 +241,9 @@
   ],
   "troubleshooting": [
     "Toast 'Upload a source video or image first': upload media under 'Source Video/Image', then click Generate again.",
-    "Toast 'Audio upload failed: ...': check the audio file type and size and try again; sign in if asked.",
+    "Toast 'Audio upload failed: ...': check the audio file type and size and try again. Sign in if asked.",
     "Alert 'Please sign in and add api credits.': sign in and add credits, then retry.",
-    "Toast 'Error: ...' after Generate: read the message, check your files, and try again or choose another model.",
+    "Toast 'Error: ...' after Generate: read the message and check your files. Then try again or choose another model.",
     "Audio section is missing: the selected model does not use audio; pick a model that does.",
     "Native Audio toggle is missing: it only appears for models that support it.",
     "Result mouth does not match: use a clearer front-facing image, cleaner audio, or switch model (for example Kling Avatar Pro)."

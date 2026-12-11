@@ -23,10 +23,50 @@ const UP = brand.upstream.name;
 const NAME = brand.name;
 
 // ---------- brand rules (prose only; code, commands, settings and API paths are never touched) ----------
-export const rebrand = (s) => String(s ?? "").replace(new RegExp(`\\b${UP}\\b`, "g"), NAME);
+export const rebrand = (s) => String(s ?? "").replace(new RegExp(`\\b${UP}\\b`, "g"), NAME).replace(/(hosted service) at warmbly\.com/g, "$1")
+  .replace(/ on (?:app\.)?warmbly\.com\b(?!\/)/g, "")
+  .replace(/\bpoints at warmbly\.com/g, "points to another site")
+  .replace(/\bdocs\.warmbly\.com\b/g, "the Help site")
+  .replace(/\bAll three are open source and track/g, "All three track")
+  .replace(/\bopen[- ]source (pieces|runtime)\b/g, "$1")
+  .replace(/\blocal, pieces\b/g, "local pieces");
 const upstreamHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
-const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i];
-const SECTIONS = ["guides", "learn", "api", "development", "contributing"];
+const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i, /^https?:\/\/github\.com\/warmbly(\/|$)/i];
+// Pages that are about the project's source repository, its CI and its release process rather than using the product. They are not built, and links to them become plain text.
+// The whole self-hosting section (development/) is not published: SmartWarmupAI is a hosted service.
+/** Cut a description to at most n characters: at the last full sentence if there is one, else at a word boundary, never mid-word. */
+const shorten = (t, n) => {
+  if (t.length <= n) return t;
+  const head = t.slice(0, n);
+  const sentence = head.match(/^(.{60,}[.!?])\s/s);
+  if (sentence) return sentence[1];
+  return head.slice(0, n - 1).replace(/\s+\S*$/, "").replace(/[\s,;:.\-–—]+$/, "") + "…";
+};
+const isOmitted = (url) => url.startsWith("development/") || ["guides/warmbly-cloud/", "guides/billing/", "guides/ai-credits/", "guides/partnership/"].includes(url); // no self-hosting and no billing pages // the cloud-link guide is only for self-hosted instances
+// Exact sentences in the vendored source that point at the project's repository or community channels. Applied at build time; the source is not edited.
+import { dropSelfHosting, stripSentences } from "./selfhost.mjs";
+/** A description with the self-hosting and billing sentences removed (used for the page, the search index and the cards). */
+const cleanDesc = (d) => { if (!d) return ""; const r = stripSentences(String(d).replace(/\s+/g, " ")); return r === null ? "" : r; };
+const SCRUB = [
+  ["Ask in [Discord](https://dc.warmbly.com) or open a [GitHub issue](https://github.com/warmbly/warmbly/issues) with the output of `make doctor` and the first 50 lines of the failing service's log.", "Collect the output of `make doctor` and the first 50 lines of the failing service's log before you contact support."],
+  ["Warmbly does not provide support for self-hosted instances. The community helps on [Discord](https://dc.warmbly.com).", "Warmbly does not provide support for self-hosted instances."],
+  ["is not effective, that the hosted pool comes with those plans, and that self-hosted instances are supported by the community on Discord", "is not effective and that the hosted pool comes with those plans"],
+  [" with **Upgrade on Warmbly Cloud** and **Community on Discord**, since", " with **Upgrade on Warmbly Cloud**, since"],
+  ["using a key anyone can read from GitHub.", "using a key anyone can read."],
+  ["so a fork never fails on it:", "so it never fails on an instance without one:"],
+  ["| GitHub variable or secret |", "| Deployment variable or secret |"],
+  ["configured in the corresponding frontend's GitHub environment", "configured in the corresponding frontend's deployment environment"],
+  ["| GitHub environment secret permitting Workers asset deployment", "| Deployment environment secret permitting Workers asset deployment"],
+  ["so a fork, a self-host build and a local `pnpm build`", "so a self-host build and a local `pnpm build`"],
+  ["Polls GitHub Releases for a newer Warmbly", "Checks for a newer Warmbly release"],
+  [". Point a fork's instance at the fork | `warmbly/warmbly` |", " | the default release repository |"],
+  ["Optional GitHub token; only raises the API rate limit", "Optional token; only raises the release-check rate limit"],
+  ["the `AWS_FLEET_BAKE_SECONDS` GitHub repository variable.", "the `AWS_FLEET_BAKE_SECONDS` deployment variable."],
+  ["| GitHub releases API | Every 30 minutes", "| Release check | Every 30 minutes"],
+  ["and CI runs the same check on every pull request.", "and the same check runs in CI."],
+];
+const scrub = (md) => SCRUB.reduce((t, [from, to]) => t.split(from).join(to), md);
+const SECTIONS = ["guides", "learn", "api", "contributing"];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // ---------- navigation from meta.json ----------
@@ -56,7 +96,8 @@ function walkDir(dir, rel = "") {
     if (files.has(item)) {
       const { fm } = frontmatterOf(files.get(item));
       const url = (item === "index" ? rel : `${rel}${item}/`) || "";
-      const page = { url, file: files.get(item), title: fm.title ?? titleCase(item), description: fm.description ?? "", index: item === "index" };
+      if (isOmitted(url)) continue;
+      const page = { url, file: files.get(item), title: fm.title ?? titleCase(item), description: cleanDesc(fm.description), index: item === "index" };
       pages.set(url, page); node.items.push({ page });
     } else if (dirs.has(item)) node.items.push({ group: walkDir(dirs.get(item), `${rel}${item}/`), url: `${rel}${item}/` });
   }
@@ -65,7 +106,7 @@ function walkDir(dir, rel = "") {
 const tree = {};
 for (const s of SECTIONS.filter((x) => x !== "contributing")) tree[s] = walkDir(path.join(CONTENT, s), `${s}/`);
 
-// "Developers & agents": the rebranded README, contributing guide, agent rules and skills (plain Markdown, generated by agent-docs.mjs).
+// "Agent skills": the rebranded agent skills (plain Markdown, generated by agent-docs.mjs).
 function agentSection() {
   const dir = path.join(here, "agent");
   const node = { title: "Developers & agents", items: [] };
@@ -73,11 +114,9 @@ function agentSection() {
   const add = (rel, title, slug) => {
     const file = path.join(dir, rel); if (!fs.existsSync(file)) return;
     const { fm } = frontmatterOf(file); const url = `contributing/${slug}/`;
-    const page = { url, file, md: true, title: fm.title ?? title, description: fm.description ? String(fm.description).replace(/\s+/g, " ").slice(0, 200) : "", index: slug === "overview" };
+    const page = { url, file, md: true, title: fm.title ?? title, description: fm.description ? shorten(cleanDesc(fm.description), 200) : "", index: slug === "overview" };
     pages.set(url, page); node.items.push({ page });
   };
-  add("README.md", "Overview", "overview"); add("CONTRIBUTING.md", "Contributing", "contributing"); add("AGENTS.md", "Agent and contributor rules", "agent-rules");
-  node.items.push({ separator: "Agent skills" });
   for (const s of fs.existsSync(path.join(dir, "skills")) ? fs.readdirSync(path.join(dir, "skills")).sort() : []) add(`skills/${s}/SKILL.md`, s, s);
   return node;
 }
@@ -111,6 +150,7 @@ function resolveHref(href, fromUrl) {
   const key = abs.replace(/^\/+|\/+$/g, "");
   let url = key ? `${key}/` : "";
   if (ALIASES[url]) url = ALIASES[url];
+  if (isOmitted(url)) return { drop: true };
   if (url === "" || pages.has(url) || SECTIONS.includes(key)) return { href: `${HELP}${SECTIONS.includes(key) ? tree[key].items.find((i) => i.page?.index)?.page.url ?? url : url}${hash || tail}` };
   if (/\.(png|jpe?g|webp|svg|gif|json|ya?ml)$/i.test(target)) return { href: `${HELP}${key}${hash}`, asset: true };
   broken.push(`${fromUrl} -> ${href}`);
@@ -126,7 +166,15 @@ function remarkBrand(ctx) {
       if (node.type === "image") { node.alt = rebrand(node.alt); const r = resolveHref(node.url, ctx.url); if (r.href) node.url = r.href; }
       if (node.type === "link") {
         const r = resolveHref(node.url, ctx.url);
-        if (r.drop && parent && typeof index === "number") { parent.children.splice(index, 1, ...node.children); return index; }
+        if (r.drop && parent && typeof index === "number") {
+          // A link whose label is only the upstream host or handle would leave that name behind as plain text, so drop it whole.
+          if (/(^|\.)warmbly\.com$|^@?WarmblyHQ$/i.test(toString(node).trim())) {
+            const prev = parent.children[index - 1];
+            if (prev?.type === "text") prev.value = prev.value.replace(/ on $/, "");
+            parent.children.splice(index, 1); return index;
+          }
+          parent.children.splice(index, 1, ...node.children); return index;
+        }
         if (r.href) node.url = r.href; if (node.title) node.title = rebrand(node.title);
       }
       if (node.type === "heading") {
@@ -176,7 +224,9 @@ function jsxHandler(state, node) {
 }
 
 function render(page) {
-  const { body, fm } = frontmatterOf(page.file);
+  const { body: rawBody, fm } = frontmatterOf(page.file);
+  const body = dropSelfHosting(scrub(rawBody));
+  fm.description = cleanDesc(fm.description); // the filter must clean the description too
   const ctx = { url: page.url, toc: [] };
   const base = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm);
   const processor = (page.md ? base : base.use(remarkMdx)).use(remarkBrand, ctx)
@@ -199,19 +249,19 @@ const navHtml = (section, currentUrl) => {
   return `<ul>${tree[section].items.map(li).join("")}</ul>`;
 };
 const sectionOf = (url) => SECTIONS.find((s) => url.startsWith(`${s}/`)) ?? "guides";
-const SECTION_LABEL = { guides: "Guides", learn: "Learn", api: "API", development: "Self-hosting & engineering", contributing: "Developers & agents" };
+const SECTION_LABEL = { guides: "Guides", learn: "Learn", api: "API", contributing: "Agent skills" };
 
 function shell({ title, description, section, url, body, toc = [], prev, next }) {
   const tabs = SECTIONS.map((s) => `<a href="${HELP}${(tree[s].items.find((i) => i.page?.index) ?? tree[s].items.find((i) => i.page))?.page.url ?? `${s}/`}"${s === section ? ' aria-current="true"' : ""}>${SECTION_LABEL[s]}</a>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(rebrand(title))} · ${NAME} Help</title><meta name="description" content="${esc(rebrand(description))}">
-<link rel="stylesheet" href="${HELP}assets/help.css"><script defer src="${HELP}assets/help.js" data-base="${HELP}"></script></head>
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script><link rel="stylesheet" href="${HELP}assets/help.css"><script defer src="${HELP}assets/help.js" data-base="${HELP}"></script></head>
 <body><header class="top"><a class="brand" href="${HELP}">${NAME} <span>Help</span></a><nav class="sections">${tabs}</nav>
 <div class="search"><input id="q" type="search" placeholder="Search the documentation…" aria-label="Search the documentation" autocomplete="off"><ul id="results" hidden></ul></div></header>
 <div class="layout"><aside class="side"><button class="navtoggle" aria-expanded="false">Menu</button>${section ? navHtml(section, url) : ""}</aside>
 <main><article>${url !== null ? `<h1>${esc(rebrand(title))}</h1>${description ? `<p class="lede">${esc(rebrand(description))}</p>` : ""}` : ""}${body}
 <nav class="pager">${prev ? `<a rel="prev" href="${HELP}${prev.url}">← ${esc(rebrand(prev.title))}</a>` : "<span></span>"}${next ? `<a rel="next" href="${HELP}${next.url}">${esc(rebrand(next.title))} →</a>` : "<span></span>"}</nav></article>
-<footer>${NAME} Help is based on the open-source ${UP} project (${brand.upstream.license}). <a href="${HELP}about/">About this documentation</a></footer></main>
+</main>
 <aside class="toc">${toc.length ? `<strong>On this page</strong><ul>${toc.map((t) => `<li class="d${t.depth}"><a href="#${t.id}">${esc(t.text)}</a></li>`).join("")}</ul>` : ""}</aside></div></body></html>`;
 }
 
@@ -230,16 +280,9 @@ order.forEach((page, i) => {
 });
 
 // landing page
-const landing = `<section class="hero"><h2>${NAME} documentation</h2><p>${esc(brand.tagline)}. Guides, fundamentals, the API reference and self-hosting notes.</p></section>
+const landing = `<section class="hero"><h2>${NAME} documentation</h2><p>${esc(brand.tagline)}. Guides, fundamentals and the API reference.</p></section>
 <div class="cards">${SECTIONS.map((s) => { const first = tree[s].items.find((i) => i.page?.index)?.page ?? tree[s].items.find((i) => i.page)?.page; return `<a class="card" href="${HELP}${first?.url ?? `${s}/`}"><strong>${SECTION_LABEL[s]}</strong><span>${esc(rebrand(first?.description ?? ""))}</span></a>`; }).join("")}</div>`;
 fs.writeFileSync(path.join(OUT, "index.html"), shell({ title: "Documentation", description: "", section: null, url: null, body: landing }));
-
-// about page
-const aboutBody = `<p>These pages are adapted from the documentation of the open-source <a href="${brand.upstream.repo}">${UP}</a> project (${brand.upstream.license}, source commit <code>${brand.upstream.commit}</code>). The product name has been changed to <strong>${NAME}</strong> in prose.</p>
-<h2>What was changed, and what was not</h2><ul><li>The product name is replaced in text, headings and link labels.</li><li>Commands, binary names (<code>warmbly</code>, <code>warmblyctl</code>), settings such as <code>WARMBLY_*</code>, API paths, request headers and everything inside code blocks keep their original names, because those are what the software actually uses.</li><li>Links to the original product's website, hosted app and community channels were removed.</li></ul>
-<h2>Original licence</h2><p>Licensed under the Apache License, Version 2.0. The original copyright and licence notices are preserved in the project repository.</p>`;
-fs.mkdirSync(path.join(OUT, "about"), { recursive: true });
-fs.writeFileSync(path.join(OUT, "about/index.html"), shell({ title: "About this documentation", description: "Where these pages come from and what was adapted.", section: null, url: "about/", body: aboutBody }));
 
 fs.writeFileSync(path.join(OUT, "assets/search-index.json"), JSON.stringify(index));
 fs.copyFileSync(path.join(here, "static/help.css"), path.join(OUT, "assets/help.css"));

@@ -22,16 +22,16 @@ export function DirectorScriptAssets({ doc, breakdown, spend, onJumpToScene }: D
     <div className="dse-leftfill">
       <div className="dse-leftfill-scroll">
         <div className="dast-tabs">
-          <button type="button" className={`dast-tab${tab === 'scenes' ? ' dast-tab--on' : ''}`} onClick={() => setTab('scenes')}>Scenes<span className="cnt">{scenes.length}</span></button>
-          <button type="button" className={`dast-tab${tab === 'character' ? ' dast-tab--on' : ''}`} onClick={() => setTab('character')}><span className="dast-pip dast-pip--character" />Cast<span className="cnt">{byKind('character').length}</span></button>
-          <button type="button" className={`dast-tab${tab === 'location' ? ' dast-tab--on' : ''}`} onClick={() => setTab('location')}><span className="dast-pip dast-pip--location" />Loc<span className="cnt">{byKind('location').length}</span></button>
-          <button type="button" className={`dast-tab${tab === 'prop' ? ' dast-tab--on' : ''}`} onClick={() => setTab('prop')}><span className="dast-pip dast-pip--prop" />Props<span className="cnt">{byKind('prop').length}</span></button>
+          <button data-help="director assets tab" type="button" className={`dast-tab${tab === 'scenes' ? ' dast-tab--on' : ''}`} onClick={() => setTab('scenes')}>Scenes<span className="cnt">{scenes.length}</span></button>
+          <button data-help="director assets tab" type="button" className={`dast-tab${tab === 'character' ? ' dast-tab--on' : ''}`} onClick={() => setTab('character')}><span className="dast-pip dast-pip--character" />Cast<span className="cnt">{byKind('character').length}</span></button>
+          <button data-help="director assets tab" type="button" className={`dast-tab${tab === 'location' ? ' dast-tab--on' : ''}`} onClick={() => setTab('location')}><span className="dast-pip dast-pip--location" />Loc<span className="cnt">{byKind('location').length}</span></button>
+          <button data-help="director assets tab" type="button" className={`dast-tab${tab === 'prop' ? ' dast-tab--on' : ''}`} onClick={() => setTab('prop')}><span className="dast-pip dast-pip--prop" />Props<span className="cnt">{byKind('prop').length}</span></button>
         </div>
         <div className="dast-list">
           {tab === 'scenes' ? (
             scenes.length === 0 ? <p className="director-tab__empty">No scenes yet.</p> :
             scenes.map((s) => (
-              <button key={s.index} type="button" className="dbk-navitem" onClick={() => onJumpToScene(s.index)}>
+              <button data-help="director jump to scene" key={s.index} type="button" className="dbk-navitem" onClick={() => onJumpToScene(s.index)}>
                 <span className="dbk-navtxt">
                   <span className="dbk-navnum">SC{s.index + 1}</span>
                   <span className="dbk-navttl">{s.heading || '(untitled scene)'}</span>

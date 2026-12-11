@@ -3,6 +3,8 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveHelp, HELP } from '../lib/help/help-content';
+// @ts-expect-error plain JS scanner shared with scripts/audit-timeline-help.mjs
+import { controls, walk } from '../../../scripts/lib/scan-help-controls.mjs';
 
 const ROOT = path.resolve(__dirname, '..', 'components');
 const DIRS = ['edit', 'workspace', 'export', 'home'];
@@ -31,7 +33,40 @@ const NOT_CONTROLS = new Set<string>([
   'Edit workspace', 'File not found — source file has been moved or deleted', 'Add overlay', 'Pack URL', 'Expected SHA-256 (optional)', 'Click to select',
 ]);
 
+// [remix] Areas added to the hover-help system later. Each button / field with a written label (title, aria-label, data-help, placeholder or
+// button text) must resolve to a card. Names that only describe content, not an action, are listed in NOT_CONTROLS above.
+const NEW_AREAS = ['analytics', 'publish', 'leads', 'llm', 'director', 'elements', 'settings', 'create', 'sets', 'assistant'];
+const REPO = path.resolve(__dirname, '..', '..', '..');
+// Controls known to have no card yet. Shrink this list; do not grow it.
+const KNOWN_GAPS = new Set<string>([]);
+
 describe('hover help coverage', () => {
+  it('every labelled control in the newer areas has a help card', () => {
+    const missing: string[] = [];
+    for (const area of NEW_AREAS) {
+      for (const f of walk(path.join(ROOT, area)) as string[]) {
+        for (const c of controls(f, fs.readFileSync(f, 'utf8'), REPO) as Array<{ file: string; line: number; label: string }>) {
+          if (c.label && !NOT_CONTROLS.has(c.label) && !resolveHelp(c.label) && !KNOWN_GAPS.has(`${c.file}: ${c.label}`)) missing.push(`${c.file}:${c.line} ${c.label}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('plain-JS panels: every static data-help names a card', () => {
+    const LIB = path.resolve(__dirname, '..', '..', 'lib');
+    const files = ['editor/projectLibrary/projectTabs.js', 'editor/projectLibrary/analytics/SmartVideoAnalytics.tsx', 'editor/projectLibrary/analytics/HeatmapsSection.jsx',
+      'editor/projectLibrary/analytics/AnalyticsTabView.jsx', 'editor/projectLibrary/analytics/LivePreview.jsx', 'editor/publish/sharePanel.js', 'push/pushCard.js'];
+    const missing: string[] = [];
+    for (const f of files) for (const m of fs.readFileSync(path.join(LIB, f), 'utf8').matchAll(/\bdata-help="([^"{}$]+)"/g)) if (!resolveHelp(m[1])) missing.push(`${f}: ${m[1]}`);
+    expect(missing).toEqual([]);
+  });
+
+  it('every demo clip a help card points at exists in the clip list', () => {
+    const ids = new Set((JSON.parse(fs.readFileSync(path.join(REPO, 'src/data/timelineClips.json'), 'utf8')).clips as Array<{ id: string }>).map((c) => c.id));
+    expect(Object.entries(HELP).filter(([, h]) => h.video && !ids.has(h.video)).map(([k, h]) => `${k} -> ${h.video}`)).toEqual([]);
+  });
+
   it('every entry is complete (name, summary, definition, steps)', () => {
     for (const [key, h] of Object.entries(HELP)) {
       expect(h.name, key).toBeTruthy();

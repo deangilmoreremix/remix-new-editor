@@ -63,7 +63,7 @@ export function DirectorGenerateViewer({
       <div className="director-tab__viewer dgen-viewer">
         <span className="director-tab__empty director-tab__empty--err dgen-viewer-error">
           This take could not be played.
-          <button type="button" onClick={() => setSourceIndex(0)}>Try again</button>
+          <button data-help="director retry playback" type="button" onClick={() => setSourceIndex(0)}>Try again</button>
         </span>
       </div>
     );
@@ -102,7 +102,7 @@ export function DirectorGenerateViewer({
             </time>
           </span>
           {onFetchTake && (
-            <button
+            <button data-help="director load take"
               type="button"
               className="dgen-live-fetch"
               onClick={onFetchTake}

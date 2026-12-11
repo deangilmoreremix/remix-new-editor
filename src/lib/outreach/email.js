@@ -75,11 +75,11 @@ export function mailMergeCsv(rows) {
 }
 
 /** The clickable thumbnail alone (Copy GIF): the image linked to the contact's page. */
-export function thumbnailHtml({ link, thumbnailUrl, width = 480 }) {
+export function thumbnailHtml({ link, thumbnailUrl, width = 480, alt = 'Play the video' }) {
   const href = safeHttps(link);
   const src = safeHttps(thumbnailUrl);
   if (!href || !src) return '';
-  return `<a href="${esc(href)}"><img src="${esc(src)}" alt="Play the video" width="${Number(width) || 480}" style="display:block;max-width:100%;border-radius:12px;border:0"></a>`;
+  return `<a href="${esc(href)}"><img src="${esc(src)}" alt="${esc(String(alt || 'Play the video').slice(0, 125))}" width="${Number(width) || 480}" style="display:block;max-width:100%;border-radius:12px;border:0"></a>`;
 }
 
 /**

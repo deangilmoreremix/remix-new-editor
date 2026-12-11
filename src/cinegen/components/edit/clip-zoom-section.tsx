@@ -42,13 +42,13 @@ export function ClipZoomSection({ clip, asset, onUpdate }: { clip: Clip; asset: 
         <>
           <div className="clip-properties-panel__row">
             <span className="clip-properties-panel__label">Amount</span>
-            <input type="range" className="clip-properties-panel__slider" min={1} max={8} step={0.1} value={z.magnification ?? 1.5} onChange={(e) => set({ magnification: parseFloat(e.target.value) })} />
+            <input data-help="edit zoom amount" type="range" className="clip-properties-panel__slider" min={1} max={8} step={0.1} value={z.magnification ?? 1.5} onChange={(e) => set({ magnification: parseFloat(e.target.value) })} />
             <span className="clip-properties-panel__value">{(z.magnification ?? 1.5).toFixed(1)}×</span>
           </div>
           {!following && (['focalPointX', 'focalPointY'] as const).map((k) => (
             <div className="clip-properties-panel__row" key={k}>
               <span className="clip-properties-panel__label">{k === 'focalPointX' ? 'Focus X' : 'Focus Y'}</span>
-              <input type="range" className="clip-properties-panel__slider" min={0} max={1} step={0.01} value={z[k] ?? 0.5} onChange={(e) => set({ [k]: parseFloat(e.target.value) })} />
+              <input data-help="edit zoom focus" type="range" className="clip-properties-panel__slider" min={0} max={1} step={0.01} value={z[k] ?? 0.5} onChange={(e) => set({ [k]: parseFloat(e.target.value) })} />
               <span className="clip-properties-panel__value">{Math.round((z[k] ?? 0.5) * 100)}%</span>
             </div>
           ))}

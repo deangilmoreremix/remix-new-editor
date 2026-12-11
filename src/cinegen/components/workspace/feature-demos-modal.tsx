@@ -72,6 +72,7 @@ export function FeatureDemosModal({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   data-testid={`feature-demo-${c.id}`}
+                  data-help="workspace demo clip"
                   aria-pressed={c.id === clip.id}
                   onClick={() => setSelected(c.id)}
                   className="cg-btn"

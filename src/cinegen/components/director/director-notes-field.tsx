@@ -32,7 +32,7 @@ export function DirectorsNotesField({
   return (
     <div className={className ?? 'dsl-notes'}>
       {!hideLabel && <span className="dsl-scenefield-label">{label ?? 'Director\u2019s notes'}</span>}
-      <textarea
+      <textarea data-help="director notes text"
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
@@ -44,7 +44,7 @@ export function DirectorsNotesField({
         }}
       />
       <div className="director-tab__row" style={{ alignItems: 'center' }}>
-        <button
+        <button data-help="director apply notes"
           type="button"
           className="director-tab__btn director-tab__btn--accent"
           disabled={disabled || !value.trim()}
@@ -53,7 +53,7 @@ export function DirectorsNotesField({
           Apply notes with LLM
         </button>
         {onReset && (
-          <button
+          <button data-help="director reset notes"
             type="button"
             className="director-tab__btn"
             disabled={resetDisabled}

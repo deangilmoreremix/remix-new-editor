@@ -103,6 +103,25 @@ function ImageInspector({ layer, onChange, onTool, toolBusy }: { layer: ImageLay
           </select>
         </Field>
       </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Frame">
+          <select value={layer.mask ?? 'rect'} onChange={(e) => onChange({ mask: e.target.value as NonNullable<ImageLayer['mask']> })} className="w-full rounded-lg px-2 py-1.5 text-[11px] outline-none" style={inputStyle} aria-label="Picture frame">
+            <option value="rect">Square corners</option>
+            <option value="rounded">Rounded corners</option>
+            <option value="circle">Circle</option>
+          </select>
+        </Field>
+        <CheckField label="Shadow" checked={!!layer.shadow} onChange={(on) => onChange({ shadow: on ? { color: 'rgba(0,0,0,0.55)', blur: Math.round(Math.min(layer.w, layer.h) * 0.06), offsetX: 0, offsetY: Math.round(Math.min(layer.w, layer.h) * 0.03) } : null })} />
+        <CheckField label="Border" checked={!!layer.border} onChange={(on) => onChange({ border: on ? { color: '#ffffff', width: Math.max(4, Math.round(Math.min(layer.w, layer.h) * 0.02)) } : null })} />
+        {layer.border && <ColorField label="Border colour" value={layer.border.color} onChange={(color) => onChange({ border: { ...layer.border!, color } })} />}
+      </div>
+      {layer.border && <SliderField label="Border width" value={layer.border.width} min={1} max={40} onChange={(width) => onChange({ border: { ...layer.border!, width } })} unit="px" />}
+      <Section title="Picture adjustments">
+        {(['brightness', 'contrast', 'saturation'] as const).map((k) => (
+          <SliderField key={k} label={k[0].toUpperCase() + k.slice(1)} value={layer.adjust?.[k] ?? 100} min={0} max={200} onChange={(v) => onChange({ adjust: { brightness: 100, contrast: 100, saturation: 100, blur: 0, ...layer.adjust, [k]: v } })} unit="%" />
+        ))}
+        <SliderField label="Blur" value={layer.adjust?.blur ?? 0} min={0} max={30} onChange={(v) => onChange({ adjust: { brightness: 100, contrast: 100, saturation: 100, ...layer.adjust, blur: v } })} unit="px" />
+      </Section>
       {onTool && <PictureTools onTool={onTool} busy={toolBusy} />}
     </>
   );

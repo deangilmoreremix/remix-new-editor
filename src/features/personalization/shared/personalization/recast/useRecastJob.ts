@@ -12,6 +12,7 @@ import {
   type RecastJob,
   type StartRecastInput,
 } from './recastJob'
+import { personalizationRunNotice } from '../runNotice'
 
 function outputUrlOf(result: unknown): string {
   const r = result as { url?: string; outputs?: string[]; output?: { url?: string } } | null
@@ -94,17 +95,27 @@ export function useRecastJob({
     controllersRef.current.delete(id)
   }
 
+  // A recast keeps running after the modal closes (and resumes after a reload), so it reports from here, before the "is this source
+  // open" check. Keyed by the job id, which is stable across reloads, so a restored job that finishes again is not recorded twice.
+  const noticeFor = (id: string) => personalizationRunNotice({
+    flow: 'recast', runId: id,
+    isModalOpen: () => !!knownJobsRef.current.get(id) && openSourceRef.current === knownJobsRef.current.get(id)?.sourceId,
+  })
+
   const finish = useCallback((id: string, url: string) => {
     if (!url) {
+      noticeFor(id).fail(new Error('The recast finished but returned no video.'))
       patch(id, { status: 'error', error: 'The recast finished but returned no video.', finishedAt: Date.now() })
       return
     }
+    noticeFor(id).complete({ kind: 'video' })
     const done = patch(id, { status: 'done', resultUrl: url, error: '', finishedAt: Date.now() })
     // Applied now if its source is open; otherwise when that source reopens.
     if (done && !done.applied && openSourceRef.current === done.sourceId) onDoneRef.current(done)
   }, [patch])
 
   const fail = useCallback((id: string, error: unknown) => {
+    noticeFor(id).fail(error instanceof Error ? error : new Error('Full body recast failed.'))
     patch(id, {
       status: 'error',
       error: error instanceof Error ? error.message : 'Full body recast failed.',

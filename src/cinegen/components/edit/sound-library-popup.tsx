@@ -25,7 +25,7 @@ export function SoundLibraryPopup({ onClose, onAdd }: { onClose: () => void; onA
   };
   const close = () => { audio.current?.pause(); onClose(); };
   const chip = (id: string, label: string, count?: number) => (
-    <button key={id} type="button" className="cg-chip" aria-pressed={group === id} onClick={() => setGroup(id)}>{label}{count !== undefined && <span className="cg-count">{count}</span>}</button>
+    <button data-help="edit sound group" key={id} type="button" className="cg-chip" aria-pressed={group === id} onClick={() => setGroup(id)}>{label}{count !== undefined && <span className="cg-count">{count}</span>}</button>
   );
   const missing = missingSoundCount();
   return (
@@ -62,7 +62,7 @@ export function SoundLibraryPopup({ onClose, onAdd }: { onClose: () => void; onA
               <div className="cg-sound-card__row">
                 <span className="cg-sound-card__dur">{formatSoundDuration(s.seconds)}</span>
                 <button type="button" className="cg-btn" style={{ color: tone.ink, borderColor: tone.ink }} onClick={() => play(s)} aria-label={`${playing === s.id ? 'Stop' : 'Play'} ${s.name}`}>{playing === s.id ? '■' : '▶'}</button>
-                <button type="button" className="cg-btn" style={{ color: tone.ink, borderColor: tone.ink }} onClick={() => onAdd(s)}>Add</button>
+                <button data-help="edit sound add" type="button" className="cg-btn" style={{ color: tone.ink, borderColor: tone.ink }} onClick={() => onAdd(s)}>Add</button>
               </div>
             </div>
           );

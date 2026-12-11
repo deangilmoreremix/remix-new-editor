@@ -54,6 +54,10 @@ import { designDescription } from '../templates/designDescription'
 import { buildPreviewInput } from './buildPreviewInput'
 import { C, badgeStyle, hintStyle, inputStyle, panelStyle, primaryButtonStyle, tileStyle } from './tokens'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import groupLabels from '../../../../../data/libraryGroupLabels.json'
+
+/** The shared category names (same as the landing page and the Timeline Editor library). */
+const GL = groupLabels as Record<string, string>
 
 /** Gallery tab keys: all, the built-in layouts, then one per design category. */
 export type PersonalizationCategoryKey = 'layouts' | RemotionDesignCategory
@@ -66,13 +70,21 @@ const CATEGORIES: Array<{ key: PersonalizationCategoryKey; label: string; icon: 
   { key: 'animated-headline', label: 'Headlines', icon: TypeIcon },
   { key: 'logo-reveal', label: 'Logo reveals', icon: BadgeCheck },
   { key: 'lower-third', label: 'Lower thirds', icon: PanelBottom },
-  { key: 'promo-cta', label: 'Calls to action', icon: Megaphone },
+  { key: 'promo-cta', label: GL['promo-cta'], icon: Megaphone },
   { key: 'visual-effect', label: 'Effects', icon: Wand2 },
   { key: 'transition', label: 'Transitions', icon: ArrowRightLeft },
-  { key: 'data-visualization', label: 'Charts & data', icon: BarChart3 },
-  { key: 'full-scene', label: 'Full scenes', icon: Clapperboard },
-  { key: 'other', label: 'Other', icon: Layers },
+  { key: 'data-visualization', label: GL['data-visualization'], icon: BarChart3 },
+  { key: 'full-scene', label: GL['scene'], icon: Clapperboard },
+  { key: 'other', label: GL['other'], icon: Layers },
 ]
+
+/** Names these tabs used before they took the shared labels, so a search for the old name still finds the same designs. */
+const CATEGORY_SEARCH_ALIASES: Partial<Record<PersonalizationCategoryKey, string>> = {
+  'promo-cta': 'calls to action',
+  'data-visualization': 'charts & data charts and data',
+  'full-scene': 'full scenes',
+  other: 'other',
+}
 
 /** How many cards are rendered before "Show more". */
 const PAGE_SIZE = 24
@@ -270,7 +282,7 @@ export function PersonalizationTemplateBrowser({
     return items.filter((item) => {
       if (activeCategory !== 'all' && item.category !== activeCategory) return false
       if (!trimmed) return true
-      const haystack = `${item.name} ${item.description} ${categoryLabel(item.category)}`.toLowerCase()
+      const haystack = `${item.name} ${item.description} ${categoryLabel(item.category)} ${CATEGORY_SEARCH_ALIASES[item.category] ?? ''}`.toLowerCase()
       return haystack.includes(trimmed)
     })
   }, [items, query, activeCategory])

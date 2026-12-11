@@ -80,7 +80,7 @@ export function DirectorShotTimeline({ clip, videoRef, src, onSeekShot }: Direct
           const span = Math.max(row.to - row.from, 0.5);
           const on = row.n === liveN;
           return (
-            <button
+            <button data-help="director timeline shot"
               key={row.n}
               type="button"
               className={`dgen-ruler-shot${on ? ' dgen-ruler-shot--on' : ''}${setup != null ? ' dgen-ruler-shot--setup' : ''}`}

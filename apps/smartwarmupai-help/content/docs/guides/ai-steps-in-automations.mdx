@@ -38,7 +38,7 @@ Press **Test** to see the real output. AI steps run for real in a test and are c
 ## Good to know
 
 - No AI step ever sends email or contacts anyone.
-- Each AI step is charged to the workspace balance for the tokens it uses, typically about $0.01 for classify, extract and generate. The agent is charged for every step it takes. A provider failure charges nothing.
+- Each AI step is charged to the workspace balance for the tokens it uses. The agent is charged for every step it takes. A provider failure charges nothing.
 - When the balance is too low, the step fails and the run continues down the normal path.
 - **Ask AI (yes/no)** fails safe: if the model can't answer, the **no** path runs.
 - An automation whose AI steps keep failing for lack of balance is switched off.
@@ -101,7 +101,7 @@ An unmatched value, or a model picking no case, takes the fallback.
 
 Both nodes can enable **extended thinking**, routing to the stronger model with a larger reasoning budget, charged for the tokens it uses like every other call.
 
-The AI switch in prompt mode can also enable **web search**: it looks up the event's company before deciding. The query is built only from event fields such as company name or corporate email domain, **never from the reply text**, and is charged as one web search ($0.0125 at the default prices) only when it returns results.
+The AI switch in prompt mode can also enable **web search**: it looks up the event's company before deciding. The query is built only from event fields such as company name or corporate email domain, **never from the reply text**, and is charged as one web search only when it returns results.
 
 </Fold>
 
@@ -137,7 +137,7 @@ If two AI steps would both write `ai_class` or `ai_text`, set an **output variab
 
 | Topic | Behavior |
 |-------|----------|
-| Cost | Every AI call is charged to the workspace balance for the tokens it uses: single-shot steps (classify, extract, generate) typically about $0.01, the agent for each step taken, an AI switch in AI mode per event, nothing in value mode. A provider failure charges nothing |
+| Cost | Every AI call is charged to the workspace balance for the tokens it uses: single-shot steps (classify, extract, generate), the agent for each step taken, an AI switch in AI mode per event, nothing in value mode. A provider failure charges nothing |
 | Balance too low | The step fails with a clear message and the run continues down the normal path. Nothing is half-charged. Connect the **on error** branch for a specific fallback |
 | Auto-pause | An automation whose AI steps keep failing for lack of balance is switched off, so it stops trying against an empty balance |
 | Timing | Each step is bounded to a few seconds so a slow model never stalls the flow |

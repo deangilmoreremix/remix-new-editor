@@ -1339,7 +1339,7 @@ export function TemplateStudio(templateId) {
     }
 
     // Build params for potential retry
-    const params = { ...(template.defaultParams || {}), model: selectedModel || getValidModel(template, selectedModel) };
+    const params = { ...(template.defaultParams || {}), model: selectedModel || getValidModel(template, selectedModel), studioType: 'template-studio' };
 
     if (normalizeAspectRatio(template)) params.aspect_ratio = normalizeAspectRatio(template);
     if (normalizeDuration(template)) params.duration = normalizeDuration(template);

@@ -1,0 +1,151 @@
+# Personalized Thumbnail Engine (remix-new-editor)
+
+Free, in-browser personalized thumbnails built **on top of the existing Social Publishing thumbnail designer**. No new studio, editor, GIF encoder or backend.
+
+Code: `src/features/personalization/components/social-publishing/thumbnail/designer/personalized/` (pure, tested) plus `PersonalizePanel.tsx` and `QualityPanel.tsx` (the **Personalize** tab and the quality block in **Checks**).
+
+## Audit inventory (Phase 1)
+
+| Capability | Status | Where |
+|---|---|---|
+| Layer model, Canvas renderer, undo/redo, snap/safe-area, text fitting, shadows, outlines, filters, blur, opacity, rotation, reorder | Already implemented and working | `designer/model.ts`, `render.ts`, `ThumbnailDesigner.tsx` |
+| Design checks (clipped text, contrast, crowding, safe area, platform crop zones) | Already implemented | `model.ts` `designChecks` |
+| Free cut-out of a person, enhance, sharpen | Already implemented | `designer/pictureTools.ts` (`FREE_TOOLS`) |
+| PNG / JPEG export | Already implemented | `designer/exportImage.ts` |
+| Outreach thumbnail designer (website shot, logo, play button, duration badge, GIF/still) | Already implemented | `src/components/outreach/ThumbnailDesigner.js`, `src/lib/outreach/thumbnail.js` |
+| GIF encoding (gifenc, worker, size fallback 12→8 fps→128 colours, first-frame JPEG still for Outlook) | Already implemented | `src/lib/outreach/gifEncode.js`, `gif.worker.js`, `thumbnail.js` |
+| Best-moment suggestion (sharpness, exposure, contrast) | Partially implemented (no faces, no duplicate rejection, 3 results, 8 frames) | `src/lib/outreach/thumbnailPick.js` |
+| Canonical token resolver | Already implemented | `src/components/personalize/tokenSchema.js` |
+| AI thumbnail templates (prompt recipes for paid generation) | Already implemented, different purpose | `src/lib/thumbnailTemplateRegistry.js` |
+| `@mediapipe/tasks-vision`, `gifenc`, `qrcode` | Already installed | `package.json` |
+| Konva / react-konva / OpenCV.js | Not added (the existing Canvas designer covers editing; OpenCV is not needed for the checks) | n/a |
+| Circle / rounded picture frames | Missing → **added** (`ImageLayer.mask`, optional, backward compatible) | `model.ts`, `render.ts` |
+| Data-driven personalized templates (30) | Missing → **added** | `personalized/templates.ts`, `compile.ts` |
+| Contact → thumbnail data adapter with no invented fields | Missing → **added** | `personalized/data.ts` |
+| Quality score with reasons | Partially (warnings only) → **added** score | `personalized/quality.ts` |
+| Rule-based recommendations | Missing → **added** | `personalized/recommend.ts` |
+| Email linked-image HTML, escaped, URL-validated | Missing → **added** | `personalized/emailHtml.ts` |
+| A/B assignment and honest result reporting | Missing → **added** (logic only) | `personalized/abTest.ts` |
+| Bounded, cancellable, resumable batch runner | Missing → **added** (logic only) | `personalized/batchQueue.ts` |
+| Email GIF size budget (2 MB, 600×338, 3 s, 8 fps defaults) | Missing → **added** (plan only) | `personalized/gifPlan.ts` |
+
+## How it works
+
+`template (data) + contact data + size → compileThumbnail() → DesignProject → renderProject()`
+
+The same project is previewed, edited (Layers tab) and exported, so preview and export match by construction. 30 templates are data over 8 shared layout families, and each one has its own composition (`personalized/looks.ts`: browser, laptop and phone mockups, whiteboard, coupon, listing card, story ring, QR card and more) built from the same shared shapes and fonts, so no two look alike. Each template lists its wordings from most to least personal; the first wording whose `{{tokens}}` all resolve is used, so a missing name falls back to a shorter line and **no token or placeholder can reach an export**. Stand-in boxes appear only in template previews, never in an applied design.
+
+## How the personalization works (plain words)
+
+1. **One video, many contacts.** The video never changes. Each contact gets a thumbnail (still or GIF) whose text and pictures come from that contact.
+2. **Data in.** `toThumbData()` reads a contact or business through the same `tokenSchema` resolver the Personalization Modal uses (first name, business name, website, industry, city, offer, call to action, brand colour and font, logo, screenshot, photos, landing link). Nothing is renamed or invented.
+3. **A layout decides what to show.** Each of the 30 templates lists its wordings from most to least personal ("{{firstName}}, I looked at {{domain}}" before "Hello!"). The first wording whose fields are all present is used, so a missing name gives a general line, never a blank or a `{{token}}`.
+4. **Pictures are slots.** A slot (screenshot, presenter, logo, photo, contact photo, before/after, QR) is drawn only when a picture exists. A missing one is left off. A logo, screenshot or name is never made up.
+5. **Brand colour and text contrast.** The brand colour tints the template's own palette (so a layout keeps its identity) and supplies the accent when it reads well on the background; the text colour is chosen from luminance so it stays readable. Display fonts (Anton, DM Serif Display, Caveat, Permanent Marker; open licences in `public/thumbnail-fonts/LICENSES.txt`) are bundled and loaded through the browser's FontFace API, so the preview and every export draw the same letters with no font-service call.
+6. **One renderer.** The compiled `DesignProject` is previewed, edited in Layers and exported by the same `renderProject()`, so what you see is what you download.
+7. **Suggestions are rules, not AI.** `recommendTemplates()` scores layouts by industry, the pictures you have, the channel and the shape. No model, no credits.
+
+The explanations in the designer's "?" tooltips, the demo page and this section share one source: `personalized/tips.ts`.
+
+## Tooltips, demo page and deep-dive video
+
+- **Tooltips.** A small "?" (`Hint` in `designerUi.tsx`) sits beside the Personalize fields and picture uploads, Size and shape, the GIF controls, Video frames and Design quality. It opens on hover, keyboard focus or tap, closes on Escape, flips to the left near the screen edge, and is read by screen readers (`role="tooltip"`, `aria-describedby`). It sits outside the `<label>` so the label still points at its input.
+- **Demo page** `#/thumbnail-demo` (`src/components/ThumbnailDemoPage.js`, `src/components/thumbnail-demo/ThumbnailDemo.tsx`): how it works in four steps, a live preview with sample contacts and a layout picker, switches that show what is left off when information is missing, one layout for six contacts, every field with its tip, the free designer opened in place, and the deep-dive video. The sample contacts are made up and labelled as samples; the pictures are the app's own demo images (a synthetic stock portrait, a product photo, the app window standing in for a prospect's site).
+- **Deep-dive video** (`public/thumbnail-tour/tour.mp4`, poster and `tour.vtt` captions): recorded from the real demo page and designer with `node tests/e2e/thumbnail-demo/record.mjs --publish` (needs `npm run dev`; nothing is generated, saved or sent). It is silent with burned-in captions and a matching caption file, like the other tour videos; a voiceover is a later step. The page shows the video only when the file is deployed.
+
+## What was added (all free, in the browser)
+
+- **Social Publishing Thumbnail Designer**: Personalize tab (30 templates, search, categories, rule-based suggestions, picture uploads, landing-link QR code, brand font upload), Video frames tab (12-30 sampled frames, best six, rejects dark/blurry/flat/duplicate, face framing when a detector is available, manual scrubber), Layers (play button size and style), Checks (0-100 design-quality score, not a click predictor), Export (8 sizes plus custom, PNG/JPEG/WebP, email-ready animated GIF with size limit, auto-reduce, still JPEG fallback, real video frames moving behind the design).
+- **Thumbnail Studio modal** (`TemplateThumbnailModal.jsx`, the panel every studio opens): a free "Design it yourself" card on the first step opens the same designer (compact, stacked layout for the narrow panel) as a three-step Brief, Design, Saved flow. The design is saved through the same `ThumbnailService.saveToStorage` path as an AI thumbnail (Storage plus library, with a "saved on this device only" fallback: if the cloud save fails the picture is kept in memory for this session only and handed to the studio, so it is not persisted anywhere and is gone when the page closes) and "Done" applies it to the studio the same way. It never calls an AI model and is labelled as using no AI credits. The AI path (Start from a design, Explore, Generate) is unchanged. Only the panel layout is covered; the older centred-dialog layout (`layout: 'modal'`) has no free card, but every studio in the app opens the panel layout.
+- **Video Outreach Studio**: the existing thumbnail designer has a Look selector (classic or one of 29 templates; the QR code card is left out here because it needs the contact's landing link, which exists only in the Social Publishing designer) that drives both the live preview and every prospect's rendered still or GIF; Compare two looks (fixed split by contact id, counts and sample size, no predicted rates); bulk actions keep going past a failed prospect, Retry failed, Make the missing, Download all thumbnails (.zip); thumbnail file names are random.
+- **Pictures in the designer**: frame shape (square, rounded, circle), drop shadow, border, and brightness, contrast, saturation and blur sliders, all drawn by the same renderer for preview and export.
+- **Export history**: the last 50 GIF and still downloads are listed by size and time in this browser's IndexedDB (metadata only, memory fallback); it is per browser, not a server record.
+- **Email and landing page**: the copied linked picture now has per-contact alt text, and updating a landing page refreshes its cover picture when a new still exists.
+- **Saved designs**: name and save a design, reopen earlier versions (up to 10 revisions per name, 30 in all). The browser copy (IndexedDB) is always written first and works signed out. When signed in, each design is also synced to the owner-only `thumbnail_designs` table (migration `20261211120000_thumbnail_designs.sql`): designs made on another device appear, deletes travel as tombstones, a design over about 2.8 MB (large embedded pictures) stays on the device and the panel says so, and a failed sync leaves the browser copy untouched and shows why. The table allows 200 live designs per user and an older write never overwrites a newer one. Checked against the real database inside a rolled-back transaction: another user sees 0 rows and cannot insert, change or delete yours, and the anon role is refused. Not yet exercised end to end through a real signed-in browser session.
+- **Lead Finder and research data**: saved Lead Finder prospects are already importable in the Outreach contact step; each contact's website, logo, and approved industry and city now feed the template (a missing value leaves that element out).
+- **Look comparison**: per look, how many opened their page, played the video, clicked the button and left details, with the sample size. Counts only.
+- Reused, not rebuilt: the Canvas renderer, `gifenc` worker encoder, `tokenSchema` resolver, the MediaPipe cutout tool, `zipStore`, the email/ShareModal builders, landing pages and per-contact engagement stats.
+
+## Measured in real Chromium (headless, this container)
+
+| Run | Result |
+| --- | --- |
+| Best-frame search, 14 s WebM | 12 frames sampled, best 6 picked, ~1 s |
+| 10 / 100 / 1,000 template stills (960x540 JPEG) | 107 ms / 0.72 s / 8.4 s (about 8 ms each, about 40 KB each, heap steady) |
+| 10 / 100 template GIFs (600x338, 8 frames) | 1.2 s / 12.4 s (about 125 ms each, about 170 KB each) |
+| Designer end to end (Playwright): apply template, upload pictures, find frames, create GIF, download GIF and still, resize to square, export PNG | passed, no page errors |
+
+Rendering time only. Uploads, website discovery and hosting are not included and have their own cost.
+
+## Browser support
+
+| Feature | Chromium (tested) | Firefox / Safari / Edge (not tested here) |
+| --- | --- | --- |
+| Canvas rendering, PNG/JPEG export | works | expected to work |
+| WebP export | works | Safari may fall back to PNG |
+| Picture adjustments (`ctx.filter`) | works | skipped where unsupported (Safari) |
+| GIF encoding in a Web Worker | works | falls back to the main thread if no worker |
+| Face detection | native detector or MediaPipe | MediaPipe only; frames ranked without faces if it cannot load |
+| Brand font upload (FontFace) | works | expected to work |
+| EXIF-rotated photos | upright natively (checked) | upright in current releases |
+
+Production build (`vite build`) passes. The wider test run has two failures that also fail on the starting commit.
+
+## WebKit engine check (WebKitGTK, not Safari)
+
+`tests/e2e/thumbnail-demo/webkit.mjs` drives WebKitGTK 2.52 (the WebKit engine Safari is built on; installed from the Ubuntu archive with `webkit2gtk-driver`) through WebKitWebDriver under a virtual display. It is **not Safari**: Safari has its own media stack, codecs and release schedule, so this is engine evidence only.
+
+- **Passes:** all 30 templates exported as valid JPEG and PNG (checked by file signature); a valid GIF89a email GIF, 600x338, 24 frames, 741 KB, with its JPEG first-frame still; images load; Workers, OffscreenCanvas, `createImageBitmap`, `requestVideoFrameCallback`, FontFace, IndexedDB are present; best-frame search on a 12 s WebM made from a real photo with camera motion sampled 12 frames and picked the best 6.
+- **Pass gate:** the script passes only when the stills, the GIF (valid, more than one frame, fits its size limit, JPEG first-frame still), the browser features (Workers, OffscreenCanvas, `createImageBitmap`) and a best-frame run that extracted frames all succeed. Run it with `PROBE_VIDEO=<a WebM this browser can play>`: with the default MP4 tour it correctly reports FAIL here, because this build cannot play H.264.
+- **WebP is not produced** by this engine; the app falls back to JPEG, names the file `.jpg` and tells the person ("this browser cannot make WebP, so a JPEG was made"). All 30 fell back this way.
+- **H.264 MP4 does not play** in this WebKitGTK build (no codec plugins in the container), so the app says "Try an MP4 or WebM". WebM plays. Apple's Safari plays H.264 natively, so this is a limit of the test build, not a finding about Safari.
+- **Not covered in WebKit:** tooltips, drag-and-drop canvas editing, downloads through the browser's download UI, mobile layouts and bulk generation were run in Chromium only.
+
+## Saved-design sync against the live database (real signed-in session)
+
+Run with the repo's QA test account on smartvid.app (emailed-code sign-in, then the app's own `supabase-token` exchange, the same path `src/lib/supabase.js` uses), against the production `thumbnail_designs` table. 16 of 16 checks passed, and every row was removed afterwards (verified: 0 rows left):
+
+- the new account starts with no rows; two designs saved and listed back, and a plain list with no filter returns only that account's rows (row-level security);
+- a write naming a different owner is refused (HTTP 403), a read of another owner's rows returns nothing, and the anon key alone gets HTTP 401;
+- a delete saved as a tombstone is accepted; a late, older write to the same design is ignored by the database guard and the tombstone stays; a client clock 10 days ahead is stored capped at one day ahead;
+- the 200-live-design limit: 200 live designs were created, the 201st was refused ("limit of 200 saved designs reached"), and a tombstone was still accepted at the limit.
+
+This proves the table, its policies, its guard trigger and the sign-in exchange work for a real signed-in account. It does **not** exercise the designer's sync screen: the production app does not contain this code until the PR is merged, and the Netlify preview cannot be signed in with the production account. No sign-in code, token or session was printed or saved; the script lived outside the repo.
+
+## Deployed website discovery: a production bug found and fixed
+
+Checking the deployed discovery service (`personalization-discovery`, the website asset finder that feeds logos, screenshots and brand colours into the thumbnail templates) with the QA account, as a signed-in call against the real site, every start request failed with HTTP 502: `Function returned an unsupported value. Accepted types are 'Response' or 'undefined'` (6 attempts over a minute; the exchange for the database token worked, so sign-in was fine). Cause: the function file had `export default handler;` next to its named `handler`. Netlify runs a function with a default export as a request/response function and rejects this handler's `{ statusCode, headers, body }` reply. Every other classic handler in the repo exports `handler` only. The default export is removed in both repositories (remix-new-editor and OpenHiggsBolt) and a test now fails if it comes back. This is verified only by the unit tests: the fix is not live until it is deployed, so discovery against the real site has not been re-run and the thumbnail adapter has not been fed live discovery results yet.
+
+
+## Known limits
+
+- **Firefox: not tested** (the sandbox cannot download it: every Mozilla host is refused). **Safari: not tested**; WebKitGTK (the WebKit engine, not Safari) was tested, see the WebKit section above. Edge and real phones: not tested. Chromium phone/tablet widths were checked by emulation.
+- OPFS, WebCodecs and OpenCV.js were not added: canvas, `requestVideoFrameCallback`-free seeking and MediaPipe cover the need, and the spec says to use them only where required.
+- Export history lives in this browser only. Saved designs sync to the account in remix-new-editor; OpenHiggsBolt has no signed-in Supabase client in the designer, so there they stay in the browser.
+- Each prospect's link shows their own thumbnail as the landing page's video cover. This reuses the existing per-contact `image` value (stored on the contact's own row, picture only, no name or email), so no database change was needed. The page's social-share preview (page-meta) stays generic for personal links by design.
+- Revisions are per name (10) and per library (30 on a device, 200 in the account). The cloud copy of a design is the latest save of each revision; no separate server-side revision history table was added.
+- OpenHiggsBolt received the same engine (designer and bundled Video Outreach app); see its `docs/features/personalization/personalized-thumbnails.md`.
+- The A/B comparison needs no extra event fields: each prospect has their own recipient token, so the existing `video-events` pipeline already records that prospect's page open, play, button click and lead, and the card adds them up per look with the sample size. The per-look button-click count comes from the video statistics only: a click on the call-to-action of an Outreach landing page is recorded as a landing-page event (`landing_page_events`), which this comparison does not read, so that count can show zero after a CTA click on such a page. What cannot be told apart is a click on the thumbnail image itself from a link preview or image proxy opening the page; the card says so and shows counts only.
+- Direct thumbnail publishing exists only where the existing integration supports it (YouTube thumbnail, Instagram video cover); others are download and manual.
+- Face detection uses the browser's own detector when present, otherwise the app's MediaPipe model after the usual download prompt; if neither is available frames are ranked without faces and the panel says so.
+- The bulk screen is the Outreach step. Contacts come from CSV, the phone's contacts, or the existing "Add from Lead Finder" picker (saved leads with an email). Industry and city are filled only from the research data the person approves in the Research panel, never guessed from a business name; website pictures, logos and brand colours come from Asset Finder and Brand DNA through the same research data.
+- Free vs hosted: rendering is free; screenshots, discovery, storage and delivery have their own costs.
+
+## Template designs, quality checker and measured results (this update)
+
+- **Distinct compositions.** The design model gained gradient fills, shadows, corner radius, a starburst shape and a picture focus point; pill labels size to their text and a dark fade sits under the words on photo layouts. Tall and square canvases get their own arrangement (a stage on top and the words below, or a larger centred stage for card layouts).
+- **Quality checker.** Text contrast is judged against what is really under the text: its own box, then every card, panel or tint drawn beneath it (blended in order), then the page. When a picture is under the text the colour is unknown and nothing is judged. It is a design-quality heuristic, not a click-through predictor.
+- **All 30 templates exported from real pictures** (the repo's own images, 1280x720): PNG, JPEG and WebP all valid at the requested size, and an email GIF of 600x338, 16 frames at 130 ms, looping forever, 271 KB to 1.2 MB (all under 2 MB), whose first frame matches the still JPEG. Mean quality score 98 (lowest 93) with the sample contact; with every optional picture missing the lowest is 88 and no template shows a placeholder or an unresolved token.
+- **Bulk, real Chromium, real engine** (`tests/e2e/thumbnail-demo/bulk.mjs`): 6, 10, 100 and 1,000 contacts at 600x338 JPEG, at most 2 jobs at once, images loaded once and reused (8 loads for the whole run), heap steady (about 60 MB to 74 MB peak at 1,000). Two jobs per run were made to fail and Retry finished them; a cancel at 41 of 100 left 59 cancelled, none started afterwards, and resuming finished all 100. No contact received another contact's pictures, no unresolved tokens, and two contacts only got the same image when everything visible was identical.
+- **Email links, real browser** (`tests/e2e/thumbnail-demo/email.mjs`): the thumbnail and landing URLs are answered by test intercepts, so the landing page is a stub and the real landing-page app was not opened. This checks the generated link only: the engine's thumbnail loads in the snippet, clicking it goes to that contact's own landing URL, a name containing script is escaped and runs nothing, and http, javascript:, relative and data: URLs are refused.
+
+Per-template results (needs, optional assets, static and GIF export sizes, quality scores with and without optional assets) are in [PERSONALIZED_THUMBNAIL_TEMPLATES.md](PERSONALIZED_THUMBNAIL_TEMPLATES.md). The deep-dive video was re-recorded on a production build after the redesign: 146 s, 17 chapters, burned-in captions plus `tour.vtt`, no voiceover (no AI voice credits were spent).
+
+## Free-processing and background-removal checks (real Chromium)
+
+- **No hosted or AI calls** (`tests/e2e/thumbnail-demo/credits.mjs`): all 30 templates were rendered as JPEG stills and three as email GIFs (with their JPEG first-frame still) through the real engine, while every network request the page made was recorded. 78 requests during the work: all to the local server (page code and the repo's own pictures), none to a function, API, storage or AI host, no non-GET request, no page error. This is a request check, not a read of the credit ledger.
+- **Presenter background removal** (`tests/e2e/thumbnail-demo/cutout.mjs`): the existing free cut-out tool (MediaPipe, model and runtime shipped under `/mediapipe/`) removed the background from a real 1024x1024 portrait in about 0.6 s. Both top corners and both sides are fully transparent (the bottom-right corner is opaque because the person's shoulder reaches the bottom edge of this portrait, so the check does not require it), the subject is fully opaque, about 49% of pixels clear and 50% solid. It was placed on a website picture and on a colour with no fringe. MediaPipe's engine tries to send a small usage-log request (a 140-byte protobuf POST, no picture) to `odml.pa.googleapis.com`; the app now answers that one host locally (`localAI/mediapipeTelemetry.ts`, called before MediaPipe loads in the cut-out and face loaders), so a cut-out makes no request outside this site. The check fails if any outside request (other than the page's web fonts) appears.
+- **Walkthrough plays inside the app** (production build served locally): the `#/thumbnail-demo` page loaded `/thumbnail-tour/tour.mp4` (H.264, 146 s, 1280x720) with its captions track, playback started and advanced past 2 s, and no request failed. The deployed Netlify preview was not reachable from here, so playback there is not checked.
+
+
+**Phone and tablet widths (Chromium emulation, real stylesheet, production build):** the demo page and the designer were opened at 390, 360 and 768 px wide. Content stacks into one column and the designer toolbar wraps; nothing inside the thumbnail pages overflows. At 390 and 360 px the whole app page scrolls sideways by 7 px because two fixed app-shell containers (`#timeline-modal-root`, `#alert-service-root`) are wider than the viewport. That comes from the shell, not these pages (the home page does not show it), and was left alone. Real phones and Safari/Firefox were not tested.

@@ -45,7 +45,7 @@ export function DirectorTakesBoard({
             key={group.key}
             className={`dgen-take-group${group.key === activeKey ? ' dgen-take-group--on' : ''}`}
           >
-            <button
+            <button data-help="director take group"
               type="button"
               className="dgen-take-group-label"
               title={`Show ${group.label} takes`}
@@ -70,7 +70,7 @@ export function DirectorTakesBoard({
                       live ? 'director-tab__take-wrap--live' : '',
                     ].filter(Boolean).join(' ')}
                   >
-                    <button
+                    <button data-help="director take"
                       type="button"
                       title={`${take.error || take.status} · right-click or delete`}
                       className="director-tab__take"
@@ -88,7 +88,7 @@ export function DirectorTakesBoard({
                     >
                       {label}{take.hero ? ' ★' : ''}
                     </button>
-                    <button
+                    <button data-help="director delete take"
                       type="button"
                       className="director-tab__take-x"
                       title={`Delete ${label}`}
@@ -138,7 +138,7 @@ export function DirectorTakesBoard({
               >
                 Cancel
               </button>
-              <button
+              <button data-help="director confirm delete take"
                 type="button"
                 className="mp-confirm__btn mp-confirm__btn--delete"
                 autoFocus

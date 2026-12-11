@@ -1,0 +1,55 @@
+import React from 'react'
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import ThumbnailDesigner from '../ThumbnailDesigner'
+
+const mount = () => render(<ThumbnailDesigner aspectRatio="16:9" headline="Hello" onDone={vi.fn()} onCancel={vi.fn()} />)
+
+describe('ThumbnailDesigner (whole component)', () => {
+  it('never puts one button inside another, on any tab (invalid HTML that screen readers and React both flag)', () => {
+    const { container } = mount()
+    for (const name of ['Personalize', 'Layers', 'Video frames', 'Background']) {
+      fireEvent.click(screen.getByRole('tab', { name }))
+      expect(container.querySelectorAll('button button, a button, button a').length).toBe(0)
+    }
+    fireEvent.click(screen.getByRole('button', { name: /Animated GIF and email-ready picture/ }))
+    expect(container.querySelectorAll('button button').length).toBe(0)
+    // the help button for the GIF section is still there, beside the toggle
+    expect(screen.getByRole('button', { name: /About Animated GIF/ })).toBeTruthy()
+  })
+  it('mounts and shows every tab, including Personalize and Video frames', () => {
+    mount()
+    for (const name of ['Personalize', 'Layers', 'Video frames', 'Background']) expect(screen.getByRole('tab', { name })).toBeTruthy()
+    expect(screen.getByTestId('export-panel')).toBeTruthy()
+  })
+  it('applies a template, then re-lays it out at another size', async () => {
+    mount()
+    fireEvent.click(screen.getByRole('tab', { name: 'Personalize' }))
+    fireEvent.change(screen.getByRole('textbox', { name: /First name/ }), { target: { value: 'Priya' } })
+    fireEvent.click(screen.getAllByLabelText('Use Personal greeting')[0])
+    await waitFor(() => expect(screen.getAllByText(/applied/i).length).toBeGreaterThan(0))
+    fireEvent.click(screen.getByRole('radio', { name: /Square/ }))
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Square/ }).getAttribute('aria-checked')).toBe('true'))
+  })
+  it('opens the Video frames tab with its empty state, and the play button controls when a template has one', async () => {
+    mount()
+    fireEvent.click(screen.getByRole('tab', { name: 'Video frames' }))
+    expect(screen.getByText(/No video yet/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: 'Personalize' }))
+    fireEvent.click(screen.getAllByLabelText('Use Website spotlight')[0])
+    fireEvent.click(screen.getByRole('tab', { name: 'Layers' }))
+    await waitFor(() => expect(screen.getByTestId('play-button-panel')).toBeTruthy())
+  })
+  it('undo and redo bring the applied template back with the layers, so re-laying out stays in step', async () => {
+    mount()
+    const square = () => screen.getByRole('radio', { name: /Square/ }) as HTMLButtonElement
+    expect(square().disabled).toBe(true) // a plain design cannot change shape without distorting
+    fireEvent.click(screen.getByRole('tab', { name: 'Personalize' }))
+    fireEvent.click(screen.getAllByLabelText('Use Personal greeting')[0])
+    await waitFor(() => expect(square().disabled).toBe(false))
+    fireEvent.click(screen.getByLabelText('Undo'))
+    await waitFor(() => expect(square().disabled).toBe(true)) // the template record went back with the design
+    fireEvent.click(screen.getByLabelText('Redo'))
+    await waitFor(() => expect(square().disabled).toBe(false))
+  })
+})

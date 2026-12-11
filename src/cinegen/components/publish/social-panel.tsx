@@ -42,12 +42,12 @@ export function SocialPanel() {
   return (
     <div className="pub-panel" data-testid="publish-social">
       <PanelHead title="Publish to social networks" sub="Choose a video. You pick the networks, caption and thumbnail on the next screen." right={<span className="pub-count">{all.length} videos</span>} />
-      <ChipRow label="Video source" active={active} onPick={(id) => { setSource(id as SocialSourceId); setShown(INITIAL); }}
+      <ChipRow help="publish social source" label="Video source" active={active} onPick={(id) => { setSource(id as SocialSourceId); setShown(INITIAL); }}
         chips={(Object.keys(SOCIAL_SOURCE_LABEL) as SocialSourceId[]).map((id) => ({ id, label: SOCIAL_SOURCE_LABEL[id], count: counts[id], glyph: id === 'exports' ? '⬆' : id === 'media' ? '▣' : '🎬' }))} />
       <div className="pub-filters">
-        <FilterField label="Search"><input className="pub-input" type="search" placeholder="Search videos…" aria-label="Search videos" value={q} onChange={(e) => { setQ(e.target.value); setShown(INITIAL); }} /></FilterField>
+        <FilterField label="Search"><input className="pub-input" type="search" placeholder="Search videos…" aria-label="Search videos" data-help="publish social search" value={q} onChange={(e) => { setQ(e.target.value); setShown(INITIAL); }} /></FilterField>
         <FilterField label="Aspect ratio">
-          <select className="pub-input" aria-label="Aspect ratio" value={aspect} onChange={(e) => { setAspect(e.target.value); setShown(INITIAL); }}>
+          <select className="pub-input" aria-label="Aspect ratio" data-help="publish social aspect" value={aspect} onChange={(e) => { setAspect(e.target.value); setShown(INITIAL); }}>
             <option value="all">All aspect ratios</option><option value="16:9">16:9 landscape</option><option value="9:16">9:16 portrait (Reels, Shorts, TikTok)</option><option value="1:1">1:1 square</option>
           </select>
         </FilterField>
@@ -57,12 +57,12 @@ export function SocialPanel() {
       <div className="pub-summary">Showing {Math.min(shown, list.length)} of {list.length} videos</div>
       <div className="pub-grid">
         {list.slice(0, shown).map((v) => (
-          <PictureCard key={v.id} testId={`social-video-${v.id}`} title={v.title} image={v.poster} badge={v.needsUpload ? 'Will upload' : undefined} tag={v.aspect}
+          <PictureCard help="publish social video" key={v.id} testId={`social-video-${v.id}`} title={v.title} image={v.poster} badge={v.needsUpload ? 'Will upload' : undefined} tag={v.aspect}
             sub={`${v.duration ? `${Math.round(v.duration)}s · ` : ''}${SOCIAL_SOURCE_LABEL[v.source]}`} busy={busyId === v.id} onClick={() => void publish(v)} />
         ))}
         {!list.length && <span className="pub-empty">No videos match.</span>}
       </div>
-      {shown < list.length && <button type="button" className="pub-more" onClick={() => setShown((n) => n + STEP)}>Show more ({list.length - shown} left)</button>}
+      {shown < list.length && <button type="button" className="pub-more" data-help="publish more" onClick={() => setShown((n) => n + STEP)}>Show more ({list.length - shown} left)</button>}
     </div>
   );
 }

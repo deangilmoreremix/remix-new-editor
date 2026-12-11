@@ -39,12 +39,12 @@ export function ContactsPanel() {
       <PanelHead title="Contacts" sub="Everyone you can reach, in one list. The same email is shown once, even if it came from more than one place."
         right={<div className="pub-actions">
           <input ref={file} type="file" accept=".csv,text/csv,text/plain" hidden data-testid="contacts-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void onFile(f); }} />
-          <button type="button" className="pub-btn pub-btn--primary" data-testid="contacts-import" onClick={() => file.current?.click()}>Import CSV</button>
-          <button type="button" className="pub-btn" data-testid="contacts-export" disabled={!list.length} onClick={download}>Download CSV</button>
-          <button type="button" className="pub-btn" onClick={() => void data.reload()} disabled={data.loading}>{data.loading ? 'Loading…' : 'Refresh'}</button>
+          <button type="button" className="pub-btn pub-btn--primary" data-help="publish contacts import" data-testid="contacts-import" onClick={() => file.current?.click()}>Import CSV</button>
+          <button type="button" className="pub-btn" data-help="publish contacts export" data-testid="contacts-export" disabled={!list.length} onClick={download}>Download CSV</button>
+          <button type="button" className="pub-btn" data-help="publish contacts refresh" onClick={() => void data.reload()} disabled={data.loading}>{data.loading ? 'Loading…' : 'Refresh'}</button>
         </div>} />
-      <ChipRow label="Where they came from" active={source} onPick={(id) => { setSource(id as SourceFilter); setShown(PAGE); }} chips={CHIPS.map((c) => ({ ...c, count: counts[c.id] }))} />
-      <div className="pub-filters"><FilterField label="Search"><input className="pub-input" type="search" placeholder="Search name, email, company…" aria-label="Search contacts" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} /></FilterField></div>
+      <ChipRow help="publish contacts source" label="Where they came from" active={source} onPick={(id) => { setSource(id as SourceFilter); setShown(PAGE); }} chips={CHIPS.map((c) => ({ ...c, count: counts[c.id] }))} />
+      <div className="pub-filters"><FilterField label="Search"><input className="pub-input" type="search" placeholder="Search name, email, company…" aria-label="Search contacts" data-help="publish contacts search" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} /></FilterField></div>
       {note && <p className="pub-note" role="status" data-testid="contacts-note">{note}</p>}
       {(Object.entries(data.problems) as Array<[keyof typeof CONTACT_SOURCE_LABEL, string]>).map(([s, msg]) => <p key={s} className="pub-warn" data-testid={`contacts-problem-${s}`}>{CONTACT_SOURCE_LABEL[s]} could not be loaded: {msg}. The other sources are still shown.</p>)}
       <div className="pub-summary">Showing {Math.min(shown, list.length)} of {list.length} contacts</div>
@@ -57,7 +57,7 @@ export function ContactsPanel() {
                 <tr key={c.key} data-testid="contact-row">
                   <td>{c.name || '—'}</td><td>{c.email || '—'}</td><td>{c.company || '—'}</td>
                   <td>{c.sources.map((s) => <span key={s} className="pub-pill">{CONTACT_SOURCE_LABEL[s]}</span>)}</td>
-                  <td>{c.removableId && <button type="button" className="pub-link" aria-label={`Remove ${c.email || c.name}`} onClick={() => data.remove(c)}>Remove</button>}</td>
+                  <td>{c.removableId && <button type="button" className="pub-link" data-help="publish contacts remove" aria-label={`Remove ${c.email || c.name}`} onClick={() => data.remove(c)}>Remove</button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -66,7 +66,7 @@ export function ContactsPanel() {
       ) : (
         <p className="pub-empty" data-testid="contacts-empty">{data.contacts.length ? 'No contacts match.' : 'No contacts yet. Import a CSV with an Email column, or publish your video and collect leads from its forms.'}</p>
       )}
-      {shown < list.length && <button type="button" className="pub-more" onClick={() => setShown((n) => n + PAGE)}>Show more ({list.length - shown} left)</button>}
+      {shown < list.length && <button type="button" className="pub-more" data-help="publish more" onClick={() => setShown((n) => n + PAGE)}>Show more ({list.length - shown} left)</button>}
     </div>
   );
 }

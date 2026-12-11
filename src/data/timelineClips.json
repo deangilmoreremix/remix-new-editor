@@ -56,7 +56,7 @@
     {
       "id": "trim-and-slip-tools",
       "title": "Trim, slip, slide, extend and music tools",
-      "summary": "Cut a clip into three with Blade, then use the trim tools for real: Ripple closes the gap behind a trim, Roll moves a cut without changing the length, Slip slides the footage inside a clip, Slide moves a clip between its neighbours. Then Nest clips together, drag the end of a clip to Extend it, and drag on an audio track to ask for Music. Nothing is generated.",
+      "summary": "Cut a clip into three with Blade, then try the trim tools. Ripple closes the gap behind a trim. Roll moves a cut without changing the length. Slip slides the footage inside a clip. Slide moves a clip between its neighbors. Next, Nest clips together, drag the end of a clip to Extend it, and drag on an audio track to ask for Music. Nothing is generated.",
       "keywords": [
         "ripple",
         "ripple trim",
@@ -123,7 +123,7 @@
     {
       "id": "multiple-timelines",
       "title": "Multiple timelines",
-      "summary": "Add a second timeline with the plus button, double-click its tab to rename it, switch between timelines, duplicate one from its right-click menu, and close the ones you no longer need.",
+      "summary": "Add a second timeline with the plus button. Double-click its tab to rename it, and switch between timelines whenever you like. Duplicate one from its right-click menu, and close the ones you no longer need.",
       "keywords": [
         "multiple timelines",
         "new timeline",
@@ -142,7 +142,7 @@
     {
       "id": "frame-chat-and-assistant",
       "title": "Frame Chat and the AI Assistant",
-      "summary": "Frame Chat opens on the frame under the playhead with Ctrl or Cmd + Shift + Space, and the Assistant drawer opens from the chat button in the top bar. Both need your own OpenAI key to answer, so the demo types a request and stops before sending.",
+      "summary": "Frame Chat opens on the frame under the playhead with Ctrl or Cmd + Shift + Space. The Assistant drawer opens from the chat button in the top bar. Both need your own OpenAI key to answer, so the demo types a request and stops before sending.",
       "keywords": [
         "frame chat",
         "assistant",

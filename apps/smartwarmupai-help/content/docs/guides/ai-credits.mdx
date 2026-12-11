@@ -56,13 +56,7 @@ A dedicated reviewer workspace starts with a small test balance on its managed T
 
 ## The monthly allowance
 
-| Plan | Included each month |
-|------|---------------------|
-| Free trial | none, AI is a paid feature |
-| Starter | $5 |
-| Grow (monthly or annual) | $15 |
-| Business | $50 |
-| Agency, Agency Pro (client workspaces) | none of their own; the agency's [shared AI balance](/guides/agencies/#the-shared-ai-balance) includes $10 (Agency) or $30 (Agency Pro) a month for every client together |
+Each paid plan except Partnership includes a monthly allowance, shown beside the balance on the Balance tab. A Partnership workspace has no balance, so it has no allowance either. A free trial has none, because AI is a paid feature. Client workspaces on an agency plan have none of their own: the agency's [shared AI balance](/guides/agencies/#the-shared-ai-balance) covers every client together.
 
 The allowance resets to the plan amount at the start of each billing cycle, and the reset date is shown beside the balance. An annual plan still gets it every month: it resets on the same day of each month as the day the plan started (the last day of a shorter month when that day does not exist). Unused allowance is replaced by the fresh one and does not carry over, and once a month's allowance is used up, money you added pays for the rest.
 
@@ -85,23 +79,7 @@ Every charge is the actual cost of the work:
 
 - **AI calls** are priced per token on the model that ran them, at the provider's price per million input and output tokens.
 - **Other units** have a price each: a web search an AI step makes, a paid placement test, or [lead finder](/guides/lead-finder/) work (a website read, a person's email found on request, a search page through a source the instance pays for).
-- The **markup** is added on top of the provider price. It is 25% by default, so each $1.00 of provider cost is charged as $1.25. The operator of the instance sets the price list and the markup.
-
-At the default prices, a standard model costs $3.75 per million input tokens and $18.75 per million output tokens once the markup is added, and a lighter model costs less. The default OpenAI model, `gpt-6-luna`, costs $0.125 per million input tokens and $0.625 per million output tokens with the markup, so on it each action below costs a small fraction of what the table shows. What typical actions cost at the default prices on a standard model:
-
-| Action | Typical usage | Typically charged |
-|--------|---------------|-------------------|
-| Writing assistant draft or "Edit with AI" | 1,500 tokens in, 400 out | about $0.01 |
-| Reply or compose draft with the thread as context | 4,000 tokens in, 500 out | about $0.02 to $0.03 |
-| AI variable, instant mode | per recipient, 800 tokens in, 100 out | about $0.005 per recipient |
-| Single-shot AI step in a campaign or automation | 1,500 tokens in, 200 out | about $0.01 |
-| Contact research run with three web searches | 8,000 tokens in, 1,000 out | about $0.09 |
-| Inbox agent handling one thread | 10,000 tokens in, 1,000 out | about $0.05 to $0.06 |
-| Web search by an AI step (only when it finds results) | one search | $0.0125 |
-| Inbox placement test past the free tests | one test | $0.50 |
-| Lead finder website read, with the people it names | one website | $0.02 |
-| Lead finder email found for a named person | one person | $0.02 |
-| Lead search page through a source the instance pays for | one page | $0.04 |
+- A **markup** is added on top of the provider price. The operator of the instance sets the price list and the markup.
 
 Longer threads, bigger prompts and longer outputs cost more, and shorter ones cost less. The history shows exactly what each call used.
 
@@ -119,7 +97,7 @@ Rules for every charge:
 
 ## Placement tests
 
-The balance also pays for [inbox placement tests](/guides/placement-tests/#free-tests-and-the-balance) once a paid workspace has used its free tests for the month. A test is a flat price ($0.50 at the default prices, set by the operator), with no AI involved. Nothing is charged without you agreeing to it: the new-test dialog shows the price and your balance, and you tick to pay before the test can start. A test that delivers no copy is refunded to the part of the balance it came from. Placement charges count toward your spend limits (a refunded one no longer does) and appear in the usage breakdown as **Placement tests**; they are not held to the AI generation caps. Tests on your own seed inboxes are always free.
+The balance also pays for [inbox placement tests](/guides/placement-tests/#free-tests-and-the-balance) once a paid workspace has used its free tests for the month. A test is a flat price set by the operator, with no AI involved. Nothing is charged without you agreeing to it: the new-test dialog shows the price and your balance, and you tick to pay before the test can start. A test that delivers no copy is refunded to the part of the balance it came from. Placement charges count toward your spend limits (a refunded one no longer does) and appear in the usage breakdown as **Placement tests**; they are not held to the AI generation caps. Tests on your own seed inboxes are always free.
 
 </Fold>
 
@@ -177,7 +155,7 @@ The Balance tab shows the last reload, how much has been reloaded this month, an
 
 ## Low and empty balance notices
 
-Everyone with **Manage billing** gets an in-app notice when the balance falls below your low balance threshold ($0.50 by default, set on the Balance tab), and another when it runs out. Each one is sent at most once a month, and again after money is added. Neither is sent when automatic reload will top the balance up.
+Everyone with **Manage billing** gets an in-app notice when the balance falls below your low balance threshold (set on the Balance tab), and another when it runs out. Each one is sent at most once a month, and again after money is added. Neither is sent when automatic reload will top the balance up.
 
 </Fold>
 

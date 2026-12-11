@@ -167,6 +167,7 @@ export function ElementDescriptionAssistant({
         type="button"
         className="element-description-ai__toggle"
         aria-expanded={open}
+        data-help="elements write with llm"
         onClick={() => setOpen((value) => !value)}
       >
         <span className="element-description-ai__mark" aria-hidden="true">AI</span>
@@ -210,6 +211,7 @@ export function ElementDescriptionAssistant({
                 {message.role === 'assistant' && (
                   <button
                     type="button"
+                    data-help="elements use this description"
                     onClick={() => apply(index, message.content)}
                     disabled={message.applied}
                   >
@@ -236,6 +238,7 @@ export function ElementDescriptionAssistant({
           <div className="element-description-ai__composer">
             <textarea
               ref={inputRef}
+              data-help="elements assistant message"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
@@ -247,14 +250,14 @@ export function ElementDescriptionAssistant({
               placeholder={messages.length ? 'Ask for a change…' : `Tell the assistant about this ${type}…`}
               rows={2}
             />
-            <button type="button" onClick={() => void send()} disabled={!draft.trim() || busy || !canSend}>
+            <button type="button" data-help="elements assistant send" onClick={() => void send()} disabled={!draft.trim() || busy || !canSend}>
               {busy ? 'Writing' : 'Send'}
             </button>
           </div>
           <div className="element-description-ai__foot">
             <span>Command or Control + Enter to send</span>
             {messages.length > 0 && (
-              <button type="button" onClick={() => { setMessages([]); setError(''); }}>New conversation</button>
+              <button type="button" data-help="elements assistant new conversation" onClick={() => { setMessages([]); setError(''); }}>New conversation</button>
             )}
           </div>
         </div>

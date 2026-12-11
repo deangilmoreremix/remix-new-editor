@@ -92,10 +92,10 @@ export function StudioPromptAssistant({ prompt, kind, onApply }: Props) {
   }
 
   return <>
-    <button ref={trigger} type="button" className="studio-prompt-ai" aria-label="Edit prompt with AI" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+    <button data-help="spaces prompt ai edit" ref={trigger} type="button" className="studio-prompt-ai" aria-label="Edit prompt with AI" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
       <MagicWandIcon aria-hidden="true" /><span>AI</span>
     </button>
-    {canUndo && !open && <button type="button" className="studio-prompt-ai-undo" onClick={undoChange} aria-label="Undo AI prompt change"><ResetIcon aria-hidden="true" />Undo</button>}
+    {canUndo && !open && <button data-help="spaces prompt ai undo" type="button" className="studio-prompt-ai-undo" onClick={undoChange} aria-label="Undo AI prompt change"><ResetIcon aria-hidden="true" />Undo</button>}
     {open && createPortal(
       <dialog ref={dialog} className="studio-prompt-editor" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
         onCancel={event => { event.preventDefault(); event.stopPropagation(); close(); }}
@@ -104,15 +104,15 @@ export function StudioPromptAssistant({ prompt, kind, onApply }: Props) {
         <header className="studio-prompt-editor__head">
           <div className="studio-prompt-editor__mark"><MagicWandIcon aria-hidden="true" /></div>
           <div><h2 id={`${id}-title`}>Shape your prompt</h2><p id={`${id}-description`}>Tell AI what to change. Keep the rest.</p></div>
-          <button type="button" className="studio-prompt-editor__close" aria-label="Close AI prompt editor" onClick={close}><Cross2Icon /></button>
+          <button data-help="spaces prompt ai close" type="button" className="studio-prompt-editor__close" aria-label="Close AI prompt editor" onClick={close}><Cross2Icon /></button>
         </header>
         <div className="studio-prompt-editor__body">
           <label htmlFor={`${id}-feedback`}>What would you like to change?</label>
-          <textarea ref={field} id={`${id}-feedback`} value={feedback} disabled={busy} rows={4}
+          <textarea data-help="spaces prompt ai feedback" ref={field} id={`${id}-feedback`} value={feedback} disabled={busy} rows={4}
             placeholder={kind === 'video' ? 'Make the camera move slower, keep the same four shots, and use softer morning light…' : 'Keep the character and framing, but make the lighting warmer and the background simpler…'}
             onChange={event => setFeedback(event.target.value)} />
           {!notice && <div className="studio-prompt-editor__suggestions" aria-label="Suggested changes">
-            {['Make it more cinematic', 'Simplify the wording'].map(suggestion => <button key={suggestion} type="button" disabled={busy} onClick={() => { setFeedback(suggestion); field.current?.focus(); }}>{suggestion}</button>)}
+            {['Make it more cinematic', 'Simplify the wording'].map(suggestion => <button data-help="spaces prompt ai suggestion" key={suggestion} type="button" disabled={busy} onClick={() => { setFeedback(suggestion); field.current?.focus(); }}>{suggestion}</button>)}
           </div>}
           <div className="studio-prompt-editor__status" aria-live="polite">
             {busy ? <span><ReloadIcon className="studio-prompt-editor__spin" aria-hidden="true" />Updating your prompt…</span>
@@ -120,13 +120,13 @@ export function StudioPromptAssistant({ prompt, kind, onApply }: Props) {
           </div>
           {error && <p className="studio-prompt-editor__error" role="alert">{error}</p>}
           <details className="studio-prompt-editor__preview" open={preview} onToggle={event => setPreview(event.currentTarget.open)}>
-            <summary>Current prompt <span>{prompt.length.toLocaleString()} characters</span></summary>
+            <summary data-help="spaces prompt ai current">Current prompt <span>{prompt.length.toLocaleString()} characters</span></summary>
             <p>{prompt || 'Your new prompt will appear here.'}</p>
           </details>
         </div>
         <footer className="studio-prompt-editor__footer">
           <button type="button" className="studio-prompt-editor__secondary" disabled={!canUndo} onClick={undoChange}><ResetIcon aria-hidden="true" />Undo</button>
-          <button type="button" className="studio-prompt-editor__apply" disabled={busy || !feedback.trim()} onClick={() => void updatePrompt()}>
+          <button data-help="spaces prompt ai update" type="button" className="studio-prompt-editor__apply" disabled={busy || !feedback.trim()} onClick={() => void updatePrompt()}>
             {busy ? 'Updating…' : 'Update prompt'}<ArrowRightIcon aria-hidden="true" />
           </button>
         </footer>

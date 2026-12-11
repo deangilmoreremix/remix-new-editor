@@ -53,7 +53,7 @@ export function renderSharePanel(container, opts) {
       ? rows.map((r) => `<tr><td>${esc(r.contactId ? (opts.contactLabel?.(r.contactId) || `Recipient ${r.contactId}`) : 'Everyone else')}</td><td>${r.views}</td><td>${r.plays}</td><td>${r.completes}</td><td>${r.ctaClicks}</td><td>${r.leads}</td></tr>`).join('')
       : '<tr><td colspan="6"><span class="pz-hint">No views yet. Send personal links to see who watched.</span></td></tr>';
     return `<div class="share-stats-table pz-ui">
-      <div class="share-personal__head"><span class="pz-label" style="margin:0;flex:1">Views by contact</span><button type="button" class="pz-btn pz-btn-secondary pz-btn-xs" data-share-stats-refresh>Refresh</button></div>
+      <div class="share-personal__head"><span class="pz-label" style="margin:0;flex:1">Views by contact</span><button type="button" class="pz-btn pz-btn-secondary pz-btn-xs" data-help="personal links refresh" data-share-stats-refresh>Refresh</button></div>
       <div style="max-height:240px;overflow:auto"><table class="pz-table"><thead><tr><th>Contact</th><th>Opened</th><th>Played</th><th>Finished</th><th>Clicked</th><th>Leads</th></tr></thead><tbody>${body}</tbody></table></div>
     </div>`;
   };
@@ -132,26 +132,26 @@ export function renderSharePanel(container, opts) {
           <input type="text" data-link-field="${esc(k)}" value="${esc(eff[k] ?? '')}" placeholder="${esc((l.variables || {})[k] ?? '')}" maxlength="500" /></label>`;
       }).join('')}
       <div class="cap-actions">
-        <button type="button" class="mini-btn cap-primary" data-link-save="${esc(l.id)}">Save changes</button>
-        <button type="button" class="mini-btn" data-link-reset="${esc(l.id)}">Back to contact's details</button>
-        <button type="button" class="mini-btn" data-link-cancel>Cancel</button>
+        <button type="button" class="mini-btn cap-primary" data-help="personal links save" data-link-save="${esc(l.id)}">Save changes</button>
+        <button type="button" class="mini-btn" data-help="personal links reset" data-link-reset="${esc(l.id)}">Back to contact's details</button>
+        <button type="button" class="mini-btn" data-help="personal links cancel" data-link-cancel>Cancel</button>
       </div></div>`;
   };
   const storedHtml = () => {
     if (ui.links == null) return '<div class="share-personal pz-ui"><p class="pz-hint">Loading personal links…</p></div>';
     const rows = ui.links;
-    const sure = (kind, id, label, sureLabel) => `<button type="button" class="mini-btn${ui.confirm === `${kind}:${id}` ? ' share-link-confirm' : ''}" data-link-${kind}="${esc(id)}">${ui.confirm === `${kind}:${id}` ? esc(sureLabel) : esc(label)}</button>`;
+    const sure = (kind, id, label, sureLabel) => `<button type="button" class="mini-btn${ui.confirm === `${kind}:${id}` ? ' share-link-confirm' : ''}" data-help="personal links ${kind}" data-link-${kind}="${esc(id)}">${ui.confirm === `${kind}:${id}` ? esc(sureLabel) : esc(label)}</button>`;
     return `<div class="share-personal pz-ui">
       <div class="share-personal__head"><strong>Personal links</strong><span>${rows.length} link${rows.length === 1 ? '' : 's'}</span>
-        <button type="button" class="mini-btn" data-link-sync title="Adds a link for each new contact and refreshes the details of existing links. Your own edits stay." ${ui.linksBusy ? 'disabled' : ''}>${ui.linksBusy ? 'Working…' : rows.length ? 'Add / refresh links' : 'Create a link for each contact'}</button>
-        ${rows.length ? '<button type="button" class="mini-btn" data-share-csv>Download CSV</button>' : ''}</div>
+        <button type="button" class="mini-btn" data-help="personal links sync" data-link-sync title="Adds a link for each new contact and refreshes the details of existing links. Your own edits stay." ${ui.linksBusy ? 'disabled' : ''}>${ui.linksBusy ? 'Working…' : rows.length ? 'Add / refresh links' : 'Create a link for each contact'}</button>
+        ${rows.length ? '<button type="button" class="mini-btn" data-help="personal links csv" data-share-csv>Download CSV</button>' : ''}</div>
       ${ui.linksMsg ? `<p class="addon-field__hint" role="status">${esc(ui.linksMsg)}</p>` : '<p class="addon-field__hint">Each link opens this video filled with that person\'s details. Edit what a link shows, give it a new address (the old one stops working), turn it off, or remove it.</p>'}
       <ul class="share-personal__list share-personal__list--stored">${rows.slice(0, 100).map((l) => `<li class="share-link-row"><span class="share-link-row__name" title="${esc(l.contactId || '')}">${esc(l.name || 'Link')} ${rowChips(l)}</span>
         <span class="share-link-row__actions">
-        <button type="button" class="mini-btn" data-link-copy="${esc(l.id)}" ${l.revoked ? 'disabled' : ''}>${ui.copied === `l${l.id}` ? 'Copied ✓' : 'Copy link'}</button>
-        <button type="button" class="mini-btn" data-link-edit="${esc(l.id)}">${ui.editing === l.id ? 'Close' : 'Edit'}</button>
+        <button type="button" class="mini-btn" data-help="personal links copy" data-link-copy="${esc(l.id)}" ${l.revoked ? 'disabled' : ''}>${ui.copied === `l${l.id}` ? 'Copied ✓' : 'Copy link'}</button>
+        <button type="button" class="mini-btn" data-help="personal links edit" data-link-edit="${esc(l.id)}">${ui.editing === l.id ? 'Close' : 'Edit'}</button>
         ${sure('new', l.id, 'New link', 'Sure? Old link stops')}
-        <button type="button" class="mini-btn" data-link-revoke="${esc(l.id)}">${l.revoked ? 'Turn on' : 'Turn off'}</button>
+        <button type="button" class="mini-btn" data-help="personal links toggle" data-link-revoke="${esc(l.id)}">${l.revoked ? 'Turn on' : 'Turn off'}</button>
         ${sure('remove', l.id, 'Remove', 'Sure? Remove')}</span></li>${ui.editing === l.id ? `<li class="share-personal__editor">${editorFor(l)}</li>` : ''}`).join('')}</ul>
       ${rows.length > 100 ? `<p class="addon-field__hint">Showing 100 of ${rows.length}. The CSV has them all.</p>` : ''}
     </div>`;
@@ -185,10 +185,10 @@ export function renderSharePanel(container, opts) {
     ui.rows = rows;
     return `<div class="share-personal pz-ui">${note}
       <div class="share-personal__head"><strong>Personal links</strong><span>${rows.length} contact${rows.length === 1 ? '' : 's'}</span>
-        <button type="button" class="mini-btn" data-share-csv>Download CSV</button></div>
+        <button type="button" class="mini-btn" data-help="personal links csv" data-share-csv>Download CSV</button></div>
       ${imageNote(rows)}
       <ul class="share-personal__list">${rows.slice(0, 100).map((r, i) => `<li><span title="${esc(r.email)}">${esc(r.name)}${rowIssue(r)}</span>
-        <button type="button" class="mini-btn" data-share-personal="${i}">${ui.copied === `p${i}` ? 'Copied ✓' : 'Copy link'}</button></li>`).join('')}</ul>
+        <button type="button" class="mini-btn" data-help="personal links copy" data-share-personal="${i}">${ui.copied === `p${i}` ? 'Copied ✓' : 'Copy link'}</button></li>`).join('')}</ul>
       ${rows.length > 100 ? `<p class="addon-field__hint">Showing 100 of ${rows.length}. The CSV has them all.</p>` : ''}
     </div>`;
   };

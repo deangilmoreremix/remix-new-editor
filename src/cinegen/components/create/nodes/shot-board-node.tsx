@@ -186,7 +186,7 @@ function ShotBoardNodeInner({ id, data, selected }: ShotBoardNodeProps) {
         </div>
         <div className="cinegen-node__body">
           {/* Model selector */}
-          <select
+          <select data-help="spaces node board model"
             className="shot-board-node__model-select nodrag"
             value={selectedModel}
             onChange={(e) => updateNodeData(id, { config: { ...data.config, selectedModel: e.target.value } })}
@@ -228,7 +228,7 @@ function ShotBoardNodeInner({ id, data, selected }: ShotBoardNodeProps) {
                 {shot.status === 'running' && (
                   <div className="shot-board-node__cell-spinner"><div className="shot-board-node__spinner" /></div>
                 )}
-                <button
+                <button data-help="spaces node board regenerate"
                   className="shot-board-node__cell-regen"
                   onClick={(e) => { e.stopPropagation(); generateShot(i); }}
                   disabled={anyRunning}
@@ -246,7 +246,7 @@ function ShotBoardNodeInner({ id, data, selected }: ShotBoardNodeProps) {
               <div className="shot-board-node__prompt-editor-label">
                 Shot {selectedCell + 1}: {SHOT_LABELS[selectedCell]}
               </div>
-              <textarea
+              <textarea data-help="spaces node board shot prompt"
                 value={shots[selectedCell]?.prompt ?? ''}
                 onChange={(e) => updateShot(selectedCell, { prompt: e.target.value })}
                 rows={2}
@@ -256,7 +256,7 @@ function ShotBoardNodeInner({ id, data, selected }: ShotBoardNodeProps) {
 
           {/* Action buttons */}
           <div className="shot-board-node__actions">
-            <button onClick={generateAll} disabled={anyRunning}>
+            <button data-help="spaces node board generate all" onClick={generateAll} disabled={anyRunning}>
               {anyRunning ? 'Generating...' : '\u2192 Generate All'}
             </button>
             <button onClick={clearAll} disabled={anyRunning}>

@@ -21,6 +21,9 @@ import { SHOWCASE_RECIPES } from '../../data/personalizationShowcase.js';
 // studio demo players and tours are not template cards, so they never match.
 export const CARD_FRAME_SELECTOR = '.mmx-card .mmx-frame:not([data-no-personalize])';
 
+/** The pop-out stage's own video frame (built by the rail, mounted on <body>): it shows the same clip full size, with the same overlays. */
+export const STAGE_SELECTOR = '[data-pz-stage]';
+
 /** Demo frames under `root`, minus any inside an opted-out card (before/after). */
 /** The rail lives on the landing page's demo videos only: never in the studios, guides, modals or other pages. */
 export const LANDING_SCOPE = '.landing-page';
@@ -206,6 +209,7 @@ export function createOverlayManager({ root = document, onSplit = null } = {}) {
 
   function scan() {
     eligibleFrames(root).forEach(track);
+    (root.ownerDocument || root).querySelectorAll(STAGE_SELECTOR).forEach(track);
     for (const f of [...frames]) if (!f.isConnected) { frames.delete(f); intersectionObs?.unobserve(f); resizeObs?.unobserve(f); }
   }
 

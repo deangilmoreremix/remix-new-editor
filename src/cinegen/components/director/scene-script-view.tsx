@@ -113,7 +113,7 @@ export function SceneScriptView({ scenes, filter, focusSceneIndex, show, onAsset
         >
           <span className="dbk-tagpop__label">Tag as</span>
           {KIND_OPTIONS.map((o) => (
-            <button
+            <button data-help="director tag as"
               key={o.kind}
               type="button"
               className={`dbk-tagpop__btn dbk-tagpop__btn--${o.kind}`}

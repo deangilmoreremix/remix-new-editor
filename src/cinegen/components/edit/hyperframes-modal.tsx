@@ -3,6 +3,7 @@
 // Previews run in the editor's sandboxed code-preview frame (never in this page).
 import { useMemo, useState } from 'react';
 import { hyperframesItems, searchHyperframes, hfGroupOf, HF_GROUPS, type HfItem } from '@cinegen/lib/hyperframes/overlay';
+import { LIBRARY_GROUP_ORDER } from '@cinegen/lib/occ/library-groups';
 import { PreviewCard } from './preview-card';
 import { hfPreview } from './add-to-timeline-registry';
 import '../../styles/modal-shell.css';
@@ -29,7 +30,7 @@ export function HyperframesPanel({ onPick }: { onPick: (item: HfItem) => void })
   const [type, setType] = useState('all');
   const [ratio, setRatio] = useState('all');
   const counts = useMemo(() => { const m = new Map<string, number>(); for (const i of all) m.set(groupOf(i), (m.get(groupOf(i)) ?? 0) + 1); return m; }, [all]);
-  const tags = useMemo(() => ['All', ...[...GROUPS.map(([g]) => g), ...RUI_CATEGORIES.filter((g) => !GROUPS.some(([n]) => n === g)), 'More'].filter((g) => counts.has(g))], [counts]);
+  const tags = useMemo(() => ['All', ...[...new Set([...LIBRARY_GROUP_ORDER, ...GROUPS.map(([g]) => g), ...RUI_CATEGORIES, 'More'])].filter((g) => counts.has(g))], [counts]);
   const types = useMemo(() => [...new Set(all.map(typeOf))], [all]);
   const list = searchHyperframes(all, q, 'all').filter((i) => (tag === 'all' || groupOf(i) === tag) && (type === 'all' || typeOf(i) === type) && (ratio === 'all' || aspectOf(i.dimensions.width, i.dimensions.height) === ratio));
   return (
@@ -40,7 +41,7 @@ export function HyperframesPanel({ onPick }: { onPick: (item: HfItem) => void })
         <span className="cg-note">{all.length} animations</span>
       </div>
       <div className="cg-note etm-hint"><span>Previews play as you scroll. Click a card to add it to the timeline.</span>
-        <label><input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); try { localStorage.setItem('remix.animations.autoplay', e.target.checked ? '1' : '0'); } catch { /* ignore */ } }} /> Auto-play previews</label></div>
+        <label><input data-help="edit anim autoplay" type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); try { localStorage.setItem('remix.animations.autoplay', e.target.checked ? '1' : '0'); } catch { /* ignore */ } }} /> Auto-play previews</label></div>
       <div role="tablist" aria-label="Categories" className="cg-chips etm-chips">
         {tags.map((c) => {
           const on = tag === (c === 'All' ? 'all' : c);
@@ -54,7 +55,7 @@ export function HyperframesPanel({ onPick }: { onPick: (item: HfItem) => void })
       </div>
       <div className="etm-filters">
         <div><div className="cg-label">Search</div><label className="cg-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input type="text" placeholder="Search animations…" aria-label="Search animations" value={q} onChange={(e) => setQ(e.target.value)} /></label></div>
-        <div><div className="cg-label">Type</div><select className="cg-field" aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}><option value="all">All types</option>{types.map((t) => <option key={t} value={t}>{TYPE_LABEL[t] ?? t}</option>)}</select></div>
+        <div><div className="cg-label">Type</div><select data-help="edit anim type filter" className="cg-field" aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}><option value="all">All types</option>{types.map((t) => <option key={t} value={t}>{TYPE_LABEL[t] ?? t}</option>)}</select></div>
         <div><div className="cg-label">Aspect ratio</div><select className="cg-field" aria-label="Aspect ratio" value={ratio} onChange={(e) => setRatio(e.target.value)}><option value="all">All aspect ratios</option><option value="16:9">16:9 landscape</option><option value="9:16">9:16 portrait</option><option value="1:1">1:1 square</option></select></div>
       </div>
       <div className="cg-note etm-count">Showing {list.length} of {all.length} animations</div>

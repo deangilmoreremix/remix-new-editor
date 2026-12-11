@@ -75,7 +75,7 @@ function GroupNodeInner({ id, data, selected }: GroupNodeProps) {
   const isOutside = labelPosition === 'outside';
 
   const labelContent = editing ? (
-    <input
+    <input data-help="spaces node group label"
       ref={inputRef}
       className="group-node__label-input nodrag"
       style={{
@@ -134,7 +134,7 @@ function GroupNodeInner({ id, data, selected }: GroupNodeProps) {
         )}
 
         {selected && (
-          <button
+          <button data-help="spaces node group settings"
             ref={btnRef}
             type="button"
             className="group-node__settings-btn nodrag"
@@ -157,7 +157,7 @@ function GroupNodeInner({ id, data, selected }: GroupNodeProps) {
               <span className="group-node__settings-label">Color</span>
               <div className="group-node__color-grid">
                 {PRESET_COLORS.map((c) => (
-                  <button
+                  <button data-help="spaces node group color"
                     key={c}
                     type="button"
                     className={`group-node__color-swatch${c === color ? ' group-node__color-swatch--active' : ''}`}
@@ -170,14 +170,14 @@ function GroupNodeInner({ id, data, selected }: GroupNodeProps) {
             <div className="group-node__settings-section">
               <span className="group-node__settings-label">Label Position</span>
               <div className="group-node__align-row">
-                <button
+                <button data-help="spaces node group label outside"
                   type="button"
                   className={`group-node__align-btn${labelPosition === 'outside' ? ' group-node__align-btn--active' : ''}`}
                   onClick={() => updateConfig({ labelPosition: 'outside' })}
                 >
                   Outside
                 </button>
-                <button
+                <button data-help="spaces node group label inside"
                   type="button"
                   className={`group-node__align-btn${labelPosition === 'inside' ? ' group-node__align-btn--active' : ''}`}
                   onClick={() => updateConfig({ labelPosition: 'inside' })}

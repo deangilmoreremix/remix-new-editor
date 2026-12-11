@@ -1,0 +1,12 @@
+- analytics / The four views (Analytics, Audience, Retarget, Alerts): 30-second tour of each view with sample data, ending on Create follow-up.
+- analytics / Overview report: what each tile means (plays, unique viewers, completion, watch time, CTA clicks, leads) and the period buttons.
+- analytics / Engagement and retention curve: reading dips, forms and buttons shown along the curve, and the section list.
+- analytics / Heatmaps: pick a type, filter by device and button, export CSV, print.
+- analytics / Demo videos and the sample report: opening a demo, removing and restoring it.
+- publish / Share & Leads: publish, copy the link, custom link and domain, tracked link with a campaign, QR end card.
+- publish / Social: choose a video, filter by shape, hand it to the social publishing screen.
+- publish / Contacts: import a CSV, filter by source, search, download.
+- publish / Email (MailerLite): the four steps end to end, ending on the result message and sending the campaign in MailerLite.
+- leads / Leads table: filters, score sorting, status, tags, notes, merge repeats, CSV and Excel download.
+- leads / Personal links: create a link for each contact, edit a link, give it a new address, turn it off.
+- alerts / Alert preferences: alert and push per type, quiet hours with a time zone, thresholds, digest, push on this device and the test notification.

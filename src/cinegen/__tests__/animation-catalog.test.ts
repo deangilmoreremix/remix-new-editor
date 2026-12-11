@@ -23,10 +23,22 @@ describe('animation catalogue', () => {
     expect(items.length).toBe(hf.length + 1);
     const groups = animationGroups(items);
     expect(groups.reduce((n, g) => n + g.count, 0)).toBe(items.length);
-    expect(groups[0].group).toBe('Lower thirds');
+    expect(groups[0].group).toBe('Headlines');
+    expect(new Set(groups.map((g) => g.group)).size).toBe(groups.length); // no chip twice
     expect(filterAnimations(items, 'Lower thirds', '').every((i) => i.group === 'Lower thirds')).toBe(true);
     expect(filterAnimations(items, null, 'zzz-no-match').length).toBe(0);
     expect(items.some((i) => i.kind === 'hf' && i.hf)).toBe(true);
+  });
+  it('files library items under the shared categories, and the old group names still find them', () => {
+    const hf = hyperframesItems();
+    const items = buildAnimationCatalog({ hf, hfGroup: groupOf });
+    const names = new Set(items.map((i) => i.group));
+    expect(names.has('Headlines') && names.has('Callouts & highlights') && names.has('Social pop-ups')).toBe(true);
+    expect(items.filter((i) => i.group === 'More').length).toBeLessThan(15); // the old catch-all bucket is almost empty
+    // an item that moved from "Titles & text" to "Headlines" is still found by its old group name
+    const moved = items.find((i) => i.legacyGroup === 'Titles & text' && i.group !== 'Titles & text')!;
+    expect(moved).toBeTruthy();
+    expect(filterAnimations(items, null, 'titles & text').some((i) => i.id === moved.id)).toBe(true);
   });
   it('handles an item with no hfGroup', () => {
     const hfOne = hyperframesItems().slice(0, 1) as HfItem[];

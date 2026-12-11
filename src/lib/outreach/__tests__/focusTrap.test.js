@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
-import { trapFocus, focusables } from '../focusTrap.js';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { trapFocus as rawTrapFocus, focusables } from '../focusTrap.js';
+
+// Every trap made in a test is released afterwards, so a finished test's keydown listener cannot swallow the next test's keys.
+const releases = [];
+const trapFocus = (...args) => { const release = rawTrapFocus(...args); releases.push(release); return release; };
 
 const tab = (shift = false) => { const e = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: shift, bubbles: true, cancelable: true }); document.dispatchEvent(e); return e; };
 function setup() {
@@ -11,6 +15,7 @@ function setup() {
 
 describe('focus trap', () => {
   beforeEach(() => { document.body.innerHTML = ''; });
+  afterEach(() => { while (releases.length) releases.pop()(); });
   it('puts focus in the dialog, keeps Tab inside it both ways, and gives focus back on release', () => {
     const { opener, dlg } = setup();
     const release = trapFocus(dlg);
@@ -59,5 +64,16 @@ describe('focus trap', () => {
     expect(document.activeElement).toBe(dlg);
     expect(tab().defaultPrevented).toBe(true);
     release(); release();
+  });
+  it('with the dialog itself focused, Shift+Tab goes to the last control and Tab to the first', () => {
+    const { dlg } = setup();
+    const release = trapFocus(dlg);
+    dlg.focus();
+    tab(true);
+    expect(document.activeElement.id).toBe('c');
+    dlg.focus();
+    tab();
+    expect(document.activeElement.id).toBe('a');
+    release();
   });
 });

@@ -41,7 +41,17 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({ auth: { getUser: (token) => getUser(token) }, from: (...args) => from(...args) }),
 }));
 
-const { handler } = await import('../personalization-discovery.js');
+const discoveryModule = await import('../personalization-discovery.js');
+const { handler } = discoveryModule;
+
+// Netlify runs a function that has a default export as a request/response (v2) function and rejects this handler's
+// { statusCode, headers, body } reply (HTTP 502 "Function returned an unsupported value" on production). Keep it named-only.
+describe('export shape', () => {
+  it('is a classic handler: a named export and no default export', () => {
+    expect(typeof discoveryModule.handler).toBe('function');
+    expect(discoveryModule.default).toBeUndefined();
+  });
+});
 
 // ─── Harness ──────────────────────────────────────────────────────────────
 

@@ -59,6 +59,18 @@ describe('studio clip previews', () => {
     expect(t.querySelector('video')).toBeNull();
   });
 
+  it('keeps previews as stills when the visitor has data saver on', () => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
+    try {
+      const t = tile(CLIPS.slugs[0]); startClip(t);
+      expect(t.querySelector('video')).toBeNull();
+    } finally {
+      delete navigator.connection;
+    }
+    const t2 = tile(CLIPS.slugs[0]); startClip(t2);
+    expect(t2.querySelector('video')).not.toBeNull();
+  });
+
   it('the picker plays the selected tile and a hovered tile, and downloads nothing for the rest', () => {
     const s = StudioDemosSection();
     document.body.appendChild(s);

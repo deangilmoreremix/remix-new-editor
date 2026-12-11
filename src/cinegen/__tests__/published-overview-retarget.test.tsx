@@ -2,11 +2,12 @@
 // A studio's Retarget button leaves a project row id behind; the Analytics overview opens that video's Retarget view.
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 
+const seen = vi.hoisted(() => ({ deps: null as null | { onToast?: (m: string) => void } }));
 const panel = vi.hoisted(() => ({ openProject: vi.fn().mockResolvedValue(true), openMostUnread: vi.fn(), destroy: vi.fn() }));
 vi.mock('../../lib/editor/projectLibrary/projectsPanel.js', () => ({ renderProjectsPanel: () => panel }));
-vi.mock('@cinegen/lib/leads/overview-deps', () => ({ createOverviewDeps: () => ({}), OPEN_PROJECT_EVENT: 'x' }));
+vi.mock('@cinegen/lib/leads/overview-deps', () => ({ createOverviewDeps: (d: { onToast?: (m: string) => void }) => { seen.deps = d; return {}; }, OPEN_PROJECT_EVENT: 'x' }));
 vi.mock('@cinegen/components/overview/unlinked-videos', () => ({ UnlinkedVideos: () => null }));
 vi.mock('@cinegen/components/overview/external-video-card', () => ({ ExternalVideoCard: () => null }));
 
@@ -33,6 +34,12 @@ describe('Analytics overview opened from a studio\'s Retarget button', () => {
     rerender(<PublishedOverview onOpenProject={() => {}} />);
     rerender(<PublishedOverview onOpenProject={() => {}} />);
     expect(panel.destroy).not.toHaveBeenCalled();
+  });
+  it('shows a failure from a card button instead of swallowing it', async () => {
+    render(<PublishedOverview />);
+    expect(screen.queryByTestId('overview-toast')).toBeNull();
+    act(() => { seen.deps?.onToast?.('Project not found: abc'); });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Project not found: abc');
   });
   it('opens nothing special when no studio asked', () => {
     render(<PublishedOverview />);

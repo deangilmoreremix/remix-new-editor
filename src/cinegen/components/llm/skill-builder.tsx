@@ -252,7 +252,7 @@ export function SkillBuilder({
               Create reusable Copilot skills — like Claude skills — with instructions Copilot follows during chat.
             </p>
           </div>
-          <button className="copilot__settings-close" onClick={onClose} aria-label="Close skill builder">
+          <button data-help="llm close skill builder" className="copilot__settings-close" onClick={onClose} aria-label="Close skill builder">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -260,9 +260,9 @@ export function SkillBuilder({
         <div className="copilot__skills-body">
           <aside className="copilot__skills-list-pane">
             <div className="copilot__skills-list-actions">
-              <button type="button" className="copilot__skills-action" onClick={handleStartCreate}>New skill</button>
+              <button data-help="llm new skill" type="button" className="copilot__skills-action" onClick={handleStartCreate}>New skill</button>
               <div className="copilot__skills-template-wrap">
-                <select
+                <select data-help="llm skill template"
                   className="copilot__skills-template-select"
                   defaultValue=""
                   onChange={(event) => {
@@ -285,7 +285,7 @@ export function SkillBuilder({
                 <div className="copilot__skills-list-empty">No skills yet. Built-in defaults load automatically — or start from a template.</div>
               )}
               {skills.map((skill) => (
-                <button
+                <button data-help="llm skill list item"
                   key={skill.id}
                   type="button"
                   className={`copilot__skills-list-item${selectedId === skill.id ? ' copilot__skills-list-item--active' : ''}${activeSkillId === skill.id ? ' copilot__skills-list-item--in-use' : ''}`}
@@ -305,7 +305,7 @@ export function SkillBuilder({
             </div>
 
             <div className="copilot__skills-list-footer">
-              <button type="button" className="copilot__skills-link" onClick={handleImport}>Import SKILL.md</button>
+              <button data-help="llm import skill" type="button" className="copilot__skills-link" onClick={handleImport}>Import SKILL.md</button>
             </div>
           </aside>
 
@@ -318,7 +318,7 @@ export function SkillBuilder({
                 </p>
                 <label className="copilot__skills-field" htmlFor="skill-create-prompt">
                   <span className="copilot__settings-label">What should this skill do?</span>
-                  <textarea
+                  <textarea data-help="llm skill idea"
                     id="skill-create-prompt"
                     className="copilot__settings-textarea"
                     rows={4}
@@ -328,10 +328,10 @@ export function SkillBuilder({
                   />
                 </label>
                 <div className="copilot__skills-create-actions">
-                  <button type="button" className="copilot__btn copilot__btn--accent" onClick={handleStartAuthoring}>
+                  <button data-help="llm build skill with ai" type="button" className="copilot__btn copilot__btn--accent" onClick={handleStartAuthoring}>
                     Build with AI
                   </button>
-                  <button type="button" className="copilot__btn copilot__btn--ghost" onClick={handleCreateBlank}>
+                  <button data-help="llm blank skill" type="button" className="copilot__btn copilot__btn--ghost" onClick={handleCreateBlank}>
                     Blank skill
                   </button>
                   <button type="button" className="copilot__btn copilot__btn--ghost" onClick={() => setPanelMode(selectedSkill ? 'edit' : 'empty')}>
@@ -366,7 +366,7 @@ export function SkillBuilder({
               <>
                 <div className="copilot__skills-field">
                   <label className="copilot__settings-label" htmlFor="skill-name">Name</label>
-                  <input
+                  <input data-help="llm skill name"
                     id="skill-name"
                     className="copilot__settings-input"
                     value={draft.name}
@@ -378,7 +378,7 @@ export function SkillBuilder({
 
                 <div className="copilot__skills-field">
                   <label className="copilot__settings-label" htmlFor="skill-description">Description</label>
-                  <textarea
+                  <textarea data-help="llm skill description"
                     id="skill-description"
                     className="copilot__settings-textarea"
                     rows={3}
@@ -390,7 +390,7 @@ export function SkillBuilder({
 
                 <div className="copilot__skills-field copilot__skills-field--grow">
                   <label className="copilot__settings-label" htmlFor="skill-instructions">Instructions</label>
-                  <textarea
+                  <textarea data-help="llm skill instructions"
                     id="skill-instructions"
                     className="copilot__settings-textarea copilot__skills-instructions"
                     value={draft.instructions}
@@ -403,12 +403,12 @@ export function SkillBuilder({
 
                 <div className="copilot__skills-editor-footer">
                   <div className="copilot__skills-editor-left">
-                    <button type="button" className="copilot__btn copilot__btn--ghost" onClick={handleExport}>{copyButtonLabel(skillCopy.copied, 'Copy SKILL.md')}</button>
-                    <button type="button" className="copilot__btn copilot__btn--ghost copilot__btn--danger" onClick={handleDelete}>Delete</button>
+                    <button data-help="llm copy skill md" type="button" className="copilot__btn copilot__btn--ghost" onClick={handleExport}>{copyButtonLabel(skillCopy.copied, 'Copy SKILL.md')}</button>
+                    <button data-help="llm delete skill" type="button" className="copilot__btn copilot__btn--ghost copilot__btn--danger" onClick={handleDelete}>Delete</button>
                   </div>
                   <div className="copilot__skills-editor-right">
-                    <button type="button" className="copilot__btn copilot__btn--ghost" onClick={handleSave}>Save</button>
-                    <button type="button" className="copilot__btn copilot__btn--accent" onClick={handleUseSkill}>Use in chat</button>
+                    <button data-help="llm save skill" type="button" className="copilot__btn copilot__btn--ghost" onClick={handleSave}>Save</button>
+                    <button data-help="llm use skill in chat" type="button" className="copilot__btn copilot__btn--accent" onClick={handleUseSkill}>Use in chat</button>
                   </div>
                 </div>
               </>

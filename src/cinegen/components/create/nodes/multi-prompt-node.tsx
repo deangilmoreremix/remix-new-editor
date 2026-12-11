@@ -92,7 +92,7 @@ function MultiPromptNodeInner({ id, data, selected }: MultiPromptNodeProps) {
                 {shot.prompt.trim().split(/[.!?\n]/)[0]?.slice(0, 34) || `Untitled shot ${i + 1}`}
               </span>
               <div className="multi-prompt-node__shot-controls">
-                <select
+                <select data-help="spaces node shot length"
                   className="multi-prompt-node__duration nodrag nowheel"
                   value={shot.duration}
                   onChange={(e) => handleDurationChange(i, Number(e.target.value))}
@@ -102,7 +102,7 @@ function MultiPromptNodeInner({ id, data, selected }: MultiPromptNodeProps) {
                   ))}
                 </select>
                 {shots.length > 1 && (
-                  <button
+                  <button data-help="spaces node remove shot"
                     type="button"
                     className="multi-prompt-node__remove-btn nodrag"
                     onClick={() => removeShot(i)}
@@ -123,7 +123,7 @@ function MultiPromptNodeInner({ id, data, selected }: MultiPromptNodeProps) {
           </div>
         ))}
       </div>
-      <button
+      <button data-help="spaces node add shot"
         type="button"
         className="multi-prompt-node__add-btn nodrag"
         onClick={addShot}

@@ -161,7 +161,7 @@ export function DirectorStoryboardTab({
           <span className="director-tab__label">Storyboard</span>
           <h2>Shotlist first, then see the film</h2>
           <p>Every numbered multishot becomes one storyboard frame, organized inside its scene and clip.</p>
-          <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={() => onChange({ ...show, mode: 'shotlist' })}>
+          <button data-help="director go to shotlist" type="button" className="director-tab__btn director-tab__btn--accent" onClick={() => onChange({ ...show, mode: 'shotlist' })}>
             Go to Shotlist
           </button>
         </div>
@@ -194,7 +194,7 @@ export function DirectorStoryboardTab({
             disabled={generatingCount > 0}
           />
         </label>
-        <button
+        <button data-help="director generate storyboard frames"
           type="button"
           className={`director-tab__btn director-tab__btn--accent${generatingCount ? ' director-tab__btn--busy' : ''}`}
           disabled={generatableNeeds.length === 0 || generatingCount > 0}
@@ -235,7 +235,7 @@ export function DirectorStoryboardTab({
           </div>
           <div className="dstory-confirm__actions">
             <button type="button" className="director-tab__btn" onClick={() => setConfirmBatch(false)}>Cancel</button>
-            <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={() => {
+            <button data-help="director start storyboard" type="button" className="director-tab__btn director-tab__btn--accent" onClick={() => {
               setConfirmBatch(false);
               onGenerate(generatableNeeds.map((frame) => frame.id));
             }}>Start storyboard</button>
@@ -283,7 +283,7 @@ export function DirectorStoryboardTab({
                           const lookReferences = referenceSet.references.filter((reference) => reference.source === 'look-bible');
                           return (
                             <article key={frame.id} className={`dstory-card${frame.stale ? ' dstory-card--stale' : ''}${frame.id === inspectorId ? ' dstory-card--selected' : ''}`} style={{ '--story-index': index } as React.CSSProperties}>
-                              <button
+                              <button data-help="director open frame prompt"
                                 type="button"
                                 className="dstory-card__open"
                                 onClick={() => setInspectorId(frame.id)}
@@ -341,7 +341,7 @@ export function DirectorStoryboardTab({
                                   <strong>{rendererProvider} · {storyboardModelLabel(rendererModel)}</strong>
                                 </div>
                                 <div className="dstory-card__actions">
-                                  <button type="button" disabled={working || !canGenerateFrame(frame)} onClick={() => onGenerate([frame.id])}>
+                                  <button data-help="director generate frame" type="button" disabled={working || !canGenerateFrame(frame)} onClick={() => onGenerate([frame.id])}>
                                     {image ? 'Regenerate' : working ? 'Rendering' : selectedModelOption.requiresSourceImage && !canGenerateFrame(frame) ? 'Source needed' : 'Generate'}
                                   </button>
                                 </div>
@@ -366,11 +366,11 @@ export function DirectorStoryboardTab({
               <span className="dstory-inspector__eyebrow">Scene {inspector.scene.number} · {inspector.clipLabel}.{inspector.beat.n}</span>
               <h2 id="dstory-inspector-title">Shot prompt</h2>
             </div>
-            <button type="button" className="dstory-inspector__close" onClick={() => setInspectorId(null)} aria-label="Close shot prompt">Close</button>
+            <button data-help="director close frame prompt" type="button" className="dstory-inspector__close" onClick={() => setInspectorId(null)} aria-label="Close shot prompt">Close</button>
           </header>
 
           <div className="dstory-inspector__scroll">
-            <button
+            <button data-help="director frame preview"
               type="button"
               className="dstory-inspector__preview"
               style={{ aspectRatio: show.aspectRatio.replace(':', ' / ') }}
@@ -397,7 +397,7 @@ export function DirectorStoryboardTab({
 
             <label className="dstory-inspector__prompt" htmlFor={`dstory-inspector-prompt-${inspector.id}`}>
               <span>Generation prompt</span>
-              <textarea
+              <textarea data-help="director frame prompt"
                 id={`dstory-inspector-prompt-${inspector.id}`}
                 value={inspector.prompt}
                 onChange={(event) => updatePrompt(inspector, event.target.value)}
@@ -429,13 +429,13 @@ export function DirectorStoryboardTab({
 
           <footer className="dstory-inspector__foot">
             <div className="dstory-inspector__nav" aria-label="Browse shot prompts">
-              <button type="button" onClick={() => stepInspector(-1)}>Previous</button>
+              <button data-help="director previous prompt" type="button" onClick={() => stepInspector(-1)}>Previous</button>
               <span>{inspectorIndex + 1} / {visible.length}</span>
-              <button type="button" onClick={() => stepInspector(1)}>Next</button>
+              <button data-help="director next prompt" type="button" onClick={() => stepInspector(1)}>Next</button>
             </div>
             <div className="dstory-inspector__actions">
-              <button type="button" disabled={!inspector.saved?.customPrompt} onClick={() => updatePrompt(inspector, inspector.derivedPrompt, false)}>Reset prompt</button>
-              <button type="button" className="director-tab__btn director-tab__btn--accent" disabled={inspector.saved?.status === 'generating' || !canGenerateFrame(inspector)} onClick={() => onGenerate([inspector.id])}>
+              <button data-help="director reset frame prompt" type="button" disabled={!inspector.saved?.customPrompt} onClick={() => updatePrompt(inspector, inspector.derivedPrompt, false)}>Reset prompt</button>
+              <button data-help="director generate frame" type="button" className="director-tab__btn director-tab__btn--accent" disabled={inspector.saved?.status === 'generating' || !canGenerateFrame(inspector)} onClick={() => onGenerate([inspector.id])}>
                 {inspector.saved?.status === 'generating' ? 'Rendering' : inspectorImage ? 'Regenerate frame' : 'Generate frame'}
               </button>
             </div>
@@ -461,8 +461,8 @@ export function DirectorStoryboardTab({
           <button type="button" className="dstory-viewer__close" onClick={() => setViewerId(null)}>Close</button>
           {generatedVisible.length > 1 && (
             <>
-              <button type="button" className="dstory-viewer__nav dstory-viewer__nav--prev" onClick={() => stepViewer(-1)}>Previous</button>
-              <button type="button" className="dstory-viewer__nav dstory-viewer__nav--next" onClick={() => stepViewer(1)}>Next</button>
+              <button data-help="director viewer previous" type="button" className="dstory-viewer__nav dstory-viewer__nav--prev" onClick={() => stepViewer(-1)}>Previous</button>
+              <button data-help="director viewer next" type="button" className="dstory-viewer__nav dstory-viewer__nav--next" onClick={() => stepViewer(1)}>Next</button>
             </>
           )}
         </div>

@@ -125,7 +125,7 @@ export function ClipPropertiesPanel({
       <div className="clip-properties-panel">
         <div className="clip-properties-panel__header">
           <span className="clip-properties-panel__title">Inspector</span>
-          <button className="clip-properties-panel__close" onClick={onClose}>
+          <button data-help="edit inspector close" className="clip-properties-panel__close" onClick={onClose}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="m4.13 3.05a4.264 4.264 0 0 0 -1.08 1.08 6.143 6.143 0 0 0 -1.05 3.68v8.38c0 3.64 2.17 5.81 5.81 5.81h7.47v-20h-7.47a6.143 6.143 0 0 0 -3.68 1.05zm4.37 6.921a.75.75 0 1 1 1.056-1.061l2.56 2.56a.749.749 0 0 1 0 1.06l-2.56 2.56a.75.75 0 0 1 -1.056-1.061l2.025-2.029zm13.5-2.161v8.38a6.143 6.143 0 0 1 -1.05 3.68 4.264 4.264 0 0 1 -1.08 1.08 5.779 5.779 0 0 1 -3.09 1.03v-19.95c3.28.21 5.22 2.34 5.22 5.78z"/>
             </svg>
@@ -142,7 +142,7 @@ export function ClipPropertiesPanel({
     <div className="clip-properties-panel" ref={rootRef}>
       <div className="clip-properties-panel__header">
         <span className="clip-properties-panel__title">{clip.name}</span>
-        <button className="clip-properties-panel__close" onClick={onClose}>
+        <button data-help="edit inspector close" className="clip-properties-panel__close" onClick={onClose}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
             <path d="m4.13 3.05a4.264 4.264 0 0 0 -1.08 1.08 6.143 6.143 0 0 0 -1.05 3.68v8.38c0 3.64 2.17 5.81 5.81 5.81h7.47v-20h-7.47a6.143 6.143 0 0 0 -3.68 1.05zm4.37 6.921a.75.75 0 1 1 1.056-1.061l2.56 2.56a.749.749 0 0 1 0 1.06l-2.56 2.56a.75.75 0 0 1 -1.056-1.061l2.025-2.029zm13.5-2.161v8.38a6.143 6.143 0 0 1 -1.05 3.68 4.264 4.264 0 0 1 -1.08 1.08 5.779 5.779 0 0 1 -3.09 1.03v-19.95c3.28.21 5.22 2.34 5.22 5.78z"/>
           </svg>
@@ -178,7 +178,7 @@ export function ClipPropertiesPanel({
         <div className="clip-properties-panel__section-title">Speed</div>
         <div className="clip-properties-panel__row">
           <span className="clip-properties-panel__label">Rate</span>
-          <input
+          <input data-help="edit clip speed rate"
             type="range"
             className="clip-properties-panel__slider"
             min={OCC_MIN_RATE}
@@ -195,7 +195,7 @@ export function ClipPropertiesPanel({
         <div className="clip-properties-panel__section-title">Opacity</div>
         <div className="clip-properties-panel__row">
           <span className="clip-properties-panel__label">Level</span>
-          <input
+          <input data-help="edit clip opacity level"
             type="range"
             className="clip-properties-panel__slider"
             min={0}
@@ -217,7 +217,7 @@ export function ClipPropertiesPanel({
           return (
             <div className="clip-properties-panel__row" key={key}>
               <span className="clip-properties-panel__label">{key === 'fadeIn' ? 'In' : 'Out'}</span>
-              <input
+              <input data-help="edit clip fade"
                 type="range"
                 className="clip-properties-panel__slider"
                 data-testid={`clip-${key}`}
@@ -238,7 +238,7 @@ export function ClipPropertiesPanel({
           <div className="clip-properties-panel__section-title">Volume</div>
           <div className="clip-properties-panel__row">
             <span className="clip-properties-panel__label">Level</span>
-            <input
+            <input data-help="edit clip volume level"
               type="range"
               className="clip-properties-panel__slider"
               min={0}
@@ -274,7 +274,7 @@ export function ClipPropertiesPanel({
               <span>{kf.time.toFixed(2)}s</span>
               <span>{kf.property}</span>
               <span>{kf.property === 'opacity' ? `${Math.round(kf.value * 100)}%` : kf.value.toFixed(2)}</span>
-              <button
+              <button data-help="edit clip keyframe remove"
                 className="clip-properties-panel__kf-remove"
                 onClick={() => onRemoveKeyframe(clip.id, i)}
               >

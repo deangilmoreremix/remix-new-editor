@@ -68,7 +68,7 @@ export function WebKindsPanel({ kind, onEdit }: { kind: WebKind; editing?: WebKi
     <>
     <div className="elements-tab__grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
       {mine.map((o) => (
-        <button key={o.id} type="button" className="element-card" onClick={() => open(o.id)}
+        <button key={o.id} type="button" data-help="elements web kind open" className="element-card" onClick={() => open(o.id)}
           style={{ textAlign: 'left', padding: 18, border: '1px solid #eb5054', borderRadius: 'var(--radius-lg)', background: 'var(--bg-raised)', color: 'inherit', cursor: 'pointer' }}>
           <div style={{ fontWeight: 600, marginBottom: 8 }}>{meta.label}</div>
           <span style={{ display: 'inline-block', fontSize: 10, letterSpacing: '.08em', color: '#eb5054', background: 'rgba(235,80,84,.14)', borderRadius: 6, padding: '2px 8px' }}>OVERLAY · {o.start.toFixed(1)}s–{o.end.toFixed(1)}s</span>
@@ -77,6 +77,7 @@ export function WebKindsPanel({ kind, onEdit }: { kind: WebKind; editing?: WebKi
       ))}
       <button
         type="button"
+        data-help="elements web kind add"
         className="element-card"
         onClick={add}
         style={{ textAlign: 'left', padding: 18, border: '1px solid var(--border-medium)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-raised)', color: 'inherit', cursor: 'pointer' }}
@@ -96,7 +97,7 @@ export function WebKindsPanel({ kind, onEdit }: { kind: WebKind; editing?: WebKi
       <div role="group" aria-label="Color" data-testid="design-colors" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 16px' }}>
         <span style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Color</span>
         {FORM_COLOR_SCHEMES.map((sc) => (
-          <button key={sc.id || 'own'} type="button" title={sc.label} aria-label={`Color: ${sc.label}`} aria-pressed={scheme === sc.id} data-testid={`design-color-${sc.id || 'own'}`} onClick={() => setScheme(sc.id)}
+          <button key={sc.id || 'own'} type="button" data-help="elements web kind color" title={sc.label} aria-label={`Color: ${sc.label}`} aria-pressed={scheme === sc.id} data-testid={`design-color-${sc.id || 'own'}`} onClick={() => setScheme(sc.id)}
             style={{ width: 22, height: 22, borderRadius: '50%', cursor: 'pointer', border: scheme === sc.id ? '2px solid var(--accent)' : '2px solid rgba(255,255,255,.3)', outline: scheme === sc.id ? '2px solid rgba(255,255,255,.4)' : 'none', outlineOffset: 1,
               background: sc.hue == null ? 'conic-gradient(#f43f5e,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#f43f5e)' : `hsl(${sc.hue} 75% 52%)` }} />
         ))}
@@ -110,7 +111,7 @@ export function WebKindsPanel({ kind, onEdit }: { kind: WebKind; editing?: WebKi
             <div style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--text-secondary)', margin: '0 0 8px' }}>{clabel}</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
               {items.map((d) => (
-                <button key={d.id} type="button" className="element-card" data-testid={`design-card-${d.id}`} aria-label={`${meta.label}: ${d.label}`} onClick={() => addDesign(d.id)}
+                <button key={d.id} type="button" data-help="elements web kind design" className="element-card" data-testid={`design-card-${d.id}`} aria-label={`${meta.label}: ${d.label}`} onClick={() => addDesign(d.id)}
                   style={{ textAlign: 'left', padding: 10, border: '1px solid var(--border-medium)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-raised)', color: 'inherit', cursor: 'pointer' }}>
                   <span dangerouslySetInnerHTML={{ __html: liveDesignThumb(getOptinDesign(d.id), scheme) }} />
                   <div style={{ fontWeight: 600, margin: '8px 0 2px', textAlign: 'center' }}>{d.label}</div>

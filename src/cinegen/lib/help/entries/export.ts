@@ -1,0 +1,25 @@
+// [remix] Hover help for the export area of the Timeline Editor. Keys are lower-case labels (see helpKey in ../help-content.ts); a control
+// gets its card by carrying data-help="<key>" (or a title / aria-label equal to the key). CLIPS links a key to a demo clip id from
+// src/data/timelineClips.json (checked by src/cinegen/__tests__/help-coverage.test.ts).
+import type { HelpEntry } from '../help-content';
+import { e } from './e';
+
+export const ENTRIES: Record<string, HelpEntry> = {
+  'export frame rate': e('Frame rate', 'Frames per second of the finished video.', '24 looks like film, 30 is the usual choice for web video and 60 is smoother for fast movement. Higher rates make bigger files and slower renders.', ['Open the list.', 'Choose 24, 30 or 60 fps.']),
+  'export picture fit': e('Picture fit', 'How pictures fill the frame.', 'Contain shows the whole picture and may leave bars. Cover fills the frame and may crop the edges. Individual clips can override this.', ['Open the list.', 'Choose Contain or Cover.']),
+  'export video bitrate': e('Video bitrate', 'How much data each second of video gets.', 'Auto picks for you. Compact makes smaller files, High keeps more detail but is larger, and Custom lets you type a number in Mbps. The result is shown next to the list.', ['Open the list and pick a level.', 'For Custom, type the Mbps.']),
+  'export custom bitrate': e('Custom bitrate', 'Type the video bitrate in Mbps.', 'Sets exactly how many megabits per second the video gets. Higher is sharper and larger. Only shown when Custom is chosen.', ['Choose Custom.', 'Type a number.']),
+  'export master quality': e('Master quality', 'Use a higher default bitrate.', 'Switches the default bitrate level for exports to a higher one, for a copy you will keep or edit further. Files get larger.', ['Tick the box.', 'Adjust the bitrate if you like.']),
+  'export check finished file': e('Check the finished export', 'Test the file after it renders.', 'After rendering, the file is checked for its length, size, black or frozen frames, silence and peak sound level, and a report is shown under the render.', ['Leave it ticked, or untick to skip the check.']),
+  'export render': e('Render', 'Make the video file.', 'Renders the timeline with the preset, format, frame rate, aspect ratio and bitrate chosen here. It is greyed out until the timeline has clips; hover it then to see why.', ['Choose your options.', 'Press Render.', 'Watch the progress below.']),
+  'export fcpxml': e('Export FCPXML', 'Save the timeline for another editor.', 'Downloads a .fcpxml file you can open in Final Cut Pro, Premiere or DaVinci Resolve. The media is not inside it, so relink it after import.', ['Press the button.', 'Open the file in the other editor.', 'Relink the media.']),
+  'export go to publish': e('Go to Publish', 'Open the Publish tab.', 'Takes you to the Publish tab to share an interactive version, post to social networks and collect leads.', ['Press Publish.']),
+  'export cancel render': e('Cancel render', 'Stop the render in progress.', 'Stops the video that is being made. It shows while the job is waiting or rendering.', ['Press Cancel.']),
+  'export open export': e('Open export', 'Open the finished video.', 'Opens the rendered file. It appears when the render is complete.', ['Press Open Export.']),
+};
+
+export const CLIPS: Record<string, string> = {
+  'export render': 'export-and-publish',
+  'export frame rate': 'export-and-publish',
+  'export video bitrate': 'export-and-publish',
+};

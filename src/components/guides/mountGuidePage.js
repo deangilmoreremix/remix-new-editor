@@ -15,7 +15,7 @@ function setMeta(attr, key, value) {
   el.setAttribute('content', value);
 }
 
-function applyHead(h) {
+export function applyHead(h) {
   document.title = h.title;
   setMeta('name', 'title', h.title);
   setMeta('name', 'description', h.description);
@@ -53,7 +53,7 @@ export function mountGuidePage(app, slug) {
   }
   // A renamed guide keeps its old address working: show the new one in the address bar.
   if (guide && slug && guide.slug !== slug) window.history.replaceState(null, '', `/studios/${guide.slug}/`);
-  app.innerHTML = guide ? renderGuideHtml(guide, GUIDES.length) : renderHubHtml(GUIDES_BY_CATEGORY, GUIDES.length, slug && !guide ? slug : '');
+  app.innerHTML = guide ? renderGuideHtml(guide, GUIDES.length, GUIDES_BY_CATEGORY) : renderHubHtml(GUIDES_BY_CATEGORY, GUIDES.length, slug && !guide ? slug : '');
   if (guide) { wireTourVideo(app); wireWalkthrough(app); }
   applyHead(guideHead(guide, window.location.origin, GUIDES_BY_CATEGORY));
   if (guide?.appsShowcase) wireAppShowcase(app); // the Edit Studio guide: app search, filters and the live preview

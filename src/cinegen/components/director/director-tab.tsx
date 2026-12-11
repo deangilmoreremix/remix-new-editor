@@ -1636,7 +1636,7 @@ export function DirectorTab() {
       <div className="director-tab__toolbar">
         <div className="director-tab__stagetabs">
           {TABS.map((tab) => (
-            <button key={tab.id} type="button"
+            <button data-help="director stage tab" key={tab.id} type="button"
               className={`director-tab__stab${show.mode === tab.id ? ' director-tab__stab--active' : ''}`}
               onClick={() => setShow({ ...show, mode: tab.id })}>
               {tab.label}
@@ -1654,7 +1654,7 @@ export function DirectorTab() {
         )}
         <div className="director-tab__toolcluster">
           <label className="dtog" title="Auto-run breakdown + shotlist after edits">
-            <input type="checkbox" checked={show.autoSync ?? true}
+            <input data-help="director auto sync" type="checkbox" checked={show.autoSync ?? true}
               onChange={(e) => setShow({ ...show, autoSync: e.target.checked })} />
             <span className="dtog-track" aria-hidden><span className="dtog-thumb" /></span>
             <span className="dtog-label">Auto-sync</span>
@@ -1663,7 +1663,7 @@ export function DirectorTab() {
           </label>
           <span className="director-tab__vr" aria-hidden />
           <div className="dtool">
-            <button
+            <button data-help="director setup drawer"
               type="button"
               className={`dtool-btn${openDrawer === 'setup' ? ' dtool-btn--on' : ''}`}
               aria-expanded={openDrawer === 'setup'}
@@ -1674,7 +1674,7 @@ export function DirectorTab() {
               Setup
             </button>
             <span className="dtool-vr" aria-hidden />
-            <button
+            <button data-help="director look bible drawer"
               type="button"
               className={`dtool-btn${openDrawer === 'look' ? ' dtool-btn--on' : ''}`}
               aria-expanded={openDrawer === 'look'}

@@ -33,18 +33,18 @@ function ModelCard({ m }: { m: AudioModel }) {
       <div style={S.small}>
         Licence: <b data-testid={`lai-licence-${m.id}`}>{m.licence.id}</b> ({m.licence.verified ? 'verified' : 'UNVERIFIED'}; {m.licence.commercialUse ? 'commercial use allowed' : 'NON-COMMERCIAL only'}) · <a href={m.licence.url} target="_blank" rel="noreferrer" style={{ color: '#9cc9ff' }}>licence</a> · <a href={m.sourceUrl} target="_blank" rel="noreferrer" style={{ color: '#9cc9ff' }}>model card</a>
       </div>
-      <details><summary style={S.small}>How the licence was checked</summary><div style={S.small}>{m.licence.how}{m.licence.note ? ` ${m.licence.note}` : ''}</div></details>
+      <details><summary data-help="edit local ai licence" style={S.small}>How the licence was checked</summary><div style={S.small}>{m.licence.how}{m.licence.note ? ` ${m.licence.note}` : ''}</div></details>
       <div style={S.small}>{m.description}</div>
       {!s.cached && s.status !== 'ready' && (
         <>
-          {!m.licence.commercialUse && <label style={{ ...S.small, display: 'block', marginTop: 4 }}><input data-testid={`lai-nc-${m.id}`} type="checkbox" checked={nc} onChange={(e) => setNc(e.target.checked)} disabled={busy} /> I will use this model and its output for non-commercial purposes only.</label>}
-          <label style={{ ...S.small, display: 'block', marginTop: 4 }}><input data-testid={`lai-consent-${m.id}`} type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} disabled={busy} /> Download {m.sizeMB} MB from huggingface.co to this browser&apos;s storage (kept until you delete it).</label>
+          {!m.licence.commercialUse && <label style={{ ...S.small, display: 'block', marginTop: 4 }}><input data-help="edit local ai noncommercial" data-testid={`lai-nc-${m.id}`} type="checkbox" checked={nc} onChange={(e) => setNc(e.target.checked)} disabled={busy} /> I will use this model and its output for non-commercial purposes only.</label>}
+          <label style={{ ...S.small, display: 'block', marginTop: 4 }}><input data-help="edit local ai consent" data-testid={`lai-consent-${m.id}`} type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} disabled={busy} /> Download {m.sizeMB} MB from huggingface.co to this browser&apos;s storage (kept until you delete it).</label>
         </>
       )}
       <div style={S.row}>
         {!busy && s.status !== 'ready' && <button data-testid={`lai-download-${m.id}`} style={S.btn} disabled={!agree || !!why} title={why ?? ''} onClick={() => void run()}>{s.cached ? 'Load' : `Download ${m.sizeMB} MB`}</button>}
         {busy && <button data-testid={`lai-cancel-${m.id}`} style={S.btn} onClick={() => mgr.cancelInstall(m.id)}>Cancel</button>}
-        {(s.cached || s.status === 'ready') && !busy && <button data-testid={`lai-delete-${m.id}`} style={S.btn} onClick={() => void mgr.remove(m.id)}>Delete downloaded files</button>}
+        {(s.cached || s.status === 'ready') && !busy && <button data-help="edit local ai delete" data-testid={`lai-delete-${m.id}`} style={S.btn} onClick={() => void mgr.remove(m.id)}>Delete downloaded files</button>}
         {s.device && s.status === 'ready' && <span style={S.small}>running on {s.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)'}</span>}
       </div>
       {busy && <div data-testid={`lai-progress-${m.id}`} data-value={s.progress.toFixed(2)}><div style={{ height: 6, background: 'rgba(255,255,255,0.1)', borderRadius: 3, marginTop: 4 }}><div style={{ width: `${Math.round(s.progress * 100)}%`, height: '100%', background: '#7ed321', borderRadius: 3 }} /></div><div style={S.small}>{s.message}</div></div>}

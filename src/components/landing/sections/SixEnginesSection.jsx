@@ -4,12 +4,12 @@ import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ENGINE_CLIPS = {
-  create: ['engine-video-studio', 'Video Studio: a step-by-step walkthrough'],
-  enhance: ['engine-effects-studio', 'Effects Studio: a step-by-step walkthrough'],
-  produce: ['engine-director', 'The Director studio: a step-by-step walkthrough'],
-  localize: ['engine-lip-sync-studio', 'Lip Sync Studio: a step-by-step walkthrough'],
-  automate: ['engine-video-agent', 'The Video Agent: a step-by-step walkthrough'],
-  scale: ['engine-templates', 'Templates: a step-by-step walkthrough']
+  create: ['p-engine-create', 'Six creation studios: Image, Video, Cinema, Character, AI Influencer and Product Shot'],
+  enhance: ['p-engine-enhance', 'Enhance apps: Edit, Upscale, Effects and AI VFX'],
+  produce: ['p-engine-produce', 'Produce apps: Storyboard, Director, Timeline Editor, Video Tools and Audio'],
+  localize: ['p-engine-localize', 'Lip Sync Studio: choosing a model and resolution'],
+  automate: ['p-engine-automate', 'Video Agent: typing a request in the agent input'],
+  scale: ['p-engine-scale', 'Cinema template previews']
 };
 
 export function SixEnginesSection() {
@@ -141,13 +141,12 @@ export function SixEnginesSection() {
               
               <!-- App Tags with stagger animation -->
               <div class="flex flex-wrap gap-2">
-                ${engine.apps.map((app, i) => {
+                ${engine.apps.map((app) => {
                   const href = app.href;
                   const tag = href ? 'a' : 'span';
                   return `
                   <${tag} ${href ? `href="${esc(href)}" title="${esc(app.title)} feature guide"` : ''}
-                    class="engine-app-tag text-xs px-2 py-1 bg-white/5 rounded-full text-gray-300 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300${href ? ' hover:text-[#d9ff00] hover:bg-white/10' : ''}"
-                    style="transition-delay: ${i * 50}ms;"
+                    class="engine-app-tag text-xs px-2 py-1 bg-white/5 rounded-full text-gray-300 transition-colors duration-300${href ? ' hover:text-[#d9ff00] hover:bg-white/10' : ''}"
                   >
                     ${esc(app.title)}
                   </${tag}>`;

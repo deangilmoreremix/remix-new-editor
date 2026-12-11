@@ -18,6 +18,8 @@ export type SocialPublishOptions = {
   mediaType?: 'image' | 'video';
   title?: string;
   caption?: string;
+  /** The business or brand this was made for (Personalization Modal brand block). Optional. */
+  personalization?: Record<string, unknown>;
 };
 
 type SocialPublishContextValue = {
@@ -101,6 +103,7 @@ export function SocialPublishProvider({
         id: `asset-${Date.now()}`,
         url: opts.mediaUrl || '',
         type: opts.mediaType === 'image' ? 'image' : 'video',
+        ...(opts.personalization ? { personalization: opts.personalization } : {}),
       },
       writeCopy: {
         ...EMPTY_WRITE_COPY,

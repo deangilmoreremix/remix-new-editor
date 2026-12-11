@@ -115,7 +115,26 @@ export function collectPalette(value) {
   return out.slice(0, 6);
 }
 
-/** Validate a /api/demo/discover payload into `{ company, logo, accent, palette }`. */
+const PHOTO_KINDS = new Set(['photo', 'product', 'brand']);
+export const MAX_SITE_PHOTOS = 12;
+
+/** The site's own photos (not logos): https only, distinct, capped. These are untrusted URLs and only ever shown in <img>. */
+export function pickSitePhotos(payload) {
+  const logo = httpsUrl(payload?.logo);
+  const out = [];
+  if (Array.isArray(payload?.assets)) {
+    for (const a of payload.assets) {
+      if (!a || !PHOTO_KINDS.has(a.kind)) continue;
+      const url = httpsUrl(a.url);
+      if (!url || url.length > 600 || url === logo || out.some((p) => p.url === url)) continue;
+      out.push({ url, kind: a.kind });
+      if (out.length >= MAX_SITE_PHOTOS) break;
+    }
+  }
+  return out;
+}
+
+/** Validate a /api/demo/discover payload into `{ company, logo, accent, palette, photos }`. */
 export function parseBrandPayload(payload, requestedUrl) {
   if (!payload || payload.ok !== true) throw new Error('unexpected');
   const hostname = (() => {
@@ -127,6 +146,7 @@ export function parseBrandPayload(payload, requestedUrl) {
     logo: pickBestLogoUrl(payload),
     accent: pickAccentColor(payload.brandColors),
     palette,
+    photos: pickSitePhotos(payload),
   };
 }
 

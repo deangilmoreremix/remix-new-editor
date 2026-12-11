@@ -1086,7 +1086,7 @@ export function LeftPanel({
           )}
         </div>
         {renamingId === asset.id ? (
-          <input
+          <input data-help="edit media rename field"
             ref={renameInputRef}
             className="mp__rename-input"
             value={renameValue}
@@ -1160,7 +1160,7 @@ export function LeftPanel({
         </div>
         <div className="mp__asset-row-info">
           {renamingId === asset.id ? (
-            <input
+            <input data-help="edit media rename field"
               ref={renameInputRef}
               className="mp__rename-input"
               value={renameValue}
@@ -1203,7 +1203,7 @@ export function LeftPanel({
           <FolderIcon />
         </div>
         {renamingId === folder.id ? (
-          <input
+          <input data-help="edit media rename field"
             ref={renameInputRef}
             className="mp__rename-input"
             value={renameValue}
@@ -1237,7 +1237,7 @@ export function LeftPanel({
       >
         <FolderIcon />
         {renamingId === folder.id ? (
-          <input
+          <input data-help="edit media rename field"
             ref={renameInputRef}
             className="mp__rename-input mp__rename-input--folder"
             value={renameValue}
@@ -1335,7 +1335,7 @@ export function LeftPanel({
       {/* Header / breadcrumb */}
       <div className="mp__header">
         {currentFolderId && (
-          <button
+          <button data-help="edit media go up"
             className="mp__back-btn"
             onClick={() => setCurrentFolderId(currentFolder?.parentId ?? null)}
             title="Go up"
@@ -1405,7 +1405,7 @@ export function LeftPanel({
           onChange={(e) => setSearchQuery(e.target.value)}
         />
         {searchQuery && (
-          <button className="mp__search-clear" onClick={() => setSearchQuery('')}>&times;</button>
+          <button data-help="edit media clear search" className="mp__search-clear" onClick={() => setSearchQuery('')}>&times;</button>
         )}
       </div>
 
@@ -1557,7 +1557,7 @@ export function LeftPanel({
         >
           {contextMenu.type === 'asset' && contextMenu.id && (
             <>
-              <button className="mp__ctx-item" onClick={() => {
+              <button data-help="edit media open viewer" className="mp__ctx-item" onClick={() => {
                 const a = assets.find((a) => a.id === contextMenu.id);
                 if (a) onAssetDoubleClick?.(a);
                 closeContextMenu();
@@ -1571,7 +1571,7 @@ export function LeftPanel({
                 } | undefined;
                 if (!txn?.text) return null;
                 return (
-                  <button className="mp__ctx-item" onClick={() => {
+                  <button data-help="edit media view transcription" className="mp__ctx-item" onClick={() => {
                     const segs = (txn as { segments?: Array<{ text: string; start: number; end: number; words?: Array<{ word: string; start: number; end: number; prob: number }> }> }).segments ?? [];
                     setTranscriptionModal({
                       assetName: a!.name,
@@ -1587,7 +1587,7 @@ export function LeftPanel({
                   }}>View Transcription</button>
                 );
               })()}
-              <button className="mp__ctx-item" onClick={() => {
+              <button data-help="edit media menu rename" className="mp__ctx-item" onClick={() => {
                 const a = assets.find((a) => a.id === contextMenu.id);
                 if (a) { setRenamingId(a.id); setRenameValue(a.name); }
                 closeContextMenu();
@@ -1604,7 +1604,7 @@ export function LeftPanel({
                 </div>
               )}
               {currentFolderId && (
-                <button className="mp__ctx-item" onClick={() => {
+                <button data-help="edit media move root" className="mp__ctx-item" onClick={() => {
                   handleMoveToFolder(contextMenu.id!, undefined);
                   closeContextMenu();
                 }}>Move to Root</button>
@@ -1695,7 +1695,7 @@ export function LeftPanel({
               {selectionHasVideoAndAudio && selectedAssets.size > 1 && (
                 <>
                   <div className="mp__ctx-divider" />
-                  <button className="mp__ctx-item" onClick={handleBatchSync}>
+                  <button data-help="edit media synced timeline" className="mp__ctx-item" onClick={handleBatchSync}>
                     Create Timeline with Synced Audio
                   </button>
                 </>
@@ -1716,17 +1716,17 @@ export function LeftPanel({
           )}
           {contextMenu.type === 'folder' && contextMenu.id && (
             <>
-              <button className="mp__ctx-item" onClick={() => {
+              <button data-help="edit media folder open" className="mp__ctx-item" onClick={() => {
                 setCurrentFolderId(contextMenu.id!);
                 closeContextMenu();
               }}>Open</button>
-              <button className="mp__ctx-item" onClick={() => {
+              <button data-help="edit media menu rename" className="mp__ctx-item" onClick={() => {
                 const f = mediaFolders.find((f) => f.id === contextMenu.id);
                 if (f) { setRenamingId(f.id); setRenameValue(f.name); }
                 closeContextMenu();
               }}>Rename</button>
               <div className="mp__ctx-divider" />
-              <button className="mp__ctx-item mp__ctx-item--danger" onClick={() => {
+              <button data-help="edit media folder delete" className="mp__ctx-item mp__ctx-item--danger" onClick={() => {
                 handleDeleteFolder(contextMenu.id!);
                 closeContextMenu();
               }}>
@@ -1736,14 +1736,14 @@ export function LeftPanel({
           )}
           {contextMenu.type === 'timeline' && contextMenu.id && (
             <>
-              <button className="mp__ctx-item" onClick={() => {
+              <button data-help="edit media timeline open" className="mp__ctx-item" onClick={() => {
                 onSwitchTimeline(contextMenu.id!);
                 closeContextMenu();
               }}>Open Timeline</button>
               {timelines.length > 1 && (
                 <>
                   <div className="mp__ctx-divider" />
-                  <button className="mp__ctx-item mp__ctx-item--danger" onClick={() => {
+                  <button data-help="edit media timeline delete" className="mp__ctx-item mp__ctx-item--danger" onClick={() => {
                     requestDeleteTimelines([contextMenu.id!]);
                     closeContextMenu();
                   }}>
@@ -1757,9 +1757,9 @@ export function LeftPanel({
             <>
               <button className="mp__ctx-item" onClick={() => { handleCreateFolder(); closeContextMenu(); }}>New Folder</button>
               <div className="mp__ctx-divider" />
-              <button className="mp__ctx-item" onClick={() => { setSortBy('name'); closeContextMenu(); }}>Sort by Name</button>
-              <button className="mp__ctx-item" onClick={() => { setSortBy('date'); closeContextMenu(); }}>Sort by Date</button>
-              <button className="mp__ctx-item" onClick={() => { setSortBy('type'); closeContextMenu(); }}>Sort by Type</button>
+              <button data-help="edit media sort name" className="mp__ctx-item" onClick={() => { setSortBy('name'); closeContextMenu(); }}>Sort by Name</button>
+              <button data-help="edit media sort date" className="mp__ctx-item" onClick={() => { setSortBy('date'); closeContextMenu(); }}>Sort by Date</button>
+              <button data-help="edit media sort type" className="mp__ctx-item" onClick={() => { setSortBy('type'); closeContextMenu(); }}>Sort by Type</button>
             </>
           )}
         </div>
@@ -1770,7 +1770,7 @@ export function LeftPanel({
           <div className="element-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
             <div className="element-modal__header">
               <span className="element-modal__title">Background Transcription Failed</span>
-              <button className="element-modal__close" onClick={() => setTranscriptionFailureModal(null)}>
+              <button data-help="edit media close dialog" className="element-modal__close" onClick={() => setTranscriptionFailureModal(null)}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -1799,7 +1799,7 @@ export function LeftPanel({
           <div className="element-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
             <div className="element-modal__header">
               <span className="element-modal__title">{transcriptionModal.assetName}</span>
-              <button className="element-modal__close" onClick={() => setTranscriptionModal(null)}>
+              <button data-help="edit media close dialog" className="element-modal__close" onClick={() => setTranscriptionModal(null)}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -1816,14 +1816,14 @@ export function LeftPanel({
                   </div>
                   {transcriptionHasWordTimestamps && (
                     <div className="whisperx-transcript__tabs">
-                      <button
+                      <button data-help="edit media transcript sentences"
                         type="button"
                         className={`whisperx-transcript__tab ${transcriptionViewMode === 'segments' ? 'whisperx-transcript__tab--active' : ''}`}
                         onClick={() => setTranscriptionViewMode('segments')}
                       >
                         Sentences
                       </button>
-                      <button
+                      <button data-help="edit media transcript words"
                         type="button"
                         className={`whisperx-transcript__tab ${transcriptionViewMode === 'words' ? 'whisperx-transcript__tab--active' : ''}`}
                         onClick={() => setTranscriptionViewMode('words')}
@@ -1903,7 +1903,7 @@ export function LeftPanel({
               <button className="mp-confirm__btn mp-confirm__btn--cancel" onClick={() => setDeleteTimelineConfirm(null)}>
                 Cancel
               </button>
-              <button className="mp-confirm__btn mp-confirm__btn--delete" onClick={confirmDeleteTimelines}>
+              <button data-help="edit media confirm delete" className="mp-confirm__btn mp-confirm__btn--delete" onClick={confirmDeleteTimelines}>
                 Delete
               </button>
             </div>

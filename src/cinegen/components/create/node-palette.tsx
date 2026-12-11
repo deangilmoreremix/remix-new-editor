@@ -211,7 +211,7 @@ export function NodePalette({ position, onSelect, onClose, sourcePortType = null
         <svg className="np__search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
-        <input
+        <input data-help="spaces palette search"
           ref={inputRef}
           type="text"
           className="np__search"
@@ -220,13 +220,13 @@ export function NodePalette({ position, onSelect, onClose, sourcePortType = null
           onChange={(e) => setSearch(e.target.value)}
         />
         {search && (
-          <button className="np__search-clear" onClick={() => setSearch('')}>
+          <button data-help="spaces palette clear search" className="np__search-clear" onClick={() => setSearch('')}>
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
         )}
-        <button
+        <button data-help="spaces palette providers"
           type="button"
           className={`np__provider-toggle${providersOpen || hiddenProviders.length ? ' np__provider-toggle--active' : ''}`}
           aria-label="Choose visible providers"
@@ -251,7 +251,7 @@ export function NodePalette({ position, onSelect, onClose, sourcePortType = null
           <div className="np__provider-options">
             {PROVIDERS.map(([id, label], index) => (
               <label key={id} className="np__provider-option">
-                <input
+                <input data-help="spaces palette provider check"
                   ref={index === 0 ? firstProviderRef : undefined}
                   type="checkbox"
                   checked={!hiddenProviders.includes(id)}
@@ -265,8 +265,8 @@ export function NodePalette({ position, onSelect, onClose, sourcePortType = null
             ))}
           </div>
           <div className="np__providers-footer">
-            <button type="button" onClick={() => setHiddenProviders([])} disabled={!hiddenProviders.length}>Show all</button>
-            <button type="button" className="np__providers-done" onClick={() => setProvidersOpen(false)}>Done</button>
+            <button data-help="spaces palette show all" type="button" onClick={() => setHiddenProviders([])} disabled={!hiddenProviders.length}>Show all</button>
+            <button data-help="spaces palette providers done" type="button" className="np__providers-done" onClick={() => setProvidersOpen(false)}>Done</button>
           </div>
         </div>
       ) : (
@@ -291,7 +291,7 @@ export function NodePalette({ position, onSelect, onClose, sourcePortType = null
             {sourcePortType && !search
               ? `No compatible nodes for this ${sourcePortType} output`
               : search ? `No results for "${search}"` : 'No models from your visible providers'}
-            {hiddenProviders.length > 0 && <button type="button" onClick={() => setProvidersOpen(true)}>Manage providers</button>}
+            {hiddenProviders.length > 0 && <button data-help="spaces palette manage providers" type="button" onClick={() => setProvidersOpen(true)}>Manage providers</button>}
           </div>
         ) : (
           filteredGroups.map((group) => (

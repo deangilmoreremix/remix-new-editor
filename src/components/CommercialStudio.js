@@ -516,6 +516,7 @@ const COMMERCIAL_MODELS = [
       const params = {
         model: selectedModel,
         image_url: uploadedUrl,
+        studioType: 'commercial',
         signal: controller.signal,
       };
       if (dynamicControls) {

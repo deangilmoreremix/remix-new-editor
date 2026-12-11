@@ -113,7 +113,7 @@ export function TimelineBottomBar({
         >
           <HeightIcon />
         </button>
-        <input
+        <input data-help="edit timeline track height"
           type="range"
           className="timeline-bottom-bar__zoom-slider"
           min={MIN_TRACK_H}
@@ -131,7 +131,7 @@ export function TimelineBottomBar({
         >
           <WidthIcon />
         </button>
-        <input
+        <input data-help="edit timeline zoom"
           type="range"
           className="timeline-bottom-bar__zoom-slider"
           min={0}

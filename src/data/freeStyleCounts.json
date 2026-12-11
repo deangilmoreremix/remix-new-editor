@@ -2,13 +2,13 @@
   {
     "id": "designs",
     "label": "Animated designs",
-    "value": 137,
+    "value": 689,
     "note": "headlines, logo reveals, lower thirds, effects, transitions, charts and more"
   },
   {
     "id": "scenes",
     "label": "Full-screen scenes",
-    "value": 29,
+    "value": 159,
     "note": "intros and outros built from your logo, photos and colours"
   },
   {
@@ -20,19 +20,19 @@
   {
     "id": "transitions",
     "label": "Transitions",
-    "value": 20,
+    "value": 64,
     "note": "wipes, flips, zooms and film burns between scenes"
   },
   {
     "id": "headlines",
     "label": "Animated headlines",
-    "value": 27,
+    "value": 131,
     "note": "kinetic, typed, glitch and brush-stroke text"
   },
   {
     "id": "logos",
     "label": "Logo reveals",
-    "value": 15,
+    "value": 21,
     "note": "your logo, animated in"
   },
   {
@@ -44,7 +44,7 @@
   {
     "id": "looks",
     "label": "Colour looks",
-    "value": 6,
+    "value": 17,
     "note": "warm, cinematic, vivid, cool, vintage, black & white"
   },
   {

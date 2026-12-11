@@ -149,7 +149,7 @@ export function MentionTextarea({
       <div className="mention-textarea__backdrop" aria-hidden>
         {renderHighlighted()}
       </div>
-      <textarea
+      <textarea data-help="spaces node prompt text"
         ref={textareaRef}
         className="mention-textarea__input cinegen-node__textarea"
         value={value}
@@ -165,7 +165,7 @@ export function MentionTextarea({
           style={{ top: dropdownPos.top, left: dropdownPos.left }}
         >
           {filtered.map((el, i) => (
-            <button
+            <button data-help="spaces node mention option"
               key={el.id}
               type="button"
               className={`mention-textarea__option${i === selectedIdx ? ' mention-textarea__option--active' : ''}`}

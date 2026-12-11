@@ -136,7 +136,7 @@ export function TemplateVideosPanel({ onPick, initialQuery }: { onPick: (item: T
         ))}
         {!list.length && <div className="cg-empty">No template videos match your search.</div>}
         {visible.length < list.length && (
-          <button type="button" className="cg-btn etm-more" onClick={() => setShown((n) => n + STEP)}>
+          <button data-help="edit library show more" type="button" className="cg-btn etm-more" onClick={() => setShown((n) => n + STEP)}>
             Show more ({list.length - visible.length} left)
           </button>
         )}

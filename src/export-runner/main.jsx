@@ -4,7 +4,7 @@
  *
  * Protocol (postMessage, parent ⇄ this frame):
  *   ← { type: 'runner-ready' }
- *   → { type: 'render', id, model, options: { container, videoCodec?, quality } }
+ *   → { type: 'render', id, model, options: { container, videoCodec?, audioCodec?, muted?, quality } }
  *   ← { type: 'progress', id, progress (0..1), encodedFrames }
  *   ← { type: 'done', id, blob, mimeType }
  *   ← { type: 'error', id, message }
@@ -75,6 +75,9 @@ async function render(id, rawModel, options = {}) {
       inputProps: { model },
       container,
       videoCodec: audioOnly ? undefined : (options.videoCodec || (container === 'webm' ? 'vp9' : 'h264')),
+      // [personalization] second pass: keep the first pass's audio negotiation (null codec + muted = silent-video fallback)
+      ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
+      ...(typeof options.muted === 'boolean' ? { muted: options.muted } : {}),
       // [remix] explicit bitrate (OpenChatCut export/bitrate.ts) overrides the quality preset
       videoBitrate: Number.isFinite(options.videoBitrate) ? options.videoBitrate : (BITRATE[options.quality] || 'high'),
       signal: controller.signal,
@@ -84,7 +87,10 @@ async function render(id, rawModel, options = {}) {
     const blob = await result.getBlob();
     const codeErrors = takeCodeErrors();
     // [hyperframes] fatal HyperFrames problems make the export fail instead of producing a video that silently lacks or garbles an animation
-    const hfErrors = Object.fromEntries(Object.entries(codeErrors).filter(([, m]) => String(m).startsWith('[hyperframes:error] ')));
+    // strictCode (the personalization library pass): ANY failure to compile or run an animation is fatal, not only the HyperFrames-prefixed ones,
+    // because a motion graphic that failed would otherwise leave a finished video that silently lacks it. Notes are never fatal.
+    const isFatal = (m) => (options.strictCode ? !String(m).startsWith('[hyperframes:note] ') : String(m).startsWith('[hyperframes:error] '));
+    const hfErrors = Object.fromEntries(Object.entries(codeErrors).filter(([, m]) => isFatal(m)));
     post({ type: 'done', id, blob, mimeType: blob.type, codeErrors, hfErrors });
   } catch (err) {
     post({ type: 'error', id, message: controller.signal.aborted ? 'Export cancelled' : (err?.message || String(err)) });

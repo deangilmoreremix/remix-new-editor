@@ -382,6 +382,7 @@ function ApiKeyField({
         <input
           type={visible ? 'text' : 'password'}
           className="sp-field__input sp-field__input--mono"
+          data-help={`settings ${label.toLowerCase()} key`}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -391,6 +392,7 @@ function ApiKeyField({
         />
         <button
           className="sp-field__eye-btn"
+          data-help="settings reveal key"
           onClick={() => setVisible((v) => !v)}
           title={visible ? 'Hide' : 'Reveal'}
           type="button"
@@ -730,6 +732,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
               {categories.map((cat) => (
                 <button
                   key={cat.id}
+                  data-help="settings category"
                   className={`sp-sidebar__nav-item${activeCategory === cat.id ? ' sp-sidebar__nav-item--active' : ''}`}
                   onClick={() => scrollToCategory(cat.id)}
                 >
@@ -747,6 +750,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
         {!sidebarOpen && (
           <button
             className="sp-sidebar__expand"
+            data-help="settings expand sidebar"
             onClick={() => setSidebarOpen(true)}
             title="Expand sidebar"
           >
@@ -760,12 +764,14 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
         {/* Tab bar */}
         <div className="sp-tabs">
           <button
+            data-help="settings app tab"
             className={`sp-tabs__tab${tab === 'app' ? ' sp-tabs__tab--active' : ''}`}
             onClick={() => handleTabChange('app')}
           >
             App Settings
           </button>
           <button
+            data-help="settings project tab"
             className={`sp-tabs__tab${tab === 'project' ? ' sp-tabs__tab--active' : ''}`}
             onClick={() => handleTabChange('project')}
           >
@@ -812,6 +818,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                     <label className="sp-field__label">Default Transcription Engine</label>
                     <select
                       className="sp-field__input"
+                      data-help="settings transcription engine"
                       value={settings.defaultTranscriptionEngine}
                       onChange={(e) => update({ defaultTranscriptionEngine: e.target.value as DefaultTranscriptionEngine })}
                     >
@@ -829,6 +836,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                       <span className="sp-pref-row__hint">Keep project visual summaries warm in the background</span>
                     </div>
                     <button
+                      data-help="settings auto visual indexing"
                       className={`sp-switch${settings.autoVisualIndexing ? ' sp-switch--on' : ''}`}
                       onClick={() => update({ autoVisualIndexing: !settings.autoVisualIndexing })}
                       role="switch"
@@ -843,6 +851,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                       <span className="sp-pref-row__hint">Queue visual indexing when video/image assets enter the media pool</span>
                     </div>
                     <button
+                      data-help="settings analyze new imports"
                       className={`sp-switch${settings.analyzeVisionOnImport ? ' sp-switch--on' : ''}`}
                       onClick={() => update({ analyzeVisionOnImport: !settings.analyzeVisionOnImport })}
                       role="switch"
@@ -855,6 +864,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                     <label className="sp-field__label">Background Vision Model</label>
                     <select
                       className="sp-field__input"
+                      data-help="settings background vision model"
                       value={settings.backgroundVisionModel}
                       onChange={(e) => update({ backgroundVisionModel: e.target.value })}
                     >
@@ -870,6 +880,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                     <label className="sp-field__label">Cut Vision Model</label>
                     <select
                       className="sp-field__input"
+                      data-help="settings cut vision model"
                       value={settings.cutVisionModel}
                       onChange={(e) => update({ cutVisionModel: e.target.value })}
                     >
@@ -887,6 +898,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                       type="number"
                       min={1}
                       max={6}
+                      data-help="settings vision jobs"
                       className="sp-field__input"
                       value={settings.maxConcurrentVisionJobs}
                       onChange={(e) => update({
@@ -903,6 +915,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                       <span className="sp-pref-row__hint">Minimize motion throughout the UI</span>
                     </div>
                     <button
+                      data-help="settings reduce animations"
                       className={`sp-switch${settings.reduceMotion ? ' sp-switch--on' : ''}`}
                       onClick={() => update({ reduceMotion: !settings.reduceMotion })}
                       role="switch"
@@ -928,6 +941,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                     return (
                       <button
                         key={p.tag}
+                        data-help="settings resolution preset"
                         className={`sp-res-card${active ? ' sp-res-card--active' : ''}`}
                         onClick={() => update({ resolutionWidth: p.w, resolutionHeight: p.h })}
                       >
@@ -944,6 +958,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                     <input
                       type="number"
                       className="sp-field__input sp-field__input--narrow"
+                      data-help="settings resolution width"
                       value={settings.resolutionWidth}
                       onChange={(e) => update({ resolutionWidth: Math.max(1, parseInt(e.target.value) || 0) })}
                       min={1}
@@ -955,6 +970,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                     <input
                       type="number"
                       className="sp-field__input sp-field__input--narrow"
+                      data-help="settings resolution height"
                       value={settings.resolutionHeight}
                       onChange={(e) => update({ resolutionHeight: Math.max(1, parseInt(e.target.value) || 0) })}
                       min={1}
@@ -971,6 +987,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                   {([24, 30, 60] as const).map((fr) => (
                     <button
                       key={fr}
+                      data-help="settings frame rate"
                       className={`sp-fps-btn${settings.frameRate === fr ? ' sp-fps-btn--active' : ''}`}
                       onClick={() => update({ frameRate: fr })}
                     >
@@ -989,6 +1006,7 @@ export function SettingsPage({ onBack, projectId, useSqlite }: SettingsPageProps
                   {ASPECT_RATIOS.map((ar) => (
                     <button
                       key={ar}
+                      data-help="settings default aspect ratio"
                       className={`sp-toggle-group__btn${settings.aspectRatio === ar ? ' sp-toggle-group__btn--active' : ''}`}
                       onClick={() => update({ aspectRatio: ar })}
                     >

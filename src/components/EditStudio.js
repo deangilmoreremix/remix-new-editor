@@ -1710,7 +1710,7 @@ export function EditStudio({ embed = false } = {}) {
     const spec = getModelSpec(modelId);
 
     try {
-      const params = { model: modelId };
+      const params = { model: modelId, studioType: 'edit' };
       const { resolveMuapiMediaRef, resolveMuapiMediaRefs } = await import('../lib/muapiStudioMedia.js');
 
       // The first image is the source; the rest are extra references. Each
@@ -1854,7 +1854,7 @@ export function EditStudio({ embed = false } = {}) {
     try {
       const { resolveMuapiMediaRef } = await import('../lib/muapiStudioMedia.js');
       const { style_preset, adjustments, params: controlParams } = splitAppControlValues(readControlValues());
-      const params = { model: tool.model, ...controlParams };
+      const params = { model: tool.model, ...controlParams, studioType: 'edit' };
       // The app's own settings. Some models' bundled schemas do not list them, so they are also passed
       // explicitly; the client only uses them for fields it has not already set.
       params.extraParams = { ...controlParams };

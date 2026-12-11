@@ -19,11 +19,11 @@ export function SavePresetRow({ overlay }: { overlay: OverlayClip }) {
       {naming ? (
         <form onSubmit={(e) => { e.preventDefault(); save(); }} style={{ display: 'flex', gap: 6 }}>
           <input type="text" autoFocus value={name} placeholder="Preset name" aria-label="Preset name" maxLength={60} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.stopPropagation()} style={{ flex: 1, minWidth: 0 }} />
-          <button type="submit" className="mini-btn">Save</button>
+          <button data-help="edit preset save" type="submit" className="mini-btn">Save</button>
           <button type="button" className="mini-btn" onClick={() => setNaming(false)}>Cancel</button>
         </form>
       ) : (
-        <button type="button" className="mini-btn" style={{ width: '100%', padding: '5px 8px' }} onClick={() => { setMsg(''); setNaming(true); }}>★ Save as preset</button>
+        <button data-help="edit preset save as" type="button" className="mini-btn" style={{ width: '100%', padding: '5px 8px' }} onClick={() => { setMsg(''); setNaming(true); }}>★ Save as preset</button>
       )}
       {msg && <p role="status" style={{ fontSize: 11, margin: '6px 0 0', color: 'var(--text-secondary)' }}>{msg}</p>}
     </div>

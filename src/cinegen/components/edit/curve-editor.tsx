@@ -73,7 +73,7 @@ export function CurveEditor({ ease, onChange, onClose }: { ease: EaseSpec | unde
       {kind === 'spring' && (['tension', 'friction', 'mass'] as const).map((k) => (
         <div className="clip-properties-panel__row" key={k}>
           <span className="clip-properties-panel__label">{k}</span>
-          <input type="range" className="clip-properties-panel__slider" data-testid={`curve-spring-${k}`} min={k === 'mass' ? 0.2 : 20} max={k === 'mass' ? 5 : 400} step={k === 'mass' ? 0.1 : 1} value={spring[k]} onChange={(e) => onChange({ spring: { ...spring, [k]: parseFloat(e.target.value) } })} />
+          <input data-help="edit curve spring" type="range" className="clip-properties-panel__slider" data-testid={`curve-spring-${k}`} min={k === 'mass' ? 0.2 : 20} max={k === 'mass' ? 5 : 400} step={k === 'mass' ? 0.1 : 1} value={spring[k]} onChange={(e) => onChange({ spring: { ...spring, [k]: parseFloat(e.target.value) } })} />
           <span className="clip-properties-panel__value">{spring[k]}</span>
         </div>
       ))}

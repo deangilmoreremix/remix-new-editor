@@ -68,6 +68,7 @@ export function ExportSettings({ hasClips, blockedReason, onRender, aspect = '16
           {presets.map((p) => (
             <button
               key={p.value}
+              data-help={p.label}
               className={`export-settings__preset-card${preset === p.value ? ' export-settings__preset-card--active' : ''}`}
               onClick={() => setPreset(p.value)}
             >
@@ -84,6 +85,7 @@ export function ExportSettings({ hasClips, blockedReason, onRender, aspect = '16
         <div className="export-settings__label">Frame Rate</div>
         <select
           className="export-settings__fps-select"
+          data-help="export frame rate"
           value={fps}
           onChange={(e) => setFps(Number(e.target.value) as 24 | 30 | 60)}
         >
@@ -96,11 +98,11 @@ export function ExportSettings({ hasClips, blockedReason, onRender, aspect = '16
       <div className="export-settings__section">
         <div className="export-settings__label">Aspect ratio</div>
         <div className="export-settings__row">
-        <select className="export-settings__fps-select" data-testid="export-aspect" value={aspect} onChange={(e) => setAspect(e.target.value)}>
+        <select className="export-settings__fps-select" data-help="aspect ratio" data-testid="export-aspect" value={aspect} onChange={(e) => setAspect(e.target.value)}>
           {ASPECTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <span style={{ fontSize: 11, opacity: 0.65 }}>{w}×{h}</span>
-        <select className="export-settings__fps-select" data-testid="export-fit" title="How pictures fill the frame (clips can override this)" value={fit} onChange={(e) => onFit?.(e.target.value as 'contain' | 'cover')}>
+        <select className="export-settings__fps-select" data-help="export picture fit" data-testid="export-fit" title="How pictures fill the frame (clips can override this)" value={fit} onChange={(e) => onFit?.(e.target.value as 'contain' | 'cover')}>
           <option value="contain">Contain (whole picture)</option>
           <option value="cover">Cover (fill frame)</option>
         </select>
@@ -110,7 +112,7 @@ export function ExportSettings({ hasClips, blockedReason, onRender, aspect = '16
       <div className="export-settings__section">
         <div className="export-settings__label">Video bitrate</div>
         <div className="export-settings__row">
-        <select className="export-settings__fps-select" data-testid="export-bitrate-mode" value={bitrateMode} onChange={(e) => setBitrateMode(e.target.value as VideoBitrateMode)}>
+        <select className="export-settings__fps-select" data-help="export video bitrate" data-testid="export-bitrate-mode" value={bitrateMode} onChange={(e) => setBitrateMode(e.target.value as VideoBitrateMode)}>
           <option value="auto">Auto</option>
           <option value="compact">Compact (smaller file)</option>
           <option value="recommended">Recommended</option>
@@ -118,7 +120,7 @@ export function ExportSettings({ hasClips, blockedReason, onRender, aspect = '16
           <option value="custom">Custom…</option>
         </select>
         {bitrateMode === 'custom' && (
-          <input className="export-settings__fps-select" type="number" data-testid="export-bitrate-custom" min={MIN_VIDEO_BITRATE_MBPS} max={MAX_VIDEO_BITRATE_MBPS} value={customMbps} onChange={(e) => setCustomMbps(Number(e.target.value))} style={{ width: 90, minWidth: 90 }} />
+          <input className="export-settings__fps-select" data-help="export custom bitrate" type="number" data-testid="export-bitrate-custom" min={MIN_VIDEO_BITRATE_MBPS} max={MAX_VIDEO_BITRATE_MBPS} value={customMbps} onChange={(e) => setCustomMbps(Number(e.target.value))} style={{ width: 90, minWidth: 90 }} />
         )}
         {requested ? <span style={{ fontSize: 11, opacity: 0.65 }}>{(requested / 1_000_000).toFixed(1)} Mbps</span> : null}
         </div>
@@ -126,17 +128,18 @@ export function ExportSettings({ hasClips, blockedReason, onRender, aspect = '16
 
       <div className="export-settings__section">
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, marginBottom: 6 }}>
-          <input type="checkbox" data-testid="export-master-quality" checked={master} onChange={(e) => { const m = e.target.checked ? 'master' : 'balanced'; setMaster(e.target.checked); setQualityMode(m); setBitrateMode(defaultBitrateModeForQuality(m)); }} />
+          <input type="checkbox" data-help="export master quality" data-testid="export-master-quality" checked={master} onChange={(e) => { const m = e.target.checked ? 'master' : 'balanced'; setMaster(e.target.checked); setQualityMode(m); setBitrateMode(defaultBitrateModeForQuality(m)); }} />
           Master quality (higher default bitrate)
         </label>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12 }}>
-          <input type="checkbox" data-testid="export-auto-qa" checked={qa} onChange={(e) => { setQa(e.target.checked); saveExportAutoQaPreference({ enabled: e.target.checked }); }} />
+          <input type="checkbox" data-help="export check finished file" data-testid="export-auto-qa" checked={qa} onChange={(e) => { setQa(e.target.checked); saveExportAutoQaPreference({ enabled: e.target.checked }); }} />
           Check the finished export (duration, size, black / frozen frames, silence, peak level)
         </label>
       </div>
 
       <button
         className="export-settings__render-btn"
+        data-help="export render"
         disabled={!hasClips}
         onClick={() => onRender(preset, fps, { videoBitrate: requested, qa, aspect, container })}
         title={hasClips ? undefined : (blockedReason || 'Add clips to the timeline first')}

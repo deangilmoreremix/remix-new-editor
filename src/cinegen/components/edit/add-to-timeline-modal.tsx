@@ -186,8 +186,8 @@ export function AddToTimelineModal({ onClose, actions }: { onClose: () => void; 
               {pending && (
                 <form className="etm-form" onSubmit={(e) => { e.preventDefault(); actions.onAddTemplate(pending.id.slice(4), phone.trim() || undefined); onClose(); }}>
                   <span>Phone number the buttons should dial</span>
-                  <input type="tel" className="cg-field" autoFocus placeholder="212 555 0147" aria-label={PHONE_LABEL} value={phone} onChange={(e) => setPhone(e.target.value)} />
-                  <button type="submit" className="cg-btn cg-btn--primary">Add</button>
+                  <input data-help="edit add phone" type="tel" className="cg-field" autoFocus placeholder="212 555 0147" aria-label={PHONE_LABEL} value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <button data-help="edit add phone confirm" type="submit" className="cg-btn cg-btn--primary">Add</button>
                   <button type="button" className="cg-btn" onClick={() => setConnect(null)}>Cancel</button>
                 </form>
               )}
@@ -203,7 +203,7 @@ export function AddToTimelineModal({ onClose, actions }: { onClose: () => void; 
                             <span className="cg-label">{s.title}</span>
                             <span className="cg-count">{items.length}</span>
                             <span className="etm-spacer" />
-                            {s.tab !== 'overlays' && s.tab !== 'endscreens' && <button type="button" className="etm-link" onClick={() => setTab(s.tab)}>Browse with filters →</button>}
+                            {s.tab !== 'overlays' && s.tab !== 'endscreens' && <button data-help="edit add browse filters" type="button" className="etm-link" onClick={() => setTab(s.tab)}>Browse with filters →</button>}
                           </div>
                           <div className="etm-cards-plain">{items.map(renderCard)}</div>
                         </section>

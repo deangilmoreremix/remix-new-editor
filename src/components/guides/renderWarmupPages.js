@@ -15,6 +15,12 @@ export const WARMUP_CSS = `
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit}
+body{text-align:left;overflow-wrap:break-word;hyphens:manual}
+p,dd,li{text-align:left;text-wrap:pretty;max-width:72ch}
+.card p,.faq details p,.steps li,.note{max-width:none}
+p+p{margin-top:.85em}
+h1,h2,h3{text-wrap:balance;text-align:left}
+.band,.band h2,.band p{text-align:center;text-wrap:balance}
 .w{max-width:1120px;margin:0 auto;padding:0 20px}
 .top{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .w{display:flex;align-items:center;gap:16px;height:60px}
@@ -118,6 +124,8 @@ export function renderPageHtml(p) {
     <div class="grid">${p.cards.map((c) => `<div class="card"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>
     ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</section>
   ${tourSection()}
+  ${(p.sections ?? []).map((s) => `<section class="sec"><h2>${esc(s.h2)}</h2><p class="sub">${esc(s.lead)}</p>
+    <div class="grid">${s.items.map((c) => `<div class="card"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div></section>`).join('\n  ')}
   <section class="sec"><h2>How it works</h2><p class="sub">The same steps you follow in the studio.</p>
     <ol class="steps">${p.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>
   <section class="sec faq"><h2>Questions</h2><p class="sub"></p>${p.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>

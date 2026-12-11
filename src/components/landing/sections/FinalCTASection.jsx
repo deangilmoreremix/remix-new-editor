@@ -2,6 +2,7 @@ import { APP_COUNT } from '../appsData.js';
 // Final CTA Section - Start Building Your AI Video Agency Today
 
 import CheckoutCTA from '../common/CheckoutCTA.jsx';
+import { wireLazyAnchor } from '../common/scrollToLazy.js';
 
 export function FinalCTASection() {
   const section = document.createElement('section');
@@ -35,7 +36,7 @@ export function FinalCTASection() {
           <button type="button" data-final-find-my-brand class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
             <span class="flex items-center justify-center gap-2">✦ Find My Brand (free)</span>
           </button>
-          <button class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
+          <a href="#made-with-smartvideo" data-final-success class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
             <span class="flex items-center justify-center gap-2">
               🎬 Watch Success Stories
               <svg class="w-5 h-5 transform group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,7 +44,7 @@ export function FinalCTASection() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </span>
-          </button>
+          </a>
         </div>
 
         <!-- Guarantee -->
@@ -53,24 +54,10 @@ export function FinalCTASection() {
               <span class="text-emerald-400 text-lg">✓</span>
             </div>
             <div class="text-left">
-              <div class="text-white font-bold">30-Day Money Back Guarantee</div>
-              <div class="text-sm text-gray-400">Full refund if not completely satisfied</div>
+              <div class="text-white font-bold">7-Day Money Back Guarantee</div>
+              <div class="text-sm text-gray-400">Full refund within 7 days. See the Terms for details</div>
             </div>
           </div>
-        </div>
-
-        <!-- Footer Links -->
-        <div class="border-t border-white/10 pt-8">
-          <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
-            <a href="/apps" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Explore All Apps</a>
-            <a href="/studios/" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Studio Feature Guides</a>
-            <a href="/docs" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Documentation</a>
-            <a href="/community" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Community</a>
-            <a href="/privacy" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Privacy Policy</a>
-            <a href="/terms" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Terms of Service</a>
-          </div>
-          <div class="text-xs text-gray-500 mt-4">
-            © 2026 Smart Video AI Studio.          </div>
         </div>
       </div>
     </div>
@@ -131,7 +118,7 @@ export function FinalCTASection() {
         price: '$199',
       },
       providers: ['visa', 'mastercard', 'amex', 'discover', 'jcb', 'affirm', 'klarna', 'afterpay'],
-      subtext: 'Secure checkout • 30-day money-back guarantee',
+      subtext: 'Secure checkout • 7-day money-back guarantee',
       onCheckout: () => {
         window.location.href = 'https://buy.stripe.com/dRmbJ02OoeaAeKx8Mo5Rm07';
       },
@@ -139,5 +126,6 @@ export function FinalCTASection() {
     checkoutHost.appendChild(checkoutBtn);
   }
 
+  wireLazyAnchor(section.querySelector('[data-final-success]'), 'made-with-smartvideo', 'made-with');
   return section;
 }

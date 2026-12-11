@@ -48,7 +48,7 @@ export function ModelsPanel({ onSelect }: ModelsPanelProps) {
   return (
     <div className="toolbar-panel">
       <div className="toolbar-panel__header">Models</div>
-      <input
+      <input data-help="spaces panel search models"
         type="text"
         className="toolbar-panel__search"
         placeholder="Search models..."
@@ -61,7 +61,7 @@ export function ModelsPanel({ onSelect }: ModelsPanelProps) {
             <div className="models-panel__category">{group.label}</div>
             <div className="models-panel__grid">
               {group.models.map((model) => (
-                <button
+                <button data-help="spaces panel model card"
                   key={model.nodeType}
                   className="models-panel__card"
                   onClick={() => onSelect(model.nodeType)}

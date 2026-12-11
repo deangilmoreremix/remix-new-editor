@@ -7,10 +7,12 @@ import { join } from 'node:path';
 const root = process.cwd();
 const BUDGET: Record<string, number> = {
   'components/edit/time-ruler.tsx': 0,
-  'components/edit/track-row.tsx': 10,
+  // [remix] 17: hover-help labels (data-help) on the track controls, added by the Timeline Editor help audit.
+  'components/edit/track-row.tsx': 17,
   'components/edit/clip-card.tsx': 40,
   'components/edit/tool-sidebar.tsx': 30,
-  'components/edit/left-panel.tsx': 80,
+  // [remix] 123: hover-help labels (data-help) on the Edit left-panel controls, added by the Timeline Editor help audit.
+  'components/edit/left-panel.tsx': 123,
   // [remix] 72: Studio designs paint with the other overlays in the published order (#344) after the 70 budget was set.
   'components/edit/timeline-viewer.tsx': 72,
   // [remix] 240: the Landing pages tab, Template videos modal and desktop drop-to-track were added to this file after the 220 budget was set.

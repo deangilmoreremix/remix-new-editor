@@ -408,8 +408,10 @@
 }
 
 .studio-thumb-panel .thumb-action-primary {
-  background: var(--app-primary);
-  color: var(--thumb-on-primary);
+  /* The app's outline-button rule removes every fill, so the label has to carry the colour (dark text on no fill is invisible). */
+  background: transparent;
+  border-color: var(--app-primary);
+  color: var(--app-primary);
 }
 
 .studio-thumb-panel .thumb-action-primary:hover:not(:disabled) {

@@ -2,8 +2,9 @@ import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { muapi } from '../lib/muapi.js';
 import { createNotificationsBell } from '../lib/notificationsBell.js';
 import { initNotifications } from '../lib/notifications/index.js';
+import { installMuapiNotifications } from '../lib/notifications/muapiHooks.js';
 import { createNotificationCenter } from './notifications/NotificationCenter.js';
-import { showToast } from '../lib/loading.js';
+import { showToast, dismissToast } from '../lib/loading.js';
 import { supabase, rawClient, primeSupabaseIdentity, getSupabaseAccessToken, getClerkUserId } from '../lib/supabase.js';
 import { createChecklistChip } from './ChecklistChip.js';
 import { createSmartVidLogo } from './brand/SmartVidLogo.js';
@@ -38,6 +39,8 @@ export function Header(navigate) {
   logoContainer.setAttribute('role', 'link');
   logoContainer.setAttribute('aria-label', 'All apps');
 
+  // The animated SmartVid logo comes first on the left (plays on load and again on hover); it opens the home page.
+  leftPart.appendChild(createSmartVidLogo({ href: '/', size: 28 }));
   leftPart.appendChild(logoContainer);
 
   const rightPart = document.createElement('div');
@@ -81,9 +84,10 @@ export function Header(navigate) {
   const getNotifyClient = async () => { await primeSupabaseIdentity(); return supabase; };
   let center = null;
   const notifications = initNotifications({
-    getClient: getNotifyClient, getUserId: () => getClerkUserId() || '', showToast, navigate,
+    getClient: getNotifyClient, getUserId: () => getClerkUserId() || '', showToast, dismissToast, navigate,
     viewing: () => !!center?.isOpen(), // the list is open and updating live: no toast on top of it
   });
+  installMuapiNotifications({ muapi, notify: notifications.notify }); // one wrapper covers every generation studio (see muapiHooks.js)
   center = createNotificationCenter({ store: notifications.store, notifications, navigate, getClient: getNotifyClient, getUserId: () => getClerkUserId() || '' });
 
   // Unread alerts (owner-only; hidden when signed out). The bell opens the notification center.
@@ -130,11 +134,6 @@ export function Header(navigate) {
   headerAuthSlot.className = 'flex items-center';
   headerAuthSlot.setAttribute('data-tour', 'account'); // guided tours (src/lib/tours)
   rightPart.appendChild(headerAuthSlot);
-
-  // The animated SmartVid logo in the top-right corner (plays on load and again on hover); it opens the home page.
-  const brandLogo = createSmartVidLogo({ href: '/', size: 28 });
-  brandLogo.classList.add('ml-1');
-  rightPart.appendChild(brandLogo);
 
   navBar.appendChild(leftPart);
   navBar.appendChild(rightPart);

@@ -36,12 +36,57 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${alpha})`;
 }
 
-export function Field({ label, children, className = '' }: { label: string; children: React.ReactNode; className?: string }) {
+/**
+ * A small "?" button that explains a control. Opens on hover, keyboard focus or tap, closes on Escape or when the
+ * focus leaves, and is read by screen readers through aria-describedby. Plain words only; the text lives in
+ * personalized/tips.ts so the designer, the demo page and the docs agree.
+ */
+export function Hint({ tip }: { tip: { title: string; body: string } }) {
+  const [open, setOpen] = React.useState(false);
+  // Hover or focus that opened the hint just before this tap must not be undone by the same tap.
+  const fresh = React.useRef(false);
+  const [alignRight, setAlignRight] = React.useState(false);
+  const id = React.useId();
+  const wrap = React.useRef<HTMLSpanElement>(null);
+  // Open to the left instead when the popup would run off the right edge of the screen.
+  React.useLayoutEffect(() => {
+    if (!open || !wrap.current) return;
+    const r = wrap.current.getBoundingClientRect();
+    setAlignRight(r.left + 232 > (typeof window !== 'undefined' ? window.innerWidth : 0) - 8 && r.right - 232 > 8);
+  }, [open]);
   return (
-    <label className={`block min-w-0 ${className}`}>
-      <span className="mb-1 block text-[10px] text-white/40">{label}</span>
-      {children}
-    </label>
+    <span ref={wrap} className="relative inline-flex align-middle" onMouseEnter={() => { if (!open) fresh.current = true; setOpen(true); }} onMouseLeave={() => { fresh.current = false; setOpen(false); }}>
+      <button
+        type="button"
+        aria-label={`About ${tip.title}`}
+        aria-describedby={open ? id : undefined}
+        aria-expanded={open}
+        data-testid="hint-button"
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (fresh.current) { fresh.current = false; setOpen(true); } else setOpen((v) => !v); }}
+        onFocus={() => { if (!open) fresh.current = true; setOpen(true); }}
+        onBlur={() => { fresh.current = false; setOpen(false); }}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}
+        className="ml-1 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-bold leading-none text-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d9ff00]"
+        style={{ border: '1px solid rgba(255,255,255,0.3)', background: 'transparent' }}
+      >?</button>
+      {open && (
+        <span role="tooltip" id={id} data-testid="hint-popup" className={`absolute ${alignRight ? 'right-0' : 'left-0'} top-full z-50 mt-1 w-56 rounded-lg p-2 text-left text-[10px] font-normal normal-case leading-snug tracking-normal text-white/85 shadow-lg`} style={{ background: '#111318', border: '1px solid rgba(255,255,255,0.18)' }}>
+          <strong className="mb-0.5 block text-[10px] text-[#d9ff00]">{tip.title}</strong>{tip.body}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function Field({ label, children, className = '', tip }: { label: string; children: React.ReactNode; className?: string; tip?: { title: string; body: string } }) {
+  return (
+    <div className={`relative min-w-0 ${className}`}>
+      <label className="block">
+        <span className="mb-1 block text-[10px] text-white/40">{label}</span>
+        {children}
+      </label>
+      {tip && <span className="absolute right-0 top-0"><Hint tip={tip} /></span>}
+    </div>
   );
 }
 

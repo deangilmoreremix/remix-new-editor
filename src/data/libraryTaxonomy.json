@@ -1,0 +1,2732 @@
+{
+  "ai-answer-rank": {
+    "group": "ui-mockup",
+    "name": "AI Answer Rank",
+    "mode": "standalone"
+  },
+  "ai-chat-reveal": {
+    "group": "ui-mockup",
+    "name": "AI Chat Reveal",
+    "mode": "standalone"
+  },
+  "app-showcase": {
+    "group": "ui-mockup",
+    "name": "App Showcase",
+    "mode": "standalone"
+  },
+  "aurora-drift": {
+    "group": "background",
+    "name": "Aurora Drift",
+    "mode": "standalone"
+  },
+  "avatar-group-hover": {
+    "group": "ui-mockup",
+    "name": "Avatar Group Hover",
+    "mode": "standalone"
+  },
+  "badge-pop": {
+    "group": "ui-mockup",
+    "name": "Badge Pop",
+    "mode": "standalone"
+  },
+  "bar-chart-race": {
+    "group": "data-visualization",
+    "name": "Bar Chart Race",
+    "mode": "standalone"
+  },
+  "beat-accent": {
+    "group": "motion-preset",
+    "name": "Beat Accent",
+    "mode": "standalone"
+  },
+  "beat-freeze-cut": {
+    "group": "transition",
+    "name": "Beat Freeze Cut",
+    "mode": "overlay"
+  },
+  "bottom-up-letters": {
+    "group": "animated-headline",
+    "name": "Bottom Up Letters",
+    "mode": "overlay"
+  },
+  "camcorder-hud": {
+    "group": "visual-effect",
+    "name": "Camcorder HUD",
+    "mode": "overlay"
+  },
+  "camera-dolly-zoom": {
+    "group": "visual-effect",
+    "name": "Dolly Zoom (Vertigo Shot)",
+    "mode": "overlay"
+  },
+  "caret-swap": {
+    "group": "animated-headline",
+    "name": "Caret Swap",
+    "mode": "overlay"
+  },
+  "chat-message": {
+    "group": "ui-mockup",
+    "name": "Chat Message",
+    "mode": "standalone"
+  },
+  "chromatic-radial-split": {
+    "group": "transition",
+    "name": "Chromatic Radial Split",
+    "mode": "overlay"
+  },
+  "cinematic-zoom": {
+    "group": "transition",
+    "name": "Cinematic Zoom",
+    "mode": "overlay"
+  },
+  "code-3d-extrude": {
+    "group": "code",
+    "name": "Code 3D Extrude",
+    "mode": "standalone"
+  },
+  "code-diff": {
+    "group": "code",
+    "name": "Code Diff",
+    "mode": "standalone"
+  },
+  "code-highlight": {
+    "group": "code",
+    "name": "Code Highlight Sweep",
+    "mode": "standalone"
+  },
+  "code-morph": {
+    "group": "code",
+    "name": "Code Morph",
+    "mode": "standalone"
+  },
+  "code-scroll": {
+    "group": "code",
+    "name": "Code Scroll To Line",
+    "mode": "standalone"
+  },
+  "code-shader-dissolve": {
+    "group": "code",
+    "name": "Code Shader Dissolve",
+    "mode": "standalone"
+  },
+  "code-slice-hero": {
+    "group": "code",
+    "name": "Code Slice Hero",
+    "mode": "standalone"
+  },
+  "code-snippet-apple-terminal-pro": {
+    "group": "code",
+    "name": "Code Snippet - Apple Terminal Pro",
+    "mode": "standalone"
+  },
+  "code-typing": {
+    "group": "code",
+    "name": "Code Typing",
+    "mode": "standalone"
+  },
+  "conic-progress-ring": {
+    "group": "data-visualization",
+    "name": "Conic Progress Ring",
+    "mode": "standalone"
+  },
+  "cross-warp-morph": {
+    "group": "transition",
+    "name": "Cross Warp Morph",
+    "mode": "overlay"
+  },
+  "cursor-drag-drop": {
+    "group": "ui-mockup",
+    "name": "Drag and Drop Cursor",
+    "mode": "standalone"
+  },
+  "cut-the-curve": {
+    "group": "transition",
+    "name": "Cut the Curve",
+    "mode": "overlay"
+  },
+  "data-chart": {
+    "group": "data-visualization",
+    "name": "Data Chart",
+    "mode": "standalone"
+  },
+  "decision-tree": {
+    "group": "data-visualization",
+    "name": "Decision Tree",
+    "mode": "standalone"
+  },
+  "domain-warp-dissolve": {
+    "group": "transition",
+    "name": "Domain Warp Dissolve",
+    "mode": "overlay"
+  },
+  "flash-through-white": {
+    "group": "transition",
+    "name": "Flash Through White",
+    "mode": "overlay"
+  },
+  "flowchart": {
+    "group": "data-visualization",
+    "name": "Flowchart",
+    "mode": "standalone"
+  },
+  "flowchart-vertical": {
+    "group": "data-visualization",
+    "name": "Flowchart Vertical",
+    "mode": "standalone"
+  },
+  "gallery-tunnel": {
+    "group": "background",
+    "name": "Gallery Tunnel",
+    "mode": "standalone"
+  },
+  "glitch": {
+    "group": "transition",
+    "name": "Glitch",
+    "mode": "overlay"
+  },
+  "gooey-split": {
+    "group": "logo-reveal",
+    "name": "Gooey Split",
+    "mode": "overlay"
+  },
+  "halftone-field": {
+    "group": "background",
+    "name": "Halftone Field",
+    "mode": "standalone"
+  },
+  "hw-arrow": {
+    "group": "animated-headline",
+    "name": "Hand-Drawn Arrow",
+    "mode": "overlay"
+  },
+  "hw-box-label": {
+    "group": "animated-headline",
+    "name": "Hand-Drawn Box Label",
+    "mode": "overlay"
+  },
+  "hw-frame": {
+    "group": "animated-headline",
+    "name": "Sketched Frame",
+    "mode": "overlay"
+  },
+  "hw-path-text": {
+    "group": "animated-headline",
+    "name": "Text Along a Path",
+    "mode": "overlay"
+  },
+  "hw-scribble-transition": {
+    "group": "animated-headline",
+    "name": "Scribble Transition",
+    "mode": "overlay"
+  },
+  "hw-text-cloud": {
+    "group": "animated-headline",
+    "name": "Speech Bubble",
+    "mode": "overlay"
+  },
+  "hw-title": {
+    "group": "animated-headline",
+    "name": "Handwritten Title",
+    "mode": "overlay"
+  },
+  "hw-write-title": {
+    "group": "animated-headline",
+    "name": "Handwritten Write-On Title",
+    "mode": "overlay"
+  },
+  "icon-morph-beat": {
+    "group": "motion-preset",
+    "name": "Icon Morph Beat",
+    "mode": "standalone"
+  },
+  "input-feedback": {
+    "group": "ui-mockup",
+    "name": "Input Feedback",
+    "mode": "standalone"
+  },
+  "instagram-follow": {
+    "group": "social",
+    "name": "Instagram Follow",
+    "mode": "overlay"
+  },
+  "locked-nucleus-orbit": {
+    "group": "motion-preset",
+    "name": "Locked Nucleus Orbit",
+    "mode": "standalone"
+  },
+  "logo-outro": {
+    "group": "logo-reveal",
+    "name": "Logo Outro",
+    "mode": "overlay"
+  },
+  "lower-third-bild": {
+    "group": "lower-third",
+    "name": "Lower Third \u00b7 BILD Style",
+    "mode": "overlay"
+  },
+  "lt-mask-reveal": {
+    "group": "lower-third",
+    "name": "Lower Third \u00b7 Mask Reveal",
+    "mode": "overlay"
+  },
+  "lt-neon-border": {
+    "group": "lower-third",
+    "name": "Neon Border",
+    "mode": "overlay"
+  },
+  "macos-notification": {
+    "group": "social",
+    "name": "macOS Notification",
+    "mode": "overlay"
+  },
+  "magnetic-cursor": {
+    "group": "ui-mockup",
+    "name": "Magnetic Cursor",
+    "mode": "standalone"
+  },
+  "matrix-decode": {
+    "group": "animated-headline",
+    "name": "Matrix Decode",
+    "mode": "overlay"
+  },
+  "menu-morph": {
+    "group": "ui-mockup",
+    "name": "Menu Morph",
+    "mode": "standalone"
+  },
+  "mg:0273f371-8c99-4d7f-b51e-096edd9d2188": {
+    "group": "data-visualization",
+    "name": "Pie Chart - Customer Satisfaction",
+    "mode": "standalone"
+  },
+  "mg:0280ff3f-b1af-498b-9069-b849929f8df9": {
+    "group": "animated-headline",
+    "name": "Simple Name Card",
+    "mode": "overlay"
+  },
+  "mg:033ce93d-219c-4100-9b53-83adf2e19d39": {
+    "group": "data-visualization",
+    "name": "Line Chart - Stock Price",
+    "mode": "standalone"
+  },
+  "mg:0371e3ac-0449-4e8d-a5df-c758ccdbba44": {
+    "group": "data-visualization",
+    "name": "Line Chart - User Growth",
+    "mode": "standalone"
+  },
+  "mg:03decebd-7066-4257-b21c-250151c5c8d2": {
+    "group": "data-visualization",
+    "name": "Product Specs Panel",
+    "mode": "standalone"
+  },
+  "mg:05ae4e10-0bf7-4611-bd7e-135b9e2c8ee9": {
+    "group": "data-visualization",
+    "name": "Progress Bar",
+    "mode": "standalone"
+  },
+  "mg:081855a7-161d-47fe-af5a-cd450e1cd8b5": {
+    "group": "scene",
+    "name": "Picasso Stages (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:08aeec62-dffe-4973-b1da-b9bddd492d63": {
+    "group": "lower-third",
+    "name": "Lower Third 01 - Pill Badge",
+    "mode": "overlay"
+  },
+  "mg:0d0b9a79-bcc9-4c55-82f3-5a12a2a2a6ce": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Self-Check Questions",
+    "mode": "standalone"
+  },
+  "mg:0d6f793e-8501-479e-bd78-f75dc32fb0aa": {
+    "group": "data-visualization",
+    "name": "Checklist Tick Animation",
+    "mode": "standalone"
+  },
+  "mg:0f42b597-2b83-4e6c-9a7b-19f9b0b0ef98": {
+    "group": "talking-head",
+    "name": "Reconstruction Era \u00b7 Bullet Points List",
+    "mode": "overlay"
+  },
+  "mg:10d5638b-dc0f-4362-8cf8-f6bb14340331": {
+    "group": "lower-third",
+    "name": "Distressed Paper Lower Third",
+    "mode": "overlay"
+  },
+  "mg:14209866-efb6-4b54-bead-d8927d9bdf75": {
+    "group": "animated-headline",
+    "name": "Name Tag Title Card",
+    "mode": "overlay"
+  },
+  "mg:145263b5-d513-4612-80fd-db56effa77f8": {
+    "group": "data-visualization",
+    "name": "Hand-Drawn Scatter Plot",
+    "mode": "standalone"
+  },
+  "mg:17a91a44-4a0d-42c3-a0fa-f9a7d0613fe5": {
+    "group": "animated-headline",
+    "name": "Type emphasis animation",
+    "mode": "overlay"
+  },
+  "mg:19f4b9ff-8768-4c87-8e94-a5e5a9569cd7": {
+    "group": "scene",
+    "name": "Black Friday (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:1a4cd0c3-ba36-4457-8428-49e57c61292f": {
+    "group": "data-visualization",
+    "name": "Hand-Drawn Stack Chart",
+    "mode": "standalone"
+  },
+  "mg:1afea496-4002-4a6e-9a22-2e8da948f086": {
+    "group": "animated-headline",
+    "name": "Tech Trends 2026 \u00b7 Chapter Title Card",
+    "mode": "overlay"
+  },
+  "mg:1b06459e-b43f-4a46-9e0f-dd3f67202373": {
+    "group": "lower-third",
+    "name": "Photo Lower Third",
+    "mode": "overlay"
+  },
+  "mg:1b401c0b-0bd3-47e0-a64f-93f470e2fb6c": {
+    "group": "data-visualization",
+    "name": "Group Project \u00b7 Data Chart",
+    "mode": "standalone"
+  },
+  "mg:1bdbddfd-60bc-4fb3-ab57-c8a6427777ae": {
+    "group": "animated-headline",
+    "name": "Black Title - Box Title",
+    "mode": "overlay"
+  },
+  "mg:1c49b2f1-3dce-4953-afd1-674ae0a285e8": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Monthly Targets",
+    "mode": "standalone"
+  },
+  "mg:1d52fd05-95dc-4cee-b7ea-4ffff59b6f2d": {
+    "group": "data-visualization",
+    "name": "Pie chart animation",
+    "mode": "standalone"
+  },
+  "mg:1ed40a68-6303-427a-94f9-5197a0af7869": {
+    "group": "animated-headline",
+    "name": "Location Title Card",
+    "mode": "overlay"
+  },
+  "mg:200c97a4-3958-4074-ba27-1080eb91a5ce": {
+    "group": "animated-headline",
+    "name": "Dark Tech \u00b7 Chapter Title Card",
+    "mode": "overlay"
+  },
+  "mg:2063446e-f68f-4284-ae99-aefd13bd4824": {
+    "group": "animated-headline",
+    "name": "Paper Chapter Title",
+    "mode": "overlay"
+  },
+  "mg:207da43b-d3e8-4f05-81b9-25fbe97c50f4": {
+    "group": "scene",
+    "name": "Creative Watercolor \u00b7 Universal Anchor",
+    "mode": "standalone"
+  },
+  "mg:23f4a551-32fa-4cf7-ae35-abaa9c3d093c": {
+    "group": "data-visualization",
+    "name": "Timeline Progress Bar",
+    "mode": "standalone"
+  },
+  "mg:243aa8dd-9cd9-41ac-8972-05d2e505f036": {
+    "group": "animated-headline",
+    "name": "Chapter Title Card \u00b7 Business Overview",
+    "mode": "overlay"
+  },
+  "mg:264faf42-2010-4812-94c6-b3c389204815": {
+    "group": "data-visualization",
+    "name": "Reconstruction Era \u00b7 Data Chart",
+    "mode": "standalone"
+  },
+  "mg:26c175c6-f05d-4370-913a-c63b15b05314": {
+    "group": "data-visualization",
+    "name": "Line Chart - Website Traffic",
+    "mode": "standalone"
+  },
+  "mg:2995a5a5-7240-4c9a-8528-c167b8dce239": {
+    "group": "animated-headline",
+    "name": "Breaking News Title Card",
+    "mode": "overlay"
+  },
+  "mg:29c9bddc-0e29-4665-bc2a-bf966aeaac6b": {
+    "group": "scene",
+    "name": "Creative Watercolor \u00b7 Company Introduction",
+    "mode": "standalone"
+  },
+  "mg:2b8c54b0-3429-481b-8dcd-dbbe3acd8f03": {
+    "group": "data-visualization",
+    "name": "Revenue counter stat reveal overlay",
+    "mode": "standalone"
+  },
+  "mg:2c38ab81-0d44-485f-9981-a3e36ef785b6": {
+    "group": "animated-headline",
+    "name": "Group Project \u00b7 Chapter Title Card",
+    "mode": "overlay"
+  },
+  "mg:2e4c55aa-3c66-49b9-9b24-bd85d03e58a4": {
+    "group": "talking-head",
+    "name": "Bullet Points Overlay - Navy",
+    "mode": "overlay"
+  },
+  "mg:30ff329c-f4cc-49cf-afae-8c98299039f5": {
+    "group": "lower-third",
+    "name": "Takeaway lower-third overlay (baked)",
+    "mode": "overlay"
+  },
+  "mg:323a20f6-e2d2-4efb-8053-ec3e315fc6ec": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Chapter Three: Boundaries",
+    "mode": "standalone"
+  },
+  "mg:32da30ba-83e3-43df-94f6-0f62e996a815": {
+    "group": "scene",
+    "name": "Timeline \u00b7 Company Milestones",
+    "mode": "standalone"
+  },
+  "mg:33e13fa9-76d1-4483-94dc-e3f1217c0f1f": {
+    "group": "scene",
+    "name": "Art Deco Newsletter (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:34151422-9674-4a31-a2a7-ade3932e0aef": {
+    "group": "talking-head",
+    "name": "News info card",
+    "mode": "overlay"
+  },
+  "mg:347681ff-bc76-452c-814b-4e82d4e5d255": {
+    "group": "transition",
+    "name": "Community Stats Title Transition",
+    "mode": "overlay"
+  },
+  "mg:3515f6e1-019d-408d-9396-59cdea42abb1": {
+    "group": "talking-head",
+    "name": "Bullet Points Overlay - Dark Neon",
+    "mode": "overlay"
+  },
+  "mg:3554d937-05c5-4ffb-835d-aa8db1a48ace": {
+    "group": "animated-headline",
+    "name": "Hand-Drawn List Overlay",
+    "mode": "overlay"
+  },
+  "mg:364c0562-4e3a-4ca6-8f1a-7be3f582d73c": {
+    "group": "data-visualization",
+    "name": "Bold Typography Impact (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:366dffd3-b6f4-4e47-a05c-37921e5b2852": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Chapter Two: Acceptance",
+    "mode": "standalone"
+  },
+  "mg:388494bf-f1c7-4031-add5-0bb27c2f0b4a": {
+    "group": "scene",
+    "name": "Colorful Inspiration (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:38bd86e5-2f30-46f7-ade8-1a9711220f0d": {
+    "group": "data-visualization",
+    "name": "Hand-Drawn Line Chart",
+    "mode": "standalone"
+  },
+  "mg:3cc81aaa-2429-4be0-acc1-5e39dd946836": {
+    "group": "scene",
+    "name": "Creative Watercolor \u00b7 Timeline",
+    "mode": "standalone"
+  },
+  "mg:3ce620cb-4199-45cc-984a-6cefe31727c2": {
+    "group": "scene",
+    "name": "Group Project \u00b7 Universal Anchor",
+    "mode": "standalone"
+  },
+  "mg:3dde3474-65a5-4e46-b8f4-9717bc3fbf21": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Free Challenge CTA",
+    "mode": "standalone"
+  },
+  "mg:3e399f3e-d0f3-4bfd-a4e7-304f32d0dfd9": {
+    "group": "data-visualization",
+    "name": "Donut Chart - Regional Sales",
+    "mode": "standalone"
+  },
+  "mg:3f1510e3-5908-46ac-87f4-1714a57671f0": {
+    "group": "scene",
+    "name": "eCommerce Business (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:408fe497-5d7c-4301-b0dc-008fa2a0fcf2": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Chapter One: Awareness",
+    "mode": "standalone"
+  },
+  "mg:4103210c-e3ee-4589-8626-307036bc61a3": {
+    "group": "scene",
+    "name": "Work-Life (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:4109203d-775b-4a3c-8f35-7f5a53e1a7b6": {
+    "group": "data-visualization",
+    "name": "Bold Typography Aesthetic (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:435ca688-a7aa-4b5a-ac7b-d6994b2cbe36": {
+    "group": "animated-headline",
+    "name": "Scrolling Text Ticker",
+    "mode": "overlay"
+  },
+  "mg:442ab610-d550-44e7-901a-aa5d23fef8a9": {
+    "group": "scene",
+    "name": "AI video script builder",
+    "mode": "standalone"
+  },
+  "mg:4444d0ce-ac02-4831-ad25-dd90b6aea350": {
+    "group": "scene",
+    "name": "Group Project \u00b7 Timeline",
+    "mode": "standalone"
+  },
+  "mg:452d340f-f4f4-4747-bec6-018cf639d10e": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Category Sales",
+    "mode": "standalone"
+  },
+  "mg:476fed54-d5de-4a5d-85ce-b9c12dc15abb": {
+    "group": "talking-head",
+    "name": "Name card animation",
+    "mode": "overlay"
+  },
+  "mg:4792b7a4-126f-48ac-9a0c-7dfcd9a2891b": {
+    "group": "talking-head",
+    "name": "Bullet Points Overlay - Japanese Pastel",
+    "mode": "overlay"
+  },
+  "mg:47caa17c-0e24-4447-b549-766163e8efe0": {
+    "group": "animated-headline",
+    "name": "Countdown Timer Title Card",
+    "mode": "overlay"
+  },
+  "mg:49756343-72e4-48aa-8a3d-cc66975d3435": {
+    "group": "data-visualization",
+    "name": "Stat Title Card",
+    "mode": "standalone"
+  },
+  "mg:49e0b581-862b-42fc-bb6b-a17d0c3d1668": {
+    "group": "animated-headline",
+    "name": "Chapter title card \u00b7 icon + letter-by-letter reveal with motion blur exit",
+    "mode": "overlay"
+  },
+  "mg:4a1c2bc0-9798-4ef4-bbf9-0517cc5ca787": {
+    "group": "scene",
+    "name": "Group Project \u00b7 Team Members",
+    "mode": "standalone"
+  },
+  "mg:4de08f53-df3a-47ed-bd45-e541386b27fa": {
+    "group": "data-visualization",
+    "name": "Finance Explainer \u00b7 Poll Card Progress Bars",
+    "mode": "standalone"
+  },
+  "mg:4dfa6822-7089-4908-a4e5-3e4d5720f2df": {
+    "group": "animated-headline",
+    "name": "Question mark animation",
+    "mode": "overlay"
+  },
+  "mg:5293af51-b9e1-4dab-88b9-d9a49b1dbf3a": {
+    "group": "animated-headline",
+    "name": "Typewriter Chapter Title",
+    "mode": "overlay"
+  },
+  "mg:53dd0f34-fa25-4999-b317-5122f11d258c": {
+    "group": "data-visualization",
+    "name": "Revenue counter stat reveal overlay",
+    "mode": "standalone"
+  },
+  "mg:588b4fb1-6178-4e49-a8f9-42e947c0e4fc": {
+    "group": "scene",
+    "name": "Tech Trends 2026 \u00b7 Company Introduction",
+    "mode": "standalone"
+  },
+  "mg:58b32a8f-8d9e-4521-85d6-277dfb37fd68": {
+    "group": "scene",
+    "name": "Vertical timeline animation",
+    "mode": "standalone"
+  },
+  "mg:5957f338-1913-4571-8f5d-07304f691bec": {
+    "group": "scene",
+    "name": "Tech Trends 2026 \u00b7 Team Members",
+    "mode": "standalone"
+  },
+  "mg:597bbdd4-06bf-4a2e-a064-76a72e303382": {
+    "group": "data-visualization",
+    "name": "Bold Typography (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:5a14be9d-3155-4519-b2c3-0974ee1e7006": {
+    "group": "lower-third",
+    "name": "Lower Third 03 - Vertical Bar",
+    "mode": "overlay"
+  },
+  "mg:5a3d3074-e947-454c-be17-61763d195186": {
+    "group": "animated-headline",
+    "name": "Minimal Gradient \u00b7 Chapter Title Card",
+    "mode": "overlay"
+  },
+  "mg:5e015143-44fa-4cc4-bb04-f692e011a1ee": {
+    "group": "data-visualization",
+    "name": "Donut Chart - Market Share",
+    "mode": "standalone"
+  },
+  "mg:5e58a6dd-e2f0-49bd-8377-9dd352bd2aac": {
+    "group": "data-visualization",
+    "name": "Median Age Bar Chart - Speckled Paper Texture with Growing Bars",
+    "mode": "standalone"
+  },
+  "mg:614fbd3c-90b1-4e2b-b52d-e78876757b4b": {
+    "group": "animated-headline",
+    "name": "Quote card slide-in with word-by-word reveal",
+    "mode": "overlay"
+  },
+  "mg:61b838f2-a46c-4118-91e4-1c2d61e5b184": {
+    "group": "animated-headline",
+    "name": "MindSpace \u00b7 Quote Card",
+    "mode": "overlay"
+  },
+  "mg:62cceb8b-a33f-45b0-a5ff-2a2be3fe2107": {
+    "group": "animated-headline",
+    "name": "Skewed Chapter Label",
+    "mode": "overlay"
+  },
+  "mg:630caca9-93c5-459c-bae6-6c0bd0338124": {
+    "group": "data-visualization",
+    "name": "MindSpace \u00b7 Ribbon Statement",
+    "mode": "standalone"
+  },
+  "mg:63ea06e3-3c00-4a22-920d-5b7e8df2b21b": {
+    "group": "lower-third",
+    "name": "Hand-Drawn Paper Lower Third",
+    "mode": "overlay"
+  },
+  "mg:6439d0c9-4297-4d3c-9b07-3132668de166": {
+    "group": "scene",
+    "name": "Creative Watercolor \u00b7 Team Members",
+    "mode": "standalone"
+  },
+  "mg:64a9ecbd-cf02-434f-8a36-f2567d061b18": {
+    "group": "data-visualization",
+    "name": "MindSpace \u00b7 Number Counter",
+    "mode": "standalone"
+  },
+  "mg:659cd252-7419-45d5-bbf1-3f6253f12811": {
+    "group": "animated-headline",
+    "name": "Black Title - Character Cascade",
+    "mode": "overlay"
+  },
+  "mg:6cb35207-77ab-4538-8b60-9fe32f493460": {
+    "group": "animated-headline",
+    "name": "Creative Watercolor \u00b7 Chapter Title Card",
+    "mode": "overlay"
+  },
+  "mg:6cdf1268-c279-4c5d-a540-3f59501fbe0d": {
+    "group": "data-visualization",
+    "name": "Hand-Drawn Radar Chart",
+    "mode": "standalone"
+  },
+  "mg:6ce4db2a-66d0-4c28-b869-6227800d8fa9": {
+    "group": "scene",
+    "name": "Tech Trends 2026 \u00b7 Timeline",
+    "mode": "standalone"
+  },
+  "mg:6d14754c-1e8a-4920-85ff-953203b42afe": {
+    "group": "data-visualization",
+    "name": "Line Chart - App Performance",
+    "mode": "standalone"
+  },
+  "mg:6d5ae7e6-e458-40ef-8633-383bfc0e8279": {
+    "group": "animated-headline",
+    "name": "Finance Explainer \u00b7 Chapter Title Card (Light)",
+    "mode": "overlay"
+  },
+  "mg:6d784a29-b0d8-4228-8489-b0f75bf34c0e": {
+    "group": "scene",
+    "name": "Company Introduction \u00b7 Split Layout",
+    "mode": "standalone"
+  },
+  "mg:6e2cda87-034d-4a76-8fd5-1f0bea0d6b00": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Weekly Growth Rate",
+    "mode": "standalone"
+  },
+  "mg:6f06cbe0-4bd3-4382-91cd-e8d6c01a155a": {
+    "group": "data-visualization",
+    "name": "Shopping Tips Animation",
+    "mode": "standalone"
+  },
+  "mg:6fba5c4c-4003-41c3-b1ea-3482b1214293": {
+    "group": "data-visualization",
+    "name": "Data visualization animation",
+    "mode": "standalone"
+  },
+  "mg:73711b77-044d-46c6-944b-007e145e9f81": {
+    "group": "scene",
+    "name": "1920s Cultural (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:74444c9b-b846-496e-a5d9-e8e1c5887b95": {
+    "group": "data-visualization",
+    "name": "Line Chart - Growth Trend",
+    "mode": "standalone"
+  },
+  "mg:751adbfe-0a1d-4d9d-97d5-21d050c75442": {
+    "group": "animated-headline",
+    "name": "Letter drop title \u00b7 HOW DO YOU DIFFERENTIATE",
+    "mode": "overlay"
+  },
+  "mg:75dae426-6c04-4ffd-9de5-9a4c5959d87c": {
+    "group": "scene",
+    "name": "Minimal Gradient \u00b7 Timeline",
+    "mode": "standalone"
+  },
+  "mg:76002b44-e277-4db9-80ca-a5c9e0cb15f3": {
+    "group": "scene",
+    "name": "Team Members \u00b7 Leadership Grid",
+    "mode": "standalone"
+  },
+  "mg:77c25412-0768-4c6f-a56d-3d78b5481ff0": {
+    "group": "scene",
+    "name": "Group Project \u00b7 Company Introduction",
+    "mode": "standalone"
+  },
+  "mg:798fa1a8-771d-4c97-b900-8a9004266304": {
+    "group": "data-visualization",
+    "name": "Line Chart - Monthly Active Users",
+    "mode": "standalone"
+  },
+  "mg:79b030e8-cd48-4065-8beb-4cd3644ab9fe": {
+    "group": "talking-head",
+    "name": "Bullet Points Overlay - Soft Coral",
+    "mode": "overlay"
+  },
+  "mg:7c576ae9-ee31-4727-ad3b-b71891bc3e21": {
+    "group": "animated-headline",
+    "name": "Cinematic Welcome Screen",
+    "mode": "standalone"
+  },
+  "mg:7c8eb54a-f237-4334-b6ba-c55421c3d35a": {
+    "group": "data-visualization",
+    "name": "Tip List Title Card",
+    "mode": "standalone"
+  },
+  "mg:7d205758-dac2-4df5-9735-7ad781d792af": {
+    "group": "data-visualization",
+    "name": "Bar chart growth animation",
+    "mode": "standalone"
+  },
+  "mg:7e255237-89e4-40c7-b7f2-bc9c6acfb934": {
+    "group": "scene",
+    "name": "Minimal Gradient \u00b7 Company Introduction",
+    "mode": "standalone"
+  },
+  "mg:7e87da3a-f175-4c83-bf8b-e59e4ba24269": {
+    "group": "animated-headline",
+    "name": "Reconstruction Era \u00b7 Chapter Title Card",
+    "mode": "overlay"
+  },
+  "mg:7e9f53fa-3036-47a6-a27f-48acf2e49e48": {
+    "group": "animated-headline",
+    "name": "Principle card \u00b7 dot background, text left-slide",
+    "mode": "overlay"
+  },
+  "mg:7ec411f4-9c96-49b5-86b1-1685a81b7d82": {
+    "group": "animated-headline",
+    "name": "News Broadcast Title Card",
+    "mode": "overlay"
+  },
+  "mg:7ef378f4-bbee-4529-8e79-30d5591e3017": {
+    "group": "data-visualization",
+    "name": "Coordinates Weather Dashboard",
+    "mode": "standalone"
+  },
+  "mg:7f1570f1-c211-4143-b15d-76849729d786": {
+    "group": "scene",
+    "name": "Search Interface Simulator",
+    "mode": "standalone"
+  },
+  "mg:7fa3108f-346f-42ba-b707-b15e8282fe6e": {
+    "group": "animated-headline",
+    "name": "Quote Title Card",
+    "mode": "overlay"
+  },
+  "mg:82876903-b57c-44dd-95cf-e5482749b399": {
+    "group": "data-visualization",
+    "name": "Bar chart growth animation",
+    "mode": "standalone"
+  },
+  "mg:82a91144-3342-4599-8fc0-a0b02f5d3933": {
+    "group": "data-visualization",
+    "name": "Pie Chart - Market Segments",
+    "mode": "standalone"
+  },
+  "mg:82cf935e-d02a-496b-bad3-12a3876328a9": {
+    "group": "animated-headline",
+    "name": "Generation Two \u00b7 chapter title card",
+    "mode": "overlay"
+  },
+  "mg:8303fddb-dba0-474b-a1cc-58f40728482b": {
+    "group": "talking-head",
+    "name": "Numbered Talking Head Overlay",
+    "mode": "overlay"
+  },
+  "mg:83a77388-8670-4df0-bd5e-b4e3b59c92ce": {
+    "group": "talking-head",
+    "name": "Bullet Points Overlay",
+    "mode": "overlay"
+  },
+  "mg:847102e7-ec7f-4c4c-ad8a-f015f5b31fc7": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Department Headcount",
+    "mode": "standalone"
+  },
+  "mg:847b9656-7989-42c6-ab6a-87a8efe0a20a": {
+    "group": "talking-head",
+    "name": "Numbered pebble-badge list with word reveal",
+    "mode": "overlay"
+  },
+  "mg:85d7e708-1806-4f49-9bf2-f6e078f54129": {
+    "group": "scene",
+    "name": "Reconstruction Era \u00b7 Universal Anchor",
+    "mode": "standalone"
+  },
+  "mg:86b95e5b-18d1-4074-9dbc-22229237a8ee": {
+    "group": "data-visualization",
+    "name": "Retention Graph Card \u00b7 White Luminance Variant",
+    "mode": "standalone"
+  },
+  "mg:8744f05e-4976-4430-a14e-85a167301c14": {
+    "group": "callout",
+    "name": "Dark Tech \u00b7 Callout Tag",
+    "mode": "overlay"
+  },
+  "mg:874f586e-280e-4ea1-b224-a2213ca3c25e": {
+    "group": "animated-headline",
+    "name": "Typewriter indicator animation",
+    "mode": "overlay"
+  },
+  "mg:8833541d-1d2a-4281-bec2-9139e3d9c6aa": {
+    "group": "animated-headline",
+    "name": "Celebrity Quote Flashcards",
+    "mode": "overlay"
+  },
+  "mg:893c85e4-940f-4cbc-b0fc-2db3a2f48392": {
+    "group": "animated-headline",
+    "name": "Story Quote Card",
+    "mode": "overlay"
+  },
+  "mg:8963b40a-b5b0-4076-8831-e1e227a9a777": {
+    "group": "lower-third",
+    "name": "Lower Third - Warm Editorial",
+    "mode": "overlay"
+  },
+  "mg:8a36f4ee-a5b8-435e-bfad-bd8e91820c9e": {
+    "group": "animated-headline",
+    "name": "Event Opener Screen",
+    "mode": "overlay"
+  },
+  "mg:8aedc1d6-c5c8-44f0-9f3d-9ed78fd55f69": {
+    "group": "scene",
+    "name": "Dark Tech \u00b7 Feature Showcase",
+    "mode": "standalone"
+  },
+  "mg:8f195239-642e-44fa-aa03-7de513e56ab4": {
+    "group": "data-visualization",
+    "name": "Score Title Card",
+    "mode": "standalone"
+  },
+  "mg:924424d1-3f6d-4693-819c-c0cfae1aaf11": {
+    "group": "data-visualization",
+    "name": "Retention Graph",
+    "mode": "standalone"
+  },
+  "mg:924f80bf-9391-405e-8307-7a9bd628e208": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Topic Menu",
+    "mode": "standalone"
+  },
+  "mg:935cd0e3-39a1-4b7d-bc0e-90145cc98cd2": {
+    "group": "animated-headline",
+    "name": "Gradient Layered Text Page",
+    "mode": "overlay"
+  },
+  "mg:97d3b441-1916-48bc-a11c-9af4ff6fb0be": {
+    "group": "data-visualization",
+    "name": "Pie Chart - Resource Allocation",
+    "mode": "standalone"
+  },
+  "mg:988db173-b9f1-484e-bbed-9e33c238ff4a": {
+    "group": "animated-headline",
+    "name": "White bold serif text slide-in reveal animation",
+    "mode": "overlay"
+  },
+  "mg:99e8292a-f939-469e-82c8-3ff5334ae41b": {
+    "group": "data-visualization",
+    "name": "Dark Tech \u00b7 Spec Sheet",
+    "mode": "standalone"
+  },
+  "mg:9b186c75-5a70-429d-bcfb-a09805172ef9": {
+    "group": "data-visualization",
+    "name": "Donut Chart - Budget Allocation",
+    "mode": "standalone"
+  },
+  "mg:9be0ad20-a161-485b-854f-2695a8710123": {
+    "group": "animated-headline",
+    "name": "Manychat-style card slide-up with text mask reveal",
+    "mode": "overlay"
+  },
+  "mg:9c22e1ef-0735-46a9-9e63-c4f276aa6592": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Chapter Five: Growth",
+    "mode": "standalone"
+  },
+  "mg:9c9d88f8-9123-4a5a-8236-cbeca6925318": {
+    "group": "animated-headline",
+    "name": "Reconstruction Era \u00b7 Highlight Quote",
+    "mode": "overlay"
+  },
+  "mg:9d11fc67-dc78-4d78-b797-f0d76c816858": {
+    "group": "data-visualization",
+    "name": "Savings Plan Sidebar",
+    "mode": "standalone"
+  },
+  "mg:9d2bedfe-7840-4bfa-80d4-7e27074071bc": {
+    "group": "animated-headline",
+    "name": "Community Welcome Screen",
+    "mode": "overlay"
+  },
+  "mg:9e4ffbcc-ec05-4a3b-b54f-0ffe7f571efd": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Sales by Region",
+    "mode": "standalone"
+  },
+  "mg:9e649199-8bda-434b-a208-862e88829668": {
+    "group": "scene",
+    "name": "Steps for Studying (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:9f4d7811-0ee5-4b92-b8cb-35e980edf8ac": {
+    "group": "scene",
+    "name": "Dark Tech \u00b7 Comparison Table",
+    "mode": "standalone"
+  },
+  "mg:a2abdfc4-c794-4224-b89a-07c0f4009129": {
+    "group": "lower-third",
+    "name": "Speaker Intro Card",
+    "mode": "overlay"
+  },
+  "mg:a456f6df-9683-4ff9-b4be-d80208b92d16": {
+    "group": "data-visualization",
+    "name": "Pie Chart - User Age Distribution",
+    "mode": "standalone"
+  },
+  "mg:a6e86e59-c544-4ee5-8c49-e8bfed68712b": {
+    "group": "scene",
+    "name": "Retro Decode (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:a73aa354-9e8c-459a-a94a-78b0547d9a67": {
+    "group": "animated-headline",
+    "name": "Dark cinematic chapter title card \u00b7 \"Number 3 / TONE\"",
+    "mode": "overlay"
+  },
+  "mg:a75ac7ba-db04-4266-93b9-9ebd0614dc06": {
+    "group": "scene",
+    "name": "Finance Explainer \u00b7 Chapter Marker Notebook",
+    "mode": "standalone"
+  },
+  "mg:a7b5e885-25ae-4970-9d5e-d451e9d8da7a": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Monthly Sales",
+    "mode": "standalone"
+  },
+  "mg:a8881761-23dc-4cb7-ac6e-11aa29aa6df7": {
+    "group": "lower-third",
+    "name": "Editorial Lower Third Card",
+    "mode": "overlay"
+  },
+  "mg:a9f9348f-eb15-4064-b5d8-f164dd82cb9b": {
+    "group": "talking-head",
+    "name": "Glowing Ring \u00b7 bullet list reveal",
+    "mode": "overlay"
+  },
+  "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117": {
+    "group": "animated-headline",
+    "name": "Keyword typing animation",
+    "mode": "overlay"
+  },
+  "mg:ab423e37-dbc8-4e05-944a-8f0a1895332e": {
+    "group": "animated-headline",
+    "name": "Keyword Roller",
+    "mode": "overlay"
+  },
+  "mg:afe39099-fba4-4b59-ad48-31a2bf55bc61": {
+    "group": "animated-headline",
+    "name": "Black Title - Subtitle Line",
+    "mode": "overlay"
+  },
+  "mg:b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e": {
+    "group": "data-visualization",
+    "name": "Article Card",
+    "mode": "standalone"
+  },
+  "mg:b18138db-db81-4e97-8eec-30e69ca071b3": {
+    "group": "data-visualization",
+    "name": "Finance Explainer \u00b7 Bar Chart Diverging Animated",
+    "mode": "standalone"
+  },
+  "mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7": {
+    "group": "lower-third",
+    "name": "Lower Third - Ball Swipe Typewriter Reveal",
+    "mode": "overlay"
+  },
+  "mg:b5cb1e75-4e94-4f37-b5c6-4c309320b2bd": {
+    "group": "scene",
+    "name": "Minimal Gradient \u00b7 Team Members",
+    "mode": "standalone"
+  },
+  "mg:b6ed6fcb-f11c-4209-8f45-9217ccb9d03c": {
+    "group": "lower-third",
+    "name": "Divided Name Lower Third",
+    "mode": "overlay"
+  },
+  "mg:b820ad1e-f2e5-4a49-93de-28add26db506": {
+    "group": "lower-third",
+    "name": "Lower Third - Minimal Flat",
+    "mode": "overlay"
+  },
+  "mg:b90365b4-68f6-4de6-9d79-96f6bb9f90e4": {
+    "group": "animated-headline",
+    "name": "Bold Glitch Title",
+    "mode": "overlay"
+  },
+  "mg:bbab918f-c597-4b24-a39e-db2641ae84d3": {
+    "group": "scene",
+    "name": "Digital Revolution (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:bf565cad-9797-470c-909a-e91e5f5ba0a8": {
+    "group": "animated-headline",
+    "name": "X Quote Card",
+    "mode": "overlay"
+  },
+  "mg:c1d4287a-a6b4-4710-a1dd-bc6420554923": {
+    "group": "data-visualization",
+    "name": "Tech Trends 2026 \u00b7 Data Chart",
+    "mode": "standalone"
+  },
+  "mg:c206d9e8-7cc6-428f-a030-65f5758641a5": {
+    "group": "data-visualization",
+    "name": "Line Chart - Temperature Change",
+    "mode": "standalone"
+  },
+  "mg:c430c730-8ff2-4a4b-86af-230563431c49": {
+    "group": "data-visualization",
+    "name": "Line Chart - Sales Trend",
+    "mode": "standalone"
+  },
+  "mg:c480c5c8-9812-49ab-a04b-1dfef0405aa8": {
+    "group": "animated-headline",
+    "name": "Alert Card",
+    "mode": "overlay"
+  },
+  "mg:c63df7ef-fc63-491b-ae4b-30a34d88d8ae": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Quarterly Revenue Comparison",
+    "mode": "standalone"
+  },
+  "mg:c6508fa2-0507-45af-b0a4-9859f49fec0d": {
+    "group": "data-visualization",
+    "name": "Sales Counter Dashboard",
+    "mode": "standalone"
+  },
+  "mg:c70deeb4-4dbd-4b99-b755-ef391932da88": {
+    "group": "animated-headline",
+    "name": "Paper texture text pop-up animation",
+    "mode": "overlay"
+  },
+  "mg:c77f1306-07a0-400c-aa05-303538c87ea0": {
+    "group": "scene",
+    "name": "Chapter overview page \u00b7 4-part grid",
+    "mode": "standalone"
+  },
+  "mg:c8675840-2115-4060-be44-0d6be2fc8827": {
+    "group": "animated-headline",
+    "name": "Dial Chapter Card",
+    "mode": "overlay"
+  },
+  "mg:c987c3d3-e85b-40cf-adca-44ca22b6215a": {
+    "group": "animated-headline",
+    "name": "Minimal Zoom Title Card",
+    "mode": "overlay"
+  },
+  "mg:ca1b1b60-d036-4dfb-a02c-1b511a45a27f": {
+    "group": "scene",
+    "name": "Tech Trends 2026 \u00b7 Universal Anchor",
+    "mode": "standalone"
+  },
+  "mg:ca391141-ac35-4672-a2ab-90980ddae765": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Annual Sales",
+    "mode": "standalone"
+  },
+  "mg:cc793049-2b5e-4e06-b952-9834524bb169": {
+    "group": "animated-headline",
+    "name": "Golden Chapter Card",
+    "mode": "overlay"
+  },
+  "mg:ccbf5be2-d5a7-45f5-835a-016ad845cc33": {
+    "group": "data-visualization",
+    "name": "Progress Bar Title Card",
+    "mode": "standalone"
+  },
+  "mg:ce7beafd-29bf-45cd-aa55-4e51346bfef6": {
+    "group": "scene",
+    "name": "MindSpace \u00b7 Chapter Four: Healing",
+    "mode": "standalone"
+  },
+  "mg:d03ead86-a81b-4638-98d3-2fae21c1715b": {
+    "group": "data-visualization",
+    "name": "Bar Chart - Monthly User Growth",
+    "mode": "standalone"
+  },
+  "mg:d2154a1c-35fa-4685-bbe6-e577adab14bb": {
+    "group": "data-visualization",
+    "name": "MindSpace \u00b7 Weekly Progress Bar Chart",
+    "mode": "standalone"
+  },
+  "mg:d466a3cb-a87f-4bf1-9da2-a074d9c4ef6f": {
+    "group": "animated-headline",
+    "name": "Red Passion Chapter Card",
+    "mode": "overlay"
+  },
+  "mg:d490ac7f-2e06-469d-ab59-0584094ac5da": {
+    "group": "animated-headline",
+    "name": "MindSpace \u00b7 Kinetic Title Reveal",
+    "mode": "overlay"
+  },
+  "mg:d82c1bd4-4654-4f92-809d-32eba00a88f0": {
+    "group": "data-visualization",
+    "name": "Benchmark Score Comparison",
+    "mode": "standalone"
+  },
+  "mg:d8ed2e4b-8b7e-4b4d-8942-7ac0c4b7800a": {
+    "group": "data-visualization",
+    "name": "Creative Watercolor \u00b7 Data Chart",
+    "mode": "standalone"
+  },
+  "mg:d9970c80-3703-4aa6-a4b1-882d7ce0e906": {
+    "group": "scene",
+    "name": "Chapter page number icon animation",
+    "mode": "standalone"
+  },
+  "mg:dbbdb754-7b3f-49c9-afd6-c4fea2afeec3": {
+    "group": "lower-third",
+    "name": "Reconstruction Era \u00b7 Lower Third Name Tag",
+    "mode": "overlay"
+  },
+  "mg:dcdf9f3a-2878-4788-af40-69007b040f8c": {
+    "group": "talking-head",
+    "name": "Principle card with diagonal band grow animation",
+    "mode": "overlay"
+  },
+  "mg:dd96bb2f-ec3c-466b-84b6-23c5735339b7": {
+    "group": "data-visualization",
+    "name": "Data Chart \u00b7 Investment Portfolio Allocation",
+    "mode": "standalone"
+  },
+  "mg:dde936b2-bdc0-411d-800e-9fbfc34e3827": {
+    "group": "lower-third",
+    "name": "Takeaway lower-third overlay",
+    "mode": "overlay"
+  },
+  "mg:dfda4ffe-ab11-4da3-94e7-963a41d79fb4": {
+    "group": "animated-headline",
+    "name": "Editorial Title Card",
+    "mode": "overlay"
+  },
+  "mg:e0d468df-601e-4ac6-befe-9870696b4f2c": {
+    "group": "data-visualization",
+    "name": "Fruit Shopping Tips",
+    "mode": "standalone"
+  },
+  "mg:e7d1fceb-4526-42bc-b8a7-fec4407e5a51": {
+    "group": "lower-third",
+    "name": "Stock Market lower-third banner animation",
+    "mode": "overlay"
+  },
+  "mg:e816057d-bd49-4a82-880c-d4555a9c1dce": {
+    "group": "talking-head",
+    "name": "Talking Head Keyword Card",
+    "mode": "overlay"
+  },
+  "mg:ea1d0a33-02a9-4d9e-ae44-99a4e133561c": {
+    "group": "animated-headline",
+    "name": "Modern Welcome Screen",
+    "mode": "overlay"
+  },
+  "mg:ec40c650-4d7d-476f-a891-fe4d722fdcca": {
+    "group": "scene",
+    "name": "Dark Tech \u00b7 Price Tier Panel",
+    "mode": "standalone"
+  },
+  "mg:ec5bfc1f-7826-40ad-9657-46b33ab730e6": {
+    "group": "lower-third",
+    "name": "Lower-third subtitle pop with gradient slide-up and keyword highlight",
+    "mode": "overlay"
+  },
+  "mg:ec6ac23d-85e8-4b16-9135-7665f5a03aa8": {
+    "group": "animated-headline",
+    "name": "Goal Hierarchy Chapter Page",
+    "mode": "overlay"
+  },
+  "mg:ef4231df-8e0a-43b8-9dfc-76bac9c1eeb9": {
+    "group": "animated-headline",
+    "name": "Quote Card",
+    "mode": "overlay"
+  },
+  "mg:f00fd95b-31ae-4fda-ae41-cb1bbcb4df02": {
+    "group": "animated-headline",
+    "name": "Neon Title Card",
+    "mode": "overlay"
+  },
+  "mg:f11ec59a-6c28-4b03-8dae-e9e98516547d": {
+    "group": "animated-headline",
+    "name": "Vibe Effects Title Card",
+    "mode": "overlay"
+  },
+  "mg:f3fb5e13-4727-45d2-8c1d-fb963b354a1e": {
+    "group": "data-visualization",
+    "name": "Minimal Gradient \u00b7 Data Chart",
+    "mode": "standalone"
+  },
+  "mg:f4ed16bb-209c-4f61-89ea-4eb6a6909163": {
+    "group": "callout",
+    "name": "Dark Tech \u00b7 Price Badge Popup",
+    "mode": "overlay"
+  },
+  "mg:f52a0891-8de8-4fdd-a383-3e62a8793a0f": {
+    "group": "scene",
+    "name": "Cartoon Style (style showcase)",
+    "mode": "standalone"
+  },
+  "mg:f59761bb-89af-47ae-a79a-bbe0bf1a365c": {
+    "group": "animated-headline",
+    "name": "Dual Person Title Card",
+    "mode": "overlay"
+  },
+  "mg:f7361a72-e5c6-4ed7-aebf-95fd541676d5": {
+    "group": "data-visualization",
+    "name": "Benchmark Bar Chart - Pantone Warm",
+    "mode": "standalone"
+  },
+  "mg:f767f837-0255-49c4-8f17-01a168f1f7a3": {
+    "group": "scene",
+    "name": "Minimal Gradient \u00b7 Universal Anchor",
+    "mode": "standalone"
+  },
+  "mg:f9b5adcd-fc88-4f3b-b4f2-c74befe1317e": {
+    "group": "data-visualization",
+    "name": "Pie Chart - User Sources",
+    "mode": "standalone"
+  },
+  "mg:fb80f5e4-170e-4cd0-a9da-e59829d9e8d5": {
+    "group": "talking-head",
+    "name": "Bullet Points Overlay - Y2K",
+    "mode": "overlay"
+  },
+  "mg:fc1c2614-8907-4dd4-b0ea-0ef7f272a3e0": {
+    "group": "talking-head",
+    "name": "Numbered list card \u00b7 4 items with circle stroke animation",
+    "mode": "overlay"
+  },
+  "mg:kb-beige-grid": {
+    "group": "scene",
+    "name": "Talking head \u00b7 beige grid (landscape)",
+    "mode": "standalone"
+  },
+  "mg:kb-chalkboard": {
+    "group": "scene",
+    "name": "Talking head \u00b7 chalkboard (landscape)",
+    "mode": "standalone"
+  },
+  "mg:kb-collage-split": {
+    "group": "scene",
+    "name": "Talking head \u00b7 side-panel collage (landscape)",
+    "mode": "standalone"
+  },
+  "mg:kb-cream-window": {
+    "group": "scene",
+    "name": "Talking head \u00b7 cream instant photo (portrait)",
+    "mode": "standalone"
+  },
+  "mg:kb-kraft-corner": {
+    "group": "scene",
+    "name": "Talking head \u00b7 kraft round window (portrait)",
+    "mode": "standalone"
+  },
+  "mg:kb-latte-lines": {
+    "group": "scene",
+    "name": "Talking head \u00b7 latte lined paper (landscape)",
+    "mode": "standalone"
+  },
+  "mg:kb-parchment": {
+    "group": "scene",
+    "name": "Talking head \u00b7 parchment (landscape)",
+    "mode": "standalone"
+  },
+  "mg:kb-split-dots": {
+    "group": "scene",
+    "name": "Talking head \u00b7 dot-grid 50/50 (portrait)",
+    "mode": "standalone"
+  },
+  "mg:kb-split-note": {
+    "group": "scene",
+    "name": "Talking head \u00b7 sticky-note 50/50 (portrait)",
+    "mode": "standalone"
+  },
+  "mg:ss-before-after": {
+    "group": "scene",
+    "name": "Portrait \u00b7 before/after bar",
+    "mode": "standalone"
+  },
+  "mg:ss-big-caption": {
+    "group": "scene",
+    "name": "Portrait \u00b7 large caption bar",
+    "mode": "standalone"
+  },
+  "mg:ss-big-number": {
+    "group": "scene",
+    "name": "Portrait \u00b7 big number",
+    "mode": "standalone"
+  },
+  "mg:ss-chapter": {
+    "group": "scene",
+    "name": "Portrait \u00b7 chapter progress",
+    "mode": "standalone"
+  },
+  "mg:ss-checklist": {
+    "group": "scene",
+    "name": "Portrait \u00b7 checklist",
+    "mode": "standalone"
+  },
+  "mg:ss-cover-title": {
+    "group": "scene",
+    "name": "Portrait \u00b7 cover title",
+    "mode": "standalone"
+  },
+  "mg:ss-cta-follow": {
+    "group": "scene",
+    "name": "Portrait \u00b7 follow prompt",
+    "mode": "standalone"
+  },
+  "mg:ss-episode-badge": {
+    "group": "scene",
+    "name": "Portrait \u00b7 episode badge",
+    "mode": "standalone"
+  },
+  "mg:ss-keyword-pop": {
+    "group": "scene",
+    "name": "Portrait \u00b7 keyword pop-up",
+    "mode": "standalone"
+  },
+  "mg:ss-name-bar": {
+    "group": "scene",
+    "name": "Portrait \u00b7 name bar",
+    "mode": "standalone"
+  },
+  "mg:ss-note-sticker": {
+    "group": "scene",
+    "name": "Portrait \u00b7 sticky-note sticker",
+    "mode": "standalone"
+  },
+  "mg:ss-price-tag": {
+    "group": "scene",
+    "name": "Portrait \u00b7 price tag",
+    "mode": "standalone"
+  },
+  "mg:ss-quote-card": {
+    "group": "scene",
+    "name": "Portrait \u00b7 quote card",
+    "mode": "standalone"
+  },
+  "mg:ss-social-actions": {
+    "group": "scene",
+    "name": "Portrait \u00b7 interaction prompt",
+    "mode": "standalone"
+  },
+  "mg:ss-step-list": {
+    "group": "scene",
+    "name": "Portrait \u00b7 step bar",
+    "mode": "standalone"
+  },
+  "micro-transitions": {
+    "group": "ui-mockup",
+    "name": "Micro Transitions",
+    "mode": "standalone"
+  },
+  "mk-background": {
+    "group": "background",
+    "name": "Minimal Gradient Background",
+    "mode": "standalone"
+  },
+  "mk-callout-highlight": {
+    "group": "animated-headline",
+    "name": "Word-Sweep Highlight",
+    "mode": "overlay"
+  },
+  "mk-placeholder-grid": {
+    "group": "motion-preset",
+    "name": "Rounded Media Grid",
+    "mode": "standalone"
+  },
+  "mk-progress-stat": {
+    "group": "data-visualization",
+    "name": "Count-Up Stat Card",
+    "mode": "standalone"
+  },
+  "multiplayer-cursors": {
+    "group": "ui-mockup",
+    "name": "Multiplayer Cursors",
+    "mode": "standalone"
+  },
+  "news-ticker": {
+    "group": "lower-third",
+    "name": "News Ticker",
+    "mode": "overlay"
+  },
+  "notes-typing": {
+    "group": "animated-headline",
+    "name": "Notes Typing",
+    "mode": "overlay"
+  },
+  "notification-cascade": {
+    "group": "social",
+    "name": "Notification Cascade",
+    "mode": "overlay"
+  },
+  "number-pop-in": {
+    "group": "animated-headline",
+    "name": "Number Pop In",
+    "mode": "overlay"
+  },
+  "nyt-graph": {
+    "group": "data-visualization",
+    "name": "NYT Graph",
+    "mode": "standalone"
+  },
+  "oscilloscope-trace": {
+    "group": "data-visualization",
+    "name": "Oscilloscope Trace",
+    "mode": "standalone"
+  },
+  "oversized-cursor": {
+    "group": "ui-mockup",
+    "name": "Oversized Cursor",
+    "mode": "standalone"
+  },
+  "page-slide": {
+    "group": "ui-mockup",
+    "name": "Page Slide",
+    "mode": "standalone"
+  },
+  "panel-reveal": {
+    "group": "ui-mockup",
+    "name": "Panel Reveal",
+    "mode": "standalone"
+  },
+  "per-word-crossfade": {
+    "group": "animated-headline",
+    "name": "Per-Word Crossfade",
+    "mode": "overlay"
+  },
+  "perspective-marquee": {
+    "group": "animated-headline",
+    "name": "Perspective Marquee",
+    "mode": "overlay"
+  },
+  "product-promo": {
+    "group": "data-visualization",
+    "name": "Product Promo",
+    "mode": "standalone"
+  },
+  "push-in": {
+    "group": "visual-effect",
+    "name": "Push In",
+    "mode": "overlay"
+  },
+  "rack-focus": {
+    "group": "visual-effect",
+    "name": "Rack Focus",
+    "mode": "overlay"
+  },
+  "reddit-post": {
+    "group": "social",
+    "name": "Reddit Post Card",
+    "mode": "overlay"
+  },
+  "rgb-glitch-text": {
+    "group": "animated-headline",
+    "name": "RGB Glitch Text",
+    "mode": "overlay"
+  },
+  "ridged-burn": {
+    "group": "transition",
+    "name": "Ridged Burn",
+    "mode": "overlay"
+  },
+  "ripple-waves": {
+    "group": "transition",
+    "name": "Ripple Waves",
+    "mode": "overlay"
+  },
+  "rui:ai-generation-canvas": {
+    "group": "scene",
+    "name": "Ai generation canvas",
+    "mode": "standalone"
+  },
+  "rui:animated-bar-chart": {
+    "group": "data-visualization",
+    "name": "Animated bar chart",
+    "mode": "standalone"
+  },
+  "rui:animated-noise-grain": {
+    "group": "visual-effect",
+    "name": "Animated noise grain",
+    "mode": "overlay"
+  },
+  "rui:arrow-annotate": {
+    "group": "callout",
+    "name": "Arrow annotate",
+    "mode": "overlay"
+  },
+  "rui:audio-scrubber": {
+    "group": "data-visualization",
+    "name": "Audio scrubber",
+    "mode": "standalone"
+  },
+  "rui:aurora-bg": {
+    "group": "background",
+    "name": "Aurora bg",
+    "mode": "standalone"
+  },
+  "rui:auto-fit-title": {
+    "group": "scene",
+    "name": "Auto fit title",
+    "mode": "standalone"
+  },
+  "rui:badge-stamp": {
+    "group": "callout",
+    "name": "Badge stamp",
+    "mode": "overlay"
+  },
+  "rui:bar-chart-race": {
+    "group": "data-visualization",
+    "name": "Bar chart race",
+    "mode": "standalone"
+  },
+  "rui:bento-pan": {
+    "group": "scene",
+    "name": "Bento pan",
+    "mode": "standalone"
+  },
+  "rui:blob-morph": {
+    "group": "motion-preset",
+    "name": "Blob morph",
+    "mode": "standalone"
+  },
+  "rui:blur-focus-in": {
+    "group": "animated-headline",
+    "name": "Blur focus in",
+    "mode": "overlay"
+  },
+  "rui:blur-in": {
+    "group": "animated-headline",
+    "name": "Blur in",
+    "mode": "overlay"
+  },
+  "rui:blur-reveal": {
+    "group": "transition",
+    "name": "Blur reveal",
+    "mode": "overlay"
+  },
+  "rui:browser-flow": {
+    "group": "scene",
+    "name": "Browser flow",
+    "mode": "standalone"
+  },
+  "rui:bubble-chart-pack": {
+    "group": "data-visualization",
+    "name": "Bubble chart pack",
+    "mode": "standalone"
+  },
+  "rui:calendar-month-fill": {
+    "group": "scene",
+    "name": "Calendar month fill",
+    "mode": "standalone"
+  },
+  "rui:callout-spotlight": {
+    "group": "scene",
+    "name": "Callout spotlight",
+    "mode": "standalone"
+  },
+  "rui:candlestick-chart": {
+    "group": "data-visualization",
+    "name": "Candlestick chart",
+    "mode": "standalone"
+  },
+  "rui:caption-bumper": {
+    "group": "scene",
+    "name": "Caption bumper",
+    "mode": "standalone"
+  },
+  "rui:caption-emoji-beat": {
+    "group": "data-visualization",
+    "name": "Caption emoji beat",
+    "mode": "standalone"
+  },
+  "rui:caption-highlight": {
+    "group": "data-visualization",
+    "name": "Caption highlight",
+    "mode": "standalone"
+  },
+  "rui:caption-scene": {
+    "group": "data-visualization",
+    "name": "Caption scene",
+    "mode": "standalone"
+  },
+  "rui:changelog-entry": {
+    "group": "scene",
+    "name": "Changelog entry",
+    "mode": "standalone"
+  },
+  "rui:chat-gpt": {
+    "group": "scene",
+    "name": "Chat gpt",
+    "mode": "standalone"
+  },
+  "rui:chat-to-preview": {
+    "group": "scene",
+    "name": "Chat to preview",
+    "mode": "standalone"
+  },
+  "rui:chromatic-aberration-wipe": {
+    "group": "transition",
+    "name": "Chromatic aberration wipe",
+    "mode": "overlay"
+  },
+  "rui:claude-chat": {
+    "group": "scene",
+    "name": "Claude chat",
+    "mode": "standalone"
+  },
+  "rui:claude-code": {
+    "group": "scene",
+    "name": "Claude code",
+    "mode": "standalone"
+  },
+  "rui:code-accordion": {
+    "group": "scene",
+    "name": "Code accordion",
+    "mode": "standalone"
+  },
+  "rui:code-diff-wipe": {
+    "group": "scene",
+    "name": "Code diff wipe",
+    "mode": "standalone"
+  },
+  "rui:code-reveal": {
+    "group": "scene",
+    "name": "Code reveal",
+    "mode": "standalone"
+  },
+  "rui:comment-callout": {
+    "group": "scene",
+    "name": "Comment callout",
+    "mode": "standalone"
+  },
+  "rui:commit-graph": {
+    "group": "scene",
+    "name": "Commit graph",
+    "mode": "standalone"
+  },
+  "rui:comparison-bars": {
+    "group": "data-visualization",
+    "name": "Comparison bars",
+    "mode": "standalone"
+  },
+  "rui:comparison-table": {
+    "group": "scene",
+    "name": "Comparison table",
+    "mode": "standalone"
+  },
+  "rui:confetti-burst": {
+    "group": "visual-effect",
+    "name": "Confetti burst",
+    "mode": "overlay"
+  },
+  "rui:connector-lines": {
+    "group": "callout",
+    "name": "Connector lines",
+    "mode": "overlay"
+  },
+  "rui:countdown-timer": {
+    "group": "scene",
+    "name": "Countdown timer",
+    "mode": "standalone"
+  },
+  "rui:counter": {
+    "group": "motion-preset",
+    "name": "Counter",
+    "mode": "standalone"
+  },
+  "rui:cursor-path": {
+    "group": "callout",
+    "name": "Cursor path",
+    "mode": "overlay"
+  },
+  "rui:dashboard-populate": {
+    "group": "scene",
+    "name": "Dashboard populate",
+    "mode": "standalone"
+  },
+  "rui:dashed-path-travel": {
+    "group": "callout",
+    "name": "Dashed path travel",
+    "mode": "overlay"
+  },
+  "rui:data-flow-pipes": {
+    "group": "scene",
+    "name": "Data flow pipes",
+    "mode": "standalone"
+  },
+  "rui:data-story": {
+    "group": "scene",
+    "name": "Data story",
+    "mode": "standalone"
+  },
+  "rui:depth-of-field-blur": {
+    "group": "visual-effect",
+    "name": "Depth of field blur",
+    "mode": "overlay"
+  },
+  "rui:directional-wipe": {
+    "group": "transition",
+    "name": "Directional wipe",
+    "mode": "overlay"
+  },
+  "rui:donut-chart": {
+    "group": "data-visualization",
+    "name": "Donut chart",
+    "mode": "standalone"
+  },
+  "rui:drag-drop-flow": {
+    "group": "scene",
+    "name": "Drag drop flow",
+    "mode": "standalone"
+  },
+  "rui:dynamic-grid": {
+    "group": "background",
+    "name": "Dynamic grid",
+    "mode": "standalone"
+  },
+  "rui:ecosystem-orbit": {
+    "group": "scene",
+    "name": "Ecosystem orbit",
+    "mode": "standalone"
+  },
+  "rui:end-card": {
+    "group": "scene",
+    "name": "End card",
+    "mode": "standalone"
+  },
+  "rui:fade-in": {
+    "group": "motion-preset",
+    "name": "Fade in",
+    "mode": "standalone"
+  },
+  "rui:fade-out": {
+    "group": "motion-preset",
+    "name": "Fade out",
+    "mode": "standalone"
+  },
+  "rui:faq-accordion": {
+    "group": "scene",
+    "name": "Faq accordion",
+    "mode": "standalone"
+  },
+  "rui:feature-list": {
+    "group": "scene",
+    "name": "Feature list",
+    "mode": "standalone"
+  },
+  "rui:file-tree-reveal": {
+    "group": "scene",
+    "name": "File tree reveal",
+    "mode": "standalone"
+  },
+  "rui:follow-through": {
+    "group": "motion-preset",
+    "name": "Follow through",
+    "mode": "standalone"
+  },
+  "rui:form-fill-sequence": {
+    "group": "scene",
+    "name": "Form fill sequence",
+    "mode": "standalone"
+  },
+  "rui:frosted-glass-wipe": {
+    "group": "transition",
+    "name": "Frosted glass wipe",
+    "mode": "overlay"
+  },
+  "rui:funnel-chart": {
+    "group": "data-visualization",
+    "name": "Funnel chart",
+    "mode": "standalone"
+  },
+  "rui:gantt-timeline": {
+    "group": "data-visualization",
+    "name": "Gantt timeline",
+    "mode": "standalone"
+  },
+  "rui:gauge-dial": {
+    "group": "data-visualization",
+    "name": "Gauge dial",
+    "mode": "standalone"
+  },
+  "rui:globe-arc": {
+    "group": "ui-mockup",
+    "name": "Globe arc",
+    "mode": "standalone"
+  },
+  "rui:glow-pulse": {
+    "group": "visual-effect",
+    "name": "Glow pulse",
+    "mode": "overlay"
+  },
+  "rui:handwriting-text": {
+    "group": "animated-headline",
+    "name": "Handwriting text",
+    "mode": "overlay"
+  },
+  "rui:heatmap-grid": {
+    "group": "data-visualization",
+    "name": "Heatmap grid",
+    "mode": "standalone"
+  },
+  "rui:hero-device-assemble": {
+    "group": "scene",
+    "name": "Hero device assemble",
+    "mode": "standalone"
+  },
+  "rui:hook-card": {
+    "group": "scene",
+    "name": "Hook card",
+    "mode": "standalone"
+  },
+  "rui:ik-rig": {
+    "group": "motion-preset",
+    "name": "Ik rig",
+    "mode": "standalone"
+  },
+  "rui:image-expand": {
+    "group": "scene",
+    "name": "Image expand",
+    "mode": "standalone"
+  },
+  "rui:infinite-marquee": {
+    "group": "animated-headline",
+    "name": "Infinite marquee",
+    "mode": "overlay"
+  },
+  "rui:intro": {
+    "group": "scene",
+    "name": "Intro",
+    "mode": "standalone"
+  },
+  "rui:kanban-move": {
+    "group": "scene",
+    "name": "Kanban move",
+    "mode": "standalone"
+  },
+  "rui:karaoke-captions": {
+    "group": "data-visualization",
+    "name": "Karaoke captions",
+    "mode": "standalone"
+  },
+  "rui:light-rays": {
+    "group": "visual-effect",
+    "name": "Light rays",
+    "mode": "overlay"
+  },
+  "rui:light-sweep-text": {
+    "group": "animated-headline",
+    "name": "Light sweep text",
+    "mode": "overlay"
+  },
+  "rui:light-tunnel-bg": {
+    "group": "background",
+    "name": "Light tunnel bg",
+    "mode": "standalone"
+  },
+  "rui:line-chart-draw": {
+    "group": "data-visualization",
+    "name": "Line chart draw",
+    "mode": "standalone"
+  },
+  "rui:liquid-text-morph": {
+    "group": "animated-headline",
+    "name": "Liquid text morph",
+    "mode": "overlay"
+  },
+  "rui:live-code-split": {
+    "group": "scene",
+    "name": "Live code split",
+    "mode": "standalone"
+  },
+  "rui:logo-reveal": {
+    "group": "logo-reveal",
+    "name": "Logo reveal",
+    "mode": "overlay"
+  },
+  "rui:logo-wall": {
+    "group": "logo-reveal",
+    "name": "Logo wall",
+    "mode": "overlay"
+  },
+  "rui:lower-third": {
+    "group": "lower-third",
+    "name": "Lower third",
+    "mode": "overlay"
+  },
+  "rui:marker-highlight": {
+    "group": "callout",
+    "name": "Marker highlight",
+    "mode": "overlay"
+  },
+  "rui:masked-slide-reveal": {
+    "group": "motion-preset",
+    "name": "Masked slide reveal",
+    "mode": "standalone"
+  },
+  "rui:matrix-decode": {
+    "group": "animated-headline",
+    "name": "Matrix decode",
+    "mode": "overlay"
+  },
+  "rui:mesh-gradient-bg": {
+    "group": "background",
+    "name": "Mesh gradient bg",
+    "mode": "standalone"
+  },
+  "rui:metric-ticker": {
+    "group": "data-visualization",
+    "name": "Metric ticker",
+    "mode": "standalone"
+  },
+  "rui:motion-trail": {
+    "group": "visual-effect",
+    "name": "Motion trail",
+    "mode": "overlay"
+  },
+  "rui:multi-device-lineup": {
+    "group": "ui-mockup",
+    "name": "Multi device lineup",
+    "mode": "standalone"
+  },
+  "rui:neon-flicker-text": {
+    "group": "animated-headline",
+    "name": "Neon flicker text",
+    "mode": "overlay"
+  },
+  "rui:news-ticker-bar": {
+    "group": "scene",
+    "name": "News ticker bar",
+    "mode": "standalone"
+  },
+  "rui:notification-stack": {
+    "group": "scene",
+    "name": "Notification stack",
+    "mode": "standalone"
+  },
+  "rui:opencode": {
+    "group": "scene",
+    "name": "Opencode",
+    "mode": "standalone"
+  },
+  "rui:orbit-motion": {
+    "group": "motion-preset",
+    "name": "Orbit motion",
+    "mode": "standalone"
+  },
+  "rui:org-chart-build": {
+    "group": "scene",
+    "name": "Org chart build",
+    "mode": "standalone"
+  },
+  "rui:parallax-layers": {
+    "group": "background",
+    "name": "Parallax layers",
+    "mode": "standalone"
+  },
+  "rui:path-draw": {
+    "group": "callout",
+    "name": "Path draw",
+    "mode": "overlay"
+  },
+  "rui:perspective-marquee": {
+    "group": "animated-headline",
+    "name": "Perspective marquee",
+    "mode": "overlay"
+  },
+  "rui:pie-slice-reveal": {
+    "group": "data-visualization",
+    "name": "Pie slice reveal",
+    "mode": "standalone"
+  },
+  "rui:poll-overlay": {
+    "group": "scene",
+    "name": "Poll overlay",
+    "mode": "standalone"
+  },
+  "rui:pricing-card": {
+    "group": "scene",
+    "name": "Pricing card",
+    "mode": "standalone"
+  },
+  "rui:progress-bar": {
+    "group": "data-visualization",
+    "name": "Progress bar",
+    "mode": "standalone"
+  },
+  "rui:quiz-question": {
+    "group": "scene",
+    "name": "Quiz question",
+    "mode": "standalone"
+  },
+  "rui:quote-card": {
+    "group": "scene",
+    "name": "Quote card",
+    "mode": "standalone"
+  },
+  "rui:radar-chart": {
+    "group": "data-visualization",
+    "name": "Radar chart",
+    "mode": "standalone"
+  },
+  "rui:reaction-burst": {
+    "group": "scene",
+    "name": "Reaction burst",
+    "mode": "standalone"
+  },
+  "rui:rgb-glitch-text": {
+    "group": "animated-headline",
+    "name": "Rgb glitch text",
+    "mode": "overlay"
+  },
+  "rui:roadmap-lanes": {
+    "group": "scene",
+    "name": "Roadmap lanes",
+    "mode": "standalone"
+  },
+  "rui:rotate-in": {
+    "group": "motion-preset",
+    "name": "Rotate in",
+    "mode": "standalone"
+  },
+  "rui:scanline-crt": {
+    "group": "visual-effect",
+    "name": "Scanline crt",
+    "mode": "overlay"
+  },
+  "rui:scatter-plot-pop": {
+    "group": "data-visualization",
+    "name": "Scatter plot pop",
+    "mode": "standalone"
+  },
+  "rui:scramble-text": {
+    "group": "animated-headline",
+    "name": "Scramble text",
+    "mode": "overlay"
+  },
+  "rui:search-results-populate": {
+    "group": "scene",
+    "name": "Search results populate",
+    "mode": "standalone"
+  },
+  "rui:shape-layer": {
+    "group": "motion-preset",
+    "name": "Shape layer",
+    "mode": "standalone"
+  },
+  "rui:shape-morph": {
+    "group": "motion-preset",
+    "name": "Shape morph",
+    "mode": "standalone"
+  },
+  "rui:showcase": {
+    "group": "scene",
+    "name": "Showcase",
+    "mode": "standalone"
+  },
+  "rui:simulated-cursor": {
+    "group": "callout",
+    "name": "Simulated cursor",
+    "mode": "overlay"
+  },
+  "rui:skew-in": {
+    "group": "motion-preset",
+    "name": "Skew in",
+    "mode": "standalone"
+  },
+  "rui:slide-left": {
+    "group": "motion-preset",
+    "name": "Slide left",
+    "mode": "standalone"
+  },
+  "rui:slide-up": {
+    "group": "motion-preset",
+    "name": "Slide up",
+    "mode": "standalone"
+  },
+  "rui:slit-scan": {
+    "group": "motion-preset",
+    "name": "Slit scan",
+    "mode": "standalone"
+  },
+  "rui:slot-roll": {
+    "group": "animated-headline",
+    "name": "Slot roll",
+    "mode": "overlay"
+  },
+  "rui:sparkline-row": {
+    "group": "data-visualization",
+    "name": "Sparkline row",
+    "mode": "standalone"
+  },
+  "rui:spatial-push": {
+    "group": "transition",
+    "name": "Spatial push",
+    "mode": "overlay"
+  },
+  "rui:speaker-label-captions": {
+    "group": "data-visualization",
+    "name": "Speaker label captions",
+    "mode": "standalone"
+  },
+  "rui:split-screen": {
+    "group": "scene",
+    "name": "Split screen",
+    "mode": "standalone"
+  },
+  "rui:split-text-chars": {
+    "group": "animated-headline",
+    "name": "Split text chars",
+    "mode": "overlay"
+  },
+  "rui:sports-scorebug": {
+    "group": "scene",
+    "name": "Sports scorebug",
+    "mode": "standalone"
+  },
+  "rui:spring-in": {
+    "group": "motion-preset",
+    "name": "Spring in",
+    "mode": "standalone"
+  },
+  "rui:squash-stretch": {
+    "group": "motion-preset",
+    "name": "Squash stretch",
+    "mode": "standalone"
+  },
+  "rui:stacked-area-chart": {
+    "group": "data-visualization",
+    "name": "Stacked area chart",
+    "mode": "standalone"
+  },
+  "rui:staggered-fade-up": {
+    "group": "animated-headline",
+    "name": "Staggered fade up",
+    "mode": "overlay"
+  },
+  "rui:stat-card": {
+    "group": "scene",
+    "name": "Stat card",
+    "mode": "standalone"
+  },
+  "rui:stroke-to-fill-text": {
+    "group": "animated-headline",
+    "name": "Stroke to fill text",
+    "mode": "overlay"
+  },
+  "rui:subtitle-translate": {
+    "group": "data-visualization",
+    "name": "Subtitle translate",
+    "mode": "standalone"
+  },
+  "rui:tab-switch-panel": {
+    "group": "scene",
+    "name": "Tab switch panel",
+    "mode": "standalone"
+  },
+  "rui:team-grid": {
+    "group": "scene",
+    "name": "Team grid",
+    "mode": "standalone"
+  },
+  "rui:terminal-simulator": {
+    "group": "scene",
+    "name": "Terminal simulator",
+    "mode": "standalone"
+  },
+  "rui:text-animator": {
+    "group": "animated-headline",
+    "name": "Text animator",
+    "mode": "overlay"
+  },
+  "rui:text-reveal-shader": {
+    "group": "animated-headline",
+    "name": "Text reveal shader",
+    "mode": "overlay"
+  },
+  "rui:timeline-steps": {
+    "group": "scene",
+    "name": "Timeline steps",
+    "mode": "standalone"
+  },
+  "rui:title-card": {
+    "group": "scene",
+    "name": "Title card",
+    "mode": "standalone"
+  },
+  "rui:topographic-lines-bg": {
+    "group": "background",
+    "name": "Topographic lines bg",
+    "mode": "standalone"
+  },
+  "rui:tracking-in": {
+    "group": "animated-headline",
+    "name": "Tracking in",
+    "mode": "overlay"
+  },
+  "rui:transcript-scroll": {
+    "group": "data-visualization",
+    "name": "Transcript scroll",
+    "mode": "standalone"
+  },
+  "rui:transition-blinds": {
+    "group": "transition",
+    "name": "Transition blinds",
+    "mode": "overlay"
+  },
+  "rui:transition-card-flip": {
+    "group": "transition",
+    "name": "Transition card flip",
+    "mode": "overlay"
+  },
+  "rui:transition-circle-reveal": {
+    "group": "transition",
+    "name": "Transition circle reveal",
+    "mode": "overlay"
+  },
+  "rui:transition-clock-wipe": {
+    "group": "transition",
+    "name": "Transition clock wipe",
+    "mode": "overlay"
+  },
+  "rui:transition-fade": {
+    "group": "transition",
+    "name": "Transition fade",
+    "mode": "overlay"
+  },
+  "rui:transition-light-leak": {
+    "group": "transition",
+    "name": "Transition light leak",
+    "mode": "overlay"
+  },
+  "rui:transition-liquid-warp": {
+    "group": "transition",
+    "name": "Transition liquid warp",
+    "mode": "overlay"
+  },
+  "rui:transition-morph-shape": {
+    "group": "transition",
+    "name": "Transition morph shape",
+    "mode": "overlay"
+  },
+  "rui:transition-slide": {
+    "group": "transition",
+    "name": "Transition slide",
+    "mode": "overlay"
+  },
+  "rui:transition-whip-pan": {
+    "group": "transition",
+    "name": "Transition whip pan",
+    "mode": "overlay"
+  },
+  "rui:transition-wipe": {
+    "group": "transition",
+    "name": "Transition wipe",
+    "mode": "overlay"
+  },
+  "rui:treemap-blocks": {
+    "group": "data-visualization",
+    "name": "Treemap blocks",
+    "mode": "standalone"
+  },
+  "rui:typewriter": {
+    "group": "animated-headline",
+    "name": "Typewriter",
+    "mode": "overlay"
+  },
+  "rui:v0": {
+    "group": "scene",
+    "name": "V0",
+    "mode": "standalone"
+  },
+  "rui:variable-font-morph": {
+    "group": "animated-headline",
+    "name": "Variable font morph",
+    "mode": "overlay"
+  },
+  "rui:voice-note-bubble": {
+    "group": "data-visualization",
+    "name": "Voice note bubble",
+    "mode": "standalone"
+  },
+  "rui:waterfall-chart": {
+    "group": "data-visualization",
+    "name": "Waterfall chart",
+    "mode": "standalone"
+  },
+  "rui:wave-text": {
+    "group": "animated-headline",
+    "name": "Wave text",
+    "mode": "overlay"
+  },
+  "rui:weather-card": {
+    "group": "scene",
+    "name": "Weather card",
+    "mode": "standalone"
+  },
+  "rui:word-pop-captions": {
+    "group": "data-visualization",
+    "name": "Word pop captions",
+    "mode": "standalone"
+  },
+  "rui:zoom-through": {
+    "group": "transition",
+    "name": "Zoom through",
+    "mode": "overlay"
+  },
+  "share-sheet-carousel": {
+    "group": "social",
+    "name": "Share-Sheet Carousel",
+    "mode": "overlay"
+  },
+  "skeleton-reveal": {
+    "group": "ui-mockup",
+    "name": "Skeleton Reveal",
+    "mode": "standalone"
+  },
+  "slack-notification-ad": {
+    "group": "social",
+    "name": "Slack Notification Ad",
+    "mode": "overlay"
+  },
+  "slot-machine-roll": {
+    "group": "animated-headline",
+    "name": "Slot Machine Roll",
+    "mode": "overlay"
+  },
+  "snow": {
+    "group": "background",
+    "name": "Snow",
+    "mode": "standalone"
+  },
+  "social-proof-card": {
+    "group": "social",
+    "name": "Social Proof Card",
+    "mode": "overlay"
+  },
+  "spain-map": {
+    "group": "data-visualization",
+    "name": "Spain Map",
+    "mode": "standalone"
+  },
+  "spiral-galaxy": {
+    "group": "background",
+    "name": "Spiral Galaxy",
+    "mode": "standalone"
+  },
+  "spring-pop": {
+    "group": "motion-preset",
+    "name": "Spring Pop",
+    "mode": "standalone"
+  },
+  "stagger-lattice": {
+    "group": "visual-effect",
+    "name": "Stagger Lattice",
+    "mode": "overlay"
+  },
+  "staggered-fade-up": {
+    "group": "animated-headline",
+    "name": "Staggered Fade Up",
+    "mode": "overlay"
+  },
+  "starfield": {
+    "group": "background",
+    "name": "Starfield",
+    "mode": "standalone"
+  },
+  "sticky-mock-swap": {
+    "group": "motion-preset",
+    "name": "Sticky Mock Swap",
+    "mode": "standalone"
+  },
+  "stop-motion-cadence": {
+    "group": "motion-preset",
+    "name": "Stop Motion Cadence",
+    "mode": "standalone"
+  },
+  "svg-line-draw-loader": {
+    "group": "ui-mockup",
+    "name": "SVG Line Draw Loader",
+    "mode": "standalone"
+  },
+  "swirl-vortex": {
+    "group": "transition",
+    "name": "Swirl Vortex",
+    "mode": "overlay"
+  },
+  "tabs-slide-indicator": {
+    "group": "ui-mockup",
+    "name": "Tabs Slide Indicator",
+    "mode": "standalone"
+  },
+  "text-shimmer": {
+    "group": "animated-headline",
+    "name": "Text Shimmer",
+    "mode": "overlay"
+  },
+  "text-state-swap": {
+    "group": "animated-headline",
+    "name": "Text State Swap",
+    "mode": "overlay"
+  },
+  "thermal-distortion": {
+    "group": "transition",
+    "name": "Thermal Distortion",
+    "mode": "overlay"
+  },
+  "thread-message-stack": {
+    "group": "social",
+    "name": "Thread Message Stack",
+    "mode": "overlay"
+  },
+  "tiktok-follow": {
+    "group": "social",
+    "name": "TikTok Follow",
+    "mode": "overlay"
+  },
+  "tilt-card": {
+    "group": "ui-mockup",
+    "name": "Tilt Card",
+    "mode": "standalone"
+  },
+  "top-down-letters": {
+    "group": "animated-headline",
+    "name": "Top-Down Letters",
+    "mode": "overlay"
+  },
+  "tpl:free:bounce-in-headline": {
+    "group": "animated-headline",
+    "name": "Bounce in headline",
+    "mode": "overlay"
+  },
+  "tpl:free:end-card": {
+    "group": "scene",
+    "name": "End card",
+    "mode": "standalone"
+  },
+  "tpl:free:logo-stroke-draw": {
+    "group": "logo-reveal",
+    "name": "Logo stroke draw",
+    "mode": "overlay"
+  },
+  "tpl:free:lower-third-glass-card": {
+    "group": "lower-third",
+    "name": "Lower third glass card",
+    "mode": "overlay"
+  },
+  "tpl:free:starfield": {
+    "group": "background",
+    "name": "Starfield",
+    "mode": "standalone"
+  },
+  "transitions-blur": {
+    "group": "transition",
+    "name": "Blur Transitions",
+    "mode": "overlay"
+  },
+  "transitions-cover": {
+    "group": "transition",
+    "name": "Cover Transitions",
+    "mode": "overlay"
+  },
+  "transitions-destruction": {
+    "group": "transition",
+    "name": "Destruction Transitions",
+    "mode": "overlay"
+  },
+  "transitions-dissolve": {
+    "group": "transition",
+    "name": "Dissolve Transitions",
+    "mode": "overlay"
+  },
+  "transitions-distortion": {
+    "group": "transition",
+    "name": "Distortion Transitions",
+    "mode": "overlay"
+  },
+  "transitions-grid": {
+    "group": "transition",
+    "name": "Grid Transitions",
+    "mode": "overlay"
+  },
+  "transitions-light": {
+    "group": "transition",
+    "name": "Light Transitions",
+    "mode": "overlay"
+  },
+  "transitions-mechanical": {
+    "group": "transition",
+    "name": "Mechanical Transitions",
+    "mode": "overlay"
+  },
+  "transitions-other": {
+    "group": "transition",
+    "name": "Other Transitions",
+    "mode": "overlay"
+  },
+  "transitions-push": {
+    "group": "transition",
+    "name": "Push Transitions",
+    "mode": "overlay"
+  },
+  "transitions-radial": {
+    "group": "transition",
+    "name": "Radial Transitions",
+    "mode": "overlay"
+  },
+  "transitions-scale": {
+    "group": "transition",
+    "name": "Scale Transitions",
+    "mode": "overlay"
+  },
+  "typewriter": {
+    "group": "animated-headline",
+    "name": "Typewriter",
+    "mode": "overlay"
+  },
+  "typing-indicator": {
+    "group": "ui-mockup",
+    "name": "Typing Indicator",
+    "mode": "standalone"
+  },
+  "ui-3d-reveal": {
+    "group": "ui-mockup",
+    "name": "3D UI Reveal",
+    "mode": "standalone"
+  },
+  "us-map": {
+    "group": "data-visualization",
+    "name": "US Map",
+    "mode": "standalone"
+  },
+  "us-map-bubble": {
+    "group": "data-visualization",
+    "name": "US Bubble Map",
+    "mode": "standalone"
+  },
+  "us-map-flow": {
+    "group": "data-visualization",
+    "name": "US Flow Map",
+    "mode": "standalone"
+  },
+  "us-map-hex": {
+    "group": "data-visualization",
+    "name": "US Hex Grid Map",
+    "mode": "standalone"
+  },
+  "vfx-anamorphic-flare": {
+    "group": "visual-effect",
+    "name": "Anamorphic Streak Flare",
+    "mode": "overlay"
+  },
+  "week-in-merges": {
+    "group": "data-visualization",
+    "name": "Week in Merges",
+    "mode": "standalone"
+  },
+  "whip-pan": {
+    "group": "transition",
+    "name": "Whip Pan",
+    "mode": "overlay"
+  },
+  "world-map": {
+    "group": "data-visualization",
+    "name": "World Map",
+    "mode": "standalone"
+  },
+  "x-post": {
+    "group": "social",
+    "name": "X Post Card",
+    "mode": "overlay"
+  },
+  "yt-circle-pointer": {
+    "group": "animated-headline",
+    "name": "Pointer Circle + Countdown",
+    "mode": "overlay"
+  },
+  "yt-feather-highlight": {
+    "group": "callout",
+    "name": "Feathered Spotlight",
+    "mode": "overlay"
+  },
+  "yt-lcd-background": {
+    "group": "background",
+    "name": "Scanline Board Background",
+    "mode": "standalone"
+  },
+  "yt-logo-intro": {
+    "group": "logo-reveal",
+    "name": "Logo Intro Sequence",
+    "mode": "overlay"
+  },
+  "yt-lower-third": {
+    "group": "lower-third",
+    "name": "YouTube Lower Third",
+    "mode": "overlay"
+  },
+  "yt-prism-title": {
+    "group": "animated-headline",
+    "name": "Chromatic Fringe Title",
+    "mode": "overlay"
+  },
+  "zoom-through-transition": {
+    "group": "transition",
+    "name": "Zoom Through Transition",
+    "mode": "overlay"
+  }
+}

@@ -578,4 +578,6 @@ export async function handler(event) {
   }
 }
 
-export default handler;
+// No default export on purpose: Netlify runs a function with a default export as a request/response (v2) function, which rejects this
+// handler's { statusCode, headers, body } reply with "Function returned an unsupported value" (seen as HTTP 502 on production).
+// The named `handler` export keeps it a classic handler.

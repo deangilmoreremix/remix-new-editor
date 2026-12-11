@@ -109,6 +109,71 @@ describe('openLandingPagePicker', () => {
     expect([...document.querySelectorAll('button')].find((b) => b.textContent === 'Save as my page').disabled).toBe(false);
   });
 
+  describe("the editor's own Publish button", () => {
+    const setup = (opts = {}) => {
+      let editorOpts;
+      const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy: vi.fn() }; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+      const updatePage = vi.fn(async (_c, id, patch) => ({ id, published: !!patch.published, config: patch.config ?? { editor: {} } }));
+      openLandingPagePicker({ video: opts.video, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+      return { createPageFromVideo, updatePage, editor: () => editorOpts };
+    };
+
+    it('with no video chosen, says so instead of doing nothing', async () => {
+      const { createPageFromVideo, updatePage, editor } = setup();
+      grid().querySelector('button').click();
+      await tick(); await tick();
+      editor().onPublish();
+      await tick();
+      expect(document.body.textContent).toContain('Choose a video first');
+      expect(createPageFromVideo).not.toHaveBeenCalled();
+      expect(updatePage).not.toHaveBeenCalled();
+    });
+
+    it('with a video, saves the page and then publishes it', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { createPageFromVideo, updatePage, editor } = setup({ video: VIDEO });
+      grid().querySelector('button').click();
+      await tick();
+      editor().onPublish();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(true);
+      expect(document.body.textContent).toContain('and published');
+    });
+
+    it('keeps the page as a draft when the sample-content warning is declined', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { updatePage, editor } = setup({ video: VIDEO });
+      grid().querySelector('button').click();
+      await tick();
+      editor().onPublish();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(window.confirm).toHaveBeenCalled();
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+      expect(document.body.textContent).toContain('as a draft');
+    });
+
+    it('cannot go back and pick another design while a save is running, so the page keeps its own design and warning', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      let release; const gate = new Promise((r) => { release = r; });
+      let editorOpts;
+      const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy: vi.fn() }; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => { await gate; return { id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }; });
+      const updatePage = vi.fn(async (_c, id, patch) => ({ id, published: !!patch.published, config: patch.config ?? { editor: {} } }));
+      openLandingPagePicker({ video: VIDEO, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+      grid().querySelector('button').click(); await tick();
+      editorOpts.onPublish(); await tick();                              // saving the first design (held open)
+      [...document.querySelectorAll('button')].find((b) => b.textContent === '← All pages').click(); await tick();
+      expect(grid()).toBeNull();                                         // still in the editor: going back did nothing
+      expect(mountPageEditor).toHaveBeenCalledTimes(1);
+      release();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(window.confirm).toHaveBeenCalled();                         // still warned about that design's sample content
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+    });
+  });
+
   const btn = (text) => [...document.querySelectorAll('button')].find((b) => b.textContent === text);
   const LIB = [{ key: 'gen:1', url: 'https://cdn.test/made.mp4', posterUrl: null, title: 'Made in Video', duration: 8, source: { kind: 'generation', studio: 'video' }, permanent: false }];
 
@@ -354,6 +419,25 @@ describe('personalizing for a customer', () => {
     expect(document.querySelector('[data-personalized-note]')).toBeNull();
     save(); await flushAll();
     expect(addContacts).not.toHaveBeenCalled();
+  });
+
+  it('while a publish is still pending, a second editor cannot save a different page over it', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    let release; const gate = new Promise((r) => { release = r; });
+    let editorOpts;
+    const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy() {} }; });
+    const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: `pg${createPageFromVideo.mock.calls.length}12345678`, config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+    const updatePage = vi.fn(async (_c, id, patch) => { if (patch.published) await gate; return { id, published: !!patch.published, config: patch.config ?? { editor: {} } }; });
+    openLandingPagePicker({ video: VIDEO, deps: { loadCustomers, mountPageEditor, addContacts: vi.fn(async () => []), createPageFromVideo, updatePage, mountEditablePage: () => ({ destroy() {} }) } });
+    await flushAll();
+    pickDesign(); await flushAll();
+    editorOpts.onPublish(); await flushAll();            // saved, now waiting on the publish request
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Use the plain design').click(); await flushAll();
+    editorOpts.onPublish(); await flushAll();            // second editor: must be ignored while the first publish runs
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    release(); await flushAll();
+    expect(document.body.textContent).toContain('and published');
   });
 
   it('"Use the plain design" re-opens the editor without their brand', async () => {

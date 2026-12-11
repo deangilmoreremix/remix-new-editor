@@ -64,7 +64,7 @@ export function DirectorStructureRail({ show, filterSceneId, onShowAll, onSelect
     <aside className="director-tab__rail">
       <div className="director-tab__rail-scroll">
         <span className="director-tab__label">Structure</span>
-      <button
+      <button data-help="director all scenes"
         type="button"
         className={`director-tab__rail-all${filterSceneId === null ? ' director-tab__rail-all--active' : ''}`}
         onClick={onShowAll}
@@ -79,14 +79,14 @@ export function DirectorStructureRail({ show, filterSceneId, onShowAll, onSelect
         return (
           <div key={scene.id} className={`director-tab__scene${scene.id === filterSceneId ? ' director-tab__scene--active' : ''}${collapsed ? ' director-tab__scene--collapsed' : ''}`}>
             <div className="director-tab__scene-head">
-              <button type="button" className="director-tab__scene-select" title={scene.label} onClick={() => selectScene(scene.id)}>
+              <button data-help="director rail scene" type="button" className="director-tab__scene-select" title={scene.label} onClick={() => selectScene(scene.id)}>
                 <span className="director-tab__rail-scenetop">
                   <span className="director-tab__rail-scenenum">Scene {scene.number}</span>
                   <span className="director-tab__rail-count">{clips.length}</span>
                 </span>
                 <span className="director-tab__rail-sceneheading">{scene.label}</span>
               </button>
-              <button
+              <button data-help="director rail scene toggle"
                 type="button"
                 className="director-tab__scene-toggle"
                 aria-label={`${collapsed ? 'Expand' : 'Collapse'} Scene ${scene.number}`}
@@ -100,7 +100,7 @@ export function DirectorStructureRail({ show, filterSceneId, onShowAll, onSelect
             {!collapsed && (
               <div id={clipListId} className="director-tab__scene-clips">
                 {clips.map((clip) => (
-                  <button
+                  <button data-help="director rail clip"
                     key={clip.id}
                     type="button"
                     className={`director-tab__rail-clip${clip.id === activeClip?.id ? ' director-tab__rail-clip--active' : ''}`}

@@ -82,7 +82,7 @@ export function SpeedCurveEditor({ sourceSeconds, initial, initialSteps, note, o
       <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Pieces <input type="range" aria-label="Pieces" data-testid="speed-steps" min={CURVE_MIN_STEPS} max={CURVE_MAX_STEPS} value={steps} onChange={(e) => setSteps(parseInt(e.target.value, 10))} /><span data-testid="speed-steps-value">{steps}</span></label>
       <div data-testid="speed-curve-result" style={{ margin: '4px 0', opacity: 0.85 }}>{sourceSeconds.toFixed(2)} s of source plays in {outSec.toFixed(2)} s (exact remap {curveDuration(curve, sourceSeconds).toFixed(2)} s)</div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
-        <button type="button" data-testid="speed-curve-apply" onClick={() => onApply(curve, steps)}>Apply curve</button>
+        <button data-help="edit speed curve apply" type="button" data-testid="speed-curve-apply" onClick={() => onApply(curve, steps)}>Apply curve</button>
       </div>
       {easeOpen && sel < pts.length - 1 && <CurveEditor ease={pts[sel].ease} onChange={setEase} onClose={() => setEaseOpen(false)} />}
       {easeOpen && <span hidden data-testid="speed-segment-info">{pts[sel].at}-{segEnd.at}</span>}

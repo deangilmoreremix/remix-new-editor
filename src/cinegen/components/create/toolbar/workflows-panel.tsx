@@ -146,7 +146,7 @@ export function WorkflowsPanel() {
     <div className="toolbar-panel">
       <div className="toolbar-panel__list">
         {/* Save current button */}
-        <button
+        <button data-help="spaces workflow save"
           className="wf-panel__save-btn"
           onClick={handleSaveCurrent}
           disabled={state.nodes.length === 0}
@@ -183,7 +183,7 @@ export function WorkflowsPanel() {
                   <polyline points="8 6 2 12 8 18" />
                 </svg>
                 {isRenaming ? (
-                  <input
+                  <input data-help="spaces rename field"
                     ref={renameRef}
                     className="wf-panel__rename"
                     value={renameValue}
@@ -214,18 +214,18 @@ export function WorkflowsPanel() {
           style={{ left: ctxMenu.x, top: ctxMenu.y, position: 'fixed' }}
           onClick={(e) => e.stopPropagation()}
         >
-          <button className="cs-ctx__item" onClick={() => {
+          <button data-help="spaces workflow load" className="cs-ctx__item" onClick={() => {
             const t = templates.find((t) => t.id === ctxMenu.id);
             if (t) handleLoad(t);
             setCtxMenu(null);
           }}>Load into New Space</button>
-          <button className="cs-ctx__item" onClick={() => {
+          <button data-help="spaces workflow rename" className="cs-ctx__item" onClick={() => {
             const t = templates.find((t) => t.id === ctxMenu.id);
             if (t) { setRenamingId(t.id); setRenameValue(t.name); }
             setCtxMenu(null);
           }}>Rename</button>
           <div className="cs-ctx__divider" />
-          <button className="cs-ctx__item cs-ctx__item--danger" onClick={() => {
+          <button data-help="spaces workflow delete" className="cs-ctx__item cs-ctx__item--danger" onClick={() => {
             handleDelete(ctxMenu.id);
             setCtxMenu(null);
           }}>Delete</button>

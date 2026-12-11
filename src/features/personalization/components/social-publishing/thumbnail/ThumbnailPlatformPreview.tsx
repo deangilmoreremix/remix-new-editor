@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PLATFORM_ZONES, type DesignProject, type PlatformId } from './designer/model';
 import { renderProject, type RenderAssets } from './designer/render';
+import { useTemplateFonts } from './designer/personalized/useTemplateFonts';
 import { coverFit } from './designer/coverFit';
 import { loadImage } from './designer/designerAssets';
 
@@ -20,6 +21,7 @@ function ProjectCanvas({ project, assets, width, height, label }: { project: Des
   const ref = useRef<HTMLCanvasElement>(null);
   const pxW = width * 2;
   const pxH = height * 2;
+  const fonts = useTemplateFonts();
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
@@ -29,7 +31,7 @@ function ProjectCanvas({ project, assets, width, height, label }: { project: Des
     ctx.setTransform(fit.scale, 0, 0, fit.scale, fit.dx, fit.dy);
     renderProject(ctx, project, assets);
     ctx.restore();
-  }, [project, assets, pxW, pxH]);
+  }, [project, assets, pxW, pxH, fonts]);
   return <canvas ref={ref} role="img" aria-label={label} data-testid="platform-preview-canvas" width={pxW} height={pxH} className="block h-full w-full" />;
 }
 

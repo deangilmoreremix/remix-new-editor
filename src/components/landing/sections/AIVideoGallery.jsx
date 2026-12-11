@@ -32,6 +32,32 @@ import { handleViewPrompt } from './minimax/DemoPromptModal.js';
 /** Cards rendered before the visitor asks for more. */
 const INITIAL_VISIBLE = 12;
 
+// Clips already featured in the Made With SmartVideo reel, the UGC ads row and
+// the Viral Social Content row. In the default "All" view they sort to the end
+// so the first cards shown here never repeat a clip visible elsewhere on the
+// page. Picking a category (or expanding) still shows every clip.
+const SHOWN_ELSEWHERE = new Set([
+  'luxury-perfume-commercial',
+  'luxury-skincare-storyboard-commercial',
+  'strawberry-drink-transformation-commercial',
+  'emerald-bio-serum-product-film',
+  'black-and-gold-perfume-commercial',
+  'ramen-bowl-ugc-taste-test',
+  'gourmet-burger-ugc-taste-test',
+  'blackberry-vanilla-soda-ugc-vlog',
+  'morning-lip-oil-ugc-testimonial',
+  '1980s-open-source-family-comedy',
+  'y2k-k-pop-candy-typography-music-video',
+  'theme-park-memory-montage',
+]);
+
+export function orderForAllView(demos) {
+  return [
+    ...demos.filter((demo) => !SHOWN_ELSEWHERE.has(demo.slug)),
+    ...demos.filter((demo) => SHOWN_ELSEWHERE.has(demo.slug)),
+  ];
+}
+
 function createGalleryCard(demo) {
   const card = document.createElement('article');
   card.className =
@@ -211,7 +237,7 @@ export function AIVideoGallery() {
   function render() {
     const filtered =
       activeCategory === 'All'
-        ? minimaxH3Demos
+        ? orderForAllView(minimaxH3Demos)
         : minimaxH3Demos.filter((demo) => demo.category === activeCategory);
 
     const visible = expanded ? filtered : filtered.slice(0, INITIAL_VISIBLE);

@@ -89,7 +89,7 @@ export function BreakdownAssetCard({
               <p className="director-tab__empty">No {item.kind}s in the library yet.</p>
             )}
             {candidates.map((entry) => (
-              <button
+              <button data-help="director element candidate"
                 key={entry.id}
                 type="button"
                 className={`dbk-assign-item${entry.id === linked?.id ? ' dbk-assign-item--on' : ''}`}
@@ -106,19 +106,19 @@ export function BreakdownAssetCard({
         <div className="dbk-card-actions">
           {suggested ? (
             <>
-              <button type="button" className="director-tab__btn" onClick={() => setAssignOpen((open) => !open)}>
+              <button data-help="director assign element" type="button" className="director-tab__btn" onClick={() => setAssignOpen((open) => !open)}>
                 Assign to existing
               </button>
-              <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={() => onCreate(item)}>
+              <button data-help="director create element" type="button" className="director-tab__btn director-tab__btn--accent" onClick={() => onCreate(item)}>
                 Create new element
               </button>
             </>
           ) : (
             <>
-              <button type="button" className="director-tab__btn" onClick={() => setAssignOpen((open) => !open)}>
+              <button data-help="director assign element" type="button" className="director-tab__btn" onClick={() => setAssignOpen((open) => !open)}>
                 Re-assign
               </button>
-              <button type="button" className="director-tab__btn" onClick={() => onGenerateRef(item)}>
+              <button data-help="director element reference" type="button" className="director-tab__btn" onClick={() => onGenerateRef(item)}>
                 {img ? 'Generate ref' : 'Add ref'}
               </button>
             </>

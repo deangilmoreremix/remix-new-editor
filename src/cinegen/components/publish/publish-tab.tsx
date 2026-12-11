@@ -26,7 +26,7 @@ export function PublishTab() {
   const pick = (id: string) => { setSub(id as PublishSub); try { window.localStorage.setItem(PUBLISH_SUB_KEY, id); } catch { /* it just will not be remembered */ } };
   return (
     <div className="publish-tab" data-testid="publish-tab">
-      <div className="publish-tab__nav"><ChipRow label="Publish sections" active={sub} onPick={pick} chips={SUBS} /></div>
+      <div className="publish-tab__nav"><ChipRow help="publish tab" label="Publish sections" active={sub} onPick={pick} chips={SUBS} /></div>
       <div className="publish-tab__body">
         {sub === 'share' && <LeadsTab />}
         {sub === 'social' && <SocialPanel />}

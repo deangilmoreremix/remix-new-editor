@@ -25,7 +25,7 @@ export function WorkspaceLoadingState({ error, onRetry, onBack }: WorkspaceLoadi
             <p>{error}</p>
           </div>
           <div className="workspace-loading__error-actions">
-            {onRetry && <button type="button" onClick={onRetry}>Try again</button>}
+            {onRetry && <button type="button" data-help="workspace try again" onClick={onRetry}>Try again</button>}
             {onBack && <button type="button" onClick={onBack}>Back to projects</button>}
           </div>
         </div>

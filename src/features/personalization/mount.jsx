@@ -302,9 +302,18 @@ export function openPersonalization(options = {}) {
       onComplete: options.onComplete,
     }
   }
+  pausePageVideos()
   ensureMounted()
   if (openRef) openRef(opts)
   else pending.push(opts)
+}
+
+// The modal opens over the page: stop hover previews and demo players so they do not keep playing (and downloading) behind it.
+function pausePageVideos() {
+  if (typeof document === 'undefined') return
+  document.querySelectorAll('video').forEach((v) => {
+    if (!v.paused && !v.closest('[aria-modal="true"]')) v.pause()
+  })
 }
 
 if (typeof window !== 'undefined') {

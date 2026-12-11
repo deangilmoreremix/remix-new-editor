@@ -21,7 +21,8 @@ import PROVIDER_DATA from './emailProviders.json';
 
 /**
  * Providers marked `unverified` were imported from the upstream editor's email-providers list (strategic-limited/remix-new-editor,
- * package.json license: ISC; see THIRD_PARTY_NOTICES) and have not been checked against vendor docs. The rest were checked against vendor docs.
+ * package.json license: ISC; see THIRD_PARTY_NOTICES) and have not been checked against vendor docs. Providers with `source: "vendor-docs"` were verified against the vendor's documentation (see `docUrl`);
+ * the rest were checked by hand against vendor docs.
  *
  * Provider catalogue: DATA lives in emailProviders.json, which is byte-identical in remix-new-editor
  * (src/lib/editor/personalize) and OpenHiggsBolt (src/shared/personalization). Edit it in one repo, copy it to
@@ -63,8 +64,8 @@ export function isUnreplacedMergeTag(value) {
   return EMAIL_PROVIDERS.some((p) => {
     const open = p.open.trim();
     const close = p.close.trim();
-    // Providers we haven't checked with short wrappers (e.g. %x%, $x$) would also match ordinary values: skip those.
-    if (p.unverified && open.length + close.length < 3) return false;
+    // Providers with short wrappers (e.g. %x%, $x$, [x]) would also match ordinary values. Skip those for unverified providers and for providers verified from vendor docs only (not live-tested); the hand-checked originals are exempt.
+    if ((p.unverified || p.source === 'vendor-docs') && open.length + close.length < 3) return false;
     return open && close && v.length > open.length + close.length && v.startsWith(open) && v.endsWith(close);
   });
 }

@@ -69,7 +69,7 @@ export function DirectorLlmPicker({
 
   return (
     <div className="dllm" ref={rootRef}>
-      <button
+      <button data-help="director llm picker"
         type="button"
         className={`dllm-trigger${open ? ' dllm-trigger--open' : ''}`}
         aria-haspopup="listbox"
@@ -87,7 +87,7 @@ export function DirectorLlmPicker({
         <div className="dllm-menu" role="listbox" aria-label={menuLabel}>
           <div className="dllm-menu-head">{menuLabel}</div>
           {options.map((option) => (
-            <button
+            <button data-help="director llm option"
               key={option.id}
               type="button"
               role="option"

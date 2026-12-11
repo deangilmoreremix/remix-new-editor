@@ -73,7 +73,7 @@ export function TimelineTabs({
             onDoubleClick={() => startRename(tl.id, tl.name)}
           >
             {editingId === tl.id ? (
-              <input
+              <input data-help="edit tab rename field"
                 ref={inputRef}
                 className="timeline-tabs__input"
                 value={editValue}
@@ -132,14 +132,14 @@ export function TimelineTabs({
         <>
           <div className="timeline-tabs__backdrop" onClick={() => setContextMenu(null)} />
           <div className="timeline-tabs__ctx" style={{ left: contextMenu.x, top: contextMenu.y }}>
-            <button onClick={() => startRename(contextMenu.id, timelines.find(t => t.id === contextMenu.id)?.name ?? '')}>
+            <button data-help="edit tab menu rename" onClick={() => startRename(contextMenu.id, timelines.find(t => t.id === contextMenu.id)?.name ?? '')}>
               Rename
             </button>
-            <button onClick={() => { onDuplicate(contextMenu.id); setContextMenu(null); }}>
+            <button data-help="edit tab menu duplicate" onClick={() => { onDuplicate(contextMenu.id); setContextMenu(null); }}>
               Duplicate
             </button>
             {timelines.length > 1 && (
-              <button onClick={() => { onDelete(contextMenu.id); setContextMenu(null); }}>
+              <button data-help="edit tab menu delete" onClick={() => { onDelete(contextMenu.id); setContextMenu(null); }}>
                 Delete
               </button>
             )}

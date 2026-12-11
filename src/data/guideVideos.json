@@ -343,7 +343,8 @@
       }
     },
     "video-pages": {
-      "seconds": 54
+      "seconds": 66,
+      "base": "/guides"
     },
     "video-render": {
       "seconds": 132,
@@ -403,6 +404,10 @@
         "poster": "/guide-reels/zack-d-studio.poster.webp",
         "seconds": 55
       }
+    },
+    "video-analytics-retarget": {
+      "seconds": 213,
+      "base": "/guides"
     }
   }
 }

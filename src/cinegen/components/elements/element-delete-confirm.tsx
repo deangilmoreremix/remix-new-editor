@@ -51,10 +51,10 @@ export function ElementDeleteConfirm({ names, onConfirm, onCancel }: ElementDele
           </ul>
         )}
         <div className="mp-confirm__actions">
-          <button type="button" className="mp-confirm__btn mp-confirm__btn--cancel" onClick={onCancel}>
+          <button type="button" className="mp-confirm__btn mp-confirm__btn--cancel" onClick={onCancel} data-help="elements cancel delete">
             Cancel
           </button>
-          <button type="button" className="mp-confirm__btn mp-confirm__btn--delete" onClick={onConfirm} autoFocus>
+          <button type="button" className="mp-confirm__btn mp-confirm__btn--delete" onClick={onConfirm} autoFocus data-help="elements confirm delete">
             Delete
           </button>
         </div>
