@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   addTombstone, clearTombstone, clientToPayload, deleteServerClient, mergeClients, readTombstones, rebaseAfterSync, serverToClient,
-  syncBusinessProfiles, type ServerBusinessProfile,
+  scopeLocalToAccount, syncBusinessProfiles, syncBusinessProfilesScoped, type ServerBusinessProfile,
 } from '../businessProfilesApi'
+import { importClients, loadClients } from '../clientProfile'
 import { snapshotProfile } from '../savedProfile'
 import type { ClientProfile } from '../types'
 
@@ -204,5 +205,77 @@ describe('rebaseAfterSync', () => {
     const out = rebaseAfterSync(snap, snap, [c('a', '2026-12-01T00:00:00Z', 'from server'), c('b', '2026-12-03T00:00:00Z')])
     expect(out.map((x) => x.id).sort()).toEqual(['a', 'b'])
     expect((out.find((x) => x.id === 'a') as { name: string }).name).toBe('from server')
+  })
+})
+
+describe('saved businesses stay with the account that saved them', () => {
+  const OWNER_A = 'a'.repeat(24)
+  const OWNER_B = 'b'.repeat(24)
+  const listFor = (owner: string | null, profiles: ServerBusinessProfile[] = []) => ({ ok: true, status: 200, json: async () => ({ ok: true, ...(owner ? { owner } : {}), profiles }) })
+  beforeEach(() => { localStorage.clear() })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  const seed = (clients: ClientProfile[]) => localStorage.setItem('smartvideo_clients', JSON.stringify(Object.fromEntries(clients.map((c) => [c.id, c]))))
+  const bucket = (): string[] => Object.keys(JSON.parse(localStorage.getItem('smartvideo_clients') ?? '{}'))
+
+  it('the first account to sign in claims businesses saved before anyone signed in', async () => {
+    seed([mk('anon', '2026-12-01T00:00:00.000Z')])
+    const fetchMock = vi.fn().mockResolvedValueOnce(listFor(OWNER_A)).mockResolvedValue({ ok: true, status: 200 })
+    vi.stubGlobal('fetch', fetchMock)
+    const out = await syncBusinessProfilesScoped(loadClients)
+    expect(out?.scope).toBe('claimed')
+    expect(bucket()).toEqual(['anon'])
+    expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === 'POST')).toBe(true)
+  })
+
+  it('a different account never receives the first account\'s businesses, and they come back when it returns', async () => {
+    seed([mk('a1', '2026-12-01T00:00:00.000Z')])
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_A)).mockResolvedValue({ ok: true, status: 200 }))
+    await syncBusinessProfilesScoped(loadClients)
+
+    // B signs in on the same browser: A's businesses are put aside and nothing of A's is sent.
+    const fetchB = vi.fn().mockResolvedValueOnce(listFor(OWNER_B, [row('b1', '2026-12-02T00:00:00.000Z')])).mockResolvedValue({ ok: true, status: 200 })
+    vi.stubGlobal('fetch', fetchB)
+    const outB = await syncBusinessProfilesScoped(loadClients)
+    expect(outB?.scope).toBe('switched')
+    expect(outB?.snapshot.map((c) => c.id)).toEqual([])
+    expect(outB?.merged.map((c) => c.id)).toEqual(['b1'])
+    const sent = fetchB.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST')
+    expect(sent).toEqual([])
+    importClients(outB!.merged)
+    expect(bucket()).toEqual(['b1'])
+
+    // A returns: A's own businesses are restored, and B's are put aside.
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_A)).mockResolvedValue({ ok: true, status: 200 }))
+    const outA = await syncBusinessProfilesScoped(loadClients)
+    expect(outA?.scope).toBe('switched')
+    expect(outA?.snapshot.map((c) => c.id)).toEqual(['a1'])
+  })
+
+  it('does nothing when the same account signs in again', async () => {
+    seed([mk('a1', '2026-12-01T00:00:00.000Z')])
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_A)).mockResolvedValue({ ok: true, status: 200 }))
+    await syncBusinessProfilesScoped(loadClients)
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_A, [row('a1', '2026-12-01T00:00:00.000Z')])).mockResolvedValue({ ok: true, status: 200 }))
+    const again = await syncBusinessProfilesScoped(loadClients)
+    expect(again?.scope).toBe('same')
+    expect(bucket()).toEqual(['a1'])
+  })
+
+  it('leaves the bucket alone when the server gave no account tag or a malformed one', () => {
+    seed([mk('a1', '2026-12-01T00:00:00.000Z')])
+    expect(scopeLocalToAccount(null)).toBe('unverified')
+    expect(scopeLocalToAccount('not hex!')).toBe('unverified')
+    expect(bucket()).toEqual(['a1'])
+  })
+
+  it('a deleted-business record of one account is not applied to another', async () => {
+    seed([mk('a1', '2026-12-01T00:00:00.000Z')])
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_A)).mockResolvedValue({ ok: true, status: 200 }))
+    await syncBusinessProfilesScoped(loadClients)
+    addTombstone('a-deleted')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_B)).mockResolvedValue({ ok: true, status: 200 }))
+    await syncBusinessProfilesScoped(loadClients)
+    expect([...readTombstones()]).toEqual([])
   })
 })

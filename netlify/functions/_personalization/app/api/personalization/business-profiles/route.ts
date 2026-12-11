@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from '../../../../shims/next-server'
 import { businessProfileFromRow, mapRpcError, validateBusinessProfile } from '../../../../src/server/finderContinuity/validate'
 import { readJson, withFinderUser } from '../../../../src/server/finderContinuity/withFinderUser'
@@ -6,6 +7,9 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 const ROUTE = '/api/personalization/business-profiles'
+
+/** An opaque, one-way tag for the signed-in account. The browser keeps it to tell whose saved businesses are on this device; it is not the account id. */
+const ownerTag = (userId: string): string => createHash('sha256').update(`pz-owner:${userId}`).digest('hex').slice(0, 24)
 
 /** The caller's saved businesses and their discovery profiles (newest first, at most 200). */
 export async function GET(req: NextRequest) {
@@ -18,7 +22,7 @@ export async function GET(req: NextRequest) {
     }
     log('db-list', 200)
     const rows = Array.isArray(data) ? (data as Record<string, unknown>[]) : []
-    return NextResponse.json({ ok: true, profiles: rows.map(businessProfileFromRow) })
+    return NextResponse.json({ ok: true, owner: ownerTag(userId), profiles: rows.map(businessProfileFromRow) })
   })
 }
 

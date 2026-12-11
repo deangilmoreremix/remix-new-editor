@@ -213,6 +213,14 @@ async def discover(req: DiscoverAssetsRequest):
 
     job_id = req.job_id or _new_job_id()
 
+    # A request that shared another's crawl before a restart resumes from that crawl's checkpoint. This lookup is the only await in
+    # this function, and it comes BEFORE the concurrency, sharing and idempotency checks: with it after them, simultaneous requests
+    # all passed the checks before any of them was registered, so the cap was exceeded and identical requests each started a crawl.
+    checkpoint_key = job_id
+    alias_record = await asyncio.to_thread(durable_checkpoint.load_checkpoint, job_id)
+    if isinstance(alias_record, dict) and isinstance(alias_record.get("alias_of"), str) and alias_record["alias_of"]:
+        checkpoint_key = alias_record["alias_of"]
+
     # Idempotency: same job id returns existing job.
     if job_id in JOBS:
         existing = JOBS[job_id]
@@ -252,12 +260,7 @@ async def discover(req: DiscoverAssetsRequest):
             headers={"Retry-After": str(RETRY_AFTER_SECONDS)},
         )
 
-    # A request that shared another's crawl before a restart resumes from that crawl's checkpoint.
-    checkpoint_key = job_id
-    alias_record = await asyncio.to_thread(durable_checkpoint.load_checkpoint, job_id)
-    if isinstance(alias_record, dict) and isinstance(alias_record.get("alias_of"), str) and alias_record["alias_of"]:
-        checkpoint_key = alias_record["alias_of"]
-
+    # (The checkpoint lookup was done above, before any check, so nothing awaits between the checks and the registration below.)
     config = CrawlConfig(
         max_pages=effective_max_pages(req),
         max_assets=req.max_assets,

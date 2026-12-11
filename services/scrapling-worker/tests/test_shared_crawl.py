@@ -144,3 +144,39 @@ def test_after_a_restart_the_shared_request_is_interrupted_not_missing_and_resum
         # A request with no alias record keeps its own checkpoint key.
         client.post("/discover", json=body("plain", "https://other.example/"), headers=HEADERS)
         assert worker.CRAWLERS["plain"].config.job_id == "plain"
+
+
+def test_concurrent_requests_cannot_exceed_the_cap_or_duplicate_a_crawl(monkeypatch):
+    """The checkpoint lookup used to sit between the checks and the registration, so simultaneous requests all passed."""
+    import asyncio
+    import app as worker
+    import durable_checkpoint
+    from schemas import DiscoverAssetsRequest
+
+    async def slow_lookup(_fn, *args):
+        await asyncio.sleep(0.05)
+        return None
+
+    monkeypatch.setattr(worker.asyncio, "to_thread", slow_lookup)
+    monkeypatch.setattr(worker, "max_concurrent_jobs", lambda: 1)
+    started = []
+
+    async def fake_run(job_id, url):
+        started.append(job_id)
+        await asyncio.sleep(0.2)
+
+    monkeypatch.setattr(worker, "_run_crawl", fake_run)
+    monkeypatch.setattr(durable_checkpoint, "save_checkpoint", lambda *a, **k: None)
+    for store in (worker.JOBS, worker.CRAWLERS, worker.INFLIGHT, worker.ALIASES):
+        store.clear()
+
+    async def go():
+        reqs = [DiscoverAssetsRequest(website_url="https://example.com/", job_id=f"j{i}") for i in range(4)]
+        out = await asyncio.gather(*[worker.discover(r) for r in reqs], return_exceptions=True)
+        await asyncio.sleep(0.3)
+        return out
+
+    out = asyncio.run(go())
+    assert len(started) == 1, f"expected one crawl, got {started}"
+    shared = [o for o in out if not isinstance(o, Exception) and getattr(o, "shared_crawl", False)]
+    assert len(shared) == 3

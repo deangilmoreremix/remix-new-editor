@@ -13,6 +13,7 @@
 import type { ClientProfile } from './types'
 import type { SavedBusinessProfile } from './savedProfile'
 import { hostOf } from './savedProfile'
+import { importClients, loadClients } from './clientProfile'
 
 const ENDPOINT = '/api/personalization/business-profiles'
 const TOMBSTONE_KEY = 'smartvideo_clients_deleted'
@@ -151,14 +152,53 @@ function writeSynced(ids: Set<string>, at: number): void {
 export const addTombstone = (id: string): void => { const t = readTombstones(); t.add(id); writeTombstones(t) }
 export const clearTombstone = (id: string): void => { const t = readTombstones(); if (t.delete(id)) writeTombstones(t) }
 
+// ------------------------------------------------------------------ whose businesses are on this device
+const OWNER_KEY = `${TOMBSTONE_KEY}:owner`
+const ACCOUNT_PREFIX = 'smartvideo_clients:acct:'
+const CURRENT_CLIENT_KEY = 'smartvideo_current_client_id'
+export type ScopeResult = 'same' | 'claimed' | 'switched' | 'unverified'
+
+/**
+ * Saved businesses live in one browser bucket. Without this, account A's businesses were uploaded into account B when B signed in
+ * on the same browser. The server says which account is signed in (an opaque tag, never the id). The bucket remembers whose it is:
+ *  - no owner yet (businesses saved before anyone signed in): the first signed-in account claims them;
+ *  - same account: nothing changes;
+ *  - a different account: the previous account's businesses, deletes and sync record are put aside under that account's tag and the
+ *    bucket becomes the new account's own (restored from its aside copy if it was here before). Nothing is deleted, and nothing of
+ *    A's is ever sent to B.
+ * When the server gave no tag (an older server), the bucket is left as it is.
+ */
+export function scopeLocalToAccount(owner: string | null | undefined): ScopeResult {
+  if (typeof window === 'undefined' || !owner || !/^[0-9a-f]{8,64}$/.test(owner)) return 'unverified'
+  try {
+    const stamp = localStorage.getItem(OWNER_KEY)
+    if (stamp === owner) return 'same'
+    if (!stamp) { localStorage.setItem(OWNER_KEY, owner); return 'claimed' }
+    localStorage.setItem(ACCOUNT_PREFIX + stamp, JSON.stringify({ clients: loadClients(), tombstones: [...readTombstones()], synced: localStorage.getItem(SYNCED_KEY) }))
+    const back = JSON.parse(localStorage.getItem(ACCOUNT_PREFIX + owner) ?? 'null') as { clients?: unknown; tombstones?: unknown; synced?: unknown } | null
+    importClients(Array.isArray(back?.clients) ? (back!.clients as ClientProfile[]) : [])
+    writeTombstones(new Set(Array.isArray(back?.tombstones) ? back!.tombstones.filter((x): x is string => typeof x === 'string') : []))
+    if (typeof back?.synced === 'string') localStorage.setItem(SYNCED_KEY, back.synced); else localStorage.removeItem(SYNCED_KEY)
+    localStorage.removeItem(ACCOUNT_PREFIX + owner)
+    localStorage.removeItem(CURRENT_CLIENT_KEY)
+    localStorage.setItem(OWNER_KEY, owner)
+    return 'switched'
+  } catch { return 'unverified' }
+}
+
 // ------------------------------------------------------------------ network (best effort, never throws)
-export async function fetchServerProfiles(): Promise<ServerBusinessProfile[] | null> {
+export interface ServerRead { profiles: ServerBusinessProfile[]; owner: string | null }
+export async function readServerProfiles(): Promise<ServerRead | null> {
   try {
     const res = await fetch(ENDPOINT, { credentials: 'same-origin' })
     if (!res.ok) return null
-    const data = await res.json().catch(() => null) as { profiles?: unknown } | null
-    return Array.isArray(data?.profiles) ? (data!.profiles as ServerBusinessProfile[]) : null
+    const data = await res.json().catch(() => null) as { profiles?: unknown; owner?: unknown } | null
+    if (!Array.isArray(data?.profiles)) return null
+    return { profiles: data!.profiles as ServerBusinessProfile[], owner: typeof data?.owner === 'string' ? data.owner : null }
   } catch { return null }
+}
+export async function fetchServerProfiles(): Promise<ServerBusinessProfile[] | null> {
+  return (await readServerProfiles())?.profiles ?? null
 }
 
 export async function pushClient(client: ClientProfile): Promise<boolean> {
@@ -188,10 +228,21 @@ export async function deleteServerClient(id: string): Promise<boolean> {
  * (the browser copy is then left exactly as it is).
  */
 export async function syncBusinessProfiles(local: ClientProfile[]): Promise<ClientProfile[] | null> {
+  return (await syncBusinessProfilesScoped(() => local))?.merged ?? null
+}
+
+/**
+ * The same pass, but first checks whose businesses are on this device (see `scopeLocalToAccount`) and only then reads them, so a
+ * different account's businesses are never merged or uploaded. Returns the snapshot it merged from, for `rebaseAfterSync`.
+ */
+export async function syncBusinessProfilesScoped(readLocal: () => ClientProfile[]): Promise<{ merged: ClientProfile[]; snapshot: ClientProfile[]; scope: ScopeResult } | null> {
   // Taken BEFORE the network calls, so anything edited while the sync runs counts as newer than it.
   const startedAt = Date.now()
-  const server = await fetchServerProfiles()
-  if (!server) return null
+  const read = await readServerProfiles()
+  if (!read) return null
+  const server = read.profiles
+  const scope = scopeLocalToAccount(read.owner)
+  const local = readLocal()
   const tombstones = readTombstones()
   const result = mergeClients(local, server, tombstones, readSynced())
   const pushes = result.toPush.slice(0, 50)
@@ -202,7 +253,7 @@ export async function syncBusinessProfiles(local: ClientProfile[]): Promise<Clie
   const held = new Set(server.map((r) => r.clientId).filter((id) => !tombstones.has(id)))
   pushes.forEach((c, i) => { if (pushed[i]) held.add(c.id) })
   writeSynced(held, startedAt)
-  return result.merged
+  return { merged: result.merged, snapshot: local, scope }
 }
 
 /**
