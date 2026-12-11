@@ -66,6 +66,8 @@ export interface BeamBusinessProfile {
   brand?: Maybe<{
     messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>
     primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>; heading_font?: Maybe<string>; body_font?: Maybe<string>
+    /** Only what the site's own CSS states for headings and body text. */
+    heading_weight?: Maybe<number>; body_weight?: Maybe<number>; heading_style?: Maybe<string>; body_style?: Maybe<string>
     logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>; differentiators?: Maybe<string[]>
   }>
 }
@@ -161,3 +163,7 @@ export function clientPatchForFact(item: ApplicableFact, current: { productServi
     }
   }
 }
+
+/** "700 italic", "400", "italic" or "": the weight and style the site's CSS states, as short text. */
+export const fontLook = (weight: number | null | undefined, style: string | null | undefined): string =>
+  [typeof weight === 'number' && weight >= 100 && weight <= 900 && weight % 100 === 0 ? String(weight) : '', style === 'italic' ? 'italic' : ''].filter(Boolean).join(' ')

@@ -25,7 +25,7 @@ const profile: BeamBusinessProfile = {
   ctas: [{ text: 'Book now', url: 'https://tea.example/book?utm=1', source_url: S, intent: 'booking' }],
   testimonials: [{ text: 'Lovely', author: 'Sam', source_url: S }],
   faqs: [{ question: 'Open Sundays?', answer: 'Yes.', source_url: S }],
-  brand: { primary_color: '#8B272D', palette: ['#DFBF87'], heading_font: 'Playfair Display', slogan: 'Steeped in care', tone_of_voice: 'warm' },
+  brand: { primary_color: '#8B272D', palette: ['#DFBF87'], heading_font: 'Playfair Display', heading_weight: 700, slogan: 'Steeped in care', tone_of_voice: 'warm' },
 }
 const photos = <div data-testid="photos-slot">photos</div>
 const asset = (o: Partial<DiscoveredAsset>): DiscoveredAsset => ({ id: 'a', previewUrl: 'https://x/a.jpg', sourceUrl: 'https://x/a.jpg', sourceType: 'WEBSITE', category: 'product', selected: false, recommended: false, rejected: false, ...o } as DiscoveredAsset)
@@ -70,7 +70,7 @@ describe('FoundContentTabs', () => {
     expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\s*\d+$/, ''))).toEqual(['Photos', 'Services & offers', 'Brand', 'Contact & hours', 'Reviews & questions'])
     fireEvent.click(screen.getByRole('tab', { name: /Brand/ }))
     expect(screen.getByTitle('#8B272D')).toBeTruthy()
-    expect(screen.getByText('Headings: Playfair Display')).toBeTruthy()
+    expect(screen.getByText('Headings: Playfair Display 700')).toBeTruthy()
     expect(screen.getByText(/our guess/)).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: /Reviews/ }))
     expect(screen.getByText(/get permission before using a quote/)).toBeTruthy()

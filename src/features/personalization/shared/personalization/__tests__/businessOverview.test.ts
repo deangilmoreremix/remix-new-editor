@@ -32,6 +32,12 @@ describe('businessOverview', () => {
     const labels = sec('brand').rows.map((r) => r.label)
     expect(labels).toEqual(expect.arrayContaining(['Slogan (their words)', 'Tone (our reading, a guess)', 'Fonts on their site']))
   })
+  it('says the weight and style the site states for its fonts, and nothing when it states none', () => {
+    const fonts = (brand: object) => businessOverview({ profile: { ...profile, brand: { heading_font: 'Oswald', body_font: 'Lato', ...brand } }, assets }).find((s) => s.id === 'brand')!.rows.find((r) => r.label === 'Fonts on their site')!.value
+    expect(fonts({ heading_weight: 700, heading_style: 'italic', body_weight: 400 })).toBe('headings Oswald 700 italic · text Lato 400')
+    expect(fonts({ heading_style: 'normal' })).toBe('headings Oswald · text Lato')
+    expect(fonts({ heading_weight: 450, body_weight: 1000 })).toBe('headings Oswald · text Lato')
+  })
   it('lists expired offers out, and says when an offer has no end date', () => {
     const offers = sec('marketing').rows.filter((r) => r.label.startsWith('Offer'))
     expect(offers.map((r) => r.value)).toEqual(['10% off'])

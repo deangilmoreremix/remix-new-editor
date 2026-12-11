@@ -9,7 +9,7 @@ import { C, badgeStyle } from './tokens'
 import { FoundEmpty, FoundGroup, FoundRow } from './FoundRows'
 import { displayHost } from '../displayUrl'
 import { applicableInfo, type InfoChoice } from '../businessOverview'
-import { describeProfileHours, isExpired, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
+import { describeProfileHours, fontLook, isExpired, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
 import { isSeasonalOffer, videoIdeas } from '../videoIdeas'
 import { usePlanSelection } from '../planUiStore'
 import { COMPLETENESS_LABEL, evaluateCompleteness } from '../discoveryCompleteness'
@@ -193,8 +193,8 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
             )}
             {(brand.heading_font || brand.body_font) && (
               <FoundGroup title="Fonts">
-                {brand.heading_font && <FoundRow value={`Headings: ${brand.heading_font}`} note="the video uses the closest bundled font" />}
-                {brand.body_font && <FoundRow value={`Text: ${brand.body_font}`} note="the video uses the closest bundled font" />}
+                {brand.heading_font && <FoundRow value={`Headings: ${[brand.heading_font, fontLook(brand.heading_weight, brand.heading_style)].filter(Boolean).join(' ')}`} note="the video uses the closest bundled font" />}
+                {brand.body_font && <FoundRow value={`Text: ${[brand.body_font, fontLook(brand.body_weight, brand.body_style)].filter(Boolean).join(' ')}`} note="the video uses the closest bundled font" />}
               </FoundGroup>
             )}
             {(brand.headline || brand.slogan || brand.messaging) && (

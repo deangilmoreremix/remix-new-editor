@@ -3,7 +3,7 @@
  * marketing proof, assets and how ready the video is. Pure and deterministic. Every value keeps its source page, and
  * nothing here applies anything: `applicableInfo` lists what a person could choose to put in the form.
  */
-import { describeProfileHours, isExpired, type BeamBusinessProfile } from './beamProfileContent'
+import { describeProfileHours, fontLook, isExpired, type BeamBusinessProfile } from './beamProfileContent'
 import { rankLogos } from './personalizationPlan'
 import { reviewRecords } from './reviewIntel'
 import type { DiscoveredAsset } from './types'
@@ -78,7 +78,7 @@ export function businessOverview({ profile, assets, client = {}, now = new Date(
   if (logos[0]) brand.push({ label: 'Main logo', value: `${logos[0].subtype ? `${logos[0].subtype} · ` : ''}${logos.length > 1 ? `${logos.length - 1} other logo${logos.length === 2 ? '' : 's'} found` : 'only one found'}`, sourceUrl: logos[0].sourcePage || logos[0].sourceUrl })
   const colours = [profile.brand?.primary_color, profile.brand?.accent_color, ...(profile.brand?.palette ?? [])].filter((c, i, all): c is string => Boolean(c) && all.indexOf(c) === i)
   if (colours.length) brand.push({ label: 'Colors', value: colours.slice(0, 5).join(' · ') })
-  if (profile.brand?.heading_font || profile.brand?.body_font || profile.brand?.typography) brand.push({ label: 'Fonts on their site', value: [profile.brand?.heading_font && `headings ${profile.brand.heading_font}`, profile.brand?.body_font && `text ${profile.brand.body_font}`].filter(Boolean).join(' · ') || clean(profile.brand?.typography) })
+  if (profile.brand?.heading_font || profile.brand?.body_font || profile.brand?.typography) brand.push({ label: 'Fonts on their site', value: [profile.brand?.heading_font && `headings ${[profile.brand.heading_font, fontLook(profile.brand.heading_weight, profile.brand.heading_style)].filter(Boolean).join(' ')}`, profile.brand?.body_font && `text ${[profile.brand.body_font, fontLook(profile.brand.body_weight, profile.brand.body_style)].filter(Boolean).join(' ')}`].filter(Boolean).join(' · ') || clean(profile.brand?.typography) })
   if (clean(profile.brand?.slogan)) brand.push({ label: 'Slogan (their words)', value: clean(profile.brand?.slogan), sourceUrl: src })
   if (clean(profile.brand?.headline)) brand.push({ label: 'Headline (their words)', value: clean(profile.brand?.headline), sourceUrl: src })
   if (clean(profile.brand?.messaging)) brand.push({ label: 'Messaging (their words)', value: clean(profile.brand?.messaging).slice(0, 160), sourceUrl: src })
