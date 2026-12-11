@@ -60,7 +60,7 @@ function claimBrowserList(ownerId) {
     const queued = readList(pendingKey(ownerId));
     const seen = new Set(queued.map((i) => i.url));
     if (!writeList(pendingKey(ownerId), [...queued, ...unowned.filter((i) => i.url && !seen.has(i.url))])) return;
-    writeList(SAVED_KEY, []);
+    if (!writeList(SAVED_KEY, [])) return; // copied, but not cleared: record the claim only once it's tidy (the next try dedupes)
   }
   try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { /* the list already moved; nothing is lost */ }
 }
@@ -429,5 +429,5 @@ export async function deleteFromContentLibrary(id, url) {
     console.error('Failed to delete from content library:', deleteError);
     throw deleteError;
   }
-  if (data.source === 'saved') knownByOwner.forEach((known) => known.delete(data.url));
+  if (data.source === 'saved') knownByOwner.get(savedOwner())?.delete(data.url);
 }

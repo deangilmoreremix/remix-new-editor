@@ -248,7 +248,8 @@ function claimSavedItemsIfSignedIn() {
   try {
     if (!window.Clerk?.user?.id || localStorage.getItem('sv_saved_owner') || !localStorage.getItem('sv_saved_content')) return;
   } catch { return; }
-  import('./contentLibrary.js').then((m) => m.claimSavedItems()).catch(() => {});
+  import('./contentLibrary.js').then((m) => m.claimSavedItems())
+    .catch((err) => console.warn('[Router] Could not hand saved items to the signed-in account:', err?.message || err));
 }
 
 export async function navigate(page, params = {}, opts = {}) {
