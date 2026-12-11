@@ -32,6 +32,8 @@ export function resolvePersonalizationHelp(label) {
   if (/ starts at \d/.test(key)) return TIMING.start;
   if (/ ends at \d/.test(key)) return TIMING.end;
   if (/^retime .+ on the timeline$/.test(key)) return TIMING.move;
+  // Position presets: "Move layer to Top left".
+  if (/^move layer to /.test(key)) return { name: 'Position preset', summary: 'Snap this layer to a spot on the picture.', what: 'You can still drag it afterwards.' };
   return null;
 }
 

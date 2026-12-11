@@ -433,7 +433,7 @@ export function DiscoveredAssetLightbox({
         onClick={(e) => e.stopPropagation()}
         style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: 16, flexWrap: 'wrap' }}
       >
-        <button
+        <button data-help={asset.selected ? 'deselect' : 'select'}
           type="button"
           onClick={() => onToggle(asset.id)}
           style={{ ...actionStyle, borderColor: asset.selected ? C.cyanBorder : C.borderStrong, color: asset.selected ? C.cyan : 'white' }}
@@ -446,7 +446,7 @@ export function DiscoveredAssetLightbox({
           </button>
         )}
         {cutout && !cutDone && !bgBusy && !asset.hasTransparency && (
-          <button type="button" onClick={() => cutout.requestRemoval([asset.id])} style={actionStyle}>
+          <button data-help={asset.bgRemoval?.status === 'error' ? 'retry background removal' : 'remove background'} type="button" onClick={() => cutout.requestRemoval([asset.id])} style={actionStyle}>
             {asset.bgRemoval?.status === 'error' ? 'Retry Background Removal' : 'Remove Background'}
           </button>
         )}
@@ -545,7 +545,7 @@ export function BackgroundRemovalBar({ assets, cutout }: { assets: DiscoveredAss
   return (
     <div data-testid="background-removal-bar" style={{ marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <button
+        <button data-help="auto-remove backgrounds"
           type="button"
           role="switch"
           aria-checked={cutout.autoEnabled}
@@ -570,7 +570,7 @@ export function BackgroundRemovalBar({ assets, cutout }: { assets: DiscoveredAss
           <button type="button" onClick={cutout.cancelAll} style={barButton}>Cancel</button>
         )}
         {selectedToCut.length > 0 && (
-          <button type="button" onClick={() => cutout.requestRemoval(selectedToCut.map((a) => a.id))} style={barButton}>
+          <button data-help="remove background from selected" type="button" onClick={() => cutout.requestRemoval(selectedToCut.map((a) => a.id))} style={barButton}>
             Remove Background From Selected ({selectedToCut.length})
           </button>
         )}

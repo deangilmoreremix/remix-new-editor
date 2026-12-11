@@ -98,6 +98,29 @@ export const TESTID_HELP = {
   'zone-reset': ['Back to the estimate', 'Undo your margin changes.', 'Returns the guides to the platform estimate.'],
   'zone-remove': ['Remove zone', 'Delete this protected zone.', 'Logos and text no longer keep clear of it.'],
   'zone-add': ['Add a zone to keep clear', 'Mark an area that logos and text avoid.', 'Moving a zone re-runs the layout check. Hand-placed or locked layers stay put.'],
+
+  // ── Overlay editor ─────────────────────────────────────────────────────────────────────────────────────
+  'editor-add-design': ['Add a design', 'Open the list of designs you can add.', 'Each design adds its own text and picture layers to the video.'],
+  'design-restore-defaults': ['Restore design defaults', 'Clear your changes to this design.', 'Puts back its original text, colour, font and picture.'],
+  'design-remove': ['Remove design', 'Take this design off the video.', 'Asks you to confirm first.'],
+  'design-remove-confirm': ['Yes, remove', 'Remove this design from the video.', 'Its layers go away.'],
+  'overlay-lock-position': ['Lock position', 'Stop automatic layout from moving this layer.', 'Locked layers stay where you put them when the layout check runs.'],
+
+  // ── Email merge-tag links ──────────────────────────────────────────────────────────────────────────────
+  'pz-email-base': ['Video link', 'The web address of your published personalized video.', 'It must start with https:// and point to a page that reads token values from the link.'],
+  'pz-email-provider': ['Email provider', 'Choose the tool you send email with.', 'Sets how merge tags are written. Providers under "not checked" use a shared list: send yourself a test.'],
+  'pz-email-preload': ['Preload video', 'Let the page start loading the video early.', 'Off adds preload=none to the link, so the video waits until someone presses play.'],
+  'pz-email-custom-open': ['Starts with', 'The characters that open a merge tag.', 'For example << for <<FirstName>>.'],
+  'pz-email-custom-close': ['Ends with', 'The characters that close a merge tag.', 'For example >> for <<FirstName>>.'],
+  'pz-email-custom-fields': ['Field names', 'Match your tokens to your provider\'s field names.', 'One per line, like firstName=FirstName. Leave empty to use the token names as they are.'],
+  'pz-email-copy-link': ['Copy link', 'Copy the personalized link.', 'Paste it into the button or link in your campaign.'],
+  'pz-email-recipient': ['Recipient id tag', 'Lets you see views per recipient.', 'Use your provider\'s unique id tag, so each view can be matched to a person.'],
+  'pz-email-utm': ['Campaign name (UTM)', 'A name for your analytics.', 'Optional. Added to the link so your analytics show which campaign it came from.'],
+  'pz-email-private': ['Put email and phone in the link', 'Include contact details in the web address.', 'They will be visible in the URL, so leave it off unless you need them.'],
+  'pz-email-poster': ['Poster image URL', 'A picture to show in the email.', 'Optional. Must start with https://. Without one, the snippet uses a button.'],
+  'pz-email-copy-snippet': ['Copy snippet', 'Copy the email snippet.', 'Email cannot play video, so this shows a picture or button that opens the personalized video.'],
+  'pz-email-load-leads': ['Load saved leads', 'Make one link for each saved lead.', 'Reads your saved leads from the lead finder.'],
+  'pz-email-download-csv': ['Download CSV', 'Save every lead\'s link as a spreadsheet file.', 'One row per lead, ready to import into your email tool.'],
 };
 
 export function testIdHelpKeys() {
