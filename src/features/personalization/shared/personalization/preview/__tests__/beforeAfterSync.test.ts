@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPreviewSyncState, syncPreviewFrame } from '../BeforeAfterPreview'
+import { afterFrameInVideo, createPreviewSyncState, syncPreviewFrame } from '../BeforeAfterPreview'
 
 // A fake player: its current frame, and a record of the frames it was told to seek to.
 const player = (start = 0) => {
@@ -46,5 +46,19 @@ describe('syncPreviewFrame across a library intro', () => {
     let state = syncPreviewFrame('before', 30, refs(before, after), createPreviewSyncState(), undefined, timeline)
     state = syncPreviewFrame('after', 120, refs(before, after), state, undefined, timeline)
     expect(before.seeks).toEqual([])
+  })
+})
+
+describe('afterFrameInVideo (After is authoritative during library-only scenes)', () => {
+  const t = { afterOffset: 90, beforeFrames: 300 }
+  it('is false inside the intro and the outro, true on the footage', () => {
+    expect(afterFrameInVideo(0, t)).toBe(false)
+    expect(afterFrameInVideo(89, t)).toBe(false)
+    expect(afterFrameInVideo(90, t)).toBe(true)
+    expect(afterFrameInVideo(389, t)).toBe(true)
+    expect(afterFrameInVideo(390, t)).toBe(false)
+  })
+  it('is always true when there is no library animation', () => {
+    for (const f of [0, 150, 299]) expect(afterFrameInVideo(f, { afterOffset: 0, beforeFrames: 300 })).toBe(true)
   })
 })

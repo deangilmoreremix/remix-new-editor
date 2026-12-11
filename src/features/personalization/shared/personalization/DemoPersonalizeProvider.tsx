@@ -1118,6 +1118,8 @@ export type DemoPersonalizeContextValue = {
   removePreviewDesignLayer: (layerId: string) => void
   /** Adds a picture (e.g. a background-removed cutout) to the video as its own movable layer. Returns false (and sets addedImageError) when the video holds the maximum. */
   addImageLayer: (url: string) => boolean
+  /** Moves on whenever the project is closed or replaced: an async add (a downloaded sound) reads it before and after to know its project ended. */
+  getSessionEpoch: () => number
   removeImageLayer: (layerId: string) => void
   addedImageError: string | null
   /** Moves one added design earlier (-1) or later (+1) among the design layers. */
@@ -7199,6 +7201,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     addImageLayer,
     removeImageLayer,
     addedImageError,
+    getSessionEpoch: () => sessionEpochRef.current,
     moveAddedDesign,
     undoPreview,
     redoPreview,

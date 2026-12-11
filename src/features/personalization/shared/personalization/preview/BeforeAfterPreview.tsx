@@ -79,6 +79,11 @@ export interface PreviewSyncTimeline {
   beforeFrames: number
 }
 
+/** True while AFTER is showing the personalized footage itself (not a library intro or outro). */
+export function afterFrameInVideo(afterFrame: number, timeline: PreviewSyncTimeline): boolean {
+  return afterFrame >= timeline.afterOffset && afterFrame < timeline.afterOffset + timeline.beforeFrames
+}
+
 /** Mirrors one player's frame into the other, echo-guarded, across the intro shift. */
 export function syncPreviewFrame(
   from: 'before' | 'after',
@@ -204,8 +209,21 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
     return { afterOffset: planLibraryTimeline(inputProps.settings.libraryAnimations ?? [], beforeFrames).introFrames, beforeFrames }
   }, [inputProps.settings])
 
+  // While AFTER shows a library intro or outro, BEFORE is held (paused at its edge) and AFTER stays the only authority:
+  // BEFORE's own playback must never seek AFTER past a scene that has no counterpart in the plain footage.
+  const followerHeldRef = useRef(false)
+  const currentFrameOf = (ref: React.RefObject<PlayerRef | null>): number | null => {
+    try {
+      return ref.current ? ref.current.getCurrentFrame() : null
+    } catch {
+      return null
+    }
+  }
+
   const handleBeforeFrame = useCallback(
     (frame: number) => {
+      const after = currentFrameOf(afterRef)
+      if (after !== null && !afterFrameInVideo(after, syncTimeline)) return
       syncStateRef.current = syncPreviewFrame('before', frame, players, syncStateRef.current, undefined, syncTimeline)
     },
     [players, syncTimeline],
@@ -214,12 +232,30 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
   const handleAfterFrame = useCallback(
     (frame: number) => {
       syncStateRef.current = syncPreviewFrame('after', frame, players, syncStateRef.current, undefined, syncTimeline)
+      const before = beforeRef.current
+      if (!before) return
+      try {
+        if (!afterFrameInVideo(frame, syncTimeline)) {
+          // In an intro or outro: hold BEFORE where it is (no pause echo back to AFTER).
+          if (before.isPlaying()) { followerHeldRef.current = true; before.pause() }
+        } else if (followerHeldRef.current) {
+          followerHeldRef.current = false
+          if (afterRef.current?.isPlaying()) before.play()
+        }
+      } catch {
+        // Best-effort mirror, as for play/pause below.
+      }
     },
     [players, syncTimeline],
   )
 
   const handleBeforePlaying = useCallback(
-    (playing: boolean) => syncPreviewPlaying('before', playing, players),
+    (playing: boolean) => {
+      // A pause WE issued to hold BEFORE during a library scene is not the customer pausing: do not pass it on to AFTER.
+      if (followerHeldRef.current && !playing) return
+      if (playing) followerHeldRef.current = false
+      syncPreviewPlaying('before', playing, players)
+    },
     [players],
   )
 

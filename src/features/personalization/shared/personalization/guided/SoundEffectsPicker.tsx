@@ -14,7 +14,7 @@ import { C, chipStyle, hintStyle, inputStyle, secondaryButtonStyle } from './tok
  * static files from the app itself, no credits and no account.
  */
 export function SoundEffectsPicker(): React.JSX.Element {
-  const { previewSettings, addAudioTrack } = useDemoPersonalize()
+  const { previewSettings, addAudioTrack, getSessionEpoch } = useDemoPersonalize()
   const [group, setGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
@@ -27,10 +27,13 @@ export function SoundEffectsPicker(): React.JSX.Element {
   const add = async (id: string, name: string) => {
     setBusy(id)
     setError(null)
+    // The project this click belongs to: if it is closed or replaced while the sound downloads, the sound is dropped.
+    const epoch = getSessionEpoch?.()
     try {
       const res = await fetch(soundEffectSrc(id))
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const blob = await res.blob()
+      if (getSessionEpoch && getSessionEpoch() !== epoch) return
       // Another add can take the last slot while this sound downloads: the provider refuses it, and the picker says so.
       if ((await addAudioTrack(new File([blob], `${name}.mp3`, { type: 'audio/mpeg' }), 'music')) === false) {
         setError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add "${name}".`)
