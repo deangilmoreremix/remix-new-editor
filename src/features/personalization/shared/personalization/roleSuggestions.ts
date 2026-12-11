@@ -66,6 +66,23 @@ export function deriveVideoRoles(input: RoleInput): VideoRole[] {
   return ORDER.filter((id) => on.has(id)).map((id) => ({ id, label: LABEL[id], why: why[id] ?? '' }))
 }
 
+/**
+ * The roles of the video on screen, from its preview settings. One place, so the Simple and Advanced bulk panels build the same plan for the
+ * same video. Nothing while no video is chosen (the panel then falls back to a standard layout).
+ */
+export function rolesOfPreview(
+  settings: { layers: RoleInput['layers']; showEndCard: boolean; audioTracks?: ReadonlyArray<{ kind: string }> } | null | undefined,
+  video: { kind?: string } | null | undefined,
+): VideoRole[] | undefined {
+  if (!settings) return undefined
+  return deriveVideoRoles({
+    layers: settings.layers,
+    showEndCard: settings.showEndCard,
+    hasSpokesperson: video?.kind === 'recast',
+    hasVoiceover: (settings.audioTracks ?? []).some((t) => t.kind === 'voiceover'),
+  })
+}
+
 export type RoleAction =
   | { type: 'asset'; assetId: string; section: SuggestedSection }
   | { type: 'text'; field: 'ctaHeadline' | 'callToAction' | 'offer'; text: string }

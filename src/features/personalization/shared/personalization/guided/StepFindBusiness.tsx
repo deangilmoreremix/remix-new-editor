@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { deriveVideoRoles } from '../roleSuggestions'
+import { rolesOfPreview } from '../roleSuggestions'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -62,12 +62,7 @@ export function StepFindBusiness({
 } = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   // The chosen video's roles, so each business in a bulk run gets a plan for this video.
-  const bulkRoles = useMemo(() => ctx.previewSettings ? deriveVideoRoles({
-    layers: ctx.previewSettings.layers,
-    showEndCard: ctx.previewSettings.showEndCard,
-    hasSpokesperson: ctx.previewVideo?.kind === 'recast',
-    hasVoiceover: (ctx.previewSettings.audioTracks ?? []).some((t) => t.kind === 'voiceover'),
-  }) : undefined, [ctx.previewSettings, ctx.previewVideo?.kind])
+  const bulkRoles = useMemo(() => rolesOfPreview(ctx.previewSettings, ctx.previewVideo), [ctx.previewSettings, ctx.previewVideo])
   const {
     clientForm = {},
     updateClientForm,

@@ -94,6 +94,7 @@ import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
+import { rolesOfPreview } from './roleSuggestions'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -2599,6 +2600,8 @@ function ConfigurationView(props: any) {
     }
     return listedResults.map((b, i) => ({ b, i, r: rank(b) })).sort((x, y) => x.r - y.r || x.i - y.i).map((x) => x.b)
   }, [listedResults, openFirst])
+  // The chosen video's roles, so each business in a bulk run gets a plan for THIS video (the same derivation the Simple steps use).
+  const bulkRoles = useMemo(() => rolesOfPreview(ctxPreviewSettings, ctxPreviewVideo), [ctxPreviewSettings, ctxPreviewVideo])
   const enrichStates = useBusinessEnrichment(orderedResults.slice(0, shownResultCount))
   const enrichmentOf = (id: string) => { const st = enrichStates[id]; return st && st.status === 'done' ? st.data : null }
   // Businesses already shown in an EARLIER search this session (by website / phone / name+address).
@@ -3477,7 +3480,7 @@ function ConfigurationView(props: any) {
                   </p>
                 )}
                 {access !== 'anonymous' && (
-                  <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} video={ctxPreviewVideo} results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                  <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctxPreviewVideo} results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
                 )}
               </div>
               )}

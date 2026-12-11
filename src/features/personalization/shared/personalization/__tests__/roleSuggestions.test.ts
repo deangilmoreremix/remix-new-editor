@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deriveVideoRoles, suggestForRoles, type RoleInput, type SuggestContext } from '../roleSuggestions'
+import { deriveVideoRoles, rolesOfPreview, suggestForRoles, type RoleInput, type SuggestContext } from '../roleSuggestions'
 import type { DiscoveredAsset } from '../types'
 
 const asset = (over: Partial<DiscoveredAsset> & { id: string }): DiscoveredAsset => ({
@@ -183,5 +183,31 @@ describe('endScreenPlan', () => {
   it('never claims opening hours, which the end card does not draw', () => {
     const plan = endScreenPlan({ ...base, profile: { ...profile, opening_hours: [{ day: 'monday', open: '09:00', close: '17:00', source_url: 'https://acme.example/h' }] } })!
     expect(JSON.stringify(plan)).not.toMatch(/monday|hours|09:00/i)
+  })
+})
+
+describe('rolesOfPreview', () => {
+  const ids = (r: ReturnType<typeof rolesOfPreview>) => (r ?? []).map((x) => x.id)
+  it('is nothing while no video is chosen, so the panel falls back to its standard layout', () => {
+    expect(rolesOfPreview(null, null)).toBeUndefined()
+    expect(rolesOfPreview(undefined, undefined)).toBeUndefined()
+  })
+  it('follows the layers of the chosen video: a service photo layer asks for a service photo, and no product layer means no product role', () => {
+    const roles = ids(rolesOfPreview({ layers: [{ kind: 'logo' }, { kind: 'serviceImage' }, { kind: 'headline' }], showEndCard: false }, null))
+    expect(roles).toContain('service')
+    expect(roles).not.toContain('product')
+  })
+  it('adds the spokesperson role for a recast video and the voiceover role for a voiceover track', () => {
+    const plain = ids(rolesOfPreview({ layers: [], showEndCard: false }, { kind: 'template' }))
+    expect(plain).not.toContain('spokesperson')
+    expect(plain).not.toContain('voiceover')
+    const withBoth = ids(rolesOfPreview({ layers: [], showEndCard: false, audioTracks: [{ kind: 'voiceover' }] }, { kind: 'recast' }))
+    expect(withBoth).toContain('spokesperson')
+    expect(withBoth).toContain('voiceover')
+  })
+  it('changes when the video changes, so the approval signature changes with it', () => {
+    const a = rolesOfPreview({ layers: [{ kind: 'productImage' }], showEndCard: false }, null)
+    const b = rolesOfPreview({ layers: [{ kind: 'serviceImage' }], showEndCard: false }, null)
+    expect(ids(a)).not.toEqual(ids(b))
   })
 })
