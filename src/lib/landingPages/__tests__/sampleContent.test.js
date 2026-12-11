@@ -26,6 +26,32 @@ describe('sample-content guard', () => {
     const data = { root: { props: {} }, zones: {}, content: [{ type: 'Strip', props: { id: 's', kind: 'benefits', items: [] } }, { type: 'TextBlock', props: { id: 't', title: 'x' } }, { type: 'Strip', props: { id: 'l', kind: 'logos', items: [{ title: 'Acme' }] } }] };
     expect(sampleSections(data, data).map((x) => x.id)).toEqual(['l']);
   });
+  describe('after a trip through the database, which re-orders object keys', () => {
+    // What jsonb does: keys come back shortest first, then alphabetical. Reversed order is the opposite extreme.
+    const jsonbOrder = (a, b) => a.length - b.length || (a < b ? -1 : 1);
+    const reorder = (v, cmp) => (Array.isArray(v) ? v.map((x) => reorder(x, cmp)) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort(cmp).map((k) => [k, reorder(v[k], cmp)])) : v);
+    const orders = { 'jsonb order': jsonbOrder, 'reversed': (a, b) => (a < b ? 1 : -1) };
+    const ids = (list) => list.map((x) => x.id).sort();
+    const starter = EDITABLE_TEMPLATES.find((t) => t.id === 'editable-starter');
+
+    it.each(Object.entries(orders))('the starter design still lists its logos strip and quote card (%s)', (_n, cmp) => {
+      const stored = reorder(clone(starter.editorData), cmp);
+      expect(JSON.stringify(stored)).not.toBe(JSON.stringify(starter.editorData)); // the order really did change
+      expect(ids(sampleSections(stored, starter.editorData, starter.sampleTypes || []))).toEqual(['quote-starter', 'strip-starter']);
+    });
+    it.each(designs.map((t) => [t.name, t]))('%s: an untouched page lists the same sections when re-ordered', (_n, t) => {
+      const want = ids(sampleSections(t.editorData, t.editorData, t.sampleTypes || []));
+      Object.values(orders).forEach((cmp) => {
+        expect(ids(sampleSections(reorder(clone(t.editorData), cmp), t.editorData, t.sampleTypes || []))).toEqual(want);
+      });
+    });
+    it('a section the user really edited is still not flagged', () => {
+      const stored = reorder(clone(starter.editorData), jsonbOrder);
+      const strip = stored.content.find((c) => c.type === 'Strip');
+      strip.props.items[0].title = 'My real customer';
+      expect(ids(sampleSections(stored, starter.editorData, starter.sampleTypes || []))).toEqual(['quote-starter']);
+    });
+  });
   it('a section added by the user is never flagged, and nothing is flagged without a template', () => {
     const t = designs[0];
     const data = clone(t.editorData);

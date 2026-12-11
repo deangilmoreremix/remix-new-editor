@@ -16,6 +16,14 @@ function flatten(items, out = new Map()) {
   return out;
 }
 
+// Same value, same text, whatever order the keys are in: the database (jsonb) re-orders object keys when a page is saved, so a
+// section nobody touched would otherwise stop matching the design's original and slip past the guard.
+const stable = (v) => {
+  if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}`;
+  return JSON.stringify(v) ?? 'null';
+};
+
 const withoutNested = (props) => {
   const o = {};
   Object.entries(props || {}).forEach(([k, v]) => {
@@ -23,7 +31,7 @@ const withoutNested = (props) => {
     if (Array.isArray(v) && v.length && v.every((x) => x && typeof x.type === 'string' && x.props)) return;
     o[k] = v;
   });
-  return JSON.stringify(o);
+  return stable(o);
 };
 
 const isProof = (c, extraTypes) => {
