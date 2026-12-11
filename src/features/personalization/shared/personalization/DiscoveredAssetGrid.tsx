@@ -343,7 +343,8 @@ export function DiscoveredAssetLightbox({
   const cropAborts = useRef(new Map<string, AbortController>())
   useEffect(() => {
     const running = cropAborts.current
-    for (const [id, ctl] of running) if (id !== asset?.id) { ctl.abort(); running.delete(id) }
+    // A copy of the entries, so removing one while walking them is never in question.
+    for (const [id, ctl] of [...running]) if (id !== asset?.id) { ctl.abort(); running.delete(id) }
   }, [asset?.id])
   useEffect(() => {
     const running = cropAborts.current
