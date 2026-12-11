@@ -33,6 +33,7 @@ vi.mock('remotion', async () => ({
       </div>
     ) : null,
   Internals: { SequenceManager: { Provider: ({ children }: { children?: React.ReactNode }) => <>{children}</> } },
+  useDelayRender: () => ({ delayRender: () => 1, continueRender: () => undefined }),
   useCurrentFrame: () => clock.frame,
   useVideoConfig: () => ({ width: 1920, height: 1080, fps: 30, durationInFrames: 150 }),
   interpolate: (_i: number, _r: number[], out: number[]) => out[out.length - 1] ?? 1,

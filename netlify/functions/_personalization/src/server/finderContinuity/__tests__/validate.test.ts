@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FEEDBACK_REASONS, mapRpcError, validateBusinessId, validateFeedback, validateReason, validateSavedSearch, validateUuid } from '../validate'
+import { FEEDBACK_REASONS, mapRpcError, validateBusinessId, validateBusinessProfile, validateFeedback, validateReason, validateSavedSearch, validateUuid } from '../validate'
 
 const good = { name: 'Tampa pizza', niche: 'restaurants-food', location: 'Tampa, FL', radiusMiles: 25, includeChains: false }
 
@@ -60,5 +60,20 @@ describe('mapRpcError', () => {
     expect(other.status).toBe(502)
     expect(other.message).not.toContain('secret')
     expect(mapRpcError(null).status).toBe(502)
+  })
+})
+
+describe('validateBusinessProfile: what a filtered run asked for', () => {
+  const stamp = '2026-12-05T00:00:00.000Z'
+  const base = { clientId: 'client-1-abc', client: { businessName: 'Acme', website: 'https://www.acme.example', audience: 'customer' }, clientUpdatedAt: stamp }
+  const saved = { schemaVersion: 1, savedAt: stamp, depth: 'complete_profile', host: 'acme.example', profile: { name: 'Acme' }, assets: [], sections: ['products', '<x>'], categories: ['product'] }
+  it('keeps what a filtered run asked for, so it is not mistaken for a full profile after a round trip', () => {
+    const r = validateBusinessProfile({ ...base, savedProfile: saved })
+    expect(r.ok && r.value.savedProfile!.sections).toEqual(['products'])
+    expect(r.ok && r.value.savedProfile!.categories).toEqual(['product'])
+  })
+  it('adds nothing for a run that read everything', () => {
+    const full = validateBusinessProfile({ ...base, savedProfile: { ...saved, sections: undefined, categories: undefined } })
+    expect(full.ok && 'sections' in full.value.savedProfile!).toBe(false)
   })
 })

@@ -352,6 +352,42 @@ export function getDemoSubcategoryIds(demo: VideoDemo, nicheId?: string): string
 }
 
 /**
+ * Which business niches a piece of text about a BUSINESS points to, best first.
+ *
+ * The same keyword tables the demo classifier uses, applied to the business's own words (industry, category,
+ * product and service names) so a business and a demo are compared on one scale. Empty when nothing matches.
+ */
+export function scoreBusinessText(text: string): Array<{ id: string; score: number }> {
+  const scored: Array<{ id: string; score: number }> = []
+  for (const [niche, regexes] of Object.entries(NICHE_REGEXES)) {
+    const score = scoreNiche(text, regexes)
+    if (score > 0) scored.push({ id: niche, score })
+  }
+  for (const [niche, regexes] of Object.entries(EXTRA_CATEGORY_REGEXES)) {
+    const score = scoreNiche(text, regexes)
+    if (score > 0) scored.push({ id: niche, score })
+  }
+  return scored.sort((a, b) => b.score - a.score)
+}
+
+/** Sub-categories of one niche that a text about a business points to, best first. */
+export function businessSubcategoryIds(text: string, nicheId: string): string[] {
+  const subMap = SUB_NICHE_REGEXES[nicheId]
+  if (!subMap) return []
+  const matched: Array<{ id: string; score: number }> = []
+  for (const [sub, regexes] of Object.entries(subMap)) {
+    const score = scoreNiche(text, regexes)
+    if (score > 0) matched.push({ id: sub, score })
+  }
+  return matched.sort((a, b) => b.score - a.score).map((entry) => entry.id)
+}
+
+/** The text a demo is classified on (title, pitch, tags), for matching its wording against a business. */
+export function demoText(demo: VideoDemo): string {
+  return demoClassificationText(demo)
+}
+
+/**
  * The id used to address a sub-category.
  *
  * Sub-niche ids are NOT globally unique — `fashion` is both a style category

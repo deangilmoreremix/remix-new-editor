@@ -24,6 +24,8 @@
 import React from 'react'
 import { AbsoluteFill } from 'remotion'
 import { useDesignFonts } from './fonts'
+import { brandFontStack, useBrandFonts } from '../brandFont'
+import { DESIGN_FONT_STACK } from '../typography'
 import type { RemotionDesignComponentProps } from '../types'
 
 /**
@@ -182,6 +184,8 @@ export function DesignStage({
   // typeface, overrides the upstream's inline `font-family` inside the design
   // stage, and holds the render open until the face is loaded.
   useDesignFonts()
+  useBrandFonts([props.fontFamily])
+  const brandStack = brandFontStack(props.fontFamily, DESIGN_FONT_STACK)
 
   const scaleX = props.box.widthPx / Math.max(1, props.width)
   const scaleY = props.box.heightPx / Math.max(1, props.height)
@@ -198,6 +202,7 @@ export function DesignStage({
         height: '100%',
         overflow: 'hidden',
         pointerEvents: 'none',
+        ...(brandStack ? ({ '--design-font-stack': brandStack } as React.CSSProperties) : {}),
         ...stageStyle,
       }}
     >

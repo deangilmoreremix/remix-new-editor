@@ -115,12 +115,17 @@ export function suggestGoal(input: {
   hasOffer: boolean
   hasProductImages: boolean
   booking?: { sourceUrl: string; provider?: string } | null
+  /** Facts the business published and the person has not typed themselves. Only ever named in the reason when true. */
+  published?: { offer?: boolean; event?: boolean; products?: boolean }
 }): GoalSuggestion {
   if (input.hasOffer) return { goal: 'promote-offer', reason: 'You added an offer, so a clear call to action fits.' }
+  if (input.published?.offer) return { goal: 'promote-offer', reason: 'Their website publishes a current offer, so a clear call to action fits.' }
+  if (input.published?.event) return { goal: 'promote-offer', reason: 'Their website lists an upcoming event, so a clear call to action fits.' }
   if (input.booking) {
     const via = input.booking.provider ? ` (${input.booking.provider})` : ''
     return { goal: 'promote-offer', reason: `Their website has online booking${via}, so a "book now" call to action fits.` }
   }
   if (input.hasProductImages) return { goal: 'show-product', reason: 'You have product pictures to show.' }
+  if (input.published?.products) return { goal: 'show-product', reason: 'Their website lists products, so showing them fits.' }
   return { goal: 'introduce', reason: 'A good first video: who you are and what you do.' }
 }

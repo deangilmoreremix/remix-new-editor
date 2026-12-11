@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Languages } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { discoveredVariables } from '../profileSuggestions'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { profileFromClient } from '../registry/variableRegistry'
 import {
@@ -13,8 +14,8 @@ import {
  * Translated SPEECH is not offered: the local voices are English only.
  */
 export function TranslatePanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
-  const { clientForm = {} } = useDemoPersonalize()
-  const profile = useMemo(() => profileFromClient(clientForm), [clientForm])
+  const { clientForm = {}, discoveredProfile = null } = useDemoPersonalize()
+  const profile = useMemo(() => profileFromClient(clientForm, discoveredVariables(discoveredProfile, clientForm)), [clientForm, discoveredProfile])
   const engine = useRef<LocalTranslationEngine | null>(null)
   const pairs = useMemo(() => verifiedPairs(), [])
   const sources = useMemo(() => [...new Set(pairs.map((p) => p.from))], [pairs])

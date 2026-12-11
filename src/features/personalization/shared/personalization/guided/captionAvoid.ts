@@ -8,7 +8,7 @@ export interface CaptionAvoid { studio: StudioCaptions; width: number; height: n
 
 /** Null unless the video has enabled captions made in the Caption Studio (the only captions there are). */
 export function captionAvoid(
-  settings: Pick<PersonalizationPreviewSettings, 'layers' | 'width' | 'height' | 'fps' | 'captions'>,
+  settings: Pick<PersonalizationPreviewSettings, 'layers' | 'width' | 'height' | 'fps' | 'captions'> & { brandFonts?: PersonalizationPreviewSettings['brandFonts'] },
   brand: PreviewInputProps['brand'] | undefined,
   subject?: Rect | null,
 ): CaptionAvoid | null {
@@ -17,7 +17,7 @@ export function captionAvoid(
   if (!c || !c.enabled || !studio || studio.pages.length === 0) return null
   const width = settings.width || 1920, height = settings.height || 1080, fps = settings.fps > 0 ? settings.fps : 30
   const windows = studio.pages.map((p) => ({ startFrame: Math.floor((p.startMs / 1000) * fps), endFrame: Math.ceil(((p.startMs + p.durationMs) / 1000) * fps) }))
-  const blockers = brand && settings.layers ? layerBlockers(settings.layers, brand, width, height, windows) : []
+  const blockers = brand && settings.layers ? layerBlockers(settings.layers, brand, width, height, windows, settings.brandFonts) : []
   return { studio, width, height, blockers, subject: subject ?? null }
 }
 

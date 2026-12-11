@@ -24,6 +24,7 @@ export function buildPlacementInput(args: {
 }): PlacementInput {
   const { settings, brand } = args
   return {
+    brandFonts: settings.brandFonts,
     width: settings.width,
     height: settings.height,
     fps: settings.fps,

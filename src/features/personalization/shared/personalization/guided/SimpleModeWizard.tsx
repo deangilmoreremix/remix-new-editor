@@ -126,7 +126,7 @@ export function SimpleModeWizard({
         {currentStep === 1 && <StepFindBusiness onEditAsset={onEditDiscoveredAsset} />}
         {currentStep === 2 && <StepChooseVideo />}
         {currentStep === 3 && (
-          <StepPersonalize layoutChosenByUser={layoutChosenByUser} onChooseLayout={() => setLayoutChosenByUser(true)} />
+          <StepPersonalize onEditAsset={onEditDiscoveredAsset} layoutChosenByUser={layoutChosenByUser} onChooseLayout={() => setLayoutChosenByUser(true)} />
         )}
         {currentStep === 4 && <StepPreviewApprove />}
       </div>

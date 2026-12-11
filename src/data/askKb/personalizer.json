@@ -32,7 +32,20 @@
     "Advanced editing and help",
     "Create with or without AI",
     "Full Body Recast",
-    "Email merge links"
+    "Email merge links",
+    "Business discovery in the personalization modal: Quick, Deep or Complete profile, a 12-category checklist, and a review panel where every fact shows its source page and nothing is used until you click it",
+    "Prepare from the website: tick the products or services a video is about and apply their own photos, headline, call to action, offer and brand colors in one step, with undo",
+    "Bulk business plans: one sourced plan per business for the video you picked (photos from that business's own pages, what is missing), exportable as CSV; nothing is applied or generated",
+    "Website discovery depth in the personalization window: Quick, Deep or Complete profile, a 12-category checklist, live partial results and Cancel (Deep and Complete use the shared Scrapling worker)",
+    "Business overview and profile panel: identity, brand, products, services, locations, marketing proof and readiness in one place, every fact with its source page and a Use button",
+    "Prepare this video from the website: tick products or services, then apply sourced logo, photos, colors, headline, CTA, intro and outro suggestions in one click, with Undo",
+    "Brand fonts: a discovered font is matched to the nearest bundled font and can be applied to headlines, CTA, captions and titles (preview and export use the same embedded font)",
+    "Tone-aware wording: pick or confirm a brand tone and the suggested headlines, CTA, script lines and captions change with it; nothing is invented",
+    "Spoken lines from the business facts, added to the audio mix as a voiceover, plus an optional lip-sync step that uses MuAPI credits and only starts after you confirm",
+    "Bulk campaigns of 30, 100, 250 or 500 businesses with a server queue, per-business photo picks, readiness, review, retry and approvals that follow your account across devices",
+    "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
+    "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos",
+    "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo"
   ],
   "featureExplanations": [
     {
@@ -125,6 +138,49 @@
       "whyToUse": "Shares each person's own version by email.",
       "inputRequired": "An approved video.",
       "restrictions": "The window does not send email; you paste the link into your email tool."
+    },
+    {
+      "feature": "Business discovery depth",
+      "explanation": "In the personalization modal, Find My Brand and the Business Finder offer Quick, Deep and Complete profile discovery. Deep and Complete use a shared cloud crawler to read more pages and return products, services, offers, testimonials, FAQs, opening hours and brand details, each with the page it came from. Facts that are expired or have no end date are flagged. The crawler is free software; hosting it still has a cost."
+    },
+    {
+      "feature": "Prepare from the website",
+      "explanation": "After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
+    },
+    {
+      "feature": "Website discovery depth",
+      "explanation": "In Find your business, Quick uses the existing lightweight discovery, Deep crawls more pages (products, services, team, locations, offers, reviews, FAQs, events) and Complete profile collects everything. Pick the categories to search; with none ticked everything is searched. Results appear while it runs and can be cancelled.",
+      "whyToUse": "Gets products, services, photos and facts for a business without typing them.",
+      "inputRequired": "The business website address. Deep and Complete need you to be signed in.",
+      "restrictions": "Discovery only reads public pages and respects robots.txt. It reports what a site publishes; a site that publishes no prices or reviews returns none. Deep and Complete need the shared Scrapling worker to be deployed and reachable."
+    },
+    {
+      "feature": "Prepare this video from the website",
+      "explanation": "A plan of sourced suggestions for the chosen video: logo, product and service photos, backgrounds, colors, headline, offer, CTA, opening and closing scenes and script lines. Tick what you want and press Apply selected; Undo restores what was there. Manual choices are never overwritten without asking.",
+      "whyToUse": "Fills the video's slots from the business in one step instead of applying facts one at a time.",
+      "inputRequired": "A finished website discovery and a chosen video.",
+      "restrictions": "Suggestions only; offers past their end date are hidden, testimonials and opening hours need your confirmation, and a spokesperson is always chosen by you."
+    },
+    {
+      "feature": "Lip sync for a spoken line",
+      "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.",
+      "whyToUse": "Makes the speaker's lips follow the personalized audio.",
+      "inputRequired": "A voiceover in the audio mix, a video at a public https address, and your MuAPI key.",
+      "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into another language is a separate step (see 'Dub the video into another language')."
+    },
+    {
+      "feature": "Bulk campaigns and approvals",
+      "explanation": "Choose 30, 100, 250 or 500 businesses; the queue discovers each one, picks its own photos and shows a readiness count of the details found. Review, approve, retry failed ones, and your approvals are saved to your account so they appear on your other devices; two devices that disagree are asked which to keep.",
+      "whyToUse": "Prepares many businesses from one source video without opening each one.",
+      "inputRequired": "A list of businesses with websites and a signed-in account.",
+      "restrictions": "Preparing does not generate any paid video or send any message. The sizes are limits, not measured speeds."
+    },
+    {
+      "feature": "Dub the video into another language",
+      "explanation": "'Dub this video into another language' sends your hosted video to the premium translate model on your MuAPI account. It translates the speech, clones the voice and matches the lips in one step, and the dubbed video replaces the one in the preview with an Undo.",
+      "whyToUse": "Reach customers in their own language without re-recording the video.",
+      "inputRequired": "A video at a public https address (up to 120 seconds), a language from the list, and your MuAPI key.",
+      "restrictions": "Uses credits; the note shows the provider's estimate when it has one and never an invented price. Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Check names, numbers and pronunciation before you approve it. Not yet run against the real provider."
     }
   ],
   "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",
@@ -202,7 +258,8 @@
     "Silent pauses and suggested cuts are lists only: the window does not cut your video.",
     "Remove branding and other AI actions use credits and ask you to confirm first.",
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
-    "Cover old captions hides captions that are part of the video picture; it cannot erase them."
+    "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
+    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it."
   ],
   "limitationDetails": [
     {
@@ -330,7 +387,8 @@
   ],
   "notConfirmed": [
     "Credit amounts for AI actions, which depend on the account.",
-    "How long a saved client profile is kept."
+    "How long a saved client profile is kept.",
+    "Live results of Deep and Complete discovery against real sites (the shared worker has not been run end to end from this repository)."
   ],
   "sourceFiles": [
     "src/features/personalization/mount.jsx",

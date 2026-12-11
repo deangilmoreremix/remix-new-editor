@@ -1,3 +1,4 @@
+import { discoveredVariables } from '../profileSuggestions'
 import { useCallback, useMemo, useState } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { profileFromClient } from '../registry/variableRegistry'
@@ -25,9 +26,9 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * panel and the script generator both use it.
  */
 export function useSpokenLine() {
-  const { clientForm = {}, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
+  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
   const [status, setStatus] = useState<string | null>(null)
-  const profile = useMemo(() => profileFromClient(clientForm), [clientForm])
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
 
   const openSpeech = useCallback((initialText?: string) => {
