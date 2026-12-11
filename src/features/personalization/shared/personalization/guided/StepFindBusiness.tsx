@@ -12,6 +12,7 @@ import type { BusinessOwnership, DiscoveredAsset } from '../types'
 import { DiscoveredAssetGrid, discoveredAssetDisplayUrl, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
 import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
+import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
 import { isExpired } from '../beamProfileContent'
 import { FoundContentTabs } from './FoundContentTabs'
@@ -353,7 +354,7 @@ export function StepFindBusiness({
           </div>
         )}
         {!isAnonymous && businessSearchResults.length > 1 && (
-          <BulkDiscoveryPanel roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
+          <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctx.previewVideo} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient?.(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
         )}
       </div>
 

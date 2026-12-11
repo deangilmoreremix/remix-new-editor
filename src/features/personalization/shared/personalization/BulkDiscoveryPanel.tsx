@@ -37,6 +37,8 @@ interface Props {
   video?: { url?: string | null; title?: string | null } | null
   /** Open one saved business in the normal flow, with its own photos loaded and the ones you chose preferred. */
   onOpenBusiness?: (clientId: string, opts: { preferred: string[] }) => void
+  /** Draws one business on the approved source video. Passed by the modal (it needs the preview provider); absent in tests and standalone use. */
+  renderPreview?: (args: { host: string; name: string; plan: BusinessPlanSummary | null; prep: BusinessPrep }) => React.ReactNode
 }
 
 export interface CampaignApi {
@@ -81,7 +83,8 @@ export const browserBulkApi: BulkApi = {
 const SERVER_LABEL: Record<CampaignItemStatus, string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled' }
 const LABEL: Record<BulkItem['status'], string> = { queued: 'Waiting', running: 'Reading website…', done: 'Saved', cached: 'Already saved', failed: 'Failed', cancelled: 'Cancelled', skipped: 'Skipped' }
 
-export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, approvalsApi, roles, video, onOpenBusiness }: Props) {
+export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCampaignProgress, api = browserBulkApi, campaignApi = browserCampaignApi, approvalsApi, roles, video, onOpenBusiness, renderPreview }: Props) {
+  const [previewing, setPreviewing] = useState<Record<string, boolean>>({})
   const withSite = useMemo(() => results.filter((r) => hostOf(r.website)).slice(0, 500), [results])
   const planRoles = useMemo(() => roles ?? deriveVideoRoles({ layers: [{ kind: 'logo' }, { kind: 'productImage' }, { kind: 'headline' }, { kind: 'offer' }, { kind: 'cta' }], showEndCard: true, hasVoiceover: false }), [roles])
   const [tier, setTier] = useState<CampaignTier>(30)
@@ -380,8 +383,12 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
                     {[plan.headline && `Headline: ${plan.headline}`, plan.cta && `CTA: ${plan.cta}`, plan.offer && `Offer: ${plan.offer}`, plan.phone && `Phone: ${plan.phone}`].filter(Boolean).join(' · ') || 'Nothing sourced to propose yet.'}
                   </div>
                 )}
+                {renderPreview && previewing[host] && renderPreview({ host, name: r.name, plan: plan ?? null, prep })}
                 <div style={{ display: 'flex', gap: 6, marginTop: 3 }}>
                   <button type="button" data-testid={`approve-${host}`} disabled={prep.missing.length > 0 || prep.status === 'approved' || !['ready_for_review', 'needs_approval'].includes(prep.status)} onClick={() => changeReview(host, approvePrep(reviews[host], prep))} style={btn({ padding: '2px 8px' })}>Approve plan</button>
+                  {renderPreview && prep.slots.length > 0 && (
+                    <button type="button" data-testid={`preview-${host}`} aria-pressed={!!previewing[host]} onClick={() => setPreviewing((cur) => ({ ...cur, [host]: !cur[host] }))} style={btn({ padding: '2px 8px' })}>{previewing[host] ? 'Hide preview' : 'Preview on video'}</button>
+                  )}
                   {client && onOpenBusiness && (
                     <button type="button" data-testid={`open-${host}`} onClick={() => onOpenBusiness(client.id, { preferred: prep.slots.flatMap((s) => (s.pick ? [s.pick.refId] : [])) })} style={btn({ padding: '2px 8px', color: colors.muted })}>Open business</button>
                   )}
