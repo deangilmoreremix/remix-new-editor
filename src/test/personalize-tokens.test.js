@@ -95,6 +95,10 @@ function makeProfile(overrides = {}) {
   };
 }
 
+
+// Tokens with no profile lookup at all: their value only ever comes from the variables map (a prospect's link).
+const LINK_ONLY = TOKEN_DEFS.filter((d) => !d.resolve && !(d.paths && d.paths.length));
+
 describe('tokenSchema', () => {
   it('normalizes names insensitive to case, spaces, punctuation', () => {
     const expected = 'firstname';
@@ -127,9 +131,20 @@ describe('tokenSchema', () => {
   it('resolves every token from the nested profile even when variables is empty', () => {
     const profile = makeProfile();
     // variables is {} — resolution must fall back to the nested paths.
-    for (const def of TOKEN_DEFS) {
+    for (const def of TOKEN_DEFS.filter((d) => !LINK_ONLY.includes(d))) {
       const value = resolveToken(profile, def.key);
       expect(value, `expected ${def.key} to resolve from nested profile`).not.toBeNull();
+    }
+  });
+
+  it('link-only picture tokens (#476) resolve from the link values and nowhere else', () => {
+    // Service, location and page-background pictures are carried by each prospect's link (Video Outreach), never read from the profile.
+    expect(LINK_ONLY.map((d) => d.key)).toEqual(['serviceImageUrl', 'locationImageUrl', 'pageBackgroundUrl']);
+    const profile = makeProfile();
+    for (const def of LINK_ONLY) {
+      expect(resolveToken(profile, def.key)).toBeNull();
+      profile.variables[def.key] = `https://cdn.example/${def.key}.jpg`;
+      expect(resolveToken(profile, def.key)).toBe(`https://cdn.example/${def.key}.jpg`);
     }
   });
 
@@ -235,6 +250,8 @@ describe('replaceTokensInPrompt', () => {
   it('resolves every label the chips can render', () => {
     const profile = makeProfile();
     profile.variables = buildVariables(profile);
+    // Link-only tokens come from each prospect's link, so give them link values here.
+    for (const def of LINK_ONLY) profile.variables[def.key] = `https://cdn.example/${def.key}.jpg`;
     for (const def of TOKEN_DEFS) {
       // Simulate a prompt written with the human label.
       const out = replaceTokensInPrompt(`X {{${def.label}}} Y`, profile);
