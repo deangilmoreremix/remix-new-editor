@@ -489,4 +489,7 @@ export const MODAL_FEATURES = [
   f('find the subject for me', 'step3', 'personalize', 'Find the subject for me', 'Look for the main subject in the footage.', 'Free, on this device.'),
   f('animation placement', 'step3', 'personalize', 'Animation placement', 'Play this animation before or after your video.', 'Before your video is an intro; after your video is an outro.'),
   f('replace the person in this video', 'advanced', 'advanced', 'Replace the person in this video', 'Swap the presenter for someone else.', 'Optional. Needs permission from the person whose likeness is used.'),
+  f('help', 'header', 'overview', 'Help', 'See everything this window can do.', 'Opens a list of every feature in plain words. Use Show me to jump to a step.'),
+  f('close help', 'header', 'overview', 'Close help', 'Close the help list.', 'Press Escape to close it too.'),
+  f('search features', 'header', 'overview', 'Search features', 'Find a feature by name or topic.', 'Searches names and descriptions.'),
 ];
