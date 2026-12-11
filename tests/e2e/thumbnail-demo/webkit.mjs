@@ -44,14 +44,16 @@ try {
       const V = await import('/' + base + '/personalized/videoFrames.ts'); const probe = document.createElement('video');
       out.video = { canPlayMp4: probe.canPlayType('video/mp4; codecs="avc1.42E01E"'), canPlayWebm: probe.canPlayType('video/webm; codecs="vp8"') };
       const src = await V.openFrameSource(${JSON.stringify(process.env.PROBE_VIDEO || '/thumbnail-tour/tour.mp4')}); const best = await V.extractBest(src, { count: 12, detectFaces: false });
-      out.video.extracted = { duration: Math.round(src.duration), sampled: best.frames ? best.frames.length : undefined, best: best.picks ? best.picks.length : undefined, rejected: best.rejected, note: best.note, facesChecked: best.facesChecked, thumbs: Object.keys(best.thumbs || {}).length, size: best.width + 'x' + best.height }; src.dispose();
+      out.video.extracted = { duration: Math.round(src.duration), sampled: Object.keys(best.thumbs || {}).length, best: best.picks ? best.picks.length : undefined, rejected: best.rejected, note: best.note, facesChecked: best.facesChecked, thumbs: Object.keys(best.thumbs || {}).length, size: best.width + 'x' + best.height }; src.dispose();
     } catch (e) { out.video = Object.assign(out.video || {}, { error: String(e && e.message || e) }); }
     } catch (e) { out.errors.push('fatal: ' + String(e && e.message || e)); }
     done(out);
   })();`;
   const r = await api('POST', `/session/${sid}/execute/async`, { script, args: [] });
   fs.writeFileSync(`${OUT}/webkit.json`, JSON.stringify(r, null, 1)); console.log(JSON.stringify(r, null, 1));
-  const good = r.templates === 30 && r.stills && r.stills.bad === 0 && r.stills.jpeg === 30 && r.stills.png === 30 && r.gif && r.gif.signature === 'GIF89a' && r.gif.frames > 1 && r.errors.length === 0;
+  const good = r.templates === 30 && r.stills && r.stills.bad === 0 && r.stills.jpeg === 30 && r.stills.png === 30 && r.gif && r.gif.signature === 'GIF89a' && r.gif.frames > 1 && r.gif.fits === true && r.gif.stillIsJpeg === true && r.errors.length === 0
+    // The engine evidence also needs the browser features it relies on and a best-frame run that actually extracted frames (set PROBE_VIDEO to a clip this browser can play).
+    && !!(r.features && r.features.offscreenCanvas && r.features.worker && r.features.createImageBitmap) && !!(r.video && !r.video.error && r.video.extracted && r.video.extracted.sampled > 0);
   console.log(good ? 'PASS (WebKitGTK)' : 'FAIL (WebKitGTK)'); process.exitCode = good ? 0 : 1;
 } catch (e) { console.log('ERROR', e.message); process.exitCode = 2; }
 finally { try { if (sid) await api('DELETE', `/session/${sid}`); } catch {} driver.kill(); }
