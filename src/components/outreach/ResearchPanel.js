@@ -22,6 +22,7 @@ import { followUpTopics } from '../../lib/outreach/research/followup.js';
 import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/research/segment.js';
 import { brandDetails, withPermission, brandProfileFrom, saveBrandProfile, removeBrandProfile, brandOverridesFrom } from '../../lib/outreach/research/brand.js';
 import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
+import { buildProspectPage, prospectPageEntry, prospectPageLink } from '../../lib/outreach/prospectPage.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground, applyBrandCard, branchChoices } from '../../lib/outreach/research/apply.js';
@@ -39,7 +40,7 @@ const STATUS_TEXT = { idle: 'Not researched', queued: 'Waiting', running: 'Readi
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el:Function,button:Function,card:Function,field:Function,textInput:Function},
  *           client?:object, store?:object, now?:()=>number }} ctx
  */
-export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now(), makeBrandCard = null }) {
+export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now(), makeBrandCard = null, savePage = null, checkPage = null }) {
   const { el, button, card, field, textInput } = ui;
   const selected = new Set();
   const state = { finding: {}, found: {}, drafts: false, intro: false, refresh: false, filter: {}, depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
@@ -93,6 +94,50 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const row = el('div', 'flex gap-2'); const go = button('Start', { primary: true, small: true }); go.disabled = p.overLimit || !c.sites; go.setAttribute('data-outreach-research-start', '');
     go.addEventListener('click', start); const no = button('Cancel', { small: true }); no.addEventListener('click', () => { state.plan = null; rerender(); });
     row.append(go, no); box.appendChild(row); return box;
+  }
+
+  // ---------------------------------------------------------------- a Video Page for one prospect
+  // Built from this prospect's research and the pictures you chose; saved as a DRAFT in Video Pages. You publish it there, then "Check" brings back their personal link.
+  function pageBlock(c, p, r) {
+    const box = el('div', 'flex flex-col gap-2'); box.setAttribute('data-outreach-prospect-page', String(c.id));
+    box.appendChild(el('h4', 'text-sm font-bold', 'A page for this prospect'));
+    const entry = draft().prospectPages?.[c.id];
+    const note = (t) => box.appendChild(el('p', 'text-xs text-white/60', t));
+    const save = (e) => { draft().prospectPages = { ...(draft().prospectPages || {}), [c.id]: e }; persist(); rerender(); };
+    const watch = () => (draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))?.link || '';
+    if (!entry) {
+      note('A draft Video Page with their own video, built only from what was found about them and the pictures you chose. It is not published until you publish it in Video Pages.');
+      const make = button('Make a page draft', { small: true }); make.setAttribute('data-outreach-prospect-page-make', '');
+      make.addEventListener('click', async () => {
+        const built = buildProspectPage({ profile: p, record: r, campaignUrl: draft().campaign?.url, logo: approvedLogoFor(c), posterUrl: (draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))?.thumbnailUrl });
+        if (!built.ok) { state.message = built.reason; rerender(); return; }
+        make.disabled = true; state.message = 'Making the page draft…'; rerender();
+        try {
+          const row = await savePage({ title: built.title, design: built.design, editorData: built.editorData, videoUrl: draft().campaign.url, contactId: c.id });
+          if (row) { save(prospectPageEntry({ id: row.id, url: row.url })); state.message = `Draft page made (${built.used.join(', ')}). Open it in Video Pages to review and publish.`; }
+          else state.message = '';
+        } catch (e) { state.message = `The page could not be made: ${e?.message || 'try again'}.`; }
+        rerender();
+      });
+      box.appendChild(make);
+    } else if (!entry.published) {
+      note('Draft page made. Open Video Pages, review it and publish, then press Check to bring their personal link back here.');
+      const chk = button('Check if published', { small: true }); chk.setAttribute('data-outreach-prospect-page-check', '');
+      chk.addEventListener('click', async () => {
+        chk.disabled = true;
+        try {
+          const live = checkPage ? await checkPage(entry.id) : false;
+          if (live) { const link = prospectPageLink({ ...entry, published: true }, watch(), c, {}); save({ ...entry, published: true, link }); state.message = 'Published. Their personal link is saved on this prospect.'; }
+          else state.message = 'Not published yet. Publish it in Video Pages, then check again.';
+        } catch { state.message = 'Could not check just now. Try again.'; }
+        rerender();
+      });
+      box.appendChild(chk);
+    } else {
+      note('Published. This prospect now gets their own page.');
+      const a = el('a', 'text-xs text-primary underline break-all', entry.link || entry.url); a.href = entry.link || entry.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; box.appendChild(a);
+    }
+    return box;
   }
 
   // ---------------------------------------------------------------- per-prospect detail
@@ -316,7 +361,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     sc.appendChild(use);
     const subs = subjectSuggestions(c, r, { now: now(), fallbacks: draft().fallbacks }); sc.appendChild(el('p', 'text-xs text-white/60', `Subject ideas: ${subs.join(' · ')}`));
     const cta = ctaSuggestions({ ctaUrl: draft().cta?.url, ctaLabel: draft().cta?.label }); sc.appendChild(el('p', 'text-xs text-white/50', cta.primary ? `Your call to action stays “${cta.primary.label}” to your own link.` : cta.note));
-    box.appendChild(sc); return box;
+    box.appendChild(sc);
+    if (savePage) box.appendChild(pageBlock(c, p, r));
+    return box;
   }
 
   // ---------------------------------------------------------------- the card

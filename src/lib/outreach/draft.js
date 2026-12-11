@@ -95,6 +95,8 @@ export function defaultDraft() {
     siteLogos: {},
     // Prospect research (src/lib/outreach/research/): { [contact id]: record }. The public results live in a separate store, shared across campaigns.
     research: {},
+    // A prospect's own Video Page, made from their approved research: { [contact id]: { id, url, link, published, at } } (prospectPage.js). A draft until you publish it.
+    prospectPages: {},
     // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
     scenes: normalizeScenes({}), pageSettings: normalizePage({}), pageProfiles: [], brandProfiles: [],
     email: { ...DEFAULT_EMAIL },
@@ -121,6 +123,17 @@ export function defaultDraft() {
 }
 
 /** The saved draft merged over defaults, so older or partial drafts still load. */
+/** The saved per-prospect pages, kept only when each has a page id and an https address; at most 2000. */
+export function cleanProspectPages(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out = {};
+  for (const [cid, p] of Object.entries(v).slice(0, 2000)) {
+    if (!p || typeof p !== 'object' || !/^[A-Za-z0-9_-]{8,32}$/.test(String(p.id || '')) || !/^https:\/\//i.test(String(p.url || ''))) continue;
+    out[cid] = { id: String(p.id), url: String(p.url).slice(0, 2048), link: /^https:\/\//i.test(String(p.link || '')) ? String(p.link).slice(0, 4096) : '', published: p.published === true, at: String(p.at || '').slice(0, 40) };
+  }
+  return out;
+}
+
 export function loadDraft(storage = globalThis.localStorage) {
   const base = defaultDraft();
   try {
@@ -142,6 +155,7 @@ export function loadDraft(storage = globalThis.localStorage) {
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
+      prospectPages: cleanProspectPages(saved.prospectPages),
       scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
       pageProfiles: Array.isArray(saved.pageProfiles) ? saved.pageProfiles.filter((p) => p && typeof p.name === 'string').slice(0, 30) : [],
       brandProfiles: Array.isArray(saved.brandProfiles) ? saved.brandProfiles.filter((p) => p && typeof p.name === 'string' && p.values && typeof p.values === 'object').slice(0, 30) : [],

@@ -86,7 +86,8 @@
     "Presenter check (Browser check tool): looks at your recording in your browser and reports your face (how long it was in view, head tilt and direction, smile, blinks, more than one person), your hands (a timeline of when they are in view or cut off, how much they move, with Relaxed, Normal and Strict limits, and moments you pointed with an Add an arrow here button) and your posture (shoulder level and position). It also ranks the best thumbnail moments and offers Follow my face.",
     "Follow my face: the crop glides to keep you in a tall or square picture as you move, optionally keeping your hands in and zooming in when you sit back. Thumbnails can be cropped around your face from a moment the check liked.",
     "Presenter help while recording (optional, off until you turn it on): live coaching hints when your face leaves the picture or the camera is badly placed, and hand-gesture controls with a hold bar. Open palm pauses or resumes, Thumbs up marks a good moment, Thumbs down marks a moment to cut, Closed fist stops, Victory starts a countdown, a finger pointing up moves the teleprompter on, and I love you is yours to set. A gesture only counts after you hold it for about a second (a bit over two for Stop). Marks appear in the Cut tool.",
-    "Thumbnail fonts: a font every computer has, or one of 46 listed Google Fonts, can be used on the thumbnail text. A business's own custom font is shown by name only."
+    "Thumbnail fonts: a font every computer has, or one of 46 listed Google Fonts, can be used on the thumbnail text. A business's own custom font is shown by name only.",
+    "A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them."
   ],
   "featureExplanations": [
     {
@@ -487,6 +488,12 @@
       "whyToUse": "Find out before you send whether your face, hands and posture look good on camera, keep yourself in the frame in a vertical video, pick the best thumbnail, and control a recording without touching the keyboard.",
       "inputRequired": "A recording that shows you. For the recorder switches, a camera.",
       "restrictions": "Everything runs in your browser and nothing is uploaded. These are estimates from a sample of frames, not judgments, and the limits are not calibrated on many people. A face turned far from the camera, tilted a lot or half hidden is reported as unknown. The gesture and hand model's licence could not be verified, and the download question says so. It was tested in Chromium on one face; Safari and Firefox were not tested. Gestures are off by default and never act on a single frame: a gesture held before it was allowed must be put down and raised again. A custom business font is not drawn on thumbnails; listed Google Fonts are."
+    },
+    {
+      "feature": "A page for this prospect",
+      "explanation": "On a researched prospect, Make a page draft builds an editable Video Page with their own video and only what was found about their business plus the pictures you chose. It is saved as a draft: you review and publish it in Video Pages. After you publish, Check if published brings their personal link back onto the prospect.",
+      "whyToUse": "Give an important prospect a page that is about their business.",
+      "inputRequired": "A published campaign and research for the prospect."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -668,6 +675,10 @@
     {
       "question": "Does the research card write things that are not true, or send anything?",
       "answer": "No. It only uses details found on the prospect's own pages that you approve or type, and it never sends or generates anything for a fee by itself."
+    },
+    {
+      "question": "Does the app publish a prospect’s page for me?",
+      "answer": "No. It makes a draft. You review it and publish it in Video Pages, then press Check if published to bring their link back."
     }
   ],
   "glossary": [
@@ -719,7 +730,8 @@
     "src/lib/outreach/research/personalize.js",
     "src/components/outreach/ScenesPanel.js",
     "src/lib/outreach/scenes.js",
-    "src/lib/outreach/pageProfile.js"
+    "src/lib/outreach/pageProfile.js",
+    "src/lib/outreach/prospectPage.js"
   ],
   "verification": {
     "status": "code-review",

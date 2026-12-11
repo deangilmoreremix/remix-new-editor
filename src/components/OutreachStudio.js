@@ -265,6 +265,18 @@ export function OutreachStudio() {
   const research = createResearchPanel({
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
     // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
+    // A Video Page for one prospect (their research, the campaign's personal player as its video). Always a draft; the person publishes it in Video Pages.
+    savePage: async ({ title, design, editorData, videoUrl, contactId }) => {
+      if (!(await gate('landing pages'))) return null;
+      const [{ createPage, pageUrl }, templates] = await Promise.all([import('../lib/landingPages/client.js'), import('../lib/landingPages/templates.js')]);
+      const config = { ...templates.defaultConfig(design, { title }), template: design, editor: editorData };
+      const row = await createPage(await ownerClient(), { title, videoUrl, source: { kind: 'outreach-prospect', studio: 'outreach', id: draft.campaign?.id || null, contactId: String(contactId) }, config }, { linkVideo: false });
+      return { id: row.id, url: pageUrl(row.id) };
+    },
+    checkPage: async (id) => {
+      const { data } = await (await ownerClient()).from('landing_pages').select('id,published').eq('id', id).maybeSingle();
+      return data?.published === true;
+    },
     makeBrandCard: async (scene) => {
       // The retry notice uses the studio's busy line; put it back as it was so Continue and Save stay usable afterwards.
       const before = busy;
@@ -3307,7 +3319,8 @@ export function OutreachStudio() {
 
   // ---- Email and thumbnails ------------------------------------------------
   // The link a contact is sent: their page on the chosen landing page design, else the player page.
-  const linkOf = (l) => l.pageLink || l.link;
+  // A prospect's own published page wins over the campaign page; otherwise the campaign page, otherwise the player page.
+  const linkOf = (l) => draft.prospectPages?.[l.contactId]?.link || l.pageLink || l.link;
   const contactOf = (l) => draft.contacts.find((c) => c.id === l.contactId) || { email: l.email, company: l.company };
   const emailOf = (l) => emailFor({ email: draft.email, fallbacks: draft.fallbacks, contact: contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl });
 
