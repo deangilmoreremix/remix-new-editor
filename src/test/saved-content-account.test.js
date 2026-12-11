@@ -56,7 +56,7 @@ vi.mock('../lib/supabase.js', () => ({
 }));
 vi.mock('../lib/uploadService.js', () => ({ uploadFileToStorage: vi.fn(), deleteUploadedFiles: h.deleteUploadedFiles }));
 
-import { saveToContent, listContentLibrary, deleteFromContentLibrary, removeSavedContent, isSavedToContent, SAVED_KEY, SAVED_OWNER_KEY, SYNC_WAIT_MS } from '../lib/contentLibrary.js';
+import { saveToContent, listContentLibrary, deleteFromContentLibrary, removeSavedContent, isSavedToContent, claimSavedItems, SAVED_KEY, SAVED_OWNER_KEY, SYNC_WAIT_MS } from '../lib/contentLibrary.js';
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const urls = (list) => list.map((i) => i.url).sort();
@@ -247,5 +247,40 @@ describe('review fixes (#524)', () => {
     await vi.advanceTimersByTimeAsync(SYNC_WAIT_MS);
     expect(urls(h.state.rows)).toEqual(['https://cdn.test/a.mp4', 'https://cdn.test/b.mp4']);
     expect(JSON.parse(localStorage.getItem('sv_saved_content:user_C') || '[]')).toEqual([]); // nothing left waiting
+  });
+});
+
+describe('review fixes, round 3 (#524)', () => {
+  it('the signed-out list moves to the account when it signs in, before Content is opened', () => {
+    saveToContent({ url: 'https://cdn.test/a.mp4' });
+    h.state.user = 'user_D';
+    claimSavedItems(); // called by the router on the next page change
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_D');
+    expect(localStorage.getItem(SAVED_KEY)).toBeNull();
+    expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_D')))).toEqual(['https://cdn.test/a.mp4']);
+  });
+
+  it('a full browser keeps the signed-out list, unclaimed, to try again later', () => {
+    saveToContent({ url: 'https://cdn.test/a.mp4' });
+    h.state.user = 'user_D';
+    // The claim's first write is the copy into the account's queue: the browser refuses it.
+    localStorage.setItem.mockImplementationOnce(() => { throw new Error('QuotaExceededError'); });
+    claimSavedItems();
+    expect(urls(JSON.parse(localStorage.getItem(SAVED_KEY)))).toEqual(['https://cdn.test/a.mp4']);
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBeNull();
+    claimSavedItems(); // room again: the next try moves it
+    expect(localStorage.getItem(SAVED_OWNER_KEY)).toBe('user_D');
+    expect(urls(JSON.parse(localStorage.getItem('sv_saved_content:user_D')))).toEqual(['https://cdn.test/a.mp4']);
+  });
+
+  it('"already saved" is per account: another account or a signed-out visitor does not see it', async () => {
+    h.state.user = 'user_E';
+    saveToContent({ url: 'https://cdn.test/e.mp4' });
+    await settle();
+    expect(isSavedToContent('https://cdn.test/e.mp4')).toBe(true);
+    h.state.user = 'user_F';
+    expect(isSavedToContent('https://cdn.test/e.mp4')).toBe(false);
+    h.state.user = null;
+    expect(isSavedToContent('https://cdn.test/e.mp4')).toBe(false);
   });
 });

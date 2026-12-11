@@ -23,14 +23,20 @@ const pendingKey = (ownerId) => `${SAVED_KEY}:${ownerId}`;
 const deletedKey = (ownerId) => `sv_saved_deleted:${ownerId}`;
 // How long Content waits for this browser's pending account writes before it lists anyway (they carry on in the background).
 export const SYNC_WAIT_MS = 8000;
-// Saved URLs known to be in the signed-in account (filled when Content is listed), for isSavedToContent.
-const accountUrls = new Set();
+// Saved URLs known to be in each account (filled when Content is listed), for isSavedToContent. Kept per account, so
+// another account, or a late write for one, never changes what the person signed in now sees.
+const knownByOwner = new Map();
+const accountUrls = (ownerId) => {
+  if (!knownByOwner.has(ownerId)) knownByOwner.set(ownerId, new Set());
+  return knownByOwner.get(ownerId);
+};
 
 function readList(key) {
   try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }
+/** Returns false when the browser refused the write (storage full or blocked). */
 function writeList(key, list) {
-  try { if (list.length) localStorage.setItem(key, JSON.stringify(list)); else localStorage.removeItem(key); } catch { /* storage full/blocked */ }
+  try { if (list.length) localStorage.setItem(key, JSON.stringify(list)); else localStorage.removeItem(key); return true; } catch { return false; }
 }
 function notify() {
   try { window.dispatchEvent(new CustomEvent('sv:content-saved')); } catch { /* non-browser */ }
@@ -41,18 +47,28 @@ function savedOwner() {
   return isSupabaseConfigured() ? getClerkUserId() || null : null;
 }
 
-/** Hands this browser's signed-out list to `ownerId` if no account has claimed it yet. Synchronous. */
+/**
+ * Hands this browser's signed-out list to `ownerId` if no account has claimed it yet. Synchronous. The list leaves the
+ * signed-out key, and the claim is recorded, only once the copy is stored, so a full browser keeps it to retry later.
+ */
 function claimBrowserList(ownerId) {
   let owner = null;
   try { owner = localStorage.getItem(SAVED_OWNER_KEY); } catch { return; }
   if (owner) return;
-  try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { return; }
   const unowned = readList(SAVED_KEY);
-  if (!unowned.length) return;
-  const queued = readList(pendingKey(ownerId));
-  const seen = new Set(queued.map((i) => i.url));
-  writeList(pendingKey(ownerId), [...queued, ...unowned.filter((i) => i.url && !seen.has(i.url))]);
-  writeList(SAVED_KEY, []);
+  if (unowned.length) {
+    const queued = readList(pendingKey(ownerId));
+    const seen = new Set(queued.map((i) => i.url));
+    if (!writeList(pendingKey(ownerId), [...queued, ...unowned.filter((i) => i.url && !seen.has(i.url))])) return;
+    writeList(SAVED_KEY, []);
+  }
+  try { localStorage.setItem(SAVED_OWNER_KEY, ownerId); } catch { /* the list already moved; nothing is lost */ }
+}
+
+/** Gives the browser's signed-out saved items to the account signed in now, if none has them yet (see router.js). */
+export function claimSavedItems() {
+  const ownerId = savedOwner();
+  if (ownerId) claimBrowserList(ownerId);
 }
 
 /** The list this browser shows for whoever is here now: the account's waiting items, or the signed-out list. */
@@ -133,7 +149,7 @@ async function sendSavedOnce(ownerId) {
       if (insertError) { console.error('Failed to save to Content:', insertError); ok = false; }
     }
     if (ok) {
-      queued.forEach((i) => accountUrls.add(i.url));
+      queued.forEach((i) => accountUrls(ownerId).add(i.url));
       const sent = new Set(queued.map((i) => i.url));
       writeList(pendingKey(ownerId), readList(pendingKey(ownerId)).filter((i) => !sent.has(i.url)));
     }
@@ -145,7 +161,8 @@ async function sendSavedOnce(ownerId) {
 }
 
 export function isSavedToContent(url) {
-  return accountUrls.has(url) || readSaved().some((i) => i.url === url);
+  const ownerId = savedOwner();
+  return (ownerId ? accountUrls(ownerId).has(url) : false) || readSaved().some((i) => i.url === url);
 }
 
 /** Save a generation (or any media URL) to Content. Returns the saved entry. */
@@ -205,7 +222,7 @@ export function removeSavedContent(idOrUrl) {
   const ownerId = savedOwner();
   const urls = new Set([...gone.map((i) => i.url), ...(String(idOrUrl).startsWith('local-') ? [] : [idOrUrl])]);
   if (ownerId && urls.size) {
-    urls.forEach((u) => accountUrls.delete(u));
+    urls.forEach((u) => accountUrls(ownerId).delete(u));
     // Queued first, so a failed delete is retried on the next load and the item stays hidden until it goes through.
     writeList(deletedKey(ownerId), [...new Set([...readList(deletedKey(ownerId)), ...urls])]);
     void sendDeletes(ownerId).then(notify);
@@ -234,8 +251,7 @@ export async function listContentLibrary() {
   }
 
   const rows = (data || []).filter((r) => !(r.source === 'saved' && removed.has(r.url))).map((r) => (r.source === 'saved' ? fromSavedRow(r) : r));
-  accountUrls.clear();
-  rows.filter((r) => r.source === 'saved').forEach((r) => accountUrls.add(r.url));
+  knownByOwner.set(ownerId, new Set(rows.filter((r) => r.source === 'saved').map((r) => r.url)));
   const seen = new Set(rows.map((i) => i.url));
   return [...waiting.filter((i) => !seen.has(i.url)), ...rows]
     .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
@@ -406,5 +422,5 @@ export async function deleteFromContentLibrary(id) {
     console.error('Failed to delete from content library:', deleteError);
     throw deleteError;
   }
-  if (data.source === 'saved') accountUrls.delete(data.url);
+  if (data.source === 'saved') knownByOwner.forEach((known) => known.delete(data.url));
 }
