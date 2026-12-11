@@ -60,7 +60,7 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
             <button type="button" data-viewer-include aria-pressed={p.options.include} title="Off: your download is exactly the project's design. On: your picture, caption and cover changes are included in the file." style={pill(p.options.include)} onClick={p.options.onInclude}>Include in download</button>
           </>
         ) : null}
-        <button type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
+        <button data-help="improve picture" type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
           Improve picture{count ? ` (${count})` : ''}
         </button>
         {p.capture ? (
@@ -78,12 +78,12 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
           <button type="button" data-viewer-mini aria-pressed={!!p.miniOn} style={pill(!!p.miniOn)} onClick={() => p.onMini!(!p.miniOn)}>Mini player</button>
         ) : null}
         {p.view && p.onView ? (
-          <button type="button" data-viewer-panel="view" aria-pressed={tab === 'view'} style={pill(tab === 'view')} onClick={() => setTab(tab === 'view' ? null : 'view')}>
+          <button data-help="zoom and view" type="button" data-viewer-panel="view" aria-pressed={tab === 'view'} style={pill(tab === 'view')} onClick={() => setTab(tab === 'view' ? null : 'view')}>
             Zoom &amp; view{!isViewDefault(p.view) ? ' •' : ''}
           </button>
         ) : null}
         {p.onCover ? (
-          <button type="button" data-viewer-panel="cover" aria-pressed={tab === 'cover'} style={pill(tab === 'cover' || !!p.cover?.on)} onClick={() => setTab(tab === 'cover' ? null : 'cover')}>
+          <button data-help="cover old captions" type="button" data-viewer-panel="cover" aria-pressed={tab === 'cover'} style={pill(tab === 'cover' || !!p.cover?.on)} onClick={() => setTab(tab === 'cover' ? null : 'cover')}>
             Cover old captions{p.cover?.on ? ' •' : ''}
           </button>
         ) : null}
@@ -96,7 +96,7 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
       {tab === 'picture' ? (
         <div style={box} data-testid="viewer-picture-panel">
           {Object.entries(PICTURE_PRESETS).map(([id, pr]) => (
-            <button key={id} type="button" data-picture-preset={id} aria-pressed={current === id} style={pill(current === id)} onClick={() => p.onPicture({ ...(pr as { values: Picture }).values })}>
+            <button data-help-name={(pr as { label: string }).label} data-help-text="A one-click picture look. It changes how you see the video, not the video itself." key={id} type="button" data-picture-preset={id} aria-pressed={current === id} style={pill(current === id)} onClick={() => p.onPicture({ ...(pr as { values: Picture }).values })}>
               {(pr as { label: string }).label}
             </button>
           ))}
@@ -104,7 +104,7 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
             {PICTURE_CONTROLS.map((c: { key: string; label: string; min: number; max: number; unit: string }) => (
               <label key={c.key} style={{ display: 'grid', gap: 2 }}>
                 <span>{c.label} {p.picture[c.key]}{c.unit}</span>
-                <input type="range" data-picture-control={c.key} min={c.min} max={c.max} value={p.picture[c.key]} onChange={(e) => p.onPicture(normalizePicture({ ...p.picture, [c.key]: Number(e.target.value) }))} />
+                <input data-help-name={c.label} data-help-text={`Adjust ${c.label.toLowerCase()} of the picture you see. Reset picture puts everything back.`} type="range" data-picture-control={c.key} min={c.min} max={c.max} value={p.picture[c.key]} onChange={(e) => p.onPicture(normalizePicture({ ...p.picture, [c.key]: Number(e.target.value) }))} />
               </label>
             ))}
           </div>
@@ -125,7 +125,7 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
           <span data-zoom-readout style={{ minWidth: 44, textAlign: 'center' }}>{Math.round(p.view.zoom * 100)}%</span>
           <button type="button" data-zoom-in style={pill()} aria-label="Zoom in" onClick={() => p.onView!(normalizeView({ ...p.view, zoom: nextZoomStep(p.view!.zoom, 1) }))}>+</button>
           {ZOOM_STEPS.filter((z: number) => z > 1).map((z: number) => (
-            <button key={z} type="button" data-zoom={z} aria-pressed={p.view!.zoom === z} style={pill(p.view!.zoom === z)} onClick={() => p.onView!(normalizeView({ ...p.view, zoom: z }))}>{Math.round(z * 100)}%</button>
+            <button data-help-name={`Zoom ${Math.round(z * 100)}%`} data-help-text="Zoom the preview to this level." key={z} type="button" data-zoom={z} aria-pressed={p.view!.zoom === z} style={pill(p.view!.zoom === z)} onClick={() => p.onView!(normalizeView({ ...p.view, zoom: z }))}>{Math.round(z * 100)}%</button>
           ))}
           <button type="button" data-view="rotate-cw" style={pill()} onClick={() => p.onView!(normalizeView({ ...p.view, rotate: p.view!.rotate + 90 }))}>Rotate</button>
           <button type="button" data-view="flip-h" aria-pressed={p.view.flipH} style={pill(p.view.flipH)} onClick={() => p.onView!(normalizeView({ ...p.view, flipH: !p.view!.flipH }))}>Flip</button>
@@ -177,18 +177,18 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
           </button>
           <label style={{ display: 'grid', gap: 2 }}>
             <span>Opacity {Math.round((cap.opacity ?? 1) * 100)}%</span>
-            <input type="range" data-cap-control="opacity" min={20} max={100} value={Math.round((cap.opacity ?? 1) * 100)} onChange={(e) => setCap({ opacity: Number(e.target.value) / 100 })} />
+            <input data-help-name="Caption opacity" data-help-text="How see-through the captions are." type="range" data-cap-control="opacity" min={20} max={100} value={Math.round((cap.opacity ?? 1) * 100)} onChange={(e) => setCap({ opacity: Number(e.target.value) / 100 })} />
           </label>
           <>
               <label style={{ display: 'grid', gap: 2 }}>
                 <span>Size {Math.round((cap.sizeScale ?? 1) * 100)}%</span>
-                <input type="range" data-cap-control="size" min={50} max={300} value={Math.round((cap.sizeScale ?? 1) * 100)} onChange={(e) => setCap({ sizeScale: Number(e.target.value) / 100 })} />
+                <input data-help-name="Caption size" data-help-text="Make the captions bigger or smaller." type="range" data-cap-control="size" min={50} max={300} value={Math.round((cap.sizeScale ?? 1) * 100)} onChange={(e) => setCap({ sizeScale: Number(e.target.value) / 100 })} />
               </label>
-              <label>Text <input type="color" data-cap-control="color" value={cap.color ?? '#ffffff'} onChange={(e) => setCap({ color: e.target.value })} /></label>
+              <label>Text <input data-help-name="Caption colour" data-help-text="The colour of the caption text." type="color" data-cap-control="color" value={cap.color ?? '#ffffff'} onChange={(e) => setCap({ color: e.target.value })} /></label>
               <button type="button" data-cap-box aria-pressed={!!cap.box} style={pill(!!cap.box)} onClick={() => setCap({ box: !cap.box, boxColor: cap.boxColor ?? '#000000', boxOpacity: cap.boxOpacity ?? 0.7 })}>Background</button>
               <button type="button" data-cap-contrast style={pill(cap.color === '#ffffff' && !!cap.box && (cap.boxOpacity ?? 0) >= 0.85)} onClick={() => setCap({ color: '#ffffff', box: true, boxColor: '#000000', boxOpacity: 0.9 })}>High contrast</button>
               {(['top', 'middle', 'bottom'] as const).map((pos) => (
-                <button key={pos} type="button" data-cap-position={pos} aria-pressed={cap.position === pos} style={pill(cap.position === pos)} onClick={() => setCap({ position: pos })}>{pos[0].toUpperCase() + pos.slice(1)}</button>
+                <button data-help-name={`Captions ${pos}`} data-help-text="Where the captions sit on the picture." key={pos} type="button" data-cap-position={pos} aria-pressed={cap.position === pos} style={pill(cap.position === pos)} onClick={() => setCap({ position: pos })}>{pos[0].toUpperCase() + pos.slice(1)}</button>
               ))}
           </>
           <button type="button" data-cap-reset style={pill()} onClick={() => p.onCaptions({})}>Reset captions</button>
