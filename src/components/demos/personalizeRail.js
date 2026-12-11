@@ -231,6 +231,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     const source = frame.querySelector('video');
     const url = source?.currentSrc || source?.src || source?.getAttribute('data-src') || '';
     stage.stageFrame.replaceChildren();
+    stage.stageFrame.style.backgroundImage = '';
     for (const k of ['mmxSlug', 'demoSlug']) { if (frame.dataset[k]) stage.stageFrame.dataset[k] = frame.dataset[k]; else delete stage.stageFrame.dataset[k]; }
     if (!url) return;
     const v = document.createElement('video');
@@ -242,6 +243,11 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     v.addEventListener('loadedmetadata', () => {
       try { if (source && Number.isFinite(source.currentTime)) v.currentTime = source.currentTime; } catch { /* not seekable yet */ }
       try { Promise.resolve(v.play?.()).catch(() => {}); } catch { /* autoplay blocked: the poster still shows */ }
+    }, { once: true });
+    // A clip that fails to load leaves the poster, not a silent black box.
+    v.addEventListener('error', () => {
+      v.remove();
+      if (source?.poster) Object.assign(stage.stageFrame.style, { backgroundImage: `url("${source.poster.replace(/"/g, '%22')}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
     }, { once: true });
     stage.stageFrame.appendChild(v);
   }

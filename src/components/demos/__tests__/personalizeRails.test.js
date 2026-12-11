@@ -206,6 +206,33 @@ describe('personalize sidebar on template cards', () => {
     delete window.matchMedia;
   });
 
+  it('overlays come back on the stage after closing and reopening', async () => {
+    document.body.innerHTML = CARD('', 'data-mmx-slug="perfume"');
+    startPersonalizeRails({ store });
+    openTab();
+    store.setInput('firstName', 'Dana');
+    await tick(400);
+    expect(document.querySelector('[data-pz-stage] [data-pz-overlay]')).not.toBeNull();
+    document.querySelector('[data-pz-stage-root] [aria-label="Close personalize sidebar"]').click();
+    await tick(400);
+    openTab();
+    await tick(400);
+    expect(document.querySelector('[data-pz-stage] [data-pz-overlay]')?.textContent).toContain('Dana');
+  });
+
+  it('a stage video that fails to load falls back to the poster', () => {
+    document.body.innerHTML = CARD();
+    const cardVideo = document.querySelector('.mmx-frame video');
+    cardVideo.src = 'https://cdn.example.com/demo.mp4';
+    cardVideo.poster = 'https://cdn.example.com/poster.jpg';
+    startPersonalizeRails({ store });
+    openTab();
+    const v = document.querySelector('[data-pz-stage] video');
+    v.dispatchEvent(new Event('error'));
+    expect(document.querySelector('[data-pz-stage] video')).toBeNull();
+    expect(document.querySelector('[data-pz-stage]').style.backgroundImage).toContain('poster.jpg');
+  });
+
   it('stopping the rails while the stage is open removes it and unlocks the page', () => {
     document.body.innerHTML = CARD();
     startPersonalizeRails({ store });
