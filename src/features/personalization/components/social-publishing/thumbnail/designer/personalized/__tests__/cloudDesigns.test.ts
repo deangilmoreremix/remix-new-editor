@@ -89,6 +89,29 @@ describe('cloud designs', () => {
     expect([...rows.values()].map((x) => x.name)).toEqual(['Small'])
     expect(await listDesigns(kv)).toHaveLength(2)
   })
+  it('two deletes at once both reach the account', async () => {
+    const kv = memoryHistoryKV()
+    await Promise.all([noteDeleted('aaaa', 10, kv), noteDeleted('bbbb', 20, kv)])
+    expect(await kv.get('thumbnail-design-tombstones')).toEqual({ aaaa: 10, bbbb: 20 })
+  })
+  it('a delete made while a sync runs is kept for the next one', async () => {
+    const kv = memoryHistoryKV()
+    await noteDeleted('aaaa', 10, kv)
+    const { remote } = fakeRemote()
+    const slow: DesignRemote = { list: remote.list, upsert: async (u, rows) => { await noteDeleted('cccc', 30, kv); return remote.upsert(u, rows) } }
+    await syncDesigns({ remote: slow, uid: 'user_a', kv })
+    expect(await kv.get('thumbnail-design-tombstones')).toEqual({ cccc: 30 })
+  })
+  it('says a design is also too large when the account refuses the rest', async () => {
+    const kv = memoryHistoryKV()
+    const big = createProject(10, 10); (big.background as { imageSrc?: string }).imageSrc = 'data:image/png;base64,' + 'A'.repeat(CLOUD_MAX_BYTES + 10)
+    await saveDesign('Huge', big, kv)
+    await saveDesign('Small', createProject(10, 10), kv)
+    const remote: DesignRemote = { list: async () => [], upsert: async () => { throw new Error('boom') } }
+    const r = await syncDesigns({ remote, uid: 'user_a', kv })
+    expect(r.error).toBeTruthy()
+    expect(r.error).toMatch(/too large to sync/)
+  })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: { project: {} as any }, updated_at: new Date().toISOString(), deleted_at: null })).toBeNull()

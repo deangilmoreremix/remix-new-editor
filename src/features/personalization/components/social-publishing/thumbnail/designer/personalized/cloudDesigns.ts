@@ -68,12 +68,20 @@ export function appRemote(loadClient: (uid: string) => Promise<any>): DesignRemo
 }
 
 const readTombs = async (kv: HistoryKV): Promise<Record<string, number>> => { try { const t = await kv.get(TOMBSTONES); return t && typeof t === 'object' ? (t as Record<string, number>) : {} } catch { return {} } }
-const writeTombs = async (kv: HistoryKV, t: Record<string, number>) => { try { await kv.set(TOMBSTONES, t) } catch { /* ignore */ } }
 
 /** Remembers a delete so the next sync tells the account (and so the other devices). Call it after deleting locally. */
 export async function noteDeleted(id: string, at = Date.now(), kv?: HistoryKV): Promise<void> {
   const store = kv ?? (await designStore())
-  const t = await readTombs(store); t[id] = at; await writeTombs(store, t)
+  await changeTombs(store, (t) => { t[id] = at })
+}
+
+/** Reads and writes the tombstones in one step where the store allows it, so two quick deletes cannot lose one. */
+async function changeTombs(kv: HistoryKV, change: (t: Record<string, number>) => void): Promise<void> {
+  const next = (raw: unknown) => { const t = raw && typeof raw === 'object' ? { ...(raw as Record<string, number>) } : {}; change(t); return t }
+  try {
+    if (kv.update) { await kv.update(TOMBSTONES, next); return }
+    await kv.set(TOMBSTONES, next(await kv.get(TOMBSTONES)))
+  } catch { /* ignore */ }
 }
 
 /**
@@ -106,9 +114,10 @@ export async function syncDesigns(opts: { remote: DesignRemote | null; uid?: str
     await applyRemoteDesigns(add, removeIds, kv)
     out.pulled = add.filter((d) => !local.some((l) => l.id === d.id)).length
     out.removed = removeIds.filter((id) => local.some((l) => l.id === id)).length
-    if (Object.keys(tombs).length) await writeTombs(kv, {})
+    // Forget only the deletes that were just sent; one made while this sync ran is kept for the next.
+    if (Object.keys(tombs).length) await changeTombs(kv, (t) => { for (const [id, at] of Object.entries(tombs)) if (t[id] === at) delete t[id] })
   } catch (e) {
-    out.error = explain(e)
+    out.error = explain(e) + (out.tooLarge ? ` ${out.tooLarge} design${out.tooLarge === 1 ? ' is' : 's are'} also too large to sync and stay on this device.` : '')
   }
   return out
 }
