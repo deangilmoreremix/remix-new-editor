@@ -472,7 +472,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
-              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
+              <PersonalizePanel width={project.width} height={project.height} editStamp={project.layers} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
               <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />

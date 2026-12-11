@@ -55,13 +55,16 @@ export function appRemote(loadClient: (uid: string) => Promise<any>): DesignRemo
       // Page through everything (stable order): delete markers count toward a page, so one window of 400 could hide live designs.
       const all: DesignRow[] = []
       const PAGE = 500
-      for (let from = 0; from < PAGE * 20; from += PAGE) {
+      const MAX_PAGES = 200
+      let done = false
+      for (let from = 0, n = 0; n < MAX_PAGES; from += PAGE, n += 1) {
         const { data, error } = await c.from('thumbnail_designs').select('id, name, width, height, project, updated_at, deleted_at').eq('clerk_user_id', uid).order('updated_at', { ascending: false }).order('id', { ascending: true }).range(from, from + PAGE - 1)
         if (error) throw new Error(error.message || 'list failed')
         const page = Array.isArray(data) ? data : []
         all.push(...page)
-        if (page.length < PAGE) break
+        if (page.length < PAGE) { done = true; break }
       }
+      if (!done) throw new Error('too many saved rows to read; delete some designs')
       return all
     },
     async upsert(uid, rows) {
@@ -89,9 +92,19 @@ export async function noteDeleted(id: string, at = Date.now(), kv?: HistoryKV): 
 /** Starts this browser's saved designs over for the signed-in account: clears what an earlier account left here. Only on the user's say-so. */
 export async function resetForAccount(uid: string, kv?: HistoryKV): Promise<void> {
   const store = kv ?? (await designStore())
-  await store.set(TOMBSTONES, {})
+  // Designs first: if clearing fails nothing else is touched and the error reaches the caller. The owner is stamped last.
   await clearDesigns(store)
+  await store.set(TOMBSTONES, {})
   await store.set(OWNER, uid)
+}
+
+/** Marks this browser's saved designs as this account's the first time it saves while signed in, before anything is sent. */
+export async function claimOwner(uid: string, kv?: HistoryKV): Promise<void> {
+  try {
+    const store = kv ?? (await designStore())
+    const cur = await store.get(OWNER)
+    if (typeof cur !== 'string' || !cur) await store.set(OWNER, uid)
+  } catch { /* ignore */ }
 }
 
 /** Reads and writes the tombstones in one step where the store allows it, so two quick deletes cannot lose one. */

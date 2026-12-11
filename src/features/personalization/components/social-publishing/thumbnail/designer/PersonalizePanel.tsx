@@ -25,6 +25,8 @@ export interface PersonalizePanelProps {
   measure: Measure;
   /** Contact/business values from the Personalization Modal or Lead Finder (same schema; see personalized/data.ts toThumbData). */
   initialData?: Partial<ThumbData>;
+  /** Changes whenever the project is edited elsewhere in the designer, so a template still waiting on fonts does not land over that edit. */
+  editStamp?: unknown;
   onApply: (project: DesignProject, info: { template: ThumbTemplate; missing: string[]; data: ThumbData; sizes: Record<string, { w: number; h: number }> }) => void;
 }
 
@@ -44,7 +46,7 @@ function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: Th
   return <canvas ref={ref} width={pxW} height={pxH} aria-label={`${tpl.name} preview`} className="block rounded-md" style={{ width: cssW, maxWidth: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, background: '#000' }} />;
 }
 
-export default function PersonalizePanel({ width, height, measure, initialData, onApply }: PersonalizePanelProps) {
+export default function PersonalizePanel({ width, height, measure, initialData, onApply, editStamp }: PersonalizePanelProps) {
   const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', landingUrl: '' });
   const [qr, setQr] = useState('');
   const [fontFamily, setFontFamily] = useState('');
@@ -134,7 +136,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     // A newer click, or a change to the size, replaces this one: it must not land late and overwrite what was done since.
     else void ensureTemplateFonts().then(() => { if (applyId.current === mine) applyNow(tpl); });
   };
-  useEffect(() => { applyId.current += 1; }, [width, height]);
+  // Any later change (size, the fields or pictures here, or an edit made in the editor) replaces a template still waiting on fonts.
+  useEffect(() => { applyId.current += 1; }, [width, height, form, pics, fontFamily, editStamp]);
   const applyNow = (tpl: ThumbTemplate) => {
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });

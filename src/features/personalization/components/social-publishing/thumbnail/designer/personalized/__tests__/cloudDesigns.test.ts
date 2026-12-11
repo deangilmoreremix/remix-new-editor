@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, noteDeleted, resetForAccount, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow } from '..'
+import { saveDesign, listDesigns, deleteDesign, memoryHistoryKV, syncDesigns, noteDeleted, resetForAccount, claimOwner, toRow, fromRow, CLOUD_MAX_BYTES, type DesignRemote, type DesignRow } from '..'
 import { createProject } from '../../model'
 
 const fakeRemote = (seed: DesignRow[] = [], opts: { failList?: string; failUpsert?: string } = {}) => {
@@ -151,6 +151,20 @@ describe('cloud designs', () => {
     for (let i = 0; i < 40; i++) { const m = await saveDesign(`Remote ${i}`, proj(), other, 1_000 + i); if (m.ok) seed.push(toRow(m.design)) }
     await syncDesigns({ remote: fakeRemote(seed).remote, uid: 'user_a', kv })
     expect((await listDesigns(kv)).some((d) => d.id === huge.design.id)).toBe(true)
+  })
+  it('a design saved while signed in is marked as that account\'s before it is ever sent', async () => {
+    const kv = memoryHistoryKV()
+    await claimOwner('user_a', kv)
+    await saveDesign('Offline save', proj(), kv, 1_000)
+    const b = fakeRemote()
+    expect((await syncDesigns({ remote: b.remote, uid: 'user_b', kv })).foreign).toBe(true)
+    expect(b.writes).toHaveLength(0)
+  })
+  it('reading the account list refuses to silently stop partway', async () => {
+    const { appRemote } = await import('..')
+    const full = Array.from({ length: 500 }, (_, i) => ({ id: `r${i}`, name: 'n', width: 1, height: 1, project: {}, updated_at: new Date(i).toISOString(), deleted_at: null }))
+    const client = { from: () => ({ select: () => ({ eq: () => ({ order: () => ({ order: () => ({ range: async () => ({ data: full, error: null }) }) }) }) }) }) }
+    await expect(appRemote(async () => client).list('u')).rejects.toThrow(/too many/)
   })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()
