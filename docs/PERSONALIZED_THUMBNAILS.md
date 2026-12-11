@@ -100,6 +100,17 @@ Production build (`vite build`) passes. The wider test run has two failures that
 - **H.264 MP4 does not play** in this WebKitGTK build (no codec plugins in the container), so the app says "Try an MP4 or WebM". WebM plays. Apple's Safari plays H.264 natively, so this is a limit of the test build, not a finding about Safari.
 - **Not covered in WebKit:** tooltips, drag-and-drop canvas editing, downloads through the browser's download UI, mobile layouts and bulk generation were run in Chromium only.
 
+## Saved-design sync against the live database (real signed-in session)
+
+Run with the repo's QA test account on smartvid.app (emailed-code sign-in, then the app's own `supabase-token` exchange, the same path `src/lib/supabase.js` uses), against the production `thumbnail_designs` table. 16 of 16 checks passed, and every row was removed afterwards (verified: 0 rows left):
+
+- the new account starts with no rows; two designs saved and listed back, and a plain list with no filter returns only that account's rows (row-level security);
+- a write naming a different owner is refused (HTTP 403), a read of another owner's rows returns nothing, and the anon key alone gets HTTP 401;
+- a delete saved as a tombstone is accepted; a late, older write to the same design is ignored by the database guard and the tombstone stays; a client clock 10 days ahead is stored capped at one day ahead;
+- the 200-live-design limit: 200 live designs were created, the 201st was refused ("limit of 200 saved designs reached"), and a tombstone was still accepted at the limit.
+
+This proves the table, its policies, its guard trigger and the sign-in exchange work for a real signed-in account. It does **not** exercise the designer's sync screen: the production app does not contain this code until the PR is merged, and the Netlify preview cannot be signed in with the production account. No sign-in code, token or session was printed or saved; the script lived outside the repo.
+
 
 ## Known limits
 
