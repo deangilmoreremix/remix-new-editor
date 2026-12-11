@@ -33,6 +33,8 @@ const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('PAGEERROR', String(e.message).slice(0, 200)));
 await page.goto(`${BASE}/?dev#/thumbnail-demo`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 await page.waitForSelector('[data-testid=thumbnail-demo]', { timeout: 120000 });
+// A smaller caption bar, so it hides less of the designer.
+await page.addStyleTag({ content: '#__cap{bottom:12px !important;padding:8px 22px !important;font-size:22px !important;line-height:1.3 !important;max-width:1500px !important}' });
 await sleep(2500);
 const t0 = Date.now();
 const chapters = [];
@@ -84,7 +86,10 @@ try {
   await say('The free designer', 'To make your own, open the free designer. It starts with this contact, and every part stays editable.', 4200);
   await glide(page, page.getByTestId('open-designer'));
   await page.getByRole('tab', { name: 'Personalize' }).waitFor({ timeout: 60000 });
-  await sleep(1500);
+  await pg.evaluate(() => { const d = document.querySelector('[data-testid=demo-designer]'); const s = document.querySelector('[data-page=thumbnail-demo]'); s.scrollTo({ top: d.offsetTop - 40, behavior: 'smooth' }); });
+  await sleep(1300);
+  await page.getByRole('tab', { name: 'Personalize' }).click();
+  await sleep(1200);
   await say('Personalize tab', 'Type the contact, then upload their logo, a screenshot of their site, or your own photo. Nothing is uploaded anywhere.', 4600);
   await page.getByLabel('Upload website screenshot').setInputFiles(SHOT);
   await sleep(700);

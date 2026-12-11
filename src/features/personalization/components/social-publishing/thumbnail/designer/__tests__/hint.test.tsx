@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { describe, expect, it } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { Hint } from '../designerUi';
 import { TIPS } from '../personalized';
+
+afterEach(cleanup);
 
 describe('Hint tooltip', () => {
   it('opens on focus, describes the button, and closes on Escape', () => {
