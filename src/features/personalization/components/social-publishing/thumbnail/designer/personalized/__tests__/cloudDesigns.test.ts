@@ -229,6 +229,21 @@ describe('cloud designs', () => {
     expect(again.ok).toBe(true)
     expect((await listDesigns(kv)).filter((d) => d.name === 'Same').length).toBe(10)
   })
+  it('the ceiling boundary: a save at one below it works and reaches it, the next save is refused and stores nothing', async () => {
+    const src = memoryHistoryKV()
+    const seeded: SavedDesign[] = []
+    for (let i = 0; i < SAVED_HARD_LIMIT - 1; i++) { const r = await saveDesign(`B ${i}`, proj(), src, 1_000 + i); if (r.ok) seeded.push(r.design) }
+    const kv = memoryHistoryKV()
+    await applyRemoteDesigns(seeded, [], kv, new Set(seeded.map((d) => d.id)))
+    expect((await listDesigns(kv)).length).toBe(SAVED_HARD_LIMIT - 1)
+    expect((await saveDesign('Up to the limit', proj(), kv, 80_000)).ok).toBe(true)
+    expect((await listDesigns(kv)).length).toBe(SAVED_HARD_LIMIT)
+    const refused = await saveDesign('Over it', proj(), kv, 81_000)
+    expect(refused.ok).toBe(false)
+    const after = await listDesigns(kv)
+    expect(after.length).toBe(SAVED_HARD_LIMIT)
+    expect(after.some((d) => d.name === 'Over it')).toBe(false)
+  })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: { project: {} as any }, updated_at: new Date().toISOString(), deleted_at: null })).toBeNull()

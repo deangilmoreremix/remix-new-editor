@@ -82,7 +82,7 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
       if (pruned.length > SAVED_HARD_LIMIT) { full = true; return all }
       return pruned.slice(0, cap)
     })
-    if (full) return { ok: false, message: `This browser already holds ${SAVED_HARD_LIMIT} saved designs. Delete some you no longer need and save again.` }
+    if (full) return { ok: false, message: `This browser already holds at least ${SAVED_HARD_LIMIT} saved designs. Delete some you no longer need and save again.` }
     return { ok: true, design, durable: store.durable !== false }
   } catch (e) {
     const quota = (e as Error)?.name === 'QuotaExceededError' || /quota/i.test(String((e as Error)?.message))
