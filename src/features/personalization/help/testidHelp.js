@@ -218,6 +218,41 @@ export const TESTID_HELP = {
   'translate-run': ['Translate', 'Translate the text.', 'Runs in your browser. May ask before a one-time download.'],
   'translate-out': ['Translation', 'The translated text. Edit it if needed.', 'Machine translation can miss domain words, so read it before you use it.'],
   'translate-copy': ['Copy', 'Copy the translation.', 'Copies it to the clipboard.'],
+
+  // ── Saved searches, flags, filters ───────────────────────────────────────────────────────────────────────
+  'save-search-open': ['Save this search', 'Keep this search to run again later.', 'Saves the business type, place and radius under a name.'],
+  'save-search-name': ['Search name', 'What to call this saved search.', 'Up to 80 characters.'],
+  'save-search-confirm': ['Save', 'Save the search under this name.', 'It then appears in your saved list.'],
+  'saved-search-run': ['Run saved search', 'Search again with these settings.', 'Fills in the business type, place and radius, then searches.'],
+  'saved-search-delete': ['Delete saved search', 'Remove this saved search.', 'Businesses you already found are not affected.'],
+  'looks-wrong-open': ['Looks wrong', 'Flag this business as a bad match.', 'Pick a reason. It is hidden from your results, and you can undo it.'],
+  'hidden-toggle': ['Show or hide flagged', 'See the businesses you flagged.', 'Click again to hide them.'],
+  'hidden-undo': ['Undo flags', 'Bring every flagged business back.', 'Clears all your Looks wrong flags for this list.'],
+  'pz-csv-import': ['Import CSV', 'Add businesses from a CSV file.', 'Uses a scraper export. Up to 5 MB. Rows it cannot read are skipped.'],
+  'pz-csv-import-input': ['CSV file', 'Choose the CSV file to import.', 'Up to 5 MB.'],
+
+  // ── Compare original and personalized speech ─────────────────────────────────────────────────────────────
+  'compare-play': ['Play or pause', 'Play both versions in step.', 'Switch between them while it plays to hear the difference.'],
+  'compare-a': ['Original', 'Listen to the original voice.', 'Stays at the same spot when you switch.'],
+  'compare-b': ['Personalized', 'Listen to the personalized voice.', 'Stays at the same spot when you switch.'],
+  'compare-scrub': ['Position', 'Jump to any spot in the audio.', 'Drag to move through the clip.'],
+  'compare-segment': ['Hear a replaced part', 'Play one replaced part, before then after.', 'Plays the original, then the personalized version of that part.'],
+  'compare-stop': ['Stop', 'Stop the comparison.', 'Ends the current before/after playback.'],
+
+  // ── Colour picker ────────────────────────────────────────────────────────────────────────────────────────
+  'color-field-trigger': ['Colour', 'Open the colour picker.', 'Pick a colour from the area, type a hex code, or choose a swatch.'],
+  'color-field-area': ['Saturation and brightness', 'Drag to choose how vivid and bright.', 'Left is washed out, right is vivid; top is bright, bottom is dark.'],
+  'color-field-hue': ['Hue', 'Slide to choose the base colour.', 'Red, yellow, green, blue and back to red.'],
+  'color-field-hex': ['Hex colour', 'Type an exact colour code.', 'For example #FFFFFF for white.'],
+  'color-field-auto': ['Auto', 'Pick white or dark text automatically.', 'Chooses whichever reads best on your video.'],
+
+  // ── Keyframes ────────────────────────────────────────────────────────────────────────────────────────────
+  'keyframe-add': ['Add keyframe', 'Save this layer\'s current look at the playhead.', 'Add a second one later and change a value: the layer glides between them.'],
+  'keyframe-preset': ['Start from a motion', 'Begin with a ready-made motion.', 'Replaces the layer\'s keyframes with the preset. You can tweak them after.'],
+  'keyframe-clear': ['Clear all', 'Remove every keyframe on this layer.', 'The layer stops moving between keyframes.'],
+  'keyframe-seek': ['Go to keyframe', 'Move the playhead to this keyframe.', 'Lets you see or edit it.'],
+  'keyframe-easing': ['Easing', 'How the motion eases after this keyframe.', 'Controls the speed curve to the next keyframe.'],
+  'keyframe-delete': ['Delete keyframe', 'Remove this keyframe.', 'The layer then glides between the keyframes that remain.'],
 };
 
 export function testIdHelpKeys() {

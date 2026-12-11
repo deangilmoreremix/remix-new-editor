@@ -459,4 +459,18 @@ export const MODAL_FEATURES = [
   f('crop horizontal', 'step3', 'personalize', 'Crop: left to right', 'Slide the crop left or right.', 'Chooses which part of the picture shows.'),
   f('crop vertical', 'step3', 'personalize', 'Crop: top to bottom', 'Slide the crop up or down.', 'Chooses which part of the picture shows.'),
   f('reset image style', 'step3', 'personalize', 'Reset image style', 'Put the picture back to its default style.', 'Clears the shape, border, shadow and crop you set.'),
+
+  // ── Finder filters and assistant ─────────────────────────────────────────────────────────────────────────
+  f('minimum rating', 'step1', 'find-business', 'Minimum rating', 'Hide businesses rated below this.', 'Any, 3+, 4+ or 4.5+. Nothing is filtered until you set one.'),
+  f('minimum reviews', 'step1', 'find-business', 'Minimum reviews', 'Hide businesses with fewer reviews.', 'Any, 10+, 50+ or 100+.'),
+  f('website type', 'step1', 'find-business', 'Website type', 'Keep only a certain kind of web presence.', 'Own website, social page only, directory link and so on.'),
+  f('has phone', 'step1', 'find-business', 'Has phone', 'Keep only businesses with a phone number.', 'Tick to filter.'),
+  f('has website', 'step1', 'find-business', 'Has website', 'Keep only businesses with a website.', 'Tick to filter.'),
+  f('clear filters', 'step1', 'find-business', 'Clear filters', 'Show every result again.', 'Resets rating, reviews, phone, website and website type.'),
+  f('close assistant', 'assistant', 'overview', 'Close assistant', 'Close the help assistant.', 'Your conversation stays for next time.'),
+  f('send question', 'assistant', 'overview', 'Send', 'Send your question to the assistant.', 'You can also press Enter.'),
+  f('ask the assistant', 'assistant', 'overview', 'Ask the assistant', 'Type a question about the modal.', 'For example: What assets do I need?'),
+  f('assistant confirm', 'assistant', 'overview', 'Confirm suggestion', 'Do what the assistant suggested.', 'Nothing changes until you confirm.'),
+  f('assistant dismiss', 'assistant', 'overview', 'Dismiss suggestion', 'Ignore this suggestion.', 'Nothing is changed.'),
+  f('pick a color from the screen', 'editor', 'personalize', 'Pick a colour from the screen', 'Sample any colour you can see.', 'Click, then click a spot on your screen.'),
 ];

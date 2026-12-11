@@ -34,6 +34,12 @@ export function resolvePersonalizationHelp(label) {
   if (/^retime .+ on the timeline$/.test(key)) return TIMING.move;
   // Position presets: "Move layer to Top left".
   if (/^move layer to /.test(key)) return { name: 'Position preset', summary: 'Snap this layer to a spot on the picture.', what: 'You can still drag it afterwards.' };
+  // Labels that carry a name, time or colour at the end.
+  if (/^use #?[0-9a-f]{3,8}$/.test(key) || /^use (rgb|hsl)/.test(key)) return { name: 'Colour swatch', summary: 'Use this colour.', what: 'Sets the colour field to this swatch.' };
+  if (/^delete saved search /.test(key)) return { name: 'Delete saved search', summary: 'Remove this saved search.', what: 'Only the saved search is removed, not any businesses you already found.' };
+  if (/^report a problem with /.test(key)) return { name: 'Looks wrong', summary: 'Flag this business as a bad match.', what: 'Pick a reason. It is hidden from your results, and you can undo it from the hidden bar.' };
+  if (/^easing after the keyframe at /.test(key)) return { name: 'Easing', summary: 'How the motion eases after this keyframe.', what: 'Controls the speed curve to the next keyframe.' };
+  if (/^delete the keyframe at /.test(key)) return { name: 'Delete keyframe', summary: 'Remove this keyframe.', what: 'The layer then glides between the keyframes that remain.' };
   return null;
 }
 
