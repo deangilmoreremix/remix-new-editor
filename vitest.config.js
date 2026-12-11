@@ -29,8 +29,9 @@ export default defineConfig({
     // package so it runs under its own toolchain instead of failing to parse here.
     // .agents/skills/media-use/scripts tests are Node test-runner scripts (`node:test`) plus a custom
     // self-executing harness (not Vitest suites); they run/pass via `node --test`, so keep them out of
+    // this Vitest collector. The same goes for apps/smartagentsdr-help (`npm run test:smartagentsdr-help`).
     // this Vitest collector. **/.git/** is never test source — exclude it defensively.
-    exclude: ['**/node_modules/**', '**/tests/e2e/**', '**/tests/visual/**', 'tests/integration/**/*.mjs', '**/e2e/**', '**/dist/**', '**/.kilo/**', '**/tests/studio-demo/**', 'backend/__tests__/**', '__tests__/**', 'backend/tests/**', 'apps/vimax/**', 'apps/cinegen/**', 'apps/agentsdr/**', 'apps/vidbee/**', 'apps/warmbly-web/**', 'apps/warmbly-server/**', 'apps/smartwarmupai-help/**', 'apps/smartwarmupai-brand/**', '.agents/skills/media-use/**', '**/.git/**'],
+    exclude: ['**/node_modules/**', '**/tests/e2e/**', '**/tests/visual/**', 'tests/integration/**/*.mjs', '**/e2e/**', '**/dist/**', '**/.kilo/**', '**/tests/studio-demo/**', 'backend/__tests__/**', '__tests__/**', 'backend/tests/**', 'apps/vimax/**', 'apps/cinegen/**', 'apps/agentsdr/**', 'apps/vidbee/**', 'apps/warmbly-web/**', 'apps/warmbly-server/**', 'apps/smartwarmupai-help/**', 'apps/smartagentsdr-help/**', 'apps/smartwarmupai-brand/**', '.agents/skills/media-use/**', '**/.git/**'],
   },
   resolve: {
     alias: {

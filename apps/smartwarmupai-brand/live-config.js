@@ -54,47 +54,4 @@
   window.__WARMBLY_ENV__ = demo
     ? { DEMO: "1", HOST_SESSION: "0" }
     : { DEMO: "0", HOST_SESSION: "1", API_URL: "https://smartvid.app/smartwarmupai-api", APP_URL: "https://smartvid.app" };
-
-  // Bring your own OpenAI key. The dashboard runs on the same origin as SmartVideo, so it can read the key the person saved in
-  // SmartVideo's API keys settings (src/lib/apiKeyManager.js: sessionStorage first, then localStorage, base64 of a fixed prefix + key).
-  // Every call to the SmartWarmupAI backend then carries it in X-OpenAI-Key, so the AI features bill that person's OpenAI account.
-  // It is only ever sent to the backend (never to another host) and is read at call time, so adding or removing the key takes
-  // effect on the next request. Demo data has no backend, so nothing is sent there.
-  if (!demo) {
-    var PREFIX = "muapi_2024_";
-    var readOpenAIKey = function () {
-      var stores = [];
-      try { stores.push(window.sessionStorage); } catch {}
-      try { stores.push(window.localStorage); } catch {}
-      for (var i = 0; i < stores.length; i++) {
-        try {
-          var raw = stores[i].getItem("openai_key");
-          if (!raw) continue;
-          var plain = window.atob(raw);
-          if (plain.indexOf(PREFIX) !== 0) continue;
-          var key = plain.slice(PREFIX.length).trim();
-          if (/^sk-[\x21-\x7e]{17,252}$/.test(key)) return key;
-        } catch {}
-      }
-      return null;
-    };
-    var apiBase = window.__WARMBLY_ENV__.API_URL;
-    var plainFetch = window.fetch;
-    if (typeof plainFetch === "function") {
-      window.fetch = function (input, init) {
-        try {
-          var url = typeof input === "string" ? input : input && input.url;
-          if (url && new URL(url, window.location.href).href.indexOf(apiBase + "/") === 0) {
-            var key = readOpenAIKey();
-            if (key) {
-              var headers = new Headers((init && init.headers) || (typeof input !== "string" && input.headers) || undefined);
-              headers.set("X-OpenAI-Key", key);
-              init = Object.assign({}, init, { headers: headers });
-            }
-          }
-        } catch {}
-        return plainFetch.call(this, input, init);
-      };
-    }
-  }
 })();

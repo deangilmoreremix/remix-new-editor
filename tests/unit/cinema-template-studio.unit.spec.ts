@@ -319,6 +319,9 @@ vi.mock('../../src/components/StoryboardStudio.js', () => ({
 
 import { CinemaTemplateStudio } from '../../src/components/CinemaTemplateStudio.js';
 
+// A template card. Not '.group': the Video Pages button in the header (#445) also uses that class and comes first.
+const TEMPLATE_CARD = '[data-tour="template-card"]';
+
 describe('CinemaTemplateStudio feature tests', () => {
   let container;
   let localStorageMock;
@@ -375,7 +378,7 @@ describe('CinemaTemplateStudio feature tests', () => {
     mount();
     await new Promise(r => setTimeout(r, 50));
 
-    const cards = container.querySelectorAll('.group');
+    const cards = container.querySelectorAll(TEMPLATE_CARD);
     expect(cards.length).toBeGreaterThan(0);
   });
 
@@ -600,7 +603,7 @@ describe('CinemaTemplateStudio feature tests', () => {
     mount();
     await new Promise(r => setTimeout(r, 50));
 
-    const card = container.querySelector('.group');
+    const card = container.querySelector(TEMPLATE_CARD);
     expect(card).not.toBeNull();
     expect(card.classList.contains('hover:bg-white/10')).toBe(true);
   });
@@ -609,7 +612,7 @@ describe('CinemaTemplateStudio feature tests', () => {
     mount();
     await new Promise(r => setTimeout(r, 50));
 
-    const card = container.querySelector('.group');
+    const card = container.querySelector(TEMPLATE_CARD);
     expect(card.classList.contains('border')).toBe(true);
     expect(card.classList.contains('border-white/10')).toBe(true);
   });
@@ -618,7 +621,7 @@ describe('CinemaTemplateStudio feature tests', () => {
     mount();
     await new Promise(r => setTimeout(r, 50));
 
-    const card = container.querySelector('.group');
+    const card = container.querySelector(TEMPLATE_CARD);
     expect(card.classList.contains('rounded-xl')).toBe(true);
   });
 
@@ -626,7 +629,7 @@ describe('CinemaTemplateStudio feature tests', () => {
     mount();
     await new Promise(r => setTimeout(r, 50));
 
-    const card = container.querySelector('.group');
+    const card = container.querySelector(TEMPLATE_CARD);
     expect(card.classList.contains('cursor-pointer')).toBe(true);
   });
 
@@ -789,7 +792,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       expect(card).not.toBeNull();
       card.click();
       await new Promise(r => setTimeout(r, 50));
@@ -809,7 +812,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -824,7 +827,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -876,7 +879,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -894,7 +897,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -943,7 +946,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -962,7 +965,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -982,7 +985,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1006,7 +1009,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1027,7 +1030,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1054,7 +1057,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1092,7 +1095,7 @@ describe('CinemaTemplateStudio feature tests', () => {
 
       expect(container.querySelector('h1').textContent).toBe('CINEMATIC TEMPLATES');
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1103,7 +1106,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1126,7 +1129,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1149,7 +1152,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1198,7 +1201,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1214,7 +1217,7 @@ describe('CinemaTemplateStudio feature tests', () => {
       mount();
       await new Promise(r => setTimeout(r, 50));
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await new Promise(r => setTimeout(r, 50));
 
@@ -1229,7 +1232,7 @@ describe('CinemaTemplateStudio feature tests', () => {
     it('does not use studio-short-body (it pins the height to 85vh and pushes the Generate bar out of view)', async () => {
       mount();
       await new Promise(r => setTimeout(r, 60));
-      (container.querySelector('.group') as HTMLElement).click();
+      (container.querySelector(TEMPLATE_CARD) as HTMLElement).click();
       await new Promise(r => setTimeout(r, 60));
       const bar = container.querySelector('[data-ws-action-bar]') as HTMLElement;
       expect(bar).not.toBeNull();
@@ -1243,7 +1246,7 @@ describe('CinemaTemplateStudio feature tests', () => {
     it('keeps what the user typed for fields both modes share', async () => {
       mount();
       await wait();
-      (container.querySelector('.group') as HTMLElement).click();
+      (container.querySelector(TEMPLATE_CARD) as HTMLElement).click();
       await wait();
 
       const field = (id: string) => container.querySelector(`#cin-field-${id}`) as HTMLInputElement | HTMLTextAreaElement;

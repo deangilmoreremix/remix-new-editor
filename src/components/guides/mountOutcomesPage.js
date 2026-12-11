@@ -14,8 +14,7 @@ export function mountOutcomesPage(app) {
     style.textContent = GUIDE_CSS;
     document.head.appendChild(style);
   }
-  const total = GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0);
-  app.innerHTML = renderOutcomesHtml(STUDIO_GOALS, GUIDE_INDEX, GUIDE_VIDEOS.studios, total);
+  app.innerHTML = renderOutcomesHtml(STUDIO_GOALS, GUIDE_INDEX, GUIDE_VIDEOS.studios);
   applyHead(outcomesHead(window.location.origin, STUDIO_GOALS, GUIDE_INDEX));
   const hash = window.location.hash.slice(1);
   if (hash && !hash.startsWith('/')) document.getElementById(hash)?.scrollIntoView();

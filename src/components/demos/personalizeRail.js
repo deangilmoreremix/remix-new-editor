@@ -16,13 +16,14 @@
 import { fetchBrandFromUrl, normalizeWebsiteUrl } from './brandDiscovery.js';
 import { MAX_FIELD_LENGTH } from './personalizeLiveRecipes.js';
 import { isApprovalStale } from './personalizeStore.js';
+import { trapFocus } from '../../lib/outreach/focusTrap.js';
 // The same tokens the personalization modal uses, so the rail looks like the modal (and follows each app's palette).
 import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as modalInput } from '../../features/personalization/shared/personalization/guided/tokens';
 
 const NEON = C.cyan;
 const TAB_W = 26;
-const PANEL_W = 200;
-const SHEET_BELOW = 340; // frames narrower than this get a bottom sheet, not a side panel
+const STAGE_FORM_W = 340; // the form column of the pop-out stage
+const PHONE_BELOW = 720; // viewports narrower than this get a bottom sheet with the video on top
 
 const FIELDS = [
   { key: 'firstName', label: 'First name', placeholder: 'Alex' },
@@ -46,8 +47,12 @@ function el(tag, style = {}, props = {}) {
 export function createPersonalizeRail(frame, { store, onPreviewApprove = null, onPractice = null }) {
   const id = `sv-pz-rail-${++uid}`;
   let open = false;
-  let sheet = false;
+  let phone = false;
   let abort = null;
+  let stage = null; // built on first open: { backdrop, dialog, formCol, videoCol, stageFrame }
+  let releaseTrap = null;
+  let prevOverflow = '';
+  let pausedCard = null; // the card's own video, paused while the stage plays the same clip
 
   const root = el('div', { position: 'absolute', zIndex: '30', display: 'flex', pointerEvents: 'none' });
   root.setAttribute('data-pz-rail', '');
@@ -65,7 +70,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // ---- panel (expanded state) ----------------------------------------------
   const panel = el('div', {
     pointerEvents: 'auto', overflowY: 'auto', background: C.panel, color: C.text,
-    fontFamily: 'inherit', fontSize: '12px', lineHeight: '1.4', padding: '9px 10px', boxSizing: 'border-box',
+    fontFamily: 'inherit', fontSize: '13px', lineHeight: '1.45', padding: '12px 16px', boxSizing: 'border-box',
     borderRight: `1px solid ${C.borderStrong}`, display: 'none',
   }, { id });
   panel.setAttribute('role', 'group');
@@ -81,14 +86,14 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   closeBtn.setAttribute('aria-label', 'Close personalize sidebar');
   header.append(tile, titleWrap, closeBtn);
 
-  const inputStyle = { ...modalInput, minHeight: 30, boxSizing: 'border-box', marginTop: 2, padding: '0 9px', fontSize: 12, borderRadius: 8 };
-  const labelStyle = { ...modalLabel, fontSize: 9 };
+  const inputStyle = { ...modalInput, minHeight: 38, boxSizing: 'border-box', marginTop: 3, padding: '0 11px', fontSize: 14, borderRadius: 9 };
+  const labelStyle = { ...modalLabel, fontSize: 11 };
   // Action buttons wear the internal studios' own classes (outlined, 8px corners, neon for the main action).
   const studioBtn = (tag, className, style, props) => { const b = el(tag, style, { type: 'button', ...props }); b.className = className; return b; };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
-    const wrap = el('div', { marginBottom: '5px', ...(extra.wrap || {}) });
+    const wrap = el('div', { marginBottom: '10px', ...(extra.wrap || {}) });
     const lab = el('label', labelStyle, { textContent: label, htmlFor: `${id}-${key}` });
     const input = el('input', inputStyle, { id: `${id}-${key}`, type: 'text', placeholder, autocomplete: 'off', maxLength: MAX_FIELD_LENGTH });
     wrap.append(lab, input);
@@ -97,10 +102,10 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   };
 
   // website + auto-fill
-  const siteWrap = el('div', { marginBottom: '5px' });
+  const siteWrap = el('div', { marginBottom: '10px' });
   const siteHead = el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' });
   siteHead.appendChild(el('label', labelStyle, { textContent: 'Your website', htmlFor: `${id}-site` }));
-  const fillBtn = el('button', { background: 'none', border: '0', padding: '0', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '10px', fontWeight: '800', letterSpacing: '.06em', textTransform: 'uppercase' }, { type: 'button', textContent: 'Auto-fill' });
+  const fillBtn = el('button', { background: 'none', border: '0', padding: '0', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '11px', fontWeight: '800', letterSpacing: '.06em', textTransform: 'uppercase' }, { type: 'button', textContent: 'Auto-fill' });
   siteHead.appendChild(fillBtn);
   const siteInput = el('input', { ...inputStyle, width: '100%' }, { id: `${id}-site`, type: 'text', placeholder: 'acme.com', autocomplete: 'off', inputMode: 'url' });
   siteWrap.append(siteHead, siteInput);
@@ -124,8 +129,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   panel.append(moreBtn, moreWrap);
 
   const footer = el('div', { display: 'flex', gap: '10px', paddingTop: '2px' });
-  const sampleBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
-  const clearBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Clear' });
+  const sampleBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
+  const clearBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', padding: '0' }, { type: 'button', textContent: 'Clear' });
   footer.append(sampleBtn, clearBtn);
   panel.appendChild(footer);
 
@@ -177,54 +182,137 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     approveNote.textContent = stale ? 'Changed since you approved.' : '';
   }
 
-  // ---- layout ---------------------------------------------------------------
-  function layout() {
-    sheet = frame.clientWidth > 0 && frame.clientWidth < SHEET_BELOW;
-    // Collapsed: a slim tab on the left edge. Expanded: a column slides out from the left edge (a short sheet from
-    // the bottom on phones) and the rest of the video stays visible beside it, so the visitor watches while typing.
-    if (open) {
-      if (sheet) {
-        Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '55%', flexDirection: 'column', alignItems: 'stretch' });
-        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '8px 10px' });
-      } else {
-        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '52%', height: '', flexDirection: 'row', alignItems: 'stretch' });
-        // The card draws its category badge above the frame's top-left: leave that strip clear.
-        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '44px 10px 12px' });
-      }
-    } else {
-      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
-      Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
-    }
-    // With the panel open, park the Before / After / Split bar just right of it so it stays on the visible video.
-    if (open && !sheet) Object.assign(bar.style, { left: `${(root.offsetWidth || PANEL_W) + 8}px`, transform: 'none' });
-    else Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
+  // ---- pop-out stage ----------------------------------------------------------
+  // The card is only ~390px wide, so nothing fits beside its video. Opening slides a stage out over the page: the
+  // existing panel on the left and the SAME clip, full size and playing, on the right with the visitor's details
+  // live on it. The card, its video and its buttons are never covered or changed.
+  const reduceMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function onStageKey(e) { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }
+
+  function buildStage() {
+    const backdrop = el('div', { position: 'fixed', top: '0', right: '0', bottom: '0', left: '0', zIndex: '2147483000', background: 'rgba(0,0,0,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center' });
+    backdrop.setAttribute('data-pz-stage-root', '');
+    const dialog = el('div', { position: 'relative', display: 'flex', background: C.panel, color: C.text, border: `1px solid ${C.borderStrong}`, overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,.6)', fontFamily: 'inherit' });
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', 'Personalize this demo');
+    const formCol = el('div', { minWidth: '0', overflowY: 'auto', display: 'flex', flexDirection: 'column' });
+    const videoCol = el('div', { minWidth: '0', minHeight: '0', position: 'relative', background: '#000', display: 'flex', flexDirection: 'column' });
+    const stageFrame = el('div', { position: 'relative', flex: '1', minHeight: '0', background: '#000', overflow: 'hidden' });
+    stageFrame.setAttribute('data-pz-stage', '');
+    videoCol.appendChild(stageFrame);
+    dialog.append(formCol, videoCol);
+    backdrop.appendChild(dialog);
+    backdrop.addEventListener('mousedown', (e) => { if (e.target === backdrop) setOpen(false); });
+    return { backdrop, dialog, formCol, videoCol, stageFrame };
   }
 
-  function slideIn() {
-    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { panel.style.transition = 'none'; panel.style.transform = 'none'; return; }
-    panel.style.transition = 'none';
-    panel.style.transform = sheet ? 'translateY(100%)' : 'translateX(-100%)';
-    void panel.offsetWidth; // commit the start position so the slide animates
-    panel.style.transition = 'transform .18s ease-out';
-    panel.style.transform = 'none';
+  function layoutStage() {
+    phone = typeof window.matchMedia === 'function' ? window.matchMedia(`(max-width: ${PHONE_BELOW - 1}px)`).matches : window.innerWidth < PHONE_BELOW;
+    const { backdrop, dialog, formCol, videoCol } = stage;
+    if (phone) {
+      Object.assign(backdrop.style, { alignItems: 'flex-end' });
+      Object.assign(dialog.style, { width: '100%', height: '92vh', maxHeight: '92vh', flexDirection: 'column', borderRadius: '14px 14px 0 0', borderBottom: '0' });
+      Object.assign(videoCol.style, { order: '1', flex: '0 0 40%', width: '', height: '' });
+      Object.assign(formCol.style, { order: '2', flex: '1 1 0', width: '', borderRight: '0' });
+    } else {
+      Object.assign(backdrop.style, { alignItems: 'center' });
+      Object.assign(dialog.style, { width: 'min(860px, calc(100vw - 32px))', height: 'min(560px, calc(100vh - 32px))', maxHeight: '', flexDirection: 'row', borderRadius: '14px', borderBottom: `1px solid ${C.borderStrong}` });
+      Object.assign(videoCol.style, { order: '2', flex: '1 1 0', width: '', height: '' });
+      Object.assign(formCol.style, { order: '1', flex: `0 0 ${STAGE_FORM_W}px`, width: `${STAGE_FORM_W}px`, borderRight: `1px solid ${C.borderStrong}` });
+    }
+    Object.assign(panel.style, { width: '100%', height: 'auto', minHeight: '100%', borderRight: '0', borderTop: '0', padding: '16px', overflowY: 'visible', transform: 'none', transition: 'none' });
+    Object.assign(header.style, { position: 'static', top: '', zIndex: '', background: '', padding: '', margin: '0 0 10px' });
+  }
+
+  // The same clip as the card, full size: it starts where the card's video is and loops, muted, with the overlays on top.
+  function mountStageVideo() {
+    const source = frame.querySelector('video');
+    const posterUrl = source?.poster || frame.querySelector('img.mmx-poster')?.currentSrc || frame.querySelector('img.mmx-poster')?.src || '';
+    const showPoster = () => {
+      if (posterUrl) Object.assign(stage.stageFrame.style, { backgroundImage: `url("${posterUrl.replace(/"/g, '%22')}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
+    };
+    // The card builds its <video> lazily with <source> children (webm + mp4), and not at all for poster-mode cards or
+    // reduced-motion visitors: use what is there, else fall back to the poster so the stage is never a black box.
+    const sources = source ? [...source.querySelectorAll('source')] : [];
+    const playable = sources.find((n) => n.src && (!n.type || !source.canPlayType || source.canPlayType(n.type))) || sources.find((n) => n.src);
+    const url = source?.currentSrc || source?.src || playable?.src || source?.getAttribute('data-src') || '';
+    stage.stageFrame.replaceChildren();
+    stage.stageFrame.style.backgroundImage = '';
+    for (const k of ['mmxSlug', 'demoSlug']) { if (frame.dataset[k]) stage.stageFrame.dataset[k] = frame.dataset[k]; else delete stage.stageFrame.dataset[k]; }
+    if (!url) { showPoster(); return; }
+    const v = document.createElement('video');
+    Object.assign(v.style, { position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: '#000' });
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+    if (posterUrl) v.poster = posterUrl;
+    v.setAttribute('aria-label', 'Demo video with your details');
+    v.src = url;
+    v.addEventListener('loadedmetadata', () => {
+      try { if (source && Number.isFinite(source.currentTime)) v.currentTime = source.currentTime; } catch { /* not seekable yet */ }
+      try { Promise.resolve(v.play?.()).catch(() => {}); } catch { /* autoplay blocked: the poster still shows */ }
+    }, { once: true });
+    // A clip that fails to load leaves the poster, not a silent black box.
+    v.addEventListener('error', () => { v.remove(); showPoster(); }, { once: true });
+    stage.stageFrame.appendChild(v);
+  }
+
+  function openStage(focus) {
+    stage ||= buildStage();
+    layoutStage();
+    mountStageVideo();
+    stage.formCol.appendChild(panel);
+    stage.stageFrame.appendChild(bar);
+    panel.style.display = 'block';
+    document.body.appendChild(stage.backdrop);
+    prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    // The compare bar and split divider stop key events from bubbling, so Escape is caught before them.
+    document.addEventListener('keydown', onStageKey, true);
+    const cardVideo = frame.querySelector('video');
+    if (cardVideo && !cardVideo.paused && typeof cardVideo.pause === 'function') { cardVideo.pause(); pausedCard = cardVideo; }
+    if (!reduceMotion()) {
+      const { dialog, backdrop } = stage;
+      dialog.style.transition = 'none'; backdrop.style.transition = 'none';
+      dialog.style.transform = phone ? 'translateY(40px)' : 'translateX(-48px)';
+      dialog.style.opacity = '0'; backdrop.style.opacity = '0';
+      void dialog.offsetWidth; // commit the start position so the slide animates
+      dialog.style.transition = 'transform .18s ease-out, opacity .18s ease-out'; backdrop.style.transition = 'opacity .18s ease-out';
+      dialog.style.transform = 'none'; dialog.style.opacity = '1'; backdrop.style.opacity = '1';
+    }
+    releaseTrap = trapFocus(stage.dialog, { initial: focus ? (inputs.get('firstName') || siteInput) : null });
+  }
+
+  function closeStage(focus) {
+    releaseTrap?.(); releaseTrap = null; // returns focus to the tab that opened it
+    document.removeEventListener('keydown', onStageKey, true);
+    document.body.style.overflow = prevOverflow;
+    if (pausedCard) { try { Promise.resolve(pausedCard.play?.()).catch(() => {}); } catch { /* autoplay blocked */ } pausedCard = null; }
+    stage.backdrop.remove();
+    stage.stageFrame.replaceChildren();
+    panel.style.display = 'none';
+    root.appendChild(panel);
+    frame.appendChild(bar);
+    Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
+    if (focus) tab.focus();
+  }
+
+  // ---- layout ---------------------------------------------------------------
+  function layout() {
+    // The card itself only ever shows the slim tab on its left edge; the stage is where the inputs live.
+    Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
+    Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
+    if (open && stage) layoutStage();
   }
 
   function setOpen(next, { focus = true } = {}) {
+    if (next === open) return;
     open = next;
-    layout();
-    panel.style.display = open ? 'block' : 'none';
-    tab.style.display = open ? 'none' : 'flex';
-    if (open) slideIn();
+    if (open) openStage(focus); else closeStage(focus);
     tab.setAttribute('aria-expanded', String(open));
+    layout();
     syncBar();
-    if (open) {
-      store.stopDemo?.();
-      store.enable();
-      if (focus) (inputs.get('firstName') || siteInput).focus();
-    } else if (focus) {
-      tab.focus();
-    }
+    if (open) { store.stopDemo?.(); store.enable(); }
   }
 
   // ---- state sync (never overwrite the field being typed in) ---------------
@@ -235,16 +323,28 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     }
     if (document.activeElement !== siteInput && siteInput.value !== website) siteInput.value = website;
   }
+  let swatchKey = '';
   function renderSwatches() {
     const { brand } = store.get();
     const palette = brand?.palette || [];
+    // Only the chosen colour changed: restyle the buttons in place so a keyboard user keeps focus on the one they pressed.
+    if (swatchKey === palette.join(',') && swatchRow.querySelector('button')) {
+      for (const b of swatchRow.querySelectorAll('button')) {
+        const on = b.dataset.hex === brand.accent;
+        b.setAttribute('aria-pressed', String(on));
+        b.style.border = on ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)';
+      }
+      return;
+    }
+    swatchKey = palette.join(',');
     swatchRow.replaceChildren();
     swatchRow.style.display = palette.length > 1 ? 'flex' : 'none';
     if (palette.length < 2) return;
-    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: C.muted }, { textContent: 'Brand colour' }));
+    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: C.muted }, { textContent: 'Brand color' }));
     for (const hex of palette) {
       const b = el('button', { width: '18px', height: '18px', borderRadius: '50%', background: hex, cursor: 'pointer', padding: '0', border: hex === brand.accent ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)' }, { type: 'button' });
-      b.setAttribute('aria-label', `Use brand colour ${hex}`);
+      b.dataset.hex = hex;
+      b.setAttribute('aria-label', `Use brand color ${hex}`);
       b.setAttribute('aria-pressed', String(hex === brand.accent));
       b.addEventListener('click', () => store.setAccent(hex));
       swatchRow.appendChild(b);
@@ -271,6 +371,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // Opening can take a few seconds while an unloaded clip reports its length and shape, so show that it's working.
   fullBtn.addEventListener('click', () => {
     if (fullBtn.disabled) return;
+    if (open) setOpen(false, { focus: false }); // the full preview opens above the page: it must not sit under the stage
     const label = fullBtn.textContent;
     fullBtn.disabled = true;
     fullBtn.setAttribute('aria-busy', 'true');
@@ -283,7 +384,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;
     status.style.color = C.danger;
-    if (!normalizeWebsiteUrl(website)) { status.textContent = 'Enter a website like acme.com'; return; }
+    if (!normalizeWebsiteUrl(website)) { status.textContent = 'Enter a website like acme.com.'; return; }
     abort?.abort();
     abort = new AbortController();
     fillBtn.disabled = true;
@@ -295,11 +396,11 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       if (store.epoch() !== ep) { status.textContent = ''; return; }
       store.applyBrand(brand);
       status.style.color = NEON;
-      status.textContent = 'Pulled your brand';
+      status.textContent = 'Pulled your brand.';
     } catch (err) {
       if (err?.name === 'AbortError') return;
       status.style.color = C.danger;
-      status.textContent = err?.message || 'Lookup failed';
+      status.textContent = err?.message || 'Lookup failed. Try again.';
     } finally {
       fillBtn.disabled = false;
     }
@@ -309,7 +410,6 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // happens in the sidebar may reach it, or typing a space would open the demo.
   [root, bar].forEach((node) => ['click', 'dblclick', 'pointerdown', 'mousedown', 'touchstart', 'keydown', 'keyup', 'keypress', 'focusin'].forEach((type) => {
     node.addEventListener(type, (e) => {
-      if (type === 'keydown' && e.key === 'Escape' && open) setOpen(false);
       e.stopPropagation();
     });
   }));
@@ -321,6 +421,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   }
 
   if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
+  const onWindowResize = () => { if (open && stage) layoutStage(); };
+  window.addEventListener('resize', onWindowResize);
   layout();
   frame.appendChild(root);
   frame.appendChild(bar);
@@ -334,6 +436,9 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       abort?.abort();
       unsubscribe();
       resizeObs?.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+      if (open) closeStage(false);
+      open = false;
       root.remove();
       bar.remove();
     },

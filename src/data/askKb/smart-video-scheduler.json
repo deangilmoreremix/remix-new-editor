@@ -4,7 +4,7 @@
   "route": "#/smart-video-scheduler",
   "description": "A content calendar for scheduled social posts. The Calendar tab lists posts you have scheduled to YouTube, TikTok and Instagram, Schedule opens the Publish to Social window ready to schedule, and Analytics shows counts of your scheduled, published and failed posts.",
   "shortDescription": "Schedule posts to YouTube, TikTok and Instagram and see them on a calendar.",
-  "fullDescription": "Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) lets you schedule social posts and follow them. Calendar (open by default) lists your scheduled posts grouped by day, each with its time, platform and status (Scheduled, Publishing, Published or Failed). A failed post shows the reason, a published post has a 'View post' link when the platform returned one, and a post that has not started publishing has a Cancel button. Cancelled posts are hidden. Schedule has a 'Schedule a post' button that opens the same Publish to Social window the studios use, set to schedule: you choose the media, thumbnail, copy, account and a time (1 hour, 3 hours, tomorrow 9 AM, or a date and time you pick up to 90 days ahead). Analytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement from the platforms. The page refreshes every 30 seconds while it is open. Scheduling needs you to be signed in with SmartVideo AI access, a Muapi key added in Settings, and a connected YouTube, TikTok or Instagram account.",
+  "fullDescription": "Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) lets you schedule social posts and follow them. It has three tabs.\n\nCalendar opens by default. It lists your scheduled posts grouped by day, each with its time, platform and status (Scheduled, Publishing, Published or Failed). A failed post shows the reason. A published post has a 'View post' link when the platform returned one. A post that has not started publishing has a Cancel button. Cancelled posts are hidden.\n\nSchedule has a 'Schedule a post' button. It opens the same Publish to Social window that the studios use, set to schedule. You choose the media, thumbnail, copy, account and a time. The time can be 1 hour, 3 hours, tomorrow 9 AM, or a date and time you pick up to 90 days ahead.\n\nAnalytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement from the platforms. The page refreshes every 30 seconds while it is open.\n\nScheduling needs you to be signed in with SmartVideo AI access. It also needs a Muapi key added in Settings and a connected YouTube, TikTok or Instagram account.",
   "bestFor": "Planning posts ahead for YouTube, TikTok and Instagram and checking whether they went out.",
   "whenToUse": [
     "You want a post to go out later instead of now.",
@@ -17,10 +17,10 @@
     "Use Library (#/library) to find content you already made."
   ],
   "keyFeatures": [
-    "Calendar tab: your scheduled posts grouped by day with status, errors and links",
-    "Schedule tab: opens the Publish to Social window in schedule mode",
-    "Analytics tab: counts of scheduled, published and failed posts",
-    "Cancel a post that has not started publishing",
+    "Calendar tab: your scheduled posts grouped by day with status, errors and links.",
+    "Schedule tab: opens the Publish to Social window in schedule mode.",
+    "Analytics tab: counts of scheduled, published and failed posts.",
+    "Cancel a post that has not started publishing.",
     "The AI thumbnail you pick is applied to the post (Instagram cover, or the YouTube thumbnail after upload)"
   ],
   "featureExplanations": [
@@ -154,8 +154,8 @@
       "title": "Queue posts ahead",
       "description": "Line up posts for the week without publishing them one by one.",
       "steps": [
-        "Schedule each post with its own time",
-        "Check them on the Calendar"
+        "Schedule each post with its own time.",
+        "Check them on the Calendar."
       ],
       "expectedOutput": "Posts publish at their times and show Published, or Failed with a reason."
     }

@@ -16,14 +16,15 @@ describe('step-by-step reels on guide pages', () => {
     }
   });
 
-  it('a guide with a reel renders a player above the tour; a guide without one renders none', () => {
+  it('a guide with a reel renders a player below the tour hero; a guide without one renders none', () => {
     for (const g of GUIDES) {
       const html = renderGuideHtml(g, GUIDES.length);
       const entry = GUIDE_VIDEOS.studios[g.slug]?.reel;
       if (entry) {
         expect(html, g.slug).toContain('id="reel"');
         expect(html, g.slug).toContain(`src="${entry.src}"`);
-        if (g.tour) expect(html.indexOf('id="reel"'), g.slug).toBeLessThan(html.indexOf('id="tour"'));
+        // Since #486 the tour video is the page's hero, so it opens the page and the reel follows it.
+        if (g.tour) expect(html.indexOf('id="tour"'), g.slug).toBeLessThan(html.indexOf('id="reel"'));
       } else {
         expect(html, g.slug).not.toContain('id="reel"');
       }

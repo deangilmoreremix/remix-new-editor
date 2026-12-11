@@ -410,8 +410,8 @@
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://support.thedatabank.com/hc/en-us/articles/4403504759316-PowerMail-Replacement-Variables"
   },
   {
     "key": "delivra",
@@ -461,8 +461,8 @@
       "case": "upper",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://marketing.help.dotdigital.com/en/articles/8198875-add-data-field-personalisation-to-your-email-campaign-or-landing-page"
   },
   {
     "key": "easysendy",
@@ -512,8 +512,8 @@
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://docs.elasticemail.com/knowledge-base/templates/use-merge-fields"
   },
   {
     "key": "eloqua",
@@ -536,19 +536,19 @@
   {
     "key": "emarsys",
     "label": "Emarsys",
-    "open": "{{",
-    "close": "}}",
+    "open": "{{ contact.",
+    "close": " }}",
     "fields": {
-      "firstName": "contact.1",
-      "lastName": "contact.2",
-      "email": "contact.3"
+      "firstName": "1",
+      "lastName": "2",
+      "email": "3"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://esl.emarsys.com/hc/en-us/articles/12292119077649-Contact-database-data-personalization-placeholders"
   },
   {
     "key": "emma",
@@ -570,20 +570,19 @@
   {
     "key": "esputnik",
     "label": "eSputnik",
-    "open": "%",
-    "close": "%",
+    "open": "${",
+    "close": "}",
     "fields": {
-      "firstName": "FIRSTNAME|",
-      "lastName": "LASTNAME|",
-      "email": "EMAIL|"
+      "firstName": "firstName",
+      "lastName": "lastName",
+      "email": "email"
     },
     "custom": {
-      "case": "upper",
-      "prefix": "",
-      "suffix": "|"
+      "case": "as-is",
+      "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://docs.esputnik.com/docs/personalization-by-merge-tags"
   },
   {
     "key": "exacttarget",
@@ -625,14 +624,15 @@
     "fields": {
       "firstName": "subscriber_firstname",
       "lastName": "subscriber_lastname",
-      "email": "subscriber_email"
+      "email": "subscriber_email",
+      "fullName": "subscriber_name"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.expertsender.com/emp/personalization-tags/"
   },
   {
     "key": "flexie",
@@ -646,8 +646,8 @@
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://flexie.io/using-email-templates/"
   },
   {
     "key": "icommkt",
@@ -701,19 +701,19 @@
   {
     "key": "infusionsoft",
     "label": "InfusionSoft",
-    "open": "~",
+    "open": "~Contact.",
     "close": "~",
     "fields": {
-      "firstName": "Contact.FirstName",
-      "lastName": "Contact.LastName",
-      "email": "Contact.Email"
+      "firstName": "FirstName",
+      "lastName": "LastName",
+      "email": "Email"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.keap.com/help/adding-personalization-with-merge-fields"
   },
   {
     "key": "instiller",
@@ -798,25 +798,8 @@
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
-  },
-  {
-    "key": "leanplum",
-    "label": "Leanplum",
-    "open": "{{",
-    "close": "}}",
-    "fields": {
-      "firstName": "'first_name' value",
-      "lastName": "'last_name' value",
-      "email": "'email' value"
-    },
-    "custom": {
-      "case": "lower",
-      "prefix": ""
-    },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://support.jangomail.com/hc/en-us/articles/200660114-Personalization"
   },
   {
     "key": "listrak",
@@ -866,25 +849,8 @@
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
-  },
-  {
-    "key": "madmimi",
-    "label": "Mad Mimi",
-    "open": "(",
-    "close": ")",
-    "fields": {
-      "firstName": "firstname",
-      "lastName": "lastname",
-      "email": "email"
-    },
-    "custom": {
-      "case": "as-is",
-      "prefix": ""
-    },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.aurea.com/lm/content/mailmergeshorttags.html"
   },
   {
     "key": "mail2easy",
@@ -931,8 +897,8 @@
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://mailganer.com/explanation/kak-rabotat-s-utm-metkami"
   },
   {
     "key": "mailigen",
@@ -954,18 +920,17 @@
   {
     "key": "mailjet",
     "label": "MailJet",
-    "open": "[[",
+    "open": "[[data:",
     "close": "]]",
     "fields": {
-      "firstName": "firstname",
-      "email": "email"
+      "firstName": "firstname"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://dev.mailjet.com/docs/email-api/send-api-v3/personalizationv3"
   },
   {
     "key": "mailplus",
@@ -985,20 +950,19 @@
   {
     "key": "mailpoet",
     "label": "MailPoet",
-    "open": "[",
+    "open": "[subscriber:",
     "close": "]",
     "fields": {
-      "firstName": "user:firstname",
-      "lastName": "user:lastname",
-      "email": "user:email",
-      "fullName": "user:firstname | user:lastname"
+      "firstName": "firstname",
+      "lastName": "lastname",
+      "email": "email"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://kb.mailpoet.com/article/215-personalize-newsletter-with-shortcodes"
   },
   {
     "key": "mailrelay",
@@ -1067,8 +1031,8 @@
       "case": "upper",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://www.mailwizz.com/frontend/files/Mailwizz-Customer-Manual.pdf"
   },
   {
     "key": "mailzingo",
@@ -1091,19 +1055,17 @@
   {
     "key": "marketo",
     "label": "Marketo",
-    "open": "{{",
+    "open": "{{lead.",
     "close": "}}",
     "fields": {
-      "firstName": "first_name",
-      "lastName": "last_name",
-      "email": "lead.Email Address"
+      "firstName": "First Name"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://experienceleague.adobe.com/en/docs/marketo/using/getting-started/quick-wins/personalize-an-email"
   },
   {
     "key": "mindbody",
@@ -1212,16 +1174,14 @@
     "open": "{{",
     "close": "}}",
     "fields": {
-      "firstName": "first name",
-      "lastName": "last name",
-      "email": "email"
+      "firstName": "FirstName"
     },
     "custom": {
       "case": "lower",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.pipelinecrm.com/article/533-in-templates-where-it-says-first-name-is-the-name-automatically-added"
   },
   {
     "key": "postup",
@@ -1230,15 +1190,16 @@
     "close": "-]",
     "fields": {
       "firstName": "FIRSTNAME",
-      "email": "EMAIL",
+      "lastName": "LASTNAME",
+      "email": "EMAILADDR",
       "fullName": "NAME"
     },
     "custom": {
       "case": "upper",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.uplandsoftware.com/postup/Content/Send/Personalization.htm"
   },
   {
     "key": "pure360",
@@ -1259,19 +1220,19 @@
   {
     "key": "quickmail",
     "label": "Quickmail",
-    "open": "{{",
+    "open": "{{lead.",
     "close": "}}",
     "fields": {
-      "firstName": "prospect.first_name",
-      "lastName": "prospect.last_name",
-      "email": "prospect.email"
+      "firstName": "first_name",
+      "lastName": "last_name",
+      "email": "email"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.quickmail.com/campaigns/personalizing-emails-with-liquid-syntax/"
   },
   {
     "key": "rdstation",
@@ -1365,16 +1326,16 @@
     "open": "{",
     "close": "}",
     "fields": {
-      "firstName": "name",
-      "email": "email",
-      "fullName": "name"
+      "firstName": "first_name",
+      "lastName": "last_name",
+      "email": "email"
     },
     "custom": {
       "case": "lower",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://getstarted.sailthru.com/developers/zephyr-syntax/zephyr-template-variables/"
   },
   {
     "key": "salesloft",
@@ -1384,15 +1345,15 @@
     "fields": {
       "firstName": "first_name",
       "lastName": "last_name",
-      "email": "email",
+      "email": "email_address",
       "fullName": "name"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.salesloft.com/s/article/Available-Dynamic-Fields"
   },
   {
     "key": "salsa",
@@ -1448,20 +1409,20 @@
   {
     "key": "sendlane",
     "label": "Sendlane",
-    "open": "",
-    "close": "",
+    "open": "{{ contact.",
+    "close": " }}",
     "fields": {
-      "firstName": "VAR_FIRST_NAME",
-      "lastName": "VAR_LAST_NAME",
-      "email": "VAR_EMAIL",
-      "fullName": "VAR_FULL_NAME"
+      "firstName": "first_name",
+      "lastName": "last_name",
+      "email": "email",
+      "fullName": "full_name"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://help.sendlane.com/articles/8056181138-templating-syntax-and-personalization-reference-guide"
   },
   {
     "key": "sendpulse",
@@ -1573,14 +1534,14 @@
       "firstName": "firstname",
       "lastName": "lastname",
       "email": "email",
-      "fullName": "name"
+      "fullName": "fullname"
     },
     "custom": {
       "case": "lower",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://doc.sitecore.com/xp/en/users/exm/103/email-experience-manager/insert-a-token-in-a-message.html"
   },
   {
     "key": "sparkpost",
@@ -1667,18 +1628,19 @@
   {
     "key": "whatcounts",
     "label": "WhatCounts",
-    "open": "%%",
+    "open": "%%$",
     "close": "%%",
     "fields": {
-      "firstName": "$first",
-      "email": "$email"
+      "firstName": "first",
+      "lastName": "last",
+      "email": "email"
     },
     "custom": {
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://support.whatcounts.com/wcsupport2/contact-data"
   },
   {
     "key": "yamm",
@@ -1693,7 +1655,7 @@
       "case": "as-is",
       "prefix": ""
     },
-    "unverified": true,
-    "source": "upstream"
+    "source": "vendor-docs",
+    "docUrl": "https://yamm.com/help/create-campaign/personalize-email/personalize-email-body-with-custom-fields-and-markers/"
   }
 ]

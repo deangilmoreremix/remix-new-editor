@@ -13,6 +13,7 @@
 import { navigate } from "../../../lib/router.js";
 import { guideHrefFor } from '../guideLinks.js';
 import { createSmartVidLogo } from '../../brand/SmartVidLogo.js';
+import { buildStudioMenu, buildStudioSheetButton } from './studioMenu.js';
 
 // The standalone landing route never calls initRouter() (src/main.js returns
 // early before the app shell is built), so the in-app navigate() is a no-op
@@ -51,28 +52,9 @@ const NAV_ITEMS = [
   { label: 'Guides',        href: '/studios/' },
   { label: 'Outcomes', href: '/outcomes/' },
   { label: 'Explore',       route: 'explore' },
-  { label: 'Image',         route: 'image' },
-  { label: 'Video',         route: 'video' },
-  { label: 'Cinema',        route: 'cinema' },
-  { label: 'Character',     route: 'character' },
-  { label: 'Influencer',    route: 'influencer' },
-  { label: 'Website Builder', route: 'website-builder' },
-  { label: 'Storyboard',    route: 'storyboard' },
-  { label: 'Effects',       route: 'effects' },
-  { label: 'Edit',          route: 'edit' },
-  { label: 'Upscale',       route: 'upscale' },
-  { label: 'Audio',         route: 'audio' },
-  { label: 'Avatar',        route: 'avatar' },
-  { label: 'Video Tools',   route: 'videotools' },
-  { label: 'Render',        route: 'render' },
-  { label: 'Director',      route: 'director' },
-  { label: 'Timeline',      route: 'timeline' },
-  { label: 'Commercial',    route: 'commercial' },
-  { label: 'Templates',     route: 'templates' },
-  { label: 'Library',       route: 'library' },
-  { label: 'AI VFX',        route: 'ai-vfx' },
-  { label: 'Apps',          route: 'apps', isNew: true },
 ];
+
+const QUICK_LINKS = NAV_ITEMS.filter((item) => item.href);
 
 const AUTH_LINKS = [
   // The auth pages (signin/signup) are served as static files by Netlify via
@@ -115,11 +97,11 @@ function buildNavLink(item) {
 
 export function LandingHeader() {
   const header = document.createElement('header');
-  header.className = 'sticky top-0 z-50 w-full h-16 backdrop-blur-md bg-[#0a0b0f] border-b border-white/10';
+  header.className = 'sticky top-0 z-50 w-full backdrop-blur-md bg-[#0a0b0f] border-b border-white/10';
   header.setAttribute('data-testid', 'landing-header');
 
   const nav = document.createElement('nav');
-  nav.className = 'grid grid-cols-[1fr_auto_1fr] md:grid-cols-[auto_1fr_auto] pr-4 h-full items-center relative container';
+  nav.className = 'grid grid-cols-[1fr_auto_1fr] md:grid-cols-[auto_1fr_auto] pr-4 h-16 items-center relative container';
 
   // Logo (home → in-app navigate to /apps, matches the main Header.js behavior)
   const logo = document.createElement('a');
@@ -149,7 +131,9 @@ export function LandingHeader() {
   // Primary navigation (hash-routed, in-app)
   const navList = document.createElement('div');
   navList.id = 'header__menu_list';
-  navList.className = 'hidden md:grid grid-flow-col-dense items-center auto-cols-min overflow-x-auto hide-scrollbar gap-1';
+  // No overflow clipping here: the "All studios" panel must be able to drop below the bar.
+  navList.className = 'hidden md:grid grid-flow-col-dense items-center auto-cols-min gap-1';
+  navList.appendChild(buildStudioMenu({ navigate: (route) => navigateOrReload(route) }));
   NAV_ITEMS.forEach((item) => navList.appendChild(buildNavLink(item)));
   nav.appendChild(navList);
 
@@ -177,5 +161,20 @@ export function LandingHeader() {
 
   nav.appendChild(rightActions);
   header.appendChild(nav);
+
+  // The main menu is hidden below tablet width, so phones get a slim row with the two
+  // public hubs (the studio guides and the outcome picker) after the All studios sheet.
+  const quick = document.createElement('div');
+  quick.id = 'header__quick_links';
+  quick.className = 'md:hidden flex items-center justify-center gap-6 h-9 border-t border-white/10 text-sm';
+  quick.appendChild(buildStudioSheetButton({ navigate: (route) => navigateOrReload(route) }));
+  QUICK_LINKS.forEach((item) => {
+    const a = document.createElement('a');
+    a.href = item.href;
+    a.className = 'text-[#e4e4e7] font-medium transition hover:text-[#22d3ee] whitespace-nowrap';
+    a.textContent = item.label;
+    quick.appendChild(a);
+  });
+  header.appendChild(quick);
   return header;
 }

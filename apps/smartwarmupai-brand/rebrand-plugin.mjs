@@ -28,10 +28,18 @@ const PRICE_COPY = {
   // With billing off the header would show a "Self-hosted" badge; the demo shows no plan badge at all.
   "/components/layout/PlanPill.tsx": [["if (!access.billing) {", "if (!access.billing) { return null; }\n    if (false) {"]],
   "/components/layout/LockedSurface.tsx": [['"Custom pricing"', '"Upgrade your plan"']],
+// No billing in the product: the pages, nav items and palette entries that lead to it are removed. The Billing pages
+  // stay in the upstream source but nothing routes to them; their addresses go to a page that exists.
+  "/router.tsx": [
+    [/\n\s*dash\(settingsRoute, "billing\/\{-\$tab\}"[^\n]*/g, '\n    forward(settingsRoute, "billing/{-$tab}", "/app/settings/workspace"),'],
+    [/\n\s*dash\(agencyRoute, "billing"[^\n]*/g, '\n    forward(agencyRoute, "billing", "/app/agency/clients"),'],
+  ],
+  "/components/layout/agency/AgencyNav.tsx": [[/\n\s*\{ to: "\/app\/agency\/billing"[^\n]*/g, ""]],
+  "/components/shared/CommandPalette.tsx": [[/\n\s*\{ icon: CreditCardIcon, label: 'Billing'[^\n]*/g, ""], [/\n\s*\{ icon: WalletIcon, label: 'Add money'[^\n]*/g, ""]],
   "/app/app/settings/billing/OverviewTab.tsx": [['? "Custom"', '? "—"'], ['? "contact sales"', '? "billed outside the dashboard"']],
 };
 const hidePrices = (file, text) => {
-  for (const [suffix, rules] of Object.entries(PRICE_COPY)) if (file.endsWith(suffix)) for (const [from, to] of rules) text = text.replace(from, to);
+  for (const [suffix, rules] of Object.entries(PRICE_COPY)) if (file.endsWith(suffix)) for (const [from, to] of rules) text = text.replaceAll(from, to);
   return text;
 };
 

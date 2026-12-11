@@ -1,5 +1,6 @@
 import { buildUrl } from './routeUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
+import { claimSavedItemsIfSignedIn } from './savedClaim.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -252,6 +253,7 @@ export async function navigate(page, params = {}, opts = {}) {
   }
 
   if (RETIRED_ROUTES[page]) page = RETIRED_ROUTES[page];
+  claimSavedItemsIfSignedIn();
 
   isNavigating = true;
   currentPage = page;

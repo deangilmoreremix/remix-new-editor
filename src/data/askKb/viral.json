@@ -4,8 +4,8 @@
   "route": "#/viral",
   "description": "Smart Video Viral is a browsable feed of trending AI image and video prompts collected from X (Twitter), with preview media and source links. You copy a prompt, or send it straight to a creation studio, to make your own version.",
   "shortDescription": "Continuously refreshed feed of trending AI prompts from X - copy any prompt into your studio and create.",
-  "fullDescription": "Smart Video Viral does not generate media itself. It is a prompt-inspiration library. It loads a feed of prompts from several sources (an upstream visual prompt feed on GitHub, a bundled Seedance prompt list and a bundled overflow list), shows each one as a card with a preview image or video, tags, a recommended model and a link to the original post, and lets you search, filter and sort. At the top you see counts of prompts, videos, images and providers and a carousel preview; below the controls are horizontal rails for Trending, Categories and Providers. On any card you can copy the prompt, open it in a creation studio with the prompt prefilled (Create This Style), personalize the demo for a business (Personalize This Demo), or open the original post (Source). The feed refreshes itself every 5 minutes and you can refresh it manually or export the filtered list as JSON.",
-  "bestFor": "Anyone who wants prompt ideas that are already working for other creators: beginners who do not know what to write, marketers looking for ad and product prompt styles, and creators who want to recreate a trending look.",
+  "fullDescription": "Smart Video Viral does not generate media itself. It is a prompt-inspiration library. It loads a feed of prompts from several sources. These are an upstream visual prompt feed on GitHub, a bundled Seedance prompt list and a bundled overflow list.\n\nEach prompt is shown as a card with a preview image or video, tags, a recommended model and a link to the original post. You can search, filter and sort the cards. At the top you see counts of prompts, videos, images and providers, and a carousel preview. Below the controls are horizontal rails for Trending, Categories and Providers.\n\nOn any card you can copy the prompt, or open it in a creation studio with the prompt prefilled (Create This Style). You can also personalize the demo for a business (Personalize This Demo), or open the original post (Source). The feed refreshes itself every 5 minutes. You can refresh it manually or export the filtered list as JSON.",
+  "bestFor": "Anyone who wants prompt ideas that are already working for other creators. This includes beginners who do not know what to write, marketers looking for ad and product prompt styles, and creators who want to recreate a trending look.",
   "whenToUse": [
     "You do not know what prompt to write and want proven examples.",
     "You want to see which AI image and video styles are trending and which model they were made with.",
@@ -130,14 +130,14 @@
     },
     {
       "feature": "Prompt viewer",
-      "explanation": "\"View Full Prompt ›\" on a long prompt, or a video card from the Trending rail, opens a detail viewer showing the title, full prompt, model, author, category, date and tags (a video prompt also plays its video). Its buttons are \"Copy Prompt\" (toast \"Prompt copied!\", or \"Failed to copy\") and \"Create This Style\".",
+      "explanation": "\"View Full Prompt ›\" on a long prompt, or a video card from the Trending rail, opens a detail viewer. It shows the title, full prompt, model, author, category, date and tags. A video prompt also plays its video. The viewer's buttons are \"Copy Prompt\" (toast \"Prompt copied!\", or \"Failed to copy\") and \"Create This Style\".",
       "whyToUse": "Read a long prompt in full and act on it without leaving the viewer.",
       "inputRequired": "None",
       "restrictions": "The viewer for a text-only prompt has no picture. Close it with Escape or its close button."
     },
     {
       "feature": "Filters bottom sheet and empty states",
-      "explanation": "On small screens the \"Filters\" button opens a bottom sheet titled for filtering prompts with Media Type (All, Images, Videos), Category, Model, Sort, an \"Exclude Chinese content\" On/Off toggle and an \"Apply Filters\" button. If nothing matches, the feed says \"No prompts match your filters.\" with a \"Reset All Filters\" button. If the online feed cannot be reached, the page falls back to the bundled list when there is one; otherwise it shows \"Failed to load the prompt feed\" with a \"Retry\" button. While loading it shows \"Loading viral prompt feed…\".",
+      "explanation": "On small screens, the \"Filters\" button opens a bottom sheet titled for filtering prompts. It has Media Type (All, Images, Videos), Category, Model, Sort, an \"Exclude Chinese content\" On/Off toggle and an \"Apply Filters\" button.\n\nIf nothing matches, the feed says \"No prompts match your filters.\" with a \"Reset All Filters\" button. If the online feed cannot be reached, the page falls back to the bundled list when there is one. Otherwise it shows \"Failed to load the prompt feed\" with a \"Retry\" button. While loading, it shows \"Loading viral prompt feed…\".",
       "whyToUse": "Use all filters on a phone and recover from an empty result or a failed load.",
       "inputRequired": "None",
       "restrictions": "After a fallback the list can be shorter than the full feed until a later refresh succeeds."
@@ -150,7 +150,7 @@
       "restrictions": "Viewing-only. Copy Prompt, Create This Style and the other actions work as before."
     }
   ],
-  "howToUse": "1. Open Smart Video Viral from the side menu (#/viral). 2. Look at the hero numbers and the Trending, Categories and Providers rails for ideas. 3. Use the search box ('Search prompts, tags, or authors… (press /)') to find a subject. 4. Narrow results with All / Images / Videos, All Categories, All Models and the sort list (Newest First, Most Popular, Most Likes). 5. Leave 'Exclude Chinese' on, or click it to switch to 'Include Chinese'. 6. Click a card to see it; use 'View Full Prompt ›' for long prompts. 7. Click 'Copy Prompt' to copy it, or click 'Create This Style' to open the right studio with the prompt filled in. 8. In that studio click Generate. 9. Optionally click 'Personalize This Demo' to adapt a demo for a business, or 'Source' to see the original post. 10. Click the refresh button to reload the feed or the export button to download the filtered list as JSON.",
+  "howToUse": "1. Open Smart Video Viral from the side menu (#/viral). 2. Look at the hero numbers and the Trending, Categories and Providers rails for ideas. 3. Use the search box ('Search prompts, tags, or authors… (press /)') to find a subject. 4. Narrow results with All / Images / Videos, All Categories, All Models and the sort list (Newest First, Most Popular, Most Likes). 5. Leave 'Exclude Chinese' on, or click it to switch to 'Include Chinese'.\n\n6. Click a card to see it. Use 'View Full Prompt ›' for long prompts. 7. Click 'Copy Prompt' to copy it, or click 'Create This Style' to open the right studio with the prompt filled in. 8. In that studio, click Generate. 9. Optionally click 'Personalize This Demo' to adapt a demo for a business, or 'Source' to see the original post. 10. Click the refresh button to reload the feed, or the export button to download the filtered list as JSON.",
   "howToSteps": [
     "Browse or search the feed.",
     "Filter by media type, category, model and sort order.",
@@ -213,7 +213,7 @@
   ],
   "generationModes": [],
   "modeExplanations": [],
-  "modelCapabilities": "Smart Video Viral does not run models. Each card shows a 'recommended model' label from the prompt's source data, and the Model filter and Providers rail list these labels. Colors are defined in the code for gptimage, nanobanana, seedance, kling, minimax, ideogram and flux. When you click Create This Style the studio maps some labels to a studio model id: seedance -> seedance-v2.0-t2v, nanobanana or nano-banana -> nano-banana-2, gptimage or gpt-image -> nano-banana-2, kling -> kling, minimax -> minimax; other labels are passed through as written. Video items open Video Studio, image items open Image Studio. No prices, speeds or quality scores are available for these labels in the code.",
+  "modelCapabilities": "Smart Video Viral does not run models. Each card shows a 'recommended model' label from the prompt's source data. The Model filter and Providers rail list these labels. Colors are defined in the code for gptimage, nanobanana, seedance, kling, minimax, ideogram and flux.\n\nWhen you click Create This Style, the studio maps some labels to a studio model id. Seedance maps to seedance-v2.0-t2v. Nanobanana or nano-banana maps to nano-banana-2. Gptimage or gpt-image also maps to nano-banana-2. Kling maps to kling, and minimax maps to minimax. Other labels are passed through as written.\n\nVideo items open Video Studio, and image items open Image Studio. No prices, speeds or quality scores are available for these labels in the code.",
   "outputs": ["Copied prompt text", "A creation studio opened with the prompt prefilled", "An exported JSON file of filtered prompts (viral-prompts-YYYY-MM-DD.json)", "A personalized demo (via Personalize This Demo)"],
   "limitations": [
     "It only shows prompts; it does not generate images or videos itself.",
@@ -246,7 +246,7 @@
     "Toast 'Failed to copy': your browser blocked clipboard access; allow clipboard permission or select and copy the text from the full prompt viewer.",
     "Video does not play: the media host may block it or be slow; open the Source link to watch it on X.",
     "Fewer prompts than expected: 'Exclude Chinese' is on by default; click it to include them.",
-    "Feed looks old: click the refresh button; the studio also refreshes every 5 minutes and shows 'Updated ...' with the time.",
+    "Feed looks old: click the refresh button. The studio also refreshes every 5 minutes and shows 'Updated ...' with the time.",
     "Cards load slowly: they load in pages of 30; keep scrolling to load more.",
     "Keyboard shortcut does nothing: shortcuts do not work while you are typing in a box; click outside it first."
   ],

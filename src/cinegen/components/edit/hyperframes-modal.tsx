@@ -3,6 +3,7 @@
 // Previews run in the editor's sandboxed code-preview frame (never in this page).
 import { useMemo, useState } from 'react';
 import { hyperframesItems, searchHyperframes, hfGroupOf, HF_GROUPS, type HfItem } from '@cinegen/lib/hyperframes/overlay';
+import { LIBRARY_GROUP_ORDER } from '@cinegen/lib/occ/library-groups';
 import { PreviewCard } from './preview-card';
 import { hfPreview } from './add-to-timeline-registry';
 import '../../styles/modal-shell.css';
@@ -29,7 +30,7 @@ export function HyperframesPanel({ onPick }: { onPick: (item: HfItem) => void })
   const [type, setType] = useState('all');
   const [ratio, setRatio] = useState('all');
   const counts = useMemo(() => { const m = new Map<string, number>(); for (const i of all) m.set(groupOf(i), (m.get(groupOf(i)) ?? 0) + 1); return m; }, [all]);
-  const tags = useMemo(() => ['All', ...[...GROUPS.map(([g]) => g), ...RUI_CATEGORIES.filter((g) => !GROUPS.some(([n]) => n === g)), 'More'].filter((g) => counts.has(g))], [counts]);
+  const tags = useMemo(() => ['All', ...[...new Set([...LIBRARY_GROUP_ORDER, ...GROUPS.map(([g]) => g), ...RUI_CATEGORIES, 'More'])].filter((g) => counts.has(g))], [counts]);
   const types = useMemo(() => [...new Set(all.map(typeOf))], [all]);
   const list = searchHyperframes(all, q, 'all').filter((i) => (tag === 'all' || groupOf(i) === tag) && (type === 'all' || typeOf(i) === type) && (ratio === 'all' || aspectOf(i.dimensions.width, i.dimensions.height) === ratio));
   return (

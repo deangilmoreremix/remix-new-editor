@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Mic, Share2, XCircle 
 import { useSpokenLine } from './useSpokenLine'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
+import { isAddedImageLayer } from '../preview/presets'
 import { suggestCopy } from '../copy/copyVariants'
 import { analyzePixels, buildAssetReport, type AssetReport } from '../intelligence/imageIntel'
 import { loadPixels } from '../intelligence/pixelLoader'
@@ -200,7 +201,7 @@ export function AssetIntelligencePanel({ advanced = false }: { advanced?: boolea
     const done: string[] = [], kept: string[] = []
     const urlOf = (id?: string) => report.items.find((i) => i.id === id)?.url
     const product = urlOf(report.bestByRole.product)
-    const productLayer = (previewSettings?.layers ?? []).find((l) => l.kind === 'productImage')
+    const productLayer = (previewSettings?.layers ?? []).find((l) => l.kind === 'productImage' && !isAddedImageLayer(l))
     if (product && productLayer) {
       if (productLayer.imageUrl || productLayer.locked) kept.push('product image (already set)')
       else { updatePreviewLayer(productLayer.id, { imageUrl: product, visible: true, imageStyle: undefined }); done.push('product image') }

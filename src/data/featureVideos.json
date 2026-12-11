@@ -2,7 +2,7 @@
   "videos": {
     "retarget-journey": {
       "title": "Video Analytics and Retarget: the complete journey",
-      "description": "From a video file to what viewers did: split a video into scenes or start from your Library or a Video Page, publish with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. Eight steps in one video.",
+      "description": "This video follows a video from a file to what viewers did. First, split a video into scenes, or start from your Library or a Video Page. Then publish it with Retarget on and set when you are alerted. Finally, watch it as a viewer and read the stats, the alert and the Audience view. It covers eight steps in one video.",
       "src": "/landing-videos/retarget-journey.mp4",
       "poster": "/landing-videos/retarget-journey.poster.webp",
       "seconds": 385
@@ -33,7 +33,7 @@
     },
     "retarget-full": {
       "title": "Video analytics and Retarget: the full walkthrough",
-      "description": "Publish a video with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. All five steps in one video.",
+      "description": "Publish a video with Retarget on and set when you are alerted. Then watch it as a viewer and read the stats, the alert and the Audience view. All five steps are in one video.",
       "src": "/landing-videos/retarget-full.mp4",
       "poster": "/landing-videos/retarget-full.poster.webp",
       "seconds": 213,
@@ -41,7 +41,7 @@
     },
     "retarget-attach": {
       "title": "1. Publish with Retarget on",
-      "description": "Publish a video from the Published & analytics panel, then map its sections to products, services, pricing or a call to action so Retarget knows what each part is about.",
+      "description": "Publish a video from the Published & analytics panel. Then map its sections to products, services, pricing or a call to action, so Retarget knows what each part is about.",
       "src": "/landing-videos/retarget-01-attach.mp4",
       "poster": "/landing-videos/retarget-01-attach.poster.webp",
       "seconds": 52,

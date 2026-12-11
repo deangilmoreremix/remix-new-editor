@@ -57,7 +57,7 @@ export function summarizeAssetUsage(
   }
   for (const layer of settings.layers as PreviewLayer[]) {
     if (!IMAGE_KINDS.has(layer.kind)) continue
-    const label = KIND_LABEL[layer.kind]
+    const label = layer.id.startsWith('image-') ? 'Added picture' : KIND_LABEL[layer.kind]
     note(resolveLayerImageUrl(layer, brand), label, layer.visible, Boolean(layer.imageUrl))
     // extra pictures of a collage
     for (const u of layer.imageUrls ?? []) note(u, `${label} (collage)`, layer.visible, true)
