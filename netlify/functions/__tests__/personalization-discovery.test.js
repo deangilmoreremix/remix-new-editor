@@ -129,9 +129,19 @@ describe('auth', () => {
   it('accepts a Clerk session token and records the Clerk user as the job owner', async () => {
     verifyClerkToken.mockImplementation(async (t) => (t === 'clerk-token' ? { userId: 'user_clerk_1', workspaceId: 'personal', claims: {} } : null));
     const res = await handler(makeEvent({ method: 'POST', headers: { authorization: 'Bearer clerk-token' }, body: { url: 'https://s.test' } }));
-    expect(res.statusCode).not.toBe(401);
+    expect(res.statusCode).toBe(200);
     expect(discoverAssets).toHaveBeenCalledTimes(1);
     expect(getUser).not.toHaveBeenCalled();
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert.mock.calls[0][0].user_id).toBe('user_clerk_1');
+  });
+
+  it('falls back to Supabase auth when Clerk verification throws', async () => {
+    verifyClerkToken.mockImplementation(async () => { throw new Error('jwks unavailable'); });
+    getUser.mockImplementation(async () => ({ data: { user: { id: 'user_sb_1' } }, error: null }));
+    const res = await handler(makeEvent({ method: 'POST', headers: { authorization: 'Bearer sb-token' }, body: { url: 'https://s.test' } }));
+    expect(res.statusCode).toBe(200);
+    expect(upsert.mock.calls[0][0].user_id).toBe('user_sb_1');
   });
 
   it('does not let one Clerk user read another Clerk user\'s job', async () => {

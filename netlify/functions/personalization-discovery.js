@@ -21,13 +21,13 @@
 //   is expected to re-submit the URL.
 //
 // Auth (there is deliberately NO unauthenticated path):
-//   - Browser callers send their Supabase session token as
-//     `Authorization: Bearer <access_token>`; it is verified server-side
-//     with the service-role client's auth.getUser(token) — exactly how
-//     personalizer-api.js verifies requests. Clerk session verification was
-//     not used because @clerk/backend is NOT a dependency of this repo (only
-//     the browser-side @clerk/* packages are), and adding one is out of
-//     scope; no browser secret is ever exposed for auth.
+//   - Browser callers send the Clerk session token the app signs in with as
+//     `Authorization: Bearer <token>`; it is verified with the shared
+//     verifyClerkToken helper (Clerk JWKS), the same way the other functions
+//     do it, and the job is owned by that Clerk user id. A bearer token that is
+//     not a valid Clerk session falls back to the service-role client's
+//     auth.getUser(token) (how personalizer-api.js verifies Supabase tokens).
+//     No browser secret is ever exposed for auth.
 //   - Server-to-server callers may instead send the internal shared secret
 //     `X-Discovery-Secret: <PERSONALIZATION_DISCOVERY_SECRET>`, following the
 //     MAIGRET_WORKER_SECRET precedent in netlify.toml. The secret is
@@ -350,8 +350,12 @@ async function verifyAuth(event) {
   // The app signs users in with Clerk, so the browser sends a Clerk session token. Verify it the same way the other
   // functions do (the Clerk JWKS). Supabase Auth cannot validate that token, which is why signed-in discovery returned
   // 401 "Invalid or expired token". A token that is not a valid Clerk session falls through to the Supabase check below.
-  const clerk = await verifyClerkToken(token);
-  if (clerk && clerk.userId) return { userId: clerk.userId };
+  try {
+    const clerk = await verifyClerkToken(token);
+    if (clerk && clerk.userId) return { userId: clerk.userId };
+  } catch {
+    // Clerk is not configured or its keys could not be fetched: fall through to the Supabase check.
+  }
 
   const supabase = getSupabase();
   if (!supabase) return { error: 'Auth backend not configured' };
