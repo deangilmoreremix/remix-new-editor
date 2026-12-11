@@ -3,9 +3,12 @@
 // Studios are grouped in the order you make a video: plan it, make the images,
 // make the video and its sound, finish, then automate. Every id is a route that
 // is also in NAV_GROUPS (src/lib/studioRoutes.js) and each appears exactly once.
-// Links go to the public studio guide (/studios/<slug>/) when there is one, so
-// visitors need no sign-in and the links are crawlable.
-import { guideHrefFor } from '../guideLinks.js';
+// Links go to the studio's demo video on the landing page (#studio-demos-<guide slug>), like the
+// deep-dive links on go.smartvid.app. The href is /#studio-demos-<slug> so it also works from other
+// pages (a normal navigation); on the landing page the click scrolls in place and picks the video.
+// A studio with no guide slug falls back to its in-app route.
+import { guideSlugFor } from '../guideLinks.js';
+import { scrollToSection } from './scrollToSection.js';
 
 export const STUDIO_MENU_INTRO =
   'The order you make a video: plan it, make the images, make the video and its sound, then finish and publish.';
@@ -111,16 +114,50 @@ function el(tag, className, text) {
   return node;
 }
 
+export const demoHref = (slug) => `/#studio-demos-${slug}`;
+
+// The landing page holds the studio demos (or, before it lazy-loads, a placeholder for them).
+const onLandingPage = () =>
+  typeof document !== 'undefined' &&
+  Boolean(document.getElementById('studio-demos') || document.getElementById('section-studio-demos'));
+
+function showDemo(slug) {
+  window.history.pushState(null, '', `#studio-demos-${slug}`);
+  // pushState fires no hashchange; the section listens for this event (and reads the hash when it first loads).
+  window.dispatchEvent(new CustomEvent('studio-demos:select', { detail: { slug } }));
+  scrollToSection('studio-demos');
+  // Sections above the demos load lazily and change the page height, so keep re-aligning
+  // until the real section is in the page and has stopped moving (or give up after ~8s).
+  let last = null;
+  let still = 0;
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries += 1;
+    const sec = document.getElementById('studio-demos');
+    if (sec) {
+      const top = Math.round(sec.getBoundingClientRect().top);
+      still = top === last ? still + 1 : 0;
+      last = top;
+      if (Math.abs(top) > 4) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+    if ((sec && still >= 3) || tries > 27) clearInterval(timer);
+  }, 300);
+}
+
 function buildItem(id, { navigate, onPick }) {
   const [name, description, badge] = STUDIO_MENU_ITEMS[id];
   const a = el('a', 'block rounded-lg px-2.5 py-1.5 transition hover:bg-white/5 focus-visible:bg-white/5');
-  a.href = guideHrefFor(id) || `/${id}`;
+  const slug = guideSlugFor(id);
+  a.href = slug ? demoHref(slug) : `/${id}`;
   a.setAttribute('data-studio', id);
   a.addEventListener('click', (e) => {
     onPick();
-    if (!guideHrefFor(id)) {
+    if (!slug) {
       e.preventDefault();
       navigate(id);
+    } else if (onLandingPage() && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) {
+      e.preventDefault();
+      showDemo(slug);
     }
   });
   const title = el('span', 'flex items-center gap-2 text-[13px] font-medium text-white/90', name);

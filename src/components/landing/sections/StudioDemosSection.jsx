@@ -194,7 +194,23 @@ export function StudioDemosSection() {
   showTab(tabs[0].key);
   select(tabs[0].items[0].guide.slug);
 
+  // Deep links: the header's "All studios" menu points at #studio-demos-<guide slug>. The section is lazy,
+  // so it also reads the hash when it is first built; later picks arrive as a hashchange or a studio-demos:select event.
+  const slugFromHash = () => (/^#studio-demos-([a-z0-9-]+)$/.exec(window.location.hash) || [])[1];
+  const openSlug = (slug) => {
+    if (!slug || !all.some((s) => s.guide.slug === slug)) return;
+    showTab('all');
+    select(slug);
+  };
+  const onHash = () => openSlug(slugFromHash());
+  const onSelect = (e) => openSlug(e.detail && e.detail.slug);
+  openSlug(slugFromHash());
+  window.addEventListener('hashchange', onHash);
+  window.addEventListener('studio-demos:select', onSelect);
+
   section.cleanup = () => {
+    window.removeEventListener('hashchange', onHash);
+    window.removeEventListener('studio-demos:select', onSelect);
     if (current) current.stop();
     picker.querySelectorAll('[data-demo-slug]').forEach(stopClip);
   };

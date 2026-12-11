@@ -40,3 +40,41 @@ describe('landing header: All studios menu', () => {
     expect(list.firstElementChild.getAttribute('data-testid')).toBe('studio-menu');
   });
 });
+
+describe('All studios menu: links go to the demo videos', () => {
+  it('every link is /#studio-demos-<guide slug>, and that studio has a tour video', async () => {
+    const { guideSlugFor } = await import('../guideLinks.js');
+    const { tourFor } = await import('../common/demoPlayer.js');
+    const menu = LandingHeader().querySelector('[data-testid="studio-menu"]');
+    const links = [...menu.querySelectorAll('a[data-studio]')];
+    expect(links.length).toBe(menuItemIds().length);
+    links.forEach((a) => {
+      const slug = guideSlugFor(a.getAttribute('data-studio'));
+      expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
+      expect(tourFor(slug), slug).toBeTruthy();
+    });
+  });
+
+  it('on the landing page a click picks that studio in the demos section', async () => {
+    const { StudioDemosSection } = await import('../sections/StudioDemosSection.jsx');
+    const header = LandingHeader();
+    const section = StudioDemosSection();
+    document.body.append(header, section);
+    const link = header.querySelector('a[data-studio="cinema"]');
+    link.click();
+    expect(window.location.hash).toBe('#studio-demos-cinema-studio');
+    expect(section.querySelector('[data-demo-name]').textContent).toMatch(/^Cinema Studio/);
+    section.cleanup();
+    header.remove();
+    section.remove();
+  });
+
+  it('a section built with the hash already set opens that studio', async () => {
+    window.location.hash = '#studio-demos-lip-sync-studio';
+    const { StudioDemosSection } = await import('../sections/StudioDemosSection.jsx');
+    const section = StudioDemosSection();
+    expect(section.querySelector('[data-demo-name]').textContent).toMatch(/^Lip Sync/);
+    section.cleanup();
+    window.location.hash = '';
+  });
+});
