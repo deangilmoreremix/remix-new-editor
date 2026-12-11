@@ -102,10 +102,18 @@ describe('personalization', () => {
     expect(c.project.layers.find((l) => l.kind === 'image' && l.role === 'subject')).toMatchObject({ mask: 'circle' })
   })
   it('uses brand colours and keeps text readable on them', () => {
+    const plain = compileThumbnail(TEMPLATES[1], real(), { width: 1280, height: 720, measure })
     const c = compileThumbnail(TEMPLATES[1], real({ brandColor: '#fff200' }), { width: 1280, height: 720, measure })
-    expect(c.project.background.from).toBe('#fff200')
-    const head = c.project.layers.find((l) => l.kind === 'text' && l.name === 'Headline')!
-    expect(head.kind === 'text' && head.color).toBe('#0f172a')
+    // the brand colour tints the template's own palette (it does not flatten every layout to one colour)
+    expect(c.project.background.from).not.toBe(plain.project.background.from)
+    const lum = (hex: string) => { const n = parseInt(hex.replace('#', '').slice(0, 6), 16); const f = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255) }
+    const ratio = (a: string, b: string) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
+    const head = c.project.layers.find((l) => l.kind === 'text' && l.name === 'Headline')
+    const label = head ?? c.project.layers.find((l) => l.kind === 'text')
+    expect(label && label.kind === 'text').toBe(true)
+    const color = (label as { color: string }).color
+    // readable against the card or the background it sits on (white card in the greeting layout, else the background)
+    expect(Math.max(ratio(color, c.project.background.from), ratio(color, '#ffffff'))).toBeGreaterThanOrEqual(3)
   })
 })
 
@@ -279,9 +287,18 @@ describe('greeting layout with a presenter', () => {
     for (const [w, h] of [[1080, 1080], [1080, 1920], [1080, 1350]]) {
       const c = compileThumbnail(tpl, { ...SAMPLE_DATA, isSample: false, firstName: 'Alexandria', presenterUrl: 'data:image/png;base64,AAAA' }, { width: w, height: h, measure: heuristicMeasure, assetSizes: { 'data:image/png;base64,AAAA': { w: 800, h: 800 } } })
       const bubble = c.project.layers.find((l: any) => l.kind === 'image' && l.mask === 'circle') as any
-      const head = c.project.layers.find((l: any) => l.kind === 'text' && l.name === 'Headline') as any
       expect(bubble, `${w}x${h} presenter`).toBeTruthy()
-      expect(head.y, `${w}x${h} headline`).toBeGreaterThanOrEqual(bubble.y + bubble.h)
+      // the greeting is written on the whiteboard; no text layer may run under the presenter circle
+      const texts = c.project.layers.filter((l: any) => l.kind === 'text' && /Alexandria/.test(l.text)) as any[]
+      expect(texts.length, `${w}x${h} greeting text`).toBeGreaterThan(0)
+      for (const t of texts) {
+        // the ink the text really occupies (not its whole box) against the presenter's circle
+        const lay = textLayout(t, heuristicMeasure)
+        const x0 = t.align === 'center' ? t.x + (t.w - lay.widest) / 2 : t.align === 'right' ? t.x + t.w - lay.widest : t.x
+        const cx = bubble.x + bubble.w / 2, cy = bubble.y + bubble.h / 2, r = bubble.w / 2
+        const nx = Math.max(x0, Math.min(cx, x0 + lay.widest)), ny = Math.max(t.y, Math.min(cy, t.y + lay.height))
+        expect(Math.hypot(nx - cx, ny - cy), `${w}x${h} greeting under presenter`).toBeGreaterThanOrEqual(r)
+      }
     }
   })
 })

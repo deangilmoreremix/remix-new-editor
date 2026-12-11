@@ -4,6 +4,7 @@
  */
 import { renderProject, type RenderAssets } from './render'
 import type { DesignProject } from './model'
+import { ensureTemplateFonts } from './personalized/templateFonts'
 
 export type ExportFormat = 'image/png' | 'image/jpeg' | 'image/webp'
 export type Encoder = (type: ExportFormat, quality?: number) => Promise<Blob | null>
@@ -61,6 +62,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 
 /** Render the project at the requested width and encode it; shrinks by 15% steps (down to 40%) if the size target is missed. */
 export async function exportProject(p: DesignProject, assets: RenderAssets, opts: ExportOptions): Promise<ExportResult> {
+  await ensureTemplateFonts(); // the still is drawn with the same display fonts the preview used
   const targetW = Math.max(16, Math.round(opts.width ?? p.width))
   let scale = targetW / p.width
   let scaledDown = false

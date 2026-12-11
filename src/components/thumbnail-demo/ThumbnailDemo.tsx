@@ -7,7 +7,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import { Hint } from '../../features/personalization/components/social-publishing/thumbnail/designer/designerUi';
 import { loadImage, makeMeasure, naturalSize } from '../../features/personalization/components/social-publishing/thumbnail/designer/designerAssets';
 import { renderProject, type DrawableImage } from '../../features/personalization/components/social-publishing/thumbnail/designer/render';
-import { SAMPLE_DATA, TEMPLATES, TIPS, compileThumbnail, getTemplate, type ThumbData, type ThumbTemplate, type TipKey } from '../../features/personalization/components/social-publishing/thumbnail/designer/personalized';
+import { SAMPLE_DATA, TEMPLATES, TIPS, compileThumbnail, getTemplate, useTemplateFonts, type ThumbData, type ThumbTemplate, type TipKey } from '../../features/personalization/components/social-publishing/thumbnail/designer/personalized';
 
 // The full designer is loaded only when someone opens it, so the demo page stays light.
 const Designer = lazy(() => import('../../features/personalization/components/social-publishing/thumbnail/designer/ThumbnailDesigner'));
@@ -70,7 +70,8 @@ function Thumb({ tpl, data, pics, width = 960, height = 540, label, testId }: { 
   const measure = useMemo(() => makeMeasure(), []);
   const assets = useMemo(() => Object.fromEntries(Object.values(pics).filter(Boolean).map((p) => [p!.src, p!.img])) as Record<string, DrawableImage>, [pics]);
   const sizes = useMemo(() => Object.fromEntries(Object.values(pics).filter(Boolean).map((p) => [p!.src, { w: p!.w, h: p!.h }])), [pics]);
-  const compiled = useMemo(() => compileThumbnail(tpl, data, { width, height, measure, assetSizes: sizes }), [tpl, data, width, height, measure, sizes]);
+  const fonts = useTemplateFonts();
+  const compiled = useMemo(() => compileThumbnail(tpl, data, { width, height, measure, assetSizes: sizes }), [tpl, data, width, height, measure, sizes, fonts]);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (ctx) renderProject(ctx, compiled.project, assets);

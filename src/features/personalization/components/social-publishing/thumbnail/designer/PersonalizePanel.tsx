@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Sparkles, Upload } from 'lucide-react';
 import { type DesignProject, type Measure } from './model';
 import { renderProject, type DrawableImage } from './render';
+import { useTemplateFonts } from './personalized/useTemplateFonts';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { Hint, chip, inputStyle } from './designerUi';
 import {
@@ -31,13 +32,14 @@ function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: Th
   const cssW = 220;
   const pxW = 440;
   const pxH = Math.round((pxW * height) / width);
+  const fonts = useTemplateFonts();
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
     // The preview is the real renderer on the real compiled project; stand-ins are drawn only for pictures not supplied yet.
     const c = compileThumbnail(tpl, data, { width: pxW, height: pxH, measure, placeholders: true, assetSizes: sizes });
     renderProject(ctx, c.project, assets);
-  }, [tpl, data, pxW, pxH, measure, sizes, assets]);
+  }, [tpl, data, pxW, pxH, measure, sizes, assets, fonts]);
   return <canvas ref={ref} width={pxW} height={pxH} aria-label={`${tpl.name} preview`} className="block rounded-md" style={{ width: cssW, maxWidth: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, background: '#000' }} />;
 }
 

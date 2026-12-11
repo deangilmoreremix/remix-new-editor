@@ -8,6 +8,7 @@
 import { animationFrames, type Compiled } from './compile'
 import { degradeSteps, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, frameCount, type GifSettings } from './gifPlan'
 import type { DesignProject } from '../model'
+import { ensureTemplateFonts } from './templateFonts'
 import type { RenderAssets } from '../render'
 
 export interface GifExportOptions {
@@ -58,6 +59,7 @@ export function describeReduction(from: GifSettings, to: GifSettings): string[] 
 }
 
 export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportDeps, o: GifExportOptions = {}): Promise<GifExportResult> {
+  await ensureTemplateFonts();
   const start: GifSettings = { ...EMAIL_GIF_DEFAULT, ...o.settings }
   start.height = heightFor(c.project, start.width)
   const maxBytes = o.maxBytes ?? EMAIL_GIF_MAX_BYTES

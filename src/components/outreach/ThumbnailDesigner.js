@@ -332,6 +332,8 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   T.templateBridge().then((B) => {
     bridge = B;
     if (gone) return;
+    // the display fonts load once; repaint when they arrive so the preview matches the export
+    if (B.whenTemplateFontsReady) B.whenTemplateFontsReady(() => { if (!gone) draw(); });
     B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; lookSel.appendChild(o); });
     lookSel.value = T.thumbSettings(t()).template;
     draw();

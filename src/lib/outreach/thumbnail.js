@@ -371,6 +371,7 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
 /** The same output as renderThumbnail (a JPEG still or a GIF) drawn with one of the 30 templates. */
 async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact }) {
   const B = await templateBridge();
+  await B.ensureTemplateFonts?.(); // stills and GIFs use the same display fonts as the preview
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,

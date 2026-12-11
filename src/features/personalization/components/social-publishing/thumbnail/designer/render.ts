@@ -116,8 +116,11 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
   const scale = (l.fit === 'cover' ? Math.max : Math.min)(l.w / w, l.h / h)
   const dw = w * scale
   const dh = h * scale
-  const dx = -dw / 2
-  const dy = -dh / 2
+  // A cropped (cover) picture can keep a chosen part in view (the top of a page, a face) instead of always the centre.
+  const fx = l.fit === 'cover' && l.focus ? Math.max(0, Math.min(1, l.focus.x)) : 0.5
+  const fy = l.fit === 'cover' && l.focus ? Math.max(0, Math.min(1, l.focus.y)) : 0.5
+  const dx = -l.w / 2 - Math.max(0, dw - l.w) * fx + (dw < l.w ? (l.w - dw) / 2 : 0)
+  const dy = -l.h / 2 - Math.max(0, dh - l.h) * fy + (dh < l.h ? (l.h - dh) / 2 : 0)
   const shapePath = (begin = true) => {
     if (begin) ctx.beginPath()
     if (l.mask === 'circle') { ctx.moveTo(l.w / 2, 0); ctx.ellipse(0, 0, l.w / 2, l.h / 2, 0, 0, Math.PI * 2) }
@@ -181,21 +184,63 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
   }
 }
 
+/** The fill of a shape: its gradient when it has one, otherwise the plain colour. */
+function shapeFill(ctx: CanvasRenderingContext2D, l: ShapeLayer): string | CanvasGradient {
+  const g = l.gradient
+  if (!g) return l.fill
+  const hw = l.w / 2
+  const hh = l.h / 2
+  if (g.radial) {
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(hw, hh))
+    grad.addColorStop(0, g.from); grad.addColorStop(1, g.to)
+    return grad
+  }
+  const a = (g.angle * Math.PI) / 180
+  const dx = Math.cos(a) * hw
+  const dy = Math.sin(a) * hh
+  const grad = ctx.createLinearGradient(-dx, -dy, dx, dy)
+  grad.addColorStop(0, g.from); grad.addColorStop(1, g.to)
+  return grad
+}
+
 function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {
   const hw = l.w / 2
   const hh = l.h / 2
-  ctx.fillStyle = l.fill
+  ctx.fillStyle = shapeFill(ctx, l)
   ctx.strokeStyle = l.stroke
   ctx.lineWidth = l.strokeWidth
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
+  const sh = l.shadow
+  const withShadow = (draw: () => void) => {
+    if (!sh) { draw(); return }
+    ctx.save()
+    ctx.shadowColor = sh.color; ctx.shadowBlur = sh.blur; ctx.shadowOffsetX = sh.offsetX; ctx.shadowOffsetY = sh.offsetY
+    draw()
+    ctx.restore()
+  }
   switch (l.shape) {
     case 'circle':
-      ctx.beginPath()
-      ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2)
-      ctx.fill()
-      if (l.strokeWidth > 0) ctx.stroke()
+      withShadow(() => { ctx.beginPath(); ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2); ctx.fill() })
+      if (l.strokeWidth > 0) { ctx.beginPath(); ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2); ctx.stroke() }
       break
+    case 'burst': {
+      // A starburst for offers and prices: 14 points.
+      const points = 14
+      withShadow(() => {
+        ctx.beginPath()
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? 1 : 0.8
+          const a = (Math.PI * i) / points - Math.PI / 2
+          const x = Math.cos(a) * hw * r
+          const y = Math.sin(a) * hh * r
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
+        }
+        ctx.closePath(); ctx.fill()
+      })
+      if (l.strokeWidth > 0 && l.stroke !== 'rgba(0,0,0,0)') ctx.stroke()
+      break
+    }
     case 'arrow': {
       const head = Math.min(l.h * 0.5, l.w * 0.4)
       ctx.beginPath()
@@ -212,17 +257,23 @@ function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {
       break
     case 'badge':
     case 'rect':
-    default:
-      roundRect(ctx, -hw, -hh, l.w, l.h, l.shape === 'badge' ? l.h / 2 : l.h * 0.12)
-      ctx.fill()
-      if (l.strokeWidth > 0 && l.stroke !== 'rgba(0,0,0,0)') ctx.stroke()
+    default: {
+      const radius = l.shape === 'badge' ? l.h / 2 : Math.min(l.w, l.h) * Math.max(0, Math.min(0.5, l.radius ?? 0.12 * (l.h / Math.min(l.w, l.h))))
+      withShadow(() => { roundRect(ctx, -hw, -hh, l.w, l.h, radius); ctx.fill() })
+      if (l.strokeWidth > 0 && l.stroke !== 'rgba(0,0,0,0)') { roundRect(ctx, -hw, -hh, l.w, l.h, radius); ctx.stroke() }
       if (l.shape === 'badge' && l.label) {
-        ctx.fillStyle = '#ffffff'
-        ctx.font = `800 ${Math.round(l.h * 0.5)}px Inter, system-ui, sans-serif`
+        ctx.fillStyle = l.labelColor ?? '#ffffff'
+        let fs = Math.round(l.h * 0.5)
+        ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`
+        // a label wider than its pill shrinks to fit instead of being cut off at the edges
+        const room = l.w - l.h * 0.5
+        const tw = ctx.measureText(l.label).width
+        if (tw > room && room > 0) { fs = Math.max(6, Math.floor(fs * (room / tw))); ctx.font = `800 ${fs}px Inter, system-ui, sans-serif` }
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillText(l.label, 0, 0)
       }
+    }
   }
 }
 

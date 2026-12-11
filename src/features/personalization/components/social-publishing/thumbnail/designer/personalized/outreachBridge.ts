@@ -8,6 +8,10 @@ import { makeMeasure } from '../measure'
 import { animationFrames, compileThumbnail, type Compiled } from './compile'
 import { domainOf, type ThumbData } from './data'
 import { getTemplate, TEMPLATES } from './templates'
+import { ensureTemplateFonts, onTemplateFonts } from './templateFonts'
+
+/** Starts loading the display fonts and calls `redraw` once when they are ready (for the plain-JS outreach screens). */
+export function whenTemplateFontsReady(redraw: () => void): () => void { return onTemplateFonts(redraw) }
 
 export interface OutreachContact { firstName?: string; lastName?: string; company?: string; website?: string; jobTitle?: string; industry?: string; city?: string }
 export interface OutreachDraw {
@@ -52,6 +56,7 @@ export function outreachData(i: OutreachDraw): ThumbData {
 }
 
 export function compileOutreach(i: OutreachDraw, measure = makeMeasure()): Compiled {
+  void ensureTemplateFonts()
   const tpl = getTemplate(i.templateId)
   if (!tpl) throw new Error('That thumbnail style was not found.')
   const assetSizes: Record<string, { w: number; h: number }> = {}
