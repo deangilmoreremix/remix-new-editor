@@ -142,3 +142,30 @@ def test_durable_load_returns_payload(monkeypatch):
     assert durable_checkpoint.load_checkpoint("job_1") == {"visited": ["u"]}
     monkeypatch.setattr(durable_checkpoint, "_client", lambda: None)
     assert durable_checkpoint.load_checkpoint("job_1") is None
+
+
+CATALOG_HOME = "<html><body><a href='/shop'>Shop</a></body></html>"
+CATALOG = "<html><body><h1>Shop</h1><a href='/products/boiler-one'>Boiler One</a></body></html>"
+PRODUCT = "<html><body><h1>Boiler One</h1><img src='https://a.example/boiler.jpg' width='800' height='600' alt='Boiler One'></body></html>"
+
+
+def test_resume_schedules_pages_linked_only_from_a_page_already_read(monkeypatch):
+    """After a restart the catalog page is restored but its links were never saved: the product page must still be fetched."""
+    monkeypatch.setattr(crawler_mod, "validate_url", lambda u: None)
+    seen: list[str] = []
+    pages = {"https://a.example/": CATALOG_HOME, "https://a.example/shop": CATALOG, "https://a.example/products/boiler-one": PRODUCT}
+
+    def fake_get(url, max_bytes=None, html_only=False):
+        seen.append(url)
+        return (200, pages[url]) if url in pages else (404, "")
+
+    c = ScraplingCrawler(CrawlConfig(per_domain_delay_ms=0, checkpoint_dir="/tmp/_t_ckpt3", depth="deep"))
+    c._http_get = fake_get  # type: ignore[method-assign]
+    c._is_allowed_by_robots = lambda url: True  # type: ignore[method-assign]
+    c._visited = {"https://a.example/", "https://a.example/shop"}
+    c._pages = {"https://a.example/shop": CATALOG}
+    c._fingerprints = {c._fingerprint(u) for u in c._visited}
+    base = CrawlResult(website_url="https://a.example/", pages_crawled=2)
+    run(c._continue_crawl(base))
+    assert seen.count("https://a.example/shop") == 0                        # not read twice
+    assert "https://a.example/products/boiler-one" in seen                  # reached through the restored page's link

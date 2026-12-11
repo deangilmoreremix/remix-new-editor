@@ -435,6 +435,15 @@ class ScraplingCrawler:
             except Exception:
                 sitemap_links = []
             priority_links = self._score_links(list(dict.fromkeys(priority_links + sitemap_links)))
+        # A resumed crawl: the pages its checkpoint carried were read before the restart, but the links found on them were never saved.
+        # Read those links from the restored pages, so a product page reachable only from a catalog page that was already read is still scheduled.
+        if base is not None and self.config.depth in ("deep", "complete_profile"):
+            restored_links: list[str] = []
+            for url, html in list(self._pages.items()):
+                if url != website_url and url in self._visited:
+                    restored_links.extend(self._extract_links(url, html))
+            if restored_links:
+                priority_links = self._score_links(list(dict.fromkeys(priority_links + restored_links)))
         priority_links = [l for l in priority_links if self._section_allowed(l)]
         pages_to_crawl = [l for l in priority_links if l not in self._visited][: max_pages - 1]
         self._notify(result, len(pages_to_crawl) + 1)
