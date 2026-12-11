@@ -275,4 +275,13 @@ export const MODAL_FEATURES = [
   f('brand library', 'advanced', 'advanced', 'Brand', 'Saved brand pictures.', 'The saved client library.'),
   f('paste a url', 'advanced', 'advanced', 'Paste a URL', 'Paste a web address and press Enter.', 'Adds the address to the list.'),
   f('add url', 'advanced', 'advanced', 'Add URL', 'Add this web address.', 'Same as pressing Enter in the box.'),
+
+  // ── Smart Tools: small shared buttons and menus ──────────────────────────────────────────────────────────
+  f('not now', 'step2', 'your-video', 'Not now', 'Skip this for now.', 'Nothing is downloaded or changed.'),
+  f('keep mine', 'step2', 'your-video', 'Keep mine', 'Keep the colours that are already there.', 'The found colours are not applied.'),
+  f('tone', 'step3', 'personalize', 'Tone', 'How the script should sound.', 'Friendly, Professional or Energetic. Changing it rewrites the script.'),
+  f('length', 'step3', 'personalize', 'Length', 'How long the script should take to say.', 'Choose 10, 15, 30 or 45 seconds. Changing it rewrites the script.'),
+  f('translate to', 'step3', 'personalize', 'Translate to', 'The language to translate into.', 'Spanish, French, German, Portuguese or Italian.'),
+  f('show', 'step2', 'your-video', 'Show', 'Move the preview to this moment.', 'Seeks the preview to the start of this item.'),
+  f('use shorter offer', 'step3', 'personalize', 'Use the shorter offer', 'Swap in the shorter version of your offer.', 'Same numbers, nothing added. Asks you to confirm when it states a price or promotion.'),
 ];

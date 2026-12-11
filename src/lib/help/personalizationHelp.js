@@ -5,6 +5,7 @@
 
 import { MODAL_FEATURES } from '../../features/personalization/help/modalFeatures.js';
 import { helpKey } from './studioHelp.js';
+import { TESTID_HELP } from '../../features/personalization/help/testidHelp.js';
 
 export const PERSONALIZATION_HELP = Object.fromEntries(
   MODAL_FEATURES.filter((row) => !row.tip).map((row) => [helpKey(row.key), { name: row.label, summary: row.summary, what: row.what, shortcut: undefined }]),
@@ -32,4 +33,10 @@ export function resolvePersonalizationHelp(label) {
   if (/ ends at \d/.test(key)) return TIMING.end;
   if (/^retime .+ on the timeline$/.test(key)) return TIMING.move;
   return null;
+}
+
+/** Modal help entry for a control's data-testid (see features/personalization/help/testidHelp.js), or null. */
+export function resolveHelpByTestId(testId) {
+  const row = TESTID_HELP[String(testId || '')];
+  return row ? { name: row[0], summary: row[1], what: row[2], shortcut: undefined } : null;
 }

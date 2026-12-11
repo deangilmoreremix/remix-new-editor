@@ -6,7 +6,7 @@
 // The Timeline Editor (.cinegen-root) has its own help layer and is skipped here.
 
 import { resolveStudioHelp, idLabels, studioEntry } from '../../lib/help/studioHelp.js';
-import { resolvePersonalizationHelp } from '../../lib/help/personalizationHelp.js';
+import { resolvePersonalizationHelp, resolveHelpByTestId } from '../../lib/help/personalizationHelp.js';
 import { getStudioTipAccent } from '../../lib/config/openaiConfig.js';
 
 const SHOW_DELAY_MS = 350;
@@ -51,6 +51,9 @@ export function findHelp(start) {
     // Inside the personalization modal its own copy is tried before the shared studio copy.
     const inModal = !!el.closest('[data-pz-modal]');
     const resolve = (c) => (inModal && resolvePersonalizationHelp(c)) || resolveStudioHelp(c);
+    // Controls whose label changes or repeats are described by their data-testid (help/testidHelp.js).
+    const byId = inModal && el.dataset.testid ? resolveHelpByTestId(el.dataset.testid) : null;
+    if (byId) return { el, entry: byId };
     const candidates = [el.dataset.help, text, el.getAttribute('aria-label'), ...idLabels(el.id), placeholder, fieldLabel(el),
       el.dataset.helpTitle, el.getAttribute('title'), el.dataset.tooltip];
     for (const c of candidates) {

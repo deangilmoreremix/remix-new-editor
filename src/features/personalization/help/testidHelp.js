@@ -1,0 +1,105 @@
+// Hover help for personalization-modal controls whose visible label changes, repeats or carries data ("Hide 3 duplicates", "Cut 2 time in
+// seconds"). The hover layer looks a control up here by its data-testid, inside the modal only (see resolveHelpByTestId in
+// lib/help/personalizationHelp.js). Each value is [name, one-line summary (about 90 characters at most), longer text shown after a pause].
+//
+// The words describe what a control does, not what it will find. Cost is stated where there is one: everything in Smart Tools runs on
+// this device and is free unless the text says a one-time download is needed.
+
+export const TESTID_HELP = {
+  // ── Smart Tools: Optimize assets ───────────────────────────────────────────────────────────────────────
+  'optimize-assets': ['Optimize assets', 'Check your pictures for duplicates, blur and likely logos.', 'Runs on this device and is free. Nothing is uploaded or changed until you choose an action below.'],
+  'detect-product': ['Detect product', 'Find the product in this picture.', 'A free on-device model looks for the product box so you can crop to it. It may ask before a one-time download.'],
+  'crop-product': ['Crop to product', 'Add a cropped copy of this picture to your products.', 'The original is unchanged. Uses the crop box found or set for this picture.'],
+  'reset-product-crop': ['Reset crop', 'Discard the crop box for this picture.', 'No copy is added. Detect product or Crop by hand starts a new one.'],
+  'crop-manual': ['Crop by hand', 'Choose the crop box yourself.', 'Opens Left, Top, Width and Height sliders for this picture.'],
+  'read-text': ['Read text', 'Read the words in this picture.', 'Uses a free on-device reader. The first use asks before it downloads about 15 MB.'],
+  'ocr-go': ['Download and read', 'Download the reader once, then read this picture.', 'About 15 MB, kept by your browser afterwards. The picture itself never leaves this device.'],
+  'ocr-confirm': ['Accurate', 'Tick once you have checked this reading.', 'Prices and offers need your confirmation before you can copy them.'],
+  'ocr-copy': ['Copy', 'Copy this line of text.', 'Machine reading can contain mistakes, so check it first. Lines with prices or offers stay off until you tick the box.'],
+  'assign-best': ['Assign best pictures to the video', 'Put the best logo and product picture in the empty slots.', 'Only fills empty slots. A picture you already chose, or a locked layer, is left alone.'],
+  'hide-duplicates': ['Hide duplicates', 'Hide the near-duplicate pictures.', 'Nothing is deleted. "Restore all" brings them back.'],
+  'use-palette': ['Use these brand colours', 'Use the colours found in the pictures.', 'Asks before it replaces the colours already on the overlay.'],
+  'palette-confirm-yes': ['Replace', 'Replace the overlay colours with the found ones.', 'You can change the colours again in the editor.'],
+
+  // ── Smart Tools: Check my video ────────────────────────────────────────────────────────────────────────
+  'analyze-video': ['Analyze video', 'Check scenes, sharpness, brightness and sound.', 'Looks at sampled frames and the audio on this device. Free; the video never leaves your browser.'],
+  'fix-audio': ['Fix audio', 'Lower the video sound if it distorts.', 'Only lowers the volume to avoid clipping. It cannot make a quiet clip louder.'],
+  'improve-video': ['Improve video', 'Apply a gentle automatic look.', 'Adjusts brightness and a little contrast and colour. Skipped if you already set a look. Undo restores it.'],
+  'undo-improve': ['Undo', 'Put the look back as it was.', 'Restores the look you had before Improve video.'],
+  'follow-subject': ['Smart crop: follow subject', 'Keep the subject in frame for narrow shapes.', 'Needs a subject marked first. Works for 9:16, 1:1 and 4:5, and is the same in the preview and the export.'],
+  'reset-crop': ['Reset crop', 'Centre the crop again.', 'Removes the follow-the-subject crop position.'],
+  'crop-x': ['Crop horizontal position', 'Slide the crop left or right.', 'Changes where narrower shapes cut the picture.'],
+  'crop-w': ['Crop width', 'How wide the crop box is, as a share of the picture.', 'Drag to make the product crop wider or narrower.'],
+  'crop-h': ['Crop height', 'How tall the crop box is, as a share of the picture.', 'Drag to make the product crop taller or shorter.'],
+  'crop-y': ['Crop vertical position', 'Slide the crop up or down.', 'Changes where narrower shapes cut the picture.'],
+
+  // ── Smart Tools: free content ──────────────────────────────────────────────────────────────────────────
+  'free-content-toggle': ['Generate free content', 'Show or hide headline, script and translation helpers.', 'Built from your own details with templates, on this device, at no cost. No paid service is called.'],
+  'fc-headline': ['Use this headline', 'Put this headline on the video.', 'Replaces the headline text. You can edit it afterwards.'],
+  'fc-cta': ['Use this call to action', 'Put this call to action on the video.', 'Replaces the call-to-action text. You can edit it afterwards.'],
+  'fc-claim-yes': ['It is accurate, use it', 'Confirm the price or promotion is true.', 'Only use an offer that is accurate and still valid.'],
+  'fc-script': ['Video script', 'A short script from your details.', 'Edit freely. The word count shows roughly how long it takes to say.'],
+  'fc-description': ['Video description', 'A description for posts and your landing page.', 'Written from your details. Edit it before you use it.'],
+  'fc-translate': ['Translate on this device', 'Translate the description into the language chosen.', 'Free and private. The first use may ask before a one-time download. Check the result before using it.'],
+  'fc-share': ['Share or copy', 'Share the text or copy it.', 'Uses your device share sheet where there is one, otherwise copies to the clipboard.'],
+  'fc-translated': ['Translation', 'The translated text. Review it first.', 'Machine translation can be wrong. Edit it before use.'],
+  'idea-layout': ['Try this layout', 'Switch to a design that suits your words.', 'The reason is shown on the button. Nothing is generated; it only changes the layout.'],
+  'fit-text': ['Fit text to its box and time', 'Resize or retime text that is too long or too fast.', 'Changes text size and how long it stays on screen. Your words are not changed.'],
+  'reading-speed': ['Reading speed', 'How fast viewers are expected to read.', 'Relaxed, Comfortable or Quick words per second. Used to decide how long text needs to stay on screen.'],
+  'ai-headline': ['Write headlines', 'Ask your browser\'s built-in AI for headlines.', 'Runs on this device. It may ask before a large one-time model download. Nothing is applied until you click a line.'],
+  'ai-tagline': ['Write taglines', 'Ask your browser\'s built-in AI for taglines.', 'Runs on this device. Nothing is applied until you click a line.'],
+  'ai-cta': ['Write calls to action', 'Ask your browser\'s built-in AI for calls to action.', 'Runs on this device. Nothing is applied until you click a line.'],
+  'ai-consent-yes': ['Continue', 'Allow the one-time model download.', 'Your browser downloads and stores its own language model. Nothing leaves this device.'],
+  'ai-line': ['Use this line', 'Put this suggestion on the video.', 'Review it first: it was written by the browser\'s AI.'],
+
+  // ── Smart Tools: thumbnails and transcript ─────────────────────────────────────────────────────────────
+  'suggest-thumbnails': ['Suggest thumbnails', 'Pick sharp, well-lit frames from the video.', 'Free and made on this device. It does not detect faces.'],
+  'thumb-pick': ['Choose this frame', 'Use this frame for the thumbnail.', 'You can add a title before making it.'],
+  'thumb-title': ['Thumbnail title', 'The words shown on the thumbnail.', 'Defaults to the business name.'],
+  'make-thumbnail': ['Make thumbnail', 'Build the thumbnail image.', 'Adds your title, logo and colours. A Download PNG button appears when it is ready.'],
+  'transcript-hit': ['Jump to this moment', 'Move the preview to where this was said.', 'Seeks the preview to that point in the video.'],
+  'highlight': ['Jump to this moment', 'A moment that may be worth a look.', 'A guess from speech and scene changes, not a prediction of what performs well.'],
+  'copy-chapters': ['Copy chapters', 'Copy the suggested chapter list.', 'Asks you to confirm because the titles are automatic.'],
+  'copy-chapters-yes': ['Yes, copy', 'Copy the chapters to the clipboard.', 'Paste them into your video description and check the titles.'],
+  'copy-cuts': ['Copy cut list', 'Copy the suggested cuts as text.', 'Nothing is cut here. Use the list in your editor.'],
+
+  // ── Smart Tools: faces, lines, subject tracking ────────────────────────────────────────────────────────
+  'find-faces': ['Keep faces clear', 'Find faces and keep text and logos off them.', 'Needs a browser with a built-in face detector. Runs on this device.'],
+  'clear-faces': ['Clear faces', 'Stop keeping the found faces clear.', 'Removes the face zones this tool added.'],
+  'track-subject': ['Track the subject', 'Follow the main person or object through the video.', 'Runs on this device, boxes only, nobody is identified. Free; the video never leaves your browser.'],
+  'track-scrub': ['Check a moment', 'Slide to check where the subject was found.', 'Green is found, amber is filled in between two finds.'],
+  'track-priority': ['Which subject to follow', 'Choose what counts as the subject.', 'Choose which kind of subject the tracker should favour. You can check the result by scrubbing the timeline.'],
+  'track-approve': ['Include this overlay', 'Allow this layer to be moved.', 'This layer is locked, placed by hand, or already has keyframes. Tick to include it anyway.'],
+  'track-undo': ['Undo', 'Put the layers and crop back.', 'Restores what they were before tracking.'],
+
+  // ── Smart Tools: scenes, background, pauses ────────────────────────────────────────────────────────────
+  'apply-scene-timing': ['Time overlays to scenes', 'Line logo and call to action up with scene changes.', 'Layers you timed by hand or locked are left alone. Undo restores the old timing.'],
+  'undo-scene-timing': ['Undo', 'Restore the previous overlay timing.', 'Puts the start and end times back as they were.'],
+  'scene-boundary-time': ['Cut time in seconds', 'Move where this scene change is.', 'Adjust a cut the check got wrong.'],
+  'scene-boundary-delete': ['Remove cut', 'Delete this scene change.', 'Use it when a cut was found by mistake.'],
+  'bg-blur': ['Blur', 'Blur the presenter\'s background.', 'Applies a blurred background to the presenter. Turn off or Undo puts it back.'],
+  'bg-brand': ['Brand colour', 'Replace the background with your brand colour.', 'Uses the primary brand colour behind the presenter. Turn off or Undo puts it back.'],
+  'bg-gradient': ['Brand gradient', 'Replace the background with a brand gradient.', 'Blends your two brand colours behind the presenter. Turn off or Undo puts it back.'],
+  'bg-undo': ['Undo', 'Remove the background change.', 'Goes back to what you had before.'],
+  'silence-start': ['Pause start (seconds)', 'When this pause begins.', 'Edit it if the check marked the wrong spot.'],
+  'silence-end': ['Pause end (seconds)', 'When this pause ends.', 'Edit it if the check marked the wrong spot.'],
+  'silence-show': ['Show', 'Move the preview to this pause.', 'Seeks the preview to the start of it.'],
+  'silence-remove': ['Not a pause', 'Take this out of the list.', 'Use it when someone is speaking here.'],
+  'silence-copy': ['Copy list', 'Copy the pauses as text.', 'Nothing is cut. Use the list in your editor.'],
+  'silence-download': ['Download .csv', 'Save the pauses as a spreadsheet file.', 'A CSV you can open in any spreadsheet app.'],
+  'silence-add': ['Add a pause', 'Add a pause the check missed.', 'Starts a one-second pause you can adjust.'],
+  'silence-vad': ['Check pauses for speech', 'Remove pauses that have speech in them.', 'Runs a small speech-detection model on this device. It may ask before a one-time download of about 2 MB.'],
+  'silence-consent-yes': ['Check pauses', 'Run the speech check.', 'Downloads the small model if it is not already in the app.'],
+
+  // ── Smart Tools: placeholders and safe zones ───────────────────────────────────────────────────────────
+  'token-input': ['Text to show instead', 'Type the words that should replace this placeholder.', 'The placeholder is still unfilled in the video.'],
+  'token-apply': ['Use', 'Replace the placeholder with what you typed.', 'Applied wherever the placeholder appears.'],
+  'zone-chip': ['Show guides for this platform', 'Show its caption and button areas.', 'These are estimates: platforms do not publish exact sizes and change their layout.'],
+  'zone-reset': ['Back to the estimate', 'Undo your margin changes.', 'Returns the guides to the platform estimate.'],
+  'zone-remove': ['Remove zone', 'Delete this protected zone.', 'Logos and text no longer keep clear of it.'],
+  'zone-add': ['Add a zone to keep clear', 'Mark an area that logos and text avoid.', 'Moving a zone re-runs the layout check. Hand-placed or locked layers stay put.'],
+};
+
+export function testIdHelpKeys() {
+  return Object.keys(TESTID_HELP);
+}

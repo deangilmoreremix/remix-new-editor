@@ -5,6 +5,7 @@
 //   node scripts/audit-modal-controls.mjs --json out.json   also write every control with its status
 // A control counts as covered when it sits inside an editor <Tip>, carries data-help-text / data-help-name, or its label resolves in
 // lib/help/personalizationHelp.js or the shared studio copy. Complements audit-tooltip-coverage.mjs --modal (live DOM, visible states only).
+import { TESTID_HELP } from '../src/features/personalization/help/testidHelp.js';
 import ts from 'typescript';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { resolveStudioHelp } from '../src/lib/help/studioHelp.js';
@@ -37,7 +38,8 @@ for (const file of files) {
         const own = !!(attrs['data-help-text'] || attrs['data-help-name'] || 'data-help-text' in attrs);
         const litsOk = !label && lits.length > 0 && lits.every((x) => resolvePersonalizationHelp(x.replace(/\s+/g,' ').trim()) || resolveStudioHelp(x.replace(/\s+/g,' ').trim()));
         const dynHelp = ('data-help' in attrs) && (!attrs['data-help'] || /\$\{…\}/.test(attrs['data-help'])); // a computed data-help: the live audit checks what it resolves to
-        const hit = t || own || litsOk || dynHelp || (clean && (resolvePersonalizationHelp(clean) || resolveStudioHelp(clean) || (attrs['data-help'] && resolveStudioHelp(attrs['data-help'])))) ;
+        const byTestId = !!TESTID_HELP[attrs['data-testid'] || ''] || /\$\{…\}/.test(attrs['data-testid'] || ''); // templated ids are checked by the live audit
+        const hit = t || own || byTestId || litsOk || dynHelp || (clean && (resolvePersonalizationHelp(clean) || resolveStudioHelp(clean) || (attrs['data-help'] && resolveStudioHelp(attrs['data-help'])))) ;
         rows.push({ f: path.relative(root,file), line: sf.getLineAndCharacterOfPosition(n.getStart()).line+1, tag, label: clean || lits.join(' | '), status: t ? 'tip' : own ? 'covered' : hit ? 'covered' : (clean || lits.length) ? 'uncovered' : 'dynamic/unlabeled', testid: attrs['data-testid']||'' });
       }
     }
