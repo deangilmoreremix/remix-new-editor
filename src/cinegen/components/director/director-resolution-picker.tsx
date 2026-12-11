@@ -25,7 +25,7 @@ export function DirectorResolutionPicker({
       </span>
       <div className="dresolution__options" role="group" aria-label="Output resolution">
         {RESOLUTIONS.map((resolution) => (
-          <button
+          <button data-help="director resolution option"
             key={resolution}
             type="button"
             className={`dresolution__option${resolution === value ? ' dresolution__option--selected' : ''}`}

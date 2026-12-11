@@ -375,7 +375,7 @@ export function FillGapModal({
         </div>
 
         {/* Prompt */}
-        <textarea
+        <textarea data-help="edit fill gap prompt"
           className="fgm__prompt"
           rows={3}
           placeholder="Describe what should happen in this gap..."

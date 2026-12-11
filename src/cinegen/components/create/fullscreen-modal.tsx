@@ -35,7 +35,7 @@ export function FullscreenModal({ url, type, beforeUrl, onClose }: FullscreenMod
       <div className="fullscreen-modal">
         <div className="fullscreen-modal__toolbar">
           {beforeUrl && (
-            <button
+            <button data-help="spaces fullscreen compare"
               className={`fullscreen-modal__btn${comparing ? ' fullscreen-modal__btn--active' : ''}`}
               onClick={() => setComparing((v) => !v)}
               title="Compare before/after"

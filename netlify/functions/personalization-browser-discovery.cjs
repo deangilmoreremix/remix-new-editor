@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js')
+const { announceDiscoveryOutcome } = require('./_shared/discoveryAlert.cjs')
 
 // remix: same URL fallbacks as the API's shims/env.ts (VITE_SUPABASE_URL is
 // the name remix deployments commonly set).
@@ -1605,7 +1606,7 @@ function createBrowserDiscoveryHandler(overrides = {}) {
     ...overrides,
   }
 
-  return async function handler(event) {
+  const runDiscovery = async function handler(event) {
     if (event.httpMethod === 'OPTIONS') {
       return {
         statusCode: 204,
@@ -2030,6 +2031,14 @@ function createBrowserDiscoveryHandler(overrides = {}) {
 
       return jsonResponse(500, { error: errorMessage, code: errorCode })
     }
+  }
+
+  // remix: the job turns 'complete' or 'error' in several places above. One wrapper reads the job's final stored state and tells
+  // the owner once (works with the tab closed). It never throws and never changes the response. See _shared/discoveryAlert.cjs.
+  return async function handler(event) {
+    const response = await runDiscovery(event)
+    await announceDiscoveryOutcome({ getSupabase: deps.getSupabase, event, response })
+    return response
   }
 }
 

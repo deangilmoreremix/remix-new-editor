@@ -3426,21 +3426,21 @@ export function TimelineEditor({
           style={{ top: clipCtxMenu.y, left: clipCtxMenu.x }}
           onPointerDown={(e) => e.stopPropagation()}
         >
-          <button className="clip-ctx__item" onClick={handleClipCut}>
+          <button data-help="edit clip menu cut" className="clip-ctx__item" onClick={handleClipCut}>
             <svg className="clip-ctx__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="5" cy="5" r="2.5" /><circle cx="5" cy="11" r="2.5" /><path d="M14 2L7.3 8M14 14L7.3 8" />
             </svg>
             Cut
             <span className="clip-ctx__shortcut">⌘X</span>
           </button>
-          <button className="clip-ctx__item" onClick={handleClipCopy}>
+          <button data-help="edit clip menu copy" className="clip-ctx__item" onClick={handleClipCopy}>
             <svg className="clip-ctx__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="5" y="5" width="9" height="9" rx="1.5" /><path d="M2 11V2.5A.5.5 0 012.5 2H11" />
             </svg>
             Copy
             <span className="clip-ctx__shortcut">⌘C</span>
           </button>
-          <button
+          <button data-help="edit clip menu paste"
             className={`clip-ctx__item${!clipboardRef.current ? ' clip-ctx__item--disabled' : ''}`}
             disabled={!clipboardRef.current}
             onClick={handleClipPaste}
@@ -3453,7 +3453,7 @@ export function TimelineEditor({
           </button>
 
           <div className="clip-ctx__sep" />
-          <button
+          <button data-help="edit clip menu sync audio"
             className={`clip-ctx__item ${hasVideoInSelection ? '' : 'clip-ctx__item--disabled'}`}
             onClick={handleSyncAudio}
             disabled={!hasVideoInSelection}
@@ -3461,14 +3461,14 @@ export function TimelineEditor({
             Sync Audio{hasVideoInSelection && !hasAudioInSelection ? '...' : ''}
           </button>
           {linkUnlinkState.canLink && (
-            <button className="clip-ctx__item" onClick={handleLinkAudio}>
+            <button data-help="edit clip menu link audio" className="clip-ctx__item" onClick={handleLinkAudio}>
               <img src={linkSvg} alt="" className="clip-ctx__icon clip-ctx__icon--img" aria-hidden="true" />
               Link Audio
               <span className="clip-ctx__shortcut">{'\u2318'}L</span>
             </button>
           )}
           {linkUnlinkState.canUnlink && (
-            <button className="clip-ctx__item" onClick={handleUnlinkAudio}>
+            <button data-help="edit clip menu unlink audio" className="clip-ctx__item" onClick={handleUnlinkAudio}>
               <img src={unlinkSvg} alt="" className="clip-ctx__icon clip-ctx__icon--img" aria-hidden="true" />
               Unlink Audio
               <span className="clip-ctx__shortcut">{'\u2318'}L</span>
@@ -3477,7 +3477,7 @@ export function TimelineEditor({
 
           <div className="clip-ctx__sep" />
 
-          <button className="clip-ctx__item clip-ctx__item--danger" onClick={handleClipDelete}>
+          <button data-help="edit clip menu delete" className="clip-ctx__item clip-ctx__item--danger" onClick={handleClipDelete}>
             <svg className="clip-ctx__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 4h10M6 4V3a1 1 0 011-1h2a1 1 0 011 1v1M5 4v8.5a1.5 1.5 0 001.5 1.5h3a1.5 1.5 0 001.5-1.5V4" />
             </svg>
@@ -3504,7 +3504,7 @@ export function TimelineEditor({
             onMouseEnter={() => setSpacesSubOpen('frame')}
             onMouseLeave={() => { if (spacesSubOpen === 'frame') setSpacesSubOpen(null); }}
           >
-            <button className={`clip-ctx__item clip-ctx__item--has-sub`} onClick={() => {
+            <button data-help="edit clip menu send frame" className={`clip-ctx__item clip-ctx__item--has-sub`} onClick={() => {
               if (state.spaces.length === 1) {
                 handleSendFrameToSpace(state.spaces[0].id);
               } else {
@@ -3543,7 +3543,7 @@ export function TimelineEditor({
             onMouseEnter={() => setSpacesSubOpen('clip')}
             onMouseLeave={() => { if (spacesSubOpen === 'clip') setSpacesSubOpen(null); }}
           >
-            <button className={`clip-ctx__item clip-ctx__item--has-sub`} onClick={() => {
+            <button data-help="edit clip menu send clip" className={`clip-ctx__item clip-ctx__item--has-sub`} onClick={() => {
               if (state.spaces.length === 1) {
                 handleSendClipToSpace(state.spaces[0].id);
               } else {
@@ -3587,7 +3587,7 @@ export function TimelineEditor({
           style={{ top: markerCtxMenu.y, left: markerCtxMenu.x }}
           onPointerDown={(e) => e.stopPropagation()}
         >
-          <button className="clip-ctx__item clip-ctx__item--danger" onClick={() => handleRemoveMarker(markerCtxMenu.markerId)}>
+          <button data-help="edit marker menu delete" className="clip-ctx__item clip-ctx__item--danger" onClick={() => handleRemoveMarker(markerCtxMenu.markerId)}>
             <svg className="clip-ctx__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 4h10M6 4V3a1 1 0 011-1h2a1 1 0 011 1v1M5 4v8.5a1.5 1.5 0 001.5 1.5h3a1.5 1.5 0 001.5-1.5V4" />
             </svg>

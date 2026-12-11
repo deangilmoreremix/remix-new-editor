@@ -1,6 +1,5 @@
 // The shared Supabase client still attaches an identity header on every
-// request (the generation-history function and other app-level consumers read
-// it), but under the verified-identity model its VALUE is the database
+// request (app-level consumers read it), but under the verified-identity model its VALUE is the database
 // identity — Clerk user id when signed in, strictly 'anonymous' otherwise.
 // The RLS policies no longer trust this header (they read the verified JWT),
 // so the offline BYOK hash from userKey.js must never leak into it.
