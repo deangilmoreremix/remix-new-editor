@@ -15,6 +15,8 @@ export interface Encoded {
   blob: Blob
   type: ExportFormat
   quality?: number
+  /** Set when the browser could not make the format that was asked for (Safari cannot encode WebP) and a JPEG was made instead. */
+  fellBackFrom?: ExportFormat
 }
 
 /**
@@ -27,10 +29,13 @@ export async function encodeWithinBytes(encode: Encoder, wanted: ExportFormat, m
     if (png && (maxBytes === null || png.size <= maxBytes)) return { blob: png, type: 'image/png' }
     if (maxBytes === null) return null
   }
-  const lossy: ExportFormat = wanted === 'image/webp' ? 'image/webp' : 'image/jpeg'
+  let lossy: ExportFormat = wanted === 'image/webp' ? 'image/webp' : 'image/jpeg'
+  let fellBackFrom: ExportFormat | undefined
   for (const q of EXPORT_QUALITIES) {
-    const blob = await encode(lossy, q)
-    if (blob && (maxBytes === null || blob.size <= maxBytes)) return { blob, type: lossy, quality: q }
+    let blob = await encode(lossy, q)
+    // A browser that cannot encode the format hands back a PNG instead of failing (Safari does this for WebP): never label it WebP.
+    if (blob && lossy === 'image/webp' && blob.type && blob.type !== 'image/webp') { lossy = 'image/jpeg'; fellBackFrom = 'image/webp'; blob = await encode(lossy, q) }
+    if (blob && (maxBytes === null || blob.size <= maxBytes)) return { blob, type: lossy, quality: q, ...(fellBackFrom ? { fellBackFrom } : {}) }
   }
   return null
 }

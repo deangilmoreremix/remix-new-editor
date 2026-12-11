@@ -43,8 +43,41 @@ function backgroundFilter(p: DesignProject): string {
   return parts.join(' ')
 }
 
+/**
+ * Safari (and older browsers) have no ctx.filter, so a blur would silently not happen. A picture drawn small and stretched
+ * back up is a soft blur, which keeps the blur control working there. Only used when the native filter is missing.
+ */
+function softBlur(ctx: CanvasRenderingContext2D, radius: number, createSurface: SurfaceFactory) {
+  const cv = ctx.canvas as HTMLCanvasElement | OffscreenCanvas | undefined
+  if (!cv || !cv.width || !cv.height || radius <= 0) return
+  const k = Math.max(2, Math.min(32, radius * 0.9))
+  const tw = Math.max(1, Math.round(cv.width / k))
+  const th = Math.max(1, Math.round(cv.height / k))
+  // halve step by step: each halving really averages its neighbours, where one big jump would skip pixels and alias
+  let src: CanvasImageSource = cv as CanvasImageSource
+  let sw = cv.width
+  let sh = cv.height
+  while (sw > tw || sh > th) {
+    const nw = Math.max(tw, Math.ceil(sw / 2))
+    const nh = Math.max(th, Math.ceil(sh / 2))
+    const step = createSurface(nw, nh)
+    if (!step) return
+    step.ctx.imageSmoothingEnabled = true
+    step.ctx.drawImage(src, 0, 0, sw, sh, 0, 0, nw, nh)
+    src = step.canvas as CanvasImageSource
+    sw = nw
+    sh = nh
+  }
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.imageSmoothingEnabled = true
+  ctx.clearRect(0, 0, cv.width, cv.height)
+  ctx.drawImage(src, 0, 0, sw, sh, 0, 0, cv.width, cv.height)
+  ctx.restore()
+}
+
 /** Cover-fit an image into the canvas; the blur edge is bled outwards so the filter does not leave a halo. */
-function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets: RenderAssets) {
+function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets: RenderAssets, createSurface: SurfaceFactory) {
   const b = p.background
   ctx.save()
   const filter = backgroundFilter(p)
@@ -75,6 +108,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets:
           }
         }
       }
+      if (b.blur > 0 && !('filter' in ctx)) softBlur(ctx, b.blur, createSurface)
     }
   } else if (b.mode === 'gradient') {
     const a = toRad(b.angle)
@@ -391,8 +425,8 @@ function drawLayer(ctx: CanvasRenderingContext2D, l: Layer, assets: RenderAssets
 
 export function renderProject(ctx: CanvasRenderingContext2D, p: DesignProject, assets: RenderAssets, opts: RenderOptions = {}) {
   ctx.clearRect(0, 0, p.width, p.height)
-  drawBackground(ctx, p, assets)
   const createSurface = opts.createSurface ?? defaultSurface
+  drawBackground(ctx, p, assets, createSurface)
   for (const l of p.layers) if (!l.hidden) drawLayer(ctx, l, assets, createSurface)
   if (opts.guides) {
     ctx.save()

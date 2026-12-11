@@ -379,7 +379,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       if (!mounted.current) return; // left the designer mid-export: discard the result
       const file = new File([result.blob], `thumbnail-${Date.now()}.${result.type === 'image/png' ? 'png' : result.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: result.type });
       const mb = (file.size / (1024 * 1024)).toFixed(2);
-      if (mounted.current) setExported(`${result.width} × ${result.height}, ${result.type === 'image/png' ? 'PNG' : 'JPEG'}, ${mb} MB${result.scaledDown ? ' (made smaller to fit 2 MB)' : ''}`);
+      if (mounted.current) setExported(`${result.width} × ${result.height}, ${result.type === 'image/png' ? 'PNG' : result.type === 'image/webp' ? 'WebP' : 'JPEG'}${result.fellBackFrom ? ' (this browser cannot make WebP, so a JPEG was made)' : ''}, ${mb} MB${result.scaledDown ? ' (made smaller to fit 2 MB)' : ''}`);
       onDone({ file, dataUrl: result.dataUrl, type: result.type, width: result.width, height: result.height, scaledDown: result.scaledDown, project: p });
     } catch (err) {
       if (mounted.current) setMessage(err instanceof Error && !/tainted|insecure/i.test(err.message) ? err.message : 'The thumbnail could not be exported. A picture in it may come from a site that blocks editing; upload it as a photo instead.');
