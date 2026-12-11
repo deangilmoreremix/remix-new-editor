@@ -7,7 +7,7 @@
  * stays empty rather than borrowing another business's.
  */
 import type { AssetLibrary, ClientProfile, PersonalizationAsset, PersonalizationSource } from './types'
-import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewVideoRef } from './preview/types'
+import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer, PreviewVideoRef } from './preview/types'
 import type { BusinessPlanSummary } from './bulkPlans'
 import type { BusinessPrep, SlotKey } from './bulkPrep'
 import { buildPreviewInput } from './guided/buildPreviewInput'
@@ -55,10 +55,24 @@ export interface BusinessPreviewContext {
   previewVideo: PreviewVideoRef | null
 }
 
+/**
+ * A layer with everything that belongs to the project's own customer taken off it: its text, the text slots of a design, and any
+ * picture set on it by hand (the main image and the extra collage pictures). A layer's own picture is drawn BEFORE the business's, so
+ * left on, another customer's logo or product would show on this business, even where this business has no photo for that slot.
+ * Position, size, animation and style are kept, so the preview still looks like the chosen video.
+ */
+export function layerForBusiness(layer: PreviewLayer): PreviewLayer {
+  const next: PreviewLayer = { ...layer }
+  if (TEXT_KINDS.has(layer.kind) || layer.kind === 'design') { next.text = undefined; next.textSlotOverrides = undefined }
+  next.imageUrl = undefined
+  next.imageUrls = undefined
+  return next
+}
+
 export function businessPreviewInput(ctx: BusinessPreviewContext, plan: BusinessPlanSummary | null | undefined, prep: BusinessPrep | null | undefined, name: string): PreviewInputProps {
   const settings: PersonalizationPreviewSettings = {
     ...ctx.previewSettings,
-    layers: ctx.previewSettings.layers.map((l) => (TEXT_KINDS.has(l.kind) ? { ...l, text: undefined } : l)),
+    layers: ctx.previewSettings.layers.map(layerForBusiness),
   }
   return buildPreviewInput({ source: ctx.source, previewSettings: settings, previewVideo: ctx.previewVideo, clientForm: clientFormForBusiness(plan, name), assets: libraryForBusiness(prep) })
 }

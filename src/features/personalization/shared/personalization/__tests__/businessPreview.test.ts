@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { clientFormForBusiness, libraryForBusiness } from '../businessPreview'
+import { clientFormForBusiness, layerForBusiness, libraryForBusiness } from '../businessPreview'
+import type { PreviewLayer } from '../preview/types'
 import type { BusinessPrep, SlotChoice, SlotKey } from '../bulkPrep'
 
 const slot = (key: SlotKey, url: string | null): SlotChoice => ({
@@ -40,5 +41,31 @@ describe('clientFormForBusiness', () => {
     expect(form).toMatchObject({ businessName: 'Bella', website: 'bella.test', ctaHeadline: 'Authentic dining', callToAction: 'Reserve', phone: '555', productService: 'Pizza', offer: '' })
     expect(clientFormForBusiness(null, 'Fallback Co').businessName).toBe('Fallback Co')
     expect(clientFormForBusiness(null, 'Fallback Co').phone).toBe('')
+  })
+})
+
+describe('layerForBusiness', () => {
+  const layer = (over: Partial<PreviewLayer>): PreviewLayer => ({ id: 'x', kind: 'logo', visible: true, x: 0.1, y: 0.2, scale: 1.5, animation: 'none', animationDelay: 0, startFrame: 0, opacity: 1, ...over } as PreviewLayer)
+
+  it('removes a picture the project set by hand, so the previous customer\'s image never shows', () => {
+    const l = layerForBusiness(layer({ kind: 'productImage', imageUrl: 'https://other.test/theirs.jpg', imageUrls: ['https://other.test/a.jpg'] }))
+    expect(l.imageUrl).toBeUndefined()
+    expect(l.imageUrls).toBeUndefined()
+  })
+  it('removes the text of text layers and of designs, including design slot text', () => {
+    for (const kind of ['headline', 'offer', 'cta', 'tagline', 'businessName', 'design'] as const) {
+      const l = layerForBusiness(layer({ kind, text: 'Their words', textSlotOverrides: { a: 'Their slot' } }))
+      expect(l.text).toBeUndefined()
+      expect(l.textSlotOverrides).toBeUndefined()
+    }
+  })
+  it('keeps position, size, animation and visibility so the video looks as chosen', () => {
+    const l = layerForBusiness(layer({ kind: 'logo', imageUrl: 'https://other.test/x.png' }))
+    expect([l.x, l.y, l.scale, l.visible, l.animation]).toEqual([0.1, 0.2, 1.5, true, 'none'])
+  })
+  it('does not change the layer it was given', () => {
+    const original = layer({ kind: 'logo', imageUrl: 'https://other.test/x.png' })
+    layerForBusiness(original)
+    expect(original.imageUrl).toBe('https://other.test/x.png')
   })
 })
