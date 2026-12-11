@@ -111,6 +111,10 @@ Run with the repo's QA test account on smartvid.app (emailed-code sign-in, then 
 
 This proves the table, its policies, its guard trigger and the sign-in exchange work for a real signed-in account. It does **not** exercise the designer's sync screen: the production app does not contain this code until the PR is merged, and the Netlify preview cannot be signed in with the production account. No sign-in code, token or session was printed or saved; the script lived outside the repo.
 
+## Deployed website discovery: a production bug found and fixed
+
+Checking the deployed discovery service (`personalization-discovery`, the website asset finder that feeds logos, screenshots and brand colours into the thumbnail templates) with the QA account, as a signed-in call against the real site, every start request failed with HTTP 502: `Function returned an unsupported value. Accepted types are 'Response' or 'undefined'` (6 attempts over a minute; the exchange for the database token worked, so sign-in was fine). Cause: the function file had `export default handler;` next to its named `handler`. Netlify runs a function with a default export as a request/response function and rejects this handler's `{ statusCode, headers, body }` reply. Every other classic handler in the repo exports `handler` only. The default export is removed in both repositories (remix-new-editor and OpenHiggsBolt) and a test now fails if it comes back. This is verified only by the unit tests: the fix is not live until it is deployed, so discovery against the real site has not been re-run and the thumbnail adapter has not been fed live discovery results yet.
+
 
 ## Known limits
 
