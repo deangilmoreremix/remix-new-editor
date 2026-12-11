@@ -131,8 +131,11 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   const slotName: Record<Slot, string> = { screenshot: 'Website screenshot', presenter: 'Presenter', logo: 'Logo', photo: 'Photo', contact: 'Contact photo', before: 'Before', after: 'After', qr: 'QR code' }
 
   const m = Math.round(W * 0.05)
-  const stageH = tall ? Math.round(Math.min(H * 0.5, W * 0.66)) : H
-  const S: R = tall ? { x: 0, y: Math.round(H * 0.045), w: W, h: stageH } : { x: 0, y: 0, w: W, h: H }
+  // looks whose words are written inside the artwork (cards, bubbles, boards) have no text column to leave room for,
+  // so on a tall canvas they get a bigger stage in the middle instead of a small one at the top over an empty page
+  const embedded = ['personal-greeting', 'follow-up', 'thank-you', 'linkedin-profile', 'meeting-invite'].includes(tpl.look)
+  const stageH = tall ? Math.round(embedded ? Math.min(H * 0.62, W * 0.7) : Math.min(H * 0.5, W * 0.66)) : H
+  const S: R = tall ? { x: 0, y: Math.round(embedded ? (H - stageH) * 0.45 : H * 0.045), w: W, h: stageH } : { x: 0, y: 0, w: W, h: H }
 
   const shapeBase = (shape: 'rect' | 'circle' | 'badge' | 'burst', r: R & { rotation?: number }, ov: Partial<ShapeLayer>): ShapeLayer => {
     const base = makeShapeLayer(project, shape)
@@ -199,7 +202,10 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
     if (!text) return
     // grow the pill to the label (at the renderer's 0.5 x height font) so short pills never clip their text
     const need = measure(text, `800 ${Math.round(r.h * 0.5)}px Inter, system-ui, sans-serif`) + r.h * 0.9
-    const pr = shapeBase('badge', { ...r, w: Math.max(r.w, Math.min(need, W * 0.5)) }, { label: text, fill, labelColor: labelColor ?? (isLight(fill) ? '#111827' : '#ffffff'), name: 'Badge' })
+    const wide = Math.max(r.w, Math.min(need, W * 0.5))
+    // a pill on the right half grows to the left, so it never runs off the edge
+    const px = r.x + r.w / 2 > W / 2 ? r.x - (wide - r.w) : r.x
+    const pr = shapeBase('badge', { ...r, x: px, w: wide }, { label: text, fill, labelColor: labelColor ?? (isLight(fill) ? '#111827' : '#ffffff'), name: 'Badge' })
     add(pr)
   }
   const play = (cx: number, cy: number, dia: number, style: 'dark' | 'accent' | 'glass' = 'dark') => {

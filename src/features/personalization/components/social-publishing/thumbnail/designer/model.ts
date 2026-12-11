@@ -412,12 +412,50 @@ export function contrastRatio(a: string, b: string): number | null {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
 }
 
-/** Text sits on the solid/gradient background or its own box. For picture backgrounds colour contrast is unknown. */
+type Rgba = [number, number, number, number]
+/** #hex, rgb() or rgba() as numbers; null for anything else (names, var(), gradients). */
+function parseCss(css: string | undefined): Rgba | null {
+  if (!css) return null
+  const c = css.trim()
+  const hx = hexToRgb(c)
+  if (hx) return [hx[0], hx[1], hx[2], 1]
+  const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)$/i.exec(c)
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null
+}
+const toHex = ([r, g, b]: [number, number, number]) => `#${[r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`
+const over = (top: Rgba, a: number, base: [number, number, number]): [number, number, number] => {
+  const t = top[3] * a
+  return [top[0] * t + base[0] * (1 - t), top[1] * t + base[1] * (1 - t), top[2] * t + base[2] * (1 - t)]
+}
+
+/**
+ * What a text layer really sits on: the page, then every card, panel or tint drawn under it, blended in order.
+ * A gradient gives two possible colours (its two ends). A picture under the text means the colour is unknown, so
+ * nothing is judged. Text with its own box is judged against the box.
+ */
 function backgroundSamples(p: DesignProject, l: TextLayer): string[] {
   if (l.box) return [l.box.color]
-  if (p.background.mode === 'solid') return [p.background.color]
-  if (p.background.mode === 'gradient') return [p.background.from, p.background.to]
-  return []
+  let bases: Array<[number, number, number]>
+  if (p.background.mode === 'solid') { const c = parseCss(p.background.color); bases = c ? [[c[0], c[1], c[2]]] : [] }
+  else if (p.background.mode === 'gradient') bases = [p.background.from, p.background.to].map(parseCss).filter((c): c is Rgba => !!c).map((c) => [c[0], c[1], c[2]] as [number, number, number])
+  else return []
+  if (!bases.length) return []
+  const cx = l.x + l.w / 2
+  const cy = l.y + l.h / 2
+  const at = p.layers.indexOf(l)
+  for (const u of p.layers.slice(0, at < 0 ? p.layers.length : at)) {
+    if (u.hidden || u.opacity <= 0.02) continue
+    if (cx < u.x || cx > u.x + u.w || cy < u.y || cy > u.y + u.h) continue
+    if (u.kind === 'image') return []
+    if (u.kind !== 'shape') continue
+    const stops = (u.gradient ? [u.gradient.from, u.gradient.to] : [u.fill]).map(parseCss)
+    if (stops.some((c) => !c)) continue
+    const cs = stops as Rgba[]
+    if (cs.every((c) => c[3] * u.opacity < 0.02)) continue
+    bases = bases.flatMap((b) => cs.map((c) => over(c, u.opacity, b)))
+    if (bases.length > 6) { const by = [...bases].sort((x, y) => luminance(x) - luminance(y)); bases = [by[0], by[by.length - 1]] } // only the extremes matter for the worst case
+  }
+  return bases.map(toHex)
 }
 
 // ---------------------------------------------------------------- platform safe zones

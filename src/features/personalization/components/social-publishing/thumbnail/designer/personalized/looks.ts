@@ -122,6 +122,7 @@ LOOKS['website-audit'] = (c) => {
     c.disc(cx + dia * 0.42, cy - dia * 0.45, nb, { fill: c.accent, name: `Audit number ${i + 1}` })
     c.label(String(i + 1), R_(cx + dia * 0.42 - nb / 2, cy - dia * 0.45 - nb * 0.28, nb, nb * 0.6), { align: 'center', color: '#111827', size: Math.round(nb * 0.62), font: 'sans', fontWeight: 900 })
   })
+  c.play(sc.x + sc.w * 0.52, sc.y + sc.h * 0.52, Math.round(S.h * 0.13), 'accent')
   if (c.want('presenter') || c.placeholders) bubble(c, 'presenter', S.x + S.w * 0.46, S.y + S.h * 0.76, Math.round(S.h * 0.4))
   c.logo(R_(c.m, S.y + S.h * 0.07, S.w * 0.18, S.h * 0.12), { plate: true })
   if (c.badge) c.pill(c.badge, R_(c.m, c.H * 0.2, c.W * 0.13, c.H * 0.065), c.accent, '#111827')
@@ -172,6 +173,7 @@ LOOKS['tutorial'] = (c) => {
   c.rect(R_(S.x + S.w * 0.46, S.y + S.h * 0.92, S.w * 0.5, S.h * 0.018), { fill: c.rgba('#ffffff', 0.25), radius: 0.5, name: 'Progress track' })
   c.rect(R_(S.x + S.w * 0.46, S.y + S.h * 0.92, S.w * 0.17, S.h * 0.018), { fill: c.accent, radius: 0.5, name: 'Progress' })
   if (c.want('presenter') || c.placeholders) bubble(c, 'presenter', S.x + S.w * 0.46, S.y + S.h * 0.74, Math.round(S.h * 0.34))
+  c.logo(R_(c.m, S.y + S.h * 0.05, S.w * 0.18, S.h * 0.1), { plate: true })
   if (c.badge) c.pill(c.badge, R_(c.m, c.H * 0.2, c.W * 0.13, c.H * 0.065), c.accent, '#111827')
   return zone(c, { head: R_(c.m, c.H * 0.3, c.W * 0.36, c.H * 0.34), sub: R_(c.m, c.H * 0.68, c.W * 0.27, c.H * 0.08) })
 }
@@ -217,7 +219,7 @@ LOOKS['thank-you'] = (c) => {
   c.label(c.headline, R_(card.x + card.w * 0.08, card.y + card.h * 0.12, card.w * 0.84, card.h * 0.52), { rotation: -4, color: '#065f46', font: 'hand', size: Math.round(S.h * 0.2), align: 'left', fontWeight: 700, strokeWidth: 0, shadow: null, lineHeight: 1.0 })
   c.label(c.subtitle, R_(card.x + card.w * 0.08, card.y + card.h * 0.7, card.w * 0.84, card.h * 0.18), { rotation: -4, color: '#0f766e', font: 'sans', size: Math.round(S.h * 0.05), align: 'left', fontWeight: 600, strokeWidth: 0, shadow: null })
   c.label('♥', R_(card.x + card.w * 0.8, card.y + card.h * 0.66, S.w * 0.1, S.h * 0.16), { rotation: -4, color: '#e11d48', font: 'sans', size: Math.round(S.h * 0.14), align: 'center', strokeWidth: 0, shadow: null })
-  if (c.want('presenter') || c.placeholders) bubble(c, 'presenter', S.x + S.w * 0.8, S.y + S.h * 0.52, Math.round(S.h * 0.6))
+  if (c.want('presenter') || c.placeholders) bubble(c, 'presenter', S.x + S.w * (c.tall ? 0.85 : 0.8), S.y + S.h * 0.52, Math.round(S.h * (c.tall ? 0.52 : 0.6)))
   c.play(S.x + S.w * 0.67, S.y + S.h * 0.86, Math.round(S.h * 0.12), 'dark')
   c.logo(R_(S.x + S.w * 0.74, S.y + S.h * 0.04, S.w * 0.2, S.h * 0.1), { plate: true })
 }
@@ -307,7 +309,7 @@ LOOKS['animated-presenter'] = (c) => {
 // ===================================================================== before / after family
 function compare(c: LookCtx, tilted: boolean) {
   const { S } = c
-  const frame = tilted ? sr(c, 0.04, 0.24, 0.92, 0.6) : sr(c, 0.05, 0.22, 0.9, 0.62)
+  const frame = c.tall ? (tilted ? sr(c, 0.04, 0.4, 0.92, 0.5) : sr(c, 0.05, 0.38, 0.9, 0.52)) : tilted ? sr(c, 0.04, 0.24, 0.92, 0.6) : sr(c, 0.05, 0.22, 0.9, 0.62)
   if (!tilted) {
     const half = R_(frame.x, frame.y, frame.w / 2, frame.h)
     c.want('before'); c.want('after')
@@ -333,10 +335,10 @@ function compare(c: LookCtx, tilted: boolean) {
     c.pill('BEFORE', R_(a.x + 4, a.y + a.h - c.H * 0.1, c.W * 0.12, c.H * 0.055), '#ef4444')
     c.pill('AFTER', R_(b.x + 4, b.y + b.h - c.H * 0.1, c.W * 0.12, c.H * 0.055), '#22c55e')
   }
-  c.head(R_(c.m, c.H * (c.tall ? 0.02 : 0.035), c.W - c.m * 2 - c.W * 0.14, c.H * (c.tall ? 0.12 : 0.15)))
-  c.sub(R_(c.m, S.y + S.h * 0.9, c.W * 0.55, c.H * 0.07))
+  c.head(R_(c.m, c.H * (c.tall ? 0.05 : 0.05), c.W - c.m * 2 - c.W * (c.tall ? 0.24 : 0.14), c.H * (c.tall ? 0.12 : 0.13)))
+  c.sub(R_(c.m, S.y + S.h * (c.tall ? 0.93 : 0.86), c.W * 0.5, c.H * 0.065))
   c.play(c.W - c.m - Math.round(c.H * 0.055), c.H * 0.1, Math.round(c.H * 0.11), 'accent')
-  c.logo(R_(c.W - c.m - c.W * 0.2, S.y + S.h * 0.9, c.W * 0.14, c.H * 0.08))
+  c.logo(R_(c.W * 0.6, S.y + S.h * (c.tall ? 0.93 : 0.86), c.W * 0.12, c.H * 0.07))
 }
 LOOKS['before-after'] = (c) => { c.bg({ angle: 90 }); compare(c, false) }
 LOOKS['case-study'] = (c) => { c.bg({ angle: 45 }); compare(c, true) }
@@ -438,7 +440,7 @@ LOOKS['restaurant'] = (c) => {
   if (c.subtitle) c.label(c.subtitle, R_(plate.x + plate.w * 0.1, plate.y + plate.h * 0.72, plate.w * 0.8, plate.h * 0.16), { color: c.accent, font: 'hand', size: Math.round(S.h * 0.08), align: 'center', fontWeight: 700, strokeWidth: 0, shadow: null })
   c.logo(R_(S.x + S.w * 0.4, S.y + S.h * 0.04, S.w * 0.2, S.h * 0.12), { plate: true })
   c.play(S.x + S.w * 0.5, S.y + S.h * 0.88, Math.round(S.h * 0.11), 'glass')
-  if (c.has('presenter')) bubble(c, 'presenter', S.x + S.w * 0.86, S.y + S.h * 0.8, Math.round(S.h * 0.2))
+  if (c.has('presenter')) bubble(c, 'presenter', S.x + S.w * 0.86, S.y + S.h * 0.66, Math.round(S.h * 0.2))
 }
 LOOKS['automotive'] = (c) => {
   c.bg({ angle: 90 })
@@ -450,7 +452,7 @@ LOOKS['automotive'] = (c) => {
   c.rect({ ...R_(S.x - S.w * 0.05, S.y + S.h * 0.71, S.w * 0.38, S.h * 0.015), rotation: -10 }, { fill: c.accent, name: 'Speed stripe' })
   c.logo(R_(S.x + S.w * 0.78, S.y + S.h * 0.06, S.w * 0.17, S.h * 0.12), { plate: true })
   if (c.badge) c.pill(c.badge, R_(c.m, S.y + S.h * 0.08, S.w * 0.13, S.h * 0.075), c.accent, '#18181b')
-  if (c.has('presenter')) bubble(c, 'presenter', S.x + S.w * 0.88, S.y + S.h * 0.8, Math.round(S.h * 0.26))
+  if (c.has('presenter')) bubble(c, 'presenter', S.x + S.w * 0.88, S.y + S.h * 0.66, Math.round(S.h * 0.26))
   c.play(S.x + S.w * 0.7, S.y + S.h * 0.5, Math.round(S.h * 0.15), 'accent')
   return zone(c, { head: R_(c.m, c.H * 0.2, c.W * 0.5, c.H * 0.34), sub: R_(c.m, c.H * 0.8, c.W * 0.5, c.H * 0.08) })
 }
