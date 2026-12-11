@@ -403,7 +403,7 @@ function UploadZone({
     <div>
       {onUrl && (
         <div style={{ marginBottom: 8 }}>
-          <input
+          <input data-help="paste a url"
             type="text"
             value={urlValue}
             onChange={(e) => setUrlValue(e.target.value)}
@@ -421,7 +421,7 @@ function UploadZone({
             }}
           />
           {urlValue.trim() && (
-            <button
+            <button data-help="add url"
               type="button"
               onClick={handleUrlSubmit}
               className="mt-1.5 rounded-[8px] text-[10px] font-extrabold uppercase tracking-wide"
@@ -1588,7 +1588,7 @@ export default function PersonalizationModal() {
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {/* Prompt-only sources (other than a studio's Personalize button) have no Simple Mode, so no toggle. */}
             {guidedApiAvailable && hasGuidedWizard && (
-              <button
+              <button data-help={viewMode === 'simple' ? 'advanced editing' : 'simple mode'}
                 type="button"
                 onClick={() => setViewMode(viewMode === 'simple' ? 'advanced' : 'simple')}
                 disabled={personalizationInProgress}
@@ -1606,7 +1606,7 @@ export default function PersonalizationModal() {
                 <span className="sr-only sm:not-sr-only">{viewMode === 'simple' ? 'Advanced Editing' : 'Simple Mode'}</span>
               </button>
             )}
-            <button
+            <button data-help={isFullscreen ? 'exit fullscreen' : 'expand to fullscreen'}
               type="button"
               onClick={() => setIsFullscreen((prev) => !prev)}
               className="w-[38px] h-[38px] border-0 rounded-[10px] text-[18px] flex items-center justify-center transition-colors flex-shrink-0"
@@ -1977,7 +1977,7 @@ export function ResultView(props: any) {
       </div>
       <div className="flex gap-2 border-b border-white/10 pb-px">
         {[...(result.type === 'prompt' ? ['prompt'] : result.type === 'image' ? ['prompt', 'images'] : ['prompt', 'videos']), ...(emailTokens.length ? ['email'] : [])].map((tab: string) => (
-          <button
+          <button data-help={`${tab} tab`}
             key={tab}
             onClick={() => setResultTab(tab)}
             className={classNames('px-4 py-2 text-sm font-medium transition-colors', resultTab === tab ? 'text-primary' : 'text-white/50 hover:text-white/80')}
@@ -2080,7 +2080,7 @@ export function ResultView(props: any) {
             <button onClick={download} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               <Download size={14} /> Download
             </button>
-            <button data-testid="get-share-link" onClick={getShareLink} disabled={share.busy} title="Creates a public page for this video. Nothing is published until you click." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-60">
+            <button data-help="get share link" data-testid="get-share-link" onClick={getShareLink} disabled={share.busy} title="Creates a public page for this video. Nothing is published until you click." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-60">
               {share.busy ? 'Creating link…' : share.url ? 'Link ready' : 'Get share link'}
             </button>
             {/* Video Studio needs a stored video and a presenter photo (not a
@@ -2985,7 +2985,7 @@ function ConfigurationView(props: any) {
                   fontSize: 12,
                 }}
               />
-              <button
+              <button data-help="find my brand"
                 type="button"
                 id="find-my-brand-submit"
                 data-testid="find-my-brand-submit"
@@ -3396,7 +3396,7 @@ function ConfigurationView(props: any) {
                           />
                         )}
                         {!isAnonymous && (
-                          <button
+                          <button data-help="save lead"
                             type="button"
                             disabled={leadSaveState[business.id] === 'saving'}
                             onClick={(e) => { e.stopPropagation(); void handleSaveLead(business) }}
@@ -3412,7 +3412,7 @@ function ConfigurationView(props: any) {
                             {leadSaveState[business.id] === 'saved' ? 'Saved ✓' : leadSaveState[business.id] === 'error' ? 'Save failed' : leadSaveState[business.id] === 'saving' ? 'Saving…' : 'Save Lead'}
                           </button>
                         )}
-                        <button
+                        <button data-help="use this business"
                           type="button"
                           onClick={(e) => { e.stopPropagation(); void handleSelectBusiness(business) }}
                           className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
@@ -3482,7 +3482,7 @@ function ConfigurationView(props: any) {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                         <div style={{ flex: 1, minWidth: 160 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                            <button
+                            <button data-help={lead.starred ? 'unstar lead' : 'star lead'}
                               type="button"
                               aria-label={lead.starred ? 'Unstar lead' : 'Star lead'}
                               onClick={() => {
@@ -3637,7 +3637,7 @@ function ConfigurationView(props: any) {
                 )}
                 <div>
                   <label style={{ display: 'block', marginBottom: 4, color: C.muted, fontSize: 10 }}>Website</label>
-                  <input
+                  <input data-help="their website"
                     type="text"
                     value={clientForm.website || ''}
                     onChange={(e) => updateClientForm({ ...clientForm, website: e.target.value })}
@@ -3674,7 +3674,7 @@ function ConfigurationView(props: any) {
               </div>
               <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {!isAnonymous && (
-                  <button
+                  <button data-help="research business"
                     type="button"
                     onClick={() => researchBusiness()}
                     disabled={businessResearch.status === 'researching'}
@@ -3802,7 +3802,7 @@ function ConfigurationView(props: any) {
                         color: C.text,
                       }}
                     >
-                      <button
+                      <button data-help="saved client"
                         type="button"
                         onClick={() => useSavedClient(c.id)}
                         aria-pressed={isSelected}
@@ -3861,7 +3861,7 @@ function ConfigurationView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 12 }}>
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
-              <button
+              <button data-help="find business assets"
                 type="button"
                 onClick={() => discoverAssets(clientForm.website)}
                 disabled={!clientForm.website || discoveryStatus === 'discovering'}
@@ -4135,7 +4135,7 @@ function ConfigurationView(props: any) {
                 'Logo'
               )}
               {onEditLibrary && assets.primaryLogo?.uploadStatus === 'ready' && isImageEditSupported(assets.primaryLogo) && (
-                <button
+                <button data-help="edit with ai"
                   type="button"
                   onClick={() => onEditLibrary(assets.primaryLogo)}
                   className="absolute left-1 bottom-1 z-20 rounded-md px-1.5 py-1 text-[7px] font-black uppercase"
@@ -4397,7 +4397,7 @@ function ConfigurationView(props: any) {
                 'First Frame'
               )}
                 {onEditLibrary && assets.firstFrame?.uploadStatus === 'ready' && isImageEditSupported(assets.firstFrame) && (
-                <button
+                <button data-help="edit with ai"
                   type="button"
                   onClick={() => onEditLibrary(assets.firstFrame)}
                   className="absolute left-1 bottom-1 z-20 rounded-md px-1.5 py-1 text-[7px] font-black uppercase"
@@ -4501,7 +4501,7 @@ function ConfigurationView(props: any) {
                 'Last Frame/CTA'
               )}
               {onEditLibrary && assets.lastFrame?.uploadStatus === 'ready' && isImageEditSupported(assets.lastFrame) && (
-                <button
+                <button data-help="edit with ai"
                   type="button"
                   onClick={() => onEditLibrary(assets.lastFrame)}
                   className="absolute left-1 bottom-1 z-20 rounded-md px-1.5 py-1 text-[7px] font-black uppercase"
@@ -4567,7 +4567,7 @@ function ConfigurationView(props: any) {
               { key: 'products', label: 'Products' },
               { key: 'brandReferences', label: 'Brand' },
             ] as const).map(({ key, label }) => (
-              <button
+              <button data-help={`${label.toLowerCase()} library`}
                 key={key}
                 type="button"
                 onClick={() => setSavedAssetLibraryTab(key)}
@@ -4626,7 +4626,7 @@ function ConfigurationView(props: any) {
                    }}
                  >
                    {/* Clicking adds the saved asset to this project (once). */}
-                   <button
+                   <button data-help="add saved picture"
                      type="button"
                      data-testid="pz-saved-asset-add"
                      disabled={isAssetInCurrentJob(asset, assets)}
@@ -4714,7 +4714,7 @@ function ConfigurationView(props: any) {
                   server refuses them, so the UI does not surface them at all. */}
               {!isAnonymous && (
                 <>
-                  <button
+                  <button data-help="analyze with go vision"
                     type="button"
                     onClick={analyzeDiscoveredAssets}
                     disabled={visionStatus === 'analyzing'}
@@ -4748,7 +4748,7 @@ function ConfigurationView(props: any) {
                       ? `Preparing ${batchVideoReady.current}/${batchVideoReady.total}…`
                       : '✨ Make Selected Video Ready'}
                   </button>
-                  <button
+                  <button data-help="add all cutouts to assets"
                     type="button"
                     onClick={() => {
                       const idSet = new Set(cutoutIds)
@@ -4993,7 +4993,7 @@ function ConfigurationView(props: any) {
           </div>
           <div className="prompt-box" style={{ minHeight: 150, border: `1px solid ${C.border}`, borderRadius: 12, background: C.field, padding: 14 }}>
             <h4 style={{ margin: '0 0 9px', fontSize: 11, textTransform: 'uppercase' }}>Personalized Prompt</h4>
-            <textarea
+            <textarea data-help="personalized prompt"
               value={promptState.edited || promptState.personalized}
               onChange={(e) => updatePersonalizedPrompt(e.target.value)}
               rows={6}
@@ -5024,7 +5024,7 @@ function ConfigurationView(props: any) {
             >
               Regenerate
             </button>
-            <button
+            <button data-help="copy"
               onClick={handleCopyPrompt}
               disabled={!promptState.personalized && !promptState.edited}
               className="rounded-[9px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
@@ -5061,7 +5061,7 @@ function ConfigurationView(props: any) {
             {outputOptions.map(({ key, label, description }: any) => {
               const active = outputType === key
               return (
-                <button
+                <button data-help={`${key} output`}
                   key={key}
                   onClick={() => setOutputType(key)}
                   className="text-left p-4 rounded-[12px] border relative"
@@ -5097,7 +5097,7 @@ function ConfigurationView(props: any) {
               { id: 'browser', label: 'Create without AI', note: 'Free · no credits. Your overlays, text and assets are rendered on the video you chose, in this browser.' },
               { id: 'ai', label: 'Generate with AI', note: 'Uses credits. Changes the people or scenes in the video (face, full body, recreate, complete).' },
             ] as const).map((o) => (
-              <button
+              <button data-help={o.id === 'browser' ? 'create without ai' : 'generate with ai method'}
                 key={o.id}
                 type="button"
                 data-testid={`pz-method-${o.id}`}
@@ -5123,7 +5123,7 @@ function ConfigurationView(props: any) {
               const isUnavailable = !active && isModeUnavailable(m.key, assets, capabilities)
               return (
                 <div key={m.key} className="flex flex-col" style={{ gap: 6 }}>
-                <button
+                <button data-help={m.label.toLowerCase()}
                   onClick={() => setMode(m.key)}
                   disabled={isUnavailable}
                   aria-pressed={active}
@@ -5221,7 +5221,7 @@ function ConfigurationView(props: any) {
         {mode === 'full_body' && ctxPreviewSettings && ctxPreviewSettings.durationInFrames > RECAST_MAX_SECONDS * ctxPreviewSettings.fps && (
           <div data-testid="pz-full-body-too-long" style={{ color: '#f59e0b', fontSize: 11, margin: '8px 0' }}>
             Full presenter makes clips up to {RECAST_MAX_SECONDS} s, but the preview is {Math.round(ctxPreviewSettings.durationInFrames / ctxPreviewSettings.fps)} s; layers after {RECAST_MAX_SECONDS} s would be cut.{' '}
-            <button
+            <button data-help="trim preview"
               type="button"
               className="underline"
               onClick={() => ctxUpdatePreviewComposition?.({ durationInFrames: RECAST_MAX_SECONDS * ctxPreviewSettings.fps })}
@@ -5243,7 +5243,7 @@ function ConfigurationView(props: any) {
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Aspect Ratio</label>
                 {/* One aspect ratio for the preview, the AI run and the final
                     file (the preview's own setting used to override this). */}
-                <select
+                <select aria-label="Aspect ratio"
                   value={
                     (ctxPreviewSettings && capabilities.aspectRatioOptions.includes(ctxPreviewSettings.aspectRatio) ? ctxPreviewSettings.aspectRatio : '') ||
                     genOptions?.aspectRatio || source.aspectRatio || capabilities.aspectRatioOptions[0] || ''
@@ -5271,7 +5271,7 @@ function ConfigurationView(props: any) {
             {capabilities.resolutionOptions.length > 0 && (
               <div>
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Resolution</label>
-                <select
+                <select aria-label="Resolution"
                   disabled={modelSetsQuality}
                   title={modelSetsQuality ? 'Set by the face-swap / recast model' : undefined}
                   value={genOptions?.resolution || ''}
@@ -5289,7 +5289,7 @@ function ConfigurationView(props: any) {
             {capabilities.qualityOptions.length > 0 && (
               <div>
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Quality</label>
-                <select
+                <select aria-label="Quality"
                   disabled={modelSetsQuality}
                   title={modelSetsQuality ? 'Set by the face-swap / recast model' : undefined}
                   value={genOptions?.quality || ''}
@@ -5307,7 +5307,7 @@ function ConfigurationView(props: any) {
             {capabilities.durationOptions.length > 0 && (
               <div>
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Duration</label>
-                <select
+                <select aria-label="Duration"
                   value={genOptions?.duration || source.duration || ''}
                   onChange={(e) => {
                     const seconds = e.target.value ? parseInt(e.target.value) : undefined
@@ -5334,7 +5334,7 @@ function ConfigurationView(props: any) {
             {mode === 'full_body' && (
             <div className="flex flex-col justify-end gap-1">
               <label className="flex items-center gap-2 cursor-pointer text-xs" style={{ color: C.muted }}>
-                <input
+                <input data-help="keep the original sound"
                   type="checkbox"
                   checked={genOptions?.preserveAudio ?? true}
                   onChange={(e) => updateGenOptions({ ...genOptions, preserveAudio: e.target.checked })}
@@ -5355,7 +5355,7 @@ function ConfigurationView(props: any) {
         )}
         {mode && ['face_only', 'full_body', 'replace_face', 'replace_person'].includes(mode) && (
           <label data-pz-focus="consent" className="flex gap-2 items-center pt-[18px] text-[11px]" style={{ color: 'rgba(255,255,255,.72)' }}>
-            <input
+            <input data-help="likeness permission"
               type="checkbox"
               checked={genOptions?.consentGiven ?? false}
               onChange={(e) => updateGenOptions({ ...genOptions, consentGiven: e.target.checked })}
