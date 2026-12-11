@@ -24,9 +24,20 @@ export function useImageSimilarity(
 ): void {
   const cache = useRef(new Map<string, Fingerprint | null>())
   const inFlight = useRef(new Set<string>())
+  // One queue and one pool for the whole life of the hook. The asset list changes while photos are still downloading
+  // (incremental results, selections), and every change re-runs the effect: a pool started per run would add two more
+  // downloads each time and keep working through a stale queue.
+  const queue = useRef<string[]>([])
+  const queued = useRef(new Set<string>())
+  const active = useRef(0)
+  const usableRef = useRef<DiscoveredAsset[]>([])
+  const setAssetsRef = useRef(setAssets)
+  setAssetsRef.current = setAssets
   const alive = useRef(true)
   const ctl = useRef<AbortController | null>(null)
   const { paused = false, anonymous = false } = options
+  const anonymousRef = useRef(anonymous)
+  anonymousRef.current = anonymous
 
   useEffect(() => {
     alive.current = true
@@ -36,12 +47,12 @@ export function useImageSimilarity(
 
   useEffect(() => {
     if (paused) return
-    const usable = assets.filter((a) => !a.rejected && addressOf(a) && /^(https?:|data:)/i.test(addressOf(a))).slice(0, MAX_PHOTOS)
 
     const apply = () => {
       if (!alive.current) return
+      const usable = usableRef.current
       const marks = findSimilar(usable.map((a) => ({ id: a.id, fp: cache.current.get(addressOf(a)) ?? undefined })))
-      setAssets((prev) => {
+      setAssetsRef.current((prev) => {
         let changed = false
         const next = prev.map((a) => {
           const m = marks.get(a.id)
@@ -55,25 +66,37 @@ export function useImageSimilarity(
       })
     }
 
-    const todo = usable.filter((a) => !cache.current.has(addressOf(a)) && !inFlight.current.has(addressOf(a)))
-    if (todo.length === 0) { apply(); return }
-    const controller = ctl.current
-    if (!controller) return
-    let cursor = 0
-    const worker = async () => {
-      while (cursor < todo.length && !controller.signal.aborted) {
-        const asset = todo[cursor++]
-        const url = addressOf(asset)
+    // Starts workers up to the shared limit; each one hands over to the next address when it finishes.
+    const pump = () => {
+      const controller = ctl.current
+      if (!controller) return
+      while (active.current < MAX_PARALLEL && queue.current.length > 0 && !controller.signal.aborted) {
+        const url = queue.current.shift() as string
+        queued.current.delete(url)
+        if (cache.current.has(url) || inFlight.current.has(url)) continue
+        active.current += 1
         inFlight.current.add(url)
-        try {
-          const blob = await loadImageBlob(url, { signal: controller.signal, anonymous })
-          cache.current.set(url, await fingerprintBlob(blob))
-        } catch {
-          if (!controller.signal.aborted) cache.current.set(url, null) // unreadable: never matched, not retried
-        } finally { inFlight.current.delete(url) }
-        apply()
+        void (async () => {
+          try {
+            const blob = await loadImageBlob(url, { signal: controller.signal, anonymous: anonymousRef.current })
+            cache.current.set(url, await fingerprintBlob(blob))
+          } catch {
+            if (!controller.signal.aborted) cache.current.set(url, null) // unreadable: never matched, not retried
+          } finally { inFlight.current.delete(url); active.current -= 1 }
+          apply()
+          pump()
+        })()
       }
     }
-    void Promise.all(Array.from({ length: Math.min(MAX_PARALLEL, todo.length) }, worker))
-  }, [assets, paused, anonymous, setAssets])
+
+    usableRef.current = assets.filter((a) => !a.rejected && addressOf(a) && /^(https?:|data:)/i.test(addressOf(a))).slice(0, MAX_PHOTOS)
+    for (const a of usableRef.current) {
+      const url = addressOf(a)
+      if (cache.current.has(url) || inFlight.current.has(url) || queued.current.has(url)) continue
+      queue.current.push(url)
+      queued.current.add(url)
+    }
+    apply()
+    pump()
+  }, [assets, paused])
 }

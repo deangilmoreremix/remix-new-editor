@@ -14,6 +14,7 @@ vi.mock('../imageFingerprint', () => ({
 }))
 
 import { useImageSimilarity } from '../useImageSimilarity'
+import { loadImageBlob } from '../backgroundRemoval/loadImageBlob'
 
 const asset = (id: string): DiscoveredAsset => ({
   id, sourceUrl: `https://s.test/${id}.png`, previewUrl: `https://s.test/${id}.png`, sourceType: 'website', category: 'product',
@@ -42,5 +43,33 @@ describe('useImageSimilarity', () => {
     render(<Harness initial={[asset('a'), asset('b')]} paused />)
     await act(async () => { await new Promise((r) => setTimeout(r, 30)) })
     expect(latest.every((x) => !x.similarTo)).toBe(true)
+  })
+  it('never runs more than two downloads at once, even when the list changes while photos are still loading', async () => {
+    let running = 0, peak = 0
+    const waiting: Array<() => void> = []
+    const seen: string[] = []
+    vi.mocked(loadImageBlob).mockImplementation((async (url: string) => {
+      seen.push(url); running += 1; peak = Math.max(peak, running)
+      await new Promise<void>((r) => waiting.push(r))
+      running -= 1
+      return { url }
+    }) as never)
+    let push: (list: DiscoveredAsset[]) => void = () => {}
+    function Grow() {
+      const [assets, setAssets] = useState<DiscoveredAsset[]>([asset('a'), asset('b')])
+      push = setAssets
+      useImageSimilarity(assets, setAssets)
+      return null
+    }
+    render(<Grow />)
+    await act(async () => { await new Promise((r) => setTimeout(r, 10)) })
+    await act(async () => { push([asset('a'), asset('b'), asset('c')]) })
+    await act(async () => { push([asset('a'), asset('b'), asset('c'), asset('d')]) })
+    await act(async () => { await new Promise((r) => setTimeout(r, 10)) })
+    expect(peak).toBe(2)
+    // Let everything finish: each photo is downloaded exactly once.
+    for (let i = 0; i < 20; i++) { await act(async () => { waiting.splice(0).forEach((r) => r()); await new Promise((r) => setTimeout(r, 5)) }) }
+    expect(peak).toBe(2)
+    expect([...seen].sort()).toEqual(['https://s.test/a.png', 'https://s.test/b.png', 'https://s.test/c.png', 'https://s.test/d.png'])
   })
 })

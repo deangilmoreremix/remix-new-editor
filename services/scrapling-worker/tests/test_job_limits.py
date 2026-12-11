@@ -51,6 +51,21 @@ def test_timeout_stops_the_crawl_and_keeps_partial(monkeypatch):
     assert "j1" not in worker.CRAWLERS
 
 
+def test_a_timeout_before_the_first_progress_update_still_gives_a_valid_status(monkeypatch):
+    """No partial result exists yet, so the stored result is built whole: the status reply must validate instead of failing with a 500."""
+    monkeypatch.setenv("BEAM_DISCOVERY_SECRET", "s")
+    monkeypatch.setattr(worker, "max_job_seconds", lambda: 0.05)
+    worker.JOBS.clear(); worker.CRAWLERS.clear()
+    worker.CRAWLERS["j2"] = SlowCrawler()
+    worker.JOBS["j2"] = {"status": "pending"}  # no progress update ever stored a result
+    asyncio.run(worker._run_crawl("j2", "https://a.example/"))
+    r = TestClient(worker.app).get("/discover/status", params={"job_id": "j2"}, headers={"x-internal-service-token": "s"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "error" and "time limit" in body["error"]
+    assert body["result"]["job_id"] == "j2" and body["result"]["depth"] == "deep" and body["result"]["status"] == "error"
+
+
 def test_usage_endpoint_needs_the_token(monkeypatch):
     monkeypatch.setenv("BEAM_DISCOVERY_SECRET", "s")
     client = TestClient(worker.app)

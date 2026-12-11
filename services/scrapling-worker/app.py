@@ -434,7 +434,12 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         except asyncio.TimeoutError:
             crawler.cancel()
             USAGE["jobs_timed_out"] += 1
-            kept = job.get("result") or {}
+            # A crawl can time out before the first progress update, so there may be nothing stored yet. The stored result is
+            # read back as a full DiscoveryResponse, so it always carries the required fields.
+            kept = job.get("result") or DiscoveryResponse(
+                job_id=job_id, status="error", depth=crawler.config.depth,
+                duration_ms=int((time.monotonic() - start) * 1000),
+            ).model_dump()
             kept = {**kept, "status": "error", "error": "Stopped at the time limit; the pages read so far are kept."}
             if job["status"] != "cancelled":
                 job["status"] = "error"
