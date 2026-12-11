@@ -5,7 +5,7 @@ const h = vi.hoisted(() => ({ load: vi.fn(), crop: vi.fn() }))
 vi.mock('../backgroundRemoval/loadImageBlob', () => ({ loadImageBlob: h.load }))
 vi.mock('../imageFit', () => ({ cropToAspect: h.crop }))
 
-import { cropAssetToAspect, CROP_MAX_SIDE } from '../cropAsset'
+import { cropAssetToAspect, cropSourceUrl, CROP_MAX_SIDE } from '../cropAsset'
 
 beforeEach(() => { h.load.mockReset(); h.crop.mockReset(); h.crop.mockResolvedValue('data:image/jpeg;base64,CROPPED') })
 
@@ -38,5 +38,31 @@ describe('cropAssetToAspect', () => {
   it('passes a failure on, so the viewer can say so', async () => {
     h.load.mockRejectedValue(new Error('This image could not be downloaded.'))
     await expect(cropAssetToAspect('https://shop.example/a.jpg', '4:5')).rejects.toThrow(/could not be downloaded/)
+  })
+})
+
+describe('cropAssetToAspect and a caller that gave up', () => {
+  it('saves nothing when the caller aborted while the photo was loading', async () => {
+    const ctl = new AbortController()
+    h.load.mockImplementation(async () => { ctl.abort(); return new Blob(['x'], { type: 'image/jpeg' }) })
+    await expect(cropAssetToAspect('https://shop.example/a.jpg', '9:16', { signal: ctl.signal })).rejects.toBeTruthy()
+    expect(h.crop).not.toHaveBeenCalled()
+  })
+  it('does not start when the caller had already aborted', async () => {
+    const ctl = new AbortController(); ctl.abort()
+    await expect(cropAssetToAspect('data:image/png;base64,AAAA', '9:16', { signal: ctl.signal })).rejects.toBeTruthy()
+    expect(h.crop).not.toHaveBeenCalled()
+  })
+})
+
+describe('cropSourceUrl', () => {
+  const base = { previewUrl: 'https://shop.example/a.jpg' }
+  it('starts a first crop from the picture shown now', () => {
+    expect(cropSourceUrl(base)).toBe('https://shop.example/a.jpg')
+    expect(cropSourceUrl({ ...base, editedDataUrl: 'data:image/png;base64,EDIT' })).toBe('data:image/png;base64,EDIT')
+  })
+  it('starts a second crop from the untouched original, not from the earlier crop', () => {
+    expect(cropSourceUrl({ ...base, originalPreviewUrl: 'https://shop.example/orig.jpg', editedDataUrl: 'data:image/jpeg;base64,CROP', editMetadata: { operation: 'crop' } }))
+      .toBe('https://shop.example/orig.jpg')
   })
 })

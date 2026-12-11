@@ -118,7 +118,7 @@ import { imageLoadsInBrowser } from './imageLoadProbe'
 import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
-import { cropAssetToAspect } from './cropAsset'
+import { cropAssetToAspect, cropSourceUrl } from './cropAsset'
 import { useImageSimilarity } from './useImageSimilarity'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
@@ -4322,11 +4322,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const cropDiscoveredAsset = useCallback(async (id: string): Promise<void> => {
     const asset = discoveredAssetsLatest.current.find((a) => a.id === id)
     if (!asset) return
-    const source = asset.editedDataUrl || asset.previewUrl
-    const cropped = await cropAssetToAspect(source, previewSettingsRef.current.aspectRatio, {
+    const wasCropped = asset.editMetadata?.operation === 'crop'
+    const cropped = await cropAssetToAspect(cropSourceUrl(asset), previewSettingsRef.current.aspectRatio, {
       anonymous: access === 'anonymous',
       transparent: Boolean(asset.hasTransparency),
     })
+    if (!cropped && wasCropped) {
+      // The untouched original already has the new shape, so the earlier crop is simply taken back.
+      setDiscoveredAssetsState((prev) => prev.map((a) => (a.id === id
+        ? { ...a, editedDataUrl: undefined, edited: false, editMetadata: undefined, showOriginal: false }
+        : a)))
+      return
+    }
     if (!cropped) throw new Error("This photo already has the video's shape.")
     // Same fields an edit uses, so the tile shows it as edited and Restore Original works. Automatic background removal
     // leaves an edited photo alone, and the untouched picture stays reachable as the original.
