@@ -228,6 +228,9 @@ async def discover(req: DiscoverAssetsRequest):
     owner = _running_owner(key)
     if owner is not None:
         ALIASES[job_id] = owner
+        # Remember whose crawl this request shares, so after a restart its status can say "interrupted" and a repeat of this request
+        # resumes the owner's checkpoint instead of finding nothing.
+        durable_checkpoint.save_checkpoint(job_id, {"alias_of": owner, "website_url": str(req.website_url), "pages_crawled": int(JOBS[owner].get("pages_completed", 0))})
         shared = JOBS[owner]
         return JobStatusResponse(
             job_id=job_id, status=shared["status"], progress=shared.get("progress", 0.0),
@@ -249,6 +252,12 @@ async def discover(req: DiscoverAssetsRequest):
             headers={"Retry-After": str(RETRY_AFTER_SECONDS)},
         )
 
+    # A request that shared another's crawl before a restart resumes from that crawl's checkpoint.
+    checkpoint_key = job_id
+    alias_record = await asyncio.to_thread(durable_checkpoint.load_checkpoint, job_id)
+    if isinstance(alias_record, dict) and isinstance(alias_record.get("alias_of"), str) and alias_record["alias_of"]:
+        checkpoint_key = alias_record["alias_of"]
+
     config = CrawlConfig(
         max_pages=effective_max_pages(req),
         max_assets=req.max_assets,
@@ -258,7 +267,7 @@ async def discover(req: DiscoverAssetsRequest):
         include_assets=req.include_assets,
         cache_reuse=req.cache_reuse,
         checkpoint_dir=CHECKPOINT_DIR,
-        job_id=job_id,
+        job_id=checkpoint_key,
         include_sections=[x.lower().strip('/ ') and '/' + x.lower().strip('/ ') for x in req.include_sections],
         exclude_sections=[x.lower().strip('/ ') and '/' + x.lower().strip('/ ') for x in req.exclude_sections],
     )
@@ -300,6 +309,10 @@ async def discover_status(job_id: str):
         # job id to /discover again resumes from it instead of starting over.
         checkpoint = await asyncio.to_thread(durable_checkpoint.load_checkpoint, job_id)
         if checkpoint is not None:
+            if isinstance(checkpoint.get("alias_of"), str):
+                # This request shared another's crawl before the restart: the pages read so far are on that crawl's checkpoint.
+                owner_checkpoint = await asyncio.to_thread(durable_checkpoint.load_checkpoint, checkpoint["alias_of"])
+                checkpoint = owner_checkpoint if isinstance(owner_checkpoint, dict) else checkpoint
             return JobStatusResponse(
                 job_id=job_id,
                 status="interrupted",
@@ -401,7 +414,7 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
     USAGE["jobs_started"] += 1
     try:
         try:
-            result = await asyncio.wait_for(crawler.crawl(website_url, job_id=job_id), timeout=max_job_seconds())
+            result = await asyncio.wait_for(crawler.crawl(website_url, job_id=getattr(crawler.config, "job_id", None) or job_id), timeout=max_job_seconds())
         except asyncio.TimeoutError:
             crawler.cancel()
             USAGE["jobs_timed_out"] += 1

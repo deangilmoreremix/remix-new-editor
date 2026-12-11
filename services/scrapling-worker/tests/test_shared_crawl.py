@@ -119,3 +119,28 @@ def test_a_page_limit_the_caller_gives_is_the_whole_budget_and_depth_only_sets_t
         assert client.post("/discover", json=body("two", max_pages=3), headers=HEADERS).json()["shared_crawl"] is False
         assert client.post("/discover", json=body("three", max_pages=2), headers=HEADERS).json()["shared_crawl"] is True
         assert worker.CRAWLERS["one"].config.max_pages == 2
+
+
+def test_a_request_that_shared_a_crawl_is_remembered_so_it_can_recover_after_a_restart(monkeypatch):
+    saved = {}
+    monkeypatch.setattr(worker.durable_checkpoint, "save_checkpoint", lambda job_id, data: saved.__setitem__(job_id, data))
+    with TestClient(worker.app) as client:
+        client.post("/discover", json=body("one"), headers=HEADERS)
+        client.post("/discover", json=body("two"), headers=HEADERS)
+    assert saved["two"]["alias_of"] == "one"
+
+
+def test_after_a_restart_the_shared_request_is_interrupted_not_missing_and_resumes_the_owners_checkpoint(monkeypatch):
+    records = {"two": {"alias_of": "one", "website_url": "https://shop.example/"}, "one": {"pages_crawled": 5}}
+    monkeypatch.setattr(worker.durable_checkpoint, "load_checkpoint", lambda job_id: records.get(job_id))
+    monkeypatch.setattr(worker.durable_checkpoint, "save_checkpoint", lambda job_id, data: None)
+    with TestClient(worker.app) as client:
+        s = client.get("/discover/status", params={"job_id": "two"}, headers=HEADERS)
+        assert s.status_code == 200
+        assert s.json()["status"] == "interrupted" and s.json()["checkpoint_available"] is True and s.json()["pages_completed"] == 5
+        # Posting it again starts a crawl that resumes the owner's checkpoint.
+        client.post("/discover", json=body("two"), headers=HEADERS)
+        assert worker.CRAWLERS["two"].config.job_id == "one"
+        # A request with no alias record keeps its own checkpoint key.
+        client.post("/discover", json=body("plain", "https://other.example/"), headers=HEADERS)
+        assert worker.CRAWLERS["plain"].config.job_id == "plain"

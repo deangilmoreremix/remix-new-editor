@@ -451,6 +451,9 @@ export async function POST(req: NextRequest) {
             categories: rawCategories,
             profileSections: rawProfileSections,
             includeAssets: rawIncludeAssets,
+            // Kept so a crawl resumed after a worker restart stays inside the paths the caller asked for.
+            includeSections: rawInclude,
+            excludeSections: rawExclude,
           },
         })).catch((persistErr) => {
           console.error('[discover-assets] Failed to persist Beam job id:', persistErr)

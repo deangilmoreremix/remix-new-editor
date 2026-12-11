@@ -89,6 +89,8 @@ export async function GET(req: NextRequest) {
             categories: Array.isArray(telemetry?.['categories']) ? (telemetry['categories'] as string[]) : undefined,
             profile_sections: Array.isArray(telemetry?.['profileSections']) ? (telemetry['profileSections'] as string[]) : undefined,
             include_assets: telemetry?.['includeAssets'] === false ? false : undefined,
+            include_sections: Array.isArray(telemetry?.['includeSections']) ? (telemetry['includeSections'] as string[]) : undefined,
+            exclude_sections: Array.isArray(telemetry?.['excludeSections']) ? (telemetry['excludeSections'] as string[]) : undefined,
             cache_reuse: true,
             job_id: beamJobId,
           }, jobId)
