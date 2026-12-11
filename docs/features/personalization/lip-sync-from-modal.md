@@ -28,6 +28,9 @@ It uses credits on your MuAPI account; the provider sets the price and no price 
 
 If the speech is longer than the video it says so, because only the part that fits can be matched.
 
+## Speech that starts later or is trimmed in the audio mix
+When the speech comes from a voiceover in the Audio mix, it is sent as the video plays it: silence for any start delay, the file from its trim point, for its length, cut at the end of the video. That way the lips match the speech you hear in the preview and export. A speech line that plays its whole file from the first frame is sent as it is. Changing the start, trim or length prepares the audio again. Fades and volume do not affect it.
+
 ## Limits
 "Stop waiting" stops this page waiting; a job the provider already accepted may still finish and be charged. Only video-to-video models are offered here. Dubbing into another language is a separate step below this one (see "Dub the video into another language"): the local voices are English only. The synthetic voice is not a clone of anyone.
 
