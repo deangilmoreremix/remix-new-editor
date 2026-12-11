@@ -1,5 +1,6 @@
 import { supabase, uploadFileToStorage } from '../lib/hybrid-supabase.js';
 import { setupEnhancedTooltips } from '../lib/editor/dragDrop.js';
+import { registerGeneration } from '../lib/generationHistory.js';
 import { processFileUpload } from '../lib/editor/uploadPipeline.js';
 import { setupUploadSources } from '../lib/editor/uploadSources.js';
 import { saveProjectToStorage } from '../lib/editor/persistence.js';
@@ -104,7 +105,6 @@ import { UrlVideoModal } from './modals/UrlVideoModal.jsx';
 import { PageShotModal } from './modals/PageShotModal.jsx';
 import { ContactImporterModal } from './modals/ContactImporterModal.jsx';
 import { AIVideoCreator } from './modals/AIVideoCreator.jsx';
-import { VideoPersonalizationHub } from './modals/VideoPersonalizationHub.jsx';
 import { LandingPageBuilder } from './modals/LandingPageBuilder.jsx';
 import { LeadGeneratorModal } from './modals/LeadGeneratorModal.jsx';
 import { RetakePanel } from './RetakePanel.jsx';
@@ -6586,6 +6586,7 @@ export function TimelineEditorPage() {
               if (storedUrl && !String(storedUrl).startsWith('blob:')) url = storedUrl;
             }
           } catch { /* keep the provider link */ }
+          registerGeneration('timeline', 'video', url, { prompt: job.prompt, model: cfg.model }).catch(() => {});
           const fresh = aiClipConfig(clip);
           clip.aiPerContact = {
             ...fresh,
@@ -7818,28 +7819,27 @@ export function TimelineEditorPage() {
       }
     }
 
+    // Opens the same personalization modal Video Studio opens (shared mount),
+    // loaded with the most recently generated video when there is one.
     function openVideoPersonalizationHubModal(state, showToast) {
-      try {
-        const modal = new VideoPersonalizationHub({
-          preloadedVideo: state.lastGeneratedVideo, // Pass any recently generated video
-          onComplete: (result) => {
-            // After personalization, offer landing page builder
-            if (result && result.generations && result.generations.length > 0) {
-              setTimeout(() => {
-                setTimeout(() => {
-                  openLandingPageBuilderModal(state, showToast);
-                }, 1500);
-              }, 1000);
-            } else {
-            }
-          },
-          onError: (error) => console.log(`Personalization Suite error: ${error}`, 'error')
-        });
-        modal.open();
-      } catch (error) {
-        console.error('Personalization Suite error:', error);
-        showToast(`Personalization Suite error: ${error.message || error}`, 'error');
-      }
+      const last = state.lastGeneratedVideo;
+      const mediaUrl = typeof last === 'string' ? last : (last?.src || last?.url || '');
+      import('../features/personalization/mount.jsx').then((m) => m.openPersonalization({
+        studioId: 'timeline',
+        studioName: 'Timeline Editor',
+        appId: 'ai-video-agent',
+        mediaUrl: /^(blob:|data:)/i.test(mediaUrl) ? '' : mediaUrl,
+        mediaType: mediaUrl ? 'video' : undefined,
+        onComplete: (completion) => {
+          // After personalization, offer the landing page builder
+          if (completion && (completion.overlay || completion.outputs?.videos?.length || completion.outputs?.images?.length)) {
+            setTimeout(() => openLandingPageBuilderModal(state, showToast), 2500);
+          }
+        },
+      })).catch((error) => {
+        console.error('Personalization error:', error);
+        showToast(`Personalization error: ${error.message || error}`, 'error');
+      });
     }
 
     // Make personalization modal accessible globally for toast integration

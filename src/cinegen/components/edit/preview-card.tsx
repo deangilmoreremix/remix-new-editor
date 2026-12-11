@@ -15,9 +15,9 @@ export const CARD_CSS = [
   '.add-card:hover{border-color:var(--accent)!important}',
   '.add-card [data-preview-stage],.add-card [data-preview-stage] *{pointer-events:none!important}',
   // the "+" on every card, with a tooltip that shows at once on hover and keyboard focus
-  '.add-card-plus{position:absolute;bottom:14px;right:14px;z-index:25;width:30px;height:30px;border-radius:999px;border:1px solid rgba(217,255,0,.45);background:rgba(10,12,16,.7);color:var(--accent,#d9ff00);font-size:20px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);transition:transform .12s}',
+  '.add-card-plus{position:absolute;bottom:14px;right:14px;z-index:25;width:30px;height:30px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--bg-void) 72%,transparent);color:var(--accent);font-size:20px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);transition:transform .12s}',
   '.add-card-plus:hover,.add-card-plus:focus-visible{transform:scale(1.12)}',
-  '.add-card-plus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);right:0;white-space:nowrap;background:#000;color:#fff;font-size:11px;font-weight:600;line-height:1;padding:6px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s}',
+  '.add-card-plus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);right:0;white-space:nowrap;background:var(--bg-void);color:var(--text-primary);font-size:11px;font-weight:600;line-height:1;padding:6px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s}',
   '.add-card-plus:hover::after,.add-card-plus:focus-visible::after{opacity:1}',
 ].join('');
 
@@ -25,7 +25,7 @@ export const CARD_CSS = [
 export const ADD_TIP = 'Add to the timeline';
 
 const noop = () => undefined;
-export const STAGE_BG = 'radial-gradient(120% 120% at 20% 10%, #243247 0%, #111827 55%, #0b1220 100%)';
+export const STAGE_BG = 'radial-gradient(120% 120% at 20% 10%, var(--bg-overlay) 0%, var(--bg-elevated) 55%, var(--bg-base) 100%)';
 
 /** Live renders are heavy (some run in a sandboxed iframe), so only a handful exist at once; the rest wait for a free slot. */
 const MAX_LIVE = 20;

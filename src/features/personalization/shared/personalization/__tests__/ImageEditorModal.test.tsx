@@ -47,12 +47,12 @@ describe('ImageEditorModal', () => {
       />,
     )
 
-    expect(screen.getByText('SmartVideo GO Image Editor')).toBeTruthy()
+    expect(screen.getByText('SmartVid Image Editor')).toBeTruthy()
     expect(screen.getAllByText('Make Video Ready').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Transparent Logo').length).toBeGreaterThan(0)
-    expect(screen.getByText('Ask SmartVideo GO AI')).toBeTruthy()
+    expect(screen.getByText('Ask SmartVid AI')).toBeTruthy()
     expect(screen.getByText('Advanced Edit')).toBeTruthy()
-    expect(screen.getByText('SmartVideo GO recommends')).toBeTruthy()
+    expect(screen.getByText('SmartVid recommends')).toBeTruthy()
     expect(screen.getByText('Use Edited Asset')).toBeTruthy()
     // Plain quick actions and a reason while there is nothing to apply yet.
     expect(screen.getByText('Remove Background')).toBeTruthy()

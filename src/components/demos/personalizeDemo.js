@@ -18,7 +18,7 @@ async function loadPrompt(asset, source, info) {
   }
 }
 
-export async function personalizeDemoAsset(asset, { source = 'minimax', trigger = null } = {}) {
+export async function personalizeDemoAsset(asset, { source = 'minimax', trigger = null, access = 'authenticated', initialGuidedStep, initialClient, initialAssets } = {}) {
   const info = describeAsset(asset);
   const media = toMediaDemo(asset);
   const prompt = await loadPrompt(asset, source, info);
@@ -35,6 +35,6 @@ export async function personalizeDemoAsset(asset, { source = 'minimax', trigger 
       tags: info.tags,
       sourceUrl: info.sourceUrl || undefined,
     },
-    { access: 'authenticated', trigger },
+    { access, trigger, initialGuidedStep, initialClient, initialAssets },
   );
 }

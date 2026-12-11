@@ -56,6 +56,7 @@ function VideoToolsCatalogStudio() {
 
 const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const provider = selectedModel.provider || 'muapi';
@@ -174,6 +175,9 @@ const triggerBtn = document.createElement('button');
     browsePexelsVideos({
       title: 'Select Source Video',
       studioName: 'Video Tools Studio',
+      button: pexelsVideoBtn,
+      attribution: 'pexels-tools-attribution',
+      onRemove: () => videoPicker.clear(),
       onSelect: (asset) => {
         uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
         // Pexels videos are not Asset Library rows — drop any previously
@@ -573,6 +577,7 @@ export function VideoToolsStudio() {
     'tools',
     show,
   );
+  toggle.setAttribute('data-tour', 'mode'); // guided tours (src/lib/tours)
   bar.appendChild(toggle);
   root.append(bar, body);
 

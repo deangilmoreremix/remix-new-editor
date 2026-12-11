@@ -85,6 +85,20 @@ html.watch-root #app { height: auto; min-height: 100vh; background: transparent;
 .watch-ai-voice { position: absolute; top: 10px; right: 10px; z-index: 4; padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.55); color: rgba(255,255,255,.85); font-size: 11px; pointer-events: none; }
 /* Video Outreach landing text (project.landing): intro under the headline, actions row under the player. */
 .watch-landing-msg { margin: 14px 0 0; max-width: 720px; font-size: 17px; line-height: 1.55; color: #a1a1aa; white-space: pre-line; }
+/* Their page (Video Outreach "On their video page"): brand colour, logo, background, texts and picture galleries. */
+.watch-page--accent .watch-landing-cta { background: var(--watch-accent); color: var(--watch-on-accent); }
+.watch-page--bg { background-size: cover; background-position: center; border-radius: 24px; padding: 20px; }
+.watch-prospect-logo { display: block; height: 44px; max-width: 200px; margin: 0 0 14px; object-fit: contain; }
+.watch-page-intro { margin: 0 0 10px; max-width: 720px; font-size: 18px; line-height: 1.5; color: #e4e4e7; white-space: pre-line; }
+.watch-page-extra { display: flex; flex-direction: column; gap: 18px; }
+.watch-page-block { background: #14161c; border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 18px 20px; }
+.watch-page-block h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.watch-page-block p { margin: 0; font-size: 16px; line-height: 1.55; color: #d4d4d8; white-space: pre-line; }
+.watch-page--accent .watch-page-offer { border-color: var(--watch-accent); }
+.watch-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.watch-gallery figure { margin: 0; background: #14161c; border-radius: 14px; overflow: hidden; }
+.watch-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.watch-gallery figcaption { padding: 6px 10px; font-size: 12px; color: #a1a1aa; }
 .watch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 4px 4px 0; }
 .watch-landing-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 30px; border-radius: 999px; background: #d9ff00; color: #0b0c10; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 8px 24px rgba(217,255,0,.18); }
 .watch-landing-cta:hover { filter: brightness(1.06); }
@@ -137,3 +151,11 @@ html.watch-root #app { height: auto; min-height: 100vh; background: transparent;
 .watch-privacy summary { cursor: pointer; display: inline-block; padding: 4px 10px; border-radius: 999px; }
 .watch-privacy summary:hover, .watch-privacy summary:focus-visible { color: #e4e4e7; outline: none; box-shadow: 0 0 0 2px rgba(217, 255, 0, 0.45); }
 .watch-privacy p { margin: 8px 0 0; line-height: 1.5; text-align: left; }
+
+/* Seek bar: hover time and chapter ticks */
+.watch-seekwrap { position: relative; flex: 1 1 auto; display: flex; align-items: center; min-width: 0; }
+.watch-seekwrap .watch-seek { width: 100%; }
+.watch-seek-ticks { position: absolute; inset: 0; pointer-events: none; }
+.watch-seek-ticks span { position: absolute; top: 25%; bottom: 25%; width: 3px; margin-left: -1px; background: rgba(0,0,0,.7); border-radius: 1px; }
+.watch-seek-tip { position: absolute; bottom: 100%; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,.85); color: #fff; font-size: 11px; white-space: nowrap; pointer-events: none; }
+.watch-seek-tip[hidden] { display: none; }

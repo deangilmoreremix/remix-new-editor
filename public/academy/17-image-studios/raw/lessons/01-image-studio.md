@@ -113,6 +113,15 @@ Image Studio is a single prompt bar with a model button, an aspect-ratio button,
 - Result canvas with Regenerate, Download, New and Publish to Social, plus a History strip with per-image download and delete.
 - Pending-job recovery: if you reload while an image is generating, a finished result is recovered with the message 'Recovered a generation that finished while you were away'.
 - An examples gallery below the prompt bar, with a 'Show all ... image prompts' button.
+- Three-dot menu next to the prompt box with '🎯 GTM Boost', '📋 Recipes' and '📚 Prompts'.
+- 'Personalize' button that fills {{token}} placeholders in the prompt from a selected contact.
+- '🖼 Thumbnail' button to generate a custom thumbnail for the studio.
+- Pexels button and attachment toolbar as extra ways to add reference images.
+- Clear messages when something is missing: prompt, reference image or swap face image.
+- 'Create landing page' button on the result that puts the image on a landing page.
+- History strip: click a thumbnail to show it again, hover for download and delete buttons (delete asks for confirmation).
+- Examples gallery under the prompt bar and automatic recovery of an image that finished while the page was closed.
+- Opens prefilled from other pages: a model or prompt chosen on Text to Image / Image to Image, or a link with a template, prompt, style or aspect ratio.
 
 ## Modes
 
@@ -211,6 +220,96 @@ After generation the image fills the canvas. Regenerate runs the same settings a
 **You need:** A finished generation.
 
 **Watch out:** History is kept in your browser; it is also saved so the Library (#/library) can show it.
+
+### Prompt helpers: Prompts, Recipes and GTM Boost
+
+The three-dot button beside the prompt box (tooltip 'More tools') opens a menu with three items. '📚 Prompts' opens the prompt gallery; picking a prompt replaces the text in the prompt box. '📋 Recipes' opens the Recipe Engine, seeded with whatever is in the prompt box; if it cannot open you get the toast 'Could not open Recipes: ...'. '🎯 GTM Boost' opens a marketing prompt helper that starts from your current text; the prompt it returns replaces the text in the prompt box.
+
+**Why use it:** Start from a ready prompt or turn a rough idea into a stronger one before you generate.
+
+**You need:** None (a draft in the prompt box is used as the starting text for Recipes and GTM Boost).
+
+**Watch out:** These only fill the prompt box; they do not change the model, ratio or other settings. Check and edit the text before clicking Generate.
+
+### Personalize
+
+The 'Personalize' button (tooltip 'Personalize with a discovered contact') opens a small panel for working with a contact. Placeholders such as {{firstName}} that you put in the prompt are replaced with the selected contact's details when you click Generate. The panel can use the prompt, model, aspect ratio and negative prompt as personalizable fields and the current result as its asset.
+
+**Why use it:** Make the same image prompt for many people or companies without retyping it.
+
+**You need:** A selected contact; a prompt that contains {{token}} placeholders.
+
+**Watch out:** If no contact is selected the placeholders are left as they are.
+
+### Thumbnail
+
+The '🖼 Thumbnail' button (tooltip 'Generate a custom thumbnail') opens a thumbnail generator panel for Image Studio, set to the aspect ratio you have selected. Applying a thumbnail saves it; from then on it is sent with each generation as the thumbnail image. Clearing it in the panel removes it.
+
+**Why use it:** Give your generations a custom cover image.
+
+**You need:** None.
+
+**Watch out:** It is a separate window; it does not change the prompt or the image that is generated.
+
+### Reference sources: Pexels and attachment toolbar
+
+Next to the picker button at the left of the prompt box, a compass-style button (tooltip 'Browse stock photos from Pexels') lets you choose a free stock photo as the reference. The attachment toolbar beside the prompt box has an IMAGE button (and start frame / end frame buttons for models that offer them) where you click to browse or drop files. Any image added this way is added to the reference list and switches the studio into image-to-image mode. With several images the prompt box says 'N images selected — describe the transformation (optional)'.
+
+**Why use it:** Get a reference image without leaving the studio.
+
+**You need:** A picture.
+
+**Watch out:** A failed attachment upload shows 'Attachment upload failed: ...'. Only images are accepted here (no video or audio). Pexels photos show an attribution chip.
+
+### Input checks and messages
+
+Clicking Generate checks the form first and shows a message: 'Please enter a prompt to generate an image.' (text-to-image with an empty prompt), 'Please upload a reference image first.' (image-to-image with no image) or 'Please upload a swap face image first.' (a face-swap model with no face image). While it works the button reads 'Generating...' with a 'Generating image...' overlay and progress bar. If it fails the button briefly shows 'Error: ...' with the start of the message and then returns to 'Generate ✨'.
+
+**Why use it:** Know what to fix when nothing happens.
+
+**You need:** None.
+
+**Watch out:** In image-to-image mode the prompt is optional. If you are not signed in or have no API key, the sign-in window opens instead.
+
+### Create landing page
+
+Next to Publish to Social the result canvas has a 'Create landing page' button (tooltip 'Put this on a landing page') that opens the landing page editor with the image you are looking at.
+
+**Why use it:** Turn a finished image into a shareable page.
+
+**You need:** A finished image on the canvas.
+
+**Watch out:** Works on the image currently shown, including one you restored from the History strip.
+
+### History: restore, download, delete
+
+The History strip down the right side shows a thumbnail for each result, newest first, and also loads earlier images saved in your browser. Click one to show it on the canvas. Hover a thumbnail to get a download button and a delete button; delete asks 'Delete this generation? This cannot be undone.'
+
+**Why use it:** Go back to an earlier result, save it or remove it.
+
+**You need:** None.
+
+**Watch out:** Deleting also removes the generation from your saved history, not only from the strip.
+
+### Examples gallery and recovery of running jobs
+
+Under the prompt bar a gallery of example images with their prompts is shown; the 'Show all N image prompts' button expands it and 'Show Less' collapses it. It is hidden while a result is on the canvas. If you reload the page while an image is generating, the finished image is added to History and the toast 'Recovered a generation that finished while you were away' appears.
+
+**Why use it:** Find ideas, and never lose a picture because of a reload.
+
+**You need:** None.
+
+**Watch out:** Recovery only covers jobs the studio had already started; it waits a limited time for them to finish.
+
+### Prefilled prompt and deep links
+
+Image Studio can open with the prompt box, model, style or ratio already set. Cards and examples on the Text to Image and Image to Image pages, GTM Boost on those pages, and links such as ?prompt=..., ?style=..., ?aspect_ratio=... or a template link all fill the studio when it opens. A hand-off from another studio can also load a reference image, which puts you straight into image-to-image mode.
+
+**Why use it:** Start from a ready-made idea instead of an empty box.
+
+**You need:** None.
+
+**Watch out:** The values are only used when the studio opens; a model that the studio does not have is ignored and your last-used model is kept. You still click Generate yourself.
 
 ## How to use it
 

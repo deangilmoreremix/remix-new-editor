@@ -3,7 +3,7 @@
 // Every page starts with the same header row: the SmartWarmupAI logo, one link per feature page, and an
 // "Open studio" button that goes to the SmartWarmupAI studio (/smartwarmupai).
 
-import { WARMUP_PAGES, PRODUCT_PAGES, USE_CASE_PAGES, LEARN, WARMUP_BASE, STUDIO_PATH, PRODUCT, HUB } from '../../data/warmupPages.js';
+import { WARMUP_PAGES, PRODUCT_PAGES, USE_CASE_PAGES, LEARN, TOUR, WARMUP_BASE, STUDIO_PATH, PRODUCT, HUB } from '../../data/warmupPages.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,6 +55,8 @@ a.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-po
 a.card div{padding:16px 18px 18px}
 .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:820px}
 .steps li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tour{position:relative;max-width:960px}
+.tour video{display:block;width:100%;aspect-ratio:16/10;border-radius:16px;border:1px solid var(--line);background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(217,255,0,.15);color:var(--accent);font-weight:800;display:grid;place-items:center;font-size:14px}
 .steps strong{display:block}
 .note{border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.08);border-radius:12px;padding:12px 16px;margin:20px 0 0;font-size:14px;max-width:820px}
@@ -92,6 +94,11 @@ function footerHtml() {
   <nav aria-label="More"><a href="${WARMUP_BASE}/">All features</a><a href="${STUDIO_PATH}">Studio</a><a href="/studios/smartwarmupai/">Studio guide</a><a href="/smartwarmupai-help/">Help</a></nav></div></footer>`;
 }
 
+const tourLen = `${Math.floor(TOUR.seconds / 60)}:${String(TOUR.seconds % 60).padStart(2, '0')}`;
+/** The studio tour, with the browser's own controls (no script needed). Nothing downloads until it is played. */
+const tourSection = () => `<section class="sec" id="tour"><h2>Watch the ${esc(PRODUCT)} tour</h2><p class="sub">A ${tourLen} captioned walkthrough of the studio.</p>
+    <div class="tour"><video controls preload="none" playsinline poster="${esc(TOUR.poster)}" src="${esc(TOUR.video)}" aria-label="${esc(PRODUCT)} tour video"></video></div></section>`;
+
 const img = (src, alt, eager) =>
   `<img src="${esc(src)}" alt="${esc(alt)}" width="1440" height="900"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 
@@ -110,6 +117,9 @@ export function renderPageHtml(p) {
   <section class="sec"><h2>What you get</h2><p class="sub">${esc(p.description)}</p>
     <div class="grid">${p.cards.map((c) => `<div class="card"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>
     ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</section>
+  ${tourSection()}
+  ${(p.sections ?? []).map((s) => `<section class="sec"><h2>${esc(s.h2)}</h2><p class="sub">${esc(s.lead)}</p>
+    <div class="grid">${s.items.map((c) => `<div class="card"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div></section>`).join('\n  ')}
   <section class="sec"><h2>How it works</h2><p class="sub">The same steps you follow in the studio.</p>
     <ol class="steps">${p.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>
   <section class="sec faq"><h2>Questions</h2><p class="sub"></p>${p.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>
@@ -129,9 +139,10 @@ export function renderHubHtml() {
 <div class="w">
   <section class="hero">
     <div><span class="eyebrow">${esc(PRODUCT)}</span><h1>${esc(HUB.h1)}</h1><p class="lead">${esc(HUB.lead)}</p>
-      <div class="cta"><a class="btn primary" href="${STUDIO_PATH}">Open studio</a><a class="btn ghost" href="${pageHref('warmup')}">See how warmup works</a></div></div>
+      <div class="cta"><a class="btn primary" href="${STUDIO_PATH}">Open studio</a><a class="btn ghost" href="#tour">▶ Watch the tour · ${tourLen}</a><a class="btn ghost" href="${pageHref('warmup')}">See how warmup works</a></div></div>
     <figure class="shot">${img(HUB.shot, `${PRODUCT} workspace`, true)}</figure>
   </section>
+  ${tourSection()}
   <section class="sec"><h2>How it works</h2><p class="sub">Four steps from a new mailbox to a campaign that lands.</p>
     <ol class="steps">${HUB.steps.map((s) => `<li><strong><a href="${esc(pageHref(s.slug))}">${esc(s.title)}</a></strong>${esc(s.text)}</li>`).join('')}</ol></section>
   <section class="sec"><h2>Everything in one workspace</h2><p class="sub">Each feature has its own page, with screenshots from the studio.</p>

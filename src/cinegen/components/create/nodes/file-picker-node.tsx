@@ -186,7 +186,7 @@ function FilePickerNodeInner({ id, data, selected, width, height }: FilePickerNo
             // node that cannot be moved out of the way.
             <div className="file-picker-node__media-error">
               <span>Media unavailable</span>
-              <button type="button" className="nodrag" onClick={() => void openNativeFilePicker()}>Replace</button>
+              <button data-help="spaces node file replace" type="button" className="nodrag" onClick={() => void openNativeFilePicker()}>Replace</button>
             </div>
           )}
 
@@ -272,7 +272,7 @@ function FilePickerNodeInner({ id, data, selected, width, height }: FilePickerNo
             onDrop={handleDrop}
             onClick={() => openNativeFilePicker()}
           >
-            <input
+            <input data-help="spaces node file input"
               ref={inputRef}
               type="file"
               accept={ACCEPT}

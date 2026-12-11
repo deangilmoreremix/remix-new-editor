@@ -106,7 +106,7 @@ export function GenerationTabs({
       aria-label={`${label} version navigation`}
       onClick={(event) => event.stopPropagation()}
     >
-      <button
+      <button data-help="spaces node version previous"
         type="button"
         className="model-node__media-generation-arrow"
         onClick={onPrevious}
@@ -117,7 +117,7 @@ export function GenerationTabs({
       </button>
       <div ref={tabListRef} className="model-node__media-generation-tabs" role="tablist" aria-label={`${label} versions`}>
         {Array.from({ length: count }, (_, index) => (
-          <button
+          <button data-help="spaces node version tab"
             key={index}
             type="button"
             role="tab"
@@ -133,7 +133,7 @@ export function GenerationTabs({
           </button>
         ))}
       </div>
-      <button
+      <button data-help="spaces node version next"
         type="button"
         className="model-node__media-generation-arrow"
         onClick={onNext}
@@ -667,7 +667,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
             </div>
             <div className="model-node__media-actions nodrag">
               {elementField && elementCount < elementMax && (
-                <button
+                <button data-help="spaces node add input"
                   type="button"
                   className="model-node__media-action"
                   onClick={addElement}
@@ -678,7 +678,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 </button>
               )}
               {activeUrl && canCompare && (
-                <button
+                <button data-help="spaces node compare"
                   type="button"
                   className={`model-node__media-action${comparing ? ' model-node__media-action--active' : ''}`}
                   onClick={() => setComparing((value) => !value)}
@@ -694,7 +694,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                       <line x1="3" y1="7" x2="15" y2="7" /><line x1="3" y1="12" x2="12" y2="12" /><line x1="3" y1="17" x2="10" y2="17" /><path d="M18 13v8M14 17h8" />
                     </svg>
                   </button>
-                  <button type="button" className="model-node__media-action" onClick={() => setFullscreen(true)} title="Fullscreen">
+                  <button data-help="spaces node fullscreen" type="button" className="model-node__media-action" onClick={() => setFullscreen(true)} title="Fullscreen">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
                   </button>
                 </>
@@ -732,7 +732,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
               {status === 'error' && data.result?.error && (
                 <span className="model-node__media-state-message">{data.result.error}</span>
               )}
-              <button
+              <button data-help="spaces node run action"
                 type="button"
                 className="model-node__media-run"
                 onClick={runVisualAction}
@@ -780,14 +780,14 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 {data.result?.language && <span className="whisperx-transcript__lang">{data.result.language}</span>}
                 {canShowWordTab && (
                   <div className="whisperx-transcript__tabs">
-                    <button
+                    <button data-help="spaces node transcript sentences"
                       type="button"
                       className={`whisperx-transcript__tab ${whisperTranscriptMode === 'segments' ? 'whisperx-transcript__tab--active' : ''}`}
                       onClick={() => setWhisperTranscriptMode('segments')}
                     >
                       Sentences
                     </button>
-                    <button
+                    <button data-help="spaces node transcript words"
                       type="button"
                       className={`whisperx-transcript__tab ${whisperTranscriptMode === 'words' ? 'whisperx-transcript__tab--active' : ''}`}
                       onClick={() => setWhisperTranscriptMode('words')}
@@ -865,17 +865,17 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 />
                 {hasMultiple && (
                   <div className="audio-player__gen-nav">
-                    <button className="audio-player__gen-btn" onClick={() => navigateGen(-1)} disabled={activeIdx <= 0}>
+                    <button data-help="spaces node version previous" className="audio-player__gen-btn" onClick={() => navigateGen(-1)} disabled={activeIdx <= 0}>
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
                     </button>
                     <span className="audio-player__gen-count">{activeIdx + 1} of {generations.length}</span>
-                    <button className="audio-player__gen-btn" onClick={() => navigateGen(1)} disabled={activeIdx >= generations.length - 1}>
+                    <button data-help="spaces node version next" className="audio-player__gen-btn" onClick={() => navigateGen(1)} disabled={activeIdx >= generations.length - 1}>
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                     </button>
                   </div>
                 )}
                 <div className="audio-player__row">
-                  <button
+                  <button data-help="spaces node audio play"
                     type="button"
                     className="audio-player__play-btn"
                     onClick={() => {
@@ -890,7 +890,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                     )}
                   </button>
                   <div className="audio-player__time">{formatTime(audioTime)}</div>
-                  <input
+                  <input data-help="spaces node audio seek"
                     type="range"
                     className="audio-player__scrubber"
                     min={0}
@@ -965,7 +965,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                   </div>
                   <div className="layer-gallery__strip">
                     {data.result.layers.map((layer: { url: string; name: string }, idx: number) => (
-                      <button
+                      <button data-help="spaces node layer thumb"
                         key={idx}
                         className={`layer-gallery__thumb ${idx === (data.result?.selectedLayerIndex ?? 0) ? 'layer-gallery__thumb--active' : ''}`}
                         onClick={(e) => {
@@ -1002,15 +1002,15 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 <div className="model-node__preview" style={{ aspectRatio: '16/9' }}>
                   {hasMultiple && (
                     <div className="model-node__gen-nav nodrag">
-                      <button className="model-node__gen-btn" onClick={() => navigateGen(-1)} disabled={activeIdx <= 0}>&lsaquo;</button>
+                      <button data-help="spaces node version previous" className="model-node__gen-btn" onClick={() => navigateGen(-1)} disabled={activeIdx <= 0}>&lsaquo;</button>
                       <span className="model-node__gen-count">{activeIdx + 1} / {generations.length}</span>
-                      <button className="model-node__gen-btn" onClick={() => navigateGen(1)} disabled={activeIdx >= generations.length - 1}>&rsaquo;</button>
+                      <button data-help="spaces node version next" className="model-node__gen-btn" onClick={() => navigateGen(1)} disabled={activeIdx >= generations.length - 1}>&rsaquo;</button>
                     </div>
                   )}
 
                   <div className="model-node__preview-actions nodrag">
                     {canCompare && (
-                      <button
+                      <button data-help="spaces node compare"
                         className={`model-node__preview-btn${comparing ? ' model-node__preview-btn--active' : ''}`}
                         onClick={() => setComparing((v) => !v)}
                         title="Compare"
@@ -1018,7 +1018,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="12" y1="3" x2="12" y2="21" /></svg>
                       </button>
                     )}
-                    <button
+                    <button data-help="spaces node fullscreen"
                       className="model-node__preview-btn"
                       onClick={() => setFullscreen(true)}
                       title="Fullscreen"
@@ -1073,7 +1073,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
 
           <div className="model-node__footer">
             {elementField && elementCount < elementMax && (
-              <button
+              <button data-help="spaces node add input"
                 type="button"
                 className="model-node__add-element-btn nodrag"
                 onClick={addElement}
@@ -1088,7 +1088,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                   <span className="model-node__progress-text">
                     {isRunpodLtxSession ? `${formatTime(runpodElapsedSeconds)} elapsed` : `${Math.round(progress)}%`}
                   </span>
-                  <button
+                  <button data-help="spaces progress cancel"
                     type="button"
                     className="model-node__progress-cancel"
                     onClick={() => {}}
@@ -1101,7 +1101,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 )}
               </div>
             ) : modelDef.nodeType === 'sam3-segment' ? (
-              <button
+              <button data-help="spaces node segment"
                 type="button"
                 className="model-node__run-btn nodrag"
                 onClick={() => setSam3ModalOpen(true)}
@@ -1110,7 +1110,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 ✂ Segment
               </button>
             ) : modelDef.nodeType === 'sam3-segment-cloud' ? (
-              <button
+              <button data-help="spaces node segment"
                 type="button"
                 className="model-node__run-btn nodrag"
                 onClick={() => setSam3CloudModalOpen(true)}
@@ -1119,7 +1119,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 ✂ Segment
               </button>
             ) : modelDef.nodeType === 'sam3-track-cloud' ? (
-              <button
+              <button data-help="spaces node track"
                 type="button"
                 className="model-node__run-btn nodrag"
                 onClick={() => setSam3CloudModalOpen(true)}
@@ -1128,7 +1128,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 ✂ Track
               </button>
             ) : (
-              <button
+              <button data-help="spaces node run model"
                 type="button"
                 className="model-node__run-btn nodrag"
                 onClick={() => runNode(id)}

@@ -16,6 +16,7 @@ import { uploadFileToSupabase } from '../../../lib/uploadService.js';
 import { createLandingPageButton, openLandingPageFor } from '../../studio/landingPageAction.js';
 import { createRetargetButton, retargetFor } from '../../studio/retargetAction.js';
 import { consumeStudioPrefill } from '../../../lib/studioPrefill.js';
+import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
 
 // Explicit index.html: the dev server's SPA fallback would otherwise serve the main app.
 export const MOTION_AGENT_APP_PATH = '/motion-agent/index.html';
@@ -51,6 +52,7 @@ export function VideoAgentStudio() {
   fit();
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  window.addEventListener('sv:chrome-changed', fit); // full-screen studio mode hides or restores the top bar
 
   const { topbar } = mountStudioChrome(container, { currentRoute: 'video-agent', title: 'Animation Agent' });
   // The banner carries the page title, so the bar below it only holds status.
@@ -60,6 +62,7 @@ export function VideoAgentStudio() {
   status.className = 'text-xs text-secondary mr-3';
   status.setAttribute('aria-live', 'polite');
   topbar.appendChild(status);
+  topbar.appendChild(createStudioVideoPagesButton({ studioId: 'video-agent', getAsset: () => ({ type: 'video' }) }));
 
   const body = document.createElement('div');
   body.className = 'relative flex-1 min-h-0 studio-short-host';
@@ -128,6 +131,7 @@ export function VideoAgentStudio() {
     window.removeEventListener('message', onMessage);
     window.removeEventListener('focus', sendToken);
     window.removeEventListener('resize', fit);
+    window.removeEventListener('sv:chrome-changed', fit);
   };
   return container;
 }

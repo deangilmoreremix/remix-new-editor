@@ -117,7 +117,7 @@ export function BatchSyncDialog({
       <div className="batch-sync-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="sync-dialog__header">
           <span>Sync &amp; Create Timeline</span>
-          <button className="sync-dialog__close" onClick={onClose}>&times;</button>
+          <button data-help="edit sync close" className="sync-dialog__close" onClick={onClose}>&times;</button>
         </div>
 
         <div className="batch-sync-dialog__body">
@@ -143,7 +143,7 @@ export function BatchSyncDialog({
                     {isMatching ? (
                       <span className="batch-sync-dialog__spinner">...</span>
                     ) : pair ? (
-                      <select
+                      <select data-help="edit batch sync audio pick"
                         className="sync-dialog__select"
                         value={pair.audioAssetId}
                         onChange={(e) => handleReassign(video.id, e.target.value)}
@@ -176,7 +176,7 @@ export function BatchSyncDialog({
           {/* Unmatched section */}
           {(unmatchedVideos.length > 0 || unmatchedAudio.length > 0) && (
             <details className="batch-sync-dialog__unmatched-section">
-              <summary>
+              <summary data-help="edit batch sync unmatched">
                 Unmatched files ({unmatchedVideos.length + unmatchedAudio.length})
               </summary>
               <div className="batch-sync-dialog__unmatched-list">
@@ -196,7 +196,7 @@ export function BatchSyncDialog({
           <div className="batch-sync-dialog__options">
             <div className="sync-dialog__section">
               <label className="sync-dialog__label">Timeline name</label>
-              <input
+              <input data-help="edit batch sync name"
                 className="sync-dialog__select"
                 type="text"
                 value={timelineName}
@@ -206,11 +206,11 @@ export function BatchSyncDialog({
             <div className="sync-dialog__options">
               <label className="sync-dialog__label">Scratch audio</label>
               <div className="sync-dialog__toggles">
-                <button
+                <button data-help="edit sync scratch replace"
                   className={`sync-dialog__toggle ${scratchMode === 'replace' ? 'sync-dialog__toggle--active' : ''}`}
                   onClick={() => setScratchMode('replace')}
                 >Replace</button>
-                <button
+                <button data-help="edit sync scratch keep"
                   className={`sync-dialog__toggle ${scratchMode === 'keep' ? 'sync-dialog__toggle--active' : ''}`}
                   onClick={() => setScratchMode('keep')}
                 >Keep (muted)</button>
@@ -228,7 +228,7 @@ export function BatchSyncDialog({
 
         <div className="sync-dialog__footer">
           <button className="sync-dialog__btn sync-dialog__btn--cancel" onClick={onClose}>Cancel</button>
-          <button
+          <button data-help="edit batch sync create"
             className="sync-dialog__btn sync-dialog__btn--sync"
             disabled={matching || pairs.length === 0}
             onClick={() => onCreateTimeline({

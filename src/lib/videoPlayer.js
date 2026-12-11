@@ -185,22 +185,23 @@ export function validateVideoPlayback(video) {
  */
 export function addVideoErrorRecovery(video, options = {}) {
   const { onError, onFallback } = options;
+  let reloadTimer = 0;
 
-  video.addEventListener('error', (e) => {
+  const handleError = () => {
     const error = video.error;
     let errorMessage = 'Video playback failed';
 
     switch (error?.code) {
-      case MediaError.MEDIA_ERR_ABORTED:
+      case 1 /* MEDIA_ERR_ABORTED */:
         errorMessage = 'Video loading was aborted';
         break;
-      case MediaError.MEDIA_ERR_NETWORK:
+      case 2 /* MEDIA_ERR_NETWORK */:
         errorMessage = 'Network error while loading video';
         break;
-      case MediaError.MEDIA_ERR_DECODE:
+      case 3 /* MEDIA_ERR_DECODE */:
         errorMessage = 'Video format not supported or corrupted';
         break;
-      case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+      case 4 /* MEDIA_ERR_SRC_NOT_SUPPORTED */:
         errorMessage = 'Video source not supported';
         break;
     }
@@ -214,7 +215,9 @@ export function addVideoErrorRecovery(video, options = {}) {
     // Attempt basic recovery
     if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
       // Try reloading
-      setTimeout(() => {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => {
+        reloadTimer = 0;
         video.load();
       }, 1000);
     }
@@ -222,10 +225,10 @@ export function addVideoErrorRecovery(video, options = {}) {
     if (onFallback) {
       onFallback(video);
     }
-  });
+  };
 
   // Add stalled event handling
-  video.addEventListener('stalled', () => {
+  const handleStalled = () => {
     console.warn('Video stalled, attempting recovery');
     // Try to resume playback
     if (video.paused) {
@@ -233,7 +236,18 @@ export function addVideoErrorRecovery(video, options = {}) {
         // Ignore play promise rejection
       });
     }
-  });
+  };
+
+  video.addEventListener('error', handleError);
+  video.addEventListener('stalled', handleStalled);
+
+  // Cleanup: callers that discard the element early (a viewer closing) stop the pending reload and the listeners.
+  return () => {
+    clearTimeout(reloadTimer);
+    reloadTimer = 0;
+    video.removeEventListener('error', handleError);
+    video.removeEventListener('stalled', handleStalled);
+  };
 }
 
 /**

@@ -97,6 +97,8 @@ Upscale Suite is a small, single-purpose studio. At the top you choose a method 
 - Thumbnail button to generate a custom studio thumbnail.
 - Tools menu (three dots) with Recipes and Prompts.
 - Every upscale is added to your generation history so you can find it in the Library.
+- 'Video Pages' button that puts your finished upscale (or your newest creation) on a landing page.
+- Step cards and a collapsible 'Quick Tips' list under the form.
 
 ## Modes
 
@@ -128,7 +130,7 @@ Click the Advanced button (it changes to Less) to open the panel. For AI Upscale
 
 ### Upload and Pexels
 
-The round picker button at the left of the form opens the upload panel (upload a file, choose from your upload history, paste, or use a URL). The compass-style button titled 'Browse stock photos from Pexels' lets you pick a free stock photo. The hint text next to them says 'Upload image or video to upscale'.
+The round picker button at the left of the form opens the upload panel (upload a file, choose from your upload history, paste, or use a URL). The compass-style button titled 'Browse stock photos from Pexels' lets you pick a free stock photo. The hint text next to them says 'Upload an image to upscale'.
 
 **Why use it:** Get your source image in.
 
@@ -165,6 +167,26 @@ Thumbnail opens a generator for a custom studio thumbnail. The three-dots menu h
 **You need:** None.
 
 **Watch out:** These do not change how the upscale looks in a way confirmed by the code; reference files are passed along with the request but the effect on an upscaler is not confirmed.
+
+### Video Pages
+
+The 'Video Pages' button in the action row (tooltip 'Put this video or picture on a landing page') opens the landing page picker and editor. If you have upscaled an image on this page it is loaded; otherwise the newest picture or video you made this session is used, and if there is none, your newest item in the generation history.
+
+**Why use it:** Turn an enlarged image into a shareable landing page without leaving the studio.
+
+**You need:** None (a finished upscale or an earlier creation to load).
+
+**Watch out:** Only finished results with a secure https link are carried over; the picture you uploaded as the source is never sent as the output.
+
+### Step guide and Quick Tips
+
+Below the form the studio shows numbered step cards explaining how to use it, with a 'Quick Tips' toggle that expands or collapses a short list of tips.
+
+**Why use it:** A short reminder of the steps without leaving the page.
+
+**You need:** None.
+
+**Watch out:** Information only; the text comes from the studio instructions and does not change any setting.
 
 ## How to use it
 

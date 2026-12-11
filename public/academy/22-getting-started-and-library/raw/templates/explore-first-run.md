@@ -13,7 +13,7 @@
 - [ ] Open Explore from the left side menu.
 - [ ] Scroll to Prompt Library and click "Try this prompt" on one you like.
 - [ ] In Image Studio check the prompt and the selected model, then press Generate.
-- [ ] Or click a Trending Templates card to open it in the Template Studio.
+- [ ] Or click a Trending Templates card to open it in the Template Studio, or star a template to keep it under Your favorites.
 
 ## What you should see
 

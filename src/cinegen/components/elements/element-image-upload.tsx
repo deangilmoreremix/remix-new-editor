@@ -79,6 +79,7 @@ export function ElementImageUpload({
       className={`element-upload ${isDragging ? 'element-upload--dragging' : ''}`}
       role="button"
       tabIndex={0}
+      data-help="elements upload images"
       aria-busy={uploading > 0}
       onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
       onDragLeave={() => setIsDragging(false)}
@@ -93,6 +94,7 @@ export function ElementImageUpload({
     >
       <input
         ref={inputRef}
+        data-help="elements upload images"
         type="file"
         accept="image/*"
         multiple

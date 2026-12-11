@@ -22,6 +22,7 @@ import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
 import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 export function LipSyncStudio() {
     const container = document.createElement('div');
@@ -88,6 +89,7 @@ export function LipSyncStudio() {
     videoModeBtn.textContent = '🎬 Video';
     videoModeBtn.dataset.help = 'video source';
 
+    modeToggleRow.dataset.tour = 'mode'; // guided tours (src/lib/tours)
     modeToggleRow.appendChild(modeLabel);
     modeToggleRow.appendChild(imageModeBtn);
     modeToggleRow.appendChild(videoModeBtn);
@@ -173,6 +175,7 @@ export function LipSyncStudio() {
     textarea.className = 'flex-1 min-w-0 basis-full lg:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 2;
     textarea.setAttribute('aria-label', 'Lip sync prompt');
+    textarea.setAttribute('data-studio-prompt', '');
 
     uploadsRow.appendChild(imageUploadBtn);
 
@@ -186,6 +189,9 @@ export function LipSyncStudio() {
       browsePexelsImages({
         title: 'Select Portrait Photo',
         studioName: 'Lip Sync Studio',
+        button: pexelsImageBtn,
+        attribution: 'pexels-lipsync-attribution',
+        onRemove: () => { uploadedImageUrl = null; updateImageUploadState('idle'); },
         onSelect: (asset) => {
           uploadedImageUrl = asset.src?.large || asset.url || asset.original;
           updateImageUploadState('ready', 'Pexels image');
@@ -211,6 +217,9 @@ export function LipSyncStudio() {
       browsePexelsVideos({
         title: 'Select Source Video',
         studioName: 'Lip Sync Studio',
+        button: pexelsVideoBtn,
+        attribution: 'pexels-lipsync-attribution',
+        onRemove: () => { uploadedVideoUrl = null; updateVideoUploadState('idle'); },
         onSelect: (asset) => {
           uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
           updateVideoUploadState('ready', 'Pexels video');
@@ -940,7 +949,11 @@ export function LipSyncStudio() {
     const videoContainer = document.createElement('div');
     videoContainer.className = 'relative group';
 
-    const resultVideo = document.createElement('video');
+    // `plainVideo` is the studio's own element; `resultVideo` is whichever element is showing the result (the shared viewer's
+    // <video> once it is up, the plain one if the viewer cannot start), so every reader below keeps working.
+    const plainVideo = document.createElement('video');
+    let resultVideo = plainVideo;
+    let resultViewerHandle = null;
     resultVideo.className = 'max-h-[60vh] max-w-[80vw] rounded-3xl shadow-3xl border border-white/10 interactive-glow object-contain';
     resultVideo.controls = true;
     resultVideo.loop = true;
@@ -986,7 +999,13 @@ export function LipSyncStudio() {
     const showVideoInCanvas = (videoUrl) => {
         hero.classList.add('hidden');
         promptWrapper.classList.add('hidden');
-        resultVideo.src = videoUrl;
+        releaseResultViewer(resultViewerHandle);
+        resultViewerHandle = null;
+        if (plainVideo.parentNode !== videoContainer) { videoContainer.textContent = ''; videoContainer.appendChild(plainVideo); }
+        resultVideo = plainVideo;
+        resultViewerHandle = upgradeResultVideo(plainVideo, { url: videoUrl, label: 'Lip-sync video', holderClass: 'lipsync-result-viewer' });
+        if (resultViewerHandle) resultVideo = resultViewerHandle.media;
+        else plainVideo.src = videoUrl; // viewer could not start: the plain video plays, as before
         resultVideo.onloadeddata = () => {
             canvas.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
             canvas.classList.add('opacity-100', 'translate-y-0', 'scale-100');
@@ -1201,6 +1220,7 @@ export function LipSyncStudio() {
 
             const resolutions = getResolutionsForLipSyncModel(selectedModel);
             if (resolutions.length > 0) lipsyncParams.resolution = selectedResolution;
+            if (nativeAudio && model?.inputs?.native_audio) lipsyncParams.native_audio = true;
 
             const res = await muapi.processLipSync(lipsyncParams);
             if (res && res.url) {
@@ -1231,6 +1251,9 @@ export function LipSyncStudio() {
             lipsyncAbortController = null;
         }
     };
+
+    // Leaving the studio releases the result viewer (its listeners and mini-player).
+    container.cleanup = () => { releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
 
     return container;
 }

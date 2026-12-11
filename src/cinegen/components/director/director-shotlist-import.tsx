@@ -47,7 +47,7 @@ export function DirectorShotlistImport({ show, disabled, onChange }: DirectorSho
 
   return (
     <>
-      <button type="button" className="director-tab__btn" disabled={disabled} onClick={() => setOpen(true)}>
+      <button data-help="director import claude json" type="button" className="director-tab__btn" disabled={disabled} onClick={() => setOpen(true)}>
         Import Claude JSON
       </button>
 
@@ -62,7 +62,7 @@ export function DirectorShotlistImport({ show, disabled, onChange }: DirectorSho
                 <h2 id="dsl-import-title">Import from Claude</h2>
                 <p>Bring in a full show or one scene. Timeline Studio Editor matches scene numbers, checks every shot, then replaces only the included scenes.</p>
               </div>
-              <button type="button" className="dsl-import__close" onClick={() => setOpen(false)} aria-label="Close shotlist import">Close</button>
+              <button data-help="director close import" type="button" className="dsl-import__close" onClick={() => setOpen(false)} aria-label="Close shotlist import">Close</button>
             </header>
 
             <div className="dsl-import__tools">
@@ -70,7 +70,7 @@ export function DirectorShotlistImport({ show, disabled, onChange }: DirectorSho
                 <strong>1. Give Claude the project-ready instructions</strong>
                 <span>The copied prompt includes your scene IDs, elements, look, clip length, and screenplay.</span>
               </div>
-              <button
+              <button data-help="director copy claude prompt"
                 type="button"
                 className="director-tab__btn"
                 onClick={() => void copied.copyText(claudeShotlistImportPrompt(show), 'claude-shotlist-prompt')}
@@ -93,10 +93,10 @@ export function DirectorShotlistImport({ show, disabled, onChange }: DirectorSho
               >
                 <div className="dsl-import__input-head">
                   <label htmlFor="dsl-import-json">2. Paste Claude&rsquo;s JSON</label>
-                  <button type="button" onClick={() => fileRef.current?.click()}>Choose .json file</button>
-                  <input ref={fileRef} type="file" accept="application/json,.json,text/plain" hidden onChange={(event) => void readFile(event.target.files?.[0])} />
+                  <button data-help="director choose json" type="button" onClick={() => fileRef.current?.click()}>Choose .json file</button>
+                  <input data-help="director json file" ref={fileRef} type="file" accept="application/json,.json,text/plain" hidden onChange={(event) => void readFile(event.target.files?.[0])} />
                 </div>
-                <textarea
+                <textarea data-help="director json text"
                   id="dsl-import-json"
                   value={text}
                   onChange={(event) => setText(event.target.value)}
@@ -138,7 +138,7 @@ export function DirectorShotlistImport({ show, disabled, onChange }: DirectorSho
 
             <footer className="dsl-import__foot">
               <button type="button" className="director-tab__btn" onClick={() => setOpen(false)}>Cancel</button>
-              <button type="button" className="director-tab__btn director-tab__btn--accent" disabled={!result.ok} onClick={importDraft}>
+              <button data-help="director run import" type="button" className="director-tab__btn director-tab__btn--accent" disabled={!result.ok} onClick={importDraft}>
                 {result.ok ? `Import ${result.draft.clipCount} clip${result.draft.clipCount === 1 ? '' : 's'}` : 'Check JSON to import'}
               </button>
             </footer>

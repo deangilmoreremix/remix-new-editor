@@ -153,3 +153,24 @@ export function buildCreativeIntelligenceSection({ intro, values }) {
   element.addEventListener('ws:refresh', refreshPreviews);
   return { element, refreshPreviews };
 }
+
+/**
+ * "Saved to your Library" confirmation shown under a finished result. Every generation is saved by
+ * saveGeneration() (lib/generationHistory.js); this tells the user, and links to where it lives.
+ * @param {{ onOpen: () => void }} opts
+ */
+export function buildSavedToLibraryNote({ onOpen }) {
+  const note = document.createElement('div');
+  note.dataset.savedNote = '';
+  note.className = 'flex flex-wrap items-center justify-center gap-2 text-xs text-white/60';
+  note.innerHTML = '<span aria-hidden="true">✓</span><span>Saved to your Library</span>';
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'rounded-full border border-primary/40 px-2.5 py-0.5 font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+  link.textContent = 'View in Library';
+  link.dataset.helpText = 'Opens your Library, where every generation from every studio is saved.';
+  link.dataset.helpName = 'Library';
+  link.onclick = () => onOpen?.();
+  note.appendChild(link);
+  return note;
+}

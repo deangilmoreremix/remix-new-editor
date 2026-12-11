@@ -54,7 +54,7 @@ import { openStatus } from '../../../../../netlify/functions/_personalization/sr
 import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichment'
 import EmailLinkPanel from './EmailLinkPanel'
 import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
-import { DEFAULT_ADVANCED_SECTIONS, useDemoPersonalize } from './DemoPersonalizeProvider'
+import { DEFAULT_ADVANCED_SECTIONS, publishableUrl, useDemoPersonalize } from './DemoPersonalizeProvider'
 import type { AutoFillKey } from './businessContentFromResearch'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
@@ -90,11 +90,19 @@ import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredA
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { OverlayEditor } from './guided/OverlayEditor'
+import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
+import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
+import { chaptersFromSettings } from '../../lib/chaptersFromSettings'
+import { captionsToTranscript } from '../../lib/captionsToTranscript'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
 import { StockMediaPicker } from './StockMediaPicker'
+import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
+import { applyFinderFilters } from './finderEnhancement'
+import { matchColor } from './finderPalette'
+import type { FinderFilters } from './finderEnhancement'
 
 // ── Design tokens: shared remix palette (see guided/tokens.ts) ──────────────
 
@@ -1641,6 +1649,8 @@ export default function PersonalizationModal() {
               canPublish={ctx.canPublish}
               publishNote={ctx.publishNote}
               canEditInVideoStudio={ctx.canEditInVideoStudio}
+              captions={ctx.previewSettings?.captions}
+              previewSettings={ctx.previewSettings}
               result={result}
               resultTab={resultTab}
               setResultTab={setResultTab}
@@ -1906,8 +1916,53 @@ export function ResultView(props: any) {
     generateAgain, returnToEditing, retryBranding, outputType, setOutputType, download,
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
-    canPublish = true, canEditInVideoStudio = true, publishNote = '',
+    canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
   } = props
+  // The captions the video was made with become the viewer's transcript (none if it has no captions).
+  const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
+  // Chapters only when this video IS the rendered composition (its layers were added in this browser): then its opening scene,
+  // the video, the end card and a closing scene are real parts of it. A plain AI clip has none, so it gets none.
+  const rendered = (result?.metadata as { exportStatus?: { render?: string } } | undefined)?.exportStatus?.render === 'ok'
+  const viewerChapters = useMemo(() => chaptersFromSettings(previewSettings, { rendered }), [previewSettings, rendered])
+  // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
+  const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
+  const getShareLink = useCallback(async () => {
+    // The provider's own rule for "what may leave this browser": an explicitly empty publishUrl (layers or sound could not be
+    // saved with the video) means do not share, even when the result has a web address.
+    const meta = (result?.metadata ?? {}) as Record<string, unknown>
+    const candidate = publishableUrl(result)
+    const web = /^https:\/\//i.test(candidate) ? candidate : ''
+    if (!web) {
+      const blocked = 'publishUrl' in meta
+      setShare({
+        busy: false, url: '',
+        message: blocked
+          ? "This video has no saved copy to share yet, because its layers or sound could not be saved with it. Create the final video again to get a link."
+          : 'This video only exists in this browser right now, so it has no web address to share. Download it, or create the final video again to save a copy.',
+      })
+      return
+    }
+    setShare({ busy: true, url: '', message: 'Creating your link…' })
+    try {
+      const { getLink } = await import('../../../../lib/resultActions/getLink.js')
+      const out = await getLink({ url: web, kind: 'video', title: source?.title || 'Personalized video', chapters: viewerChapters })
+      if (out.watchUrl) setShare({ busy: false, url: out.canonicalUrl || out.watchUrl, message: 'Your public link is ready.' })
+      else setShare({ busy: false, url: '', message: out.pageError || 'The page link could not be created.' })
+    } catch (error) {
+      setShare({ busy: false, url: '', message: (error as { message?: string } | null)?.message || 'The link could not be created. Please try again.' })
+    }
+  }, [result, source, viewerChapters])
+  // "Use this frame" saves the frame as an image in the user's own Asset Library (free storage, signed-in only).
+  const saveFrameToLibrary = useCallback(async ({ blob, time }: { blob: Blob; time: number }) => {
+    const file = new File([blob], `frame-${Math.round(time * 1000)}ms.png`, { type: blob.type || 'image/png' })
+    try {
+      await saveToRemixAssetLibrary(file, { source: 'personalization' })
+    } catch (error) {
+      const signedOut = (error as { code?: string } | null)?.code === 'ASSET_SIGN_IN_REQUIRED'
+      throw new Error(signedOut ? 'Sign in to save this frame to your library.' : 'The frame could not be saved to your library. Please try again.')
+    }
+    return 'Saved to your library.'
+  }, [])
   const emailText = promptState?.edited || promptState?.personalized || promptState?.original || ''
   const emailTokens = useMemo(() => tokensInText(emailText), [emailText])
   const emailNoDefaults = useMemo(() => tokensWithoutDefault(emailText), [emailText])
@@ -2007,16 +2062,24 @@ export function ResultView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-white/10 overflow-hidden">
               <div className="p-2 border-b border-white/10"><span className="text-xs font-semibold text-white/40">ORIGINAL</span></div>
-              {source.sourceMedia && <video src={source.sourceMedia} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />}
+              {source.sourceMedia && <MediaViewerEmbed src={source.sourceMedia} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Original video" onUseFrame={saveFrameToLibrary} />}
             </div>
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: C.cyanBorder }}>
               <div className="p-2 border-b" style={{ borderColor: C.cyanBorder }}><span className="text-xs font-semibold" style={{ color: C.cyan }}>PERSONALIZED</span></div>
-              <video src={result.url} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />
+              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" transcript={viewerTranscript} chapters={viewerChapters.length ? viewerChapters : undefined} shareUrl={share.url || undefined} onUseFrame={saveFrameToLibrary} />
             </div>
           </div>
+          {share.message && (
+            <p data-testid="share-link-status" role="status" className="text-xs text-white/60">
+              {share.message} {share.url && <a href={share.url} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.cyan }}>{share.url}</a>}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <button onClick={download} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               <Download size={14} /> Download
+            </button>
+            <button data-testid="get-share-link" onClick={getShareLink} disabled={share.busy} title="Creates a public page for this video. Nothing is published until you click." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-60">
+              {share.busy ? 'Creating link…' : share.url ? 'Link ready' : 'Get share link'}
             </button>
             {/* Video Studio needs a stored video and a presenter photo (not a
                 video rendered in this browser). */}
@@ -2238,6 +2301,8 @@ function ConfigurationView(props: any) {
     selectedBusiness,
     businessResearch,
     findBusinesses,
+    businessEnhancing,
+    importBusinessRecords,
     selectBusiness,
     resolveBusinessWebsite,
     websiteLookup,
@@ -2485,9 +2550,14 @@ function ConfigurationView(props: any) {
   const continuity = useFinderContinuity(!isAnonymous)
   const [showFlagged, setShowFlagged] = useState(false)
   const hiddenCount = useMemo(() => businessSearchResults.filter((b) => continuity.isFlagged(b)).length, [businessSearchResults, continuity.isFlagged])
+  const [finderFilters, setFinderFilters] = useState<FinderFilters>({})
+  // Once results are on screen the Find My Brand box is tucked away (one click brings it back), so the list starts higher.
+  const [brandBoxOpen, setBrandBoxOpen] = useState(false)
+  const resultsOnScreen = clientForm.audience === 'customer' && (businessSearchMode === 'results' || businessSearchMode === 'selected') && businessSearchResults.length > 0
+  const brandCollapsed = resultsOnScreen && !brandBoxOpen
   const listedResults = useMemo(
-    () => (showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b))),
-    [businessSearchResults, continuity.isFlagged, showFlagged],
+    () => applyFinderFilters(showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b)), finderFilters),
+    [businessSearchResults, continuity.isFlagged, showFlagged, finderFilters],
   )
   const orderedResults = useMemo(() => {
     if (!openFirst) return listedResults
@@ -2851,17 +2921,30 @@ function ConfigurationView(props: any) {
       <section id="pz-overview" style={{ padding: '14px 0', scrollMarginTop: 64, borderBottom: `1px solid ${C.border}` }}>
         {/* Client: "Find business" and "Profile" sections */}
         <AdvancedSectionPanel tab="client" section="find" sections={advancedSections}>
-        <div id="pz-find-business" className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18 }}>
-          <h2 style={{ margin: '0 0 13px', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>WHO IS THIS FOR?</h2>
+        <div id="pz-find-business" className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: resultsOnScreen ? 12 : 18 }}>
+          <h2 style={{ margin: resultsOnScreen ? '0 0 8px' : '0 0 13px', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>WHO IS THIS FOR?</h2>
 
           {/* ── FIND MY BRAND — the single primary starting action ───────────
               Available in every personalization modal (anonymous and
               authenticated alike). Discovery itself is free for all users —
               it is never behind a paid entitlement or plan check.            */}
+          {resultsOnScreen && (
+            <button
+              type="button"
+              data-testid="pz-brand-toggle"
+              aria-expanded={!brandCollapsed}
+              onClick={() => setBrandBoxOpen((v) => !v)}
+              className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
+              style={{ minHeight: 28, padding: '0 10px', marginBottom: 10, border: `1px solid ${C.border}`, background: 'transparent', color: C.cyan }}
+            >
+              {brandCollapsed ? 'Find My Brand ▸' : 'Hide Find My Brand ▾'}
+            </button>
+          )}
           <div
             id="pz-find-my-brand"
             data-testid="find-my-brand"
             style={{
+              display: brandCollapsed ? 'none' : undefined,
               marginBottom: 18,
               padding: 14,
               border: `1px solid ${C.cyan}`,
@@ -2949,7 +3032,7 @@ function ConfigurationView(props: any) {
             )}
           </div>
 
-          <div className="grid grid-cols-3" style={{ gap: 8, marginBottom: 18 }}>
+          <div className="grid grid-cols-3" style={{ gap: 8, marginBottom: resultsOnScreen ? 10 : 18 }}>
             {[
               { key: 'me', label: 'Me' },
               { key: 'my-business', label: 'My Business' },
@@ -2962,7 +3045,7 @@ function ConfigurationView(props: any) {
                 data-help-text={key === 'me' ? 'This video is for you.' : key === 'my-business' ? 'This video is for your own business.' : 'This video is for one of your clients.'}
                 className="rounded-lg text-[11px] font-extrabold uppercase tracking-wide"
                 style={{
-                  minHeight: 38,
+                  minHeight: resultsOnScreen ? 28 : 38,
                   border: `1px solid ${clientForm.audience === key ? C.cyan : C.border}`,
                   background: 'transparent',
                   color: clientForm.audience === key ? C.cyan : C.text,
@@ -3159,8 +3242,10 @@ function ConfigurationView(props: any) {
 
           {/* Business Search Results */}
           {clientForm.audience === 'customer' && businessSearchMode === 'results' && businessSearchResults.length > 0 && (
-            <div style={{ marginBottom: 18, padding: 16, border: `1px solid ${C.border}`, borderRadius: 10, background: C.panelSoft }}>
-               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <div style={{ marginBottom: 18, padding: '0 16px 12px', border: `1px solid ${C.border}`, borderRadius: 10, background: C.panelSoft }}>
+              {/* Header, status and filters stay pinned while the list scrolls under them. */}
+              <div data-testid="pz-results-sticky" style={{ position: 'sticky', top: 0, zIndex: 5, background: C.panelSoft, padding: '12px 0 6px' }}>
+               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
                 <div>
                   <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Search Results</div>
                   <div style={{ fontSize: 11, color: C.text }}>
@@ -3207,6 +3292,7 @@ function ConfigurationView(props: any) {
                   >
                     Export CSV
                   </button>
+                  <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
                   <button
                     type="button"
                     onClick={() => clearBusinessSearch()}
@@ -3223,6 +3309,9 @@ function ConfigurationView(props: any) {
                   </button>
                 </div>
               </div>
+              <EnhancingNote enhancing={businessEnhancing} />
+              <FinderFilterBar value={finderFilters} onChange={setFinderFilters} total={businessSearchResults.length} shown={listedResults.length} />
+              </div>
               {!isAnonymous && (
                 <HiddenBar
                   hiddenCount={hiddenCount}
@@ -3232,14 +3321,14 @@ function ConfigurationView(props: any) {
                 />
               )}
               {!savedLeadsOpen && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 {orderedResults.slice(0, shownResultCount).map((business) => {
                   const contacts = mergeCardContacts(business, enrichStates[business.id])
                   return (
                   <div
                     key={business.id}
                     style={{
-                      padding: 12,
+                      padding: '8px 12px',
                       border: `1px solid ${selectedBusiness?.id === business.id ? C.cyanBorder : C.border}`,
                       borderRadius: 10,
                       background: selectedBusiness?.id === business.id ? 'rgba(217,255,0,.06)' : '#121212',
@@ -3249,16 +3338,14 @@ function ConfigurationView(props: any) {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 4 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 2 }}>
                           {business.name}
                         </div>
-                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
-                          {business.category}
+                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 1 }}>
+                          {[business.category, [business.address, business.city, business.region].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
                         </div>
-                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
-                          {[business.address, business.city, business.region].filter(Boolean).join(', ')}
-                        </div>
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                        <BusinessEnrichmentDetail business={business} />
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 3 }}>
                           {business.phone && (
                             <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', color: C.green }}>✓ Phone</span>
                           )}
@@ -3284,13 +3371,13 @@ function ConfigurationView(props: any) {
                         </div>
                         <LeadInsightChips business={business} enrichment={enrichmentOf(business.id)} seenBefore={seenIds.has(business.id)} />
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                      <div data-testid="pz-card-actions" style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 6, maxWidth: 520 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           {business.ownership && (
                             <span style={ownershipBadgeStyle(business.ownership)}>{ownershipLabel(business.ownership)}</span>
                           )}
                           <div
-                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: C.cyan }}
+                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: matchColor(business.leadScore) }}
                             title={businessOpportunityTitle(business)}
                           >
                             {Math.round(business.leadScore || 0)}% match
@@ -3310,8 +3397,8 @@ function ConfigurationView(props: any) {
                             onClick={(e) => { e.stopPropagation(); void handleSaveLead(business) }}
                             className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide disabled:opacity-50"
                             style={{
-                              minHeight: 32,
-                              padding: '0 12px',
+                              minHeight: 28,
+                              padding: '0 10px',
                               border: `1px solid ${leadSaveState[business.id] === 'saved' ? 'rgba(34,197,94,.45)' : leadSaveState[business.id] === 'error' ? C.danger : C.border}`,
                               background: leadSaveState[business.id] === 'saved' ? 'rgba(34,197,94,.12)' : C.panel,
                               color: leadSaveState[business.id] === 'saved' ? C.green : leadSaveState[business.id] === 'error' ? C.danger : 'white',
@@ -3325,8 +3412,8 @@ function ConfigurationView(props: any) {
                           onClick={(e) => { e.stopPropagation(); void handleSelectBusiness(business) }}
                           className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
                           style={{
-                            minHeight: 32,
-                            padding: '0 12px',
+                            minHeight: 28,
+                            padding: '0 10px',
                             border: `1px solid ${C.cyan}`,
                             background: 'transparent',
                             color: C.cyan,
@@ -3513,7 +3600,7 @@ function ConfigurationView(props: any) {
           {/* Selected Business Summary — also shown for the Find My Brand
               workflow, whose result arrives here rather than on a second screen. */}
           {businessSearchMode === 'selected' && selectedBusiness && (
-            <div style={{ marginBottom: 18, padding: 14, border: `1px solid ${C.cyan}`, borderRadius: 10, background: 'rgba(217,255,0,.06)' }}>
+            <div data-testid="pz-selected-business" style={{ marginBottom: 18, padding: 14, border: `1px solid ${C.cyan}`, borderRadius: 10, background: C.panelSoft }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                 <span style={{ color: C.cyan, fontSize: 14 }}>✓</span>
                 <span style={{ color: C.text, fontSize: 12, fontWeight: 700 }}>Selected: {selectedBusiness.name}</span>
@@ -3521,6 +3608,7 @@ function ConfigurationView(props: any) {
               <div style={{ fontSize: 10, color: C.muted, lineHeight: 1.5 }}>
                 {[selectedBusiness.category, selectedBusiness.address, selectedBusiness.city, selectedBusiness.region].filter(Boolean).join(' • ')}
                 {selectedBusiness.phone && <div>Phone: {selectedBusiness.phone}</div>}
+                <BusinessDetailsCard business={selectedBusiness} client={clientForm} />
                 <LeadInsightsPanel showOutreach business={selectedBusiness} results={businessSearchResults} enrichment={enrichmentOf(selectedBusiness.id)} onPick={(b) => { void handleSelectBusiness(b) }} />
                 {foundContacts.length > 0 && (
                   <div data-testid="pz-found-contacts" style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -3614,7 +3702,7 @@ function ConfigurationView(props: any) {
               </div>
               {businessResearch.status === 'researching' && (
                 <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>
-                  SmartVideo GO AI is verifying this business and finding available brand assets...
+                  SmartVid AI is verifying this business and finding available brand assets...
                 </div>
               )}
               {businessResearch.status === 'done' && businessResearch.result && (
@@ -4718,10 +4806,10 @@ function ConfigurationView(props: any) {
             >
               {visionStatus === 'analyzing' && <Loader2 size={12} className="mr-1.5 inline animate-spin" />}
               {visionError
-                ? 'SmartVideo GO Vision: ' + visionError
+                ? 'SmartVid Vision: ' + visionError
                 : visionStatus === 'complete'
-                  ? 'SmartVideo GO Vision analyzed the discovered assets, refined categories and scores, and identified preservation rules and recommended edits.'
-                  : 'SmartVideo GO Vision is analyzing business assets…'}
+                  ? 'SmartVid Vision analyzed the discovered assets, refined categories and scores, and identified preservation rules and recommended edits.'
+                  : 'SmartVid Vision is analyzing business assets…'}
             </div>
           )}
 
@@ -5298,30 +5386,33 @@ function ConfigurationView(props: any) {
           <div
             className="relative"
             style={{
-              aspectRatio: '16 / 10',
+              aspectRatio: source.mediaType === 'video' && source.sourceMedia ? undefined : '16 / 10',
               borderRadius: 13,
               overflow: 'hidden',
               background: 'linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.38)), linear-gradient(135deg, #3a3a3a, #101010 70%)',
               border: `1px solid ${C.border}`,
             }}
           >
-            {source.aspectRatio && (
+            {source.aspectRatio && !(source.mediaType === 'video' && source.sourceMedia) && (
               <div className="absolute" style={{ right: 10, top: 10, fontSize: 10, padding: '4px 6px', borderRadius: 6, background: 'rgba(0,0,0,.55)' }}>
                 {source.aspectRatio}
               </div>
             )}
             {source.mediaType === 'video' && source.sourceMedia ? (
-              <video
-                src={source.sourceMedia}
-                poster={source.poster || undefined}
-                controls
-                autoPlay
-                muted
-                playsInline
-                loop
-                className="w-full h-full"
-                style={{ maxHeight: '50vh', objectFit: 'contain' }}
-              />
+              <>
+                {source.aspectRatio && (
+                  <div data-testid="source-aspect-ratio" style={{ textAlign: 'right', fontSize: 10, padding: '4px 8px', color: C.muted }}>{source.aspectRatio}</div>
+                )}
+                <MediaViewerEmbed
+                  src={source.sourceMedia}
+                  poster={source.poster || undefined}
+                  autoplay
+                  loop
+                  maxHeight="50vh"
+                  className="w-full"
+                  ariaLabel="Source video"
+                />
+              </>
             ) : source.mediaType === 'image' && source.sourceMedia ? (
               <img
                 src={source.sourceMedia}

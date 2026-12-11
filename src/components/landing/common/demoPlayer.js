@@ -5,6 +5,8 @@
 // poster and plays with sound controls available. Used by the Product Demo and
 // Studio Demos sections.
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
+import PROMOS from '../../../data/promoVideos.json';
+
 
 export function formatDuration(seconds) {
   const s = Math.max(0, Math.round(Number(seconds) || 0));
@@ -20,11 +22,27 @@ export function tourFor(slug) {
   const key = GUIDE_VIDEOS.studios?.[slug] ? slug : TOUR_ALIASES[slug];
   const t = GUIDE_VIDEOS.studios?.[key];
   if (!t) return null;
-  const base = `${GUIDE_VIDEOS.base}/${key}`;
+  // A studio can host its own tour (e.g. base '/guides'), the same rule the guide pages use.
+  const base = `${t.base || GUIDE_VIDEOS.base}/${key}`;
   return { seconds: t.seconds, mp4: `${base}/tour.mp4`, poster: `${base}/poster.webp`, captions: `${base}/captions.vtt` };
 }
 
-const PLAY_ICON = '<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+/** The step-by-step reel for a studio slug (src/data/guideVideos.json, `reel`), or null when it has none. */
+export function reelFor(slug) {
+  const key = GUIDE_VIDEOS.studios?.[slug] ? slug : TOUR_ALIASES[slug];
+  const r = GUIDE_VIDEOS.studios?.[key]?.reel;
+  if (!r) return null;
+  return { seconds: r.seconds, mp4: r.src, poster: r.poster };
+}
+
+/** The narrated promo video for a studio slug (src/data/promoVideos.json), or null when it has none. */
+export function promoFor(slug) {
+  const p = PROMOS.studios?.[slug];
+  if (!p) return null;
+  return { name: p.name, seconds: p.seconds, mp4: p.src, poster: p.poster };
+}
+
+const PLAY_ICON ='<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 
 /**
  * @param {object} o

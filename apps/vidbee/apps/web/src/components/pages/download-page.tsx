@@ -41,9 +41,16 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { useHostAwake } from "../../hooks/use-host-awake";
 import { useWebSettings } from "../../hooks/use-web-settings";
 import { notifyDownloadCompleted } from "../../lib/download-notifications";
 import { logger } from "../../lib/logger";
+import {
+	hasWorkingDownloads,
+	IDLE_STREAM_EVENT,
+	pageIdleTracker,
+	shouldRefresh,
+} from "../../lib/host-idle";
 import { eventsUrl, orpcClient } from "../../lib/orpc-client";
 import { readWebSettings } from "../../lib/web-settings";
 import { DownloadDialog } from "../download/download-dialog";
@@ -175,19 +182,29 @@ export const DownloadPage = () => {
 		}
 	}, [settings.enableDownloadNotifications, t]);
 
+	// [host patch] An idle tab stops polling and closes its live stream (lib/host-idle.ts), so the hosted pods can
+	// scale to zero; it refreshes and reconnects as soon as the person does something. Running downloads keep polling.
+	const awake = useHostAwake();
+	const workingRef = useRef(false);
+	workingRef.current = hasWorkingDownloads(allRecords);
+
 	useEffect(() => {
-		void refreshData();
-		const timer = window.setInterval(() => {
+		if (awake) {
 			void refreshData();
+		}
+		const timer = window.setInterval(() => {
+			if (shouldRefresh(pageIdleTracker().isAwake(), workingRef.current)) {
+				void refreshData();
+			}
 		}, POLL_INTERVAL_MS);
 
 		return () => {
 			window.clearInterval(timer);
 		};
-	}, [refreshData]);
+	}, [refreshData, awake]);
 
 	useEffect(() => {
-		if (!isApiReachable) {
+		if (!isApiReachable || !awake) {
 			return;
 		}
 
@@ -199,18 +216,24 @@ export const DownloadPage = () => {
 			setIsApiReachable(false);
 			source.close();
 		};
+		const onIdle = () => {
+			source.close();
+			pageIdleTracker().sleep();
+		};
 
 		source.addEventListener("task-updated", onChanged);
 		source.addEventListener("queue-updated", onChanged);
 		source.addEventListener("error", onError);
+		source.addEventListener(IDLE_STREAM_EVENT, onIdle);
 
 		return () => {
 			source.removeEventListener("task-updated", onChanged);
 			source.removeEventListener("queue-updated", onChanged);
 			source.removeEventListener("error", onError);
+			source.removeEventListener(IDLE_STREAM_EVENT, onIdle);
 			source.close();
 		};
-	}, [isApiReachable, refreshData]);
+	}, [isApiReachable, awake, refreshData]);
 
 	const hasCookieConfig = useMemo(() => {
 		const cookiesPath = settings.cookiesPath?.trim();

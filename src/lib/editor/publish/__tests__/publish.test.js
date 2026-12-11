@@ -485,6 +485,56 @@ describe('share panel and watch page', () => {
     c.player.destroy();
     window.history.replaceState(null, '', '/');
   });
+
+  it('watch page draws the sender\'s page settings from this prospect\'s own link (colour, logo, gallery, background, texts)', async () => {
+    const landing = {
+      header: 'Hi {{firstname}}', message: '', fallbacks: {}, cta: { label: 'Book a call', url: 'https://cal.com/me/intro' },
+      page: { on: true, brand: true, background: true, gallery: { product: true, service: false, location: false }, intro: 'Made for {{company}}', proposal: 'Three steps <i>only</i>', offer: 'Free audit' },
+    };
+    const mount = async (search) => {
+      window.history.replaceState(null, '', `/watch/abcdefgh12${search}`);
+      const box = document.createElement('div');
+      document.body.appendChild(box);
+      const analytics = { track: vi.fn(), onPlayerChange: vi.fn(), destroy: vi.fn() };
+      const player = await mountWatchPage(box, 'abcdefgh12', { fetchVideo: async () => ({ id: 'abcdefgh12', title: 'Campaign', project: { ...project(), kind: 'outreach', landing } }), createEngine: fakeEngine().create, analytics, onLead: vi.fn() });
+      return { box, player };
+    };
+    const own = '?c=c1&firstName=Mike&company=Acme&brandColor=%230a5cff&logoUrl=https%3A%2F%2Fimg.example.com%2Flogo.png&productImageUrl=https%3A%2F%2Fimg.example.com%2Fp.png&pageBackgroundUrl=https%3A%2F%2Fimg.example.com%2Fbg.jpg';
+    const a = await mount(own);
+    const page = a.box.querySelector('.watch-page');
+    expect(page.classList.contains('watch-page--accent')).toBe(true);
+    expect(page.style.getPropertyValue('--watch-accent').trim()).toBe('#0a5cff');
+    expect(a.box.querySelector('[data-prospect-logo]').getAttribute('src')).toBe('https://img.example.com/logo.png');
+    expect(a.box.querySelector('[data-page-intro]').textContent).toBe('Made for Acme');
+    // Text from the sender has its markup removed when saved, and is shown as text besides.
+    expect(a.box.querySelector('[data-page-proposal]').textContent).toBe('Three steps only');
+    expect(a.box.querySelector('[data-page-proposal] i')).toBeNull();
+    expect(a.box.querySelector('[data-page-offer]').textContent).toBe('Free audit');
+    expect([...a.box.querySelectorAll('[data-page-gallery] img')].map((i) => i.getAttribute('src'))).toEqual(['https://img.example.com/p.png']);
+    expect(page.style.backgroundImage).toContain('https://img.example.com/bg.jpg');
+    a.player.destroy();
+    // A hostile link: unsafe colour and non-https pictures are dropped, the rest of the page still shows.
+    const b = await mount('?c=c1&company=Acme&brandColor=red%3B%7D%3Cscript%3E&logoUrl=javascript%3Aalert(1)&productImageUrl=http%3A%2F%2Fexample.com%2Fp.png');
+    expect(b.box.querySelector('.watch-page').classList.contains('watch-page--accent')).toBe(false);
+    expect(b.box.querySelector('.watch-page').getAttribute('style')).toBeNull();
+    expect(b.box.querySelector('[data-prospect-logo]')).toBeNull();
+    expect(b.box.querySelector('[data-page-gallery]')).toBeNull();
+    expect(b.box.querySelector('[data-page-intro]').textContent).toBe('Made for Acme');
+    b.player.destroy();
+    // Settings switched off, or none at all: the page is the plain one it was before.
+    landing.page = { on: false };
+    const c = await mount(own);
+    expect(c.box.querySelector('[data-page-extra]')).toBeNull();
+    expect(c.box.querySelector('[data-prospect-logo]')).toBeNull();
+    expect(c.box.querySelector('.watch-page').classList.contains('watch-page--accent')).toBe(false);
+    c.player.destroy();
+    delete landing.page;
+    const d = await mount(own);
+    expect(d.box.querySelector('[data-page-extra]')).toBeNull();
+    expect(d.box.querySelector('h1').textContent).toBe('Hi Mike');
+    d.player.destroy();
+    window.history.replaceState(null, '', '/');
+  });
 });
 
 describe('watch page transcript (Video Outreach captions)', () => {
@@ -689,12 +739,14 @@ describe('recipient details for email campaign links', () => {
     const calls = [];
     const client = {
       rpc: vi.fn(async (name, args) => { calls.push([name, args.p_rows?.length]); return { data: args.p_rows ? args.p_rows.length : null, error: null }; }),
-      from: () => ({ select: () => ({ eq: async () => ({ count: 42, error: null }) }) }),
+      from: vi.fn(() => ({ select: () => ({ eq: async () => ({ count: 42, error: null }) }) })),
     };
     const rows = Array.from({ length: 2500 }, (_, i) => ({ id: `r${i}`, details: { firstName: 'N' } }));
     expect(await saveRecipients(client, 'abcdefgh12', rows, { replace: true })).toBe(2500);
     expect(calls).toEqual([['clear_video_recipients', undefined], ['save_video_recipients', 1000], ['save_video_recipients', 1000], ['save_video_recipients', 500]]);
     expect(await countRecipients(client, 'abcdefgh12')).toBe(42);
+    // production already has an unrelated public.video_recipients table: the count must read OUR table
+    expect(client.from).toHaveBeenCalledWith('video_campaign_recipients');
     await expect(saveRecipients({ rpc: async () => ({ data: null, error: { message: 'too_many_rows' } }) }, 'abcdefgh12', rows.slice(0, 1))).rejects.toBeTruthy();
   });
 

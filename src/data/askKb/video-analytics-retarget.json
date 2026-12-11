@@ -14,7 +14,7 @@
     "You want a suggested follow-up video based on what viewers actually watched."
   ],
   "whenToUseAnother": [
-    "Use Video Pages (#/video-pages) when you want a branded landing page with a call to action and a lead form around the video.",
+    "Use Video Pages (the Video Pages button in a studio's action row, or My Video Pages in Library) when you want a branded landing page with a call to action and a lead form around the video.",
     "Use Timeline Editor (#/timeline) editing tabs to change the video itself before you publish it.",
     "Use Personalizer (#/personalizer) to make a separate video for each contact.",
     "Use SmartVideo Studio (#/muapi-studio) or any studio to make the video first; a finished result has a Retarget button."
@@ -27,36 +27,47 @@
     "Interest scores built from what viewers actually watched, rewatched or clicked.",
     "High-interest alerts with a threshold you choose.",
     "Audience segments and a topic-interest chart.",
-    "Recommended follow-up videos, with the evidence for each one."
+    "Recommended follow-up videos, with the evidence for each one.",
+    "Turn on Retarget for a video you already published.",
+    "A Retarget button on finished video results in the studios and the SmartVideo Studio generations panel.",
+    "A note when a video has fewer than two scenes, and a note when your saved mapping is not on the published video yet.",
+    "Hot-prospect alert: each person earns points once per video (view, play, 50% and nearly all watched, re-watch, click, return, form). You get one alert when a person reaches your Hot-prospect score."
   ],
   "featureExplanations": [
     {
       "feature": "Get a video to publish: the Timeline Editor",
-      "explanation": "In the Timeline Editor (#/timeline), press New Project, name it and press Enter. Open the Edit tab, use Add video in the media pool to upload a file, then drag it from the media pool onto the video track (V1). On the Publish tab, a single clip shows a note that Retarget needs at least two scenes. Back on the Edit tab, press B for the Blade tool and click the clip where you want a cut; each cut also splits the linked audio, and V returns to the Select tool. Two cuts give three scenes. On the Publish tab the note is gone: press Publish video, and the card says Retarget is on for this video. Open Retarget shows Map sections to interests with one row per scene. Each row is named after its clip, so scenes cut from one file share its file name; the Label is what Retarget follows, so use it to say what each part is about. None of these steps generates anything.",
+      "explanation": "In the Timeline Editor (#/timeline), press New Project, name it and press Enter. Open the Edit tab, use Add video in the media pool to upload a file, then drag it from the media pool onto the video track (V1). On the Publish tab, a single clip shows a note that Retarget needs at least two scenes. Back on the Edit tab, press B for the Blade tool and click the clip where you want a cut; each cut also splits the linked audio, and V returns to the Select tool. Two cuts give three scenes. On the Publish tab the note is gone: press Publish video, and the card says 'Retarget is on for this video: follow-up suggestions appear once viewers watch it.' with an Open Retarget button. Open Retarget shows Map sections to interests with one row per scene. Each row is named after its clip, so scenes cut from one file share its file name; the Label is what Retarget follows, so use it to say what each part is about. None of these steps generates anything. The note on the Publish tab reads 'Retarget ties parts of your video to products or services, so it needs at least two scenes.' If you are signed out the card says Retarget needs an account; if the connection did not work it says 'This video was published, but Retarget could not be connected to it yet.' and asks you to publish again or open the Analytics tab.",
       "whyToUse": "Retarget follows sections of a video. Cutting a video into scenes is what gives it sections to map.",
       "inputRequired": "A signed-in account and a video file.",
       "restrictions": "Only clips on video tracks count as scenes, and Retarget needs at least two; audio clips do not count. A video with fewer than two scenes can be given sections by time instead."
     },
     {
       "feature": "Get a video to publish: from the Library or a studio",
-      "explanation": "Finished videos from the studios are kept in the Library (#/library). Choose the Videos filter, open a video and press Retarget in the preview. SmartVideo publishes the video to a public link, turns Retarget on and opens its Retarget tab in Analytics. The same Retarget button is on the result of a studio. A single clip has no scenes, so the Map sections to interests box asks you to type its sections by time, one per line (for example 0:45 Pricing), and press Save sections. In the recording the video is a sample video standing in for a studio result, because the test account has no generation key; the steps are the same for a video you make in a studio.",
+      "explanation": "Finished videos from the studios are kept in the Library (#/library). Choose the Videos filter, open a video and press Retarget in the preview. SmartVideo publishes the video to a public link, turns Retarget on and opens its Retarget tab in Analytics. The same Retarget button is on the result of a studio. A single clip has no scenes, so the Map sections to interests box asks you to type its sections by time, one per line (for example 0:45 Pricing), and press Save sections. In the recording the video is a sample video standing in for a studio result, because the test account has no generation key; the steps are the same for a video you make in a studio. Studios have the same Retarget button next to Create landing page on finished video results (for example Cinema, Cinema Template, Effects, Lip Sync, Video Agent and Zack D), in the results gallery and in the SmartVideo Studio generations panel. It shows 'Setting up Retarget...', then opens the video's Retarget view in Analytics. If you are signed out it says 'Sign in to use Retarget. It keeps your viewers' data in your account.'",
       "whyToUse": "It is the quickest way to track a video you have just made: no editing and no upload.",
       "inputRequired": "A signed-in account and a finished video that has a secure (https) link.",
-      "restrictions": "Pictures and audio cannot be retargeted. The button publishes the video to a public link."
+      "restrictions": "Pictures and audio cannot be retargeted and get no Retarget button. The button publishes the video to a public link."
     },
     {
       "feature": "Get a video to publish: from a Video Page",
-      "explanation": "Open My Video Pages from the Library (or press Video Pages) and choose + New page. Upload a video (up to 100 MB), pick a design such as Editable landing page, press Save as my page, then Publish and copy link; if some sections still use sample content, the app asks you to confirm. The page's video is linked to Retarget when the page is made, if its length can be read in time. In the page's editor, ↻ Retarget is on for this page's video means it is linked; if it says ↻ Turn on Retarget instead, press it. The page's video then appears in Published & analytics, and plays on the page are recorded against it. In the recording the link was not made automatically, so the Turn on Retarget button was used.",
+      "explanation": "Open My Video Pages from the Library (or press Video Pages) and choose + New page. The designs open first and say No video yet: press Choose a video and upload a video (up to 100 MB), then pick a design such as Editable landing page, press Save as my page, then Publish and copy link; if some sections still use sample content, the app asks you to confirm. The page's video is linked to Retarget when the page is made, if its length can be read in time. In the page's editor, ↻ Retarget is on for this page's video means it is linked; if it says ↻ Turn on Retarget instead, press it. The page's video then appears in Published & analytics, and plays on the page are recorded against it. In the recording the link was not made automatically, so the Turn on Retarget button was used. Pages made before the link existed show ↻ Turn on Retarget in the editor; pages made for Video Outreach are skipped because they have their own analytics.",
       "whyToUse": "You want the video inside a branded page with a call to action, and still want Analytics and Retarget for it.",
       "inputRequired": "A signed-in account and a video file of up to 100 MB. A short H.264 MP4 is read fastest.",
-      "restrictions": "Retarget is for pages with a video, not a picture. Deleting a page does not delete the video's Retarget project; remove that in the Timeline Editor's Project Manager."
+      "restrictions": "Retarget is for pages with a video, not a picture. Deleting a page does not delete the video's Retarget project; remove that in the Timeline Editor's Project Manager. Plays on the page's public address (/p/...) are recorded against the video."
     },
     {
       "feature": "Publish with Retarget on",
-      "explanation": "In the Timeline Editor's Project Manager, open the Published & analytics tab and press Add a video from elsewhere. Type a title, upload a video file (up to 200 MB) or paste a link to a video file, and optionally list its sections, one per line, such as 0:00 Intro. Publish with Retarget publishes the video to a public link and turns Retarget on; the form then shows Published with Retarget on, followed by the link. The video appears as a card. Open its Retarget tab and use Map sections to interests: for each section choose a Type (product, service, offer, topic, pricing or cta), name the product, service or topic, and press Save mapping. Videos published from the Timeline Editor, from a finished video in the SmartVideo Studio (the Retarget button) and from a Video Page are linked the same way.",
+      "explanation": "In the Timeline Editor's Project Manager, open the Published & analytics tab and press Add a video from elsewhere. Type a title, upload a video file (up to 200 MB) or paste a link to a video file, and optionally list its sections, one per line, such as 0:00 Intro. Publish with Retarget publishes the video to a public link and turns Retarget on; the form then shows Published with Retarget on, followed by the link. The video appears as a card. Open its Retarget tab and use Map sections to interests: for each section choose a Type (product, service, offer, topic, pricing or cta), name the product, service or topic, and press Save mapping. Videos published from the Timeline Editor, from a finished video in the SmartVideo Studio (the Retarget button) and from a Video Page are linked the same way. If you paste a link to a video page such as YouTube, Vimeo, TikTok, Instagram, Facebook, Loom or Wistia, the form says 'That is a video page, not a video file. Download the video and upload the file, or paste a direct link to an mp4 or webm file.' When you have saved a mapping that is not on the published copy yet, the Retarget tab says 'Your saved mapping is not on the published video yet. Publish the video again so viewers use it.'",
       "whyToUse": "Retarget can only follow up on what it knows about. Publishing gives the video a link that records viewing, and the mapping tells Retarget what each section is about.",
       "inputRequired": "A signed-in account, a video file or a link to one, and a title. Sections are optional, but without them Retarget has nothing to map.",
       "restrictions": "Retarget needs an account, and signed-out visitors are asked to sign in. A video made in the Timeline Editor needs at least two scenes, or you give it sections by time instead. The Retarget tab notes that mapping changes apply to viewers after you publish the video again."
+    },
+    {
+      "feature": "Turn on Retarget for a video you already published",
+      "explanation": "Videos published before Retarget existed, or from another editor, are listed under 'Videos without Retarget' with the note 'These published videos are not connected to Analytics and Retarget yet.' Press 'Turn on Retarget' on one and it joins the list of published videos, where you can open its Retarget tab and map its sections. This panel sits above the video list in the Timeline Editor's Published & analytics view and in the Analytics tab when you are signed in.",
+      "whyToUse": "Follow up on videos you published earlier without publishing them again.",
+      "inputRequired": "A signed-in account and a published video.",
+      "restrictions": "A Video Page made earlier has its own Turn on Retarget button in the page editor. Turning it on does not change the public link."
     },
     {
       "feature": "Choose when you are alerted",
@@ -192,7 +203,8 @@
     "Viewers are anonymous sessions, not named people.",
     "Interest only exists for sections you have mapped.",
     "Recommendations need at least two sessions, a strong session or a pricing signal.",
-    "Individual viewing sessions are kept for 90 days."
+    "Individual viewing sessions are kept for 90 days.",
+    "The hot-prospect alert counts people by their personal link or, without one, by an anonymous viewer code, so it cannot tell that two different anonymous visits are the same person."
   ],
   "limitationDetails": [
     {
@@ -280,7 +292,7 @@
         "Publish the video and map the pricing section as pricing.",
         "Share the link.",
         "When the Retarget tab shows Pricing explained, read the Observed line.",
-        "Press Create follow-up to start a follow-up project."
+        "Press Create follow-up to start a follow-up project. In the CineGen editor it keeps only the sections you mapped to that interest (the whole video if none are mapped), adds a call-to-action card for the suggested purpose, and leaves the suggested message as a marker at the start of the timeline."
       ]
     },
     {
@@ -366,6 +378,10 @@
     {
       "question": "Is the Library video in the recording a real studio result?",
       "answer": "No. The test account used for the recording has no generation key, so a sample video stands in for a studio result. The Retarget button and the steps after it are the same for a video you make in a studio."
+    },
+    {
+      "question": "What is the Hot-prospect score and when do I get the alert?",
+      "answer": "It is the total a person must reach before you are alerted that they are heating up. Open Notifications, then Preferences, and set Hot-prospect score (20 to 1000, default 100). Points come from what the person did with a video or landing page: viewing, playing, watching half and nearly all of it, re-watching, clicking a button, returning and sending a form, each counted once per video. The alert is sent once per person and never shows their name, so open Retarget to see who it was. The point values follow your Retarget rule weights."
     }
   ],
   "glossary": {
@@ -375,7 +391,8 @@
     "Viewing session": "One anonymous visit to a published video.",
     "Completion rate": "The share of viewing sessions that watched to the end.",
     "Segment": "A group of anonymous sessions, such as New viewers or Highly engaged.",
-    "Interest type": "What a mapped section is about: product, service, offer, topic, pricing or cta."
+    "Interest type": "What a mapped section is about: product, service, offer, topic, pricing or cta.",
+    "Hot-prospect score": "A running total of points one person has earned across a video: viewing, playing, watching half and nearly all of it, re-watching, clicking a button, coming back and sending a form. Each milestone counts once per video, so a refresh cannot raise it. When the total first reaches the Hot-prospect score you chose (default 100) you get one alert."
   },
   "tips": [
     "Map every section before you share the link.",
@@ -439,12 +456,17 @@
     "src/components/MediaDetailView.js",
     "src/components/LibraryPage.js",
     "src/components/LandingPagesStudio.js",
-    "src/lib/landingPages/pickerModal.js"
+    "src/lib/landingPages/pickerModal.js",
+    "src/cinegen/components/overview/unlinked-videos.tsx",
+    "src/cinegen/components/overview/external-video-card.tsx",
+    "src/cinegen/components/overview/published-overview.tsx",
+    "src/cinegen/lib/leads/external-video.ts",
+    "src/components/studios/SmartVideoStudio/GenerationsPanel.tsx"
   ],
   "verification": {
     "status": "live-and-code-review",
-    "evidence": "Recorded end to end on production with a test account (the Timeline Editor, Library and Video Page routes to a published video, then publish with Retarget on, set the threshold, watch as a viewer, read Analytics, Retarget, the alert and Audience), and checked against the source files listed in sourceFiles.",
-    "verifiedAt": "2026-11-30",
+    "evidence": "Recorded end to end on production with a test account (the Timeline Editor, Library and Video Page routes to a published video, then publish with Retarget on, set the threshold, watch as a viewer, read Analytics, Retarget, the alert and Audience), and checked against the source files listed in sourceFiles. Re-read against the code on 2026-12-02 for the Turn on Retarget panel, the studio Retarget buttons, the Publish card notes and the stale-mapping note.",
+    "verifiedAt": "2026-12-02",
     "verifiedBy": "Recorded run and code review (LLM-assisted)"
   }
 }

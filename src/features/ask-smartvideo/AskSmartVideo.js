@@ -9,6 +9,8 @@ import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { openaiKeyHeader } from '../../lib/openaiKeyHeader.js';
 import { ENDPOINT, studioLabel, studioForRoute, renderAnswer, parseSSE, starterPrompts, pickChips, pageOf, isAcademyUrl, journeyPrompts } from './askCore.js';
 import { guideForStudio, searchGuides, guideUrl, tourVideoFor, studioOpenUrl, walkthroughFor } from './askGuides.js';
+import { clipsForQuestion, formatClipDuration } from '../../lib/timelineClips.js';
+import { personalizationVideos, PERSONALIZATION_GUIDE_SLUGS, formatTourDuration } from '../../data/personalizationTour.js';
 
 const STORE = 'askSmartVideo:v1';
 const MAX_LEN = 1500;
@@ -112,6 +114,49 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
 
   // ── Studio feature guides (no OpenAI key needed) ─────────────────────────────
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  /** Short demo clips as small players (poster only until play). Built from the manifest, never from model text. */
+  const clipsBlock = (clips, heading) => {
+    const wrap = el('div', 'pt-2 space-y-2');
+    if (heading) wrap.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wide text-muted', heading));
+    clips.forEach((c) => {
+      const box = el('div', 'space-y-1');
+      const v = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+      v.controls = true; v.preload = 'none'; v.playsInline = true; v.poster = c.poster; v.src = c.video;
+      v.setAttribute('aria-label', `${c.title} demo video`);
+      box.appendChild(v);
+      box.appendChild(el('div', 'text-[11px] text-secondary', `${c.title} · ${formatClipDuration(c.seconds)}`));
+      wrap.appendChild(box);
+    });
+    return wrap;
+  };
+  /** A strip of a studio's feature demos: poster thumbnails with title and length; choosing one loads it into one player. */
+  const clipStrip = (clips) => {
+    const wrap = el('div', 'pt-3');
+    wrap.dataset.askClipStrip = '';
+    wrap.appendChild(el('div', 'pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted', `Feature demos · ${clips.length}`));
+    const player = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+    player.controls = true; player.preload = 'none'; player.playsInline = true;
+    player.poster = clips[0].poster; player.src = clips[0].video;
+    player.setAttribute('aria-label', 'Feature demo video');
+    const caption = el('div', 'pt-1 text-[11px] text-secondary', `${clips[0].title} · ${formatClipDuration(clips[0].seconds)}`);
+    const row = el('div', 'flex gap-2 overflow-x-auto pt-2 pb-1');
+    const pick = (c, btn) => {
+      player.poster = c.poster; player.src = c.video; player.play().catch(() => {});
+      caption.textContent = `${c.title} · ${formatClipDuration(c.seconds)}`;
+      row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    };
+    clips.forEach((c, i) => {
+      const b = el('button', 'shrink-0 w-24 text-left rounded-lg border border-white/10 bg-white/5 overflow-hidden hover:border-primary/50');
+      b.type = 'button'; b.dataset.askClip = c.id; b.setAttribute('aria-pressed', String(i === 0)); b.title = c.title;
+      const img = el('img', 'w-full aspect-video object-cover'); img.src = c.poster; img.alt = ''; img.loading = 'lazy';
+      b.appendChild(img);
+      b.appendChild(el('span', 'block px-1.5 py-1 text-[10px] leading-tight text-white line-clamp-2', c.title));
+      b.addEventListener('click', () => pick(c, b));
+      row.appendChild(b);
+    });
+    wrap.appendChild(player); wrap.appendChild(caption); wrap.appendChild(row);
+    return wrap;
+  };
   /** One feature: name, definition, why / needs / limits, screenshot, links to its guide section and the studio. */
   const featureCard = (g, f, { open = false, showStudio = false } = {}) => {
     const d = el('details', 'rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2');
@@ -131,6 +176,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       const img = el('img', 'w-full'); img.src = f.screenshot; img.alt = `${f.name} in ${g.name}`; img.loading = 'lazy';
       a.appendChild(img); body.appendChild(a);
     }
+    if (f.clips && f.clips.length) body.appendChild(clipsBlock(f.clips, f.clips.length > 1 ? 'Watch it' : 'Watch it in action'));
     const links = el('div', 'flex flex-wrap gap-1.5 pt-1');
     const link = (label, url, guide) => { const b = el('button', guide ? 'rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] text-primary hover:border-primary' : 'rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white hover:border-primary/50', label); b.type = 'button'; b.dataset.askUrl = url; links.appendChild(b); };
     if (!g.unlisted) link('Feature guide', guideUrl(g, f), true);
@@ -152,6 +198,18 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     if (!g.unlisted) head.appendChild(all);
     box.appendChild(head);
     if (g.shortDescription) box.appendChild(el('p', 'pt-1 text-xs text-secondary', g.shortDescription));
+    // The studio's sales promo (src/data/promoVideos.json), for the studios that have one. Same player rules: nothing loads until play.
+    if (g.promo && g.promo.src) {
+      const pm = `${Math.floor(g.promo.seconds / 60)}:${String(g.promo.seconds % 60).padStart(2, '0')}`;
+      const pwrap = el('div', 'pt-2');
+      pwrap.dataset.askPromo = g.slug;
+      pwrap.appendChild(el('div', 'pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted', `See ${g.promo.name} in action · ${pm}`));
+      const pv = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+      pv.controls = true; pv.preload = 'none'; pv.playsInline = true; pv.poster = g.promo.poster; pv.src = g.promo.src;
+      pv.setAttribute('aria-label', `${g.promo.name} promo video`);
+      pwrap.appendChild(pv);
+      box.appendChild(pwrap);
+    }
     // The studio's tour video (captions are burned in). It is not fetched until the viewer presses play (preload none).
     let tour = null;
     try { tour = await tourVideoFor(g.slug); } catch { /* no video: the guide still shows */ }
@@ -163,6 +221,31 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       v.setAttribute('aria-label', `${g.name} tour video`);
       wrap.appendChild(v);
       box.appendChild(wrap);
+    }
+    // Studios with per-feature demo clips (so far the Timeline Editor): a strip of them under the tour. Pick one and it plays above.
+    if (g.clips && g.clips.length && into.isConnected && studioId() === id) box.appendChild(clipStrip(g.clips));
+    // The Personalization walkthrough (full tour plus the chapters that cover this studio), for the studios that use
+    // the personalization modal. Nothing downloads until the viewer presses play.
+    if (PERSONALIZATION_GUIDE_SLUGS.includes(g.slug)) {
+      const vids = personalizationVideos().filter((x) => !x.guideSlugs || x.key === 'full-tour' || x.guideSlugs.includes(g.slug) || x.order === 0);
+      if (vids.length) {
+        const wrap = el('div', 'pt-2');
+        const cap = el('div', 'pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted', 'Watch the personalization walkthrough');
+        const v = el('video', 'w-full aspect-[16/10] rounded-lg border border-white/10 bg-black');
+        v.controls = true; v.preload = 'none'; v.playsInline = true;
+        const pick = el('select', 'mt-1.5 w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-white');
+        pick.setAttribute('aria-label', 'Choose a walkthrough video');
+        vids.forEach((x) => { const o = el('option', '', `${x.order ? `${x.order}. ` : ''}${x.title} · ${formatTourDuration(x.seconds)}`); o.value = x.key; pick.appendChild(o); });
+        const note = el('p', 'pt-1 text-xs text-secondary');
+        const show = (key) => {
+          const x = vids.find((i) => i.key === key) || vids[0];
+          v.poster = x.poster; v.src = x.mp4; v.setAttribute('aria-label', `${x.title} video`); note.textContent = x.summary;
+        };
+        pick.addEventListener('change', () => { show(pick.value); });
+        show(vids[0].key);
+        wrap.append(cap, v, pick, note);
+        box.appendChild(wrap);
+      }
     }
     // A walkthrough that covers a feature spanning studios (for example Video Analytics & Retarget in the Timeline Editor).
     // Same player as the tour: not fetched until play. The rest are on the guide page.
@@ -231,11 +314,18 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       }
       return;
     }
-    messages.forEach((m) => {
+    messages.forEach((m, i) => {
       if (m.role === 'user') return bubble('user', m.content);
       const b = bubble('assistant', renderAnswer(m.content, m.sources));
       const c = chipsFor(m.content, m.sources); if (c) b.appendChild(c);
+      const w = demoClipsFor(messages[i - 1]?.content, m.sources); if (w) b.appendChild(w);
     });
+  }
+
+  /** Timeline Editor demo clips for an answer, matched on the question and the cited sources (a model can never inject a video address), and only in a Timeline Editor context. */
+  function demoClipsFor(question, sources) {
+    const clips = clipsForQuestion(question, sources, studioId());
+    return clips.length ? clipsBlock(clips, clips.length > 1 ? 'Watch the demos' : 'Watch the demo') : null;
   }
 
   async function ask(text) {
@@ -281,6 +371,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       }
       out.innerHTML = renderAnswer(turn.content, turn.sources);
       const c = chipsFor(turn.content, turn.sources); if (c) out.appendChild(c);
+      const w = demoClipsFor(text, turn.sources); if (w) out.appendChild(w);
     } catch (err) {
       if (err.name === 'AbortError') { /* cleared or closed */ } else {
         turn.content = turn.content || err.message || 'Something went wrong.';

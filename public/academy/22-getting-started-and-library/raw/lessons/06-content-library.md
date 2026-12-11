@@ -85,9 +85,10 @@ Content (route #/content-library, shown in the menu as "Content") is headed "Con
 - Tabs: All, Saved, Images, Videos, Audio, PDFs.
 - Search saved content by filename, prompt or model.
 - Browse Stock Media (Pexels) with automatic attribution.
-- Upload files (images, videos; PDFs are supported in the content library).
+- Upload files (images, videos, audio; PDFs are supported in the content library).
 - Preview overlay with Download.
 - Badges: IMAGE, VIDEO, PDF, PEXELS.
+- Filters, search and item count: Find one saved item quickly in a growing collection.
 
 ## Every feature, one by one
 
@@ -113,7 +114,7 @@ Opens a stock picker titled "Stock Media" for images and videos from Pexels. Cho
 
 ### Upload
 
-Use the upload button to add files; each is saved to Content. The cloud content library accepts PDFs and videos.
+Use the upload button to add files; each is saved to Content. Cloud uploads accept PDF, video and audio files; other types are refused with "Only PDF, video and audio files are allowed." The picker offers up to 10 files at a time, with Upload files, From URL and Library sources.
 
 **Why use it:** Keep references and documents.
 
@@ -140,6 +141,16 @@ Click an item to see it large (image, video with controls, audio player or PDF v
 **You need:** None
 
 **Watch out:** Close with the X or by clicking outside.
+
+### Filters, search and item count
+
+Round tabs labelled All, Saved, Images, Videos, Audio and PDFs narrow the grid (Saved shows only items you saved from a studio or Library). The search box "Search saved content..." matches filename, prompt and model text. A line above the grid shows the count, for example "3 items in images". Cards carry badges (IMAGE, VIDEO, PDF, PEXELS) and the hover caption shows the prompt or filename plus "Saved · model" or the file size. Audio items show an icon card.
+
+**Why use it:** Find one saved item quickly in a growing collection.
+
+**You need:** None (search text optional)
+
+**Watch out:** Search matches text only, not what is in the picture or audio. Filters and search work on the items already loaded.
 
 ## How to use it
 
@@ -213,7 +224,7 @@ The code credits the photographer ("Name on Pexels") and shows a PEXELS badge. P
 ## Related studios
 
 - **Library**: Source of saved items Move there when: You want the full history.
-- **Apps**: Searchable grid of all 26 tools. Pick one to open it.
+- **Apps**: Searchable grid of all 35 tools. Pick one to open it.
 - **Image Studio**: Generate images from text or reference photos with 80+ AI models.
 - **Video Studio**: Create AI videos from text, images or existing videos with a large catalog of models.
 - **Timeline Editor**: Multi-track timeline for editing and rendering your videos, with built-in AI tools.
