@@ -2922,7 +2922,7 @@ export function OutreachStudio() {
       rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-sm text-white/80', `${v.id}: ${v.sent} prospect${v.sent === 1 ? '' : 's'}, ${v.clicks} opened their page${v.rate === null ? '' : ` (${Math.round(v.rate * 100)}%${v.low === null ? '' : `, range ${Math.round(v.low * 100)}-${Math.round(v.high * 100)}%`})`}`)));
       rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-[11px] text-white/60', `${v.id}: ${v.played ?? 0} played the video, ${v.buttonClicks ?? 0} clicked the button, ${v.leads ?? 0} left details (out of ${v.sent}).`)));
       card_el.appendChild(el('p', 'text-[11px] text-white/50', `${rep.note} A page open can also come from a link preview, so treat small differences with care.`));
-    }).catch(() => {});
+    }).catch(() => { card_el.appendChild(el('p', 'text-xs text-white/55', 'The comparison could not be loaded. Reload the page to try again; your campaign is not affected.')); });
     box.appendChild(card_el);
     return box;
   }
@@ -3314,7 +3314,7 @@ export function OutreachStudio() {
     btn.disabled = true; btn.textContent = 'Preparing…';
     try {
       const { createZip, safeFileName } = await import('../lib/outreach/zipStore.js');
-      const files = []; const used = new Set(); const fetched = new Map();
+      const files = []; const missed = []; const used = new Set(); const fetched = new Map();
       const get = async (url) => { if (!fetched.has(url)) { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); fetched.set(url, new Uint8Array(await r.arrayBuffer())); } return fetched.get(url); };
       const links = draft.campaign.links.filter((l) => l.thumbnailUrl);
       for (let i = 0; i < links.length; i += 1) {
@@ -3322,12 +3322,15 @@ export function OutreachStudio() {
         const l = links[i];
         const base = safeFileName(String(l.name || `prospect-${i + 1}`)) || `prospect-${i + 1}`;
         const name = (suffix, url) => { let n = `${base}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; for (let k = 2; used.has(n); k += 1) n = `${base}-${k}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; used.add(n); return n; };
-        files.push({ name: name('thumbnail', l.thumbnailUrl), data: await get(l.thumbnailUrl) });
-        if (l.stillUrl && l.stillUrl !== l.thumbnailUrl) files.push({ name: name('outlook-still', l.stillUrl), data: await get(l.stillUrl) });
+        // One picture that cannot be fetched is left out and named afterwards; it must not stop everyone else's.
+        try { files.push({ name: name('thumbnail', l.thumbnailUrl), data: await get(l.thumbnailUrl) }); } catch { missed.push(l.name || `prospect ${i + 1}`); continue; }
+        if (l.stillUrl && l.stillUrl !== l.thumbnailUrl) { try { files.push({ name: name('outlook-still', l.stillUrl), data: await get(l.stillUrl) }); } catch { missed.push(`${l.name || `prospect ${i + 1}`} (Outlook still)`); } }
       }
+      if (!files.length) throw new Error('none of the thumbnails could be downloaded');
       const { downloadBlob } = await import('../lib/editor/remotion/exportClient.js');
       downloadBlob(new Blob([createZip(files)], { type: 'application/zip' }), `${(draft.name || 'campaign').replace(/[^\w-]+/g, '_')}-thumbnails.zip`);
       btn.textContent = label;
+      if (missed.length) { notice = `The zip was made without ${missed.length} picture${missed.length === 1 ? '' : 's'} that could not be downloaded: ${missed.slice(0, 5).join(', ')}${missed.length > 5 ? ', and more' : ''}.`; render(); }
     } catch (err) { notice = `The zip could not be made: ${err?.message || err}`; btn.textContent = label; render(); }
     btn.disabled = false;
   }

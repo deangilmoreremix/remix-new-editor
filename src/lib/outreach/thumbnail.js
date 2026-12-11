@@ -340,9 +340,14 @@ export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, setti
   return { main, still };
 }
 
-let bridgeP = null;
-/** The template engine, loaded only when a template look is chosen. */
-export const templateBridge = () => { bridgeP = bridgeP || import('../../features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts'); return bridgeP; };
+/** Runs `load` once and keeps the result, but never keeps a failure: the next call tries again. */
+export const loadOnce = (load) => {
+  let p = null;
+  return () => { p = p || Promise.resolve().then(load).catch((err) => { p = null; throw err; }); return p; };
+};
+
+/** The template engine, loaded only when a template look is chosen. A failed load is retried on the next call, so one network blip does not break template looks until a reload. */
+export const templateBridge = loadOnce(() => import('../../features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts'));
 
 export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
   if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });

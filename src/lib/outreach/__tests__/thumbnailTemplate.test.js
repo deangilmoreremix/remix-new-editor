@@ -36,3 +36,22 @@ describe('template look for outreach thumbnails', () => {
     expect(Buffer.compare(Buffer.from(frames[0]), Buffer.from(frames[2]))).not.toBe(0);
   });
 });
+
+describe('loadOnce (template engine loading)', () => {
+  it('keeps a successful load, and tries again after a failed one', async () => {
+    const { loadOnce } = await import('../thumbnail.js');
+    let calls = 0;
+    const load = loadOnce(async () => { calls += 1; if (calls === 1) throw new Error('network blip'); return { ok: calls }; });
+    await expect(load()).rejects.toThrow('network blip');
+    await expect(load()).resolves.toEqual({ ok: 2 });
+    await expect(load()).resolves.toEqual({ ok: 2 });
+    expect(calls).toBe(2); // the failure was retried once, the success was not repeated
+  });
+  it('shares one in-flight load between callers', async () => {
+    const { loadOnce } = await import('../thumbnail.js');
+    let calls = 0;
+    const load = loadOnce(async () => { calls += 1; return 'engine'; });
+    expect(await Promise.all([load(), load(), load()])).toEqual(['engine', 'engine', 'engine']);
+    expect(calls).toBe(1);
+  });
+});
