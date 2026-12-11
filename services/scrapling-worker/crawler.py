@@ -178,6 +178,10 @@ class ScraplingCrawler:
                 continue
         self._packed_pages = {u: b for u, b in packed.items() if u in restored}
         self._pages.update(restored)
+        # A page that is fetched again must also lose its fingerprint: _fetch refuses a URL whose fingerprint is
+        # present, so a page left in _fingerprints would be scheduled again and then skipped without a request.
+        for url in self._visited - set(restored):
+            self._fingerprints.discard(self._fingerprint(url))
         self._visited = {u for u in self._visited if u in restored}
 
     def _save_checkpoint(self, result: CrawlResult) -> None:

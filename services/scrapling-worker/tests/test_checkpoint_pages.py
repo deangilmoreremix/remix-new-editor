@@ -73,3 +73,21 @@ def test_pages_beyond_the_budget_are_left_out_not_truncated(tmp_path):
     noisy = "<html><body>" + "".join(_os.urandom(2000).hex() for _ in range(3)) + "</body></html>"
     c._pack_page("https://a.example/big", noisy)
     assert "https://a.example/big" not in c._packed_pages
+
+
+def test_a_page_fetched_again_after_a_resume_is_really_downloaded(tmp_path):
+    """The omitted pages are un-visited, but their fingerprints used to stay, so _fetch skipped them without a request."""
+    import base64, zlib
+    fetched: list[str] = []
+    c = make(tmp_path, fetched)
+    urls = ["https://a.example/", "https://a.example/about", "https://a.example/services"]
+    c._visited = set(urls)
+    c._fingerprints = {c._fingerprint(u) for u in urls}  # the checkpoint recorded all three as fetched
+    blob = base64.b64encode(zlib.compress(HOME.encode())).decode()
+    c._restore_pages({"pages": {"https://a.example/": blob}})
+    assert c._fingerprint("https://a.example/about") not in c._fingerprints
+    assert c._fingerprint("https://a.example/") in c._fingerprints  # a page that was kept stays blocked
+    html = run(c._fetch("https://a.example/about"))
+    assert html == ABOUT
+    assert "https://a.example/about" in fetched  # a request was made, not skipped
+    assert run(c._fetch("https://a.example/")) is None  # the kept page is still not fetched twice
