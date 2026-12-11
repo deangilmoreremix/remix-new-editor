@@ -17,14 +17,16 @@ const blobToDataUrl = (blob: Blob): Promise<string> =>
     reader.readAsDataURL(blob)
   })
 
+/** The cropped data URL, or null when the photo already has that shape and size (nothing to change, nothing to save). */
 export async function cropAssetToAspect(
   url: string,
   aspect: string,
   opts: { signal?: AbortSignal; anonymous?: boolean; transparent?: boolean } = {},
-): Promise<string> {
-  const dataUrl = url.startsWith('data:') ? url : await blobToDataUrl(await loadImageBlob(url, { signal: opts.signal, anonymous: opts.anonymous }))
+): Promise<string | null> {
+  const input = url.startsWith('data:') ? url : await blobToDataUrl(await loadImageBlob(url, { signal: opts.signal, anonymous: opts.anonymous }))
   // A cutout keeps its transparent edges (PNG); a photo is saved smaller as JPEG.
-  return cropToAspect(dataUrl, aspect, opts.transparent
+  const out = await cropToAspect(input, aspect, opts.transparent
     ? { maxSide: CROP_MAX_SIDE, type: 'image/png' }
     : { maxSide: CROP_MAX_SIDE, type: 'image/jpeg', quality: 0.92 })
+  return out === input ? null : out
 }

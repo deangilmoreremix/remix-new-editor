@@ -4327,6 +4327,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       anonymous: access === 'anonymous',
       transparent: Boolean(asset.hasTransparency),
     })
+    if (!cropped) throw new Error("This photo already has the video's shape.")
     // Same fields an edit uses, so the tile shows it as edited and Restore Original works. Automatic background removal
     // leaves an edited photo alone, and the untouched picture stays reachable as the original.
     setDiscoveredAssetsState((prev) => prev.map((a) => (a.id === id

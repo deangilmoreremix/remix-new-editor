@@ -29,6 +29,12 @@ describe('cropAssetToAspect', () => {
     await cropAssetToAspect('data:image/png;base64,AAAA', '1:1', { transparent: true })
     expect(h.crop).toHaveBeenCalledWith('data:image/png;base64,AAAA', '1:1', { maxSide: CROP_MAX_SIDE, type: 'image/png' })
   })
+  it('returns nothing when the photo already has the shape, so no edit is saved', async () => {
+    h.crop.mockImplementation(async (dataUrl: string) => dataUrl)
+    expect(await cropAssetToAspect('data:image/png;base64,AAAA', '1:1')).toBeNull()
+    h.load.mockResolvedValue(new Blob(['x'], { type: 'image/jpeg' }))
+    expect(await cropAssetToAspect('https://shop.example/a.jpg', '1:1')).toBeNull()
+  })
   it('passes a failure on, so the viewer can say so', async () => {
     h.load.mockRejectedValue(new Error('This image could not be downloaded.'))
     await expect(cropAssetToAspect('https://shop.example/a.jpg', '4:5')).rejects.toThrow(/could not be downloaded/)
