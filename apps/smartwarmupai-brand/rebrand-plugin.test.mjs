@@ -41,3 +41,13 @@ test("the demo shows no billing: billing is off in the config and the agency lis
   walk(json);
   assert.match(run("components/layout/PlanPill.tsx"), /if \(!access\.billing\) \{ return null; \}/);
 });
+
+test("nothing leads to billing: no Billing or Add money in the palette, no agency Billing nav item, billing addresses are forwarded", () => {
+  const pal = run("components/shared/CommandPalette.tsx");
+  assert.ok(!/label: 'Billing'/.test(pal) && !/label: 'Add money'/.test(pal));
+  assert.ok(!/label: "Billing"/.test(run("components/layout/agency/AgencyNav.tsx")));
+  const router = run("router.tsx");
+  assert.ok(!/dash\(settingsRoute, "billing/.test(router) && !/dash\(agencyRoute, "billing"/.test(router));
+  assert.match(router, /forward\(settingsRoute, "billing\/\{-\$tab\}", "\/app\/settings\/workspace"\)/);
+  assert.match(router, /forward\(agencyRoute, "billing", "\/app\/agency\/clients"\)/);
+});
