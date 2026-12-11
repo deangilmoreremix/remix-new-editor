@@ -126,6 +126,15 @@ describe('cloud designs', () => {
     expect(await listDesigns(kv)).toHaveLength(0)
     expect((await syncDesigns({ remote: b.remote, uid: 'user_b', kv })).foreign).toBeUndefined()
   })
+  it('sends nothing when the owner record cannot be read', async () => {
+    const kv = memoryHistoryKV()
+    await saveDesign('A design', proj(), kv, 1_000)
+    const broken = { ...kv, get: async (k: string) => { if (k === 'thumbnail-designs-owner') throw new Error('storage blocked'); return kv.get(k) } }
+    const b = fakeRemote()
+    const r = await syncDesigns({ remote: b.remote, uid: 'user_b', kv: broken })
+    expect(r.error).toBeTruthy()
+    expect(b.writes).toHaveLength(0)
+  })
   it('sends deletes in their own request before new designs, stamped no earlier than the stored revision', async () => {
     const kv = memoryHistoryKV()
     const fast = Date.now() + 5 * 60_000
@@ -181,6 +190,21 @@ describe('cloud designs', () => {
     const after = await listDesigns(kv)
     expect(mine.every((d) => after.some((a) => a.id === d.id))).toBe(true)
     expect(after.filter((d) => d.name.startsWith('Remote')).length).toBe(10)
+  })
+  it('a Save after a merge still keeps every device-only design', async () => {
+    const kv = memoryHistoryKV()
+    for (let i = 0; i < 30; i++) await saveDesign(`Local ${i}`, proj(), kv, 1_000 + i)
+    const mine = await listDesigns(kv)
+    const other = memoryHistoryKV()
+    const remote: SavedDesign[] = []
+    for (let i = 0; i < 20; i++) { const m = await saveDesign(`Remote ${i}`, proj(), other, 5_000 + i); if (m.ok) remote.push(m.design) }
+    await applyRemoteDesigns(remote, [], kv, new Set(mine.map((d) => d.id)))
+    const before = await listDesigns(kv)
+    await saveDesign('Fresh', proj(), kv, 9_000)
+    const after = await listDesigns(kv)
+    expect(after.some((d) => d.name === 'Fresh')).toBe(true)
+    expect(after.length).toBe(before.length) // one oldest entry goes, the list does not shrink to the limit
+    expect(after.filter((d) => d.name.startsWith('Local')).length).toBeGreaterThanOrEqual(before.filter((d) => d.name.startsWith('Local')).length - 1)
   })
   it('fromRow ignores deleted or damaged rows', () => {
     expect(fromRow({ id: 'x', name: 'n', width: 1, height: 1, project: {}, updated_at: new Date().toISOString(), deleted_at: new Date().toISOString() } as DesignRow)).toBeNull()

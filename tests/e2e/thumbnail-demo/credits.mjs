@@ -24,22 +24,22 @@ const res = await page.evaluate(async ({ base }) => {
   const srcs = { '/academy/10-ai-headshots-and-portraits/images/creative-studio-headshot.jpg': img, '/landing-previews/app-window.jpg': shot, '/icon-512.png': logo };
   const sizes = {}; for (const [u, im] of Object.entries(srcs)) { const s = A.naturalSize(im); sizes[u] = { w: s.w, h: s.h }; }
   const data = { ...P.SAMPLE_DATA, isSample: false, firstName: 'Priya', lastName: 'Nair', fullName: 'Priya Nair', businessName: 'Nair Dental', website: 'https://nairdental.example', domain: 'nairdental.example', logoUrl: '/icon-512.png', websiteShotUrl: '/landing-previews/app-window.jpg', presenterUrl: '/academy/10-ai-headshots-and-portraits/images/creative-studio-headshot.jpg', photoUrls: ['/landing-previews/app-window.jpg'] };
-  const all = P.TEMPLATES || P.listTemplates?.() || []; let stills = 0, gifs = 0, bytes = 0, bad = 0; const deps = await M.browserDeps();
+  const all = P.TEMPLATES || P.listTemplates?.() || []; let stills = 0, gifs = 0, gifTries = 0, bytes = 0, bad = 0; const failures = []; const deps = await M.browserDeps();
   for (const [i, tpl] of all.entries()) {
     try {
       const comp = P.compileThumbnail(tpl, data, { width: 1280, height: 720, measure, assetSizes: sizes });
       const r = await E.exportProject(comp.project, srcs, { format: 'image/jpeg', maxBytes: 150000, width: 600 }); stills++; bytes += r.blob.size;
-      if (i < 3) { const g = await M.exportGif(comp, srcs, deps, {}); if (g && g.gif && g.gif.size && g.frames > 1 && g.still && g.still.size) { gifs++; bytes += g.gif.size + g.still.size; } }
-    } catch (e) { bad++; }
+      if (i < 3) { gifTries++; const g = await M.exportGif(comp, srcs, deps, {}); if (g && g.gif && g.gif.size && g.frames > 1 && g.still && g.still.size) { gifs++; bytes += g.gif.size + g.still.size; } else failures.push({ template: tpl.id ?? i, message: 'GIF came back empty, single-frame or without a still' }); }
+    } catch (e) { bad++; failures.push({ template: tpl.id ?? i, message: String((e && e.message) || e) }); }
   }
-  return { templates: all.length, stills, gifs, bad, bytes };
+  return { templates: all.length, stills, gifs, gifTries, bad, bytes, failures };
 }, { base });
 marking = false;
 await b.close();
-const local = (u) => u.startsWith(origin) || u.startsWith('data:') || u.startsWith('blob:');
+const local = (u) => { if (/^(data|blob):/.test(u)) return true; try { return new URL(u).origin === origin; } catch { return false; } };
 const during = reqs.filter((r) => r.during); const remote = during.filter((r) => !local(r.url));
 const suspicious = during.filter((r) => /\/functions\/|\/api\/|\/rest\/v1|\/storage\/|openai|anthropic|replicate|fal\.|elevenlabs|stability|beam\.cloud|supabase/i.test(r.url) || (r.method !== 'GET' && !r.url.startsWith('blob:') && !r.url.startsWith('data:')));
 const report = { ...res, requestsDuringWork: during.length, nonLocalRequests: remote.map((r) => r.url), suspicious: suspicious.map((r) => `${r.method} ${r.url}`), pageErrors: errors };
 fs.writeFileSync(`${OUT}/credits.json`, JSON.stringify(report, null, 1)); console.log(JSON.stringify(report, null, 1));
-const ok = res.templates >= 30 && res.bad === 0 && res.stills === res.templates && res.gifs > 0 && remote.length === 0 && suspicious.length === 0 && errors.length === 0;
+const ok = res.templates >= 30 && res.bad === 0 && res.stills === res.templates && res.gifs === res.gifTries && res.gifTries > 0 && remote.length === 0 && suspicious.length === 0 && errors.length === 0;
 console.log(ok ? 'PASS: no hosted or AI calls' : 'FAIL'); process.exit(ok ? 0 : 1);

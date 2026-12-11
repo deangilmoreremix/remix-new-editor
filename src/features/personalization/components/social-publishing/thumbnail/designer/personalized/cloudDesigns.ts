@@ -130,7 +130,8 @@ export async function syncDesigns(opts: { remote: DesignRemote | null; uid?: str
   try {
     const kv = opts.kv ?? (await designStore())
     // Designs cached here by another account must never be sent to this one; the user starts over explicitly.
-    const owner = await kv.get(OWNER).catch(() => null)
+    // A failed read must stop the sync: treating it as "no owner" could upload another account's cached designs to this one.
+    const owner = await kv.get(OWNER)
     if (typeof owner === 'string' && owner && owner !== uid) {
       return { ...out, foreign: true, error: 'The saved designs in this browser belong to another account, so they are not synced to this one.' }
     }
