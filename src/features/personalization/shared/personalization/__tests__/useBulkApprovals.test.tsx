@@ -2,9 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useBulkApprovals } from '../useBulkApprovals'
-import type { ApprovalsApi } from '../bulkApprovalsSync'
+import { APPROVAL_CONFLICTS_KEY, loadSync, markChanged, emptySync, saveSync, type ApprovalConflict, type ApprovalsApi } from '../bulkApprovalsSync'
 
-afterEach(() => { cleanup(); Reflect.deleteProperty(navigator, 'locks') })
+afterEach(() => { cleanup(); Reflect.deleteProperty(navigator, 'locks'); localStorage.clear() })
 
 const setup = () => {
   const list = vi.fn(async () => ({ status: 'ok' as const, approvals: [] }))
@@ -40,5 +40,28 @@ describe('useBulkApprovals refresh', () => {
     setup()
     await settle()
     expect(request).toHaveBeenCalledWith('pz-bulk-approvals-sync', expect.any(Function))
+  })
+})
+
+describe('useBulkApprovals conflicts', () => {
+  const conflict: ApprovalConflict = { host: 'bella.com', mine: { approvedSig: 'mine' }, theirs: { approvedSig: 'theirs' }, theirsRevision: 3, theirsUpdatedAt: '', theirsApproved: true, theirsDeleted: false }
+
+  it('an open conflict is still there after a reload, and is kept in the browser copy', async () => {
+    saveSync({ ...markChanged(emptySync(), 'bella.com', { approvedSig: 'mine' }), conflicts: { 'bella.com': conflict } })
+    const { view } = setup()
+    expect(view.result.current.conflicts.map((c) => c.host)).toEqual(['bella.com'])
+    await settle()
+    expect(loadSync().conflicts['bella.com']).toBeTruthy() // mounting did not wipe the stored copy
+  })
+  it('a conflict another tab opened shows here, and one it resolved goes away', async () => {
+    const { view } = setup()
+    await settle()
+    expect(view.result.current.conflicts).toEqual([])
+    saveSync({ ...markChanged(emptySync(), 'bella.com', { approvedSig: 'mine' }), conflicts: { 'bella.com': conflict } })
+    act(() => { window.dispatchEvent(new StorageEvent('storage', { key: APPROVAL_CONFLICTS_KEY })) })
+    expect(view.result.current.conflicts.map((c) => c.host)).toEqual(['bella.com'])
+    saveSync({ ...emptySync() })
+    act(() => { window.dispatchEvent(new StorageEvent('storage', { key: APPROVAL_CONFLICTS_KEY })) })
+    expect(view.result.current.conflicts).toEqual([])
   })
 })

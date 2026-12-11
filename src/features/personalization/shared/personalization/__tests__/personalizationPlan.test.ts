@@ -240,6 +240,17 @@ describe('brand fonts row', () => {
     const row = byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Inter' } })), 'brand.fonts')!
     expect(row).toMatchObject({ status: 'conflict', selectedByDefault: false })
   })
+  it('a site that gives no weight or style does not make a video with its own weight look different', () => {
+    const p = withFonts({ heading_font: 'Oswald', body_font: 'Lato' }) // no heading_weight, body_weight, heading_style or body_style
+    const have = { heading: 'brand:Oswald', body: 'brand:Lato', headingWeight: 700, bodyWeight: 400, headingStyle: 'italic' as const }
+    expect(byId(buildPlan(ctx({ profile: p, brandFonts: have })), 'brand.fonts')).toBeUndefined()
+  })
+  it('a weight the site does give still counts: a different weight on the video is offered', () => {
+    const p = withFonts({ heading_font: 'Oswald', body_font: 'Lato', heading_weight: 700 })
+    const row = byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Oswald', body: 'brand:Lato', headingWeight: 400 } })), 'brand.fonts')
+    expect(row).toMatchObject({ status: 'conflict' })
+    expect(row?.action).toMatchObject({ headingWeight: 700 })
+  })
   it('also proposes the body font for captions when captions are on and it is a caption font', () => {
     const p = withFonts({ heading_font: 'Oswald', body_font: 'Poppins' })
     const on = byId(buildPlan(ctx({ profile: p, captions: { enabled: true } })), 'brand.fonts')!

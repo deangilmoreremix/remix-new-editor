@@ -361,14 +361,21 @@ export function scopeApprovalsToAccount(owner: string | null | undefined, storag
     const aside: Record<string, string | null> = {}
     for (const k of keys) aside[k] = storage.getItem(k)
     storage.setItem(ACCOUNT_PREFIX + stamp, JSON.stringify(aside))
-    let back: Record<string, unknown> | null = null
-    try { back = JSON.parse(storage.getItem(ACCOUNT_PREFIX + owner) ?? 'null') } catch { back = null }
-    for (const k of keys) {
-      const v = back?.[k]
-      if (typeof v === 'string') storage.setItem(k, v); else storage.removeItem(k)
+    try {
+      let back: Record<string, unknown> | null = null
+      try { back = JSON.parse(storage.getItem(ACCOUNT_PREFIX + owner) ?? 'null') } catch { back = null }
+      for (const k of keys) {
+        const v = back?.[k]
+        if (typeof v === 'string') storage.setItem(k, v); else storage.removeItem(k)
+      }
+      storage.removeItem(ACCOUNT_PREFIX + owner)
+      storage.setItem(OWNER_KEY, owner)
+      return 'switched'
+    } catch {
+      // A step failed part way (storage full or blocked): put each key back as it was, still stamped with the previous account, so a retry never
+      // saves the new account's choices under the previous account's tag.
+      try { for (const k of keys) { const v = aside[k]; if (v === null) storage.removeItem(k); else storage.setItem(k, v) } } catch { /* the aside copy still holds the previous account's choices */ }
+      return 'unverified'
     }
-    storage.removeItem(ACCOUNT_PREFIX + owner)
-    storage.setItem(OWNER_KEY, owner)
-    return 'switched'
   } catch { return 'unverified' }
 }

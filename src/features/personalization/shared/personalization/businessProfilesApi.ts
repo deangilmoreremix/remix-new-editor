@@ -174,15 +174,28 @@ export function scopeLocalToAccount(owner: string | null | undefined): ScopeResu
     const stamp = localStorage.getItem(OWNER_KEY)
     if (stamp === owner) return 'same'
     if (!stamp) { localStorage.setItem(OWNER_KEY, owner); return 'claimed' }
-    localStorage.setItem(ACCOUNT_PREFIX + stamp, JSON.stringify({ clients: loadClients(), tombstones: [...readTombstones()], synced: localStorage.getItem(SYNCED_KEY) }))
-    const back = JSON.parse(localStorage.getItem(ACCOUNT_PREFIX + owner) ?? 'null') as { clients?: unknown; tombstones?: unknown; synced?: unknown } | null
-    importClients(Array.isArray(back?.clients) ? (back!.clients as ClientProfile[]) : [])
-    writeTombstones(new Set(Array.isArray(back?.tombstones) ? back!.tombstones.filter((x): x is string => typeof x === 'string') : []))
-    if (typeof back?.synced === 'string') localStorage.setItem(SYNCED_KEY, back.synced); else localStorage.removeItem(SYNCED_KEY)
-    localStorage.removeItem(ACCOUNT_PREFIX + owner)
-    localStorage.removeItem(CURRENT_CLIENT_KEY)
-    localStorage.setItem(OWNER_KEY, owner)
-    return 'switched'
+    const prior = { clients: loadClients(), tombstones: [...readTombstones()], synced: localStorage.getItem(SYNCED_KEY), current: localStorage.getItem(CURRENT_CLIENT_KEY) }
+    localStorage.setItem(ACCOUNT_PREFIX + stamp, JSON.stringify({ clients: prior.clients, tombstones: prior.tombstones, synced: prior.synced }))
+    try {
+      const back = JSON.parse(localStorage.getItem(ACCOUNT_PREFIX + owner) ?? 'null') as { clients?: unknown; tombstones?: unknown; synced?: unknown } | null
+      importClients(Array.isArray(back?.clients) ? (back!.clients as ClientProfile[]) : [])
+      writeTombstones(new Set(Array.isArray(back?.tombstones) ? back!.tombstones.filter((x): x is string => typeof x === 'string') : []))
+      if (typeof back?.synced === 'string') localStorage.setItem(SYNCED_KEY, back.synced); else localStorage.removeItem(SYNCED_KEY)
+      localStorage.removeItem(ACCOUNT_PREFIX + owner)
+      localStorage.removeItem(CURRENT_CLIENT_KEY)
+      localStorage.setItem(OWNER_KEY, owner)
+      return 'switched'
+    } catch {
+      // A step failed part way (storage full or blocked). Put the bucket back as it was, still stamped with the previous account, so a retry
+      // starts from that account's own businesses again and never saves the new account's businesses under the previous account's tag.
+      try {
+        importClients(prior.clients)
+        writeTombstones(new Set(prior.tombstones))
+        if (prior.synced !== null) localStorage.setItem(SYNCED_KEY, prior.synced); else localStorage.removeItem(SYNCED_KEY)
+        if (prior.current !== null) localStorage.setItem(CURRENT_CLIENT_KEY, prior.current)
+      } catch { /* the aside copy written above still holds the previous account's businesses */ }
+      return 'unverified'
+    }
   } catch { return 'unverified' }
 }
 

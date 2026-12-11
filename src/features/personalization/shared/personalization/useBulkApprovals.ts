@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import type { BusinessReview } from './bulkPrep'
 import { exclusively } from './webLock'
 import {
-  APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
+  APPROVAL_CONFLICTS_KEY, APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
   type ApprovalConflict, type ApprovalsApi, type ServerApproval, type SyncState, type SyncStatus,
 } from './bulkApprovalsSync'
 
@@ -72,7 +72,8 @@ export function useBulkApprovals({ campaignId, sourceVideo, plansRef, api }: Use
   // Load the browser copy, then read the server once.
   useEffect(() => {
     alive.current = true
-    commit({ ...loadSync(), conflicts: {} })
+    // Open conflicts come back with the rest: a reload must not forget that this copy was refused and open the way to push it again.
+    commit(loadSync())
     void sync()
     return () => { alive.current = false; if (timer.current) clearTimeout(timer.current) }
   }, [commit, sync])
@@ -96,9 +97,9 @@ export function useBulkApprovals({ campaignId, sourceVideo, plansRef, api }: Use
   useEffect(() => {
     if (typeof window === 'undefined') return
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== REVIEW_STORAGE_KEY && e.key !== APPROVAL_META_KEY) return
-      const fresh = loadSync()
-      const next = { ...fresh, conflicts: stateRef.current.conflicts }
+      if (e.key !== REVIEW_STORAGE_KEY && e.key !== APPROVAL_META_KEY && e.key !== APPROVAL_CONFLICTS_KEY) return
+      // The other tab's conflicts too: one it opened must show here, and one it resolved must not linger here.
+      const next = loadSync()
       stateRef.current = next
       setState(next)
     }

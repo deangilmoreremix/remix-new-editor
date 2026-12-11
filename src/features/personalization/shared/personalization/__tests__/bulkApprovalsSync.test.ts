@@ -359,6 +359,20 @@ describe('one browser, more than one account', () => {
     expect(outB.status).toBe('synced')
   })
 
+  it('a switch that fails part way puts every key back, and a retry still saves the previous account\'s own choices', () => {
+    const store = mem()
+    scopeApprovalsToAccount(A, store)
+    saveSync(markChanged(emptySync(), 'bella.com', rev('sigA')), store)
+    let failStamp = true
+    const flaky = { ...store, setItem: (k: string, v: string) => { if (failStamp && k.endsWith('owner.v1') && v === B) throw new Error('quota'); store.setItem(k, v) } }
+    expect(scopeApprovalsToAccount(B, flaky)).toBe('unverified')
+    expect(Object.keys(loadSync(store).reviews)).toEqual(['bella.com']) // still A's, not B's empty copy
+    failStamp = false
+    expect(scopeApprovalsToAccount(B, flaky)).toBe('switched')
+    expect(loadSync(store).reviews).toEqual({})
+    expect(scopeApprovalsToAccount(A, flaky)).toBe('switched')
+    expect(Object.keys(loadSync(store).reviews)).toEqual(['bella.com']) // A's choices came back from the aside copy
+  })
   it('the same account keeps its own unsent choices and pushes them', async () => {
     const store = mem()
     scopeApprovalsToAccount(A, store)

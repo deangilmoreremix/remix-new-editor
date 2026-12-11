@@ -295,9 +295,11 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
         rec.body ? `Text: ${rec.body.nearest}${look(bType)}${rec.body.exact ? '' : ` (closest to ${rec.body.found})`}` : '',
       ].filter(Boolean).join(' · ')
       const already = Boolean(now?.heading || now?.body)
+      // Weight and style only count when the website gave one. A site that names no weight leaves the video's own weight alone, so a video that
+      // already has one is not "different" and must not be offered as a replacement (applying it would clear that weight).
       const unchanged = now?.heading === hId && now?.body === bId
-        && now?.headingWeight === hType.weight && now?.bodyWeight === bType.weight
-        && now?.headingStyle === hType.style && now?.bodyStyle === bType.style
+        && (hType.weight === undefined || now?.headingWeight === hType.weight) && (bType.weight === undefined || now?.bodyWeight === bType.weight)
+        && (hType.style === undefined || now?.headingStyle === hType.style) && (bType.style === undefined || now?.bodyStyle === bType.style)
       const adjusted = [...hType.notes, ...bType.notes]
       const caption = ctx.captions?.enabled && captionFontByName(brandFontName(bId))?.name
       if (!unchanged) {

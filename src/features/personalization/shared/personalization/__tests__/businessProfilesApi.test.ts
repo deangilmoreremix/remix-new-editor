@@ -278,4 +278,26 @@ describe('saved businesses stay with the account that saved them', () => {
     await syncBusinessProfilesScoped(loadClients)
     expect([...readTombstones()]).toEqual([])
   })
+
+  it('a switch that fails part way puts the bucket back, and a retry still saves the previous account\'s own businesses', async () => {
+    seed([mk('a1', '2026-12-01T00:00:00.000Z')])
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(listFor(OWNER_A)).mockResolvedValue({ ok: true, status: 200 }))
+    await syncBusinessProfilesScoped(loadClients) // the bucket now belongs to account A
+    // Storage refuses the last step of the switch (stamping the new owner), after the new account's businesses were already loaded.
+    // A real browser Storage has setItem on its prototype; a test setup may replace localStorage with a plain object that owns it.
+    const target = (Object.prototype.hasOwnProperty.call(localStorage, 'setItem') ? localStorage : Storage.prototype) as Storage
+    const realSet = target.setItem
+    const spy = vi.spyOn(target, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k.endsWith(':owner') && v === OWNER_B) throw new Error('quota')
+      return realSet.call(this, k, v)
+    })
+    expect(scopeLocalToAccount(OWNER_B)).toBe('unverified')
+    spy.mockRestore()
+    expect(bucket()).toEqual(['a1']) // A's businesses are back, not B's
+    // The retry works, and A's aside copy holds A's business (it was not overwritten with whatever the failed attempt left).
+    expect(scopeLocalToAccount(OWNER_B)).toBe('switched')
+    expect(bucket()).toEqual([])
+    expect(scopeLocalToAccount(OWNER_A)).toBe('switched')
+    expect(bucket()).toEqual(['a1'])
+  })
 })

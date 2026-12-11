@@ -118,8 +118,10 @@ export function snapTypography(fontName: string | null | undefined, wantedWeight
   const wantsItalic = wantedStyle === 'italic'
   const useItalic = wantsItalic && Boolean(faces.italic?.length)
   const all = candidates(useItalic ? (faces.italic as readonly WeightSpan[]) : faces.roman)
-  const allowed = all.filter((w) => w <= MAX_BRAND_WEIGHT)
-  const pool = allowed.length > 0 ? allowed : all
+  // Only faces at or under the cap are ever drawn: text boxes are sized from the 800 face, so a heavier one would overflow its box. A font that
+  // ships nothing at or under the cap cannot be drawn safely, so it is not offered.
+  const pool = all.filter((w) => w <= MAX_BRAND_WEIGHT)
+  if (pool.length === 0) return null
   const wanted = isCssWeight(wantedWeight) ? wantedWeight : null
   // No weight on the site: keep the role's own weight, snapped (a single-weight font draws its one weight).
   const target = wanted ?? 800
