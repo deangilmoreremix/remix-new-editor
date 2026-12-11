@@ -4,7 +4,6 @@
  * Only that one logging host is affected: model, runtime and every other request go through untouched.
  */
 const LOG_HOST = 'odml.pa.googleapis.com'
-let installed = false
 
 const hostOf = (input: RequestInfo | URL): string => {
   try {
@@ -15,10 +14,15 @@ const hostOf = (input: RequestInfo | URL): string => {
   }
 }
 
+const MARK = '__smartvideoTelemetryBlock'
+
+/** Re-checks on every call, so a `fetch` replaced later by the host app is wrapped again. A frozen `fetch` is left alone rather than breaking MediaPipe. */
 export function blockMediaPipeTelemetry(): void {
-  if (installed || typeof globalThis.fetch !== 'function') return
-  installed = true
-  const real = globalThis.fetch.bind(globalThis)
-  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
-    hostOf(input) === LOG_HOST ? Promise.resolve(new Response(null, { status: 204 })) : real(input, init)) as typeof fetch
+  const current = globalThis.fetch as (typeof fetch & { [MARK]?: boolean }) | undefined
+  if (typeof current !== 'function' || current[MARK]) return
+  const real = current.bind(globalThis)
+  const wrapped = ((input: RequestInfo | URL, init?: RequestInit) =>
+    hostOf(input) === LOG_HOST ? Promise.resolve(new Response(null, { status: 204 })) : real(input, init)) as typeof fetch & { [MARK]?: boolean }
+  wrapped[MARK] = true
+  try { globalThis.fetch = wrapped } catch { /* fetch cannot be replaced here: the request is simply not blocked */ }
 }

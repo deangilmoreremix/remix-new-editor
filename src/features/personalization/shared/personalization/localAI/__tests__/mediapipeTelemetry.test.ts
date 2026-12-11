@@ -16,4 +16,17 @@ describe('blockMediaPipeTelemetry', () => {
     expect(await (await fetch(new URL('https://example.com/odml.pa.googleapis.com/'))).text()).toBe('ok')
     expect(calls).toEqual(['/mediapipe/selfie_segmenter.tflite', 'https://example.com/odml.pa.googleapis.com/'])
   })
+
+  it('wraps again when the host replaces fetch later, and survives a fetch that cannot be replaced', async () => {
+    const { blockMediaPipeTelemetry } = await import('../mediapipeTelemetry')
+    globalThis.fetch = vi.fn(async () => new Response('a')) as unknown as typeof fetch
+    blockMediaPipeTelemetry()
+    globalThis.fetch = vi.fn(async () => new Response('b')) as unknown as typeof fetch
+    blockMediaPipeTelemetry()
+    expect((await fetch('https://odml.pa.googleapis.com/v1/log', { method: 'POST' })).status).toBe(204)
+    expect(await (await fetch('/x')).text()).toBe('b')
+    Object.defineProperty(globalThis, 'fetch', { value: vi.fn(async () => new Response('c')), writable: false, configurable: true })
+    expect(() => blockMediaPipeTelemetry()).not.toThrow()
+    Object.defineProperty(globalThis, 'fetch', { value: realFetch, writable: true, configurable: true })
+  })
 })
