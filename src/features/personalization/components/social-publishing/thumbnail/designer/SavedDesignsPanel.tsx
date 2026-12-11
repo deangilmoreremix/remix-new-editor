@@ -67,6 +67,7 @@ export default function SavedDesignsPanel({ project, onOpen, remote = null, user
               <button type="button" onClick={async () => { if (d.fonts) await restoreBrandFonts(d.fonts); onOpen(structuredClone(d.project)); }} className="min-w-0 flex-1 truncate rounded-lg px-2 py-1 text-left hover:bg-white/10" title="Open this version">{d.name} <span className="text-white/40">· {d.width}×{d.height} · {when(d.at)}</span></button>
               <button type="button" aria-label={`Delete ${d.name}`} onClick={async () => {
                 // Record the delete first: if that fails the design stays, instead of coming back from the account later.
+                setError(null);
                 if (online && !(await noteDeleted(d.id))) { setError('The delete could not be recorded, so the design was kept. Try again.'); return; }
                 await deleteDesign(d.id); await refresh(); void sync();
               }} className="rounded-lg p-1 text-white/50 hover:bg-white/10"><Trash2 size={12} /></button>

@@ -152,11 +152,12 @@ export async function syncDesigns(opts: { remote: DesignRemote | null; uid?: str
     // Deletes go first and on their own, so a live design the account refuses (limit reached) cannot roll them back.
     if (tombPush.length) await opts.remote.upsert(uid, tombPush)
     if (push.length) await opts.remote.upsert(uid, push)
-    await kv.set(OWNER, uid)
     out.pushed = push.length
     // A design deleted while this sync ran must not come back with the merge.
     const nowTombs = await readTombs(kv)
     await applyRemoteDesigns(add.filter((d) => !nowTombs[d.id]), removeIds, kv, deviceOnly)
+    // Stamped only once the merge has gone through, so a failed merge is retried as an ordinary first sync.
+    await kv.set(OWNER, uid)
     out.pulled = add.filter((d) => !local.some((l) => l.id === d.id)).length
     out.removed = removeIds.filter((id) => local.some((l) => l.id === id)).length
     // Forget only the deletes that were just sent; one made while this sync ran is kept for the next.
