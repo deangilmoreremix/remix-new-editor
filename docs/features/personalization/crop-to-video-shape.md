@@ -20,4 +20,4 @@ The video already fits photos into their slots without stretching, so this is on
 
 Status: built and unit-tested (the crop maths and the viewer button), not tried in a real browser.
 
-If the video's shape changes later, cropping again starts from the untouched original, not from the earlier crop, so nothing is cut twice. If the original already has the new shape, the earlier crop is simply taken back. Closing the viewer while a photo is still loading saves nothing.
+If the video's shape changes later, cropping again starts from the untouched original, not from the earlier crop, so nothing is cut twice. If the original already has the new shape, the earlier crop is simply taken back. Closing the viewer, or moving to another photo, while a crop is still working stops it and saves nothing, and no error is shown for a crop you walked away from.

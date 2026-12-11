@@ -9,7 +9,7 @@
  */
 
 import { assetLabel, assetSourceLine } from './assetSource'
-import { useEffect, useState, type CSSProperties, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { ChevronDown, Loader2, MoreHorizontal, X } from 'lucide-react'
 import type { AssignedSection, DiscoveredAsset, DiscoveredAssetCategory } from './types'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
@@ -327,7 +327,7 @@ export function DiscoveredAssetLightbox({
   /** Save this asset to the project's assets (imports it). */
   onSaveToAssets?: (id: string) => void | Promise<unknown>
   /** Crops this asset to the video's shape on the device (a saved edit; the original can be restored). */
-  onCrop?: (id: string) => void | Promise<unknown>
+  onCrop?: (id: string, signal?: AbortSignal) => void | Promise<unknown>
   /** Names the shape on the button, e.g. "Crop to 9:16". */
   cropLabel?: string
 }) {
@@ -339,6 +339,16 @@ export function DiscoveredAssetLightbox({
   const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set())
   const asset = assets[index]
   const count = assets.length
+  // A crop still working when the viewer closes, or when another photo is on screen, is stopped and saves nothing.
+  const cropAborts = useRef(new Map<string, AbortController>())
+  useEffect(() => {
+    const running = cropAborts.current
+    for (const [id, ctl] of running) if (id !== asset?.id) { ctl.abort(); running.delete(id) }
+  }, [asset?.id])
+  useEffect(() => {
+    const running = cropAborts.current
+    return () => { for (const ctl of running.values()) ctl.abort(); running.clear() }
+  }, [])
   const go = (delta: number) => onIndexChange((index + delta + count) % count)
 
   useEffect(() => {
@@ -513,9 +523,18 @@ export function DiscoveredAssetLightbox({
               const id = asset.id
               setCropError(null)
               setCropping((prev) => new Set(prev).add(id))
-              void Promise.resolve(onCrop(id))
-                .catch((e: unknown) => setCropError({ id, message: e instanceof Error ? e.message : 'This image could not be cropped.' }))
-                .finally(() => setCropping((prev) => { const next = new Set(prev); next.delete(id); return next }))
+              const ctl = new AbortController()
+              cropAborts.current.set(id, ctl)
+              void Promise.resolve(onCrop(id, ctl.signal))
+                .catch((e: unknown) => {
+                  // A crop that was stopped on purpose is not an error to show.
+                  if (ctl.signal.aborted) return
+                  setCropError({ id, message: e instanceof Error ? e.message : 'This image could not be cropped.' })
+                })
+                .finally(() => {
+                  if (cropAborts.current.get(id) === ctl) cropAborts.current.delete(id)
+                  setCropping((prev) => { const next = new Set(prev); next.delete(id); return next })
+                })
             }}
             style={actionStyle}
           >
@@ -886,7 +905,7 @@ export function DiscoveredAssetGrid({
   /** Save one asset to the project's assets from the viewer. */
   onSaveToAssets?: (id: string) => void | Promise<unknown>
   /** Crop one asset to the video's shape from the viewer. Omitted = not offered. */
-  onCrop?: (id: string) => void | Promise<unknown>
+  onCrop?: (id: string, signal?: AbortSignal) => void | Promise<unknown>
   cropLabel?: string
   onDropToSection?: (id: string, section: AssignedSection) => void
   /** Show at most this many per category, with "Show more" (omitted: show all). */

@@ -26,7 +26,7 @@ describe('crop to the video shape in the viewer', () => {
     const btn = screen.getByTestId('viewer-crop') as HTMLButtonElement
     expect(btn.textContent).toBe('Crop to 9:16')
     fireEvent.click(btn)
-    expect(onCrop).toHaveBeenCalledWith('a1')
+    expect(onCrop).toHaveBeenCalledWith('a1', expect.any(AbortSignal))
     await waitFor(() => expect((screen.getByTestId('viewer-crop') as HTMLButtonElement).disabled).toBe(true))
     expect(screen.getByTestId('viewer-crop').textContent).toBe('Cropping…')
     fireEvent.click(screen.getByTestId('viewer-crop'))
@@ -60,10 +60,9 @@ describe('crop to the video shape in the viewer', () => {
     const props = { assets: two, onIndexChange: () => {}, onClose: () => {}, onToggle: () => {}, onRemove: () => {}, onCrop }
     const { rerender } = render(<DiscoveredAssetLightbox {...props} index={0} />)
     fireEvent.click(screen.getByTestId('viewer-crop'))
-    rerender(<DiscoveredAssetLightbox {...props} index={1} />)
     fail(new Error('This image could not be read.'))
-    await waitFor(() => expect(onCrop).toHaveBeenCalled())
-    await new Promise((r) => setTimeout(r, 10))
+    await waitFor(() => expect(screen.getByTestId('viewer-crop-error').textContent).toMatch(/could not be read/))
+    rerender(<DiscoveredAssetLightbox {...props} index={1} />)
     expect(screen.queryByTestId('viewer-crop-error')).toBeNull()
     rerender(<DiscoveredAssetLightbox {...props} index={0} />)
     expect(screen.getByTestId('viewer-crop-error').textContent).toMatch(/could not be read/)
@@ -71,5 +70,46 @@ describe('crop to the video shape in the viewer', () => {
   it('is not offered on a background-removed cutout, which has its own Restore Original', () => {
     mount(asset({ edited: true, editedDataUrl: 'data:image/png;base64,X', hasTransparency: true, editMetadata: { engine: 'bg0' } }), { onCrop: vi.fn() })
     expect(screen.queryByTestId('viewer-crop')).toBeNull()
+  })
+})
+
+describe('a crop that is stopped on purpose', () => {
+  const props = { onIndexChange: () => {}, onClose: () => {}, onToggle: () => {}, onRemove: () => {} }
+  const start = (onCrop: (id: string, signal?: AbortSignal) => Promise<void>, assets = [asset()]) => {
+    const view = render(<DiscoveredAssetLightbox assets={assets} index={0} {...props} onCrop={onCrop} />)
+    fireEvent.click(screen.getByTestId('viewer-crop'))
+    return view
+  }
+  it('is stopped when the viewer closes, and shows no error for it', async () => {
+    let seen: AbortSignal | undefined
+    const view = start((_id, signal) => new Promise<void>((_r, reject) => {
+      seen = signal
+      signal?.addEventListener('abort', () => reject(signal.reason ?? new Error('Aborted')))
+    }))
+    expect(seen?.aborted).toBe(false)
+    view.unmount()
+    expect(seen?.aborted).toBe(true)
+  })
+  it('is stopped when another photo is on screen, and that photo shows no error', async () => {
+    let seen: AbortSignal | undefined
+    const onCrop = (_id: string, signal?: AbortSignal) => new Promise<void>((_r, reject) => {
+      seen = signal
+      signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+    })
+    const two = [asset(), asset({ id: 'a2', previewUrl: 'https://s.test/b.jpg' })]
+    const view = start(onCrop, two)
+    expect(seen?.aborted).toBe(false)
+    view.rerender(<DiscoveredAssetLightbox assets={two} index={1} {...props} onCrop={onCrop} />)
+    expect(seen?.aborted).toBe(true)
+    await waitFor(() => expect(screen.queryByTestId('viewer-crop-error')).toBeNull())
+  })
+  it('keeps going while the same photo stays open', async () => {
+    let seen: AbortSignal | undefined
+    let done: () => void = () => {}
+    start((_id, signal) => new Promise<void>((r) => { seen = signal; done = r }))
+    expect(seen?.aborted).toBe(false)
+    done()
+    await waitFor(() => expect((screen.getByTestId('viewer-crop') as HTMLButtonElement).disabled).toBe(false))
+    expect(seen?.aborted).toBe(false)
   })
 })

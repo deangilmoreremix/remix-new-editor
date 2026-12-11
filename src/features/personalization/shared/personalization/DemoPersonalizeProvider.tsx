@@ -931,7 +931,7 @@ export type DemoPersonalizeContextValue = {
   moveDiscoveredAssetToSection: (id: string, section: AssignedSection) => void
   revertDiscoveredAssetEdit: (id: string) => void
   /** Crops one discovered photo to the video's shape on the device (a saved edit; the original can be restored). Rejects with a readable message. */
-  cropDiscoveredAsset: (id: string) => Promise<void>
+  cropDiscoveredAsset: (id: string, signal?: AbortSignal) => Promise<void>
   /** On-device background removal for discovered assets (auto queue + manual controls). */
   autoCutout: AutoCutoutControls
   selectRecommendedDiscoveredAssets: () => void
@@ -4319,11 +4319,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const discoveredAssetsLatest = useRef(discoveredAssets)
   discoveredAssetsLatest.current = discoveredAssets
 
-  const cropDiscoveredAsset = useCallback(async (id: string): Promise<void> => {
+  const cropDiscoveredAsset = useCallback(async (id: string, signal?: AbortSignal): Promise<void> => {
     const asset = discoveredAssetsLatest.current.find((a) => a.id === id)
     if (!asset) return
     const wasCropped = asset.editMetadata?.operation === 'crop'
     const cropped = await cropAssetToAspect(cropSourceUrl(asset), previewSettingsRef.current.aspectRatio, {
+      signal,
       anonymous: access === 'anonymous',
       transparent: Boolean(asset.hasTransparency),
     })

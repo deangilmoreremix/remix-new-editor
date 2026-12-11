@@ -47,5 +47,7 @@ export async function cropAssetToAspect(
   const out = await cropToAspect(input, aspect, opts.transparent
     ? { maxSide: CROP_MAX_SIDE, type: 'image/png' }
     : { maxSide: CROP_MAX_SIDE, type: 'image/jpeg', quality: 0.92 })
+  // And once more after the cut, so a stopped crop never reaches the caller's save.
+  throwIfAborted(opts.signal)
   return out === input ? null : out
 }

@@ -55,6 +55,14 @@ describe('cropAssetToAspect and a caller that gave up', () => {
   })
 })
 
+describe('cropAssetToAspect and a caller that gave up during the cut', () => {
+  it('saves nothing when the caller aborted while the photo was being cut', async () => {
+    const ctl = new AbortController()
+    h.crop.mockImplementation(async () => { ctl.abort(); return 'data:image/jpeg;base64,CROPPED' })
+    await expect(cropAssetToAspect('data:image/png;base64,AAAA', '9:16', { signal: ctl.signal })).rejects.toBeTruthy()
+  })
+})
+
 describe('cropSourceUrl', () => {
   const base = { previewUrl: 'https://shop.example/a.jpg' }
   it('starts a first crop from the picture shown now', () => {
