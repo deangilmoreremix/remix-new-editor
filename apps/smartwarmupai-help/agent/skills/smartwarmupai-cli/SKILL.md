@@ -4,9 +4,7 @@ description: Use the `warmbly` CLI to drive SmartWarmupAI as a signed-in user -
   sign in with `warmbly auth login`, then work with campaigns, contacts,
   mailboxes, the unified inbox, analytics, webhooks and the live event stream on
   the hosted service. Use whenever the task is to operate SmartWarmupAI the
-  product from a terminal or a script and a `warmbly` binary is available. For
-  instance recovery and accounts (database-level), use smartwarmupai-ops
-  instead.
+  product from a terminal or a script and a `warmbly` binary is available.
 ---
 
 # Driving SmartWarmupAI through the `warmbly` CLI
@@ -24,7 +22,7 @@ irm https://warmbly.com/cli.ps1 | iex          # Windows
 
 Add `-s -- --dir <path>` to place it somewhere specific.
 
-If both are available and the task is product work, use `warmbly`.
+It is not `warmblyctl`. If both are available and the task is product work, use `warmbly`.
 
 ## Getting authenticated
 
@@ -114,10 +112,7 @@ Everything else is safe to run freely.
 - Run `warmbly campaign preflight CAMPAIGN_ID` before `campaign start` and act
   on what it reports. It costs nothing and catches missing senders, empty
   audiences and broken tracking.
-- When a campaign sends less than expected, `warmbly campaign plan CAMPAIGN_ID`
-  is the answer: today's projected sends and every limit that lowered them
-  (easing out of warmup, the campaign limit, other campaigns on the same
-  Read it before touching a cap.
+- Read it before touching a cap.
 - To send each lead inside their own working day, set the campaign's
   `timezone_mode` to `recipient`, then run `warmbly campaign timezones
   CAMPAIGN_ID`: its leads by timezone and how many have no location (those are
@@ -226,7 +221,4 @@ Streams the live event stream as newline-delimited JSON. Needs a key with
 
 - Connect a mailbox. That needs OAuth consent or a credential form in a
   browser: `warmbly browse mailboxes --no-browser` prints the URL to hand over.
-- Every
-  API key, so there is no command for them. `warmbly browse settings --no-browser` prints the URL to hand over.
-- Create accounts, reset passwords, grant platform admin, back up or restore an
-  instance.
+- `warmbly browse settings --no-browser` prints the URL to hand over.

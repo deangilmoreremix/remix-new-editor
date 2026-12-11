@@ -30,7 +30,7 @@ test("price areas read as billed outside the dashboard, and the annual discount 
 });
 
 test("links to the original product's site go to the Help home, which exists", () => {
-  const out = plugin.transform('const u = "https://warmbly.com/pricing";', path.join(src, "lib/x.ts"))?.code ?? "";
+  const out = plugin.transform('const u = "https://warmbly.com/pricing";', path.join(src, "lib/x.ts").split(path.sep).join("/"))?.code ?? "";
   assert.ok(out.includes("/smartwarmupai-help/") && !out.includes("/about/"));
 });
 

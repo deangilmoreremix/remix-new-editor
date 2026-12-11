@@ -378,7 +378,7 @@ export const DEPTH = {
 
   analytics: {
     h1: 'Cold email numbers you can make decisions with',
-    lead: 'Analytics counts people, not machines. Bots, scanners and opens classified as automated are recorded but never counted, so opens and replies reflect real readers.',
+    lead: 'Analytics counts people, not machines. Bots, scanners and opens classified as automated are recorded but never counted, so opens and replies are not inflated by machine traffic.',
     sections: [
       {
         h2: 'What counts',

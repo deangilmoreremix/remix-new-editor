@@ -93,7 +93,7 @@ test("nothing is about self-hosting", () => {
     const t = prose(fs.readFileSync(f, "utf8"));
     assert.ok(!/self[- ]?host|bare[- ]metal|coolify|fargate|docker[- ]compose|pool[-_]link|cloud[-_]link/i.test(t), `${f}: ${(t.match(/.{0,40}(self[- ]?host|bare[- ]metal|coolify|fargate|docker[- ]compose|pool[-_]link|cloud[-_]link).{0,40}/i) || [""])[0]}`);
   }
-  for (const f of walk(path.join(here, "agent")).filter((f) => f.endsWith(".md"))) assert.ok(!/self[- ]?host|warmblyctl/i.test(fs.readFileSync(f, "utf8")), f);
+  for (const f of walk(path.join(here, "agent")).filter((f) => f.endsWith(".md"))) assert.ok(!/self[- ]?host/i.test(fs.readFileSync(f, "utf8")), f);
 });
 test("nothing is about billing, plans, prices or an allowance", () => {
   const re = /billing|invoice|stripe|top-?ups?\b|\b(ai|workspace|usage) balance\b|\bsubscriptions? (plan|fee)|paid plan|free trial|\bpartnership plan\b|price list|ai credits/i;

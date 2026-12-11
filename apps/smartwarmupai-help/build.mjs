@@ -45,6 +45,8 @@ const shorten = (t, n) => {
 const isOmitted = (url) => url.startsWith("development/") || ["guides/warmbly-cloud/", "guides/billing/", "guides/ai-credits/", "guides/partnership/"].includes(url); // no self-hosting and no billing pages // the cloud-link guide is only for self-hosted instances
 // Exact sentences in the vendored source that point at the project's repository or community channels. Applied at build time; the source is not edited.
 import { dropSelfHosting, stripSentences } from "./selfhost.mjs";
+/** A description with the self-hosting and billing sentences removed (used for the page, the search index and the cards). */
+const cleanDesc = (d) => { if (!d) return ""; const r = stripSentences(String(d).replace(/\s+/g, " ")); return r === null ? "" : r; };
 const SCRUB = [
   ["Ask in [Discord](https://dc.warmbly.com) or open a [GitHub issue](https://github.com/warmbly/warmbly/issues) with the output of `make doctor` and the first 50 lines of the failing service's log.", "Collect the output of `make doctor` and the first 50 lines of the failing service's log before you contact support."],
   ["Warmbly does not provide support for self-hosted instances. The community helps on [Discord](https://dc.warmbly.com).", "Warmbly does not provide support for self-hosted instances."],
@@ -95,7 +97,7 @@ function walkDir(dir, rel = "") {
       const { fm } = frontmatterOf(files.get(item));
       const url = (item === "index" ? rel : `${rel}${item}/`) || "";
       if (isOmitted(url)) continue;
-      const page = { url, file: files.get(item), title: fm.title ?? titleCase(item), description: fm.description ?? "", index: item === "index" };
+      const page = { url, file: files.get(item), title: fm.title ?? titleCase(item), description: cleanDesc(fm.description), index: item === "index" };
       pages.set(url, page); node.items.push({ page });
     } else if (dirs.has(item)) node.items.push({ group: walkDir(dirs.get(item), `${rel}${item}/`), url: `${rel}${item}/` });
   }
@@ -112,7 +114,7 @@ function agentSection() {
   const add = (rel, title, slug) => {
     const file = path.join(dir, rel); if (!fs.existsSync(file)) return;
     const { fm } = frontmatterOf(file); const url = `contributing/${slug}/`;
-    const page = { url, file, md: true, title: fm.title ?? title, description: fm.description ? shorten(String(fm.description).replace(/\s+/g, " "), 200) : "", index: slug === "overview" };
+    const page = { url, file, md: true, title: fm.title ?? title, description: fm.description ? shorten(cleanDesc(fm.description), 200) : "", index: slug === "overview" };
     pages.set(url, page); node.items.push({ page });
   };
   for (const s of fs.existsSync(path.join(dir, "skills")) ? fs.readdirSync(path.join(dir, "skills")).sort() : []) add(`skills/${s}/SKILL.md`, s, s);
@@ -224,7 +226,7 @@ function jsxHandler(state, node) {
 function render(page) {
   const { body: rawBody, fm } = frontmatterOf(page.file);
   const body = dropSelfHosting(scrub(rawBody));
-  if (fm.description) { const r = stripSentences(String(fm.description)); fm.description = r === null ? "" : r; } // the filter must clean the description too
+  fm.description = cleanDesc(fm.description); // the filter must clean the description too
   const ctx = { url: page.url, toc: [] };
   const base = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm);
   const processor = (page.md ? base : base.use(remarkMdx)).use(remarkBrand, ctx)

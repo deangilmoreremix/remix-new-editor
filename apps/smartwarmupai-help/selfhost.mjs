@@ -2,14 +2,17 @@
 // the markdown source before it is rendered: a paragraph, list item, table row, code block or whole section that talks about
 // self-hosting is dropped, and a heading left with nothing under it goes with it. Pages that are only about self-hosting are
 // not published at all (see OMITTED in build.mjs).
-export const HOSTING = /self[- ]?host|\bwarmblyctl\b|\bwarmbly-ops\b|bare[- ]metal|\bcoolify\b|\bfargate\b|\bdocker[- ]compose\b|\bhelm chart\b|\bthat instance\b|\b(your|own) own instance\b|\bown instance\b|runs your instance|pool[-_]link|cloud[-_]link|linked[- ]instance|\boperators?\b|CREDENTIALS_ENCRYPTION_KEY|instance panel|your own (server|infrastructure|hardware)\b|on your (own )?(server|machine|hardware)\b|billing|\ballowance\b|\bsubscriptions?\b|invoice|\bstripe\b|\btop[- ]?ups?\b|\b(ai|workspace|usage|shared) balance\b|\bspend(ing)? (cap|limit)s?\b|\bpaid plans?\b|\bfree trial\b|\bpartnership\b|\bpricing\b|\bprice list\b|\bmetered\b|\bai credits?\b|\b(plan|payment|insufficient|balance|billing|quota)_[a-z_]+|_allowance|allowance_/i;
+export const HOSTING = /self[- ]?host|\bwarmblyctl\b|\bwarmbly-ops\b|bare[- ]metal|\bcoolify\b|\bfargate\b|\bdocker[- ]compose\b|\bhelm chart\b|\bthat instance\b|\b(your|own) own instance\b|\bown instance\b|runs your instance|pool[-_]link|cloud[-_]link|linked[- ]instance|\b(the|an?|your|instance|installation) operators?\b|\boperator (panel|notifications?|console|keys?|email|alerts?)\b|CREDENTIALS_ENCRYPTION_KEY|instance panel|your own (server|infrastructure|hardware)\b|on your (own )?(server|machine|hardware)\b|billing|\ballowance\b|\bsubscriptions?\b|invoice|\bstripe\b|\btop[- ]?ups?\b|\b(ai|workspace|usage|shared) balance\b|\bspend(ing)? (cap|limit)s?\b|\bpaid plans?\b|\bfree trial\b|\bpartnership\b|\bpricing\b|\bprice list\b|\bmetered\b|\bai credits?\b|\b(plan|payment|insufficient|balance|billing|quota)_[a-z_]+|_allowance|allowance_/i;
 
+/** The agent skills drive the API with the warmblyctl binary, so for them that name is a real command, not self-hosting. */
+export const HOSTING_SKILL = /self[- ]?host|\bwarmbly-ops\b|bare[- ]metal|\bcoolify\b|\bfargate\b|\bdocker[- ]compose\b|\bhelm chart\b|\bthat instance\b|\b(your|own) own instance\b|\bown instance\b|runs your instance|pool[-_]link|cloud[-_]link|linked[- ]instance|\b(the|an?|your|instance|installation) operators?\b|\boperator (panel|notifications?|console|keys?|email|alerts?)\b|CREDENTIALS_ENCRYPTION_KEY|instance panel|your own (server|infrastructure|hardware)\b|on your (own )?(server|machine|hardware)\b|billing|\ballowance\b|\bsubscriptions?\b|invoice|\bstripe\b|\btop[- ]?ups?\b|\b(ai|workspace|usage|shared) balance\b|\bspend(ing)? (cap|limit)s?\b|\bpaid plans?\b|\bfree trial\b|\bpartnership\b|\bpricing\b|\bprice list\b|\bmetered\b|\bai credits?\b|\b(plan|payment|insufficient|balance|billing|quota)_[a-z_]+|_allowance|allowance_|restore an instance|\bplatform admin/i;
+let active = HOSTING;
 const isFence = (l) => /^\s*(```|~~~)/.test(l);
 const isTag = (l) => /^\s*<\/?[A-Za-z][^>]*>\s*$/.test(l) || /^\s*<[A-Za-z][^>]*>\s*$/.test(l);
 // Drops the sentences of one line that talk about self-hosting and keeps the rest; null when nothing is left.
 export function stripSentences(line) {
   const m = /^(\s*(?:[-*+]|\d+[.)])\s+)?([\s\S]*)$/.exec(line); const lead = m[1] ?? "", text = m[2];
-  const parts = text.split(/(?<=[.!?])\s+(?=[A-Z`*\[(])/); const kept = parts.filter((x) => !HOSTING.test(x));
+  const parts = text.split(/(?<=[.!?])\s+(?=[A-Z`*\[(])/); const kept = parts.filter((x) => !active.test(x));
   if (kept.length === parts.length) return line;
   return kept.length ? lead + kept.join(" ") : null;
 }
@@ -20,7 +23,7 @@ function dropElements(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
     const m = /^\s*<([A-Z][A-Za-z]*)\b[^>]*>\s*$/.exec(lines[i]);
-    if (m && HOSTING.test(lines[i]) && !/\/>\s*$/.test(lines[i])) {
+    if (m && active.test(lines[i]) && !/\/>\s*$/.test(lines[i])) {
       let depth = 1, j = i + 1;
       for (; j < lines.length && depth > 0; j++) {
         if (new RegExp(`^\\s*<${m[1]}\\b[^>]*>\\s*$`).test(lines[j]) && !/\/>\s*$/.test(lines[j])) depth++;
@@ -33,7 +36,11 @@ function dropElements(lines) {
   return out;
 }
 
-export function dropSelfHosting(md) {
+export function dropSelfHosting(md, { skill = false } = {}) {
+  active = skill ? HOSTING_SKILL : HOSTING;
+  try { return filterMarkdown(md); } finally { active = HOSTING; }
+}
+function filterMarkdown(md) {
   const fm = /^---\n[\s\S]*?\n---\n/.exec(md);
   const head = fm ? fm[0] : "";
   const lines = dropElements((fm ? md.slice(head.length) : md).split("\n"));
@@ -51,31 +58,35 @@ export function dropSelfHosting(md) {
   const keep = [];
   for (const u of units) {
     if (u.kind === "blank") { keep.push(u); continue; }
-    if (u.kind === "fence") { if (!u.lines.some((l) => HOSTING.test(l))) keep.push(u); continue; }
+    if (u.kind === "fence") { if (!u.lines.some((l) => active.test(l))) keep.push(u); continue; }
     const ls = u.lines;
-    if (!ls.some((l) => HOSTING.test(l))) { keep.push(u); continue; }
+    if (!ls.some((l) => active.test(l))) { keep.push(u); continue; }
     if (ls.every((l) => /^\s*\|/.test(l))) { // table: drop matching rows, or the whole table when its header matches
-      if (HOSTING.test(ls[0])) { const t = ls.filter(isTag); if (t.length) keep.push({ kind: "text", lines: t }); continue; }
-      const rest = ls.filter((l, i) => i < 2 || !HOSTING.test(l)); keep.push({ kind: "text", lines: rest }); continue;
+      if (active.test(ls[0])) { const t = ls.filter(isTag); if (t.length) keep.push({ kind: "text", lines: t }); continue; }
+      const rest = ls.filter((l, i) => i < 2 || !active.test(l)); keep.push({ kind: "text", lines: rest }); continue;
     }
     if (ls.some((l) => /^(\s*[-*+]|\s*\d+[.)])\s/.test(l)) && /^(\s*[-*+]|\s*\d+[.)])\s/.test(ls[0])) { // list: drop matching items with their continuation lines
       const items = []; for (const l of ls) { if (/^([-*+]|\d+[.)])\s/.test(l) || !items.length) items.push([l]); else items[items.length - 1].push(l); }
       const rest = items.flatMap((it) => {
-        if (!it.some((l) => HOSTING.test(l))) return it;
+        if (!it.some((l) => active.test(l))) return it;
         const tags = it.filter(isTag); const body = it.filter((l) => !isTag(l));
-        const first = stripSentences(body[0]); if (first === null) return tags; // the item itself is about self-hosting
-        const more = body.slice(1).flatMap((l) => { if (!HOSTING.test(l)) return [l]; const r = stripSentences(l); return r === null ? [] : [r]; });
+        // A sentence can wrap over several source lines: filter the item's wrapped text as one, then the lines after it
+        // (nested lists, code) on their own.
+        let k = 1; while (k < body.length && !/^\s*([-*+]|\d+[.)])\s/.test(body[k]) && !isFence(body[k]) && body[k].trim()) k++;
+        const text = body.slice(0, k).map((l, n) => (n ? l.trim() : l.trimEnd())).join(" ");
+        const first = stripSentences(text); if (first === null) return tags; // the item itself is about self-hosting
+        const more = body.slice(k).flatMap((l) => { if (!active.test(l)) return [l]; const r = stripSentences(l); return r === null ? [] : [r]; });
         return [first, ...more, ...tags];
       });
       if (rest.length) keep.push({ kind: "text", lines: rest }); continue;
     }
     if (ls.some((l) => /^\s*<\/?[A-Za-z]/.test(l))) { // JSX: keep the tags, drop the matching text lines
-      const rest = ls.filter((l) => isTag(l) || !HOSTING.test(l)); keep.push({ kind: "text", lines: rest }); continue;
+      const rest = ls.filter((l) => isTag(l) || !active.test(l)); keep.push({ kind: "text", lines: rest }); continue;
     }
-    if (headingLevel(ls[0]) && HOSTING.test(ls[0])) { keep.push({ kind: "dropsection", level: headingLevel(ls[0]), lines: [] }); const t = ls.filter(isTag); if (t.length) keep.push({ kind: "text", lines: t }); continue; }
+    if (headingLevel(ls[0]) && active.test(ls[0])) { keep.push({ kind: "dropsection", level: headingLevel(ls[0]), lines: [] }); const t = ls.filter(isTag); if (t.length) keep.push({ kind: "text", lines: t }); continue; }
     // a paragraph: drop it (a heading line stuck to it stays)
     if (!headingLevel(ls[0])) { const joined = ls.filter((l) => !isTag(l)); const r = stripSentences(joined.join(" ")); if (r !== null && r.trim()) { keep.push({ kind: "text", lines: [...ls.filter((l) => /^\s*<[A-Za-z]/.test(l) && isTag(l)), r, ...ls.filter((l) => /^\s*<\//.test(l) && isTag(l))] }); continue; } }
-    const h = ls.filter((l, i) => isTag(l) || (i === 0 && headingLevel(l) && !HOSTING.test(l)));
+    const h = ls.filter((l, i) => isTag(l) || (i === 0 && headingLevel(l) && !active.test(l)));
     if (h.length) keep.push({ kind: "text", lines: h });
   }
 
