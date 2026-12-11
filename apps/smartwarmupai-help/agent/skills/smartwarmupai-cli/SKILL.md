@@ -9,8 +9,6 @@ description: Use the `warmbly` CLI to drive SmartWarmupAI as a signed-in user -
   smartwarmupai-ops instead.
 ---
 
-> **Reference copy.** This is an upstream agent skill. It was written for the open-source upstream project and has been rebranded to SmartWarmupAI: the product name in prose is changed, while commands, binary names, settings, API paths and code blocks keep their original names because the software still uses them. Sections about the backend (workers, migrations, installers, security process) apply to a connected upstream-compatible backend, not to how this repository is maintained.
-
 # Driving SmartWarmupAI through the `warmbly` CLI
 
 `warmbly` is the customer CLI: it signs in as a person, holds one credential

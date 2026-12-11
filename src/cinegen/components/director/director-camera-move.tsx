@@ -39,7 +39,7 @@ export function DirectorCameraMovePanel({
       </p>
       <div className="dgen-seg dcov-moves" role="group" aria-label="Camera move">
         {CAMERA_MOVES.map((entry) => (
-          <button
+          <button data-help="director camera move"
             key={entry.id}
             type="button"
             className={`dgen-seg-btn${plan.move === entry.id ? ' dgen-seg-btn--on' : ''}${plan.move === 'locked' && plan.intensity > 0 && entry.id === filmicId ? ' dgen-seg-btn--hint' : ''}`}
@@ -52,7 +52,7 @@ export function DirectorCameraMovePanel({
       </div>
       <label className="dcov-life">
         <span className="dsl-scenefield-label">Life</span>
-        <input
+        <input data-help="director camera life"
           type="range"
           min={0}
           max={100}

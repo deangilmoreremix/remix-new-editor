@@ -1,0 +1,321 @@
+{
+  "id": "agentsdr",
+  "name": "SmartAgentSDR",
+  "route": "#/agentsdr",
+  "description": "AI sales development: a lead database, enrichment, email, LinkedIn and WhatsApp outreach, and an AI CRM, opened with your SmartVideo account. There is no separate sign-in.",
+  "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
+  "fullDescription": "SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections. These are Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, sequences) and Settings.\n\nThere is no login page. When you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts.\n\nIt is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.",
+  "bestFor": "Sales teams and founders who want one tool for finding leads, contacting them on several channels and tracking replies.",
+  "whenToUse": [
+    "You want a searchable lead list you can enrich in bulk.",
+    "You want to run multi-step email, LinkedIn or WhatsApp outreach.",
+    "You want replies from many mailboxes in one inbox with AI-drafted answers you approve.",
+    "You want a pipeline of deals and a queue of what needs your attention."
+  ],
+  "whenToUseAnother": [
+    "Use SmartWarmupAI (#/smartwarmupai) to warm up mailboxes and test deliverability.",
+    "Use Video Outreach (#/outreach) to send personalized videos to each contact.",
+    "Use Lead Finder (#/leadfinder) to find local businesses."
+  ],
+  "keyFeatures": [
+    "Analytics: Open Analytics from the side menu.",
+    "Action required queue: Open CRM, then Actions.",
+    "Pipeline board: Open CRM, then Pipeline.",
+    "Follow-up sequences: Open CRM, then Sequences.",
+    "Leads database: Open Leads",
+    "Companies: Open Leads, then the Companies tab.",
+    "Email campaigns: Open Outreach, then Campaigns.",
+    "Email inbox: Open Outreach, then Inbox.",
+    "LinkedIn campaigns: Open LinkedIn, then Campaigns.",
+    "WhatsApp campaigns: Open WhatsApp, then Campaigns.",
+    "Tasks: Open Outreach, then Tasks.",
+    "Knowledge base: Open Settings, then Knowledge.",
+    "Connect your mailboxes: Open Settings, then Email accounts.",
+    "Tables and enrichment: Open Tables."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Analytics",
+      "explanation": "Open Analytics from the side menu. It shows how your outreach is performing across channels: sends, opens, replies and meetings over time, with the active campaigns beneath.",
+      "whyToUse": "See at a glance whether outreach is working before you change anything.",
+      "inputRequired": "At least one campaign that has sent.",
+      "restrictions": "Numbers only fill in once campaigns have sent real messages."
+    },
+    {
+      "feature": "Action required queue",
+      "explanation": "Open CRM, then Actions. It lists the replies and tasks that need a human decision, such as an AI-drafted reply waiting for approval or a positive reply to book.",
+      "whyToUse": "Nothing the AI drafts is sent without you; this is where you approve it.",
+      "inputRequired": "Replies or drafts from a running campaign.",
+      "restrictions": "Drafted replies are held for approval, so an empty queue means nothing is waiting."
+    },
+    {
+      "feature": "Pipeline board",
+      "explanation": "Open CRM, then Pipeline. Deals sit in stage columns you can drag between, so a lead that replies moves from contacted toward a meeting and a close.",
+      "whyToUse": "Keep every conversation and its stage in one board instead of a spreadsheet.",
+      "inputRequired": "Leads that have been added to a campaign or created by hand.",
+      "restrictions": "Stages are yours to rename; cards show the lead, company and next step."
+    },
+    {
+      "feature": "Follow-up sequences",
+      "explanation": "Open CRM, then Sequences. A sequence is a set of timed follow-up steps. Steps stop when the lead replies, so nobody gets a follow-up after answering.",
+      "whyToUse": "Consistent follow-up is where most replies come from.",
+      "inputRequired": "A sequence name, the steps and the wait between them.",
+      "restrictions": "A sequence only runs for leads you enrol in it."
+    },
+    {
+      "feature": "Leads database",
+      "explanation": "Open Leads. Your people and their details live in one searchable table, with filters, saved views and import from CSV or Excel. Enrichment can fill in missing details.",
+      "whyToUse": "One clean list is the base for every campaign.",
+      "inputRequired": "A CSV or Excel file, or leads added by hand.",
+      "restrictions": "Imports map your columns to lead fields; check the preview before confirming."
+    },
+    {
+      "feature": "Companies",
+      "explanation": "Open Leads, then the Companies tab. It groups your people by employer, with each company's details and the contacts found there.",
+      "whyToUse": "Reach several people at one company without losing the thread.",
+      "inputRequired": "Leads that have a company set.",
+      "restrictions": "Company details are only as complete as your imports and enrichment."
+    },
+    {
+      "feature": "Email campaigns",
+      "explanation": "Open Outreach, then Campaigns. Create an email campaign, write or generate the steps, pick the leads and the sending mailboxes, and start it. Each campaign shows its own sends and replies.",
+      "whyToUse": "The core of outbound: a multi-step email sequence with personalization.",
+      "inputRequired": "Leads, a connected mailbox, and a message for each step.",
+      "restrictions": "Sending needs a connected mailbox; daily limits apply per mailbox."
+    },
+    {
+      "feature": "Email inbox",
+      "explanation": "Open Outreach, then Inbox. Replies from every connected mailbox arrive in one place, classified by what the person meant, with an AI-drafted reply you can edit and approve.",
+      "whyToUse": "Handle every reply without switching mailboxes.",
+      "inputRequired": "At least one connected mailbox receiving replies.",
+      "restrictions": "Replies appear after the mailbox syncs."
+    },
+    {
+      "feature": "LinkedIn campaigns",
+      "explanation": "Open LinkedIn, then Campaigns. Run connection requests and messages as a sequence, the same way as email, from a connected LinkedIn account.",
+      "whyToUse": "Reach people who do not answer email.",
+      "inputRequired": "A connected LinkedIn account and a lead list.",
+      "restrictions": "LinkedIn connection depends on the account provider being set up for this workspace."
+    },
+    {
+      "feature": "WhatsApp campaigns",
+      "explanation": "Open WhatsApp, then Campaigns. Send WhatsApp messages as a sequence to leads that have a phone number.",
+      "whyToUse": "Use the channel your market actually answers on.",
+      "inputRequired": "A connected WhatsApp account and leads with phone numbers.",
+      "restrictions": "WhatsApp connection depends on the account provider being set up for this workspace."
+    },
+    {
+      "feature": "Tasks",
+      "explanation": "Open Outreach, then Tasks. Manual follow-ups such as calls and manual messages appear here with due dates, so nothing falls between automated steps.",
+      "whyToUse": "Keep the human steps next to the automated ones.",
+      "inputRequired": "Tasks created by a sequence or by hand.",
+      "restrictions": "Tasks are per workspace."
+    },
+    {
+      "feature": "Knowledge base",
+      "explanation": "Open Settings, then Knowledge. Add the facts about your offer, customers and tone. The AI uses them when it writes messages and replies.",
+      "whyToUse": "Better source material means fewer generic messages.",
+      "inputRequired": "Text about your product, pricing and proof points.",
+      "restrictions": "The AI can only use what you add here."
+    },
+    {
+      "feature": "Connect your mailboxes",
+      "explanation": "Open Settings, then Email accounts. Connect the mailboxes you send from. Sending limits and warm-up settings are per mailbox.",
+      "whyToUse": "Every email campaign sends from the mailboxes you connect here.",
+      "inputRequired": "Mailbox sign-in details.",
+      "restrictions": "Connection needs your own mail provider access."
+    },
+    {
+      "feature": "Tables and enrichment",
+      "explanation": "Open Tables. Build a spreadsheet-style table from your leads and add AI or lookup columns that enrich each row, such as a company summary or a verified email.",
+      "whyToUse": "Enrich a list in bulk before you contact it.",
+      "inputRequired": "A list of leads and the columns you want to fill.",
+      "restrictions": "Enrichment providers need their own keys in settings; unfilled columns stay blank."
+    }
+  ],
+  "howToUse": "1. Open SmartAgentSDR at #/agentsdr; you are signed in automatically. 2. In Settings, connect a mailbox and add what the AI should know in the Knowledge base. 3. Add leads in Leads by import or by hand and enrich them in Tables. 4. Create an email campaign in Outreach, pick leads and mailboxes, and start it. 5. Handle replies in the Inbox and approve AI-drafted answers. 6. Track conversations in the CRM pipeline and Actions queue.",
+  "howToSteps": [
+    "Open #/agentsdr.",
+    "Connect a mailbox in Settings.",
+    "Add what the AI should know in Knowledge.",
+    "Import leads and enrich them.",
+    "Create and start an email campaign.",
+    "Approve replies in the Inbox.",
+    "Move deals through the Pipeline."
+  ],
+  "gettingStarted": [
+    "No sign-in page: the app opens with your SmartVideo account.",
+    "Connect one mailbox first; everything that sends depends on it.",
+    "Fill the Knowledge base before you write campaigns so the AI has facts to use.",
+    "Start with a small lead list to check your messages."
+  ],
+  "inputs": [
+    "A connected mailbox",
+    "Leads, from CSV or Excel or added by hand",
+    "Knowledge base text about your offer",
+    "Campaign steps and timing"
+  ],
+  "requiredInputs": [
+    "A connected mailbox, to send email campaigns"
+  ],
+  "optionalInputs": [
+    "LinkedIn account",
+    "WhatsApp account",
+    "Enrichment provider keys",
+    "Saved views and tables"
+  ],
+  "inputDetails": [
+    {
+      "name": "Mailbox",
+      "description": "An email account connected in Settings, Email accounts.",
+      "required": true,
+      "whenToUse": "Before any email campaign.",
+      "restrictions": "Needs sign-in access to your own mail provider."
+    },
+    {
+      "name": "Leads",
+      "description": "People you want to contact, imported or added by hand.",
+      "required": true,
+      "whenToUse": "Before a campaign.",
+      "restrictions": "Map your columns to lead fields at import."
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [],
+  "modelCapabilities": "",
+  "outputs": [
+    "Sent email, LinkedIn and WhatsApp sequences",
+    "A classified inbox with AI-drafted replies",
+    "Enriched lead tables",
+    "A deal pipeline and action queue",
+    "Analytics"
+  ],
+  "limitations": [
+    "It is sold separately and needs the SmartAgentSDR add-on on your account.",
+    "Sending needs your own connected mailbox.",
+    "LinkedIn and WhatsApp need account connections that the app owner has set up.",
+    "Nothing the AI drafts is sent until you approve it."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Separate add-on",
+      "impact": "Without it you see a preview of the app with sample data, and every action asks you to unlock it.",
+      "workaround": "Click anything in the preview, sign in with your SmartVideo account and add SmartAgentSDR. Your workspace opens straight away."
+    }
+  ],
+  "troubleshooting": [
+    "'Preview — unlock SmartAgentSDR to use it': sign in and add SmartAgentSDR to your account.",
+    "'Confirm your email address in your SmartVideo account': confirm it, then press Retry.",
+    "'Could not open your SmartAgentSDR workspace': press Retry in a moment.",
+    "'SmartAgentSDR did not accept the sign-in': press Retry in a moment."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "You only see a preview with sample data",
+      "steps": [
+        "Click Unlock (or anything in the preview).",
+        "Sign in with your SmartVideo account if asked.",
+        "Add SmartAgentSDR to your account. Your workspace opens without reloading."
+      ]
+    },
+    {
+      "issue": "It says it could not open your workspace",
+      "steps": [
+        "Wait a few seconds: the workspace may be waking up.",
+        "Press Retry."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Nothing is sent",
+      "whyItHappens": "No mailbox is connected, or drafts are waiting for approval.",
+      "howToFix": "Connect a mailbox in Settings and check the Actions queue."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Launch a first email campaign",
+      "steps": [
+        "Connect a mailbox in Settings.",
+        "Add facts to the Knowledge base.",
+        "Import a small lead list.",
+        "Create an email campaign and start it.",
+        "Approve replies in the Inbox."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Founder-led outbound",
+      "description": "Run a small, targeted sequence and reply to each answer yourself.",
+      "steps": [
+        "Import 50 leads.",
+        "Enrich them.",
+        "Start one campaign.",
+        "Reply from the Inbox."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need a separate login?",
+      "answer": "No. SmartAgentSDR opens with your SmartVideo account, in your own private workspace."
+    },
+    {
+      "question": "Is my data shared with other customers?",
+      "answer": "No. Each customer has a separate workspace."
+    },
+    {
+      "question": "Will the AI send messages on its own?",
+      "answer": "Drafted replies wait for your approval; campaign steps send on the schedule you set."
+    },
+    {
+      "question": "Where is the SmartAgentSDR documentation?",
+      "answer": "Click SmartAgentSDR Help at the top right of the SmartAgentSDR page (#/agentsdr), or open /smartagentsdr-help/. It has Guides (leads, tables and enrichment, email, LinkedIn, WhatsApp, the AI CRM, analytics and workspace settings), Self-hosting and Developers tabs, and a search box. Anyone can read it, with or without the plan."
+    }
+  ],
+  "glossary": {
+    "Sequence": "A set of timed steps sent to a lead.",
+    "Enrichment": "Filling in missing details about a lead or company.",
+    "Pipeline": "Deal stages from first contact to close."
+  },
+  "tips": [
+    "Connect one mailbox and test with a small list.",
+    "Keep the Knowledge base current.",
+    "Check Actions daily."
+  ],
+  "bestPractices": [
+    "Send small batches first.",
+    "Stop sequences on reply.",
+    "Approve AI drafts before they go out."
+  ],
+  "relatedStudios": [
+    "smartwarmupai",
+    "outreach",
+    "leadfinder"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "smartwarmupai",
+      "relationship": "Mailbox warm-up and deliverability",
+      "whenToMove": "Your mailboxes are new or landing in spam.",
+      "why": "Warm-up builds sending reputation before you scale."
+    }
+  ],
+  "notConfirmed": [
+    "Behavior of LinkedIn and WhatsApp connections on the live site, which depend on provider setup."
+  ],
+  "sourceFiles": [
+    "src/components/AgentSDRPage.js",
+    "apps/agentsdr/README.md",
+    "docs/SMARTAGENTSDR_FEATURES.md",
+    "apps/smartagentsdr-help/build.mjs"
+  ],
+  "verification": {
+    "status": "tested-locally",
+    "evidence": "Screens captured from a local production build of the vendored app with demo data. The live sign-in from SmartVideo has not yet been exercised end to end.",
+    "verifiedAt": "2026-12-03",
+    "verifiedBy": "Claude Code"
+  }
+}

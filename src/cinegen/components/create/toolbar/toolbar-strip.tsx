@@ -24,7 +24,7 @@ export function ToolbarStrip({ onAddNode }: ToolbarStripProps) {
     <div className="toolbar">
       <div className="toolbar__strip">
         <div className="toolbar__top">
-          <button
+          <button data-help="spaces toolbar search"
             className={`toolbar__btn${activePanel === 'search' ? ' toolbar__btn--active' : ''}`}
             onClick={() => togglePanel('search')}
             title="Search"
@@ -35,7 +35,7 @@ export function ToolbarStrip({ onAddNode }: ToolbarStripProps) {
             </svg>
           </button>
 
-          <button
+          <button data-help="spaces toolbar models"
             className={`toolbar__btn${activePanel === 'models' ? ' toolbar__btn--active' : ''}`}
             onClick={() => togglePanel('models')}
             title="Models"
@@ -48,7 +48,7 @@ export function ToolbarStrip({ onAddNode }: ToolbarStripProps) {
             </svg>
           </button>
 
-          <button
+          <button data-help="spaces toolbar history"
             className={`toolbar__btn${activePanel === 'history' ? ' toolbar__btn--active' : ''}`}
             onClick={() => togglePanel('history')}
             title="History"

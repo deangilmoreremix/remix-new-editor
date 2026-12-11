@@ -67,11 +67,11 @@ export function DemoVideos({ openId, onOpen }: { openId: string | null; onOpen: 
           <h3 className="cg-demos__title">Demo videos <span className="cg-sample__badge">Sample data</span></h3>
           <p className="cg-demos__sub">See how Analytics and Heatmaps look once viewers have watched a video. These three videos and their viewers are made up.</p>
         </div>
-        <button type="button" className="mini-btn" data-testid="demo-remove" onClick={remove}>Remove demo videos</button>
+        <button type="button" className="mini-btn" data-help="analytics demo remove" data-testid="demo-remove" onClick={remove}>Remove demo videos</button>
       </div>
       <div className="cg-demos__grid">
         {(DEMO_VIDEOS as Demo[]).map((d) => (
-          <button key={d.id} type="button" className="cg-demo-card" aria-pressed={openId === d.id} data-testid={`demo-card-${d.id}`}
+          <button key={d.id} type="button" className="cg-demo-card" data-help="analytics demo video" aria-pressed={openId === d.id} data-testid={`demo-card-${d.id}`}
             onClick={() => onOpen(openId === d.id ? null : d.id)}>
             <img src={d.thumbnailUrl} alt="" loading="lazy" />
             <span className="cg-demo-card__text">
@@ -101,7 +101,7 @@ export function DemoRestore() {
   const [, setHidden] = useDemosHidden();
   return (
     <p className="cg-demos-removed" data-testid="demo-restore">
-      Demo videos removed. <button type="button" className="cg-demos-removed__btn" onClick={() => setHidden(false)}>Show demo videos</button>
+      Demo videos removed. <button type="button" className="cg-demos-removed__btn" data-help="analytics demo show" onClick={() => setHidden(false)}>Show demo videos</button>
     </p>
   );
 }

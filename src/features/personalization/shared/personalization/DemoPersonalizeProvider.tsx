@@ -6,6 +6,8 @@
 
 'use client'
 
+import { retargetFocusTrack } from './preview/focusTrack'
+import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
@@ -19,6 +21,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useRouter } from '@ohb/lib/navigation'
+import { personalizationRunNotice } from './runNotice'
 import PersonalizationModal from './PersonalizationModal'
 import { readHandoff, writeHandoff, TARGET_SLUG, type StudioTarget } from '@ohb/shared/crossStudio'
 import { SocialPublishContext } from '@ohb/components/SocialPublishProvider'
@@ -66,6 +69,7 @@ import type {
 import { EMPTY_GENERATION_STATE } from './types'
 import type { ProtectedZone } from './preview/types'
 import { measureImageHints, measureLogoTrim } from './preview/imageHintsLoader'
+import { getIncludedViewerOverride, withIncludedViewerAdjustments } from './preview/viewerAdjustStore'
 import { normalizePersonalizationSource, getEligibility } from './sourceNormalizer'
 import {
   loadClients,
@@ -127,6 +131,8 @@ import {
   normalizePreviewSettings,
   getCompositionDimensions,
   reflowLayersForAspect,
+  addImageLayer as addImageLayerToSettings,
+  removeImageLayer as removeImageLayerFromSettings,
 } from './preview/presets'
 import { addDesignWithRules, moveDesignLayer, removeDesignKeepingLayout } from './preview/designAddons'
 import {
@@ -690,6 +696,13 @@ type OpenPersonalizeOptions = {
    */
   initialAssets?: AssetLibrary
   /**
+   * Open straight on a guided step (e.g. 4, "Preview and approve") with the
+   * client details the visitor already typed, e.g. from the demo-card sidebar.
+   * Absent: the modal opens on step 1 exactly as before.
+   */
+  initialGuidedStep?: 1 | 2 | 3 | 4
+  initialClient?: Partial<ClientProfile>
+  /**
    * Called once, with the finished outputs, when the run produces a final
    * result. Cleared when the modal closes, so it never leaks into the next
    * open.
@@ -786,6 +799,8 @@ export interface ShapeExportState {
 export type DemoPersonalizeContextValue = {
   // Modal
   isOpen: boolean
+  /** Live open state that outlives the modal's own views (they unmount when it closes); read by long-running work that reports later. */
+  isOpenRef: { readonly current: boolean }
   source: PersonalizationSource | null
   sourceTypeLabel?: string
   openPersonalize: (opts: OpenPersonalizeOptions) => void
@@ -1084,7 +1099,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -1104,6 +1119,12 @@ export type DemoPersonalizeContextValue = {
   addRemotionDesign: (designId: string) => void
   /** Takes one design layer off the video, leaving the other layers. */
   removePreviewDesignLayer: (layerId: string) => void
+  /** Adds a picture (e.g. a background-removed cutout) to the video as its own movable layer. Returns false (and sets addedImageError) when the video holds the maximum. */
+  addImageLayer: (url: string) => boolean
+  /** Moves on whenever the project is closed or replaced: an async add (a downloaded sound) reads it before and after to know its project ended. */
+  getSessionEpoch: () => number
+  removeImageLayer: (layerId: string) => void
+  addedImageError: string | null
   /** Moves one added design earlier (-1) or later (+1) among the design layers. */
   moveAddedDesign: (layerId: string, direction: -1 | 1) => void
   /** Undo / redo of edits to the preview (layers, designs, layout). */
@@ -1130,8 +1151,13 @@ export type DemoPersonalizeContextValue = {
    apiKey: string
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
-   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
+   /** Resolves false (and adds nothing) when the video already has the most audio tracks it can hold. */
+   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<boolean>
    removeAudioTrack: (id: string) => void
+   /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
+   addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
+   removeLibraryAnimation: (id: string) => void
+   updateLibraryAnimation: (id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => void
    removePreviewAudio: () => void
    previewAudioError: string | null
   /** Set when the prompt was filled in without the AI (the AI call failed). */
@@ -1573,6 +1599,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // and must never trigger a re-render; they are cleared on close so a stale
   // callback can never fire on the next open.
   const originStudioRef = useRef<string | null>(null)
+  const isOpenRef = useRef(false) // read by run notifications: the modal's own progress is on screen while it is open
   const initialAssetsRef = useRef<AssetLibrary | null>(null)
   const onCompleteRef = useRef<((completion: PersonalizationCompletion) => void) | null>(null)
   const returnToRef = useRef<StudioTarget | null>(null)
@@ -1826,9 +1853,24 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   useEffect(() => {
     loadedProjectIdRef.current = loadedProject?.id
   }, [loadedProject])
+  /** Changes whenever the open source video, the open/closed state or the restored project changes, so a slow async addition (a library
+   *  animation whose catalog is still downloading) can tell it belongs to a session that has ended. */
+  const sessionEpochRef = useRef(0)
+  useEffect(() => {
+    sessionEpochRef.current += 1
+  }, [source?.id, isOpen, loadedProject?.id])
 
   // Guided Simple Mode + free Remotion preview
   const [viewMode, setViewMode] = useState<PersonalizationViewMode>('simple')
+  const viewModeRef = useRef<PersonalizationViewMode>('simple')
+  viewModeRef.current = viewMode // notifications read the mode without making the run callbacks depend on it
+  isOpenRef.current = isOpen
+  // The mode a guided hand-off replaced, so Simple there never overwrites an explicit Advanced choice.
+  const handoffPrevViewRef = useRef<PersonalizationViewMode | null>(null)
+  const showSimpleForHandoff = () => {
+    if (handoffPrevViewRef.current === null) handoffPrevViewRef.current = viewMode
+    setViewMode('simple')
+  }
   const [advancedTab, setAdvancedTab] = useState<AdvancedEditingTab>('client')
   const [advancedSections, setAdvancedSections] = useState<AdvancedEditingSections>(DEFAULT_ADVANCED_SECTIONS)
   const setAdvancedSection = useCallback((tab: AdvancedEditingTab, section: string) => {
@@ -2141,11 +2183,22 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // the generation workflow — that is NOT a source change and must not wipe the
   // in-progress project, so the reset only runs when the id actually changes.
   const resetSourceIdRef = useRef<string | null | undefined>(undefined)
+  // Set by openPersonalize for a hand-off from the demo-card sidebar; consumed by the reset effect below.
+  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile> } | null>(null)
 
   useEffect(() => {
     if (!source) return
     const nextId = source.id ?? null
-    if (resetSourceIdRef.current === nextId) return
+    if (resetSourceIdRef.current === nextId) {
+      // Same source re-opened: keep the project, but still honour a sidebar hand-off.
+      const again = initialIntentRef.current
+      if (again) {
+        initialIntentRef.current = null
+        if (again.client) setClientForm(again.client)
+        if (again.step) { setGuidedStepState(again.step); showSimpleForHandoff() }
+      }
+      return
+    }
     resetSourceIdRef.current = nextId
     endBusinessSession()
     // Revoke any outstanding blob URLs before resetting state. A studio that
@@ -2181,6 +2234,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setPreviewVideo(null)
     setPreviewApproved(false)
     setApprovalStale(false)
+    const intent = initialIntentRef.current
+    if (intent) {
+      initialIntentRef.current = null
+      if (intent.client) setClientForm(intent.client)
+      if (intent.step) { setGuidedStepState(intent.step); showSimpleForHandoff() }
+    } else if (handoffPrevViewRef.current !== null) {
+      // A later open without a hand-off gets the visitor's own mode back.
+      setViewMode(handoffPrevViewRef.current)
+      handoffPrevViewRef.current = null
+    }
   }, [source?.id, source, endBusinessSession])
 
   // A Full Body Recast that finished while the modal was closed (or before a
@@ -2877,6 +2940,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       returnToRef.current = opts.returnTo || null
       returnPayloadRef.current = opts.returnPayload || null
       onCompleteFiredRef.current = false
+      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient
+        ? { step: opts.initialGuidedStep, client: opts.initialClient }
+        : null
       if (opts.initialAssets) {
         // Applied eagerly as well as in the reset effect below: re-opening the
         // SAME source id skips the reset, so the seeded assets would otherwise
@@ -3237,6 +3303,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // React commits the asset.
     const commitDurableUrl = (durableUrl: string) => {
       releaseJobBlobUrls(asset.id, asset, { superseded: [localBlobUrl, asset.uploadedUrl] })
+      // A cutout added to the video while the upload was running points at the
+      // local blob; move it to the durable URL before that blob goes away.
+      if (localBlobUrl) setPreviewSettings((prev) => retargetLayerImages(prev, [localBlobUrl], durableUrl))
       setAssets((prev) => {
         const updater = (list: PersonalizationAsset[]) => list.map((a) => (a.id === asset.id ? { ...a, url: durableUrl, uploadedUrl: durableUrl } : a))
         return {
@@ -4359,6 +4428,15 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       return next
     })
+
+    // 3b. Importing is only half of "Use N assets": put the best new product picture on the product layer when that slot is
+    // empty, so it is in the video and not just in the library. A picture the customer chose, or a locked or hand-placed
+    // layer, is never replaced.
+    {
+      const quality: Record<string, number> = {}
+      for (const { item } of assetsToCreate) quality[item.id] = (item.qualityScore ?? 0) + (item.relevanceScore ?? 0)
+      setPreviewSettings((prev) => assignImportedAssets(prev, createdAssets, quality).settings)
+    }
 
     // 4. Store the assets that carry bytes; linked website images are ready.
     const uploadErrors: string[] = []
@@ -5590,6 +5668,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
     setGeneration({ ...EMPTY_GENERATION_STATE, status: 'generating', progress: 5, progressMessage: 'Preparing assets...' })
     setResult(null)
+    const notice = personalizationRunNotice({ flow: 'generate', viewMode: viewModeRef.current, runId: `${source?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
     try {
       // Capabilities for the model this mode really calls (see optionsForGeneration).
@@ -5844,6 +5923,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setResult(resultWithPostProcessing)
       setResultTab('prompt')
       setGeneration({ ...EMPTY_GENERATION_STATE, status: 'complete', progress: 100, progressMessage: 'Complete' })
+      notice.complete({ kind: resultWithPostProcessing.type })
 
       // Register shared media
       const entry = registerSharedMedia({
@@ -5899,6 +5979,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       completeRun(resultWithPostProcessing, finalPrompt)
     } catch (error) {
       if (stale()) return
+      notice.fail(error, 'Generation')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
@@ -5950,6 +6031,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (!originalUrl || !postProcessingInput) return
 
     setGeneration({ ...EMPTY_GENERATION_STATE, status: 'generating', progress: 85, progressMessage: 'Retrying branding...' })
+    const notice = personalizationRunNotice({ flow: 'branding', viewMode: viewModeRef.current, runId: `${source?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
     try {
       const postResult = await applyPostProcessing({
@@ -5980,14 +6062,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       lastResultRef.current = updatedResult
       setResult(updatedResult)
       setGeneration({ ...EMPTY_GENERATION_STATE, status: 'complete', progress: 100, progressMessage: 'Branding updated' })
+      if (postResult.failed) notice.fail(new Error(`Branding failed at ${postResult.failed}`), 'Branding')
+      else notice.complete({ kind: lastResult.type })
     } catch (error) {
+      notice.fail(error, 'Branding')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
         errorMessage: error instanceof Error ? error.message : 'Branding retry failed',
       })
     }
-  }, [apiKey])
+  }, [apiKey, source?.id])
 
   // ── Guided Simple Mode + free preview actions ──────────────────────────────
   //
@@ -6063,6 +6148,25 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const removePreviewDesignLayer = useCallback((layerId: string) => {
     markSessionStarted()
     setPreviewSettings((prev) => removeDesignKeepingLayout(prev, layerId, previewSeedRef.current))
+  }, [])
+
+  // A picture the customer adds on top of the layout (typically a background-removed cutout), placed by dragging.
+  const [addedImageError, setAddedImageError] = useState<string | null>(null)
+  const addImageLayer = useCallback((url: string): boolean => {
+    markSessionStarted()
+    const result = addImageLayerToSettings(previewSettingsRef.current, url)
+    if ('error' in result && result.error) { setAddedImageError(result.error); return false }
+    setAddedImageError(null)
+    setPreviewSettings((prev) => {
+      const next = addImageLayerToSettings(prev, url)
+      return 'error' in next && next.error ? prev : next.settings
+    })
+    return true
+  }, [])
+  const removeImageLayer = useCallback((layerId: string) => {
+    markSessionStarted()
+    setAddedImageError(null)
+    setPreviewSettings((prev) => removeImageLayerFromSettings(prev, layerId))
   }, [])
 
   // ── Undo / redo for edits to the preview ─────────────────────────────────
@@ -6235,7 +6339,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
@@ -6246,6 +6350,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           // Untouched layout layers follow the new shape's default geometry;
           // anything the customer moved or resized is left exactly where it is.
           next = reflowLayersForAspect(next, prev.aspectRatio, patch.aspectRatio)
+          // A follow-the-subject crop is planned for one video shape: re-plan it for the new one (never keep a wrong one).
+          if (!patch.videoFocusTrack) next = retargetFocusTrack(next, { w: next.width, h: next.height })
         }
         // A new length or frame rate moves the closing scene to the new end.
         if (patch.durationInFrames !== undefined || patch.fps !== undefined) return retimeScenes(next)
@@ -6335,6 +6441,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const controller = new AbortController()
     shapeExportAbortRef.current = controller
     const inputProps = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })
+    const includedForShapes = getIncludedViewerOverride() // before any state change unmounts the player that published it
     const items: ShapeExportItem[] = ALL_ASPECT_RATIOS.map((aspect) => ({ aspect, status: 'waiting', progress: 0 }))
     const update = (aspect: string, patch: Partial<ShapeExportItem>) =>
       setShapeExport((prev) => ({ ...prev, items: prev.items.map((i) => (i.aspect === aspect ? { ...i, ...patch } : i)) }))
@@ -6342,10 +6449,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     try {
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       const stamp = Date.now().toString(36)
+      const included = includedForShapes
       await exportAllAspects({
         inputProps,
         signal: controller.signal,
-        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, onProgress, signal: controller.signal }),
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: included ? { ...props, viewerOverride: included } : props, applyViewerAdjustments: !!included, onProgress, signal: controller.signal }),
         onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
         onResult: ({ aspect, result }) => {
           if (result.ok) {
@@ -6453,6 +6561,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       clientForm: frozenClientForm,
       assets: frozenAssets,
     })
+    // Read the person's "Include in download" choice NOW. Starting the render swaps the editor for the progress view and the
+    // player (which published it) unmounts and withdraws it before the lazy export import below has finished.
+    const includedViewerAdjustments = withIncludedViewerAdjustments(inputProps)
 
     setGeneration({
       ...EMPTY_GENERATION_STATE,
@@ -6462,6 +6573,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
     setResult(null)
     setResultTab('prompt')
+    const notice = personalizationRunNotice({ flow: 'final', viewMode: viewModeRef.current, runId: `${frozenSource?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
     // A render started in one modal session must never report into the next:
     // closePersonalize() moves restoreSessionRef on (and cancels the export).
@@ -6473,8 +6585,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       if (stale()) return
 
+      // Only when the person ticked "Include my changes in the download" in the player; otherwise exactly the design.
+      const included = includedViewerAdjustments
       const exported = await exportPersonalizedVideo({
-        inputProps,
+        inputProps: included.props,
+        applyViewerAdjustments: included.apply,
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the
@@ -6496,6 +6611,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           setGeneration({ ...EMPTY_GENERATION_STATE, status: 'idle' })
           return
         }
+        notice.fail(exported.error, 'Render')
         setGeneration({
           ...EMPTY_GENERATION_STATE,
           status: 'error',
@@ -6540,6 +6656,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         progress: 100,
         progressMessage: 'Branded video ready',
       })
+      notice.complete({ kind: 'video', downloaded: true }) // the file was handed to the device above
       // Hand the rendered result back to whoever opened the modal (studio
       // hand-off) and, when a return destination was requested, to that studio.
       completeRun(brandedResult, promptState.edited || promptState.personalized || promptState.original, {
@@ -6550,6 +6667,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       })
     } catch (error) {
       if (stale()) return
+      notice.fail(error, 'Render')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
@@ -6620,7 +6738,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind) => {
+  // Counts the tracks synchronously, so two adds that overlap (a sound fetch and an uploaded file) cannot both take the last slot.
+  const audioTrackCountRef = useRef(0)
+  useEffect(() => {
+    audioTrackCountRef.current = (previewSettings.audioTracks ?? []).length
+  }, [previewSettings.audioTracks])
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind): Promise<boolean> => {
+    if (audioTrackCountRef.current >= MAX_AUDIO_TRACKS) {
+      setPreviewAudioError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
+      return false
+    }
+    audioTrackCountRef.current += 1
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
@@ -6656,7 +6784,49 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadStatus: 'error' as const, uploadError: message } : a)),
       }))
     }
+    return true
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
+
+  const addLibraryAnimation = useCallback(async (blockId: string, placement: import('./preview/libraryAnimations').LibraryPlacement = 'overlay') => {
+    // Remember which session the click belongs to: closing or replacing the project while the catalog downloads must drop the addition.
+    const epoch = sessionEpochRef.current
+    const { resolveLibraryItem, brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
+    const item = await resolveLibraryItem(blockId)
+    if (epoch !== sessionEpochRef.current) return
+    // Nothing to add: the item is gone, or its catalog could not be downloaded. The caller says so; it is never a silent no-op.
+    if (!item) throw new Error('library-item-unavailable')
+    markSessionStarted()
+    setPreviewSettings((prev) => {
+      const current = prev.libraryAnimations ?? []
+      if (current.length >= MAX_LIBRARY_ANIMATIONS) return prev
+      const fps = prev.fps > 0 ? prev.fps : 30
+      const brand = {
+        businessName: clientForm.businessName || clientForm.name || '',
+        headline: clientForm.businessName || '',
+        offer: clientForm.offer || '',
+        cta: '',
+      }
+      const length = Math.max(1, Math.round(item.seconds * fps))
+      const added = { id: `lib_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, blockId, placement, title: item.title, startFrame: 0, durationInFrames: length, props: brandPropsFor(item.editables, brand) }
+      return { ...prev, libraryAnimations: [...current, added] }
+    })
+  }, [clientForm.businessName, clientForm.name, clientForm.offer])
+
+  const removeLibraryAnimation = useCallback((id: string) => {
+    setPreviewSettings((prev) => {
+      const next = (prev.libraryAnimations ?? []).filter((a) => a.id !== id)
+      const { libraryAnimations: _dropped, ...rest } = prev
+      void _dropped
+      return next.length ? { ...prev, libraryAnimations: next } : (rest as typeof prev)
+    })
+  }, [])
+
+  const updateLibraryAnimation = useCallback((id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => {
+    setPreviewSettings((prev) => ({
+      ...prev,
+      libraryAnimations: (prev.libraryAnimations ?? []).map((a) => (a.id === id ? { ...a, ...patch, props: patch.props ? { ...a.props, ...patch.props } : a.props } : a)),
+    }))
+  }, [])
 
   const removeAudioTrack = useCallback((id: string) => {
     setAssets((prev) => {
@@ -6865,6 +7035,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const ctxValue: DemoPersonalizeContextValue = {
     // Modal
     isOpen,
+    isOpenRef,
     source,
     sourceTypeLabel,
     openPersonalize,
@@ -7059,6 +7230,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setRemotionDesign,
     addRemotionDesign,
     removePreviewDesignLayer,
+    addImageLayer,
+    removeImageLayer,
+    addedImageError,
+    getSessionEpoch: () => sessionEpochRef.current,
     moveAddedDesign,
     undoPreview,
     redoPreview,
@@ -7077,6 +7252,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      setPreviewAudio,
      addAudioTrack,
      removeAudioTrack,
+     addLibraryAnimation,
+     removeLibraryAnimation,
+     updateLibraryAnimation,
      removePreviewAudio,
      previewAudioError,
     promptNotice,

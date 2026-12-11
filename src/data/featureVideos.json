@@ -2,10 +2,10 @@
   "videos": {
     "retarget-journey": {
       "title": "Video Analytics and Retarget: the complete journey",
-      "description": "From a video file to what viewers did: split a video into scenes or start from your Library or a Video Page, publish with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. Eight steps in one video.",
+      "description": "This video follows a video from a file to what viewers did. First, split a video into scenes, or start from your Library or a Video Page. Then publish it with Retarget on and set when you are alerted. Finally, watch it as a viewer and read the stats, the alert and the Audience view. It covers eight steps in one video.",
       "src": "/landing-videos/retarget-journey.mp4",
       "poster": "/landing-videos/retarget-journey.poster.webp",
-      "seconds": 381
+      "seconds": 385
     },
     "before-editor-scenes": {
       "title": "Get a video to publish: the Timeline Editor",
@@ -25,15 +25,15 @@
     },
     "before-video-page": {
       "title": "Get a video to publish: from a Video Page",
-      "description": "Upload a video to a new Video Page, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
+      "description": "Open a new Video Page, choose and upload a video, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
       "src": "/landing-videos/before-3-video-page.mp4",
       "poster": "/landing-videos/before-3-video-page.poster.webp",
-      "seconds": 65,
+      "seconds": 69,
       "group": "before"
     },
     "retarget-full": {
       "title": "Video analytics and Retarget: the full walkthrough",
-      "description": "Publish a video with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. All five steps in one video.",
+      "description": "Publish a video with Retarget on and set when you are alerted. Then watch it as a viewer and read the stats, the alert and the Audience view. All five steps are in one video.",
       "src": "/landing-videos/retarget-full.mp4",
       "poster": "/landing-videos/retarget-full.poster.webp",
       "seconds": 213,
@@ -41,7 +41,7 @@
     },
     "retarget-attach": {
       "title": "1. Publish with Retarget on",
-      "description": "Publish a video from the Published & analytics panel, then map its sections to products, services, pricing or a call to action so Retarget knows what each part is about.",
+      "description": "Publish a video from the Published & analytics panel. Then map its sections to products, services, pricing or a call to action, so Retarget knows what each part is about.",
       "src": "/landing-videos/retarget-01-attach.mp4",
       "poster": "/landing-videos/retarget-01-attach.poster.webp",
       "seconds": 52,

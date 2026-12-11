@@ -108,6 +108,46 @@ describe('supabase-token', () => {
     expect(verified.payload.workspace_id).toBe('org_42Acme');
   });
 
+  test('marks a buyer of SmartVideo full access as paid (sv_paid), from the Clerk Billing feature', async () => {
+    const { handler } = await import('../../netlify/functions/supabase-token.js');
+    const token = await harness.mintToken({ subject: 'user_buyer', extraClaims: { fea: 'o:team,u:smartvideo_full_access' } });
+    const response = await handler({ httpMethod: 'GET', headers: { Authorization: `Bearer ${token}` } });
+    expect(response.statusCode).toBe(200);
+    const body = JSON.parse(response.body);
+    expect(body.paid).toBe(true);
+    expect((await jwtVerify(body.token, secretKey())).payload.sv_paid).toBe(true);
+  });
+
+  test('a signed-in user without the feature is not paid (and no lookup is possible without CLERK_SECRET_KEY)', async () => {
+    const { handler } = await import('../../netlify/functions/supabase-token.js');
+    const token = await harness.mintToken({ subject: 'user_free', extraClaims: { fea: 'u:smartvideo_full_access_lite' } });
+    const response = await handler({ httpMethod: 'GET', headers: { Authorization: `Bearer ${token}` } });
+    expect(response.statusCode).toBe(200);
+    const body = JSON.parse(response.body);
+    expect(decodeToken(body.token).sv_paid).toBe(false);
+    expect(body.paid_check_failed).toBeUndefined();
+  });
+
+  test('still issues the token, unpaid, but flags a purchase check that failed so the page can offer Retry', async () => {
+    const { handler } = await import('../../netlify/functions/supabase-token.js');
+    const token = await harness.mintToken({ subject: 'user_legacy' });
+    const jwksFetch = global.fetch;
+    vi.spyOn(global, 'fetch').mockImplementation((url, opts) => (String(url).startsWith('https://api.clerk.com/')
+      ? Promise.resolve(new Response('{}', { status: 503 }))
+      : jwksFetch(url, opts)));
+    process.env.CLERK_SECRET_KEY = 'test-only-clerk-secret';
+    try {
+      const response = await handler({ httpMethod: 'GET', headers: { Authorization: `Bearer ${token}` } });
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.paid).toBe(false);
+      expect(body.paid_check_failed).toBe(true);
+      expect(decodeToken(body.token).sv_paid).toBe(false);
+    } finally {
+      delete process.env.CLERK_SECRET_KEY;
+    }
+  });
+
   test('defaults workspace_id to personal when the Clerk session has no org', async () => {
     const { handler } = await import('../../netlify/functions/supabase-token.js');
     const token = await harness.mintToken({ subject: 'user_personalOnly', workspaceId: null });

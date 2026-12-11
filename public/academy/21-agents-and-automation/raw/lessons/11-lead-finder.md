@@ -93,18 +93,28 @@ Lead Finder (#/leadfinder, not listed in the side menu) is an entry page for the
 - Eight pipeline stages: New, Qualified, Shortlisted, Demo Created, Contacted, Responded, Converted, Not Interested
 - Lead stage selector and a Notes field in the modal
 - Saved Clients and client profile (Save Client / Update Client)
+- Simple Mode guided window: Find your business, Your video, Personalize, Preview and approve
+- Search by business type, location and radius (5, 15 or 50 mi in Simple Mode), or enter a website, or reuse a saved business profile
+- What we found panel and Discovered assets grid with Use N assets and Save this business
+- Advanced Editing toggle and fullscreen button
+- Match score and status chips on results, with Show N more paging
+- Open now first, Export CSV and New Search
+- Save Lead, Saved Leads panel with star, stage, notes, Open in Personalization and Delete
+- Looks wrong flags with hidden bar and Undo flags
+- Saved searches (Save this search, Run, delete)
+- Website check, outreach message draft, similar businesses and nearest competitors
 
 ## Every feature, one by one
 
 ### Find businesses
 
-Opens the modal. Under Find Local Business choose a Business Type / Niche (Select a niche...), type a Location (placeholder example: Hollywood, Florida), choose a Search Radius and click Find Businesses. Results appear under Search Results.
+The 'Find businesses' button on the page opens the Lead Finder window. It starts in Simple Mode, a four-step guide: 'Find your business', 'Your video', 'Personalize' and 'Preview and approve'. Step 1 lets you search for a business, enter a website or pick a saved profile (see 'Simple Mode: Find your business'). The 'Advanced Editing' button at the top of the window (it becomes 'Simple Mode' again) switches to the full view, where, after choosing the audience 'Client', 'Find Local Business' shows the Business Type / Niche dropdown (Select a niche...), a Location field (placeholder Hollywood, Florida), the Search Radius buttons and the Find Businesses button. Results appear under Search Results with a line such as '12 businesses found for <niche> near <location>'.
 
 **Why use it:** Builds a prospect list quickly.
 
 **You need:** Niche and location.
 
-**Watch out:** The niche must be one of the supported options or the server rejects it. If the search fails you see Business Search Failed with the reason.
+**Watch out:** The niche must be one of the supported options or the server rejects it. If the search fails you see Business Search Failed with the reason and a Try Again button; if nothing matches you are told 'No businesses found for this niche and location. Try a wider radius or different niche.'
 
 ### Niches
 
@@ -118,7 +128,7 @@ The niche dropdown offers E-Commerce / Retail, Real Estate, Restaurants / Food, 
 
 ### Search Radius
 
-Buttons labeled 5 mi, 10 mi, 15 mi, 25 mi and 50 mi; clicking one runs the search with that radius.
+In Advanced Editing the Search Radius buttons are 5 mi, 10 mi, 15 mi, 25 mi and 50 mi; clicking one runs the search with that radius. In Simple Mode the Search radius choices are 5 mi, 15 mi and 50 mi (15 is pre-selected) and you press the Search button yourself.
 
 **Why use it:** Widen or narrow the area.
 
@@ -158,7 +168,7 @@ The Saved leads section loads your saved leads from the server. Each row shows n
 
 ### Pipeline stages
 
-Every lead has a stage: New (default), Qualified, Shortlisted, Demo Created, Contacted, Responded, Converted or Not Interested. Update the stage with the Lead stage selector in the modal.
+Every saved lead has a stage: New (default), Qualified, Shortlisted, Demo Created, Contacted, Responded, Converted or Not Interested. Under Saved Leads in the window, each lead has a 'Lead stage' selector, a star button ('Star lead' / 'Unstar lead'), a 'Notes' field, an 'Open in Personalization' button and a Delete button. The page's own Saved leads list shows the stage as a badge.
 
 **Why use it:** Know who to follow up with.
 
@@ -175,6 +185,106 @@ After you pick a business, a summary shows the details found, and a research ste
 **You need:** A selected business.
 
 **Watch out:** What is found depends on the business website.
+
+### Simple Mode: Find your business
+
+Step 1 of the guided window, 'Find your business', has three ways in. (1) 'Search for a business': press 'Search by name and location', choose a Business type ('Choose a type…'), type a Location ('City or area'), pick a Search radius (5, 15 or 50 mi) and press Search ('Searching…' while it runs); up to 8 results appear, each with category, place, phone, an ownership badge and a 'Use this' / 'Selected' button, and a note 'Social page only — we'll look for its website' where only a social page is listed. (2) 'Enter your business website': fields for Business name and Website (https://yourbusiness.com) and a 'Find business assets' button ('Finding…' while it runs); it reads the public page and says nothing is generated or charged. (3) 'Saved business profiles': up to 6 saved clients, each with a 'Use' / 'Using' button.
+
+**Why use it:** Quickly choose the business you are making a video for.
+
+**You need:** A niche and location, a website, or a saved profile.
+
+**Watch out:** Search is disabled until both a type and a location are filled in. A Facebook, Instagram or Yelp address pasted as the website triggers a warning that it is not the business's own site. If no own website is found you are asked to enter it.
+
+### What we found and discovered assets
+
+After a business or website is chosen, a 'What we found' panel lists Business, Industry, Location, Phone, Website, 'Logo found' (for example 'Yes - 1 logo') and 'Assets found' (N ready to review), plus any social media links found and the page title and description. Under 'Discovered assets' the pictures found are shown in groups with a count such as '3 of 8 selected'. You can select or remove each one, change its category, edit it with AI, open a full-screen viewer, revert an edit, restore removed ones or drag it onto a Person, Logo, Products or Brand section. Buttons: 'Use N assets' (adds the selected ones; 'Importing…' while it runs, with a Retry on failure), 'Add all cutouts to assets (N)' (signed in only), 'Save this business' and 'Review assets in Advanced Editing'.
+
+**Why use it:** Check the logo and photos before they are used in the video.
+
+**You need:** A chosen business or website.
+
+**Watch out:** Saving assets to your library needs sign in; when signed out they stay in this session and can still be used. 'Not yet - you can add one in Advanced Editing' is shown when no logo was found.
+
+### Wizard steps and navigation
+
+The four steps are shown across the top and can be clicked. Step 2 'Your video' lets you pick a video to personalize, step 3 'Personalize' applies the business's branding and step 4 'Preview and approve' shows the result (the 'Approved' badge appears once approved). 'Continue' and 'Back' move between steps, and step 4 has 'Back to personalization'. A button at the top right of the window expands it to fullscreen ('Expand to fullscreen' / 'Exit fullscreen').
+
+**Why use it:** Follow a guided path from finding a business to a finished personalized video.
+
+**You need:** None.
+
+**Watch out:** Steps 2 to 4 are the same personalization tools used by the Personalizer studio, so see its guide for their details; they were not re-documented here. The Advanced Editing toggle is disabled while a personalization is running.
+
+### Results: match score and status chips
+
+In Advanced Editing each search result card shows the name, category, address, a percentage such as '78% match' (hover to see the video opportunity and contactability behind it) and an ownership badge. Small chips show '✓ Phone', '✓ Website' or 'Social page only', '✓ Email' and social icons found on the business site, and 'Looking up contacts…' while they load. Further chips can read Open now or Closed now, Contact form, Booking, Already uses video or no video seen, a possibly outdated site, 'Seen earlier' and how recently it was checked. Each card has 'Use This Business' ('Finding website…' while it looks one up).
+
+**Why use it:** Spot businesses that look like good video prospects and are easy to contact.
+
+**You need:** A completed search.
+
+**Watch out:** Chips only say what was seen on the pages read; a missing chip does not prove the business lacks it. Results are shown 8 at a time with a 'Show N more' button and a 'Showing X of Y' count.
+
+### Search results tools: Open now first, Export CSV, New Search
+
+Above the results are 'Open now first' (shown when opening hours are known; puts businesses open right now in their own time zone first), 'Export CSV' (downloads the businesses with the contacts found on their websites and where each came from as businesses-<date>.csv), 'New Search' (clears the results to search again) and, when signed in, 'Saved Leads'.
+
+**Why use it:** Prioritize open businesses and take the list into a spreadsheet.
+
+**You need:** A completed search.
+
+**Watch out:** The 'Open now first' button only appears when some results have opening hours.
+
+### Save Lead and Saved Leads
+
+Signed-in users get a 'Save Lead' button on each result (it reads 'Saving…', then 'Saved ✓', or 'Save failed'). The 'Saved Leads (N)' button inside the window lists your saved leads with a star, stage, notes, 'Open in Personalization' and Delete for each; changes save as you make them. With none it says 'No saved leads yet. Use "Save Lead" on a search result to build your shortlist.'
+
+**Why use it:** Build a shortlist and track each prospect through your pipeline.
+
+**You need:** A search result.
+
+**Watch out:** Requires sign in; signed-out visitors do not see these controls.
+
+### Looks wrong flags
+
+Signed-in users see a 'Looks wrong' link on each result. It opens a menu with the reasons 'It is a chain / franchise', 'Wrong type of business', 'Closed or gone', 'Contact details are wrong', 'Not local to this area' and 'Something else'. A flagged business is hidden, and a bar says 'N hidden because you flagged it/them' with 'Show' / 'Hide them again' and 'Undo flags'.
+
+**Why use it:** Remove poor matches and help keep your results clean.
+
+**You need:** A search result.
+
+**Watch out:** Requires sign in.
+
+### Saved searches
+
+When a niche and location are filled in, a panel offers 'Save this search': give it a name (up to 80 characters, pre-filled) and press Save. Saved searches list the niche, location and radius with 'Run' and delete buttons, so you can repeat a search in one click. Saving without a name shows 'Give the search a name.'
+
+**Why use it:** Re-run the same prospecting search later.
+
+**You need:** A niche and location.
+
+**Watch out:** Appears in Advanced Editing and requires sign in.
+
+### Lead insights and outreach draft
+
+After you pick a business in Advanced Editing, a panel can show a 'Website check' (HTTPS, mobile-ready, title, description, structured data, copyright year), 'Draft an outreach message', 'Similar businesses in this search' and 'Nearest competitors' with distances in miles. 'Draft an outreach message' opens an editable message built only from facts found on the business's pages, with 'Copy subject + message' and the note 'Edit before sending — nothing is sent from here.'
+
+**Why use it:** Prepare a first message to the prospect with a personalized video idea.
+
+**You need:** A selected business.
+
+**Watch out:** Nothing is sent from the app; you copy the text and send it yourself. Hints are not a grade of the site.
+
+### Audience and manual entry
+
+In Advanced Editing you first choose who the video is for: 'Me', 'My Business' or 'Client'. For 'Client', the choice 'Find Local Business' (search) or 'Enter Business Manually' appears. Details can be saved with 'Save Client' (or 'Update Client' when editing a saved one) and reused later as a saved business profile.
+
+**Why use it:** Add a prospect or customer you already know without searching.
+
+**You need:** Business details.
+
+**Watch out:** The search choice is only shown for the Client audience.
 
 ## How to use it
 
@@ -198,6 +308,8 @@ After you pick a business, a summary shows the details found, and a research ste
 - Saved leads with pipeline stage
 - Discovered logos, photos and branding
 - Personalized prompts, images or videos via the modal
+- Exported CSV of found businesses
+- A drafted outreach message to copy
 
 ## Example workflows
 

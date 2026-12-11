@@ -8,8 +8,6 @@ description: Administer and recover a self-hosted SmartWarmupAI instance with
   rather than campaigns or contacts.
 ---
 
-> **Reference copy.** This is an upstream agent skill. It was written for the open-source upstream project and has been rebranded to SmartWarmupAI: the product name in prose is changed, while commands, binary names, settings, API paths and code blocks keep their original names because the software still uses them. Sections about the backend (workers, migrations, installers, security process) apply to a connected upstream-compatible backend, not to how this repository is maintained.
-
 # Operating a SmartWarmupAI instance with warmblyctl
 
 The operator commands talk to the database directly, so they work when

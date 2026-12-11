@@ -38,9 +38,9 @@ afterEach(() => { cleanup() })
 
 const BRAND = { businessName: 'Acme Roofing', headline: 'Roofs that last', offer: '10% off', cta: 'Book now', phone: '555', website: 'acme.test', logoUrl: 'https://cdn.example.com/logo.png', productUrl: 'https://cdn.example.com/product.png', serviceUrl: null }
 
-function setup(layers: PreviewLayer[], liveStage: boolean | undefined, over: Partial<PreviewInputProps> = {}) {
+function setup(layers: PreviewLayer[], liveStage: boolean | undefined, over: Partial<PreviewInputProps> = {}, settingsOver: Partial<PreviewInputProps['settings']> = {}) {
   const updatePreviewLayer = vi.fn()
-  const settings = { ...createDefaultPreviewSettings(), layers }
+  const settings = { ...createDefaultPreviewSettings(), layers, ...settingsOver }
   vi.mocked(useDemoPersonalize).mockReturnValue({
     previewSettings: settings, updatePreviewLayer, updatePreviewComposition: vi.fn(), resetPreviewLayout: vi.fn(), assets: {},
   } as unknown as ReturnType<typeof useDemoPersonalize>)
@@ -135,5 +135,19 @@ describe('OverlayEditor live stage', () => {
   it('has no playhead when the stage is not live', () => {
     setup(layers(), undefined)
     expect(screen.queryByTestId('timeline-playhead')).toBeNull()
+  })
+  it('counts a library intro and outro in the transport: the scrubber reaches them and a video seek skips the intro', () => {
+    const libraryAnimations = [
+      { id: 'a', blockId: 'x', durationInFrames: 90, placement: 'intro' },
+      { id: 'b', blockId: 'y', durationInFrames: 60, placement: 'outro' },
+    ] as unknown as PreviewInputProps['settings']['libraryAnimations']
+    const total = 90 + Math.round(createDefaultPreviewSettings().durationInFrames) + 60
+    setup(layers(), true, {}, { libraryAnimations })
+    const scrub = screen.getByTestId('editor-transport').querySelector('input[type="range"]') as HTMLInputElement
+    expect(Number(scrub.max)).toBe(total - 1)
+    fireEvent.change(scrub, { target: { value: String(total - 1) } })
+    expect(player.seekTo).toHaveBeenLastCalledWith(total - 1)
+    act(() => { (playerProps as { onFrameChange?: (f: number) => void }).onFrameChange?.(10) })
+    expect(screen.getByTestId('editor-transport').textContent).toContain('Opening scene')
   })
 })

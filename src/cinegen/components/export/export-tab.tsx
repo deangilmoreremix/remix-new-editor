@@ -14,9 +14,10 @@ import { exportClipsFromTimeline, exportTracksFromTimeline, exportTransitionsFro
 import { applyExportRange, applyRangeToOverlays, resolveTimelineRange } from '@cinegen/lib/editor/range/timeline-range'; // [remix] Fix B2: export range
 import { exportBlockers, describeBlockers } from '@cinegen/lib/export-blockers';
 import { PersonalizedOutput } from './personalized-output';
+import { exportNotifier } from '@cinegen/lib/export/export-notify'; // [remix] notifications
 
 export function ExportTab() {
-  const { state, dispatch } = useWorkspace();
+  const { state, dispatch, projectId } = useWorkspace();
   const pollRef = useRef<NodeJS.Timeout | null>(null);
   const announced = useRef<Set<string>>(new Set());
   // [remix] set by ExportSettings: renders with the options chosen there (optionally one video per contact)
@@ -50,7 +51,7 @@ export function ExportTab() {
         // [remix] OpenChatCut export bitrate + render check
         videoBitrate: extras?.videoBitrate, qa: extras?.qa, aspect: extras?.aspect, container: extras?.container, // [remix] Stage 11
         // [remix] Personalized output: one video per contact, named after the timeline
-        title: activeTimeline.name, ...(extras?.contactIds?.length ? { contactIds: extras.contactIds } : {}),
+        title: activeTimeline.name, projectId: projectId ?? undefined, ...(extras?.contactIds?.length ? { contactIds: extras.contactIds } : {}),
         // [remix] OpenChatCut motion-graphics templates on the overlay lane are rendered into the export
         // [remix] visual overlays (text, stickers, call buttons, End Screens, Connect Forms…) are drawn into the render; interactive forms stay player-only
         overlays: applyRangeToOverlays(state.overlays ?? [], exportRange).filter((o) => o.type !== 'mg-template' && o.type !== 'hyperframes'),
@@ -63,8 +64,10 @@ export function ExportTab() {
       dispatch({ type: 'ADD_EXPORT', exportJob: job });
     } catch (error) {
       console.error('Failed to start render:', error);
+      // the export never started, so there is no job: say so (the Export tab shows nothing at all in this case)
+      exportNotifier(`start-${Date.now().toString(36)}`, { projectId }).fail(error, { showHere: true });
     }
-  }, [dispatch, exportClips, totalDuration, exportTimeline, state.overlays, exportRange, activeTimeline.name]);
+  }, [dispatch, exportClips, totalDuration, exportTimeline, state.overlays, exportRange, activeTimeline.name, projectId]);
 
   useEffect(() => {
     if (!activeJob) {
@@ -126,7 +129,7 @@ export function ExportTab() {
             <PersonalizedOutput renderRef={renderRef} busy={!!activeJob} hasClips={hasClips} />
         {/* [remix] OpenChatCut FCPXML export (Final Cut Pro / Premiere / DaVinci Resolve) */}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
-          <button type="button" disabled={!hasClips} data-testid="export-fcpxml" onClick={() => {
+          <button type="button" disabled={!hasClips} data-help="export fcpxml" data-testid="export-fcpxml" onClick={() => {
             const xml = cinegenFcpxml(exportTimeline, state.assets, { title: activeTimeline.name });
             const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
             const a = document.createElement('a'); a.href = url; a.download = `${activeTimeline.name || 'timeline'}.fcpxml`; a.click();
@@ -137,7 +140,7 @@ export function ExportTab() {
 
         {/* [remix] sharing, social posting and leads live in the Publish tab (tab id `leads`) */}
         <p className="export-tab__hint" style={{ marginTop: 16 }}>
-          Publish an interactive version (forms, buttons), post to social networks and collect leads in the <button type="button" className="mini-btn" data-testid="export-to-leads" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Publish</button> tab. A plain MP4 can't hold a form, so add a QR end card there to send MP4 viewers to your published link.
+          Publish an interactive version (forms, buttons), post to social networks and collect leads in the <button type="button" className="mini-btn" data-help="export go to publish" data-testid="export-to-leads" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Publish</button> tab. A plain MP4 can't hold a form, so add a QR end card there to send MP4 viewers to your published link.
         </p>
 
           </div>

@@ -21,7 +21,7 @@
 -- only name-like details are ever stored or returned. The feature is opt-in.
 -- ===========================================================================
 
-create table if not exists public.video_recipients (
+create table if not exists public.video_campaign_recipients (
   video_id text not null references public.published_videos (id) on delete cascade,
   recipient_id text not null check (recipient_id ~ '^[A-Za-z0-9_-]{1,80}$'),
   details jsonb not null default '{}'::jsonb check (jsonb_typeof(details) = 'object' and pg_column_size(details) < 4096),
@@ -29,34 +29,34 @@ create table if not exists public.video_recipients (
   primary key (video_id, recipient_id)
 );
 
-alter table public.video_recipients enable row level security;
+alter table public.video_campaign_recipients enable row level security;
 
-drop policy if exists "Owners read own recipients" on public.video_recipients;
-drop policy if exists "Owners delete own recipients" on public.video_recipients;
+drop policy if exists "Owners read own recipients" on public.video_campaign_recipients;
+drop policy if exists "Owners delete own recipients" on public.video_campaign_recipients;
 
 create policy "Owners read own recipients"
-  on public.video_recipients
+  on public.video_campaign_recipients
   for select
   to anon, authenticated
   using (exists (
     select 1 from public.published_videos v
-     where v.id = video_recipients.video_id
+     where v.id = video_campaign_recipients.video_id
        and v.clerk_user_id = (select auth.jwt() ->> 'sub')
   ));
 
 create policy "Owners delete own recipients"
-  on public.video_recipients
+  on public.video_campaign_recipients
   for delete
   to anon, authenticated
   using (exists (
     select 1 from public.published_videos v
-     where v.id = video_recipients.video_id
+     where v.id = video_campaign_recipients.video_id
        and v.clerk_user_id = (select auth.jwt() ->> 'sub')
   ));
 
 -- Read/delete only: inserts and updates go through save_video_recipients().
-revoke all on public.video_recipients from anon, authenticated;
-grant select, delete on public.video_recipients to anon, authenticated;
+revoke all on public.video_campaign_recipients from anon, authenticated;
+grant select, delete on public.video_campaign_recipients to anon, authenticated;
 
 -- Keeps name-like string values under safe keys. Drops anything that looks like contact or secret data.
 create or replace function public.sanitize_recipient_details(d jsonb)
@@ -117,7 +117,7 @@ begin
   if jsonb_array_length(p_rows) > 2000 then raise exception 'too_many_rows'; end if;
 
   if p_replace then
-    delete from public.video_recipients where video_id = p_video_id;
+    delete from public.video_campaign_recipients where video_id = p_video_id;
   end if;
 
   for r in select value from jsonb_array_elements(p_rows) loop
@@ -125,13 +125,13 @@ begin
     if rid is null or rid !~ '^[A-Za-z0-9_-]{1,80}$' then continue; end if;
     det := public.sanitize_recipient_details(r -> 'details');
     if det = '{}'::jsonb then continue; end if;
-    insert into public.video_recipients (video_id, recipient_id, details)
+    insert into public.video_campaign_recipients (video_id, recipient_id, details)
     values (p_video_id, rid, det)
     on conflict (video_id, recipient_id) do update set details = excluded.details;
     saved := saved + 1;
   end loop;
 
-  select count(*) into total from public.video_recipients where video_id = p_video_id;
+  select count(*) into total from public.video_campaign_recipients where video_id = p_video_id;
   if total > 50000 then raise exception 'too_many_recipients'; end if;
   return saved;
 end;
@@ -150,7 +150,7 @@ begin
   ) then
     raise exception 'not_found';
   end if;
-  delete from public.video_recipients where video_id = p_video_id;
+  delete from public.video_campaign_recipients where video_id = p_video_id;
 end;
 $$;
 
@@ -167,7 +167,7 @@ begin
   if p_video_id is null or p_video_id !~ '^[A-Za-z0-9_-]{8,32}$' then return null; end if;
   if p_recipient_id is null or p_recipient_id !~ '^[A-Za-z0-9_-]{1,80}$' then return null; end if;
   select r.details into out
-    from public.video_recipients r
+    from public.video_campaign_recipients r
     join public.published_videos v on v.id = r.video_id and v.published = true
    where r.video_id = p_video_id and r.recipient_id = p_recipient_id;
   return out;
@@ -183,7 +183,7 @@ grant execute on function public.clear_video_recipients(text) to anon, authentic
 grant execute on function public.video_recipient_values(text, text) to anon, authenticated;
 
 -- Application labels (same convention as 20261112040000_label_smartvideo_timeline_objects.sql).
-comment on table public.video_recipients is '[smartvideo-timeline-editor] SmartVideo AI Timeline Editor: per-recipient name-like details for email campaign links (looked up by recipient id; no contact data).';
+comment on table public.video_campaign_recipients is '[smartvideo-timeline-editor] SmartVideo AI Timeline Editor: per-recipient name-like details for email campaign links (looked up by recipient id; no contact data).';
 comment on function public.sanitize_recipient_details(jsonb) is '[smartvideo-timeline-editor] SmartVideo AI Timeline Editor';
 comment on function public.save_video_recipients(text, jsonb, boolean) is '[smartvideo-timeline-editor] SmartVideo AI Timeline Editor';
 comment on function public.clear_video_recipients(text) is '[smartvideo-timeline-editor] SmartVideo AI Timeline Editor';

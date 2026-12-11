@@ -7,7 +7,7 @@
  * bundle until a tool is actually used. Tests mock this whole module.
  */
 
-export type ModelKey = 'detr' | 'upscale' | 'whisper'
+export type ModelKey = 'detr' | 'upscale' | 'whisper' | 'translate'
 
 export interface ModelInfo {
   key: ModelKey
@@ -114,4 +114,11 @@ export async function transcribeVideo(src: string, opts: { onProgress?: (p: Prog
   const { transcribeInBrowser } = await loadTranscribe()
   const out = await transcribeInBrowser(src, { model: WHISPER_MODEL_ID, ...opts })
   return { text: String(out.text || ''), captions: (out.captions as CaptionLine[]) ?? [] }
+}
+
+/** Translates short texts on this device (M2M100, MIT). Languages are ISO codes such as 'en', 'es'. */
+export async function translateTexts(texts: string[], src: string, tgt: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<string[]> {
+  const { runLocalTask } = await loadClient()
+  const out = await runLocalTask('translate', { texts, src, tgt }, opts)
+  return (out as string[]).map((t) => String(t ?? ''))
 }

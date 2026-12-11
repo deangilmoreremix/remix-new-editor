@@ -162,7 +162,7 @@ export function ElementsTab() {
     <div className="elements-tab">
       <div className="elements-tab__header">
         <h2 className="elements-tab__title">Elements</h2>
-        <button className="elements-tab__add-btn" onClick={handleAdd} type="button">
+        <button className="elements-tab__add-btn" data-help="elements new element" onClick={handleAdd} type="button">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
           </svg>
@@ -175,6 +175,7 @@ export function ElementsTab() {
           <button
             key={f.id}
             type="button"
+            data-help="elements type filter"
             className={`elements-tab__filter ${!webKind && typeFilter === f.id ? 'elements-tab__filter--active' : ''}`}
             onClick={() => { setTypeFilter(f.id); setWebKind(null); }}
           >
@@ -186,6 +187,7 @@ export function ElementsTab() {
           <button
             key={k.id}
             type="button"
+            data-help="elements web kind filter"
             className={`elements-tab__filter ${webKind === k.id ? 'elements-tab__filter--active' : ''}`}
             onClick={() => { setWebKind(k.id); setTypeFilter('all'); }}
           >
@@ -233,7 +235,7 @@ export function ElementsTab() {
           </span>
           <span className="elements-tab__empty-text">{emptyHint}</span>
           {state.elements.length === 0 && (
-            <button className="elements-tab__add-btn" onClick={handleAdd} type="button">
+            <button className="elements-tab__add-btn" data-help="elements new element" onClick={handleAdd} type="button">
               New Element
             </button>
           )}

@@ -198,6 +198,7 @@ async function EffectsCatalogStudio() {
 
   const effectsGrid = document.createElement('div');
   effectsGrid.className = 'grid grid-cols-2 gap-2';
+  effectsGrid.dataset.tour = 'effects-grid'; // guided tours (src/lib/tours)
   effectsPanel.appendChild(effectsGrid);
 
   const previewPanel = document.createElement('div');
@@ -1253,6 +1254,7 @@ generateBtn.type = 'button';
       denoise_strength: advancedSettings.denoiseStrength,
       effect_strength: advancedSettings.effectStrength,
       cfg_scale: advancedSettings.cfgScale,
+      studioType: activeTab.type === 'i2i' ? 'effects-image' : 'effects',
     };
 
     let profiles = null;
@@ -1679,6 +1681,7 @@ export async function EffectsStudio() {
   };
 
   const toggle = createSegmented([{ value: 'effects', label: 'Effects' }, { value: 'motion', label: 'Motion graphics' }], 'effects', show);
+  toggle.setAttribute('data-tour', 'mode'); // guided tours (src/lib/tours)
   bar.appendChild(toggle);
 
   catalog.classList.add('absolute', 'inset-0');

@@ -155,7 +155,7 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
   return (
     <div className="director-tab__stage">
       <div className="director-tab__row" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <button
+        <button data-help="director shotlist show"
           type="button"
           className="director-tab__btn director-tab__btn--accent"
           onClick={() => (mainClips.length > 0 ? setPending({ kind: 'show' }) : onShotlist())}
@@ -178,7 +178,7 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
                 <span className="director-tab__ok">
                   {jobRelevant && !job.error ? directorRunningLabel(job.type) : 'Running…'}
                 </span>
-                <button type="button" className="director-tab__btn" onClick={onStopShotlist}>Stop</button>
+                <button data-help="director stop shotlist" type="button" className="director-tab__btn" onClick={onStopShotlist}>Stop</button>
               </>
             )}
           </span>
@@ -194,7 +194,7 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
       {orphanClips.length > 0 && (
         <p className="director-tab__warn">
           {orphanClips.length} clip{orphanClips.length === 1 ? '' : 's'} from an earlier breakdown no longer match any scene and can&rsquo;t be shown.{' '}
-          <button type="button" className="director-tab__btn" onClick={clearOrphans}>Clear orphaned clips</button>
+          <button data-help="director clear orphans" type="button" className="director-tab__btn" onClick={clearOrphans}>Clear orphaned clips</button>
         </p>
       )}
 
@@ -202,11 +202,11 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
 
       {stylePrefix.trim() && (
         <details className="dsl-section">
-          <summary className="dsl-section-head">
+          <summary data-help="director section style prefix" className="dsl-section-head">
             <span className="dsl-tw" aria-hidden />
             <span className="dsl-section-title">Style prefix</span>
             <span className="director-tab__meta">prepended to every clip on copy · {stylePrefix.trim().length} chars</span>
-            <button
+            <button data-help="director copy style prefix"
               type="button"
               className="director-tab__btn"
               style={{ marginLeft: 'auto' }}
@@ -229,7 +229,7 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
               <header className="director-tab__sceneblock-head">
                 <span className="director-tab__item-title">{scene.label}</span>
                 {scene.summary.trim() && <span className="director-tab__meta">{scene.summary}</span>}
-                <button
+                <button data-help="director shotlist scene"
                   type="button"
                   className="director-tab__btn"
                   style={{ marginLeft: 'auto', flexShrink: 0 }}
@@ -246,7 +246,7 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
                 <div className="dsl-scenefields">
                   <label className="dsl-scenefield" title="The one event every character in this scene takes part in or mirrors — acting tasks are derived from it. Edit, then re-shotlist the scene.">
                     <span className="dsl-scenefield-label">Scene event</span>
-                    <input
+                    <input data-help="director scene event"
                       value={scene.event ?? ''}
                       placeholder="The one event every character here takes part in or mirrors"
                       onChange={(event) => patchScene(scene.id, { event: event.target.value })}
@@ -254,7 +254,7 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
                   </label>
                   <label className="dsl-scenefield" title="The surface activity the event plays through — the visible terrain the camera reads. Edit, then re-shotlist the scene.">
                     <span className="dsl-scenefield-label">Physical action</span>
-                    <input
+                    <input data-help="director scene physical action"
                       value={scene.physicalAction ?? ''}
                       placeholder="The surface activity the event plays through"
                       onChange={(event) => patchScene(scene.id, { physicalAction: event.target.value })}
@@ -344,7 +344,7 @@ export function DirectorShotlistTab({ show, elements, sceneFilter, expandRequest
               <button type="button" className="mp-confirm__btn mp-confirm__btn--cancel" onClick={() => setPending(null)}>
                 Cancel
               </button>
-              <button
+              <button data-help="director confirm reshotlist"
                 type="button"
                 className={`mp-confirm__btn ${pending.kind === 'show' || pending.kind === 'scene' ? 'mp-confirm__btn--delete' : 'mp-confirm__btn--go'}`}
                 autoFocus
@@ -401,7 +401,7 @@ function AssetRegistry({ breakdown, elements }: { breakdown: DirectorShow; eleme
   if (items.length === 0) return null;
   return (
     <details className="dsl-section">
-      <summary className="dsl-section-head">
+      <summary data-help="director section assets" className="dsl-section-head">
         <span className="dsl-tw" aria-hidden />
         <span className="dsl-section-title">Assets</span>
         <span className="director-tab__meta">{items.length} reference element{items.length === 1 ? '' : 's'} — tag these in prompts so the model stops inventing its own</span>
@@ -469,7 +469,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
         onClick={onToggle}
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onToggle(); } }}>
         <label className="dsl-queue" title="Queue for Generate" onClick={(event) => event.stopPropagation()}>
-          <input
+          <input data-help="director queue clip"
             type="checkbox"
             checked={Boolean(clip.queued)}
             onChange={(event) => onQueue(event.target.checked)}
@@ -488,11 +488,11 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
           </span>
         </div>
         <span className="dsl-shotspill">{clip.beats.length === 1 ? 'held single' : `${clip.beats.length} shots`}</span>
-        <button type="button" className="director-tab__btn" onClick={(event) => { event.stopPropagation(); onCopy(); }}>
+        <button data-help="director copy clip prompt" type="button" className="director-tab__btn" onClick={(event) => { event.stopPropagation(); onCopy(); }}>
           {copyButtonLabel(copied, 'Copy prompt')}
         </button>
         {onReshotClip && (
-          <button
+          <button data-help="director redo clip"
             type="button"
             className="director-tab__btn"
             title={`Redo ${label ?? 'this clip'} — new coverage, same duration`}
@@ -515,7 +515,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
             <div className="director-tab__shotmap-head">
               <span>Shots in this prompt — isolate one for the full {clip.seconds}s or just its own length</span>
               <span className="director-tab__shotrow-btns">
-                <button
+                <button data-help="director variant full"
                   type="button"
                   className={`director-tab__iso${variant.kind === 'full' ? ' director-tab__iso--active' : ''}`}
                   onClick={() => onVariant({ kind: 'full' })}
@@ -523,7 +523,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
                   Full multishot
                 </button>
                 {onReshotClip && (
-                  <button
+                  <button data-help="director redo clip"
                     type="button"
                     className="director-tab__iso"
                     title={`Redo ${label ?? 'this clip'} — new coverage for every shot`}
@@ -544,7 +544,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
                   <span className="director-tab__shotrow-btns">
                     {clip.beats.length > 1 && (
                       <>
-                        <button
+                        <button data-help="director variant held"
                           type="button"
                           className={`director-tab__iso${heldActive ? ' director-tab__iso--active' : ''}`}
                           title={`Isolate shot ${beat.n} as one unbroken take held for the full ${clip.seconds} seconds`}
@@ -552,7 +552,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
                         >
                           {clip.seconds}s
                         </button>
-                        <button
+                        <button data-help="director variant native"
                           type="button"
                           className={`director-tab__iso${nativeActive ? ' director-tab__iso--active' : ''}`}
                           title={`Isolate shot ${beat.n} at its own ${beat.dur}-second length`}
@@ -563,7 +563,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
                       </>
                     )}
                     {onReshotBeat && (
-                      <button
+                      <button data-help="director redo shot"
                         type="button"
                         className="director-tab__iso"
                         title={`Redo S${beat.n} — new camera, same duration and line`}
@@ -572,7 +572,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
                         Redo
                       </button>
                     )}
-                    <button
+                    <button data-help="director reset shot"
                       type="button"
                       className="director-tab__iso"
                       disabled={!beatIsDirtyFromLlmOrigin(clip, beat.n)}
@@ -611,7 +611,7 @@ function ClipRow({ show, clip, label, startSec, open, copied, onToggle, onQueue,
             </>
           )}
           <div className="director-tab__row">
-            <button type="button" className="director-tab__btn" onClick={onOpenGenerate}>
+            <button data-help="director open in generate" type="button" className="director-tab__btn" onClick={onOpenGenerate}>
               Open in Generate
             </button>
           </div>

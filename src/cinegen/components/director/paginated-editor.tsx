@@ -160,8 +160,8 @@ export function PaginatedEditor({ doc, selectedId, pendingEdits, onChange, onSel
   // A compact inline Accept/Decline bar rendered right at the bottom of a diff region.
   const inlineBar = (
     <div className="dse-diffbar">
-      <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept</button>
-      <button type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline</button>
+      <button data-help="director accept edit" type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept</button>
+      <button data-help="director decline edit" type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline</button>
       <span className="director-tab__meta">assistant edit · {pendingCount} change{pendingCount === 1 ? '' : 's'}</span>
     </div>
   );
@@ -218,8 +218,8 @@ export function PaginatedEditor({ doc, selectedId, pendingEdits, onChange, onSel
         <div className="dxf-stickybar">
           <span className="lbl">assistant edit · {pendingCount} change{pendingCount === 1 ? '' : 's'}</span>
           <div className="dxf-stickybar__btns">
-            <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept all</button>
-            <button type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline all</button>
+            <button data-help="director accept all edits" type="button" className="director-tab__btn director-tab__btn--accent" onClick={onAcceptEdits}>✓ Accept all</button>
+            <button data-help="director decline all edits" type="button" className="director-tab__btn" onClick={onDeclineEdits}>✕ Decline all</button>
           </div>
         </div>
       ) : null}

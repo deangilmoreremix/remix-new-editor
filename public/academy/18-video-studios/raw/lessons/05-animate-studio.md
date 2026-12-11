@@ -96,7 +96,7 @@ Animate Studio is a simple image-to-video page. The source can be an uploaded im
 
 ## Key features
 
-- Two source types: Upload image, or From Photo Studio.
+- Three source types: Upload image, From Photo Studio, or From campaign asset.
 - Motion Prompt box with five one-click suggestion chips.
 - Duration choices 3, 5, 10 and 12 seconds; Resolution choices 480p, 720p and 1080p.
 - Default model Seedance Lite, or Choose a model with a large list of image-to-video models.
@@ -105,6 +105,10 @@ Animate Studio is a simple image-to-video page. The source can be an uploaded im
 - Result card with video player, details line and Download button.
 - Animation History grid of the latest 8 animations for your brand.
 - Hand-off from Storyboard Studio of frame image, motion prompt and duration.
+- Source tab From campaign asset: pick an image from your brand's campaign assets.
+- Result card buttons: 💬 Free Captions and Download.
+- Video Pages button to put the finished video on a landing page.
+- Clear checks and errors: "Please upload an image first" toast and an "Animation failed" banner.
 
 ## Modes
 
@@ -127,13 +131,13 @@ Uses the upload picker to add one image. After you choose it a small preview app
 
 ### Source: From Photo Studio
 
-Shows a drop-down labelled Select a photoshoot... listing photoshoots you created in Photo Studio for your first brand, in the form category and style.
+Shows a drop-down labelled Select a photoshoot... listing photoshoots you created in Photo Studio for your current brand, in the form category and style.
 
 **Why use it:** Animate a branded product image you already made.
 
 **You need:** At least one saved photoshoot. Otherwise you see: No photoshoots found. Create one in Photo Studio first.
 
-**Watch out:** Reads photoshoots stored in this browser for your first saved brand.
+**Watch out:** Reads photoshoots stored in this browser for the current brand (the one chosen in Brand DNA or last used, otherwise your first saved brand).
 
 ### Motion Prompt and suggestion chips
 
@@ -143,13 +147,13 @@ Textarea with the placeholder Describe the motion or effect (optional). Five chi
 
 **You need:** Optional.
 
-**Watch out:** The first chip looks highlighted from the start but the text box stays empty until you click a chip. In the default Seedance Lite mode an empty prompt automatically uses the first suggestion (Slow pan across the scene with subtle motion).
+**Watch out:** The first chip looks highlighted from the start, but the text box is pre-filled with a default sentence for the active source tab (Upload image: Cinematic motion that suits the image...; From Photo Studio: Slow rotational camera move around the product...; From campaign asset: Subtle hero motion...), not with that chip. Switching tabs swaps the default only while you have not edited it. If you clear the box, the default Seedance Lite mode uses the first suggestion (Slow pan across the scene with subtle motion).
 
 ### Duration and Resolution
 
-Two drop-downs. Duration: 3, 5 (default), 10, 12 seconds. Resolution: 480p (default), 720p, 1080p.
+Two drop-downs. Duration: 3, 5 (default), 10, 12 seconds. Resolution: 480p, 720p (default), 1080p.
 
-**Why use it:** Pick length and sharpness; start at 480p for quick tests.
+**Why use it:** Pick length and sharpness; start at 480p for quick tests (change it from the 720p default).
 
 **You need:** Optional, defaults apply.
 
@@ -187,7 +191,7 @@ A card labelled Use My Brand with the text Connect your brand: business name, co
 
 ### Result and Animation History
 
-After Animate, a card shows the looping video with the length and resolution (for example 5s, 480p), the label Image to Video and a Download button. Below, Animation History (Recent animations for your brand.) shows up to 8 saved animations.
+After Animate, a card shows the looping video with the length and resolution (for example 5s, 720p), the label Image to Video and a Download button. Below, Animation History (Recent animations for your brand.) shows up to 8 saved animations.
 
 **Why use it:** Review and download.
 
@@ -195,10 +199,60 @@ After Animate, a card shows the looping video with the length and resolution (fo
 
 **Watch out:** History is only shown and saved when a brand exists in this browser. Every animation is also saved to the general generation history.
 
+### Source: From campaign asset
+
+The third source tab. It shows a drop-down labelled Select a campaign asset... listing every campaign asset of your current brand that has an image, in the form format (or platform) and headline (or Untitled). Choosing one loads its image and shows a small preview.
+
+**Why use it:** Turn an ad or post image from a campaign you already generated into a short motion clip.
+
+**You need:** At least one campaign asset with an image. Otherwise you see: No campaign assets found. Generate a campaign first.
+
+**Watch out:** Reads brands and campaigns stored in this browser. Switching tab clears the current image and result.
+
+### Hand-off from Storyboard Studio
+
+When you send a frame from Storyboard Studio, Animate opens with that frame as the source image and its motion prompt already in the Motion Prompt box. If the frame came from a campaign asset the From campaign asset tab is selected, and the frame's duration is used (rounded and kept between 3 and 12 seconds).
+
+**Why use it:** Animate storyboard frames without re-uploading them.
+
+**You need:** A frame sent from Storyboard Studio.
+
+**Watch out:** The hand-off is read once when the page opens; reopening Animate directly starts blank.
+
+### Free Captions
+
+In the result card, the 💬 Free Captions button opens the captions window for the finished video. When captioning finishes the preview and the Download link switch to the captioned version and a toast says Preview updated with captions.
+
+**Why use it:** Add subtitles to the clip before downloading.
+
+**You need:** A finished animation.
+
+**Watch out:** If captioning fails a toast shows the error message and the original clip stays. The captioned version is a temporary in-browser file, so download it before leaving the page.
+
+### Video Pages button
+
+Under the Animate button, the Video Pages button (tooltip Put this video or picture on a landing page) opens the landing-page picker with your finished animation loaded. If there is no animation yet it uses the newest video or picture made in this session, or your newest in the history.
+
+**Why use it:** Publish the animation on a landing page.
+
+**You need:** None; it works best after Animate has finished.
+
+**Watch out:** Only the finished video is sent, never the source image.
+
+### Checks and errors
+
+Pressing Animate without a source image shows the toast Please upload an image first and nothing starts. While running, the button reads Animating… and an overlay says Animating image.... If the request fails, the error toast appears and a red Animation failed banner with the message stays under the form so you can read it.
+
+**Why use it:** Understand why nothing happened or why a run failed.
+
+**You need:** None.
+
+**Watch out:** Messages come from the service (for example insufficient credits); the page does not validate duration or resolution per model.
+
 ## How to use it
 
 1. Open #/animate.
-2. Pick Upload image or From Photo Studio and add your source.
+2. Pick Upload image, From Photo Studio or From campaign asset and add your source.
 3. Write a Motion Prompt or tap a suggestion chip.
 4. Set Duration and Resolution.
 5. Optionally press the Model button to Choose a model.
@@ -207,7 +261,7 @@ After Animate, a card shows the looping video with the length and resolution (fo
 
 ## Inputs
 
-- **Source image**: The image to animate, from Upload image or From Photo Studio. Without it you see the toast: Please upload an image first.
+- **Source image**: The image to animate, from Upload image, From Photo Studio or From campaign asset. Without it you see the toast: Please upload an image first.
 - **Motion Prompt** (optional): Text describing the motion.
 - **Duration** (optional): 3, 5, 10 or 12 seconds.
 - **Resolution** (optional): 480p, 720p or 1080p.
@@ -301,7 +355,7 @@ You can choose 3, 5, 10 or 12 seconds. Default is 5.
 
 **Which resolutions are available?**
 
-480p (default), 720p and 1080p. Whether a specific model supports each is not checked by the page.
+480p, 720p (default) and 1080p. Whether a specific model supports each is not checked by the page.
 
 **Do I have to write a prompt?**
 

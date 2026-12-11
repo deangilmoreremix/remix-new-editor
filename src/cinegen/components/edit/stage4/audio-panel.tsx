@@ -115,9 +115,9 @@ export function AudioPanel({ timeline, selectedClipIds, engine, isPlaying, commi
             <span style={{ width: 30, fontSize: 11 }}>{pitch.cents > 0 ? '+' : ''}{pitch.cents}</span>
           </div>
           <div style={S.row}>
-            <label style={{ fontSize: 11 }}><input data-testid="pitch-preserve" type="checkbox" checked={pitch.preservePitch} onChange={(e) => setPitch({ preservePitch: e.target.checked })} /> Preserve pitch when speed changes</label>
-            <button data-testid="pitch-reset" style={S.btn} disabled={!clip.pitch} onClick={() => setPitch(defaultClipPitch())}>Reset pitch</button>
-            {samePieces.length > 0 && <button data-testid="pitch-apply-pieces" style={S.btn} onClick={applyToPieces}>Apply to {samePieces.length} other piece{samePieces.length > 1 ? 's' : ''}</button>}
+            <label style={{ fontSize: 11 }}><input data-help="edit audio preserve pitch" data-testid="pitch-preserve" type="checkbox" checked={pitch.preservePitch} onChange={(e) => setPitch({ preservePitch: e.target.checked })} /> Preserve pitch when speed changes</label>
+            <button data-help="edit audio reset pitch" data-testid="pitch-reset" style={S.btn} disabled={!clip.pitch} onClick={() => setPitch(defaultClipPitch())}>Reset pitch</button>
+            {samePieces.length > 0 && <button data-help="edit audio pitch pieces" data-testid="pitch-apply-pieces" style={S.btn} onClick={applyToPieces}>Apply to {samePieces.length} other piece{samePieces.length > 1 ? 's' : ''}</button>}
           </div>
           <div data-testid="pitch-heard" style={S.small}>Heard pitch: {heard > 0 ? '+' : ''}{heard.toFixed(2)} semitones{clip.speed !== 1 ? ` (clip speed ${clip.speed}x, ${pitch.preservePitch ? 'pitch kept' : 'pitch follows speed'})` : ''}.</div>
           {(noWorklet || pitchWarn) && <div data-testid="pitch-warning" role="alert" style={{ ...S.small, color: '#f59e0b' }}>{pitchWarn ?? 'This browser has no AudioWorklet: the shift is not heard in the preview (the exported file still has it).'}</div>}
@@ -130,7 +130,7 @@ export function AudioPanel({ timeline, selectedClipIds, engine, isPlaying, commi
       {clip && (
         <>
           <div style={S.row}>
-            <label style={{ fontSize: 11 }}><input data-testid="eq-enabled" type="checkbox" checked={!!eq?.enabled} onChange={(e) => setEq(e.target.checked ? { ...(eq ?? defaultClipEq()), enabled: true } : eq ? { ...eq, enabled: false } : undefined)} /> EQ on</label>
+            <label style={{ fontSize: 11 }}><input data-help="edit audio eq enable" data-testid="eq-enabled" type="checkbox" checked={!!eq?.enabled} onChange={(e) => setEq(e.target.checked ? { ...(eq ?? defaultClipEq()), enabled: true } : eq ? { ...eq, enabled: false } : undefined)} /> EQ on</label>
             <select aria-label="EQ preset" data-testid="eq-preset" style={S.input} value="" onChange={(e) => { const p = EQ_PRESETS.find((x) => x.id === e.target.value); if (p) setEq({ enabled: true, bands: p.apply((eq ?? defaultClipEq()).bands) }); }}>
               <option value="">Preset…</option>{EQ_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>

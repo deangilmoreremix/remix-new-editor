@@ -114,6 +114,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     );
     const newBtn = el('button', BTN_PRIMARY, '+ New page');
     newBtn.type = 'button';
+    newBtn.dataset.tour = 'new-page'; // guided tours (src/lib/tours)
     // Pages are made from a video: the shared picker lets you upload one, pick one you made, or paste a link.
     newBtn.addEventListener('click', async () => {
       const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
@@ -247,6 +248,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         dirtyTag.textContent = newer ? 'Unsaved changes' : 'Saved';
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
+        if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
       } catch (err) {
         showToast(err.message || 'Could not save', 'error', 4000);
       } finally {
@@ -254,14 +256,23 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       }
     };
     saveBtn.addEventListener('click', () => save());
-    publishBtn.addEventListener('click', () => {
-      if (!current.published && current.config.editor) {
+    // one publish path for the top-bar button (toggles) and the embedded editor's own Publish button (always publishes)
+    const setPublished = async (want) => {
+      if (publishBtn.disabled) return;
+      const wasPublished = current.published;
+      if (want && !wasPublished && current.config.editor) {
         const tpl = getTemplate(current.config.template);
-        const left = sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []);
-        if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) return;
+        const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
+        if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
+          showToast('Not published. Replace the sample content, then publish.', 'info', 3500);
+          return;
+        }
       }
-      save({ published: !current.published });
-    });
+      // Already live and asked to publish: keep it live and save the edits, never take it offline.
+      await save(want === wasPublished ? {} : { published: want });
+      if (want !== wasPublished && current.published === want) showToast(want ? 'Published. Your link is ready.' : 'Unpublished', 'success', 3000);
+    };
+    publishBtn.addEventListener('click', () => setPublished(!current.published));
     titleInput.addEventListener('input', markDirty);
 
     // ---- design tab
@@ -366,7 +377,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           data,
           tokens: editorTokens,
           getTray: () => studioTray,
-          onPublish: () => saveBtn.click(), // the editor's own Publish button = our Save
+          onPublish: () => setPublished(true), // the editor's own Publish button publishes (and keeps a live page live)
           onChange: (d) => {
             const next = sanitizeEditorData(d);
             if (!next) return;

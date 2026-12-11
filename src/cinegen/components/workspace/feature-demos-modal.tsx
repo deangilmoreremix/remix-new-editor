@@ -1,4 +1,4 @@
-// [remix] "Watch demos": the Timeline Editor's feature demo clips (src/data/timelineClips.json, one short silent screen recording per
+// [remix] "Watch demos": the Timeline Editor's feature demo clips (src/data/timelineClips.json, one short narrated screen recording per
 // feature, served from /timeline-demo/) in a dialog inside the editor. Pick a clip on the left, watch it on the right. The same clips
 // are on the landing page, the guide page, the Academy lesson and in the hover help, all read from the one manifest.
 import { useEffect, useRef, useState } from 'react';
@@ -52,7 +52,7 @@ export function FeatureDemosModal({ onClose }: { onClose: () => void }) {
     <div style={{ display: 'contents' }} onKeyDown={(e) => e.stopPropagation()} onClick={(e) => { if ((e.target as HTMLElement).closest('.cg-modal')) e.stopPropagation(); }}>
       <ModalShell
         title="Feature demos"
-        subtitle={`${clips.length} short screen recordings made in the real editor, one per feature.`}
+        subtitle={`${clips.length} short screen recordings made in the real editor, one per feature. Includes narration.`}
         ariaLabel="Feature demos"
         closeLabel="Close feature demos"
         width={1040}
@@ -72,6 +72,7 @@ export function FeatureDemosModal({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   data-testid={`feature-demo-${c.id}`}
+                  data-help="workspace demo clip"
                   aria-pressed={c.id === clip.id}
                   onClick={() => setSelected(c.id)}
                   className="cg-btn"

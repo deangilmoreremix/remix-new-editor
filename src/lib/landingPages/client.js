@@ -11,6 +11,7 @@ import { safeLeadKind } from './leadPipeline.js';
 import { makeSlug } from '../editor/publish/publishClient.js';
 import { mirrorPublished, refreshPageVideo } from './retargetLink.js';
 import { sanitizeConfig, safeImageUrl } from './templates.js';
+import { notify } from '../notifications/index.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
@@ -70,6 +71,15 @@ export async function updatePage(client, id, patch = {}) {
   // Done here, not in the callers, so the editor's own Save / Publish buttons are covered too.
   if ('published' in patch) await mirrorPublished(client, data, data.published);
   if (row.video_url) await refreshPageVideo(client, data);
+  // Going live is a result the person wants confirmed (and may have started from a button that shows nothing): record it. Only a
+  // publish counts, never a save or an unpublish. The key includes the save time, so publishing again later is a new record.
+  if (patch.published === true && data?.published === true) {
+    try {
+      notify({ type: 'landing.published', category: 'personalization', title: 'Page published', message: 'Your page is live.', awayOnly: true, // the editor (a modal, no route of its own) already shows it
+          // not the page title: it is usually a business name, and push text can appear on a lock screen
+         url: pageUrl(data.id, ''), resourceType: 'landing_page', resourceId: String(data.id), dedupe: `landing.published:${data.id}:${Date.parse(data.updated_at || '') || Date.now()}` });
+    } catch { /* a notification problem never fails a publish */ }
+  }
   return data;
 }
 

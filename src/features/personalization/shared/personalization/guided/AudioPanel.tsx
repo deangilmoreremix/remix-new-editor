@@ -4,6 +4,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { Tip } from './editor/Tip'
 import { loadWaveform, type WaveformData } from './editor/waveform'
 import { AUDIO_ACCEPT_ATTRIBUTE, validateAudioFile } from './audioTrack'
+import { SoundEffectsPicker } from './SoundEffectsPicker'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
 import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind } from '../preview/audioMix'
 
@@ -60,6 +61,16 @@ export function AudioPanel(): React.JSX.Element {
               <button type="button" data-testid="audio-video-mute" aria-pressed={previewSettings.videoMuted === true} onClick={() => updatePreviewComposition({ videoMuted: !previewSettings.videoMuted })} style={{ ...chipStyle(previewSettings.videoMuted === true), minHeight: 26, fontSize: 10 }}>Mute</button>
               <button type="button" data-testid="audio-video-solo" aria-pressed={solo === SOLO_VIDEO} onClick={() => toggleSolo(SOLO_VIDEO)} style={{ ...chipStyle(solo === SOLO_VIDEO), minHeight: 26, fontSize: 10 }}>Solo</button>
             </div>
+            <div data-testid="audio-video-fades" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              {(['videoFadeIn', 'videoFadeOut'] as const).map((k) => (
+                <label key={k} style={{ ...hintStyle, margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  {k === 'videoFadeIn' ? 'Fade in' : 'Fade out'}
+                  <input data-testid={`audio-${k}`} type="number" min={0} max={10} step={0.5} aria-label={k === 'videoFadeIn' ? 'Video sound fade in seconds' : 'Video sound fade out seconds'}
+                    value={previewSettings[k] ?? 0} onChange={(e) => updatePreviewComposition({ [k]: Math.max(0, Math.min(10, Number(e.target.value) || 0)) || undefined })}
+                    style={{ width: 54, background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, padding: '2px 6px', fontSize: 11 }} /> s
+                </label>
+              ))}
+            </div>
           </div>
 
           {tracks.map((t) => (
@@ -112,6 +123,7 @@ export function AudioPanel(): React.JSX.Element {
             ))}
             <input ref={fileRef} type="file" hidden data-testid="audio-file" accept={AUDIO_ACCEPT_ATTRIBUTE} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
           </div>
+          <SoundEffectsPicker />
           {error && <div role="alert" data-testid="audio-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p style={{ ...hintStyle, margin: 0 }}>Free, no credits. MP3, M4A, WAV, OGG or AAC, up to 25 MB each. Your original video's sound is never changed.</p>
         </div>

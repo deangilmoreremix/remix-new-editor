@@ -19,7 +19,7 @@
       ],
       "file": "project-and-media.mp4",
       "poster": "project-and-media.poster.webp",
-      "seconds": 25,
+      "seconds": 31,
       "featureIds": [
         "project-manager",
         "import-media-files",
@@ -47,7 +47,7 @@
       ],
       "file": "timeline-basics.mp4",
       "poster": "timeline-basics.poster.webp",
-      "seconds": 20,
+      "seconds": 23,
       "featureIds": [
         "tool-sidebar-and-shortcuts",
         "tracks"
@@ -56,7 +56,7 @@
     {
       "id": "trim-and-slip-tools",
       "title": "Trim, slip, slide, extend and music tools",
-      "summary": "Cut a clip into three with Blade, then use the trim tools for real: Ripple closes the gap behind a trim, Roll moves a cut without changing the length, Slip slides the footage inside a clip, Slide moves a clip between its neighbours. Then Nest clips together, drag the end of a clip to Extend it, and drag on an audio track to ask for Music. Nothing is generated.",
+      "summary": "Cut a clip into three with Blade, then try the trim tools. Ripple closes the gap behind a trim. Roll moves a cut without changing the length. Slip slides the footage inside a clip. Slide moves a clip between its neighbors. Next, Nest clips together, drag the end of a clip to Extend it, and drag on an audio track to ask for Music. Nothing is generated.",
       "keywords": [
         "ripple",
         "ripple trim",
@@ -79,7 +79,7 @@
       ],
       "file": "trim-and-slip-tools.mp4",
       "poster": "trim-and-slip-tools.poster.webp",
-      "seconds": 76
+      "seconds": 82
     },
     {
       "id": "clip-menu-and-linking",
@@ -99,7 +99,7 @@
       ],
       "file": "clip-menu-and-linking.mp4",
       "poster": "clip-menu-and-linking.poster.webp",
-      "seconds": 53
+      "seconds": 55
     },
     {
       "id": "snap-and-markers",
@@ -118,12 +118,12 @@
       ],
       "file": "snap-and-markers.mp4",
       "poster": "snap-and-markers.poster.webp",
-      "seconds": 62
+      "seconds": 65
     },
     {
       "id": "multiple-timelines",
       "title": "Multiple timelines",
-      "summary": "Add a second timeline with the plus button, double-click its tab to rename it, switch between timelines, duplicate one from its right-click menu, and close the ones you no longer need.",
+      "summary": "Add a second timeline with the plus button. Double-click its tab to rename it, and switch between timelines whenever you like. Duplicate one from its right-click menu, and close the ones you no longer need.",
       "keywords": [
         "multiple timelines",
         "new timeline",
@@ -137,12 +137,12 @@
       ],
       "file": "multiple-timelines.mp4",
       "poster": "multiple-timelines.poster.webp",
-      "seconds": 32
+      "seconds": 33
     },
     {
       "id": "frame-chat-and-assistant",
       "title": "Frame Chat and the AI Assistant",
-      "summary": "Frame Chat opens on the frame under the playhead with Ctrl or Cmd + Shift + Space, and the Assistant drawer opens from the chat button in the top bar. Both need your own OpenAI key to answer, so the demo types a request and stops before sending.",
+      "summary": "Frame Chat opens on the frame under the playhead with Ctrl or Cmd + Shift + Space. The Assistant drawer opens from the chat button in the top bar. Both need your own OpenAI key to answer, so the demo types a request and stops before sending.",
       "keywords": [
         "frame chat",
         "assistant",
@@ -158,7 +158,7 @@
       ],
       "file": "frame-chat-and-assistant.mp4",
       "poster": "frame-chat-and-assistant.poster.webp",
-      "seconds": 57
+      "seconds": 58
     },
     {
       "id": "lower-thirds",
@@ -176,7 +176,7 @@
       ],
       "file": "lower-thirds.mp4",
       "poster": "lower-thirds.poster.webp",
-      "seconds": 66,
+      "seconds": 74,
       "featureIds": [
         "lower-thirds"
       ]
@@ -197,7 +197,7 @@
       ],
       "file": "lead-generator.mp4",
       "poster": "lead-generator.poster.webp",
-      "seconds": 94,
+      "seconds": 98,
       "featureIds": [
         "lead-generator",
         "lead-generator"
@@ -218,7 +218,7 @@
       ],
       "file": "list-builder.mp4",
       "poster": "list-builder.poster.webp",
-      "seconds": 53,
+      "seconds": 60,
       "featureIds": [
         "list-builder"
       ]
@@ -246,7 +246,7 @@
       ],
       "file": "overlays-and-addons.mp4",
       "poster": "overlays-and-addons.poster.webp",
-      "seconds": 294,
+      "seconds": 339,
       "featureIds": [
         "overlays-and-interactive-add-ons"
       ]
@@ -271,7 +271,7 @@
       ],
       "file": "library.mp4",
       "poster": "library.poster.webp",
-      "seconds": 108,
+      "seconds": 111,
       "featureIds": [
         "library"
       ]
@@ -298,7 +298,7 @@
       ],
       "file": "clip-properties.mp4",
       "poster": "clip-properties.poster.webp",
-      "seconds": 82,
+      "seconds": 87,
       "featureIds": [
         "clip-properties-panel",
         "captions"
@@ -323,7 +323,7 @@
       ],
       "file": "export-and-publish.mp4",
       "poster": "export-and-publish.poster.webp",
-      "seconds": 62,
+      "seconds": 66,
       "featureIds": [
         "export-tab",
         "export-fcpxml",
@@ -348,7 +348,7 @@
       ],
       "file": "editing-tools-and-ai.mp4",
       "poster": "editing-tools-and-ai.poster.webp",
-      "seconds": 120,
+      "seconds": 127,
       "featureIds": [
         "fill-gap",
         "mask-tool"
@@ -368,7 +368,7 @@
       ],
       "file": "workspace-tabs.mp4",
       "poster": "workspace-tabs.poster.webp",
-      "seconds": 28,
+      "seconds": 29,
       "featureIds": []
     }
   ]

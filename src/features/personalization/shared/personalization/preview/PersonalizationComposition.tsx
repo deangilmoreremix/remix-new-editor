@@ -17,6 +17,7 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
+import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, usesWordEntrance, wordEntrance } from './motion'
@@ -24,13 +25,16 @@ import { rotateCss, rotatedExtent } from './rotation'
 import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from './keyframes'
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
-import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGain } from './audioMix'
+import { hasFocus } from './focusTrack'
+import { FocusBackdrop } from './FocusBackdrop'
+import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
 import { CaptionsLayer } from './CaptionsLayer'
+import { composePictureFilter, coverRect } from './viewerOverride'
 import {
   clearPreviewMediaFailure,
   emitPreviewMediaFailure,
@@ -286,6 +290,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   settings,
   brand,
   lumaSamples,
+  viewerOverride,
 }) => {
   const compFrame = useCurrentFrame()
   // Timeline: opening scene, then the video, then the closing scene. `frame` is the VIDEO's own clock (0 when the video
@@ -361,12 +366,12 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
     )
   }
   // The footage's look: a filter on the picture itself, plus color overlays and a vignette drawn over it (LookLayers).
-  const lookCss = lookFilter(settings.look)
+  // A viewer's own picture adjustment (viewing only) is added after the project's look; with none, this is just the look.
+  const lookCss = composePictureFilter(lookFilter(settings.look), viewerOverride?.pictureCss)
   const cutoutActive = Boolean(settings.cutout?.enabled && videoUrl && !isImageSource && !mediaFailed)
 
   // The audio mix: the video's own sound and any number of tracks, each with its own gain per frame (volume, fades, start,
   // mute and solo). The same numbers drive the live Player and the browser export.
-  const sourceGain = videoGain(settings)
   const mixTracks = effectiveTracks(settings, audioUrl)
 
   const renderBackground = () => {
@@ -376,7 +381,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <>
           <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
-          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={sourceGain} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
         </>
       )
     }
@@ -387,6 +392,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           src={posterUrl}
           style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
+      )
+    }
+    if (videoUrl && !mediaFailed && hasFocus(settings)) {
+      // The crop follows the subject: the footage is drawn by FocusBackdrop (same code in preview and export); sound plays alongside.
+      return (
+        <>
+          <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+        </>
       )
     }
     if (videoUrl && !mediaFailed) {
@@ -402,7 +416,10 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // streamed through the same-origin /api/media/remote proxy.
           src={toPlayablePreviewMediaUrl(videoUrl)}
           muted={false}
-          volume={sourceGain}
+          volume={(f: number) => videoGainAt(settings, f)}
+          // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
+          trimBefore={trimBeforeFrames(settings) || undefined}
+          playbackRate={videoPlaybackRate(settings)}
           onError={handleMediaError}
           objectFit="cover"
           style={{ width: '100%', height: '100%', filter: lookCss }}
@@ -491,6 +508,20 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       {/* The opening scene plays first; the video and everything on it live on the video's own clock, which starts after it. */}
       <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
       {renderBackground()}
+      {(() => {
+        // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
+        const cover = coverRect(viewerOverride?.cover)
+        if (!cover) return null
+        return (
+          <div
+            data-testid="viewer-cover"
+            style={{
+              position: 'absolute', left: 0, right: 0, top: `${cover.top * 100}%`, height: `${cover.height * 100}%`, pointerEvents: 'none',
+              ...(cover.mode === 'solid' ? { background: '#000' } : { backdropFilter: 'blur(22px)', WebkitBackdropFilter: 'blur(22px)', background: 'rgba(0,0,0,0.25)' }),
+            }}
+          />
+        )
+      })()}
       <LookLayers look={settings.look} />
       {mixTracks.map((track) => {
         // A muted (or not soloed) track mounts nothing, so it costs nothing and cannot leak into the export.
@@ -740,7 +771,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               })()
             : null
           // Strength adapts to the measured brightness of the footage behind this text at this moment.
-          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, frame / Math.max(1, settings.fps), textColor) : 0
+          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, ((cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame : trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
           const align = textAlignFor(layer, box, compW)
           const ruleStyle = metrics
@@ -809,7 +840,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             </React.Fragment>
           )
         })()))}
-        <CaptionsLayer captions={settings.captions} compH={compH} />
+        <CaptionsLayer captions={settings.captions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so
           // the end card needs a higher level to stay on top of layers that run to the end.

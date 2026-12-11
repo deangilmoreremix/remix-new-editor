@@ -118,7 +118,8 @@ function createLazySection(importFn, sectionId, props = {}, index = 0) {
           section.classList.add('animate-in');
           const staggerIndex = Math.min(index, 10);
           if (staggerIndex > 0) section.classList.add('stagger-' + staggerIndex);
-          section.querySelectorAll('button').forEach((btn) => btn.classList.add('btn-enhanced'));
+          // The sound toggle positions itself (absolute, bottom-right); .btn-enhanced sets position: relative and would pull it into the frame's top-left corner.
+          section.querySelectorAll('button:not([data-sound-toggle])').forEach((btn) => btn.classList.add('btn-enhanced'));
           placeholder.replaceWith(section);
           requestAnimationFrame(() => section.classList.add('visible'));
         }).catch((err) => {
@@ -168,7 +169,9 @@ export default async function LandingPage() {
     const hookSection = createLazySection(() => import('./sections/HookSection.jsx'), 'hook', {}, 1);
     const sixEngines = createLazySection(() => import('./sections/SixEnginesSection.jsx'), 'engines', {}, 2);
     const appsGrid = createLazySection(() => import('./sections/AppsGridSection.jsx'), 'apps', { apps: ALL_APPS }, 3);
-    const features = createLazySection(() => import('./sections/FeaturesSection.jsx'), 'features', {}, 5);
+    // Not lazy: the studio guide links in this section should be in the page from the start, for crawlers.
+    const { FeaturesSection } = await import('./sections/FeaturesSection.jsx');
+    const features = FeaturesSection();
     const problem = createLazySection(() => import('./sections/ProblemSection.jsx'), 'problem', {}, 6);
     const workflow = createLazySection(() => import('./sections/WorkflowSection.jsx'), 'workflow', {}, 7);
     const comparison = createLazySection(() => import('./sections/ComparisonSection.jsx'), 'comparison', {}, 8);
@@ -185,12 +188,15 @@ export default async function LandingPage() {
     const videoGallery = createLazySection(() => import('./sections/AIVideoGallery.jsx'), 'gallery', {}, 6);
     const academyShowcase = createLazySection(() => import('./sections/AcademyVideoShowcase.jsx'), 'academy', {}, 7);
     const repoVideoShowcase = createLazySection(() => import('./sections/ShowcaseRepoVideo.jsx'), 'repo-video', {}, 8);
-    // NEW: 32 before/after reels, personalized for sample businesses (lower on the page).
+    // NEW: 32 before/after reels, personalized for sample businesses (placed right after the hook section).
     // NEW: sourced personalized video stats, one clip per figure.
     const personalizedStats = createLazySection(() => import('./sections/PersonalizedStatsSection.jsx'), 'personalized-stats', {}, 9);
     const personalizedReels = createLazySection(() => import('./sections/PersonalizedReelsSection.jsx'), 'personalized-reels', {}, 9);
+    // "Made free in your browser": counts plus caption looks, scenes and transitions (follows the reels).
+    const freeStyles = createLazySection(() => import('./sections/FreeStylesSection.jsx'), 'free-styles', {}, 9);
     // NEW: product demo + studio demos (click-to-play, additive).
     const productDemo = createLazySection(() => import('./sections/ProductDemoSection.jsx'), 'product-demo', {}, 1);
+    const promoVideos = createLazySection(() => import('./sections/PromoVideosSection.jsx'), 'promo-videos', {}, 3);
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
     // Timeline Editor feature demos: one clip per feature with the guide's explanation (same look as the studio demos).
     const timelineDemos = createLazySection(() => import('./sections/TimelineEditorShowcase.jsx'), 'timeline-editor-demos', {}, 2);
@@ -200,12 +206,23 @@ export default async function LandingPage() {
     container.appendChild(personalizedStats); // NEW: right under the hero, where personalized video is explained
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
+    container.appendChild(personalizedReels); // before/after personalization, high on the page
+    container.appendChild(freeStyles); // what the Personalization modal can mix, rendered free in the browser
     container.appendChild(productDemo);     // NEW
     container.appendChild(timelineDemos);   // NEW: Timeline Editor feature demos, right after the product demo
+    container.appendChild(promoVideos);     // NEW
     container.appendChild(aiWorkflow);      // NEW
     container.appendChild(sixEngines);
     container.appendChild(appsGrid);
     container.appendChild(studioDemos);     // NEW
+    // Eager (not lazy) so the guide links are in the page from the start, for crawlers.
+    // Optional sections: a failure here must not replace the whole landing page with the error screen.
+    try {
+      const { StudioGoalsSection } = await import('./sections/StudioGoalsSection.jsx');
+      container.appendChild(StudioGoalsSection());
+    } catch (err) {
+      console.error('[Landing] Studio goals section failed:', err);
+    }
     container.appendChild(personalizationTour); // NEW
     container.appendChild(videoAnalytics);  // NEW
     container.appendChild(madeWith);        // NEW
@@ -214,17 +231,25 @@ export default async function LandingPage() {
     container.appendChild(videoGallery);    // NEW
     container.appendChild(academyShowcase); // NEW
     container.appendChild(repoVideoShowcase); // NEW
-    container.appendChild(personalizedReels); // NEW
     container.appendChild(problem);
     container.appendChild(workflow);
     container.appendChild(comparison);
     container.appendChild(valueStack);
     container.appendChild(agency);
     container.appendChild(offer);
-    // Not lazy: the guide links should be in the page from the start, for crawlers.
-    const { StudioGuidesSection } = await import('./sections/StudioGuidesSection.jsx');
-    container.appendChild(StudioGuidesSection());
     container.appendChild(finalCTA);
+    // Footer links, not a landing section. Not lazy: the links should be in the page from the start, for crawlers.
+    try {
+      const { StudioGuidesSection } = await import('./sections/StudioGuidesSection.jsx');
+      container.appendChild(StudioGuidesSection());
+    } catch (err) {
+      console.error('[Landing] Footer directory failed:', err);
+    }
+    // Expandable personalize sidebar on every demo template card (additive; opt out with data-no-personalize).
+    // Lazy and best-effort: the landing page works without it.
+    import('../demos/personalizeRails.js')
+      .then((m) => m.startPersonalizeRails())
+      .catch((err) => console.warn('[Landing] Personalize sidebars failed to load:', err));
   } catch (error) {
     console.error('Error rendering landing page:', error);
     container.innerHTML = `
