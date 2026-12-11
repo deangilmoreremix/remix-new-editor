@@ -16,6 +16,7 @@
  */
 import { recommendFonts } from './fontRecommend'
 import { brandFontId, brandFontName } from './templates/brandFont'
+import { MAX_BRAND_WEIGHT, isCssWeight, snapTypography, type BrandFontStyle } from './templates/fontFaces'
 import { captionFontByName } from './captions/capiteFonts'
 import type { BeamBusinessProfile, ProfileProduct } from './beamProfileContent'
 import { recommendAssets, suggestText, voiceoverVariables, type SuggestedSection } from './profileSuggestions'
@@ -35,7 +36,7 @@ export type PlanAction =
   | { type: 'brandColors'; primary?: string; accent?: string }
   | { type: 'endCard' }
   /** Heading and body fonts (embedded `brand:` ids) and, when captions are on and the body font can be a caption font, that font's name. */
-  | { type: 'brandFont'; heading?: string; body?: string; caption?: string }
+  | { type: 'brandFont'; heading?: string; body?: string; caption?: string; headingWeight?: number; bodyWeight?: number; headingStyle?: BrandFontStyle; bodyStyle?: BrandFontStyle }
   /** Reviewable text only: copied, never applied or spoken. */
   | { type: 'copy'; text: string }
   | { type: 'none' }
@@ -86,7 +87,7 @@ export interface PlanContext {
   brandColors?: { primary?: string; accent?: string } | null
   discoveredColors?: { primary?: string; accent?: string } | null
   /** The brand fonts already on the video, and whether captions are on (and their font). */
-  brandFonts?: { heading?: string; body?: string } | null
+  brandFonts?: { heading?: string; body?: string; headingWeight?: number; bodyWeight?: number; headingStyle?: BrandFontStyle; bodyStyle?: BrandFontStyle } | null
   captions?: { enabled: boolean; font?: string } | null
   selection: { products: readonly string[]; services: readonly string[] }
   /** The tone a person approved (or chose). Until one is set the plan stays plain and no tone is assumed. */
@@ -134,6 +135,26 @@ function bestPhotos(pool: readonly DiscoveredAsset[], item: ProfileProduct): Dis
 }
 
 /** The one logo to propose, and the others as alternatives. Prefers a vector or transparent main logo. */
+/**
+ * The weight and style a website draws a role in, snapped to a face the matched embedded font really ships. Nothing is returned for a
+ * weight or style the site did not give, so the role keeps its own look. `notes` says, in plain words, anything that is drawn differently.
+ */
+function siteTypography(fontName: string | null | undefined, weight: unknown, style: unknown, role: string): { weight?: number; style?: BrandFontStyle; notes: string[] } {
+  const wantedWeight = isCssWeight(weight) ? weight : undefined
+  const wantedStyle: BrandFontStyle | undefined = typeof style === 'string' && /italic|oblique/i.test(style) ? 'italic' : undefined
+  if (!fontName || (wantedWeight === undefined && !wantedStyle)) return { notes: [] }
+  const snapped = snapTypography(fontName, wantedWeight ?? 800, wantedStyle)
+  if (!snapped) return { notes: [] }
+  const notes: string[] = []
+  if (wantedWeight !== undefined && snapped.weightAdjusted) {
+    notes.push(wantedWeight > MAX_BRAND_WEIGHT && snapped.weight === MAX_BRAND_WEIGHT
+      ? `${role} ${wantedWeight} shown as ${snapped.weight} to keep text inside its box`
+      : `${role} ${wantedWeight} is not available in ${fontName}, drawn at ${snapped.weight}`)
+  }
+  if (snapped.styleAdjusted) notes.push(`${role} italic is not available in ${fontName}, drawn upright`)
+  return { ...(wantedWeight !== undefined ? { weight: snapped.weight } : {}), ...(snapped.style === 'italic' ? { style: 'italic' as const } : {}), notes }
+}
+
 export function rankLogos(assets: readonly DiscoveredAsset[]): DiscoveredAsset[] {
   const SUBTYPE_BONUS: Record<string, number> = { primary: 6, horizontal: 5, light_on_dark: 3, dark_on_light: 3, vertical: 2, secondary: 1, icon: 1, favicon: -20 }
   const alpha = (a: DiscoveredAsset) => (a.transparencyHint === 'likely' ? 4 : a.transparencyHint === 'possible' ? 1 : 0)
@@ -266,21 +287,31 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
     const bId = brandFontId(rec.body?.nearest ?? rec.heading?.nearest)
     if (hId || bId) {
       const now = ctx.brandFonts
+      const hType = siteTypography(brandFontName(hId), profile?.brand?.heading_weight, profile?.brand?.heading_style, 'Headings')
+      const bType = siteTypography(brandFontName(bId), profile?.brand?.body_weight, profile?.brand?.body_style, 'Text')
+      const look = (t: { weight?: number; style?: BrandFontStyle }) => (t.weight || t.style ? ` ${[t.weight, t.style === 'italic' ? 'italic' : ''].filter(Boolean).join(' ')}` : '')
       const proposed = [
-        rec.heading ? `Headings: ${rec.heading.nearest}${rec.heading.exact ? '' : ` (closest to ${rec.heading.found})`}` : '',
-        rec.body ? `Text: ${rec.body.nearest}${rec.body.exact ? '' : ` (closest to ${rec.body.found})`}` : '',
+        rec.heading ? `Headings: ${rec.heading.nearest}${look(hType)}${rec.heading.exact ? '' : ` (closest to ${rec.heading.found})`}` : '',
+        rec.body ? `Text: ${rec.body.nearest}${look(bType)}${rec.body.exact ? '' : ` (closest to ${rec.body.found})`}` : '',
       ].filter(Boolean).join(' · ')
       const already = Boolean(now?.heading || now?.body)
       const unchanged = now?.heading === hId && now?.body === bId
+        && now?.headingWeight === hType.weight && now?.bodyWeight === bType.weight
+        && now?.headingStyle === hType.style && now?.bodyStyle === bType.style
+      const adjusted = [...hType.notes, ...bType.notes]
       const caption = ctx.captions?.enabled && captionFontByName(brandFontName(bId))?.name
       if (!unchanged) {
         push({
           id: 'brand.fonts', group: 'brand', label: 'Brand fonts', proposed, sourceUrl: website || undefined,
           status: already ? 'conflict' : 'ready', selectedByDefault: !already,
           current: already ? [now?.heading && brandFontName(now.heading), now?.body && brandFontName(now.body)].filter(Boolean).join(' / ') || undefined : undefined,
-          reason: `Read from the website's styling${fonts ? ` (${fonts})` : ''}. The editor can only draw fonts it embeds, so each is matched to the nearest embedded font (${[...new Set([rec.heading?.nearest, rec.body?.nearest].filter(Boolean))].join(', ')}); the website's own font files are not used. The same font is drawn in the preview and the exported video.${caption ? ` Captions will use ${caption}.` : ''}`,
+          reason: `Read from the website's styling${fonts ? ` (${fonts})` : ''}. The editor can only draw fonts it embeds, so each is matched to the nearest embedded font (${[...new Set([rec.heading?.nearest, rec.body?.nearest].filter(Boolean))].join(', ')}); the website's own font files are not used. The same font is drawn in the preview and the exported video.${hType.weight || bType.weight || hType.style || bType.style ? ' The weight and style follow the website where the font ships them.' : ''}${adjusted.length ? ` ${adjusted.join('; ')}.` : ''}${caption ? ` Captions will use ${caption}.` : ''}`,
           ...(already ? { note: 'The video already has brand fonts. Tick to replace them.' } : {}),
-          action: { type: 'brandFont', heading: hId ?? undefined, body: bId ?? undefined, ...(caption ? { caption } : {}) },
+          action: {
+            type: 'brandFont', heading: hId ?? undefined, body: bId ?? undefined, ...(caption ? { caption } : {}),
+            ...(hId && hType.weight ? { headingWeight: hType.weight } : {}), ...(bId && bType.weight ? { bodyWeight: bType.weight } : {}),
+            ...(hId && hType.style ? { headingStyle: hType.style } : {}), ...(bId && bType.style ? { bodyStyle: bType.style } : {}),
+          },
         })
       }
     }

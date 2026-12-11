@@ -116,6 +116,15 @@ describe('applying brand fonts', () => {
     expect(fonts).toEqual({ heading: 'brand:Inter' })
     expect(caption).toBe('Inter')
   })
+  it('applies the weight and style with the font, and undo restores the previous fonts whole', async () => {
+    let fonts: Record<string, unknown> | undefined = { heading: 'brand:Inter', headingWeight: 400 }
+    const { ports } = fakes({ brandFonts: fonts, setBrandFonts: (n) => { fonts = n } })
+    const r = await applyPlanItems([item({ id: 'brand.fonts', action: { type: 'brandFont', heading: 'brand:Lato', headingWeight: 700, headingStyle: 'italic', body: 'brand:Oswald', bodyWeight: 400 } })], ports)
+    expect(r.applied).toEqual(['brand.fonts'])
+    expect(fonts).toEqual({ heading: 'brand:Lato', headingWeight: 700, headingStyle: 'italic', body: 'brand:Oswald', bodyWeight: 400 })
+    r.undo()
+    expect(fonts).toEqual({ heading: 'brand:Inter', headingWeight: 400 })
+  })
   it('leaves captions alone when they are off, and reports a place that cannot change fonts', async () => {
     let caption = 'Inter'
     const off = fakes({ setBrandFonts: () => {}, captionFont: { enabled: false, current: 'Inter', set: (n) => { caption = n } } })

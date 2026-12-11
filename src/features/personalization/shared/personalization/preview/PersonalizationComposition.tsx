@@ -6,7 +6,7 @@ import { exitFactors, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
 import React, { useCallback, useEffect, useState } from 'react'
-import { effectiveLayerFont, useBrandFonts } from '../templates/brandFont'
+import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useBrandFonts } from '../templates/brandFont'
 import {
   AbsoluteFill,
   Easing,
@@ -29,7 +29,7 @@ import { LookLayers } from './LookLayers'
 import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
-import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, textAlignFor, type TextStyleKind } from './textStyle'
+import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
@@ -215,6 +215,7 @@ const EndCard: React.FC<{
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.055),
             fontWeight: 800,
+            ...brandRoleTypography(settings.brandFonts, 'heading', 800),
             lineHeight: 1.12,
             letterSpacing: '-0.01em',
             textAlign: 'center',
@@ -233,6 +234,7 @@ const EndCard: React.FC<{
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.032),
             fontWeight: 600,
+            ...brandRoleTypography(settings.brandFonts, 'body', 600),
             lineHeight: 1.2,
             letterSpacing: '0.02em',
             textAlign: 'center',
@@ -250,6 +252,7 @@ const EndCard: React.FC<{
             color: onPrimary,
             fontSize: Math.round(settings.height * 0.028),
             fontWeight: 600,
+            ...brandRoleTypography(settings.brandFonts, 'body', 600),
             lineHeight: 1.2,
             letterSpacing: '0.02em',
             textAlign: 'center',
@@ -269,6 +272,7 @@ const EndCard: React.FC<{
               color: readableTextOn(settings.brandColors.accent, PILL_TEXT_COLOR),
               fontSizePx: Math.round(settings.height * 0.036),
               fontFamily: settings.brandFonts?.heading,
+              ...brandRoleTypography(settings.brandFonts, 'heading', 800),
             })}
           >
             {ctaText}
@@ -296,7 +300,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
 }) => {
   const compFrame = useCurrentFrame()
   // A brand font on any text layer is loaded before a frame is drawn or captured (preview and export alike).
-  useBrandFonts([...settings.layers.map((layer) => effectiveLayerFont(layer, settings.brandFonts)), settings.brandFonts?.heading, settings.brandFonts?.body])
+  useBrandFonts([...settings.layers.map((layer) => effectiveLayerFont(layer, settings.brandFonts)), settings.brandFonts?.heading, settings.brandFonts?.body], settings.brandFonts)
   // Timeline: opening scene, then the video, then the closing scene. `frame` is the VIDEO's own clock (0 when the video
   // starts), so every overlay, keyframe, caption and entrance below runs on it; the video's content sits in one Sequence
   // shifted by the opening scene's length, which also gives child hooks (captions, cutout) the same clock.
@@ -752,7 +756,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       background: textColor,
                       color: readableTextOn(textColor, PILL_TEXT_COLOR),
                       fontSizePx: box.fontSizePx,
-                      fontFamily: effectiveLayerFont(layer, settings.brandFonts),
+                      ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight('cta')),
                       rotation: layer.rotation,
                     })}
                   >
@@ -809,7 +813,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                   style={layerTextStyle(layer.kind as TextStyleKind, {
                     fontSizePx: box.fontSizePx,
                     color: textColor,
-                    fontFamily: effectiveLayerFont(layer, settings.brandFonts),
+                    ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight(layer.kind as TextStyleKind)),
                     align,
                     singleLine: isSingleLineBox(box.widthPx, compW),
                     rotation: layer.rotation,

@@ -37,17 +37,20 @@ interface Props {
 }
 
 /** The two brand fonts drawn in their own face (the same embedded font the preview and export use), so the choice can be judged before applying. */
-function BrandFontSample({ heading, body, color }: { heading?: string; body?: string; color: string }) {
+function BrandFontSample({ heading, body, headingWeight, bodyWeight, headingStyle, bodyStyle, color }: { heading?: string; body?: string; headingWeight?: number; bodyWeight?: number; headingStyle?: 'normal' | 'italic'; bodyStyle?: 'normal' | 'italic'; color: string }) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
     let alive = true
-    void Promise.all([loadBrandFont(heading), loadBrandFont(body)]).then(() => { if (alive) setReady(true) })
+    void Promise.all([
+      loadBrandFont(heading, { weights: headingWeight ? [headingWeight] : [], italic: headingStyle === 'italic' }),
+      loadBrandFont(body, { weights: bodyWeight ? [bodyWeight] : [], italic: bodyStyle === 'italic' }),
+    ]).then(() => { if (alive) setReady(true) })
     return () => { alive = false }
-  }, [heading, body])
+  }, [heading, body, headingWeight, bodyWeight, headingStyle, bodyStyle])
   return (
     <div data-testid="brand-font-sample" data-ready={ready ? 'true' : 'false'} style={{ marginTop: 2, color }}>
-      {heading && <div style={{ fontFamily: fontStackById(heading), fontSize: 20, fontWeight: 800, lineHeight: 1.15 }}>Your headline here <span style={{ fontSize: 10, fontWeight: 400 }}>({brandFontName(heading)})</span></div>}
-      {body && <div style={{ fontFamily: fontStackById(body), fontSize: 13, lineHeight: 1.3 }}>Supporting text reads like this. Open daily, call to book. <span style={{ fontSize: 10 }}>({brandFontName(body)})</span></div>}
+      {heading && <div style={{ fontFamily: fontStackById(heading), fontSize: 20, fontWeight: headingWeight ?? 800, ...(headingStyle === 'italic' ? { fontStyle: 'italic' } : {}), lineHeight: 1.15 }}>Your headline here <span style={{ fontSize: 10, fontWeight: 400 }}>({brandFontName(heading)})</span></div>}
+      {body && <div style={{ fontFamily: fontStackById(body), fontSize: 13, ...(bodyWeight ? { fontWeight: bodyWeight } : {}), ...(bodyStyle === 'italic' ? { fontStyle: 'italic' } : {}), lineHeight: 1.3 }}>Supporting text reads like this. Open daily, call to book. <span style={{ fontSize: 10 }}>({brandFontName(body)})</span></div>}
     </div>
   )
 }
@@ -184,7 +187,7 @@ export function PersonalizationPlanPanel({ plan, catalog, selection, onSelection
                       </div>
                     )}
                     {it.id === 'brand.fonts' && it.action.type === 'brandFont' && (
-                      <BrandFontSample heading={it.action.heading} body={it.action.body} color={colors.cyan} />
+                      <BrandFontSample heading={it.action.heading} body={it.action.body} headingWeight={it.action.headingWeight} bodyWeight={it.action.bodyWeight} headingStyle={it.action.headingStyle} bodyStyle={it.action.bodyStyle} color={colors.cyan} />
                     )}
                     {it.current && <div style={{ fontSize: 11, color: colors.muted, overflowWrap: 'anywhere' }}>Now: {it.current}</div>}
                     {it.permission && (

@@ -36,6 +36,9 @@ const ROLE_STYLE: Record<TextStyleKind, RoleStyle> = {
   cta: { fontWeight: 800, lineHeight: 1.15, letterSpacing: '0.01em' },
 }
 
+/** The weight a text role is drawn at when the brand sets none. */
+export const roleFontWeight = (kind: TextStyleKind): number => ROLE_STYLE[kind].fontWeight
+
 export function isTextStyleKind(kind: PreviewLayer['kind']): kind is TextStyleKind {
   return kind in ROLE_STYLE
 }
@@ -75,7 +78,7 @@ export function isSingleLineBox(widthPx: number, compW: number): boolean {
 /** Style for a plain text layer (headline, tagline, business name, offer). */
 export function layerTextStyle(
   kind: TextStyleKind,
-  opts: { fontSizePx: number; color: string; fontFamily?: string; align?: TextAlign; singleLine?: boolean; rotation?: number },
+  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number },
 ): React.CSSProperties {
   const role = ROLE_STYLE[kind]
   const align = opts.align ?? 'center'
@@ -94,7 +97,8 @@ export function layerTextStyle(
     fontFamily: fontStackById(opts.fontFamily),
     color: opts.color,
     fontSize: opts.fontSizePx,
-    fontWeight: role.fontWeight,
+    fontWeight: opts.fontWeight ?? role.fontWeight,
+    ...(opts.fontStyle === 'italic' ? { fontStyle: 'italic' as const } : {}),
     lineHeight: role.lineHeight,
     letterSpacing: role.letterSpacing,
     textAlign: align,
@@ -196,6 +200,8 @@ export function ctaPillStyle(opts: {
   background: string
   color: string
   fontFamily?: string
+  fontWeight?: number
+  fontStyle?: 'normal' | 'italic'
   rotation?: number
 }): React.CSSProperties {
   const role = ROLE_STYLE.cta
@@ -215,7 +221,8 @@ export function ctaPillStyle(opts: {
     whiteSpace: 'nowrap',
     fontFamily: fontStackById(opts.fontFamily),
     fontSize: opts.fontSizePx,
-    fontWeight: role.fontWeight,
+    fontWeight: opts.fontWeight ?? role.fontWeight,
+    ...(opts.fontStyle === 'italic' ? { fontStyle: 'italic' as const } : {}),
     lineHeight: role.lineHeight,
     letterSpacing: role.letterSpacing,
     boxShadow: PILL_SHADOW,

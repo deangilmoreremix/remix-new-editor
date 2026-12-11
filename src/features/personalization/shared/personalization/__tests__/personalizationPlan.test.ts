@@ -247,6 +247,30 @@ describe('brand fonts row', () => {
     const off = byId(buildPlan(ctx({ profile: p, captions: { enabled: false } })), 'brand.fonts')!
     expect((off.action as { caption?: string }).caption).toBeUndefined()
   })
+  it("carries the site's weight and style, snapped to what each font ships, and says what changed", () => {
+    const row = byId(buildPlan(ctx({ profile: withFonts({ heading_font: 'Oswald', body_font: 'Lato', heading_weight: 700, body_weight: 400, body_style: 'italic' }) })), 'brand.fonts')!
+    expect(row.action).toMatchObject({ heading: 'brand:Oswald', headingWeight: 700, body: 'brand:Lato', bodyWeight: 400, bodyStyle: 'italic' })
+    expect(row.proposed).toMatch(/Oswald 700/)
+    expect(row.proposed).toMatch(/Lato 400 italic/)
+    expect(row.reason).toMatch(/follow the website/)
+  })
+  it('explains a weight or italic the font cannot draw, and never goes above 800', () => {
+    const row = byId(buildPlan(ctx({ profile: withFonts({ heading_font: 'Inter', body_font: 'Oswald', heading_weight: 900, body_style: 'italic', body_weight: 400 }) })), 'brand.fonts')!
+    expect(row.action).toMatchObject({ headingWeight: 800, bodyWeight: 400 })
+    expect((row.action as { bodyStyle?: string }).bodyStyle).toBeUndefined()
+    expect(row.reason).toMatch(/Headings 900 shown as 800 to keep text inside its box/)
+    expect(row.reason).toMatch(/Text italic is not available in Oswald, drawn upright/)
+  })
+  it('sets no weight or style when the site gave none', () => {
+    const row = byId(buildPlan(ctx({ profile: withFonts({ heading_font: 'Oswald', body_font: 'Lato' }) })), 'brand.fonts')!
+    expect(row.action).not.toHaveProperty('headingWeight')
+    expect(row.action).not.toHaveProperty('bodyStyle')
+  })
+  it('proposes again when only the weight differs', () => {
+    const p = withFonts({ heading_font: 'Oswald', body_font: 'Lato', heading_weight: 700 })
+    expect(byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Oswald', body: 'brand:Lato' } })), 'brand.fonts')).toBeDefined()
+    expect(byId(buildPlan(ctx({ profile: p, brandFonts: { heading: 'brand:Oswald', body: 'brand:Lato', headingWeight: 700 } })), 'brand.fonts')).toBeUndefined()
+  })
   it('says nothing when the site names no font', () => {
     expect(byId(buildPlan(ctx({ profile: withFonts({ typography: null, heading_font: null, body_font: null }) })), 'brand.fonts')).toBeUndefined()
   })

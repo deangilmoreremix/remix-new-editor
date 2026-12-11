@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BRAND_FONT_PREFIX, brandFontId, brandFontName, brandFontStack, effectiveLayerFont, normalizeBrandFonts } from '../templates/brandFont'
+import { BRAND_FONT_PREFIX, brandFontId, brandFontName, brandFontStack, brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, normalizeBrandFonts } from '../templates/brandFont'
 import { fontStackById } from '../preview/presets'
 import { DESIGN_FONT_STACK, DESIGN_FONT_OVERRIDE_CSS } from '../templates/typography'
 import { BUNDLED_FONTS } from '../fontRecommend'
@@ -55,5 +55,52 @@ describe('the renderer stays deterministic', () => {
     expect(DESIGN_FONT_OVERRIDE_CSS).toContain('var(--design-font-stack')
     expect(DESIGN_FONT_OVERRIDE_CSS).toContain(DESIGN_FONT_STACK)
     expect(DESIGN_FONT_OVERRIDE_CSS).toContain('!important')
+  })
+})
+
+describe('brand font weight and style', () => {
+  it('keeps a valid weight and style next to its font and drops the rest', () => {
+    expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: 700, headingStyle: 'italic', body: 'brand:Lato', bodyWeight: 400, bodyStyle: 'normal' }))
+      .toEqual({ heading: 'brand:Inter', headingWeight: 700, headingStyle: 'italic', body: 'brand:Lato', bodyWeight: 400, bodyStyle: 'normal' })
+    // Not a CSS weight, above the cap, or an unknown style: dropped.
+    expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: 650, headingStyle: 'oblique' })).toEqual({ heading: 'brand:Inter' })
+    expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: 900 })).toEqual({ heading: 'brand:Inter' })
+    expect(normalizeBrandFonts({ heading: 'brand:Inter', headingWeight: '700' })).toEqual({ heading: 'brand:Inter' })
+    // A weight with no font to belong to is dropped with it.
+    expect(normalizeBrandFonts({ headingWeight: 700, body: 'brand:Lato' })).toEqual({ body: 'brand:Lato' })
+  })
+
+  it('projects saved before weight and style existed draw exactly as before', () => {
+    const fonts = { heading: 'brand:Oswald', body: 'brand:Lato' }
+    expect(brandRoleTypography(fonts, 'heading', 800)).toEqual({})
+    expect(effectiveLayerTypography({ kind: 'headline' }, fonts, 800)).toEqual({ fontFamily: 'brand:Oswald' })
+    expect(effectiveLayerTypography({ kind: 'headline' }, undefined, 800)).toEqual({ fontFamily: undefined })
+  })
+
+  it('heading roles take the heading weight and style, the tagline takes the body ones', () => {
+    const fonts = { heading: 'brand:Inter', headingWeight: 700, headingStyle: 'italic' as const, body: 'brand:Lato', bodyWeight: 400 }
+    expect(effectiveLayerTypography({ kind: 'headline' }, fonts, 800)).toEqual({ fontFamily: 'brand:Inter', fontWeight: 700, fontStyle: 'italic' })
+    expect(effectiveLayerTypography({ kind: 'cta' }, fonts, 800)).toMatchObject({ fontWeight: 700, fontStyle: 'italic' })
+    expect(effectiveLayerTypography({ kind: 'tagline' }, fonts, 500)).toEqual({ fontFamily: 'brand:Lato', fontWeight: 400 })
+  })
+
+  it("a layer with its own font keeps it and gets no brand weight or style", () => {
+    const fonts = { heading: 'brand:Inter', headingWeight: 700, headingStyle: 'italic' as const }
+    expect(effectiveLayerTypography({ kind: 'headline', fontFamily: 'brand:Anton' }, fonts, 800)).toEqual({ fontFamily: 'brand:Anton' })
+  })
+
+  it('snaps to a face the font ships, so no weight or italic is faked', () => {
+    // Oswald has no 800 and no italic; Anton has one weight; Lato italic has only 400 and 700.
+    expect(brandRoleTypography({ heading: 'brand:Oswald', headingWeight: 800, headingStyle: 'italic' }, 'heading', 800)).toEqual({ fontWeight: 700 })
+    expect(brandRoleTypography({ heading: 'brand:Anton', headingWeight: 700 }, 'heading', 800)).toEqual({ fontWeight: 400 })
+    expect(brandRoleTypography({ heading: 'brand:Lato', headingStyle: 'italic' }, 'heading', 800)).toEqual({ fontWeight: 700, fontStyle: 'italic' })
+  })
+
+  it('an italic with no site weight still picks a real italic face for the role', () => {
+    expect(brandRoleTypography({ body: 'brand:Poppins', bodyStyle: 'italic' }, 'body', 600)).toEqual({ fontWeight: 700, fontStyle: 'italic' })
+  })
+
+  it('a font that is not embedded adds nothing', () => {
+    expect(brandRoleTypography({ heading: 'georgia', headingWeight: 700 }, 'heading', 800)).toEqual({})
   })
 })

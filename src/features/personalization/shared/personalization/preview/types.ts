@@ -181,7 +181,15 @@ export interface PersonalizationPreviewSettings {
   videoRate?: number
   showEndCard: boolean
   /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
-  brandFonts?: { heading?: string; body?: string }
+  brandFonts?: {
+    heading?: string
+    body?: string
+    /** The weight (100-800) and style the website draws each in; snapped to a face the font ships when drawn. */
+    headingWeight?: number
+    bodyWeight?: number
+    headingStyle?: 'normal' | 'italic'
+    bodyStyle?: 'normal' | 'italic'
+  }
   /** Composition width in px. */
   width: number
   /** Composition height in px. */

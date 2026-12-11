@@ -9,6 +9,7 @@
  */
 import type { PlanAction, PlanAlternative, PlanClient, PlanItem } from './personalizationPlan'
 import type { SuggestedSection } from './profileSuggestions'
+import type { BrandFonts } from './templates/brandFont'
 
 export type LayerKey = 'headline' | 'offer' | 'cta' | 'tagline'
 
@@ -25,8 +26,8 @@ export interface PlanPorts {
   showEndCard: boolean
   setShowEndCard: (on: boolean) => void
   /** The brand fonts on the video now, and how to change them. Optional so older callers keep working. */
-  brandFonts?: { heading?: string; body?: string } | null
-  setBrandFonts?: (next: { heading?: string; body?: string } | undefined) => void
+  brandFonts?: BrandFonts | null
+  setBrandFonts?: (next: BrandFonts | undefined) => void
   /** Captions: whether they are on, the font they use, and how to change it. */
   captionFont?: { enabled: boolean; current?: string; set: (name: string) => void }
 }
@@ -93,7 +94,11 @@ export async function applyPlanItems(items: readonly PlanItem[], ports: PlanPort
           if (!ports.setBrandFonts) throw new Error('Brand fonts cannot be applied here')
           const prev = ports.brandFonts ? { ...ports.brandFonts } : undefined
           const prevCaption = ports.captionFont?.current
-          ports.setBrandFonts({ ...(action.heading ? { heading: action.heading } : {}), ...(action.body ? { body: action.body } : {}) })
+          ports.setBrandFonts({
+            ...(action.heading ? { heading: action.heading } : {}), ...(action.body ? { body: action.body } : {}),
+            ...(action.heading && action.headingWeight ? { headingWeight: action.headingWeight } : {}), ...(action.body && action.bodyWeight ? { bodyWeight: action.bodyWeight } : {}),
+            ...(action.heading && action.headingStyle ? { headingStyle: action.headingStyle } : {}), ...(action.body && action.bodyStyle ? { bodyStyle: action.bodyStyle } : {}),
+          })
           if (action.caption && ports.captionFont?.enabled) ports.captionFont.set(action.caption)
           undos.push(() => {
             ports.setBrandFonts?.(prev)
