@@ -4,7 +4,7 @@
   "route": "#/agentsdr",
   "description": "AI sales development: a lead database, enrichment, email, LinkedIn and WhatsApp outreach, and an AI CRM, opened with your SmartVideo account. There is no separate sign-in.",
   "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
-  "fullDescription": "SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections: Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, sequences) and Settings. There is no login page: when you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts. It is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.",
+  "fullDescription": "SmartAgentSDR (#/agentsdr, under Marketing & Outreach in the side menu) is a full AI sales development app that opens inside SmartVideo. It has its own sections. These are Analytics, Leads (people, companies and tables with enrichment), Outreach (email campaigns, inbox, tasks), LinkedIn, WhatsApp, a CRM (actions, pipeline, sequences) and Settings.\n\nThere is no login page. When you open it, SmartVideo checks your account and your plan and signs you in to your own private workspace. Each customer gets a separate workspace, so leads and campaigns are not shared between accounts.\n\nIt is sold on its own, so it appears in your plan only if you have added it. It is based on the open-source AgentSDR project and renamed SmartAgentSDR.",
   "bestFor": "Sales teams and founders who want one tool for finding leads, contacting them on several channels and tracking replies.",
   "whenToUse": [
     "You want a searchable lead list you can enrich in bulk.",
@@ -18,20 +18,20 @@
     "Use Lead Finder (#/leadfinder) to find local businesses."
   ],
   "keyFeatures": [
-    "Analytics: Open Analytics from the side menu",
-    "Action required queue: Open CRM, then Actions",
-    "Pipeline board: Open CRM, then Pipeline",
-    "Follow-up sequences: Open CRM, then Sequences",
+    "Analytics: Open Analytics from the side menu.",
+    "Action required queue: Open CRM, then Actions.",
+    "Pipeline board: Open CRM, then Pipeline.",
+    "Follow-up sequences: Open CRM, then Sequences.",
     "Leads database: Open Leads",
-    "Companies: Open Leads, then the Companies tab",
-    "Email campaigns: Open Outreach, then Campaigns",
-    "Email inbox: Open Outreach, then Inbox",
-    "LinkedIn campaigns: Open LinkedIn, then Campaigns",
-    "WhatsApp campaigns: Open WhatsApp, then Campaigns",
-    "Tasks: Open Outreach, then Tasks",
-    "Knowledge base: Open Settings, then Knowledge",
-    "Connect your mailboxes: Open Settings, then Email accounts",
-    "Tables and enrichment: Open Tables"
+    "Companies: Open Leads, then the Companies tab.",
+    "Email campaigns: Open Outreach, then Campaigns.",
+    "Email inbox: Open Outreach, then Inbox.",
+    "LinkedIn campaigns: Open LinkedIn, then Campaigns.",
+    "WhatsApp campaigns: Open WhatsApp, then Campaigns.",
+    "Tasks: Open Outreach, then Tasks.",
+    "Knowledge base: Open Settings, then Knowledge.",
+    "Connect your mailboxes: Open Settings, then Email accounts.",
+    "Tables and enrichment: Open Tables."
   ],
   "featureExplanations": [
     {
@@ -79,7 +79,7 @@
     {
       "feature": "Email campaigns",
       "explanation": "Open Outreach, then Campaigns. Create an email campaign, write or generate the steps, pick the leads and the sending mailboxes, and start it. Each campaign shows its own sends and replies.",
-      "whyToUse": "The core of outbound: a multi-step email sequence with personalisation.",
+      "whyToUse": "The core of outbound: a multi-step email sequence with personalization.",
       "inputRequired": "Leads, a connected mailbox, and a message for each step.",
       "restrictions": "Sending needs a connected mailbox; daily limits apply per mailbox."
     },
@@ -304,7 +304,7 @@
     }
   ],
   "notConfirmed": [
-    "Behaviour of LinkedIn and WhatsApp connections on the live site, which depend on provider setup."
+    "Behavior of LinkedIn and WhatsApp connections on the live site, which depend on provider setup."
   ],
   "sourceFiles": [
     "src/components/AgentSDRPage.js",

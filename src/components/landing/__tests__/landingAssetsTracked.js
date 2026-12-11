@@ -7,7 +7,8 @@ export function untrackedPublicFiles(urls) {
   let tracked;
   try {
     tracked = new Set(
-      execFileSync('git', ['ls-files', 'public/landing'], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 1 << 26 })
+      // the folders the URLs live in (public/landing for the clips; the Timeline Editor library's own thumbnails elsewhere)
+      execFileSync('git', ['ls-files', ...new Set(['public/landing', ...urls.map((u) => `public/${u.split('/')[1]}`)])], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 1 << 26 })
         .split('\n')
         .filter(Boolean),
     );

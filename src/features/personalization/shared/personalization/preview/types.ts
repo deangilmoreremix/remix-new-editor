@@ -191,6 +191,8 @@ export interface PersonalizationPreviewSettings {
    * Optional so projects saved before the mix existed restore unchanged; `audio` above keeps working as one track.
    */
   audioTracks?: import('./audioMix').AudioTrack[]
+  /** Animations from the Timeline Editor's library, drawn over the video by the timeline's engine (see libraryAnimations.ts). */
+  libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
   videoVolume?: number
   /**
    * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).

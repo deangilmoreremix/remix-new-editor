@@ -4,7 +4,7 @@
   "route": "#/render",
   "description": "Finish and re-export a video from your library: choose a style preset, set output format, frame rate and quality, then export, queue a render, or make trailer cuts, social resizes, shorts, subtitles and more.",
   "shortDescription": "Export and finish a generated video with presets and format options.",
-  "fullDescription": "Video Render (#/render, not in the side menu) edits videos made in other studios. If no video is selected it shows 'Choose a video to render' with a grid of your library videos. Once a video is loaded you pick a look preset (Luxury Brand Grade, Documentary Contrast, Film Trailer Punch or Emotional Story Tone), set Output Format, Frame Rate and Quality, and use action buttons such as Export Video, Download Frame, Queue Render, Trailer Cut, Social Resize and Remix Scene, plus AI tiles like Create Shorts, Generate Highlights, Add Subtitles and Dub / Voiceover. Exports happen in your browser. A render queue lists jobs with progress and a Download render link, and you can save drafts and templates.",
+  "fullDescription": "Video Render (#/render, not in the side menu) edits videos made in other studios. If no video is selected, it shows 'Choose a video to render' with a grid of your library videos.\n\nOnce a video is loaded, you pick a look preset (Luxury Brand Grade, Documentary Contrast, Film Trailer Punch or Emotional Story Tone). You set Output Format, Frame Rate and Quality. You then use action buttons such as Export Video, Download Frame, Queue Render, Trailer Cut, Social Resize and Remix Scene. There are also AI tiles like Create Shorts, Generate Highlights, Add Subtitles and Dub / Voiceover.\n\nExports happen in your browser. A render queue lists jobs with progress and a Download render link, and you can save drafts and templates.",
   "bestFor": "Anyone who has a generated video and wants a polished export, a trailer or short version, resized social variants or a delivery package without building a timeline.",
   "whenToUse": [
     "You have a video in your library and want to export it as WebM or MP4.",
@@ -64,7 +64,7 @@
     },
     {
       "feature": "Queue Render",
-      "explanation": "Adds a job to the render queue ('Queued: ...'). The queue lists status, shows errors for failed jobs, offers Remove and, when done, a Download render link. A background processor works through the queue. Empty queue says 'No jobs in queue'.",
+      "explanation": "Adds a job to the render queue ('Queued: ...'). The queue lists status, shows errors for failed jobs, offers Remove and, when a job is done, a Download render link. A background processor works through the queue. An empty queue says 'No jobs in queue'.",
       "whyToUse": "Line up renders.",
       "inputRequired": "A loaded video.",
       "restrictions": "The queue works in this browser."
@@ -92,7 +92,7 @@
     },
     {
       "feature": "AI tiles",
-      "explanation": "Create Shorts plans and exports vertical short clips. Generate Highlights detects standout scenes. Add Subtitles makes a subtitled video and reports the number of segments. Dub / Voiceover asks for the narration text in a browser prompt (Enter voiceover script:) and makes the narration. The code also contains an AI Auto-Edit action, but no button on the page triggers it. Messages include 'Script is required for voiceover', 'No highlight scenes detected' and 'Could not generate short - no suitable scenes found'.",
+      "explanation": "Create Shorts plans and exports vertical short clips. Generate Highlights detects standout scenes. Add Subtitles makes a subtitled video and reports the number of segments. Dub / Voiceover asks for the narration text in a browser prompt (Enter voiceover script:) and makes the narration.\n\nThe code also contains an AI Auto-Edit action, but no button on the page triggers it. Messages include 'Script is required for voiceover', 'No highlight scenes detected' and 'Could not generate short - no suitable scenes found'.",
       "whyToUse": "Fast repurposing.",
       "inputRequired": "A loaded video (and a script for voiceover).",
       "restrictions": "These call external services; if unreachable you see 'Service unavailable - please check configuration' or 'Subtitles unavailable - Director/VideoDB not reachable'."
@@ -120,7 +120,7 @@
     },
     {
       "feature": "Preview player, status cards and progress panel",
-      "explanation": "The video loads in a player with controls. A badge top-left shows the preset and current action (for example \"Film Trailer Punch · Ready\") and a badge bottom-right the active action. Above the player the header shows the video title, its ID and a Processing preview updated pill, plus a Connected Pipeline card with the current preset. Below it three cards show Duration (m:ss), Resolution and Estimated Time (about one minute per five seconds of video). In the sidebar the progress panel shows the current status (for example Exporting master video, Ready), a percentage bar and a step list (Scene Detection, Highlight Detection, Clip Generation, Subtitles, Final Export).",
+      "explanation": "The video loads in a player with controls. A badge at the top left shows the preset and current action (for example \"Film Trailer Punch · Ready\"). A badge at the bottom right shows the active action.\n\nAbove the player, the header shows the video title, its ID and a Processing preview updated pill, plus a Connected Pipeline card with the current preset. Below it, three cards show Duration (m:ss), Resolution and Estimated Time (about one minute per five seconds of video).\n\nIn the sidebar, the progress panel shows the current status (for example Exporting master video, Ready), a percentage bar and a step list. The steps are Scene Detection, Highlight Detection, Clip Generation, Subtitles and Final Export.",
       "whyToUse": "Check the source, follow an export while it runs and see what the studio is doing.",
       "inputRequired": "A loaded video.",
       "restrictions": "If the file cannot be played the toast says Could not load video preview. The step list is a fixed display and does not tick off per real step; rely on the percentage and status text."
@@ -153,7 +153,7 @@
     {"name": "Library video", "description": "A video previously generated or saved.", "required": true, "whenToUse": "Always.", "restrictions": "Must have a playable URL."},
     {"name": "Output Format", "description": "WebM (VP9), MP4 (H.264) or MP4 (H.265).", "required": false, "whenToUse": "When you need a particular file type.", "restrictions": "Only formats your browser can encode are listed."},
     {"name": "Frame Rate", "description": "24, 30 or 60 FPS.", "required": false, "whenToUse": "Every export.", "restrictions": "None stated."},
-    {"name": "Quality", "description": "Slider 1 to 100, default 82.", "required": false, "whenToUse": "To balance size and clarity.", "restrictions": "85 or higher is labelled master export."},
+    {"name": "Quality", "description": "Slider 1 to 100, default 82.", "required": false, "whenToUse": "To balance size and clarity.", "restrictions": "85 or higher is labeled master export."},
     {"name": "Script", "description": "Narration text for Dub / Voiceover.", "required": false, "whenToUse": "Only for voiceover.", "restrictions": "Required for voiceover."}
   ],
   "generationModes": ["Export Video", "Queue Render", "Trailer Cut", "Social Resize", "Remix Scene", "Create Shorts", "Generate Highlights", "Add Subtitles", "Dub / Voiceover"],
@@ -204,7 +204,7 @@
   ],
   "faqs": [
     {"question": "What formats can I export?", "answer": "WebM (VP9), MP4 (H.264) and MP4 (H.265), limited to those your browser can encode."},
-    {"question": "What is the default quality?", "answer": "The Quality slider starts at 82, labelled High quality master export from 85 upward."},
+    {"question": "What is the default quality?", "answer": "The Quality slider starts at 82, labeled High quality master export from 85 upward."},
     {"question": "Which social sizes does Social Resize make?", "answer": "9:16 (1080x1920), 1:1 (1080x1080), 4:5 (1080x1350) and 16:9 (1920x1080)."},
     {"question": "Do I need a video first?", "answer": "Yes. Render edits videos made in other studios and shows your library to choose from."}
   ],

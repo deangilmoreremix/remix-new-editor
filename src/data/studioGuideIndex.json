@@ -8,7 +8,7 @@
         "slug": "ai-influencer",
         "name": "AI Influencer",
         "route": "influencer",
-        "shortDescription": "Design a consistent AI influencer and their content",
+        "shortDescription": "Design a consistent AI influencer and their content.",
         "features": 15,
         "thumbnail": "/guides/ai-influencer/overview.webp"
       },
@@ -16,7 +16,7 @@
         "slug": "brand-studio",
         "name": "Brand Studio",
         "route": "brand",
-        "shortDescription": "Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos",
+        "shortDescription": "Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos.",
         "features": 8,
         "thumbnail": "/guides/brand-studio/overview.webp"
       },
@@ -237,7 +237,7 @@
         "slug": "asset-editor",
         "name": "Asset Editor",
         "route": "asset-edit",
-        "shortDescription": "Place, style and save the text on a campaign creative",
+        "shortDescription": "Place, style and save the text on a campaign creative.",
         "features": 14,
         "thumbnail": "/guides/asset-editor/overview.webp"
       },
@@ -245,7 +245,7 @@
         "slug": "brand-dna-editor",
         "name": "Brand DNA Editor",
         "route": "brand-dna",
-        "shortDescription": "Review and fix your brand's name, voice, messages, fonts and colors",
+        "shortDescription": "Review and fix your brand's name, voice, messages, fonts and colors.",
         "features": 9,
         "thumbnail": "/guides/brand-dna-editor/overview.webp"
       },
@@ -253,7 +253,7 @@
         "slug": "campaign-studio",
         "name": "Campaign Studio",
         "route": "campaign",
-        "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms",
+        "shortDescription": "Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.",
         "features": 10,
         "thumbnail": "/guides/campaign-studio/overview.webp"
       },

@@ -4,7 +4,7 @@
   "route": "#/website-builder",
   "description": "Website Builder (branded Smart Website Builder) lets you describe a website in plain language and have an AI agent write the code, preview it live in your browser and deploy it to a public address. You bring your own AI provider key.",
   "shortDescription": "Build and publish a full website from a prompt using your own AI key.",
-  "fullDescription": "Website Builder is an embedded app (the OpenThorn builder, shown as Smart Website Builder) inside SmartVideo. It uses your normal SmartVid account automatically (there is no separate sign-in), land on the builder Dashboard, type what you want in the prompt box ('What do you want to build?'), choose an AI model from a provider you have a key for, and the agent writes the site, previews it live in the browser and lets you keep chatting to change it. When you are happy you click Deploy to publish it to a public address on your own Cloudflare Pages account (connected in Settings, Hosting), or download the code as a ZIP. Both free and paid SmartVideo accounts can use it. The builder manages its own provider keys inside the studio (Settings, Providers), so you pay your AI provider directly at their normal rates; it does not use SmartVideo credits for the AI. It builds websites, not videos.",
+  "fullDescription": "Website Builder is an embedded app (the OpenThorn builder, shown as Smart Website Builder) inside SmartVideo. It uses your normal SmartVid account automatically, so there is no separate sign-in. It lands on the builder Dashboard. Type what you want in the prompt box ('What do you want to build?') and choose an AI model from a provider you have a key for. The agent writes the site and previews it live in the browser. You can keep chatting to change it.\n\nWhen you are happy, click Deploy to publish it to a public address on your own Cloudflare Pages account (connected in Settings, Hosting). You can also download the code as a ZIP. Both free and paid SmartVideo accounts can use it.\n\nThe builder manages its own provider keys inside the studio (Settings, Providers). You pay your AI provider directly at their normal rates. It does not use SmartVideo credits for the AI. It builds websites, not videos.",
   "bestFor": "Founders, creators and small businesses who want a landing page, portfolio or small website built by AI quickly, are comfortable bringing their own AI provider API key, and want to download or publish the result.",
   "whenToUse": [
     "You want a landing page, portfolio or small website generated from a description.",
@@ -55,10 +55,10 @@
     },
     {
       "feature": "Prompt box",
-      "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labelled 'Describe your website idea'. Press Enter to send (Shift+Enter adds a new line). Below it are a + button ('Upload files'), a model selector, an 'Agent thinking level' control and a send button (it becomes 'Cancel message' while the agent is running). When empty and not focused, the box shows rotating typed example ideas.",
+      "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labeled 'Describe your website idea'. Press Enter to send (Shift+Enter adds a new line). Below it are a + button ('Upload files'), a model selector, an 'Agent thinking level' control and a send button (it becomes 'Cancel message' while the agent is running). When empty and not focused, the box shows rotating typed example ideas.",
       "whyToUse": "This is where you start every project.",
       "inputRequired": "A description and a selected model.",
-      "restrictions": "If no model is selected you see 'Please select a model first.' Models are only available for providers whose key you have added. Files you add with + appear as removable chips and a count badge, and each file is read in your browser and sent with your prompt. Accepted: text and code files (.txt, .md, .csv, .json, .js, .ts, .jsx, .tsx, .py, .html, .css, up to 100 KB each); PDFs (up to 10 MB, the text of the first 30 pages; a scanned PDF with no selectable text is refused); zips (up to 10 MB; the text and code files inside are added, other files, hidden files and node_modules are skipped); and pictures (.png, .jpg, .jpeg, .gif, .webp, shrunk to at most 1600 px and sent as pictures, up to 4). Attached text in total is limited to 250 KB. Pictures are only accepted when the selected model can read them (OpenAI, Anthropic, Gemini, or DeepSeek's vision model); otherwise you are told to pick another model. Anything refused is listed under the chips with the reason. The chat shows your prompt and the names of the files, and the chips clear after a successful send."
+      "restrictions": "If no model is selected, you see 'Please select a model first.' Models are only available for providers whose key you have added.\n\nFiles you add with + appear as removable chips and a count badge. Each file is read in your browser and sent with your prompt. The accepted types are listed here.\n\nText and code files (.txt, .md, .csv, .json, .js, .ts, .jsx, .tsx, .py, .html, .css) are accepted up to 100 KB each. PDFs are accepted up to 10 MB, and the text of the first 30 pages is read. A scanned PDF with no selectable text is refused. Zips are accepted up to 10 MB. The text and code files inside are added, and other files, hidden files and node_modules are skipped. Pictures (.png, .jpg, .jpeg, .gif, .webp) are shrunk to at most 1600 px and sent as pictures, up to 4. Attached text in total is limited to 250 KB.\n\nPictures are only accepted when the selected model can read them. These are OpenAI, Anthropic, Gemini and DeepSeek's vision model. Otherwise you are told to pick another model. Anything refused is listed under the chips with the reason. The chat shows your prompt and the names of the files. The chips clear after a successful send."
     },
     {
       "feature": "Model and provider keys",
@@ -76,7 +76,7 @@
     },
     {
       "feature": "Deploy",
-      "explanation": "The Deploy button in the project builder's top bar opens a 'Deploy project' dialog that shows 'Bundling and deploying your project…', then 'Your site is live!' with the public link and a 'View site' button; afterwards the top-bar button itself reads 'View site'. If deploying fails the dialog shows the error with a Retry button. If you have not connected Cloudflare it shows 'Connect Cloudflare to publish', which opens Settings, Hosting.",
+      "explanation": "The Deploy button in the project builder's top bar opens a 'Deploy project' dialog. It shows 'Bundling and deploying your project…', then 'Your site is live!' with the public link and a 'View site' button. Afterwards the top-bar button itself reads 'View site'.\n\nIf deploying fails, the dialog shows the error with a Retry button. If you have not connected Cloudflare, it shows 'Connect Cloudflare to publish', which opens Settings, Hosting.",
       "whyToUse": "Get a public address in one click.",
       "inputRequired": "A finished project (Deploy is disabled until the first build is done or while the agent is working) and a connected Cloudflare account.",
       "restrictions": "The site is published to your own free Cloudflare Pages account, which you connect in Settings, Hosting (see the Hosting feature). If publishing is not set up on this installation you see 'Publishing isn't set up on this site yet.'"
@@ -97,7 +97,7 @@
     },
     {
       "feature": "Publish to Community",
-      "explanation": "From a project's 'Project actions' menu on the Dashboard, or the Publish button in the project top bar, a 'Publish to Community' dialog lets you add an optional description of up to 280 characters ('What did you build? Add a short description…') and press 'Publish →'. A snapshot of your files is saved with the post and a confirmation says '\"<name>\" published to Community'.",
+      "explanation": "Use a project's 'Project actions' menu on the Dashboard, or the Publish button in the project top bar. A 'Publish to Community' dialog opens. It lets you add an optional description of up to 280 characters ('What did you build? Add a short description…') and press 'Publish →'. A snapshot of your files is saved with the post. A confirmation says '\"<name>\" published to Community'.",
       "whyToUse": "Share your work or start from others' templates.",
       "inputRequired": "A project and an optional description.",
       "restrictions": "The top-bar Publish button is disabled until the project is built ('Build the project first before publishing'). The community gallery page itself is not part of this embedded builder, so published posts are visible on your Profile page. Community moderation details were not confirmed."
@@ -111,7 +111,7 @@
     },
     {
       "feature": "Agent thinking level",
-      "explanation": "The 'Agent thinking level' control in the prompt box offers Low ('Faster run with concise planning and essential checks.'), Medium (default, 'Balanced planning, building, and verification.'), High ('More deliberate planning with extra attention to polish and edge cases.') and Extra High ('Maximum planning and verification for complex builds.'). Higher levels allow the agent more steps and more planning time.",
+      "explanation": "The 'Agent thinking level' control in the prompt box offers four levels. Low reads 'Faster run with concise planning and essential checks.' Medium is the default and reads 'Balanced planning, building, and verification.' High reads 'More deliberate planning with extra attention to polish and edge cases.' Extra High reads 'Maximum planning and verification for complex builds.' Higher levels allow the agent more steps and more planning time.",
       "whyToUse": "Trade speed for care on simple or complex sites.",
       "inputRequired": "None; Medium is used if you do nothing.",
       "restrictions": "Higher levels take longer and use more of your provider's tokens."
@@ -125,28 +125,28 @@
     },
     {
       "feature": "Templates",
-      "explanation": "The Templates page (sidebar, 'Templates') shows 'Start from a template: Production-quality starting points. Customize with AI.' Each card has a live thumbnail, name, category badge and description. Click a card to open a full-screen preview with Desktop, Tablet and Phone buttons, a 'What's included' list, an optional 'Select model to customize with' picker and 'Use this template →', which creates a project from the template. Esc or ✕ closes the preview.",
+      "explanation": "The Templates page (sidebar, 'Templates') shows 'Start from a template: Production-quality starting points. Customize with AI.' Each card has a live thumbnail, name, category badge and description.\n\nClick a card to open a full-screen preview. It has Desktop, Tablet and Phone buttons, a 'What's included' list and an optional 'Select model to customize with' picker. 'Use this template →' creates a project from the template. Esc or ✕ closes the preview.",
       "whyToUse": "Start from a finished design instead of a blank prompt.",
       "inputRequired": "A template (a model is optional).",
       "restrictions": "The button reads 'Starting…' while the project is created."
     },
     {
       "feature": "Providers page",
-      "explanation": "The Providers page (sidebar, 'Providers') lists your connected AI providers with an enable toggle and the number of models configured. With none it offers 'Start with Google Gemini' ('Free to start - no credit card needed') or 'or choose another provider'. In the editor you can set a provider name, 'API key' (with show/hide), a 'Base URL' for custom endpoints, view the models, and under 'Advanced options' add your own model by name and ID with a context limit (32k to 2M tokens). Buttons: 'Test connection', 'Save provider' and 'Remove'. The picker lists providers such as OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral AI, Groq, xAI, Perplexity, OpenRouter, Ollama and Cerebras, plus Custom.",
+      "explanation": "The Providers page (sidebar, 'Providers') lists your connected AI providers with an enable toggle and the number of models configured. With none, it offers 'Start with Google Gemini' ('Free to start - no credit card needed') or 'or choose another provider'.\n\nIn the editor you can set a provider name and an 'API key' (with show/hide). You can set a 'Base URL' for custom endpoints and view the models. Under 'Advanced options' you can add your own model by name and ID with a context limit (32k to 2M tokens). The buttons are 'Test connection', 'Save provider' and 'Remove'.\n\nThe picker lists providers such as OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral AI, Groq, xAI, Perplexity, OpenRouter, Ollama and Cerebras, plus Custom.",
       "whyToUse": "Add and manage the keys the builder uses.",
       "inputRequired": "An API key from your provider.",
       "restrictions": "You cannot enable a provider without a key ('Set an API key first before enabling'). Some providers cannot be tested from the browser and show a note instead. Test results read 'Connection looks good.' or 'Connection failed.'."
     },
     {
       "feature": "Hosting (Cloudflare)",
-      "explanation": "Settings, Hosting ('Publish your sites to your own Cloudflare account') lets you connect a free Cloudflare account so Deploy publishes there. It shows the steps (sign in at dash.cloudflare.com, copy your Account ID, create a custom API token with Account, Cloudflare Pages, Edit), two fields ('Account ID' and 'API token') and a 'Connect Cloudflare' button ('Checking with Cloudflare…' while it verifies). Once connected it shows the token's last four characters and the account, with a 'Disconnect Cloudflare' button.",
+      "explanation": "Settings, Hosting ('Publish your sites to your own Cloudflare account') lets you connect a free Cloudflare account so Deploy publishes there. It shows the steps: sign in at dash.cloudflare.com, copy your Account ID, and create a custom API token with Account, Cloudflare Pages, Edit.\n\nThere are two fields ('Account ID' and 'API token') and a 'Connect Cloudflare' button. The button shows 'Checking with Cloudflare…' while it verifies. Once connected, it shows the token's last four characters and the account, with a 'Disconnect Cloudflare' button.",
       "whyToUse": "You own the published sites and Deploy works.",
       "inputRequired": "Cloudflare Account ID and an API token.",
       "restrictions": "The token is stored encrypted and never shown again."
     },
     {
       "feature": "Knowledge (custom instructions)",
-      "explanation": "Settings, Knowledge ('Custom instructions applied to every project you build') has a text box of up to 2000 characters that is included in every agent run, plus quick-add chips ('Always use Tailwind CSS', 'Prefer dark mode by default', 'Use TypeScript strictly', 'Keep components small') and a 'Save instructions' button (shows 'Saved').",
+      "explanation": "Settings, Knowledge ('Custom instructions applied to every project you build') has a text box of up to 2000 characters. The text is included in every agent run. There are quick-add chips ('Always use Tailwind CSS', 'Prefer dark mode by default', 'Use TypeScript strictly', 'Keep components small'). A 'Save instructions' button shows 'Saved'.",
       "whyToUse": "Set preferences once instead of repeating them in every prompt.",
       "inputRequired": "None.",
       "restrictions": "Save is enabled only after you change the text."
@@ -160,41 +160,41 @@
     },
     {
       "feature": "Sidebar and navigation",
-      "explanation": "The sidebar has Home, Templates and Providers, a Projects group (All projects, Starred, Created by me, Shared with me), up to 8 Recent projects, a bell with 'What's new' notifications and a profile menu (Home, Templates, Profile, Settings). On phones it opens with the menu button.",
+      "explanation": "The sidebar has Home, Templates and Providers. It also has a Projects group (All projects, Starred, Created by me, Shared with me) and up to 8 Recent projects. A bell shows 'What's new' notifications. A profile menu has Home, Templates, Profile and Settings. On phones the sidebar opens with the menu button.",
       "whyToUse": "Move around the builder and filter your projects.",
       "inputRequired": "None.",
       "restrictions": "An Admin entry only shows for builder administrators."
     },
     {
       "feature": "Project builder layout and chat",
-      "explanation": "A project opens with a chat panel on the left and the preview on the right. The chat shows your messages, the agent's progress steps and tool calls, error cards with a 'Tip', a summary and a badge such as 'Built in 5 turns'. Type 'Ask Smart Website Builder for a change...' to keep editing, press the model or thinking controls, or cancel a running request. The + button at the top of the chat ('Start a new conversation') clears the chat. The project name can be clicked to rename it (Enter saves, Esc cancels).",
+      "explanation": "A project opens with a chat panel on the left and the preview on the right. The chat shows your messages, the agent's progress steps and tool calls, and error cards with a 'Tip'. It also shows a summary and a badge such as 'Built in 5 turns'.\n\nType 'Ask Smart Website Builder for a change...' to keep editing. You can also press the model or thinking controls, or cancel a running request. The + button at the top of the chat ('Start a new conversation') clears the chat. Click the project name to rename it (Enter saves, Esc cancels).",
       "whyToUse": "Iterate on the site by conversation.",
       "inputRequired": "A message.",
       "restrictions": "Starting a new conversation is disabled while the agent runs. View-only collaborators see 'View-only access. Ask the owner for edit permission to make changes.' and cannot send messages."
     },
     {
       "feature": "Preview toolbar, edit mode and Code view",
-      "explanation": "The top bar switches between Preview and Code. In Preview, three device buttons (Desktop, Tablet, Phone preview) resize the page, 'Fullscreen preview' enlarges it, and 'Edit elements' turns on edit mode: click any element and a small panel shows the tag, a 'Text' box with 'Update text' (instant) and 'Ask AI' with chips Restyle, Spacing and Delete, a 'Describe a change…' box and 'Apply with AI'. Esc leaves edit mode. Code view shows an Explorer file tree and a read-only, syntax-highlighted file viewer with line numbers.",
+      "explanation": "The top bar switches between Preview and Code. In Preview, three device buttons (Desktop, Tablet, Phone preview) resize the page. 'Fullscreen preview' enlarges it. 'Edit elements' turns on edit mode.\n\nIn edit mode, click any element and a small panel shows the tag. The panel has a 'Text' box with 'Update text' (instant). It also has 'Ask AI' with chips Restyle, Spacing and Delete, a 'Describe a change…' box and 'Apply with AI'. Esc leaves edit mode.\n\nCode view shows an Explorer file tree and a read-only, syntax-highlighted file viewer with line numbers.",
       "whyToUse": "Check the site on different screens and make small changes without writing a full prompt.",
       "inputRequired": "A built preview.",
       "restrictions": "Edit mode is disabled while the agent works or the preview is not ready. A failed compile shows 'Build error' with the messages. The code viewer cannot be edited by hand."
     },
     {
       "feature": "Share and collaborators",
-      "explanation": "The Share button opens 'Share <project>' with an 'Invite by email' field (teammate@company.com), a View / Edit toggle and an Invite button, an Invite link with a Copy button, and a 'People with access' list showing the Owner and each collaborator with a 'Can view / Can edit' menu and a remove button. Collaborators who are online appear as avatars in the top bar.",
+      "explanation": "The Share button opens 'Share <project>'. It has an 'Invite by email' field (teammate@company.com), a View / Edit toggle and an Invite button. It also has an Invite link with a Copy button. A 'People with access' list shows the Owner and each collaborator, with a 'Can view / Can edit' menu and a remove button. Collaborators who are online appear as avatars in the top bar.",
       "whyToUse": "Work on a site together or share it for review.",
       "inputRequired": "The collaborator's email.",
-      "restrictions": "Only the owner manages invitations. The person must already have a Smart Website Builder account ('No Smart Website Builder account found for that email.'); other messages are 'Enter a valid email address.', 'You already own this project.' and 'That collaborator is already invited.'"
+      "restrictions": "Only the owner manages invitations. The person must already have a Smart Website Builder account. Otherwise you see 'No Smart Website Builder account found for that email.' Other messages are 'Enter a valid email address.', 'You already own this project.' and 'That collaborator is already invited.'"
     },
     {
       "feature": "Backend (Supabase)",
-      "explanation": "The Backend button in the top bar opens a dialog to add a database and user accounts to the site by connecting your own Supabase project: 'Authorize Supabase', then pick one of your projects or '+ Add new project' (type a 'New project name' and Create), and later 'Disconnect'. When connected the button reads 'Backend ✓' and the dialog says 'Backend connected ✓'.",
+      "explanation": "The Backend button in the top bar opens a dialog. It adds a database and user accounts to the site by connecting your own Supabase project. Press 'Authorize Supabase', then pick one of your projects or '+ Add new project' (type a 'New project name' and Create). Later you can press 'Disconnect'. When connected, the button reads 'Backend ✓' and the dialog says 'Backend connected ✓'.",
       "whyToUse": "Give the generated site saved data and sign-ups.",
       "inputRequired": "A Supabase account.",
       "restrictions": "New Supabase projects take a minute or two to set up and cannot be chosen until ready."
     }
   ],
-  "howToUse": "1. Open Website Builder from the Marketing & Outreach group in the side menu (labelled Website, #/website-builder). 2. Wait a moment while it connects your SmartVid account (it opens by itself). 3. On the Dashboard, open Settings, then Providers, and add an API key for the AI provider you want to use. 4. Back on the Dashboard, type your idea into the box labelled 'Describe your website idea' under 'What do you want to build?'. 5. Choose a model in the model selector (otherwise you get 'Please select a model first.'), optionally set the agent thinking level and attach files. 6. Send it and watch the agent write the site and show a live preview. 7. Keep chatting to change things. 8. To publish, first connect Cloudflare in Settings, then Hosting; then click Deploy to publish and open the public address, or download the code as a ZIP.",
+  "howToUse": "1. Open Website Builder from the Marketing & Outreach group in the side menu (labeled Website, #/website-builder). 2. Wait a moment while it connects your SmartVid account. It opens by itself. 3. On the Dashboard, open Settings, then Providers, and add an API key for the AI provider you want to use.\n\n4. Back on the Dashboard, type your idea into the box labeled 'Describe your website idea' under 'What do you want to build?'. 5. Choose a model in the model selector. Otherwise you get 'Please select a model first.' Optionally set the agent thinking level and attach files. 6. Send it and watch the agent write the site and show a live preview. 7. Keep chatting to change things.\n\n8. To publish, first connect Cloudflare in Settings, then Hosting. Then click Deploy to publish and open the public address. You can also download the code as a ZIP.",
   "howToSteps": [
     "Open Website Builder; it connects your SmartVid account by itself.",
     "Add your AI provider key in Settings, Providers.",
@@ -280,7 +280,7 @@
       "useCase": "Starting from an example. Details of the template list were not confirmed."
     }
   ],
-  "modelCapabilities": "Website Builder does not use a SmartVideo-chosen model. You choose a model from the providers you have added a key for. The app documentation (README) lists 18 providers: OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, Together AI, xAI, Cohere, Perplexity, OpenRouter, RodiumAi, Ollama, Fireworks AI, Cerebras, Azure OpenAI, Amazon Bedrock and NVIDIA NIM, plus custom endpoints. SmartVideo's own landing text says 11 providers (OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Perplexity, OpenRouter, Ollama, Cerebras) plus custom endpoints; the two lists disagree and the exact list in the embedded app was not confirmed. If one provider is rate limited the agent can switch to another provider mid-run. Which model is best depends on the provider; stronger reasoning models usually do better on complex sites.",
+  "modelCapabilities": "Website Builder does not use a SmartVideo-chosen model. You choose a model from the providers you have added a key for.\n\nThe app documentation (README) lists 18 providers. They are OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, Together AI, xAI, Cohere, Perplexity, OpenRouter, RodiumAi, Ollama, Fireworks AI, Cerebras, Azure OpenAI, Amazon Bedrock and NVIDIA NIM, plus custom endpoints. SmartVideo's own landing text says 11 providers, plus custom endpoints. These are OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, Groq, xAI, Perplexity, OpenRouter, Ollama and Cerebras. The two lists disagree, and the exact list in the embedded app was not confirmed.\n\nIf one provider is rate limited, the agent can switch to another provider mid-run. Which model is best depends on the provider. Stronger reasoning models usually do better on complex sites.",
   "outputs": [
     "A website project with source code",
     "A live in-browser preview",
@@ -439,7 +439,7 @@
     },
     {
       "question": "What is the difference between #/website-builder and #/openthorn?",
-      "answer": "#/website-builder is the route that opens the builder in the app. OpenThorn is the name of the underlying open-source builder; the openthorn name appears as a landing-page entry labelled Smart Website Builder. Use #/website-builder."
+      "answer": "#/website-builder is the route that opens the builder in the app. OpenThorn is the name of the underlying open-source builder; the openthorn name appears as a landing-page entry labeled Smart Website Builder. Use #/website-builder."
     }
   ],
   "glossary": {

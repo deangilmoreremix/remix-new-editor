@@ -4,7 +4,7 @@
   "route": "#/text-to-image",
   "description": "Text to Image is an overview page: browse 27 featured image models and example prompts, then open Image Studio with your pick filled in.",
   "shortDescription": "Pick an image model or example prompt, then create it in Image Studio.",
-  "fullDescription": "Text to Image (#/text-to-image) is a starting page, not a generator. It has a 'Start Creating Free' banner button, four 'Why Choose Our Text to Image?' highlight cards, an 'Available Models' grid of 27 featured model cards ('27 featured models out of 84 text-to-image models in Image Studio'), five 'Example Prompts' cards with 'Try this →', and a 'Ready to Create?' section with 'Get Started Free' and '🎯 GTM Boost'. There is no prompt box, upload, aspect ratio or Generate button here: every button and card opens Image Studio (#/image). Clicking a model card opens Image Studio with that model selected when Image Studio has a text-to-image model with the same name; clicking an example prompt also puts the prompt text into Image Studio's prompt box. You then set the ratio and click Generate in Image Studio.",
+  "fullDescription": "Text to Image (#/text-to-image) is a starting page, not a generator. It has a 'Start Creating Free' banner button and four 'Why Choose Our Text to Image?' highlight cards. It also has an 'Available Models' grid of 27 featured model cards ('27 featured models out of 84 text-to-image models in Image Studio'). Five 'Example Prompts' cards have 'Try this →', and a 'Ready to Create?' section has 'Get Started Free' and '🎯 GTM Boost'.\n\nThere is no prompt box, upload, aspect ratio or Generate button here. Every button and card opens Image Studio (#/image). Clicking a model card opens Image Studio with that model selected, when Image Studio has a text-to-image model with the same name. Clicking an example prompt also puts the prompt text into Image Studio's prompt box. You then set the ratio and click Generate in Image Studio.",
   "bestFor": "New users who want to see which image models exist and start from a ready-made example prompt before opening Image Studio.",
   "whenToUse": [
     "You want to browse image models by name and family before you start.",
@@ -40,10 +40,10 @@
     },
     {
       "feature": "Available Models",
-      "explanation": "A grid of 27 model cards ('27 featured models out of 84 text-to-image models in Image Studio'), each with a name, a family badge (Flux, Nano, Seedream, Midjourney, OpenAI, Ideogram, Google, SD, Wan, Hunyuan, Kling, Qwen) and a one-line description. Clicking a card opens Image Studio and pre-selects that model if Image Studio has a text-to-image model with the same name.",
+      "explanation": "A grid of 27 model cards ('27 featured models out of 84 text-to-image models in Image Studio'). Each card has a name, a family badge and a one-line description. The family badges are Flux, Nano, Seedream, Midjourney, OpenAI, Ideogram, Google, SD, Wan, Hunyuan, Kling and Qwen. Clicking a card opens Image Studio and pre-selects that model if Image Studio has a text-to-image model with the same name.",
       "whyToUse": "Start Image Studio on a specific model without searching its picker.",
       "inputRequired": "A click on a card.",
-      "restrictions": "These names have no exact match in Image Studio, so it opens on your last-used (or default Nano Banana) model instead: Bytedance Seedream v3, GPT-4o, Ideogram v3, SDXL, Wan 2.1, Wan 2.5, Wan 2.6, Kling O1, Sora and Veo 3. Check the model button in Image Studio."
+      "restrictions": "These names have no exact match in Image Studio: Bytedance Seedream v3, GPT-4o, Ideogram v3, SDXL, Wan 2.1, Wan 2.5, Wan 2.6, Kling O1, Sora and Veo 3. For them, Image Studio opens on your last-used model, or on the default Nano Banana. Check the model button in Image Studio."
     },
     {
       "feature": "Example Prompts",
@@ -63,7 +63,7 @@
       "feature": "GTM Boost",
       "explanation": "The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Text to Image'). You write your idea, pick an angle, audience and goal, and click the Boost button to get a conversion-focused prompt. 'Apply' closes the window and opens Image Studio with that prompt already in the prompt box.",
       "whyToUse": "Turn a rough marketing idea into a ready-to-use prompt before you start.",
-      "inputRequired": "An idea in step 1 (otherwise the window says 'Add your ... idea first.').",
+      "inputRequired": "An idea in step 1. Otherwise the window says 'Add your ... idea first.'",
       "restrictions": "Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.'"
     }
   ],
@@ -126,7 +126,7 @@
       "useCase": "Pick a starting point, then generate in Image Studio."
     }
   ],
-  "modelCapabilities": "The page lists 27 model names: Flux Dev, Flux Schnell, Flux 2 Dev/Flex/Pro, Nano Banana, Nano Banana Pro, Nano Banana 2, Seedream 5.0, Bytedance Seedream v3/v4/v4.5, Midjourney v7, GPT-4o, GPT Image 1.5, Ideogram v3, Google Imagen4, SDXL, Wan 2.1/2.5/2.6, Hunyuan Image 2.1/3.0, Kling O1, Qwen Image, Sora and Veo 3. 17 of these match a model in Image Studio's text-to-image list (84 models); the rest open Image Studio on its usual model.",
+  "modelCapabilities": "The page lists 27 model names. They are Flux Dev, Flux Schnell, Flux 2 Dev/Flex/Pro, Nano Banana, Nano Banana Pro, Nano Banana 2 and Seedream 5.0. They also include Bytedance Seedream v3/v4/v4.5, Midjourney v7, GPT-4o, GPT Image 1.5, Ideogram v3, Google Imagen4 and SDXL. The rest are Wan 2.1/2.5/2.6, Hunyuan Image 2.1/3.0, Kling O1, Qwen Image, Sora and Veo 3.\n\nSeventeen of these match a model in Image Studio's text-to-image list (84 models). The rest open Image Studio on its usual model.",
   "outputs": [
     "No output on this page; it opens Image Studio, optionally with a model and prompt filled in."
   ],
@@ -194,7 +194,7 @@
       "description": "See model names and families in one grid, then start Image Studio on one.",
       "steps": [
         "Click a model card",
-        "Write a prompt in Image Studio",
+        "Write a prompt in Image Studio.",
         "Generate"
       ],
       "expectedOutput": "Image Studio opened on the chosen model (when the name matches)."
