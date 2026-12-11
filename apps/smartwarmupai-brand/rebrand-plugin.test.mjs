@@ -8,7 +8,8 @@ import rebrand from "./rebrand-plugin.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, "../warmbly-web/src");
 const plugin = rebrand();
-const run = (rel) => { const f = path.join(src, rel); return plugin.transform(fs.readFileSync(f, "utf8"), f)?.code ?? fs.readFileSync(f, "utf8"); };
+// Vite module ids use forward slashes on every platform; keep the native path only for reading the file.
+const run = (rel) => { const f = path.join(src, rel); const id = f.split(path.sep).join("/"); return plugin.transform(fs.readFileSync(f, "utf8"), id)?.code ?? fs.readFileSync(f, "utf8"); };
 
 test("the upstream plan prices are not in the dashboard plan catalog (the free plan's 0 stays)", () => {
   const out = run("lib/plans.ts");
