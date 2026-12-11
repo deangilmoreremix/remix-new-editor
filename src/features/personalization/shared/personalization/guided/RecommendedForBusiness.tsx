@@ -18,6 +18,8 @@ export function RecommendedForBusiness({
   videoSrcFor,
   posterFor,
   onPick,
+  shape = '',
+  onShape,
 }: {
   matches: readonly TemplateMatch[]
   businessName: string
@@ -27,6 +29,9 @@ export function RecommendedForBusiness({
   videoSrcFor: (id: string) => string
   posterFor: (id: string) => string
   onPick: (id: string) => void
+  /** The video shape the person asked for ('' = any). Never inferred; only they set it. */
+  shape?: string
+  onShape?: (shape: string) => void
 }): React.JSX.Element | null {
   if (matches.length === 0) {
     if (!hasSignal) return null
@@ -50,6 +55,15 @@ export function RecommendedForBusiness({
         video stays selected until you pick another. The clip’s footage is not changed; your logo, photos and text
         are placed over it.
       </p>
+      {onShape && (
+        <label style={{ ...hintStyle, display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 10px' }}>
+          Video shape
+          <select data-testid="recommended-shape" aria-label="Video shape" value={shape} onChange={(e) => onShape(e.target.value)}>
+            <option value="">Any</option>
+            {['16:9', '9:16', '1:1', '4:5'].map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </label>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 10 }}>
         {matches.map((match) => {
           const active = selectedUrl === videoSrcFor(match.id)

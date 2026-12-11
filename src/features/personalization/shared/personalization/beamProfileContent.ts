@@ -19,6 +19,8 @@ export interface ProfileProduct extends NamedItem, Sourcing {
   amount?: Maybe<string>; currency?: Maybe<string>; availability?: Maybe<'in_stock' | 'out_of_stock' | 'preorder' | 'limited'>
   category?: Maybe<string>; variants?: Maybe<string[]>; item_url?: Maybe<string>; featured?: Maybe<boolean>; image_urls?: Maybe<string[]>
   area_served?: Maybe<string>
+  /** Named properties the page lists as structured data (a product's features, a service's stated outputs). Never read from prose. */
+  features?: Maybe<string[]>; benefits?: Maybe<string[]>
 }
 export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }

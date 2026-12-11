@@ -85,8 +85,8 @@ export function businessOverview({ profile, assets, client = {}, now = new Date(
   if (clean(profile.brand?.tone_of_voice) || clean(profile.brand?.personality)) brand.push({ label: 'Tone (our reading, a guess)', value: clean(profile.brand?.tone_of_voice) || clean(profile.brand?.personality) })
   sections.push({ id: 'brand', title: 'Brand', rows: brand, empty: 'No logo, colors or fonts were found.' })
 
-  const item = (p: { name?: string | null; price?: string | null; source_url: string; featured?: boolean | null; availability?: string | null }): OverviewValue => ({
-    label: p.featured ? 'Featured' : 'Item', value: [clean(p.name), clean(p.price), p.availability === 'out_of_stock' ? 'out of stock' : ''].filter(Boolean).join(' · '), sourceUrl: p.source_url,
+  const item = (p: { name?: string | null; price?: string | null; source_url: string; featured?: boolean | null; availability?: string | null; features?: string[] | null; benefits?: string[] | null }): OverviewValue => ({
+    label: p.featured ? 'Featured' : 'Item', value: [clean(p.name), clean(p.price), p.availability === 'out_of_stock' ? 'out of stock' : '', ...(p.features ?? p.benefits ?? []).slice(0, 3).map(clean)].filter(Boolean).join(' · '), sourceUrl: p.source_url,
   })
   const products = (profile.products ?? []).filter((p) => clean(p.name))
   sections.push({ id: 'products', title: `Products (${products.length})`, rows: products.slice(0, 6).map(item), empty: 'No products were published on the pages we read.' })

@@ -58,6 +58,13 @@ describe('FoundContentTabs', () => {
     expect(screen.getByText('Old sale')).toBeTruthy()
   })
 
+  it('shows a product’s listed features and a service’s benefits beside it', () => {
+    const p = { ...profile, products: [{ name: 'Kettle', features: ['Capacity: 1.7 L', 'Auto shut-off'], source_url: S }], services: [{ name: 'Drain cleaning', benefits: ['Same day'], source_url: S }] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.getByText(/Capacity: 1\.7 L · Auto shut-off/)).toBeTruthy()
+    expect(screen.getByText(/Same day/)).toBeTruthy()
+  })
+
   it('features a product or service in the video through the shared selection', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Feature Green tea' }))

@@ -135,7 +135,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
             {(profile.products ?? []).length > 0 && (
               <FoundGroup title="Products" count={(profile.products ?? []).length}>
                 {(profile.products ?? []).slice(0, 12).map((p, i) => (
-                  <FoundRow key={`p${i}`} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={p.price ? 'price as published' : undefined} sourceUrl={p.source_url}
+                  <FoundRow key={`p${i}`} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3)].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
                     actions={[featureAction('products', (p.name ?? '').trim()), use(`p${i}`, p.name ?? 'product', { kind: 'product', fact: p })]} />
                 ))}
               </FoundGroup>
@@ -143,7 +143,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
             {(profile.services ?? []).length > 0 && (
               <FoundGroup title="Services" count={(profile.services ?? []).length}>
                 {(profile.services ?? []).slice(0, 12).map((s, i) => (
-                  <FoundRow key={`s${i}`} value={s.name ?? ''} sourceUrl={s.source_url}
+                  <FoundRow key={`s${i}`} value={s.name ?? ''} note={(s.benefits ?? []).slice(0, 3).join(' · ') || undefined} sourceUrl={s.source_url}
                     actions={[featureAction('services', (s.name ?? '').trim()), use(`s${i}`, s.name ?? 'service', { kind: 'product', fact: s })]} />
                 ))}
               </FoundGroup>

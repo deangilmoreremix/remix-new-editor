@@ -144,3 +144,28 @@ describe('recommendTemplates', () => {
     expect(JSON.stringify(LIB)).toBe(before)
   })
 })
+
+
+describe('video shape (only when a person asks for one)', () => {
+  const pair = [
+    demo('Pizza dish menu showcase wide', 'A chef plates a gourmet pizza for the restaurant menu', ['restaurant', 'pizza', 'dish'], { aspectRatio: '16:9' }),
+    demo('Pizza dish menu showcase tall', 'A chef plates a gourmet pizza for the restaurant menu', ['restaurant', 'pizza', 'dish'], { aspectRatio: '9:16' }),
+  ]
+  const client = { industry: 'restaurant pizza' }
+  it('ignores shape unless one was asked for', () => {
+    const [a, b] = recommendTemplates(pair, sig({ client }))
+    expect(a.score).toBe(b.score)
+    expect([...a.supports, ...a.limitations, ...b.supports, ...b.limitations].some((t) => /shape|Shaped/.test(t))).toBe(false)
+  })
+  it('ranks the asked-for shape first and says so, and says when a clip is shaped differently', () => {
+    const [first, second] = recommendTemplates(pair, sig({ client, wantedAspect: '9:16' }))
+    expect(first.demo.aspectRatio).toBe('9:16')
+    expect(first.supports).toContain('The 9:16 shape you asked for')
+    expect(second.limitations).toContain('Shaped 16:9, not the 9:16 you asked for')
+  })
+  it('leaves a clip with no stated shape alone', () => {
+    const lib = [demo('Pizza dish menu showcase', 'A chef plates a gourmet pizza for the restaurant menu', ['restaurant', 'pizza', 'dish'])]
+    const [m] = recommendTemplates(lib, sig({ client, wantedAspect: '1:1' }))
+    expect(m.limitations.some((t) => /Shaped/.test(t))).toBe(false)
+  })
+})

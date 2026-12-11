@@ -38,6 +38,14 @@ describe('businessOverview', () => {
     expect(fonts({ heading_style: 'normal' })).toBe('headings Oswald · text Lato')
     expect(fonts({ heading_weight: 450, body_weight: 1000 })).toBe('headings Oswald · text Lato')
   })
+  it('adds the features and benefits a page listed, up to three, and nothing when it listed none', () => {
+    const rows = (p: object) => businessOverview({ profile: { ...profile, ...p } as BeamBusinessProfile, assets }).find((s) => s.id === 'products')!.rows
+    const withFeatures = rows({ products: [{ name: 'Kettle', features: ['Capacity: 1.7 L', 'Auto shut-off', 'Warranty', 'Fourth one'], source_url: 'https://tea.example/k' }] })
+    expect(withFeatures[0].value).toBe('Kettle · Capacity: 1.7 L · Auto shut-off · Warranty')
+    const svc = businessOverview({ profile: { ...profile, services: [{ name: 'Drain cleaning', benefits: ['Same day'], source_url: 'https://tea.example/d' }] } as BeamBusinessProfile, assets }).find((s) => s.id === 'services')!.rows
+    expect(svc[0].value).toBe('Drain cleaning · Same day')
+    expect(rows({ products: [{ name: 'Plain', source_url: 'https://tea.example/p' }] })[0].value).toBe('Plain')
+  })
   it('lists expired offers out, and says when an offer has no end date', () => {
     const offers = sec('marketing').rows.filter((r) => r.label.startsWith('Offer'))
     expect(offers.map((r) => r.value)).toEqual(['10% off'])

@@ -316,7 +316,15 @@ export function recommendTemplates(
       limitations.push('Not checked yet for logos or watermarks')
     }
 
-    if (signal.wantedAspect && demo.aspectRatio) score += demo.aspectRatio === signal.wantedAspect ? 5 : -5
+    if (signal.wantedAspect && demo.aspectRatio) {
+      if (demo.aspectRatio === signal.wantedAspect) {
+        score += 5
+        supports.push(`The ${signal.wantedAspect} shape you asked for`)
+      } else {
+        score -= 5
+        limitations.push(`Shaped ${demo.aspectRatio}, not the ${signal.wantedAspect} you asked for`)
+      }
+    }
 
     if (level === 'general') limitations.push('Not made for this kind of business: it only carries your name, logo, text and photos')
     out.push({ id, demo, score, reasons, supports, missing, limitations, level })

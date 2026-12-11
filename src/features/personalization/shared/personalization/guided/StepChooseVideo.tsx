@@ -248,14 +248,15 @@ export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean }
 
   // ── Business → demo matching ─────────────────────────────────────────────
   // Deterministic, no AI and no credits. It ranks; it never picks for the customer.
+  const [wantedShape, setWantedShape] = useState('')
   const allMatches = useMemo(() => {
-    const signal = templateSignal({ client: clientForm, profile: discoveredProfile, assets: discoveredAssets, tone: planTone })
+    const signal = templateSignal({ client: clientForm, profile: discoveredProfile, assets: discoveredAssets, tone: planTone, wantedAspect: wantedShape || undefined })
     if (!hasBusinessSignal(signal)) return { signal, matches: [] }
     return {
       signal,
       matches: recommendTemplates(DEMO_GALLERY_ITEMS.map((item) => ({ id: item.entry.id, demo: item.demo })), signal),
     }
-  }, [clientForm, discoveredProfile, discoveredAssets, planTone])
+  }, [clientForm, discoveredProfile, discoveredAssets, planTone, wantedShape])
   const suitedIds = useMemo(() => new Set(allMatches.matches.map((m) => m.id)), [allMatches])
   const topMatches = useMemo(() => allMatches.matches.slice(0, 6), [allMatches])
   const entryById = useMemo(() => new Map(DEMO_GALLERY_ITEMS.map((item) => [item.entry.id, item.entry])), [])
@@ -526,6 +527,8 @@ export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean }
               matches={topMatches}
               businessName={allMatches.signal.businessName}
               hasSignal={hasBusinessSignal(allMatches.signal)}
+              shape={wantedShape}
+              onShape={setWantedShape}
               selectedUrl={selectedUrl}
               videoSrcFor={(id) => entryById.get(id)?.videoSrc ?? ''}
               posterFor={(id) => entryById.get(id)?.posterSrc ?? ''}
