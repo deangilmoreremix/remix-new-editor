@@ -59,6 +59,7 @@
 
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { verifyClerkToken } from './_shared/clerkAuth.js';
 
 /** Matches the engine's urlSafety.MAX_URL_LENGTH; enforced pre-enqueue. */
 const MAX_URL_LENGTH = 2048;
@@ -345,6 +346,12 @@ async function verifyAuth(event) {
   }
   const token = authHeader.slice('Bearer '.length).trim();
   if (!token) return { error: 'Missing or invalid authorization header' };
+
+  // The app signs users in with Clerk, so the browser sends a Clerk session token. Verify it the same way the other
+  // functions do (the Clerk JWKS). Supabase Auth cannot validate that token, which is why signed-in discovery returned
+  // 401 "Invalid or expired token". A token that is not a valid Clerk session falls through to the Supabase check below.
+  const clerk = await verifyClerkToken(token);
+  if (clerk && clerk.userId) return { userId: clerk.userId };
 
   const supabase = getSupabase();
   if (!supabase) return { error: 'Auth backend not configured' };

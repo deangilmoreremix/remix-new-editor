@@ -41,6 +41,10 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({ auth: { getUser: (token) => getUser(token) }, from: (...args) => from(...args) }),
 }));
 
+// The app signs in with Clerk: the function verifies the Clerk session token before it tries Supabase Auth.
+const verifyClerkToken = vi.fn(async () => null);
+vi.mock('../_shared/clerkAuth.js', () => ({ verifyClerkToken: (...args) => verifyClerkToken(...args) }));
+
 const discoveryModule = await import('../personalization-discovery.js');
 const { handler } = discoveryModule;
 
@@ -85,6 +89,8 @@ beforeEach(() => {
   cancelJob.mockImplementation(() => true);
   validateUrl.mockClear();
   validateUrl.mockImplementation(async () => ({ safe: true, normalized: 'https://s.test/', addresses: ['93.184.216.34'] }));
+  verifyClerkToken.mockClear();
+  verifyClerkToken.mockImplementation(async () => null);
   getUser.mockClear();
   getUser.mockImplementation(async (token) => (
     token === 'good-token'
@@ -118,6 +124,22 @@ describe('auth', () => {
     const res = await handler(makeEvent({ method: 'POST', body: { url: 'https://s.test' } }));
     expect(res.statusCode).toBe(401);
     expect(discoverAssets).not.toHaveBeenCalled();
+  });
+
+  it('accepts a Clerk session token and records the Clerk user as the job owner', async () => {
+    verifyClerkToken.mockImplementation(async (t) => (t === 'clerk-token' ? { userId: 'user_clerk_1', workspaceId: 'personal', claims: {} } : null));
+    const res = await handler(makeEvent({ method: 'POST', headers: { authorization: 'Bearer clerk-token' }, body: { url: 'https://s.test' } }));
+    expect(res.statusCode).not.toBe(401);
+    expect(discoverAssets).toHaveBeenCalledTimes(1);
+    expect(getUser).not.toHaveBeenCalled();
+  });
+
+  it('does not let one Clerk user read another Clerk user\'s job', async () => {
+    verifyClerkToken.mockImplementation(async (t) => ({ userId: t === 'a' ? 'user_a' : 'user_b', workspaceId: 'personal', claims: {} }));
+    const started = await handler(makeEvent({ method: 'POST', headers: { authorization: 'Bearer a' }, body: { url: 'https://s.test' } }));
+    const { jobId } = parseBody(started);
+    const other = await handler(makeEvent({ query: { jobId }, headers: { authorization: 'Bearer b' } }));
+    expect(other.statusCode).toBe(404);
   });
 
   it('rejects a POST with an invalid token', async () => {
