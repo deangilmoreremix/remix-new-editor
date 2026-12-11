@@ -70,9 +70,9 @@ describe('Research card', () => {
     click($('[data-outreach-research-all]')); redraw(); click($$('[data-outreach-research-plan] button')[1]); redraw()
     expect($('[data-outreach-research-plan]')).toBeNull(); expect(starts).toEqual([])
   })
-  it('refuses a batch above the enabled size, with the reason', async () => {
+  it('lets a long quick scan list start (free), with a note, but refuses a deep scan above the enabled size, with the reason', async () => {
     draft.contacts = Array.from({ length: ENABLED_BATCH + 5 }, (_, i) => contact(String(i + 1), `https://site${i}.example`)) as never
-    redraw(); click($('[data-outreach-research-all]')); redraw()
+    redraw(); const depth = $('[data-outreach-research-depth]') as HTMLSelectElement; depth.value = 'deep'; depth.dispatchEvent(new Event('change')); redraw(); click($('[data-outreach-research-all]')); redraw()
     expect($('[data-outreach-research-plan]').textContent).toMatch(new RegExp(`more than ${ENABLED_BATCH} new websites`))
     expect(($('[data-outreach-research-start]') as HTMLButtonElement).disabled).toBe(true)
   })

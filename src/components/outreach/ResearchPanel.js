@@ -22,6 +22,7 @@ import { followUpTopics } from '../../lib/outreach/research/followup.js';
 import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/research/segment.js';
 import { brandDetails, withPermission, brandProfileFrom, saveBrandProfile, removeBrandProfile, brandOverridesFrom } from '../../lib/outreach/research/brand.js';
 import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
+import { campaignReview, exceptionsCsv } from '../../lib/outreach/research/review.js';
 import { buildProspectPage, prospectPageEntry, prospectPageLink } from '../../lib/outreach/prospectPage.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
@@ -29,6 +30,9 @@ import { contactFillProposals, applyProposal, undoProposal, applyBackground, app
 
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
 export const ENABLED_BATCH = 30;
+/** Quick scans are free and run a few at a time, so a whole list can be started at once (up to 500 new websites). A Deep or Complete profile scan uses paid worker time, so it stays at 30 until a larger run has been measured. */
+export const QUICK_BATCH = 500;
+export const batchLimit = (depth) => (depth === 'quick' ? QUICK_BATCH : ENABLED_BATCH);
 export const DEPTH_LABELS = Object.freeze({
   quick: ['Quick', 'Reads the home page and a few key pages in your browser’s own request. Fast.'],
   deep: ['Deep', 'Reads many more pages through the research service. Takes longer.'],
@@ -73,11 +77,11 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   // ---------------------------------------------------------------- plan, run, stop
   function showPlan(ids, refresh = false) {
     const depth = state.depth; state.refresh = !!refresh;
-    state.plan = runner.plan({ selectedIds: ids, depth, maxBatch: ENABLED_BATCH, refresh: state.refresh }); state.plannedFor = ids; state.message = ''; rerender();
+    state.plan = runner.plan({ selectedIds: ids, depth, maxBatch: batchLimit(state.depth), refresh: state.refresh }); state.plannedFor = ids; state.message = ''; rerender();
   }
   async function start() {
     const ids = state.plannedFor; state.plan = null; state.busy = true; state.message = ''; rerender();
-    try { const r = await runner.run({ selectedIds: ids, depth: state.depth, maxBatch: ENABLED_BATCH, refresh: state.refresh }); if (!r.ran) state.message = `That is more than ${ENABLED_BATCH} new websites at once. Research fewer prospects at a time.`; }
+    try { const r = await runner.run({ selectedIds: ids, depth: state.depth, maxBatch: batchLimit(state.depth), refresh: state.refresh }); if (!r.ran) state.message = `That is more than ${ENABLED_BATCH} new websites at once. Research fewer prospects at a time.`; }
     catch (e) { state.message = e?.message || 'Research could not start.'; }
     state.busy = false; persist(); rerender();
   }
@@ -88,8 +92,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const c = p.counts;
     box.appendChild(el('p', 'font-bold', `${c.considered} prospect${c.considered === 1 ? '' : 's'} chosen: ${c.sites} website${c.sites === 1 ? '' : 's'} to read`));
     box.appendChild(el('p', 'text-white/70', `${c.newCrawls} new, ${c.cached} already stored (not read again). ${c.skipped} skipped. Contacts at the same business share one read.`));
-    if (p.overLimit) box.appendChild(el('p', 'text-amber-200', `That is more than ${ENABLED_BATCH} new websites. Larger batches are switched on after they have been measured, so choose fewer prospects.`));
+    if (p.overLimit) box.appendChild(el('p', 'text-amber-200', `That is more than ${batchLimit(state.depth)} new websites. ${state.depth === 'quick' ? 'Choose fewer prospects and run the rest after.' : 'Deep and Complete profile scans use paid worker time, so larger batches are switched on after they have been measured. Choose fewer prospects, or use the quick read for a long list.'}`));
     for (const s of p.skipped.slice(0, 6)) { const c2 = (draft().contacts || []).find((x) => String(x.id) === s.contactId); box.appendChild(el('p', 'text-xs text-white/55', `Skipped ${[c2?.firstName, c2?.lastName].filter(Boolean).join(' ') || c2?.email || s.contactId}: ${s.reason}`)); }
+    if (c.newCrawls > ENABLED_BATCH && !p.overLimit) box.appendChild(el('p', 'text-xs text-amber-200', `A long run: ${c.newCrawls} websites, a few at a time. This size has not been timed on a real list yet. You can stop it at any time, and anything that fails can be retried.`));
     box.appendChild(el('p', 'text-xs text-white/45', 'No cost is shown because none has been measured yet. Reading websites does not generate any paid video or voice.'));
     const row = el('div', 'flex gap-2'); const go = button('Start', { primary: true, small: true }); go.disabled = p.overLimit || !c.sites; go.setAttribute('data-outreach-research-start', '');
     go.addEventListener('click', start); const no = button('Cancel', { small: true }); no.addEventListener('click', () => { state.plan = null; rerender(); });
@@ -400,6 +405,17 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const tpl = SCRIPT_TEMPLATES[state.template] || SCRIPT_TEMPLATES.intro; const rc = readinessCounts(contacts, d.research, tpl.text, { now: now() });
     const dash = el('p', 'text-xs text-white/60', `${rc.ready} ready · ${rc.partial} missing something · ${rc.notStarted} not researched · ${rc.blocked} failed or blocked (for the “${tpl.label}” script). ${counts.running + counts.queued} reading now.`);
     dash.setAttribute('data-outreach-research-counts', ''); root.appendChild(dash);
+    // A review of the whole campaign: who is ready, who needs what, and the exceptions to download. It changes nothing.
+    const rev = button(state.review ? 'Hide campaign review' : 'Campaign review', { small: true }); rev.setAttribute('data-outreach-research-review', ''); rev.addEventListener('click', () => { state.review = !state.review; rerender(); }); root.appendChild(rev);
+    if (state.review) {
+      const rv = campaignReview(contacts, d.research, tpl.text, { now: now(), prospectPages: d.prospectPages });
+      const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-xs'); box.setAttribute('data-outreach-research-review-box', '');
+      box.appendChild(el('p', 'text-white/80', `${rv.counts.ready} ready · ${rv.counts.needs} missing something · ${rv.counts.blocked} failed or blocked · ${rv.counts['not-started']} not researched. Nothing is approved, published or sent from here.`));
+      for (const r2 of rv.rows.filter((x) => x.state !== 'ready').slice(0, 10)) box.appendChild(el('p', 'text-white/60', `${r2.name || r2.id}${r2.company ? ` (${r2.company})` : ''}: ${r2.reasons.slice(0, 3).join('; ')}`));
+      const dl = button('Download exceptions (CSV)', { small: true }); dl.setAttribute('data-outreach-research-review-csv', ''); dl.disabled = rv.counts.ready === rv.rows.length;
+      dl.addEventListener('click', () => { try { const url = URL.createObjectURL(new Blob([exceptionsCsv(rv.rows)], { type: 'text/csv' })); const a = el('a'); a.href = url; a.download = 'research-exceptions.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); } catch { state.message = 'The file could not be made.'; rerender(); } });
+      box.appendChild(dl); root.appendChild(box);
+    }
     // Preview every prospect's message (nothing is sent, nothing is changed): lines that need a missing detail are left out for that prospect.
     const prev = button(state.drafts ? 'Hide message preview' : 'Preview all messages', { small: true }); prev.setAttribute('data-outreach-research-drafts', ''); prev.addEventListener('click', () => { state.drafts = !state.drafts; rerender(); }); root.appendChild(prev);
     if (state.drafts) { const links = new Map((d.campaign?.links || []).map((l) => [String(l.contactId), l.pageLink || l.link])); const rows = prepareDrafts({ draft: d, linkFor: (c) => links.get(String(c.id)) || '', template: state.intro ? INTRO_EMAIL : null }); const cnt = draftCounts(rows);

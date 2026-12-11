@@ -88,7 +88,8 @@
     "Presenter help while recording (optional, off until you turn it on): live coaching hints when your face leaves the picture or the camera is badly placed, and hand-gesture controls with a hold bar. Open palm pauses or resumes, Thumbs up marks a good moment, Thumbs down marks a moment to cut, Closed fist stops, Victory starts a countdown, a finger pointing up moves the teleprompter on, and I love you is yours to set. A gesture only counts after you hold it for about a second (a bit over two for Stop). Marks appear in the Cut tool.",
     "Thumbnail fonts: a font every computer has, or one of 46 listed Google Fonts, can be used on the thumbnail text. A business's own custom font is shown by name only.",
     "A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them.",
-    "Research saved to your account: business profiles and each prospect’s approvals are kept in your account as well as this browser, with a status line on the Research card. If another device saved a prospect first, that version is kept and you are told."
+    "Research saved to your account: business profiles and each prospect’s approvals are kept in your account as well as this browser, with a status line on the Research card. If another device saved a prospect first, that version is kept and you are told.",
+    "Long lists and a campaign review: a quick read can take up to 500 new websites in one run (deep and complete-profile reads stay at 30), and Campaign review shows who is ready, who is missing something and who failed, with a CSV of the exceptions to work through."
   ],
   "featureExplanations": [
     {
@@ -685,6 +686,10 @@
     {
       "question": "Is my prospect research saved to my account?",
       "answer": "Yes when you are signed in: business profiles (shared by every campaign) and each prospect’s approvals are saved a few seconds after a change. A device that opens the same campaign brings them back. If the same prospect was changed on two devices, the version saved first is kept and the Research card says so. Contact lists and drafts themselves are still saved in this browser."
+    },
+    {
+      "question": "How many prospects can I research at once?",
+      "answer": "A quick read takes up to 500 new websites in one run, a few at a time; a long run has not been timed on a real list yet, you can stop it at any time, and anything that fails can be retried. Deep and Complete profile reads use paid worker time and stay at 30 per run. Campaign review lists the prospects that still need something and downloads them as a CSV."
     }
   ],
   "glossary": [
@@ -739,7 +744,8 @@
     "src/lib/outreach/pageProfile.js",
     "src/lib/outreach/prospectPage.js",
     "src/lib/outreach/research/cloudSync.js",
-    "supabase/migrations/20261211100000_outreach_research_sync.sql"
+    "supabase/migrations/20261211100000_outreach_research_sync.sql",
+    "src/lib/outreach/research/review.js"
   ],
   "verification": {
     "status": "code-review",
