@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, deleted: [] };
+  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, deleteGate: null, deleted: [] };
   let n = 0;
   // A tiny owner-scoped stand-in for content_library, enforcing the table's owner-only policies.
   const query = () => {
@@ -40,7 +40,12 @@ const h = vi.hoisted(() => {
       in(col, vals) { filters.push((r) => vals.includes(r[col])); return q; },
       order() { return q; },
       single: async () => { const { data, error } = run(); return { data: data?.[0] ?? null, error: error || (data?.length ? null : { message: 'none' }) }; },
-      then: (resolve, reject) => (state.hangInsert && op === 'insert' ? new Promise(() => {}) : Promise.resolve(run())).then(resolve, reject),
+      then: (resolve, reject) => {
+        if (state.hangInsert && op === 'insert') return new Promise(() => {}).then(resolve, reject);
+        // deleteGate holds a delete in flight until the test releases it.
+        if (op === 'delete' && state.deleteGate) return state.deleteGate.then(run).then(resolve, reject);
+        return Promise.resolve(run()).then(resolve, reject);
+      },
     };
     return q;
   };
@@ -63,7 +68,7 @@ const urls = (list) => list.map((i) => i.url).sort();
 
 beforeEach(() => {
   localStorage.clear();
-  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.deleted = [];
+  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.deleteGate = null; h.state.deleted = [];
   h.deleteUploadedFiles.mockClear();
 });
 
@@ -282,5 +287,32 @@ describe('review fixes, round 3 (#524)', () => {
     expect(isSavedToContent('https://cdn.test/e.mp4')).toBe(false);
     h.state.user = null;
     expect(isSavedToContent('https://cdn.test/e.mp4')).toBe(false);
+  });
+
+  it('an item shown before its save reached the account can still be deleted after it does', async () => {
+    h.state.user = 'user_G';
+    const entry = saveToContent({ url: 'https://cdn.test/g.mp4' }); // shown with its local- id
+    await settle(); // the save reaches the account in the background, and the local- id is gone
+    expect(h.state.rows).toHaveLength(1);
+    await deleteFromContentLibrary(entry.id, entry.url); // what Content's delete button sends
+    await settle();
+    expect(h.state.rows).toHaveLength(0);
+  });
+
+  it('removing and then saving a link again, while the delete is still running, keeps it', async () => {
+    h.state.user = 'user_H';
+    saveToContent({ url: 'https://cdn.test/h.mp4' });
+    await settle();
+    let release;
+    h.state.deleteGate = new Promise((r) => { release = r; });
+    removeSavedContent('https://cdn.test/h.mp4'); // the delete starts and waits
+    await settle();
+    saveToContent({ url: 'https://cdn.test/h.mp4' }); // saved again before it finishes
+    await settle();
+    h.state.deleteGate = null;
+    release();
+    for (let i = 0; i < 5; i += 1) await settle();
+    expect(h.state.rows.map((r) => r.url)).toEqual(['https://cdn.test/h.mp4']);
+    expect(urls(await listContentLibrary())).toEqual(['https://cdn.test/h.mp4']);
   });
 });

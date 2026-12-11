@@ -121,16 +121,19 @@ function withinSyncWait(work) {
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
-// One write to the account at a time per account: a second call waits for the first, then sends only what is still
-// waiting, so a save followed straight away by a load can't insert the same item twice. Each write gets SYNC_WAIT_MS
-// before the next may start; a hung write's items stay queued, and the existing-URL check stops a late insert duplicating.
+// One account write at a time per account, saves and removals alike, in the order they were asked for. Each run reads
+// the queues as they are when it starts, so it acts on the latest intent: a save right after a load can't insert twice,
+// and a removal and a re-save of the same link can't finish out of order. Each run gets SYNC_WAIT_MS before the next may
+// start; a hung run's items stay queued, and the existing-URL check stops a late insert duplicating.
 const inFlight = new Map();
-function sendSaved(ownerId) {
-  const next = (inFlight.get(ownerId) || Promise.resolve()).then(() => withinSyncWait(sendSavedOnce(ownerId)));
+function enqueue(ownerId, run) {
+  const next = (inFlight.get(ownerId) || Promise.resolve()).then(() => withinSyncWait(run(ownerId)));
   inFlight.set(ownerId, next);
   next.finally(() => { if (inFlight.get(ownerId) === next) inFlight.delete(ownerId); });
   return next;
 }
+const sendSaved = (ownerId) => enqueue(ownerId, sendSavedOnce);
+const sendDeletes = (ownerId) => enqueue(ownerId, sendDeletesOnce);
 
 /** Writes `ownerId`'s waiting items to the account (skipping URLs it already has); each leaves the queue once written. */
 async function sendSavedOnce(ownerId) {
@@ -197,7 +200,7 @@ export function saveToContent({ url, type, prompt = '', model = '', studio = '',
 }
 
 /** Deletes the links `ownerId` removed from the account; each leaves the queue only once the delete succeeded. */
-async function sendDeletes(ownerId) {
+async function sendDeletesOnce(ownerId) {
   const urls = readList(deletedKey(ownerId));
   if (!urls.length) return true;
   try {
@@ -386,9 +389,13 @@ export async function saveContentLibraryEntry(url, meta = {}) {
   }
 }
 
-export async function deleteFromContentLibrary(id) {
+/**
+ * Deletes a Content item. Pass the item's `url` too: an item shown while its save was still waiting has a `local-` id
+ * that is gone once the save reaches the account, and the link is what finds it then.
+ */
+export async function deleteFromContentLibrary(id, url) {
   if (typeof id === 'string' && id.startsWith('local-')) {
-    removeSavedContent(id);
+    removeSavedContent(url || id);
     return;
   }
   if (!isSupabaseConfigured()) return;
