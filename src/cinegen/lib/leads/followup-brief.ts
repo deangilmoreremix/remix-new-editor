@@ -12,6 +12,8 @@ export interface Range { start: number; end: number }
 export interface MappedSection { start?: unknown; end?: unknown; interest?: unknown }
 
 const norm = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+/** A saved mapping stores the interest as { type, label } (retarget/tabsData.js); a bare string is accepted too. */
+const interestLabel = (i: unknown): unknown => (i && typeof i === 'object' ? (i as { label?: unknown }).label : i);
 const CTA_CARD_PREFIX = 'Follow-up call to action';
 const BRIEF_MARKER_PREFIX = 'brief-';
 const MIN_KEPT_SECONDS = 1;
@@ -34,7 +36,7 @@ export function rangesForInterest(interestMap: unknown, interest: unknown, durat
   const wanted = norm(interest);
   if (!wanted || !Array.isArray(interestMap)) return [];
   const raw = (interestMap as MappedSection[])
-    .filter((s) => s && norm(s.interest) === wanted)
+    .filter((s) => s && norm(interestLabel(s.interest)) === wanted)
     .map((s) => ({ start: Math.max(0, Number(s.start)), end: Math.min(duration > 0 ? duration : Infinity, Number(s.end)) }))
     .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start)
     .sort((a, b) => a.start - b.start);
