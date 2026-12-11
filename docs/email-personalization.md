@@ -20,9 +20,11 @@ save/lookup), `src/pages/WatchPage.jsx` (reads the query).
 
 ## Providers
 
-`emailProviders.json` has 101 providers: 15 checked against vendor docs, 86 imported from the upstream editor and marked `unverified`
-(shown under "More providers (not checked)" in the picker, ISC attribution in `THIRD_PARTY_NOTICES.md`). Each entry is
-`{ key, label, open, close, fields, tags?, custom, recipientId?, unverified? }`; a token without a built-in field becomes a custom field
+`emailProviders.json` has 99 providers: 15 checked by hand against vendor docs, 24 more verified against the vendor's own documentation
+(`source: "vendor-docs"`, each with a `docUrl`), and 60 imported from the upstream editor and still marked `unverified` because no usable
+public docs were found (shown under "More providers (not checked)" in the picker, ISC attribution in `THIRD_PARTY_NOTICES.md`). Two imported
+providers (Mad Mimi, Leanplum) were dropped because they are discontinued. Each entry is
+`{ key, label, open, close, fields, tags?, custom, recipientId?, unverified?, source?, docUrl? }`; a token without a built-in field becomes a custom field
 named by `custom` ({ case: upper | lower | snake | as-is, prefix, suffix }), and the panel tells the sender to create that field.
 Users can also define their own provider ("Custom"), saved in the browser.
 
@@ -113,8 +115,16 @@ For each provider you use:
 3. The name/company render (not the raw tag). Open the same link outside the email: no raw tag shows.
 4. With a recipient list uploaded: the link with only `?c=` shows the right name, and views appear per recipient in the Share panel.
 5. Unchecked (imported) providers: also confirm the tag syntax against the provider's docs.
+6. Vendor-docs providers were verified from documentation only, not by a live send. A real test send is still the final proof.
 
 ## OpenHiggsBolt
 
 OpenHiggsBolt has the Email tab but no public watch page. Point its "Video link" at a video published from this editor (the player here
 reads the token params), or set `NEXT_PUBLIC_PERSONALIZED_VIDEO_BASE_URL` to prefill it.
+
+## Decisions
+
+- **OpenHiggsBolt has no watch page of its own (final).** Its Email links point at a video published from remix-new-editor, or at
+  `NEXT_PUBLIC_PERSONALIZED_VIDEO_BASE_URL`. Revisit only if OpenHiggsBolt gets its own published-video store and player.
+- **No shared package (final).** The provider catalogue and link builder stay as two copies, guarded by
+  `scripts/check-email-providers-sync.mjs`. Revisit only if a separate repo for shared code is created.
