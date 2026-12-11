@@ -92,6 +92,7 @@
     "@eslint/compat": "^2.1.1",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@playwright/test": "^1.61.1",
     "@remotion/install-whisper-cpp": "4.0.540",
     "@testing-library/dom": "^10.4.2",

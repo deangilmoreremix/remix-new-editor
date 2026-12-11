@@ -86,6 +86,8 @@ export class TemplateThumbnailModal extends BaseModal {
     this.targetId = this.template?.id || options.studioId || 'studio';
     // Optional starting brief (e.g. the studio's current prompt or a GTM prompt).
     this.seedBrief = typeof options.brief === 'string' ? options.brief : '';
+    // Optional source video for the free designer's best-frame picker (studios with a video can pass it).
+    this.videoUrl = typeof options.videoUrl === 'string' ? options.videoUrl : '';
     this.saveNotice = '';
 
     this.thumbnailService = new ThumbnailService({
@@ -2148,6 +2150,8 @@ export class TemplateThumbnailModal extends BaseModal {
   _openPanel() {
     this._error = null;
     this.saveNotice = '';
+    this.savedFree = false;
+    this._freeProject = null;
     this.step = 'brief';
     this.brief = this.buildInitialBrief();
     this.candidates = [];
@@ -2241,6 +2245,7 @@ export class TemplateThumbnailModal extends BaseModal {
     subtitle.className = 'thumb-subtitle';
     subtitle.textContent = `Generate a custom thumbnail for your ${this.studioOutputType} using AI. Create, refine, and apply it before generation.`;
     this._panel.appendChild(subtitle);
+    this._subtitle = subtitle;
 
     // OpenAI key source indicator — tells the user which key will be used.
     // Surfaces both the static "do you have a personal key" state and the
@@ -2373,8 +2378,12 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   _renderStepIndicator() {
-    const steps = ['Brief', 'Generate', 'Refine', 'Text', 'Saved'];
-    const stepMap = { explore: 0, configure: 0, brief: 0, generate: 1, refine: 2, textoverlay: 3, saved: 4 };
+    // The free flow has no Generate / Refine / Text stages, so it shows its own three steps.
+    const freeFlow = this.step === 'free' || (this.step === 'saved' && this.savedFree);
+    const steps = freeFlow ? ['Brief', 'Design', 'Saved'] : ['Brief', 'Generate', 'Refine', 'Text', 'Saved'];
+    const stepMap = freeFlow
+      ? { free: 1, saved: 2 }
+      : { explore: 0, configure: 0, brief: 0, generate: 1, refine: 2, textoverlay: 3, saved: 4 };
     const currentIndex = stepMap[this.step] ?? 0;
 
     const indicator = document.createElement('div');
@@ -2533,6 +2542,9 @@ export class TemplateThumbnailModal extends BaseModal {
         break;
       case 'saved':
         main = this._renderSavedView();
+        break;
+      case 'free':
+        main = this._renderFreeView();
         break;
       default:
         main = this._renderBriefForm();
@@ -3041,7 +3053,110 @@ export class TemplateThumbnailModal extends BaseModal {
       container.appendChild(this._renderBrandKitSection());
     }
 
+    container.insertBefore(this._renderFreeEntry(), container.firstChild);
     return container;
+  }
+
+  // ── Free, in-browser designer (no AI credits) ────────────────────────────
+  /** The entry card on the first step: the same designer as Social Publishing, with the 30 personalized templates. */
+  _renderFreeEntry() {
+    const card = document.createElement('div');
+    card.className = 'form-section thumb-free-entry';
+    card.innerHTML = `
+      <label>Design it yourself — free</label>
+      <p class="thumb-section-hint" style="margin:0 0 8px;">Personalized templates, your video's best frames, a quality check and GIF export. Made in your browser, so no AI credits are used.</p>
+    `;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'thumb-action-btn thumb-action-primary thumb-free-open';
+    btn.setAttribute('data-action', 'open-free-designer');
+    btn.style.width = '100%';
+    btn.textContent = '🎨 Design with free templates';
+    btn.addEventListener('click', () => { this.step = 'free'; this._refreshPanel(); });
+    card.appendChild(btn);
+    return card;
+  }
+
+  _renderFreeView() {
+    const container = document.createElement('div');
+    container.className = 'thumb-free';
+    const host = document.createElement('div');
+    host.className = 'thumb-free-host';
+    host.setAttribute('data-thumb-free-host', '');
+    host.style.cssText = 'min-height:420px;';
+    container.appendChild(host);
+    return container;
+  }
+
+  /** Mounts the designer into the host just rendered. Called after the panel body is swapped in. */
+  async _mountFreeDesigner() {
+    const host = this._panel?.querySelector('[data-thumb-free-host]');
+    if (!host) return;
+    const token = (this._freeMountToken = (this._freeMountToken || 0) + 1);
+    try {
+      const { mountFreeThumbnailDesigner } = await import('./thumbnail-free/mountFreeThumbnailDesigner.jsx');
+      if (token !== this._freeMountToken || this.step !== 'free' || !host.isConnected) return; // moved on while loading
+      this._unmountFreeDesigner();
+      this._freeMount = mountFreeThumbnailDesigner(host, {
+        aspectRatio: this.controls.aspectRatio || this.defaultAspectRatio,
+        videoUrl: this.videoUrl || undefined,
+        headline: this.seedBrief && this.seedBrief.length <= 80 ? this.seedBrief : '',
+        initialProject: this._freeProject || null,
+        onDone: (result) => { this._freeProject = result.project || null; this._saveFreeThumbnail(result); },
+        onCancel: () => { this.step = 'brief'; this._refreshPanel(); },
+      });
+    } catch (err) {
+      this._error = `The free designer could not open (${err instanceof Error ? err.message : 'load failed'}). You can still generate with AI.`;
+      this.step = 'brief';
+      this._refreshPanel();
+    }
+  }
+
+  _unmountFreeDesigner() {
+    this._freeMountToken = (this._freeMountToken || 0) + 1; // cancels a mount still loading
+    if (this._freeMount) {
+      try { this._freeMount.unmount(); } catch { /* ignore */ }
+      this._freeMount = null;
+    }
+  }
+
+  /** Same save path as the AI thumbnails (Storage + library), so Done applies it to the studio the same way. */
+  async _saveFreeThumbnail(result) {
+    this.clearError();
+    this.isGenerating = true;
+    this.generationMessage = 'Saving thumbnail…';
+    this._refreshPanel();
+    const dataUrl = result?.dataUrl || '';
+    const b64 = dataUrl.split(',')[1] || '';
+    const format = /jpeg/.test(result?.type || '') ? 'jpeg' : /webp/.test(result?.type || '') ? 'webp' : 'png';
+    this.savedFree = true;
+    this._freeInfo = result?.width && result?.height ? `${result.width} × ${result.height} · ${format.toUpperCase()}` : '';
+    this.savedPromptUsed = 'Free thumbnail made in the browser';
+    this.revisedPrompt = '';
+    try {
+      if (!b64) throw new Error('The design could not be exported.');
+      const saved = await this.thumbnailService.saveToStorage({
+        imageB64: b64,
+        mime: result.type || 'image/png',
+        promptUsed: this.savedPromptUsed,
+        controls: { ...this.controls, outputFormat: format },
+      });
+      this.savedImageUrl = saved?.imageUrl || dataUrl;
+      this.saveNotice = saved?.imageUrl ? '' : 'Saved on this device only.';
+    } catch (err) {
+      // Same behaviour as the AI path: when the cloud save is unavailable, still hand the picture back to the studio.
+      const reason = err instanceof Error ? err.message : 'Save failed';
+      console.warn('[thumbnail] cloud save failed, applying locally:', reason);
+      this.savedImageUrl = dataUrl;
+      this.saveNotice = /auth/i.test(reason)
+        ? 'Saved on this device only — sign in to keep it in your library.'
+        : `Saved on this device only (cloud save failed: ${reason}).`;
+    }
+    this.completedAt = new Date().toISOString();
+    this.isGenerating = false;
+    this.step = dataUrl ? 'saved' : 'free';
+    if (!dataUrl) this._error = 'The design could not be exported.';
+    this._refreshPanel();
   }
 
   async _handleReferenceUpload(e) {
@@ -3581,7 +3696,13 @@ export class TemplateThumbnailModal extends BaseModal {
 
     const info = document.createElement('div');
     info.className = 'form-section';
-    info.innerHTML = `
+    info.innerHTML = this.savedFree ? `
+      <label>Status</label>
+      <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">
+        ✓ Made free in your browser — no AI credits used<br>
+        ${this._freeInfo ? `Size: ${this.escapeHtml(this._freeInfo)}` : `Platform: ${this.getPlatformLabel()}`}
+      </p>
+    ` : `
       <label>Status</label>
       <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">
         ✓ Thumbnail generated in ${this.generationTime}s<br>
@@ -3744,6 +3865,7 @@ export class TemplateThumbnailModal extends BaseModal {
 
   async _goGenerate() {
     if (this._isGeneratingVideo) return;
+    this.savedFree = false;
     this._isGeneratingVideo = true;
     const startTime = performance.now();
     try {
@@ -3976,6 +4098,8 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   _goClear() {
+    this.savedFree = false;
+    this._freeProject = null;
     this.onClear();
     this.savedImageUrl = '';
     this.savedPromptUsed = '';
@@ -4076,11 +4200,23 @@ export class TemplateThumbnailModal extends BaseModal {
       applyBtn.textContent = '✍️ Apply & Save';
       applyBtn.addEventListener('click', () => this._applyTextOverlay());
       footer.appendChild(applyBtn);
+    } else if (this.step === 'free') {
+      const backBtn = document.createElement('button');
+      backBtn.className = 'thumb-action-btn thumb-action-secondary';
+      backBtn.textContent = '← Back';
+      backBtn.addEventListener('click', () => { this.step = 'brief'; this._refreshPanel(); });
+      footer.appendChild(backBtn);
+
+      const note = document.createElement('span');
+      note.className = 'thumb-footer-status';
+      note.style.cssText = 'font-size:12px;color:var(--text-secondary);font-style:italic;';
+      note.textContent = 'Free: made in your browser. Use the designer’s button to save it to this studio.';
+      footer.appendChild(note);
     } else if (this.step === 'saved') {
       const backBtn = document.createElement('button');
       backBtn.className = 'thumb-action-btn thumb-action-secondary';
       backBtn.textContent = '← Back';
-      backBtn.addEventListener('click', () => { this.step = 'generate'; this._refreshPanel(); });
+      backBtn.addEventListener('click', () => { this.step = this.savedFree ? 'free' : 'generate'; this._refreshPanel(); });
       footer.appendChild(backBtn);
 
       const clearBtn = document.createElement('button');
@@ -4122,6 +4258,17 @@ export class TemplateThumbnailModal extends BaseModal {
     this._configuratorInstance = null;
     // Replace the body inside its scroll wrapper.
     const newBody = this._renderPanelBody();
+    // An unrelated refresh (dismissing an error, a reference upload finishing) must not remount the free designer:
+    // it would restart from the last exported project and drop unexported edits. Carry the live host across instead.
+    let keptFreeHost = null;
+    if (this.step === 'free' && !this.isGenerating && this._freeMount) {
+      const liveHost = this._panel.querySelector('[data-thumb-free-host]');
+      const freshHost = newBody.querySelector('[data-thumb-free-host]');
+      if (liveHost && freshHost) {
+        freshHost.replaceWith(liveHost);
+        keptFreeHost = liveHost;
+      }
+    }
     const bodyWrap = this._bodyWrap || this._panel.querySelector('.thumb-panel-body');
     if (bodyWrap) {
       bodyWrap.innerHTML = '';
@@ -4155,9 +4302,26 @@ export class TemplateThumbnailModal extends BaseModal {
     } else if (this.step === 'configure') {
       this._mountConfiguratorInstance();
     }
+
+    // The AI wording and the OpenAI key badge describe the paid path only; the free flow says what it is instead.
+    const freeFlow = this.step === 'free' || (this.step === 'saved' && this.savedFree);
+    if (this._subtitle) {
+      this._subtitle.textContent = freeFlow
+        ? 'Design a thumbnail right here in your browser. It is free and uses no AI credits.'
+        : `Generate a custom thumbnail for your ${this.studioOutputType} using AI. Create, refine, and apply it before generation.`;
+    }
+    if (this._keyBadge) this._keyBadge.hidden = freeFlow;
+
+    // The free designer is a React tree inside the body: mount it when its step is shown, release it otherwise.
+    if (this.step === 'free' && !this.isGenerating) {
+      if (!(keptFreeHost && this._freeMount)) this._mountFreeDesigner();
+    } else {
+      this._unmountFreeDesigner();
+    }
   }
 
   _panelClose() {
+    this._unmountFreeDesigner();
     if (this._boundKeydown) {
       document.removeEventListener('keydown', this._boundKeydown);
       this._boundKeydown = null;
@@ -4188,6 +4352,7 @@ export class TemplateThumbnailModal extends BaseModal {
   }
 
   destroy() {
+    this._unmountFreeDesigner();
     if (this._boundKeydown) {
       document.removeEventListener('keydown', this._boundKeydown);
       this._boundKeydown = null;

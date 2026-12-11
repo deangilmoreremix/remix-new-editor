@@ -37,6 +37,10 @@ export function thumbSettings(t = {}) {
   const play = t.play || {};
   return {
     type: t.type === 'static' ? 'static' : 'gif',
+    // One of the 30 template styles (personalized thumbnail engine), or '' for the classic look.
+    template: /^[a-z0-9-]{1,40}$/.test(t.template || '') ? t.template : '',
+    // An optional second look to compare against (A/B): prospects are split between the two by a fixed rule.
+    abTemplate: /^[a-z0-9-]{1,40}$/.test(t.abTemplate || '') ? t.abTemplate : '',
     start: Math.max(0, Number(t.start) || 0),
     // What is behind the camera bubble: 'auto' (as in the video: their website when it uses one), 'video'
     // (just your recording, full frame) or 'image' (your own picture, `image`, behind the bubble).
@@ -304,12 +308,12 @@ export function _setGifWorker(client) { gifWorker = client; }
  * `maxBytes` it is made again at 8 frames a second, then with 128 colours, so email apps can show it.
  * Runs in a worker where possible, else here; `signal` stops it.
  */
-export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes = GIF_MAX_BYTES, signal } = {}) {
+export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes = GIF_MAX_BYTES, signal, colors = 256 } = {}) {
   const client = await gifClient();
   if (client) {
     try {
       // Frames are copied (not transferred) so the inline fallback below still has them.
-      const bytes = await client.run('gif', { frames, width, height, fps, maxBytes }, { signal });
+      const bytes = await client.run('gif', { frames, width, height, fps, maxBytes, colors }, { signal });
       return new Blob([bytes], { type: 'image/gif' });
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
@@ -317,7 +321,7 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
     }
   }
   const { encodeGifBytes } = await import('./gifEncode.js');
-  const bytes = await encodeGifBytes(frames, width, height, fps, { maxBytes });
+  const bytes = await encodeGifBytes(frames, width, height, fps, { maxBytes, colors });
   return new Blob([bytes], { type: 'image/gif' });
 }
 
@@ -329,14 +333,24 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
  * One contact's thumbnail(s). For a GIF also the first frame as a JPEG (`still`), for Outlook on Windows, which
  * shows only a GIF's first frame. Returns { main, still } (still is null for a still thumbnail).
  */
-export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal }) {
-  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal });
+export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
+  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
   if (settings.type === 'static') return { main, still: null };
-  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds });
+  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact });
   return { main, still };
 }
 
-export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal }) {
+/** Runs `load` once and keeps the result, but never keeps a failure: the next call tries again. */
+export const loadOnce = (load) => {
+  let p = null;
+  return () => { p = p || Promise.resolve().then(load).catch((err) => { p = null; throw err; }); return p; };
+};
+
+/** The template engine, loaded only when a template look is chosen. A failed load is retried on the next call, so one network blip does not break template looks until a reload. */
+export const templateBridge = loadOnce(() => import('../../features/personalization/components/social-publishing/thumbnail/designer/personalized/index.ts'));
+
+export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null }) {
+  if (settings.template && contact) return renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact });
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
@@ -356,5 +370,28 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
     draw(f, frames.length > 1 ? i / (frames.length - 1) : 0);
     return ctx.getImageData(0, 0, width, height).data;
   });
+  return encodeGif(rgba, width, height, GIF_FPS, { signal });
+}
+
+/** The same output as renderThumbnail (a JPEG still or a GIF) drawn with one of the 30 templates. */
+async function renderTemplateThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact }) {
+  const B = await templateBridge();
+  await B.ensureTemplateFonts?.(); // stills and GIFs use the same display fonts as the preview
+  const [site, logo] = await Promise.all([
+    siteUrl ? loadImage(siteUrl).catch(() => null) : null,
+    settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
+  ]);
+  const still = settings.type === 'static';
+  const width = still ? THUMB_W : GIF_W;
+  const height = still ? THUMB_H : GIF_H;
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: !still });
+  const input = { templateId: settings.template, contact, headline: text || '', site, logo, width, height, durationSeconds: settings.duration?.show ? seconds : 0, showPlay: settings.play?.show !== false };
+  if (still) {
+    B.drawOutreachTemplate(ctx, { ...input, frame: frames[0] }, 0);
+    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));
+  }
+  const rgba = B.outreachGifFrames(input, frames, (w, h) => ({ ctx, read: () => ctx.getImageData(0, 0, w, h).data }));
   return encodeGif(rgba, width, height, GIF_FPS, { signal });
 }

@@ -8,7 +8,7 @@
 
 export type LayerKind = 'image' | 'text' | 'shape'
 export type ImageRole = 'subject' | 'logo' | 'photo' | 'screenshot'
-export type ShapeType = 'arrow' | 'circle' | 'rect' | 'badge' | 'divider'
+export type ShapeType = 'arrow' | 'circle' | 'rect' | 'badge' | 'divider' | 'burst'
 export type TextAlign = 'left' | 'center' | 'right'
 
 interface LayerBase {
@@ -35,6 +35,16 @@ export interface ImageLayer extends LayerBase {
   naturalH: number
   /** Optional outline or glow around the (cut-out) subject. */
   outline: 'none' | 'white' | 'glow'
+  /** Optional frame shape (default: none). A circle makes a presenter bubble; rounded softens a screenshot. */
+  mask?: 'rect' | 'rounded' | 'circle'
+  /** Optional drop shadow under the picture or cut-out. */
+  shadow?: TextShadow | null
+  /** Optional border along the frame edge. */
+  border?: { color: string; width: number } | null
+  /** Which part of a cropped (cover) picture stays in view: 0 = left/top edge, 0.5 = centre (default), 1 = right/bottom. A face-friendly crop keeps y near 0.25. */
+  focus?: { x: number; y: number } | null
+  /** Optional picture adjustments (100 = unchanged; blur in pixels). */
+  adjust?: { brightness: number; contrast: number; saturation: number; blur: number } | null
 }
 
 export interface TextShadow {
@@ -71,6 +81,14 @@ export interface ShapeLayer extends LayerBase {
   strokeWidth: number
   /** Badge label (e.g. "NEW", "BEFORE"). */
   label: string
+  /** Optional gradient fill (replaces `fill`). `radial` fades from the centre out. Angle: 0 = left to right, 90 = top to bottom. */
+  gradient?: { from: string; to: string; angle: number; radial?: boolean } | null
+  /** Optional drop shadow under the shape. */
+  shadow?: TextShadow | null
+  /** Corner roundness of a box, as a fraction of its shorter side (0 to 0.5). Default 0.12. */
+  radius?: number
+  /** Colour of a badge's label text (default white). */
+  labelColor?: string
 }
 
 export type Layer = ImageLayer | TextLayer | ShapeLayer
@@ -119,7 +137,7 @@ export function createProject(width: number, height: number, background?: Partia
   return { version: 1, width, height, background: { ...defaultBackground(), ...background }, layers: [] }
 }
 
-const SHAPES: string[] = ['arrow', 'circle', 'rect', 'badge', 'divider']
+const SHAPES: string[] = ['arrow', 'circle', 'rect', 'badge', 'divider', 'burst']
 const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n)
 const isStr = (s: unknown) => typeof s === 'string'
 
@@ -204,7 +222,7 @@ export function makeImageLayer(project: DesignProject, src: string, naturalW: nu
 
 export function makeShapeLayer(project: DesignProject, shape: ShapeType): ShapeLayer {
   const s = Math.round(project.height * 0.2)
-  const dims: Record<ShapeType, [number, number]> = { arrow: [s * 1.4, s], circle: [s, s], rect: [s * 1.6, s], badge: [s * 1.6, s * 0.6], divider: [project.width * 0.4, Math.max(4, Math.round(project.height * 0.01))] }
+  const dims: Record<ShapeType, [number, number]> = { burst: [s * 1.2, s * 1.2], arrow: [s * 1.4, s], circle: [s, s], rect: [s * 1.6, s], badge: [s * 1.6, s * 0.6], divider: [project.width * 0.4, Math.max(4, Math.round(project.height * 0.01))] }
   const [w, h] = dims[shape].map(Math.round) as [number, number]
   return {
     ...base('shape', shape[0].toUpperCase() + shape.slice(1), Math.round((project.width - w) / 2), Math.round((project.height - h) / 2), w, h),
@@ -394,12 +412,84 @@ export function contrastRatio(a: string, b: string): number | null {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
 }
 
-/** Text sits on the solid/gradient background or its own box. For picture backgrounds colour contrast is unknown. */
+type Rgba = [number, number, number, number]
+/** #hex, rgb() or rgba() as numbers; null for anything else (names, var(), gradients). */
+function parseCss(css: string | undefined): Rgba | null {
+  if (!css) return null
+  const c = css.trim()
+  const hx = hexToRgb(c)
+  if (hx) return [hx[0], hx[1], hx[2], 1]
+  const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)$/i.exec(c)
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null
+}
+const toHex = ([r, g, b]: [number, number, number]) => `#${[r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`
+const over = (top: Rgba, a: number, base: [number, number, number]): [number, number, number] => {
+  const t = top[3] * a
+  return [top[0] * t + base[0] * (1 - t), top[1] * t + base[1] * (1 - t), top[2] * t + base[2] * (1 - t)]
+}
+
+/**
+ * What a text layer really sits on: the page, then every card, panel or tint drawn under it, blended in order.
+ * A gradient gives two possible colours (its two ends). A picture under the text means the colour is unknown, so
+ * nothing is judged. Text with its own box is judged against the box.
+ */
 function backgroundSamples(p: DesignProject, l: TextLayer): string[] {
   if (l.box) return [l.box.color]
-  if (p.background.mode === 'solid') return [p.background.color]
-  if (p.background.mode === 'gradient') return [p.background.from, p.background.to]
-  return []
+  let bases: Array<[number, number, number]>
+  if (p.background.mode === 'solid') { const c = parseCss(p.background.color); bases = c ? [[c[0], c[1], c[2]]] : [] }
+  else if (p.background.mode === 'gradient') bases = [p.background.from, p.background.to].map(parseCss).filter((c): c is Rgba => !!c).map((c) => [c[0], c[1], c[2]] as [number, number, number])
+  else return []
+  if (!bases.length) return []
+  const cx = l.x + l.w / 2
+  const cy = l.y + l.h / 2
+  const at = p.layers.indexOf(l)
+  for (const u of p.layers.slice(0, at < 0 ? p.layers.length : at)) {
+    if (u.hidden || u.opacity <= 0.02) continue
+    if (cx < u.x || cx > u.x + u.w || cy < u.y || cy > u.y + u.h) continue
+    if (u.kind === 'image') return []
+    if (u.kind !== 'shape') continue
+    const stops = (u.gradient ? [u.gradient.from, u.gradient.to] : [u.fill]).map(parseCss)
+    if (stops.some((c) => !c)) continue
+    const cs = stops as Rgba[]
+    if (cs.every((c) => c[3] * u.opacity < 0.02)) continue
+    const blended = bases.flatMap((b) => cs.map((c) => over(c, u.opacity, b)))
+    // Only a shape that covers the whole text box hides what is behind it; a partial or uncertain cover keeps both as possible backgrounds.
+    bases = coversText(u, l) ? blended : [...bases, ...blended]
+    bases = limitSamples(bases)
+  }
+  return bases.map(toHex)
+}
+
+/** True when the shape certainly covers every corner of the text box (circles and rotated shapes are tested exactly). */
+function coversText(u: ShapeLayer, l: TextLayer): boolean {
+  const cx = u.x + u.w / 2
+  const cy = u.y + u.h / 2
+  const a = -toRad(u.rotation || 0)
+  // The text is rotated about its own centre, so its corners move before they are tested against the shape.
+  const tcx = l.x + l.w / 2
+  const tcy = l.y + l.h / 2
+  const tr = toRad(l.rotation || 0)
+  const rot = ([px, py]: [number, number]): [number, number] => [tcx + (px - tcx) * Math.cos(tr) - (py - tcy) * Math.sin(tr), tcy + (px - tcx) * Math.sin(tr) + (py - tcy) * Math.cos(tr)]
+  // Only rectangles and circles are known exactly; any other shape (burst, star…) does not paint its whole box, so it is never taken as a full cover.
+  if (u.shape !== 'circle' && u.shape !== 'rect') return false
+  const corners = ([[l.x, l.y], [l.x + l.w, l.y], [l.x, l.y + l.h], [l.x + l.w, l.y + l.h]] as Array<[number, number]>).map(rot)
+  return corners.every(([px, py]) => {
+    const dx = px - cx
+    const dy = py - cy
+    const lx = dx * Math.cos(a) - dy * Math.sin(a)
+    const ly = dx * Math.sin(a) + dy * Math.cos(a)
+    if (u.shape === 'circle') return (lx / (u.w / 2)) ** 2 + (ly / (u.h / 2)) ** 2 <= 1
+    return Math.abs(lx) <= u.w / 2 && Math.abs(ly) <= u.h / 2
+  })
+}
+
+/** Keeps the possible backgrounds from multiplying without bound, spread across the brightness range so no middle tone is dropped. */
+function limitSamples(bases: Array<[number, number, number]>): Array<[number, number, number]> {
+  const seen = new Set<string>()
+  const uniq = bases.filter((b) => { const k = b.map(Math.round).join(','); if (seen.has(k)) return false; seen.add(k); return true })
+  if (uniq.length <= 64) return uniq
+  const by = [...uniq].sort((x, y) => luminance(x) - luminance(y))
+  return Array.from({ length: 64 }, (_, i) => by[Math.round((i * (by.length - 1)) / 63)])
 }
 
 // ---------------------------------------------------------------- platform safe zones

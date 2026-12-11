@@ -1,4 +1,5 @@
 import type { Mask } from './maskMath'
+import { blockMediaPipeTelemetry } from '../../localAI/mediapipeTelemetry'
 
 /**
  * Turns one image into a presenter mask. The real implementation is MediaPipe's Image Segmenter (selfie model),
@@ -14,6 +15,7 @@ export const MEDIAPIPE_WASM_PATH = '/mediapipe/wasm'
 export const MEDIAPIPE_MODEL_PATH = '/mediapipe/selfie_segmenter.tflite'
 
 export async function createMediaPipeSegmenter(): Promise<Segmenter> {
+  blockMediaPipeTelemetry()
   const { FilesetResolver, ImageSegmenter } = await import('@mediapipe/tasks-vision')
   const fileset = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_PATH)
   const segmenter = await ImageSegmenter.createFromOptions(fileset, {
