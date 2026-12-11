@@ -71,7 +71,7 @@ export function industryOf(raw: string): Industry {
   if (has('fitness', 'gym', 'trainer', 'yoga', 'crossfit')) return 'fitness'
   if (has('salon', 'beauty', 'spa', 'wellness', 'barber', 'nail')) return 'beauty'
   if (has('dental', 'dentist', 'law', 'attorney', 'account', 'clinic', 'medical', 'consult', 'insurance', 'professional')) return 'professional'
-  if (has('ecommerce', 'e-commerce', 'shop', 'store', 'retail', 'boutique')) return 'ecommerce'
+  if (has('ecommerce', 'e-commerce', 'e commerce', 'shop', 'store', 'retail', 'boutique')) return 'ecommerce'
   if (has('agency', 'marketing', 'seo', 'design studio', 'advertising')) return 'agency'
   return 'general'
 }

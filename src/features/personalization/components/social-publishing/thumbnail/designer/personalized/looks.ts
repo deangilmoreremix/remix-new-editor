@@ -199,7 +199,7 @@ LOOKS['personal-greeting'] = (c) => {
   // on square and tall canvases the presenter circle sits closer to the board, so the writing gets a narrower column
   const tw = c.W / c.H > 1.2 ? 0.86 : c.tall ? 0.58 : 0.68
   const hs = Math.round(S.h * (c.tall ? 0.2 : 0.21))
-  c.label(c.headline, R_(board.x + board.w * 0.07, board.y + board.h * 0.12, board.w * tw, board.h * 0.5), { rotation: -3, color: '#1e3a8a', font: 'marker', size: hs, align: 'left', strokeWidth: 0, shadow: null, lineHeight: 1.1 })
+  c.label(c.headline, R_(board.x + board.w * 0.07, board.y + board.h * 0.12, board.w * tw, board.h * 0.5), { name: 'Headline', rotation: -3, color: '#1e3a8a', font: 'marker', size: hs, align: 'left', strokeWidth: 0, shadow: null, lineHeight: 1.1 })
   c.rect({ ...R_(board.x + board.w * 0.08, board.y + board.h * 0.66, board.w * 0.5, Math.max(6, S.h * 0.014)), rotation: -3 }, { fill: c.accent, radius: 0.5, name: 'Marker underline' })
   c.label(c.subtitle, R_(board.x + board.w * 0.07, board.y + board.h * 0.72, board.w * tw, board.h * 0.16), { rotation: -3, color: '#be185d', font: 'hand', size: Math.round(S.h * 0.085), align: 'left', fontWeight: 700, strokeWidth: 0, shadow: null })
   c.burst(board.x + board.w * 0.9, board.y + board.h * 0.12, S.h * 0.1, { fill: c.accent, name: 'Doodle star' })

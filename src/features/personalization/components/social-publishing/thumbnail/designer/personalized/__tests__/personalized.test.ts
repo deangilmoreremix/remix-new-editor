@@ -319,6 +319,21 @@ describe('review fixes', () => {
     expect(industryOf('Real_Estate agency')).toBe('real-estate')
     expect(industryOf('real estate')).toBe('real-estate')
   })
+  it('still recognises e-commerce after the hyphen is normalised', async () => {
+    const { industryOf } = await import('../data')
+    expect(industryOf('e-commerce')).toBe('ecommerce')
+    expect(industryOf('E-Commerce store')).toBe('ecommerce')
+    expect(industryOf('ecommerce')).toBe('ecommerce')
+  })
+  it('personal-greeting: the greeting headline keeps the Headline identity so its GIF motion works', () => {
+    const tpl = TEMPLATES.find((t) => t.id === 'personal-greeting')!
+    const c = compileThumbnail(tpl, real({ presenterUrl: 'https://x/p.png' }), { width: 600, height: 338, measure })
+    const heads = c.project.layers.filter((l) => l.kind === 'text' && l.name === 'Headline')
+    expect(heads.length).toBeGreaterThan(0)
+    const frames = animationFrames(c, 12)
+    const opacityAt = (i: number) => (frames[i].layers.find((l) => l.kind === 'text' && l.name === 'Headline') as any).opacity
+    expect(opacityAt(6)).toBeLessThan(opacityAt(0))
+  })
   it('does not score the export category when there is nothing to measure it against', () => {
     const project = compileThumbnail(TEMPLATES[0], real(), { width: 600, height: 338, measure }).project
     const bare = checkQuality({ project, measure }).categories.find((c) => c.id === 'export')

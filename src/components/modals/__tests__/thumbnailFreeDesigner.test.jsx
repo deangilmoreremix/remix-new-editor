@@ -51,6 +51,25 @@ describe('Thumbnail Studio: free designer', () => {
     expect(document.querySelector('[data-thumb-free-host]')).toBeNull();
   }, 20000);
 
+  it('an unrelated panel refresh keeps the live designer (and its unexported edits) mounted', async () => {
+    modal = makeModal();
+    modal.open();
+    document.querySelector('[data-action="open-free-designer"]').click();
+    for (let i = 0; i < 60 && !document.querySelector('[data-thumb-free-host] button'); i++) await flush(50);
+    const hostBefore = document.querySelector('[data-thumb-free-host]');
+    const mountBefore = modal._freeMount;
+    expect(hostBefore && mountBefore).toBeTruthy();
+    modal._refreshPanel(); // what dismissing an error banner or a finished reference upload does
+    await flush(100);
+    expect(document.querySelector('[data-thumb-free-host]')).toBe(hostBefore);
+    expect(modal._freeMount).toBe(mountBefore);
+    expect(hostBefore.textContent).toContain('Personalize');
+    // leaving the free step still releases it
+    modal.step = 'brief';
+    modal._refreshPanel();
+    expect(modal._freeMount).toBeNull();
+  }, 20000);
+
   it('saves a free design through the same service as AI thumbnails, then applies it', async () => {
     const onApply = vi.fn();
     modal = makeModal({ onApply });

@@ -4258,6 +4258,17 @@ export class TemplateThumbnailModal extends BaseModal {
     this._configuratorInstance = null;
     // Replace the body inside its scroll wrapper.
     const newBody = this._renderPanelBody();
+    // An unrelated refresh (dismissing an error, a reference upload finishing) must not remount the free designer:
+    // it would restart from the last exported project and drop unexported edits. Carry the live host across instead.
+    let keptFreeHost = null;
+    if (this.step === 'free' && !this.isGenerating && this._freeMount) {
+      const liveHost = this._panel.querySelector('[data-thumb-free-host]');
+      const freshHost = newBody.querySelector('[data-thumb-free-host]');
+      if (liveHost && freshHost) {
+        freshHost.replaceWith(liveHost);
+        keptFreeHost = liveHost;
+      }
+    }
     const bodyWrap = this._bodyWrap || this._panel.querySelector('.thumb-panel-body');
     if (bodyWrap) {
       bodyWrap.innerHTML = '';
@@ -4303,7 +4314,7 @@ export class TemplateThumbnailModal extends BaseModal {
 
     // The free designer is a React tree inside the body: mount it when its step is shown, release it otherwise.
     if (this.step === 'free' && !this.isGenerating) {
-      this._mountFreeDesigner();
+      if (!(keptFreeHost && this._freeMount)) this._mountFreeDesigner();
     } else {
       this._unmountFreeDesigner();
     }
