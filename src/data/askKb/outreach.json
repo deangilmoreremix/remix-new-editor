@@ -87,7 +87,8 @@
     "Follow my face: the crop glides to keep you in a tall or square picture as you move, optionally keeping your hands in and zooming in when you sit back. Thumbnails can be cropped around your face from a moment the check liked.",
     "Presenter help while recording (optional, off until you turn it on): live coaching hints when your face leaves the picture or the camera is badly placed, and hand-gesture controls with a hold bar. Open palm pauses or resumes, Thumbs up marks a good moment, Thumbs down marks a moment to cut, Closed fist stops, Victory starts a countdown, a finger pointing up moves the teleprompter on, and I love you is yours to set. A gesture only counts after you hold it for about a second (a bit over two for Stop). Marks appear in the Cut tool.",
     "Thumbnail fonts: a font every computer has, or one of 46 listed Google Fonts, can be used on the thumbnail text. A business's own custom font is shown by name only.",
-    "A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them."
+    "A Video Page for one prospect: from the Research card, make a draft page from what was found about them and the pictures you chose, with their own video. Publish it in Video Pages, press Check, and their personal link replaces the campaign link for them.",
+    "Research saved to your account: business profiles and each prospect’s approvals are kept in your account as well as this browser, with a status line on the Research card. If another device saved a prospect first, that version is kept and you are told."
   ],
   "featureExplanations": [
     {
@@ -592,7 +593,8 @@
     "QR codes and the share pack need secure (https) links.",
     "Research only finds what the prospect publishes on the pages scanned; some businesses publish little. Where the scan cannot tell, an idea says \"not checked\".",
     "Deep scans need the shared discovery worker. Where it is not configured the quick scan is used and the card says so; quick scans find no contact details.",
-    "Partly built: the page drawn for each prospect (colour, logo, galleries, background, introduction, proposal, offer) shows on the video watch page when the prospect opens their own link and the settings are on; fonts and testimonials are shown on the research card but not applied anywhere, and the Find My Brand screen is unchanged. Everything is tested in a simulated browser, not yet live."
+    "Partly built: the page drawn for each prospect (colour, logo, galleries, background, introduction, proposal, offer) shows on the video watch page when the prospect opens their own link and the settings are on; fonts and testimonials are shown on the research card but not applied anywhere, and the Find My Brand screen is unchanged. Everything is tested in a simulated browser, not yet live.",
+    "Prospect research is saved to your account, but the campaign draft (contacts, recording, settings) is kept in this browser, so another device sees a campaign’s approvals only when it has the same campaign."
   ],
   "limitationDetails": [
     {
@@ -679,6 +681,10 @@
     {
       "question": "Does the app publish a prospect’s page for me?",
       "answer": "No. It makes a draft. You review it and publish it in Video Pages, then press Check if published to bring their link back."
+    },
+    {
+      "question": "Is my prospect research saved to my account?",
+      "answer": "Yes when you are signed in: business profiles (shared by every campaign) and each prospect’s approvals are saved a few seconds after a change. A device that opens the same campaign brings them back. If the same prospect was changed on two devices, the version saved first is kept and the Research card says so. Contact lists and drafts themselves are still saved in this browser."
     }
   ],
   "glossary": [
@@ -731,7 +737,9 @@
     "src/components/outreach/ScenesPanel.js",
     "src/lib/outreach/scenes.js",
     "src/lib/outreach/pageProfile.js",
-    "src/lib/outreach/prospectPage.js"
+    "src/lib/outreach/prospectPage.js",
+    "src/lib/outreach/research/cloudSync.js",
+    "supabase/migrations/20261211100000_outreach_research_sync.sql"
   ],
   "verification": {
     "status": "code-review",

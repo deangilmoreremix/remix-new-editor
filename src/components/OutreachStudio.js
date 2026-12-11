@@ -32,6 +32,8 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { createResearchStore } from '../lib/outreach/research/store.js';
+import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
 import { createPresenterCheck, arrowGlyph } from './outreach/PresenterCheck.js';
 import { cleanTrack } from '../lib/outreach/reframe.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
@@ -235,6 +237,7 @@ export function OutreachStudio() {
     draft.edit = { ...edit, before: null, after: null }; saveDraft(draft); if (draft.campaign) saveToLibrary(draft);
     guard.saved();
     backupSoon();
+    syncSoon();
   };
   // A second copy of the draft in this browser's IndexedDB (src/lib/outreach/draftBackup.js), local to this device.
   let backupTimer = null;
@@ -243,6 +246,33 @@ export function OutreachStudio() {
   const backupSoon = () => {
     clearTimeout(backupTimer);
     backupTimer = setTimeout(() => { import('../lib/outreach/draftBackup.js').then((m) => m.backupDraft(draft)).catch(() => {}); }, 1500);
+  };
+  // Saving research to the account: a few seconds after the last change, and once when the studio opens. A failure only changes the status line; nothing is lost locally.
+  let syncTimer = null; let syncing = false;
+  const applySynced = (r) => {
+    if (r.taken?.research && Object.keys(r.taken.research).length) draft.research = { ...draft.research, ...Object.fromEntries(Object.entries(r.taken.research).map(([k, v]) => [k, { ...(draft.research[k] || {}), ...v }])) };
+    if (r.taken?.prospectPages && Object.keys(r.taken.prospectPages).length) draft.prospectPages = { ...draft.prospectPages, ...r.taken.prospectPages };
+  };
+  async function syncNow({ pull = false } = {}) {
+    if (syncing || !globalThis.window?.Clerk?.user) return;
+    syncing = true;
+    try {
+      if (!draft.syncId) draft.syncId = `c${Math.random().toString(36).slice(2, 12)}${Date.now().toString(36)}`.slice(0, 40);
+      if (pull) {
+        await cloud.pullProfiles(researchStore);
+        const got = await cloud.pullApprovals(draft.syncId, { research: draft.research, prospectPages: draft.prospectPages, revisions: draft.syncRevisions });
+        draft.research = got.research; draft.prospectPages = got.prospectPages; draft.syncRevisions = got.revisions;
+      }
+      await cloud.pushProfiles(researchStore);
+      const r = await cloud.pushApprovals(draft.syncId, { research: draft.research, prospectPages: draft.prospectPages, revisions: draft.syncRevisions });
+      draft.syncRevisions = r.revisions; applySynced(r);
+      saveDraft(draft); // saved directly, not through persist, so a sync never schedules another sync
+    } catch { /* the status line already says what failed */ }
+    finally { syncing = false; if (!busy) render(); }
+  }
+  const syncSoon = () => {
+    if (!Object.keys(draft.research || {}).length || !globalThis.window?.Clerk?.user) return;
+    clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(), 3000);
   };
   // Load the draft another tab saved (without saving it back).
   const adoptDraft = (fresh) => {
@@ -262,7 +292,11 @@ export function OutreachStudio() {
     },
   });
   // Prospect research (Research card on the Prospects step): reads each prospect's own website through the same discovery service as the personalization modal.
+  // The account keeps the authoritative copy of research (supabase/migrations/20261211100000_outreach_research_sync.sql); the browser is a fast local cache.
+  const researchStore = createResearchStore();
+  const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
   const research = createResearchPanel({
+    store: researchStore, syncNote: () => cloud.status().message,
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
     // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
     // A Video Page for one prospect (their research, the campaign's personal player as its video). Always a draft; the person publishes it in Video Pages.
@@ -285,8 +319,9 @@ export function OutreachStudio() {
     },
   });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
-  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => pushCardHandle?.destroy?.()];
+  const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => clearTimeout(syncTimer), () => pushCardHandle?.destroy?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
+  setTimeout(() => syncNow({ pull: true }), 0); // bring the account's saved research onto this device (does nothing when signed out)
 
   // "Talk live" (src/lib/outreach/liveCall.js): while "Available for live calls" is on, this tab answers
   // calls from the pages of campaigns that allow them. Only the editing tab answers.

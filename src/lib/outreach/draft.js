@@ -97,6 +97,8 @@ export function defaultDraft() {
     research: {},
     // A prospect's own Video Page, made from their approved research: { [contact id]: { id, url, link, published, at } } (prospectPage.js). A draft until you publish it.
     prospectPages: {},
+    // Saving research to the account (research/cloudSync.js): this campaign's id there, and the revision each prospect was last saved at.
+    syncId: '', syncRevisions: {},
     // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
     scenes: normalizeScenes({}), pageSettings: normalizePage({}), pageProfiles: [], brandProfiles: [],
     email: { ...DEFAULT_EMAIL },
@@ -123,6 +125,16 @@ export function defaultDraft() {
 }
 
 /** The saved draft merged over defaults, so older or partial drafts still load. */
+/** What this device last saw of the account's copy of each prospect: { [contact id]: { rev, hash } }. */
+export function cleanSyncRevisions(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out = {};
+  for (const [cid, r] of Object.entries(v).slice(0, 5000)) {
+    if (/^[A-Za-z0-9_-]{1,80}$/.test(cid) && r && Number.isInteger(r.rev) && r.rev >= 1 && typeof r.hash === 'string' && r.hash.length <= 20000) out[cid] = { rev: r.rev, hash: r.hash };
+  }
+  return out;
+}
+
 /** The saved per-prospect pages, kept only when each has a page id and an https address; at most 2000. */
 export function cleanProspectPages(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
@@ -156,6 +168,8 @@ export function loadDraft(storage = globalThis.localStorage) {
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
       research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       prospectPages: cleanProspectPages(saved.prospectPages),
+      syncId: /^[A-Za-z0-9_-]{4,64}$/.test(String(saved.syncId || '')) ? String(saved.syncId) : '',
+      syncRevisions: cleanSyncRevisions(saved.syncRevisions),
       scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
       pageProfiles: Array.isArray(saved.pageProfiles) ? saved.pageProfiles.filter((p) => p && typeof p.name === 'string').slice(0, 30) : [],
       brandProfiles: Array.isArray(saved.brandProfiles) ? saved.brandProfiles.filter((p) => p && typeof p.name === 'string' && p.values && typeof p.values === 'object').slice(0, 30) : [],

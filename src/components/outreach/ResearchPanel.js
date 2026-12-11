@@ -40,7 +40,7 @@ const STATUS_TEXT = { idle: 'Not researched', queued: 'Waiting', running: 'Readi
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el:Function,button:Function,card:Function,field:Function,textInput:Function},
  *           client?:object, store?:object, now?:()=>number }} ctx
  */
-export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now(), makeBrandCard = null, savePage = null, checkPage = null }) {
+export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now(), makeBrandCard = null, savePage = null, checkPage = null, syncNote = null }) {
   const { el, button, card, field, textInput } = ui;
   const selected = new Set();
   const state = { finding: {}, found: {}, drafts: false, intro: false, refresh: false, filter: {}, depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
@@ -371,6 +371,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const d = draft(); const contacts = d.contacts || [];
     const root = card('Research prospects', 'Read each prospect’s own website, see what was found and where, and approve what your script may say. Nothing is sent or made automatically.');
     root.setAttribute('data-outreach-research', '');
+    const note = syncNote?.(); if (note) { const n = el('p', 'text-xs text-white/50', note); n.setAttribute('data-outreach-research-sync', ''); root.appendChild(n); }
     if (!contacts.length) return root;
 
     const controls = el('div', 'flex flex-wrap items-end gap-3');
