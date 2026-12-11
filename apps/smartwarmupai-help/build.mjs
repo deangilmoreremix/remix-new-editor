@@ -34,6 +34,14 @@ const upstreamHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
 const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i, /^https?:\/\/github\.com\/warmbly(\/|$)/i];
 // Pages that are about the project's source repository, its CI and its release process rather than using the product. They are not built, and links to them become plain text.
 // The whole self-hosting section (development/) is not published: SmartWarmupAI is a hosted service.
+/** Cut a description to at most n characters: at the last full sentence if there is one, else at a word boundary, never mid-word. */
+const shorten = (t, n) => {
+  if (t.length <= n) return t;
+  const head = t.slice(0, n);
+  const sentence = head.match(/^(.{60,}[.!?])\s/s);
+  if (sentence) return sentence[1];
+  return head.slice(0, n - 1).replace(/\s+\S*$/, "").replace(/[\s,;:.\-–—]+$/, "") + "…";
+};
 const isOmitted = (url) => url.startsWith("development/") || ["guides/warmbly-cloud/", "guides/billing/", "guides/ai-credits/", "guides/partnership/"].includes(url); // no self-hosting and no billing pages // the cloud-link guide is only for self-hosted instances
 // Exact sentences in the vendored source that point at the project's repository or community channels. Applied at build time; the source is not edited.
 import { dropSelfHosting, stripSentences } from "./selfhost.mjs";
@@ -104,7 +112,7 @@ function agentSection() {
   const add = (rel, title, slug) => {
     const file = path.join(dir, rel); if (!fs.existsSync(file)) return;
     const { fm } = frontmatterOf(file); const url = `contributing/${slug}/`;
-    const page = { url, file, md: true, title: fm.title ?? title, description: fm.description ? String(fm.description).replace(/\s+/g, " ").slice(0, 200) : "", index: slug === "overview" };
+    const page = { url, file, md: true, title: fm.title ?? title, description: fm.description ? shorten(String(fm.description).replace(/\s+/g, " "), 200) : "", index: slug === "overview" };
     pages.set(url, page); node.items.push({ page });
   };
   for (const s of fs.existsSync(path.join(dir, "skills")) ? fs.readdirSync(path.join(dir, "skills")).sort() : []) add(`skills/${s}/SKILL.md`, s, s);

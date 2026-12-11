@@ -99,3 +99,11 @@ test("nothing is about billing, plans, prices or an allowance", () => {
   const re = /billing|invoice|stripe|top-?ups?\b|\b(ai|workspace|usage) balance\b|\bsubscriptions? (plan|fee)|paid plan|free trial|\bpartnership plan\b|price list|ai credits/i;
   for (const f of pages) { const t = prose(fs.readFileSync(f, "utf8")); assert.ok(!re.test(t), `${f}: ${(t.match(new RegExp(`.{0,40}(${re.source}).{0,40}`, "i")) || [""])[0]}`); }
 });
+
+test("card and search descriptions are never cut off mid-word", () => {
+  const home = fs.readFileSync(path.join(OUT, "index.html"), "utf8");
+  for (const m of home.matchAll(/<a class="card"[^>]*>.*?<\/a>/gs)) {
+    const t = m[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    assert.match(t, /[.!?…]$/, `card text ends mid-sentence: ${t.slice(-40)}`);
+  }
+});
