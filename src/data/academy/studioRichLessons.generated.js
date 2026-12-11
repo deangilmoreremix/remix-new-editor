@@ -4192,15 +4192,7 @@ export const LESSONS_STUDIO = [
   "relatedTemplateIds": [
    "20-brand-and-campaigns::personalizer-first-run"
   ],
-  "relatedAssetIds": [
-   "20-brand-and-campaigns::personalizer-tour",
-   "20-brand-and-campaigns::personalizer-shot-1",
-   "20-brand-and-campaigns::personalizer-shot-2",
-   "20-brand-and-campaigns::personalizer-shot-3",
-   "20-brand-and-campaigns::personalizer-shot-4",
-   "20-brand-and-campaigns::personalizer-shot-5",
-   "20-brand-and-campaigns::personalizer-shot-6"
-  ],
+  "relatedAssetIds": [],
   "steps": [
    {
     "n": 1,
@@ -4209,13 +4201,9 @@ export const LESSONS_STUDIO = [
     "example": "Landing Page preset",
     "expect": "A 1280x800 canvas appears with a new Heading element.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
-     "poster": "/guides/personalizer/canvas-size.webp",
-     "start": 24.1,
-     "end": 36.8,
-     "label": "Canvas size"
+     "type": "image",
+     "src": "/personalization-tour/tour.poster.webp",
+     "label": "The personalization walkthrough"
     }
    },
    {
@@ -4223,80 +4211,35 @@ export const LESSONS_STUDIO = [
     "title": "Write tokens into the heading and text",
     "body": "Select the heading and click a token chip or type the token yourself, then add a Text element and use {{company}} and {{painPoint}}. Tokens are replaced with a contact's details on preview or export.",
     "example": "Hi {{firstName}}, a quick idea for {{company}}",
-    "expect": "The Properties panel lists the detected tokens in each element.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
-     "poster": "/guides/personalizer/tokens.webp",
-     "start": 37.2,
-     "end": 47.6,
-     "label": "Tokens"
-    }
+    "expect": "The Properties panel lists the detected tokens in each element."
    },
    {
     "n": 3,
     "title": "Add your logo and a button",
     "body": "Add an Image element and use Upload image... for your logo, which is stored in your Asset Library. Add a Button with your offer in Link URL and style it in the Properties panel.",
     "example": "Link URL: your booking page",
-    "expect": "A logo image and a styled button sit on the canvas, and the Properties panel shows their Source URL and Link URL.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
-     "poster": "/guides/personalizer/properties-panel.webp",
-     "start": 57.3,
-     "end": 65.7,
-     "label": "Properties panel"
-    }
+    "expect": "A logo image and a styled button sit on the canvas, and the Properties panel shows their Source URL and Link URL."
    },
    {
     "n": 4,
     "title": "Create sample contacts in the hub",
     "body": "Open the Personalization hub at the bottom of the sidebar and create two or three client profiles with different names, companies and pain points. You will flip between them while previewing.",
     "example": "Ana at Bright Dental, pain point: no-shows",
-    "expect": "Your profiles appear in the Active Contact dropdown.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
-     "poster": "/guides/personalizer/personalization-hub.webp",
-     "start": 66.1,
-     "end": 77.4,
-     "label": "Personalization hub"
-    }
+    "expect": "Your profiles appear in the Active Contact dropdown."
    },
    {
     "n": 5,
     "title": "Preview with each contact",
     "body": "Pick a contact in Active Contact and click Preview Personalized. Switch contacts and check every token fills in; if something is blank, add the missing field to that profile.",
     "example": "Preview with two different contacts",
-    "expect": "The toast says \"Preview updated\" and the page shows each person's details.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
-     "poster": "/guides/personalizer/active-contact-and-preview.webp",
-     "start": 48,
-     "end": 56.8,
-     "label": "Active Contact and preview"
-    }
+    "expect": "The toast says \"Preview updated\" and the page shows each person's details."
    },
    {
     "n": 6,
     "title": "Save the canvas and export HTML",
     "body": "Click Save Canvas to keep your work in this browser, then Export HTML for a standalone page. If the window is blocked, allow popups for the site and click again.",
     "example": "Save Canvas, then Export HTML",
-    "expect": "A new window opens with a page titled Personalized Page.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
-     "poster": "/guides/personalizer/export-html.webp",
-     "start": 77.8,
-     "end": 86.4,
-     "label": "Export HTML"
-    }
+    "expect": "A new window opens with a page titled Personalized Page."
    }
   ]
  },
@@ -5494,7 +5437,9 @@ export const LESSONS_STUDIO = [
    "studio-guides::retarget-alert-level",
    "studio-guides::retarget-viewer",
    "studio-guides::retarget-stats",
-   "studio-guides::retarget-alert-audience"
+   "studio-guides::retarget-alert-audience",
+   "21-agents-and-automation::video-pages-shot-1",
+   "21-agents-and-automation::video-pages-shot-2"
   ],
   "steps": [
    {
@@ -5510,9 +5455,9 @@ export const LESSONS_STUDIO = [
     "expect": "The preview shows your video in the chosen layout with brand styling.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
-     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "src": "/guides/video-pages/tour.mp4",
+     "captions": "/guides/video-pages/captions.vtt",
+     "poster": "/guides/video-pages/page-design.webp",
      "start": 14.3,
      "end": 23.1,
      "label": "Page design"
@@ -5532,9 +5477,9 @@ export const LESSONS_STUDIO = [
     "expect": "The form appears next to the video in the preview.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
-     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "src": "/guides/video-pages/tour.mp4",
+     "captions": "/guides/video-pages/captions.vtt",
+     "poster": "/guides/video-pages/lead-form.webp",
      "start": 37,
      "end": 46.1,
      "label": "Lead form"
@@ -5548,12 +5493,12 @@ export const LESSONS_STUDIO = [
     "expect": "The preview replaces the tokens with the customer's details.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
-     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "src": "/guides/video-pages/tour.mp4",
+     "captions": "/guides/video-pages/captions.vtt",
+     "poster": "/guides/video-pages/poster.webp",
      "start": 23.5,
      "end": 36.5,
-     "label": "Customer personalisation"
+     "label": "Video Pages"
     }
    },
    {
