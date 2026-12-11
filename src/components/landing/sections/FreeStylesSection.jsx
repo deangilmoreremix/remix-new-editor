@@ -203,6 +203,7 @@ function createLookCard(look, tab) {
       ratio: 16 / 9,
       className: 'w-full',
       ariaLabel: `${kindOf(look, tab)} "${look.name}" over a sample clip`,
+      noPersonalize: true, // style previews, not template demos
     },
   );
   card.appendChild(frame);
