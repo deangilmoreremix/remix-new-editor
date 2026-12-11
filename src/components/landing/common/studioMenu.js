@@ -89,7 +89,7 @@ export const STUDIO_MENU_ITEMS = {
   smartwarmupai: ['SmartWarmupAI', 'Warm up mailboxes and send cold email sequences'],
   agentsdr: ['SmartAgentSDR', 'AI sales development: leads, outreach, AI CRM', 'Add-on'],
   'website-builder': ['Website Builder', 'Build and publish a website from a prompt'],
-  viral: ['Smart Video Viral', 'A feed of trending prompts to open in a studio'],
+  viral: ['Smart Video Viral', 'A feed of trending prompts to open in a studio', 'Add-on'],
   apps: ['Apps', 'Every tool in one searchable grid', 'New'],
   explore: ['Explore', 'Trending templates, sample prompts and categories'],
   academy: ['Academy', 'Learn AI creator skills, then make something'],
