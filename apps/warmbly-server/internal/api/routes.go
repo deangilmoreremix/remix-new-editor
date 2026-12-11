@@ -61,7 +61,6 @@ func Run(
 	r.Use(middleware.SecurityHeaders())
 
 	r.Use(middleware.RequestIDMiddleware())
-	r.Use(middleware.UserAIKey())
 	r.Use(middleware.RequestHeaders(), middleware.SingleValuedQuery())
 	r.Use(middleware.APIVersionMiddleware(middleware.APIVersion))
 
@@ -294,7 +293,6 @@ func Run(
 			"Authorization",
 			"Idempotency-Key",
 			"X-Request-Id",
-			middleware.UserAIKeyHeader,
 		},
 		ExposeHeaders: []string{
 			"Content-Length",

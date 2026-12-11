@@ -23,9 +23,11 @@ describe('first real input', () => {
   });
   it('auto-fill also starts blank, and Use sample data still fills the sample', () => {
     const s = fresh();
-    s.applyBrand({ company: 'Globex', logo: '', accent: '', palette: [] });
+    s.applyBrand({ company: 'Globex', logo: '', accent: '', palette: [], photos: [{ url: 'https://globex.com/a.jpg', kind: 'photo' }] });
     expect(s.get().inputs).toMatchObject({ firstName: '', company: 'Globex' });
+    expect(s.get().brand.photos).toEqual([{ url: 'https://globex.com/a.jpg', kind: 'photo' }]);
     s.useSample();
+    expect(s.get().brand.photos).toEqual([]);
     expect(s.get().inputs.company).toBe('Acme Co');
   });
 });

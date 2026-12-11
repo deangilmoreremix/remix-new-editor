@@ -8,6 +8,7 @@ import {
   companyFromTitle,
   pickAccentColor,
   parseBrandPayload,
+  pickSitePhotos,
   fetchBrandFromUrl,
 } from '../brandDiscovery.js';
 
@@ -59,12 +60,42 @@ describe('parseBrandPayload', () => {
   });
 });
 
+describe('pickSitePhotos', () => {
+  it('keeps distinct https photos, products and brand shots, never logos or other schemes', () => {
+    const photos = pickSitePhotos({
+      logo: 'https://acme.com/logo.png',
+      assets: [
+        { kind: 'logo', url: 'https://acme.com/a-logo.png' },
+        { kind: 'photo', url: 'https://acme.com/p1.jpg' },
+        { kind: 'photo', url: 'https://acme.com/p1.jpg' },
+        { kind: 'product', url: 'https://acme.com/p2.jpg' },
+        { kind: 'brand', url: 'https://acme.com/logo.png' },
+        { kind: 'photo', url: 'http://acme.com/insecure.jpg' },
+        { kind: 'photo', url: 'javascript:alert(1)' },
+        { kind: 'weird', url: 'https://acme.com/x.jpg' },
+        null,
+      ],
+    });
+    expect(photos).toEqual([{ url: 'https://acme.com/p1.jpg', kind: 'photo' }, { url: 'https://acme.com/p2.jpg', kind: 'product' }]);
+  });
+  it('caps at 12 and skips very long urls', () => {
+    const assets = Array.from({ length: 20 }, (_, i) => ({ kind: 'photo', url: `https://acme.com/${i}.jpg` }));
+    assets.unshift({ kind: 'photo', url: `https://acme.com/${'a'.repeat(700)}.jpg` });
+    expect(pickSitePhotos({ assets })).toHaveLength(12);
+    expect(pickSitePhotos({ assets })[0].url).toBe('https://acme.com/0.jpg');
+  });
+  it('is empty when there are no assets', () => {
+    expect(pickSitePhotos({})).toEqual([]);
+    expect(pickSitePhotos(null)).toEqual([]);
+  });
+});
+
 describe('fetchBrandFromUrl', () => {
   it('posts the normalised url and returns parsed brand', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(res(200, { ok: true, url: 'https://acme.com/', title: 'Acme', logo: 'https://acme.com/l.png', brandColors: { primary: '#123456' }, assets: [] }));
     const out = await fetchBrandFromUrl('acme.com', { fetchImpl });
     expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ websiteUrl: 'https://acme.com/' });
-    expect(out).toEqual({ company: 'Acme', logo: 'https://acme.com/l.png', accent: '#123456', palette: ['#123456'] });
+    expect(out).toEqual({ company: 'Acme', logo: 'https://acme.com/l.png', accent: '#123456', palette: ['#123456'], photos: [] });
   });
   it('maps 429 and other failures to friendly messages', async () => {
     await expect(fetchBrandFromUrl('acme.com', { fetchImpl: async () => res(429, {}) })).rejects.toThrow(/try again/i);

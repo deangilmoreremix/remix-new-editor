@@ -40,7 +40,10 @@ const bolt = {
 describe('image tokens', () => {
   it('lists the image tokens for pickers', () => {
     expect(IMAGE_TOKEN_DEFS.map((d) => d.key)).toEqual([
-      'logoUrl', 'avatarUrl', 'productImageUrl', 'brandImageUrl', 'ctaImageUrl', 'firstFrameUrl', 'lastFrameUrl', 'websiteShotUrl',
+      'logoUrl', 'avatarUrl', 'productImageUrl', 'brandImageUrl', 'ctaImageUrl', 'firstFrameUrl', 'lastFrameUrl',
+      // #476: Video Outreach page pictures, carried by each prospect's link.
+      'serviceImageUrl', 'locationImageUrl', 'pageBackgroundUrl',
+      'websiteShotUrl',
     ]);
   });
 
