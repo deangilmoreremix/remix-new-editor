@@ -17,9 +17,17 @@ const STATUS_STYLES = {
   published: 'bg-emerald-500/15 text-emerald-300',
   failed: 'bg-red-500/15 text-red-300',
   cancelled: 'bg-white/10 text-white/50',
+  retry_scheduled: 'bg-amber-500/15 text-amber-300',
+  submitted: 'bg-amber-500/15 text-amber-300',
+  authorization_required: 'bg-orange-500/15 text-orange-300',
+  outcome_unknown: 'bg-orange-500/15 text-orange-300',
+  draft: 'bg-white/10 text-white/70',
 };
 
-const PLATFORM_LABELS = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram' };
+// Mirrors the server rule (cancel_scheduled_targets): only destinations that have not started publishing can be cancelled.
+const CANCELLABLE = new Set(['scheduled', 'retry_scheduled', 'authorization_required']);
+
+const PLATFORM_LABELS = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
 
 // Post titles and errors are user- or platform-supplied, so every node below is
 // built with textContent, never innerHTML.
@@ -129,7 +137,7 @@ export function SmartVideoScheduler() {
     meta.appendChild(el('span', `text-[11px] px-2 py-0.5 rounded-full ${STATUS_STYLES[post.status] || STATUS_STYLES.cancelled}`, STATUS_LABELS[post.status] || post.status));
     body.appendChild(meta);
 
-    if (post.status === 'failed' && post.error) {
+    if ((post.status === 'failed' || post.status === 'authorization_required' || post.status === 'outcome_unknown' || post.status === 'retry_scheduled') && post.error) {
       body.appendChild(el('div', 'text-xs text-red-300 mt-1', post.error));
     }
     const thumbNote = post.result?.thumbnail;
@@ -146,7 +154,7 @@ export function SmartVideoScheduler() {
     }
     row.appendChild(body);
 
-    if (post.status === 'scheduled') {
+    if (CANCELLABLE.has(post.status)) {
       const busy = cancellingId === post.id;
       const cancel = el('button', 'text-xs px-3 py-1.5 rounded-lg border border-white/15 text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-50', busy ? 'Cancelling…' : 'Cancel');
       cancel.type = 'button';

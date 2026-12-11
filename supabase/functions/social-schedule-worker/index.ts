@@ -1,196 +1,127 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { constantTimeEqual } from "../_shared/scheduledPosts.ts";
 import {
-  buildPublishBody,
-  classifySubmitFailure,
-  constantTimeEqual,
-  extractYoutubeVideoId,
-  pollResultState,
-  type SchedulePlatform,
-} from "../_shared/scheduledPosts.ts";
+  runWorkerPass,
+  type MuapiCall,
+  type OwnerNotification,
+  type PostInfo,
+  type TargetPatch,
+  type TargetRow,
+  type WorkerDb,
+} from "../_shared/scheduleWorkerCore.ts";
 
-// social-schedule-worker — woken every minute by pg_cron (run_social_schedule_worker).
+// social-schedule-worker: the ONE shared scheduled-publishing worker. Woken every minute by pg_cron (public.run_social_schedule_worker)
+// only when there is work and the scheduler is not paused. Authenticated by the shared x-cron-secret header, never by a user token.
 //
-// Each run: (1) fail rows stuck mid-publish, (2) claim due posts and submit them
-// to Muapi `${platform}-publish`, (3) poll in-flight posts for their result,
-// (4) delete the stored Muapi key of any user left with nothing pending.
-// Authenticated by the shared x-cron-secret header, never by a user token.
+// Each run: recover abandoned destinations (never re-sending), claim due destinations atomically, publish them to MuAPI with each
+// owner's own key, follow accepted posts to their real outcome, notify, and delete keys nobody needs any more.
+// All decisions live in ../_shared/scheduleWorkerCore.ts (unit-tested); this file only connects the real database and MuAPI.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const CRON_SECRET = Deno.env.get("SOCIAL_SCHEDULE_CRON_SECRET");
 const MUAPI_BASE_URL = (Deno.env.get("MUAPI_BASE_URL") || "https://api.muapi.ai").replace(/\/+$/, "");
+const BUDGET_MS = 45_000; // well inside the edge runtime limit
+const REQUEST_TIMEOUT_MS = 15_000;
 
-const CLAIM_BATCH = 10;
-const POLL_BATCH = 25;
-const REQUEST_TIMEOUT_MS = 20_000;
-const GIVE_UP_AFTER_MS = 30 * 60 * 1000;
+const supabase = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) : null;
 
-interface PostRow {
-  id: string;
-  clerk_user_id: string;
-  platform: SchedulePlatform;
-  account_id: number;
-  media_url: string;
-  thumbnail_url: string | null;
-  payload: Record<string, unknown>;
-  attempts: number;
-  request_id: string | null;
-  updated_at: string;
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
-const supabase = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
-  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
-  : null;
-
-async function setStatus(id: string, patch: Record<string, unknown>) {
-  const { error } = await supabase!
-    .from("scheduled_posts")
-    .update({ ...patch, updated_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error) console.error("[social-schedule-worker] status update failed:", id, error.message);
-}
-
-async function muapiFetch(path: string, key: string, init: RequestInit = {}): Promise<Response> {
-  return await fetch(`${MUAPI_BASE_URL}/api/v1/${path}`, {
-    ...init,
-    headers: { "x-api-key": key, "Content-Type": "application/json", ...(init.headers || {}) },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-}
-
-async function keyFor(userId: string): Promise<string | null> {
-  const { data, error } = await supabase!.rpc("read_schedule_key", { p_user: userId });
-  if (error) {
-    console.error("[social-schedule-worker] key lookup failed for a user:", error.message);
-    return null;
-  }
-  return typeof data === "string" && data ? data : null;
-}
-
-async function submit(row: PostRow) {
-  const key = await keyFor(row.clerk_user_id);
-  if (!key) {
-    return setStatus(row.id, { status: "failed", error: "No Muapi key is stored for this account. Schedule the post again." });
-  }
-
-  let httpStatus = 0;
-  let detail = "";
-  try {
-    const res = await muapiFetch(`${row.platform}-publish`, key, {
-      method: "POST",
-      body: JSON.stringify(buildPublishBody(row)),
+function muapiFor(key: string): MuapiCall {
+  return async (path, init) => {
+    const res = await fetch(`${MUAPI_BASE_URL}/api/v1/${path}`, {
+      method: init?.method ?? "GET",
+      headers: { "x-api-key": key, ...(init?.body ? { "Content-Type": "application/json" } : {}) },
+      body: init?.body ? JSON.stringify(init.body) : undefined,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    httpStatus = res.status;
-    const body = await res.json().catch(() => ({}));
-    if (res.ok) {
-      const requestId = body?.request_id || body?.id;
-      if (requestId) {
-        return setStatus(row.id, { status: "processing", request_id: String(requestId), error: null });
+    let data: Record<string, unknown> | null = null;
+    try { data = await res.json(); } catch { /* non-JSON body */ }
+    const ra = Number(res.headers.get("retry-after"));
+    return { status: res.status, ok: res.ok, data, retryAfterSeconds: Number.isFinite(ra) && ra > 0 ? ra : undefined };
+  };
+}
+
+function makeDb(client: NonNullable<typeof supabase>): WorkerDb {
+  const must = <T>(r: { data: T | null; error: { message: string } | null }): T => {
+    if (r.error) throw new Error(r.error.message);
+    return r.data as T;
+  };
+  return {
+    // Fail CLOSED: if the switch cannot be read, nothing is published.
+    state: async () => {
+      const r = await client.rpc("scheduler_state");
+      return { paused: r.error ? true : !!(r.data as { paused?: boolean } | null)?.paused };
+    },
+    recoverStuck: async () => must(await client.rpc("recover_stuck_scheduler_targets")) as { outcome_unknown: number; released: number },
+    claim: async (limit, leaseSeconds, worker) =>
+      (must(await client.rpc("claim_due_scheduler_targets", { p_limit: limit, p_lease_seconds: leaseSeconds, p_worker: worker })) ?? []) as TargetRow[],
+    loadPost: async (postId) => {
+      const r = await client.from("scheduled_posts").select("media_url, thumbnail_url, title").eq("id", postId).maybeSingle();
+      return r.error ? null : (r.data as PostInfo | null);
+    },
+    readKey: async (userId) => {
+      const r = await client.rpc("read_schedule_key", { p_user: userId });
+      return r.error ? null : ((r.data as string | null) ?? null);
+    },
+    // A write is accepted only from the run that holds the lease (locked_by) and never over a cancellation.
+    update: async (targetId, worker, patch: TargetPatch) => {
+      const r = await client.from("scheduled_post_targets")
+        .update({ ...patch, updated_at: new Date().toISOString() })
+        .eq("id", targetId).eq("locked_by", worker).neq("status", "cancelled")
+        .select("id");
+      if (r.error) throw new Error(r.error.message);
+      return (r.data?.length ?? 0) === 1;
+    },
+    release: async (targetId, nextIso) => {
+      await client.rpc("release_scheduler_target", { p_id: targetId, p_next: nextIso ?? null });
+    },
+    refreshPost: async (postId) => {
+      await client.rpc("refresh_scheduled_post_status", { p_post_id: postId });
+    },
+    notify: async (n: OwnerNotification) => {
+      await client.from("owner_notifications").upsert(n, { onConflict: "clerk_user_id,dedupe_key", ignoreDuplicates: true });
+    },
+    sweepKeys: async () => {
+      const r = await client.from("social_schedule_keys").select("clerk_user_id").not("revoked_at", "is", null);
+      let n = 0;
+      for (const row of r.data ?? []) {
+        const d = await client.rpc("delete_schedule_key_if_idle", { p_user: row.clerk_user_id });
+        if (d.data === true) n++;
       }
-      detail = "Muapi accepted the publish call but returned no request id.";
-      httpStatus = 502;
-    } else {
-      detail = String(body?.error || body?.message || body?.detail || `Muapi returned HTTP ${res.status}`);
-    }
-  } catch (err) {
-    detail = `Could not reach Muapi: ${(err as Error)?.message ?? "network error"}`;
-    httpStatus = 0;
-  }
-
-  const outcome = classifySubmitFailure(httpStatus, row.attempts);
-  if (outcome.kind === "retry") {
-    return setStatus(row.id, {
-      status: "scheduled",
-      run_at: new Date(Date.now() + outcome.delaySeconds * 1000).toISOString(),
-      error: detail.slice(0, 500),
-    });
-  }
-  return setStatus(row.id, { status: "failed", error: detail.slice(0, 500) });
-}
-
-// YouTube's publish call has no thumbnail field; a separate call sets it once
-// the video is live. A failure here must not turn a published post into a
-// failed one, so the outcome is recorded in result.thumbnail instead.
-async function applyYoutubeThumbnail(row: PostRow, key: string, result: Record<string, unknown> | null): Promise<string | null> {
-  if (row.platform !== "youtube" || !row.thumbnail_url) return null;
-  const output = (result?.output ?? {}) as Record<string, unknown>;
-  const videoId = extractYoutubeVideoId(output.url ?? result?.url);
-  if (!videoId) return "failed: could not read the video id from the publish result";
-  try {
-    const res = await muapiFetch("youtube-set-thumbnail", key, {
-      method: "POST",
-      body: JSON.stringify({ account_id: row.account_id, video_id: videoId, thumbnail_url: row.thumbnail_url }),
-    });
-    return res.ok ? "applied" : `failed: HTTP ${res.status}`;
-  } catch (err) {
-    return `failed: ${(err as Error)?.message ?? "network error"}`;
-  }
-}
-
-async function poll(row: PostRow) {
-  if (!row.request_id) {
-    return setStatus(row.id, { status: "failed", error: "Missing Muapi request id." });
-  }
-  if (Date.now() - new Date(row.updated_at).getTime() > GIVE_UP_AFTER_MS) {
-    // updated_at only moves on status changes, so this is time spent processing.
-    return setStatus(row.id, { status: "failed", error: "The platform did not confirm the post in time. Check it before scheduling again." });
-  }
-  const key = await keyFor(row.clerk_user_id);
-  if (!key) return; // try again next minute; the key is only removed once nothing is in flight
-
-  try {
-    const res = await muapiFetch(`predictions/${encodeURIComponent(row.request_id)}/result`, key, { method: "GET" });
-    if (!res.ok) return; // transient; the 30-minute cap above ends a permanently failing poll
-    const result = await res.json().catch(() => null);
-    const state = pollResultState(result);
-    if (state === "done") {
-      const thumbnail = await applyYoutubeThumbnail(row, key, result);
-      return setStatus(row.id, {
-        status: "published",
-        result: thumbnail ? { ...result, thumbnail } : result,
-        error: null,
-      });
-    }
-    if (state === "failed") {
-      const msg = String(result?.error || result?.message || "Publishing failed on the platform.");
-      return setStatus(row.id, { status: "failed", result, error: msg.slice(0, 500) });
-    }
-  } catch (err) {
-    console.error("[social-schedule-worker] poll failed:", (err as Error)?.message ?? err);
-  }
+      return n;
+    },
+  };
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!supabase || !CRON_SECRET) {
-    console.error("[social-schedule-worker] Missing environment (Supabase or SOCIAL_SCHEDULE_CRON_SECRET)");
-    return new Response("Server configuration error", { status: 500 });
+    console.error("[social-schedule-worker] Missing configuration");
+    return json({ error: "Server configuration error" }, 500);
   }
   const provided = req.headers.get("x-cron-secret") || "";
-  if (!constantTimeEqual(provided, CRON_SECRET)) return new Response("Unauthorized", { status: 401 });
+  if (!constantTimeEqual(provided, CRON_SECRET)) return json({ error: "Unauthorized" }, 401);
 
-  await supabase.rpc("fail_stuck_scheduled_posts");
-
-  const { data: claimed, error: claimError } = await supabase.rpc("claim_due_scheduled_posts", { p_limit: CLAIM_BATCH });
-  if (claimError) console.error("[social-schedule-worker] claim failed:", claimError.message);
-  const dueRows = (claimed ?? []) as PostRow[];
-
-  const { data: inflight } = await supabase
-    .from("scheduled_posts")
-    .select("id, clerk_user_id, platform, account_id, media_url, thumbnail_url, payload, attempts, request_id, updated_at")
-    .eq("status", "processing")
-    .order("updated_at")
-    .limit(POLL_BATCH);
-  const processingRows = (inflight ?? []) as PostRow[];
-
-  await Promise.allSettled([...dueRows.map(submit), ...processingRows.map(poll)]);
-
-  // Don't keep a user's key once they have nothing left to publish.
-  const users = new Set([...dueRows, ...processingRows].map((r) => r.clerk_user_id));
-  await Promise.allSettled([...users].map((u) => supabase.rpc("delete_schedule_key_if_idle", { p_user: u })));
-
-  return new Response(JSON.stringify({ claimed: dueRows.length, polled: processingRows.length }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  try {
+    const summary = await runWorkerPass(makeDb(supabase), {
+      workerId: `w-${crypto.randomUUID()}`,
+      budgetMs: BUDGET_MS,
+      now: () => Date.now(),
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+      random: () => Math.random(),
+      muapiFor,
+      spacingMs: 250,
+    });
+    console.log("[social-schedule-worker]", JSON.stringify(summary));
+    return json({ ok: true, ...summary });
+  } catch (err) {
+    // The message can mention the database or MuAPI, never a customer key (keys are redacted inside the core).
+    console.error("[social-schedule-worker] run failed:", (err as Error)?.message ?? err);
+    return json({ ok: false, error: "run_failed" }, 500);
+  }
 });

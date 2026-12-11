@@ -104,6 +104,7 @@ describe('SocialPublishModal scheduling', () => {
     await openPlatformStepAndSelectAccount();
 
     const before = Date.now();
+    fireEvent.click(await screen.findByRole('checkbox', { name: /publish this for me/i }));
     fireEvent.click(await screen.findByRole('button', { name: /schedule \(/i }));
 
     await waitFor(() => expect(h.createScheduledPost).toHaveBeenCalledTimes(1));
@@ -116,10 +117,20 @@ describe('SocialPublishModal scheduling', () => {
     expect(arg.payload.account_id).toBeUndefined();
     expect(arg.payload.media_url).toBeUndefined();
     expect(arg.payload.title).toBe('My video');
+    expect(arg.authorizeUnattended).toBe(true);
+    expect(arg.clientRequestId).toMatch(/^req_/);
     expect(h.publishAndPoll).not.toHaveBeenCalled();
 
     expect(await screen.findByText(/scheduled for/i)).toBeTruthy();
     expect(onScheduled).toHaveBeenCalledWith(expect.objectContaining({ platform: 'youtube' }));
+  });
+
+  test('scheduling without the permission box ticked is refused and nothing is sent', async () => {
+    render(<SocialPublishModal options={{ ...baseOptions, mode: 'schedule' }} handleClose={() => {}} />);
+    await openPlatformStepAndSelectAccount();
+    fireEvent.click(await screen.findByRole('button', { name: /schedule \(/i }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(h.createScheduledPost).not.toHaveBeenCalled();
   });
 
   test('a custom time with nothing entered is rejected before calling the server', async () => {
@@ -135,6 +146,7 @@ describe('SocialPublishModal scheduling', () => {
     h.createScheduledPost.mockRejectedValue(new Error('You can have at most 100 pending scheduled posts.'));
     render(<SocialPublishModal options={{ ...baseOptions, mode: 'schedule' }} handleClose={() => {}} />);
     await openPlatformStepAndSelectAccount();
+    fireEvent.click(await screen.findByRole('checkbox', { name: /publish this for me/i }));
     fireEvent.click(await screen.findByRole('button', { name: /schedule \(/i }));
     expect(await screen.findByText(/at most 100 pending/i)).toBeTruthy();
     expect(screen.queryByText(/scheduled for/i)).toBeNull();

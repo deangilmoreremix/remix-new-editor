@@ -1,17 +1,20 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireEntitlement, verifyClerkToken } from "../_shared/clerkAuth.ts";
-import { MAX_PENDING_PER_USER, validateCreateRequest } from "../_shared/scheduledPosts.ts";
+import { redact, validateCreateRequest } from "../_shared/scheduledPosts.ts";
 
-// social-schedule — create / cancel scheduled social posts.
+// social-schedule: the ONLY way a browser creates, cancels or authorizes scheduled posts (Clerk-verified, entitlement-checked,
+// service role). Listing is done directly by the client: owners can read their own rows (RLS).
 //
-// POST { action: "create", platform, account_id, media_url, thumbnail_url?,
-//        run_at, payload, muapi_api_key }
-// POST { action: "cancel", id }
-// POST { action: "revoke_key" }   cancels scheduled posts and deletes the stored key
+// POST { action: "create", client_request_id, media_url, media_type?, title?, description?, caption?, hashtags?, thumbnail_url?,
+//        scheduled_for (ISO), time_zone?, studio?, targets: [{ platform, account_id, payload }],
+//        muapi_api_key?, authorize_unattended? }
+// POST { action: "cancel", post_id | target_id }
+// POST { action: "authorize", muapi_api_key, authorize_unattended: true }   store the key + resume posts that were waiting for it
+// POST { action: "revoke_key" }   stop unsent posts (they are flagged, not deleted) and delete the key as soon as nothing needs it
+// POST { action: "status" }       { authorized }
 //
-// Listing is done directly by the client (RLS lets owners read their own rows).
-// The user's Muapi key is written to Vault and never returned or logged.
+// The customer's MuAPI key is written to Supabase Vault and is never returned, logged or echoed in an error.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -24,6 +27,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "https://video-agent.smartvid.app",
 ];
 const DEPLOY_PREVIEW_ORIGIN = /^https:\/\/deploy-preview-\d+--smartvideo2\.netlify\.app$/;
+const UUID = /^[0-9a-f-]{36}$/i;
 
 function configuredOrigins(): string[] {
   return (Deno.env.get("ALLOWED_ORIGINS") || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -44,15 +48,12 @@ function corsHeaders(req: Request): Record<string, string> {
 }
 
 function json(req: Request, body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders(req), "Content-Type": "application/json" },
-  });
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
 }
 
-// Never echo back anything that could contain the key.
-const PUBLIC_COLUMNS =
-  "id, platform, account_id, media_url, thumbnail_url, payload, run_at, status, attempts, request_id, result, error, created_at, updated_at";
+// Never echo anything that could contain the key.
+const POST_COLUMNS = "id, status, scheduled_for, time_zone, media_url, thumbnail_url, title, caption, created_at";
+const TARGET_COLUMNS = "id, post_id, platform, account_id, status, run_at, next_attempt_at, attempts, last_error, error_code, post_url, published_at";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
@@ -77,6 +78,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  const rawKey = typeof body.muapi_api_key === "string" ? body.muapi_api_key : "";
 
   try {
     switch (body.action) {
@@ -85,76 +87,88 @@ Deno.serve(async (req: Request) => {
         if (!parsed.ok) return json(req, { error: parsed.error }, 400);
         const v = parsed.value;
 
-        const { count, error: countError } = await supabase
-          .from("scheduled_posts")
-          .select("id", { count: "exact", head: true })
-          .eq("clerk_user_id", userId)
-          .in("status", ["scheduled", "publishing", "processing"]);
-        if (countError) throw countError;
-        if ((count ?? 0) >= MAX_PENDING_PER_USER) {
-          return json(req, { error: `You can have at most ${MAX_PENDING_PER_USER} pending scheduled posts.` }, 429);
+        // Consent + key first, so a post is never accepted without a way to publish it.
+        if (v.muapiKey) {
+          const { error: keyError } = await supabase.rpc("save_schedule_key", { p_user: userId, p_key: v.muapiKey });
+          if (keyError) throw keyError;
         }
 
-        const { error: keyError } = await supabase.rpc("save_schedule_key", { p_user: userId, p_key: v.muapiKey });
-        if (keyError) throw keyError;
-
-        const { data, error } = await supabase
-          .from("scheduled_posts")
-          .insert({
-            clerk_user_id: userId,
-            platform: v.platform,
-            account_id: v.accountId,
+        const { data, error } = await supabase.rpc("create_scheduled_post", {
+          p_user: userId,
+          p: {
+            client_request_id: v.clientRequestId,
             media_url: v.mediaUrl,
+            media_type: v.mediaType,
+            title: v.title,
+            description: v.description,
+            caption: v.caption,
+            hashtags: v.hashtags,
             thumbnail_url: v.thumbnailUrl,
-            payload: v.payload,
-            run_at: v.runAt.toISOString(),
-          })
-          .select(PUBLIC_COLUMNS)
-          .single();
-        if (error) throw error;
-        return json(req, { post: data }, 201);
+            scheduled_for: v.scheduledFor.toISOString(),
+            time_zone: v.timeZone,
+            studio: v.studio,
+            targets: v.targets.map((t) => ({ platform: t.platform, account_id: t.accountId, payload: t.payload })),
+          },
+        });
+        if (error) {
+          const msg = String(error.message ?? "");
+          if (msg.includes("authorization_required")) {
+            return json(req, { error: "Allow automatic publishing before scheduling.", code: "authorization_required" }, 409);
+          }
+          if (msg.includes("pending_limit")) {
+            return json(req, { error: "You have too many pending scheduled posts. Cancel some or wait for them to publish.", code: "pending_limit" }, 429);
+          }
+          if (error.code === "22023") return json(req, { error: redact(msg, rawKey) }, 400);
+          throw error;
+        }
+        const postId = (data as { post_id: string }).post_id;
+        const [{ data: post }, { data: targets }] = await Promise.all([
+          supabase.from("scheduled_posts").select(POST_COLUMNS).eq("id", postId).single(),
+          supabase.from("scheduled_post_targets").select(TARGET_COLUMNS).eq("post_id", postId).order("created_at"),
+        ]);
+        return json(req, { post, targets: targets ?? [], duplicate: (data as { duplicate: boolean }).duplicate }, (data as { duplicate: boolean }).duplicate ? 200 : 201);
       }
 
       case "cancel": {
-        if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) {
-          return json(req, { error: "id must be a post id." }, 400);
+        const postId = typeof body.post_id === "string" ? body.post_id : null;
+        const targetId = typeof body.target_id === "string" ? body.target_id : null;
+        if ((postId && !UUID.test(postId)) || (targetId && !UUID.test(targetId)) || (!postId && !targetId)) {
+          return json(req, { error: "post_id or target_id is required." }, 400);
         }
-        const { data, error } = await supabase
-          .from("scheduled_posts")
-          .update({ status: "cancelled", updated_at: new Date().toISOString() })
-          .eq("id", body.id)
-          .eq("clerk_user_id", userId)
-          .eq("status", "scheduled")
-          .select(PUBLIC_COLUMNS)
-          .maybeSingle();
+        const { data, error } = await supabase.rpc("cancel_scheduled_targets", { p_user: userId, p_post_id: postId, p_target_id: targetId });
         if (error) throw error;
-        if (!data) {
-          return json(req, { error: "Only posts that have not started publishing can be cancelled." }, 409);
+        if (!data) return json(req, { error: "Only posts that have not started publishing can be cancelled." }, 409);
+        return json(req, { cancelled: data });
+      }
+
+      case "authorize": {
+        if (body.authorize_unattended !== true || !rawKey.trim() || rawKey.length > 256) {
+          return json(req, { error: "A MuAPI key and your permission to publish while you are away are both required." }, 400);
         }
-        await supabase.rpc("delete_schedule_key_if_idle", { p_user: userId });
-        return json(req, { post: data });
+        const { error } = await supabase.rpc("save_schedule_key", { p_user: userId, p_key: rawKey.trim() });
+        if (error) throw error;
+        const { data: resumed, error: resumeError } = await supabase.rpc("resume_after_authorization", { p_user: userId });
+        if (resumeError) throw resumeError;
+        return json(req, { authorized: true, resumed });
       }
 
       case "revoke_key": {
-        const { error } = await supabase
-          .from("scheduled_posts")
-          .update({ status: "cancelled", updated_at: new Date().toISOString() })
-          .eq("clerk_user_id", userId)
-          .eq("status", "scheduled");
+        const { data, error } = await supabase.rpc("revoke_schedule_authorization", { p_user: userId });
         if (error) throw error;
-        const { data: deleted, error: delError } = await supabase.rpc("delete_schedule_key_if_idle", { p_user: userId });
-        if (delError) throw delError;
-        if (!deleted) {
-          return json(req, { error: "Some posts are still publishing. Your key is removed as soon as they finish." }, 409);
-        }
-        return json(req, { revoked: true });
+        return json(req, { revoked: true, ...(data as Record<string, unknown>) });
+      }
+
+      case "status": {
+        const { data, error } = await supabase.from("social_schedule_keys").select("revoked_at").eq("clerk_user_id", userId).maybeSingle();
+        if (error) throw error;
+        return json(req, { authorized: !!data && !data.revoked_at });
       }
 
       default:
         return json(req, { error: "Unknown action." }, 400);
     }
   } catch (err) {
-    console.error("[social-schedule] failed:", (err as Error)?.message ?? err);
+    console.error("[social-schedule] failed:", redact((err as Error)?.message ?? err, rawKey));
     return json(req, { error: "Could not complete the request." }, 500);
   }
 });

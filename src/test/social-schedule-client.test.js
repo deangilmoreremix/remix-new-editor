@@ -1,18 +1,22 @@
 // Client-side scheduling helpers and the YouTube video-id parser used by the
 // Social Publish modal.
 
-import { describe, test, expect, vi } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 
+const h = vi.hoisted(() => ({ getMuapiKey: vi.fn(), query: null }));
 vi.mock('../lib/supabase.js', () => ({
-  supabase: {},
+  supabase: { from: vi.fn((t) => h.query(t)) },
   primeSupabaseIdentity: vi.fn(),
-  getClerkSessionToken: vi.fn(),
-  getSupabaseAnonKey: vi.fn(),
-  getSupabaseUrl: vi.fn(),
+  getClerkSessionToken: vi.fn(async () => 'clerk-token'),
+  getSupabaseAnonKey: vi.fn(() => 'anon'),
+  getSupabaseUrl: vi.fn(() => 'https://example.supabase.co'),
 }));
-vi.mock('../lib/apiKeyManager.js', () => ({ apiKeyManager: { getMuapiKey: vi.fn() } }));
+vi.mock('../lib/apiKeyManager.js', () => ({ apiKeyManager: { getMuapiKey: h.getMuapiKey } }));
 
-const { resolveScheduleTime, validateScheduleTime, SCHEDULE_PRESETS } = await import('../lib/socialSchedule.js');
+const {
+  resolveScheduleTime, validateScheduleTime, SCHEDULE_PRESETS,
+  createScheduledPost, cancelScheduledPost, listScheduledPosts, mapTargetRow, STATUS_LABELS, authorizeScheduling,
+} = await import('../lib/socialSchedule.js');
 const { extractYoutubeVideoId } = await import('../lib/socialPublishing.js');
 
 const NOW = new Date(2026, 10, 25, 10, 30, 0); // local time: 25 Nov 2026 10:30
@@ -72,5 +76,106 @@ describe('extractYoutubeVideoId (client)', () => {
     [null, null],
   ])('%s -> %s', (input, expected) => {
     expect(extractYoutubeVideoId(input)).toBe(expected);
+  });
+});
+
+
+describe('server calls', () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => {
+    fetchMock.mockReset();
+    h.getMuapiKey.mockReturnValue('mu_key_123456');
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const reply = (status, body) => ({ status, ok: status < 400, json: async () => body });
+  const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body);
+
+  test('create refuses without explicit consent and sends nothing', async () => {
+    await expect(createScheduledPost({
+      platform: 'facebook', accountId: 7, mediaUrl: 'https://cdn.example.com/v.mp4', runAt: new Date(), payload: {},
+    })).rejects.toThrow(/while you are away/i);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('create refuses without a stored Muapi key', async () => {
+    h.getMuapiKey.mockReturnValue('');
+    await expect(createScheduledPost({
+      platform: 'facebook', accountId: 7, mediaUrl: 'https://cdn.example.com/v.mp4', runAt: new Date(), payload: {}, authorizeUnattended: true,
+    })).rejects.toThrow(/Muapi key/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('create sends the multi-destination request with consent, an idempotency id and an absolute time', async () => {
+    fetchMock.mockResolvedValue(reply(201, { post: { id: 'p1' }, targets: [{ id: 't1' }] }));
+    const runAt = new Date('2026-12-12T15:00:00Z');
+    const out = await createScheduledPost({
+      platform: 'facebook', accountId: '7', mediaUrl: 'https://cdn.example.com/v.mp4', thumbnailUrl: 'https://cdn.example.com/t.jpg',
+      runAt, payload: { caption: 'hi' }, title: 'T', authorizeUnattended: true, clientRequestId: 'req_abcdefgh', timeZone: 'America/Chicago',
+    });
+    const body = sentBody();
+    expect(body).toMatchObject({
+      action: 'create', client_request_id: 'req_abcdefgh', scheduled_for: '2026-12-12T15:00:00.000Z', time_zone: 'America/Chicago',
+      media_url: 'https://cdn.example.com/v.mp4', thumbnail_url: 'https://cdn.example.com/t.jpg', authorize_unattended: true,
+      muapi_api_key: 'mu_key_123456',
+      targets: [{ platform: 'facebook', account_id: 7, payload: { caption: 'hi' } }],
+    });
+    expect(out).toMatchObject({ id: 'p1', targets: [{ id: 't1' }] });
+  });
+
+  test('create generates a request id when none is given', async () => {
+    fetchMock.mockResolvedValue(reply(201, { post: { id: 'p1' }, targets: [] }));
+    await createScheduledPost({ platform: 'facebook', accountId: 7, mediaUrl: 'https://cdn.example.com/v.mp4', runAt: new Date(), payload: {}, authorizeUnattended: true });
+    expect(sentBody().client_request_id).toMatch(/^req_[A-Za-z0-9_-]{8,}$/);
+  });
+
+  test('server errors become readable messages', async () => {
+    fetchMock.mockResolvedValue(reply(429, { error: 'You have too many pending scheduled posts.' }));
+    await expect(createScheduledPost({ platform: 'facebook', accountId: 7, mediaUrl: 'https://cdn.example.com/v.mp4', runAt: new Date(), payload: {}, authorizeUnattended: true }))
+      .rejects.toThrow(/too many pending/);
+    fetchMock.mockResolvedValue(reply(401, {}));
+    await expect(cancelScheduledPost('t1')).rejects.toThrow(/sign in/i);
+  });
+
+  test('cancel accepts a target id string or a post id', async () => {
+    fetchMock.mockResolvedValue(reply(200, { cancelled: 1 }));
+    await cancelScheduledPost('t1');
+    expect(sentBody()).toMatchObject({ action: 'cancel', target_id: 't1' });
+    fetchMock.mockClear();
+    await cancelScheduledPost({ postId: 'p1' });
+    expect(sentBody()).toMatchObject({ action: 'cancel', post_id: 'p1' });
+  });
+
+  test('authorize sends the key only with consent', async () => {
+    fetchMock.mockResolvedValue(reply(200, { authorized: true, resumed: 2 }));
+    await authorizeScheduling();
+    expect(sentBody()).toMatchObject({ action: 'authorize', authorize_unattended: true, muapi_api_key: 'mu_key_123456' });
+  });
+
+  test('list reads destinations (not parents) and maps them to the screen row shape', async () => {
+    const rows = [{
+      id: 't1', post_id: 'p1', platform: 'youtube', account_id: 5, status: 'published', run_at: '2026-12-12T15:00:00Z',
+      last_error: null, post_url: 'https://youtube.com/watch?v=dQw4w9WgXcQ', result: { thumb: 'failed' }, attempts: 1, max_attempts: 3,
+      scheduled_posts: { media_url: 'https://cdn.example.com/v.mp4', thumbnail_url: null, title: 'Launch', caption: 'c', time_zone: 'UTC' },
+    }];
+    const chain = { select: vi.fn(() => chain), order: vi.fn(() => chain), limit: vi.fn(async () => ({ data: rows, error: null })) };
+    h.query = vi.fn(() => chain);
+    const list = await listScheduledPosts();
+    expect(h.query).toHaveBeenCalledWith('scheduled_post_targets');
+    expect(list[0]).toMatchObject({
+      id: 't1', platform: 'youtube', status: 'published', payload: { title: 'Launch', caption: 'c' },
+      result: { output: { url: 'https://youtube.com/watch?v=dQw4w9WgXcQ' }, thumbnail: 'failed' }, media_url: 'https://cdn.example.com/v.mp4',
+    });
+  });
+
+  test('a failed destination carries its reason for the screen', () => {
+    const r = mapTargetRow({ id: 't', platform: 'facebook', status: 'failed', last_error: 'Your MuAPI balance is too low', scheduled_posts: null });
+    expect(r.error).toBe('Your MuAPI balance is too low');
+    expect(r.payload).toEqual({ title: undefined, caption: undefined });
+  });
+
+  test('every status the server can set has a label', () => {
+    ['scheduled', 'processing', 'submitted', 'published', 'retry_scheduled', 'failed', 'cancelled', 'authorization_required', 'outcome_unknown']
+      .forEach((st) => expect(STATUS_LABELS[st]).toBeTruthy());
   });
 });
