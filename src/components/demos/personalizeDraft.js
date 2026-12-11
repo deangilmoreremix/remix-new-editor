@@ -11,7 +11,7 @@ const KEY = 'sv:personalize-sidebar:v1';
 export const EMPTY_BRAND = Object.freeze({ logo: '', accent: '', palette: [] });
 
 export function defaultDraft() {
-  return { inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND }, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' };
+  return { inputs: { ...SAMPLE_INPUTS }, sample: true, brand: { ...EMPTY_BRAND }, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' };
 }
 
 /** `enabled`: null = never chosen (opening the drawer turns it on), true/false = the visitor's choice. */
@@ -20,8 +20,11 @@ export function readDraft() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (!raw || typeof raw !== 'object') return base;
+    const inputs = { ...base.inputs, ...sanitizeInputs(raw.inputs || {}) };
     return {
-      inputs: { ...base.inputs, ...sanitizeInputs(raw.inputs || {}) },
+      inputs,
+      // Drafts saved before the flag existed fall back to comparing the values once.
+      sample: typeof raw.sample === 'boolean' ? raw.sample : Object.keys(SAMPLE_INPUTS).every((k) => (inputs[k] ?? '') === SAMPLE_INPUTS[k]),
       brand: {
         logo: typeof raw.brand?.logo === 'string' ? raw.brand.logo : '',
         accent: typeof raw.brand?.accent === 'string' ? raw.brand.accent : '',
@@ -33,7 +36,7 @@ export function readDraft() {
       // The compare view always starts on After; the divider position and the approval (with what was approved) are remembered.
       splitPos: Number.isFinite(raw.splitPos) ? Math.max(5, Math.min(95, Math.round(raw.splitPos))) : base.splitPos,
       approved: raw.approved === true && typeof raw.approvedSnapshot === 'string',
-      approvedSnapshot: typeof raw.approvedSnapshot === 'string' ? raw.approvedSnapshot.slice(0, 2000) : '',
+      approvedSnapshot: typeof raw.approvedSnapshot === 'string' ? raw.approvedSnapshot.slice(0, 8000) : '',
     };
   } catch {
     return base;

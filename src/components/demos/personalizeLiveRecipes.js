@@ -32,7 +32,8 @@ export function sanitizeField(value, max = MAX_FIELD_LENGTH) {
     .replace(/[\u0000-\u001f\u007f<>{}]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, max);
+    .slice(0, max)
+    .trim();
 }
 
 export function sanitizeInputs(input = {}) {
