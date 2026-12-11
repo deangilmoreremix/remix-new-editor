@@ -62,7 +62,8 @@ export const safeImageUrl = (u: unknown): string => {
 }
 
 export function industryOf(raw: string): Industry {
-  const s = raw.toLowerCase()
+  // "real-estate" and "real_estate" are the same trade as "real estate".
+  const s = raw.toLowerCase().replace(/[-_]+/g, ' ')
   const has = (...w: string[]) => w.some((x) => s.includes(x))
   if (has('real estate', 'realtor', 'property', 'realty', 'broker')) return 'real-estate'
   if (has('restaurant', 'cafe', 'café', 'bistro', 'food', 'bar ', 'pizza', 'catering')) return 'restaurant'

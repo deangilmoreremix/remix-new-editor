@@ -311,3 +311,25 @@ describe('drawable sizes', () => {
     expect(sizeOf({ width: 600, height: 338 } as never)).toEqual({ w: 600, h: 338 })
   })
 })
+
+describe('review fixes', () => {
+  it('recognises hyphenated and underscored industry names', async () => {
+    const { industryOf } = await import('../data')
+    expect(industryOf('real-estate')).toBe('real-estate')
+    expect(industryOf('Real_Estate agency')).toBe('real-estate')
+    expect(industryOf('real estate')).toBe('real-estate')
+  })
+  it('does not score the export category when there is nothing to measure it against', () => {
+    const project = compileThumbnail(TEMPLATES[0], real(), { width: 600, height: 338, measure }).project
+    const bare = checkQuality({ project, measure }).categories.find((c) => c.id === 'export')
+    expect(bare?.score).toBeNull()
+    const measured = checkQuality({ project, measure, expected: { width: 600, height: 338 } }).categories.find((c) => c.id === 'export')
+    expect(measured?.score).toBe(100)
+  })
+  it('checks single-character headlines (CJK, symbols) for readability', () => {
+    const project = compileThumbnail(TEMPLATES[0], real(), { width: 600, height: 338, measure }).project
+    const text = project.layers.find((l) => l.kind === 'text' && !l.hidden)
+    const only = { ...project, layers: project.layers.filter((l) => l.kind !== 'text' || l === text).map((l) => (l === text && l.kind === 'text' ? { ...l, text: '愛', name: 'Headline' } : l)) }
+    expect(checkQuality({ project: only as typeof project, measure }).issues.some((i) => /There is no text/.test(i.message))).toBe(false)
+  })
+})

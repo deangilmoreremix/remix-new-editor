@@ -33,7 +33,7 @@ export function checkQuality(i: QualityInput): QualityReport {
   const p = i.project
   const issues: QualityIssue[] = []
   const cats: QualityCategory[] = []
-  const texts = p.layers.filter((l): l is TextLayer => l.kind === 'text' && !l.hidden && l.text.trim().length > 1 && l.name !== 'Play icon')
+  const texts = p.layers.filter((l): l is TextLayer => l.kind === 'text' && !l.hidden && l.text.trim().length > 0 && l.name !== 'Play icon')
   const warnings = designChecks(p, i.measure)
 
   // Text readability: size and contrast against what is known about the background
@@ -96,7 +96,9 @@ export function checkQuality(i: QualityInput): QualityReport {
   let exp = 100
   if (i.expected && (p.width !== i.expected.width || p.height !== i.expected.height)) { exp -= 40; issues.push({ category: 'export', message: `Size is ${p.width}×${p.height}, expected ${i.expected.width}×${i.expected.height}.`, fix: 'resize' }) }
   if (i.bytes !== undefined && i.maxBytes) { if (i.bytes > i.maxBytes) { exp -= 50; issues.push({ category: 'export', message: `${(i.bytes / 1048576).toFixed(2)} MB is over the ${(i.maxBytes / 1048576).toFixed(1)} MB email limit.`, fix: 'reduce-gif' }) } else if (i.bytes > i.maxBytes * 0.85) exp -= 10 }
-  cats.push({ id: 'export', label: 'Export and file size', score: clamp(exp), note: 'Dimensions and the email file-size limit.' })
+  // Nothing to compare the size or file weight against: say so, rather than scoring a free 100.
+  const exportMeasured = Boolean(i.expected) || (i.bytes !== undefined && Boolean(i.maxBytes))
+  cats.push({ id: 'export', label: 'Export and file size', score: exportMeasured ? clamp(exp) : null, note: exportMeasured ? 'Dimensions and the email file-size limit.' : 'Not measured: no expected size or file-size limit was given.' })
 
   const measured = cats.filter((c) => c.score !== null) as (QualityCategory & { score: number })[]
   const score = measured.length ? clamp(measured.reduce((s, c) => s + c.score, 0) / measured.length) : 0
