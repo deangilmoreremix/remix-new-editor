@@ -13,7 +13,7 @@ import type { BusinessReview } from './bulkPrep'
 import { exclusively } from './webLock'
 import {
   APPROVAL_CONFLICTS_KEY, APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
-  type ApprovalConflict, type ApprovalsApi, type ServerApproval, type SyncState, type SyncStatus,
+  type ApprovalConflict, type ApprovalsApi, type PendingContext, type ServerApproval, type SyncState, type SyncStatus,
 } from './bulkApprovalsSync'
 
 const PUSH_DELAY_MS = 800
@@ -107,13 +107,18 @@ export function useBulkApprovals({ campaignId, sourceVideo, plansRef, api }: Use
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const change = useCallback((host: string, review: BusinessReview) => { commit(markChanged(stateRef.current, host, review)); schedule() }, [commit, schedule])
+  /** Where this approval is being made, captured now so a later campaign, video or panel cannot change what is uploaded for it. */
+  const contextFor = useCallback((host: string): PendingContext => {
+    const c = ctxRef.current
+    return { campaignId: c.campaignId, sourceVideo: c.sourceVideo, plan: c.plansRef.current[host] ?? null }
+  }, [])
+  const change = useCallback((host: string, review: BusinessReview) => { commit(markChanged(stateRef.current, host, review, contextFor(host))); schedule() }, [commit, schedule, contextFor])
   const changeMany = useCallback((entries: ReadonlyArray<readonly [string, BusinessReview]>) => {
     let next = stateRef.current
-    for (const [host, review] of entries) next = markChanged(next, host, review)
+    for (const [host, review] of entries) next = markChanged(next, host, review, contextFor(host))
     commit(next)
     schedule()
-  }, [commit, schedule])
+  }, [commit, schedule, contextFor])
   const resolve = useCallback((host: string, choice: 'mine' | 'theirs') => { commit(resolveConflict(stateRef.current, host, choice)); schedule(0) }, [commit, schedule])
 
   const conflicts: ApprovalConflict[] = Object.values(state.conflicts)

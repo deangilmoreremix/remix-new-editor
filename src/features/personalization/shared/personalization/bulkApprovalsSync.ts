@@ -26,7 +26,13 @@ export const REVIEW_STORAGE_KEY = 'personalization.bulkReview.v1'
 export { META_KEY as APPROVAL_META_KEY, CONFLICTS_KEY as APPROVAL_CONFLICTS_KEY }
 const PUT_CHUNK = 100
 
-export interface SyncMeta { revision: number; dirty: boolean }
+/**
+ * Where a pending approval was made: the campaign, the source video and the approved-plan snapshot of that moment. It travels with the
+ * approval until the server accepts it, so an approval made offline for video A is never uploaded as an approval for video B, and a
+ * business that is no longer on screen still keeps its plan.
+ */
+export interface PendingContext { campaignId: string; sourceVideo: ServerApproval['sourceVideo']; plan: Record<string, unknown> | null }
+export interface SyncMeta { revision: number; dirty: boolean; ctx?: PendingContext }
 export interface ServerApproval {
   host: string; campaignId: string; sourceVideo: { id: string; title: string; roles: string[] } | null
   review: BusinessReview; plan: Record<string, unknown> | null; approved: boolean; approvedAt: string | null; revision: number; updatedAt: string
@@ -58,9 +64,11 @@ const isEmptyReview = (r: BusinessReview | undefined): boolean => !r || (!r.appr
 
 // ------------------------------------------------------------------ pure state transitions
 /** A person changed a business's review in this tab. It is dirty until the server accepts it. */
-export function markChanged(state: SyncState, host: string, review: BusinessReview): SyncState {
+export function markChanged(state: SyncState, host: string, review: BusinessReview, ctx?: PendingContext): SyncState {
   const prev = state.meta[host]
-  const next: SyncState = { reviews: { ...state.reviews, [host]: review }, meta: { ...state.meta, [host]: { revision: prev?.revision ?? 0, dirty: true } }, conflicts: { ...state.conflicts } }
+  // The newest change decides the context. A change made with none given (older callers) keeps the one already captured.
+  const kept = ctx ?? prev?.ctx
+  const next: SyncState = { reviews: { ...state.reviews, [host]: review }, meta: { ...state.meta, [host]: { revision: prev?.revision ?? 0, dirty: true, ...(kept ? { ctx: kept } : {}) } }, conflicts: { ...state.conflicts } }
   if (next.conflicts[host]) next.conflicts[host] = { ...next.conflicts[host], mine: review }
   return next
 }
@@ -143,7 +151,8 @@ export function resolveConflict(state: SyncState, host: string, choice: 'mine' |
     if (c.theirsDeleted) { delete reviews[host]; delete meta[host] } else { reviews[host] = c.theirs; meta[host] = { revision: c.theirsRevision, dirty: false } }
     return { reviews, meta, conflicts }
   }
-  return { reviews: state.reviews, meta: { ...state.meta, [host]: { revision: c.theirsDeleted ? 0 : c.theirsRevision, dirty: true } }, conflicts }
+  const kept = state.meta[host]?.ctx
+  return { reviews: state.reviews, meta: { ...state.meta, [host]: { revision: c.theirsDeleted ? 0 : c.theirsRevision, dirty: true, ...(kept ? { ctx: kept } : {}) } }, conflicts }
 }
 
 /**
@@ -160,7 +169,8 @@ export function rebaseAfterSync(result: SyncState, snapshot: SyncState, current:
     if (sameReview(snapshot.reviews[h], current.reviews[h])) continue
     if (current.reviews[h] === undefined) continue
     reviews[h] = current.reviews[h]
-    meta[h] = { revision: meta[h]?.revision ?? current.meta[h]?.revision ?? 0, dirty: true }
+    const kept = current.meta[h]?.ctx
+    meta[h] = { revision: meta[h]?.revision ?? current.meta[h]?.revision ?? 0, dirty: true, ...(kept ? { ctx: kept } : {}) }
     if (conflicts[h]) conflicts[h] = { ...conflicts[h], mine: current.reviews[h] }
   }
   return { reviews, meta, conflicts }
@@ -279,7 +289,11 @@ export async function syncOnce(state: SyncState, api: ApprovalsApi, ctx: SyncCon
   const hosts = pendingHosts(cur)
   for (let i = 0; i < hosts.length; i += PUT_CHUNK) {
     const chunk = hosts.slice(i, i + PUT_CHUNK)
-    const items: PutItem[] = chunk.map((host) => ({ host, campaignId: ctx.campaignId, sourceVideo: ctx.sourceVideo, review: cur.reviews[host] ?? {}, plan: ctx.plans[host] ?? null, expectedRevision: cur.meta[host]?.revision ?? 0 }))
+    // Each approval is sent with the context it was made in; only one with none captured (made before this existed) uses the panel's current one.
+    const items: PutItem[] = chunk.map((host) => {
+      const own = cur.meta[host]?.ctx
+      return { host, campaignId: own ? own.campaignId : ctx.campaignId, sourceVideo: own ? own.sourceVideo : ctx.sourceVideo, review: cur.reviews[host] ?? {}, plan: own ? own.plan : ctx.plans[host] ?? null, expectedRevision: cur.meta[host]?.revision ?? 0 }
+    })
     const put = await api.put(items)
     if (put.status !== 'ok') return { state: cur, status: put.status, error: put.status === 'rejected' ? put.error : undefined }
     cur = applyPutOutcomes(cur, put.results)
@@ -299,10 +313,34 @@ export function loadSync(storage: Store | null = defaultStore()): SyncState {
     const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
     for (const [h, v] of Object.entries(parsed).slice(0, 600)) {
       const m = v as Record<string, unknown>
-      if (m && typeof m.revision === 'number' && Number.isInteger(m.revision) && m.revision >= 0) meta[h] = { revision: m.revision, dirty: m.dirty === true }
+      if (m && typeof m.revision === 'number' && Number.isInteger(m.revision) && m.revision >= 0) {
+        const ctx = m.dirty === true ? cleanPendingContext(m.ctx) : undefined
+        meta[h] = { revision: m.revision, dirty: m.dirty === true, ...(ctx ? { ctx } : {}) }
+      }
     }
   } catch { /* an unreadable cache is treated as empty */ }
   return { reviews, meta, conflicts: loadConflicts(storage) }
+}
+
+const MAX_PLAN_JSON = 20_000
+/** A stored pending context is trusted only when it has the expected shape; anything else is dropped and the current panel's context is used instead. */
+function cleanPendingContext(raw: unknown): PendingContext | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const c = raw as Record<string, unknown>
+  if (typeof c.campaignId !== 'string' || c.campaignId.length > 80) return undefined
+  let sourceVideo: PendingContext['sourceVideo'] = null
+  if (c.sourceVideo !== null && c.sourceVideo !== undefined) {
+    const v = c.sourceVideo as Record<string, unknown>
+    if (typeof v !== 'object' || typeof v.id !== 'string' || v.id.length > 40 || typeof v.title !== 'string' || !Array.isArray(v.roles)) return undefined
+    sourceVideo = { id: v.id, title: v.title.slice(0, 200), roles: v.roles.filter((r): r is string => typeof r === 'string').slice(0, 20) }
+  }
+  let plan: PendingContext['plan'] = null
+  if (c.plan !== null && c.plan !== undefined) {
+    if (typeof c.plan !== 'object' || Array.isArray(c.plan)) return undefined
+    try { if (JSON.stringify(c.plan).length > MAX_PLAN_JSON) return undefined } catch { return undefined }
+    plan = c.plan as Record<string, unknown>
+  }
+  return { campaignId: c.campaignId, sourceVideo, plan }
 }
 
 /** Open conflicts are kept across reloads. Without them a reload would forget that this copy was refused and push it again. */

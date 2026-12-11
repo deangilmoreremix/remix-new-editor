@@ -83,6 +83,17 @@ describe('mergeClients (last write wins)', () => {
     const r = mergeClients([mk('c1', '2026-12-01T00:00:00.000Z', { savedProfile: saved })], [row('c1', '2026-12-09T00:00:00.000Z')])
     expect(r.merged[0].savedProfile?.host).toBe('acme.example')
   })
+  it('drops the local discovery profile when a newer server copy points the client at a different website', () => {
+    const saved = snapshotProfile({ name: 'Acme' } as never, 'deep', 'acme.example')!
+    const r = mergeClients([mk('c1', '2026-12-01T00:00:00.000Z', { savedProfile: saved })], [row('c1', '2026-12-09T00:00:00.000Z', { website: 'https://other.example' })])
+    expect(r.merged[0].website).toBe('https://other.example')
+    expect(r.merged[0].savedProfile).toBeUndefined()
+  })
+  it('keeps the local discovery profile when the newer server copy is the same site written with www', () => {
+    const saved = snapshotProfile({ name: 'Acme' } as never, 'deep', 'acme.example')!
+    const r = mergeClients([mk('c1', '2026-12-01T00:00:00.000Z', { savedProfile: saved })], [row('c1', '2026-12-09T00:00:00.000Z', { website: 'https://www.acme.example/about' })])
+    expect(r.merged[0].savedProfile?.host).toBe('acme.example')
+  })
   it('does not resurrect a business deleted here and asks the server to delete it', () => {
     const r = mergeClients([], [row('gone', '2026-12-09T00:00:00.000Z')], new Set(['gone']))
     expect(r.merged).toHaveLength(0)

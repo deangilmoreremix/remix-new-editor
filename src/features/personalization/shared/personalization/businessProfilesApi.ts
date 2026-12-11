@@ -102,10 +102,13 @@ export function mergeClients(local: ClientProfile[], server: ServerBusinessProfi
     const localTime = time(mine.updatedAt)
     if (serverTime > localTime) {
       const fromServer = serverToClient(row)
-      // Keep the local discovery profile when the server copy has none; a refresh never silently drops data.
+      // Keep the local discovery profile when the server copy has none; a refresh never silently drops data. But only while it is still
+      // about the same website: another device may have pointed this client at a different business, and the old profile's products and
+      // contact details must not follow it.
+      const sameSite = !!mine.savedProfile && mine.savedProfile.host === hostOf(fromServer.website)
       byId.set(row.clientId, {
         ...fromServer,
-        ...(fromServer.savedProfile || !mine.savedProfile ? {} : { savedProfile: mine.savedProfile }),
+        ...(fromServer.savedProfile || !mine.savedProfile || !sameSite ? {} : { savedProfile: mine.savedProfile }),
         // A server copy saved before palettes were synced has none: keep the one set on this device.
         ...(fromServer.brandColors || !mine.brandColors ? {} : { brandColors: mine.brandColors }),
         createdAt: mine.createdAt,

@@ -28,6 +28,9 @@ Every save carries the version you last saw. If another device changed the same 
 ## Offline and signed out
 Changes are kept in this browser and sent when the connection returns (retried every 20 seconds, and when the browser reports it is online again). Signed out, approvals stay in this browser only and the panel says so. Approving selected businesses is one call for up to 100 businesses; each is checked on its own.
 
+## An offline approval is sent as it was made
+Each approval that is waiting to be sent keeps the campaign, the source video and the approved plan it was made with. If you approve a business for one video while offline, then open other results or pick another video before the connection returns, the approval is still sent for the first video with its own plan, never for the video that happens to be open at that moment. This waiting copy is removed once the server accepts the approval. An approval made before this existed has none saved and is sent with what is open, as before.
+
 ## Depends on
 The `personalization_bulk_approvals` migration, and a signed-in account. No AI credits. Approvals are only ever readable by their owner (row security plus service-role-only functions).
 

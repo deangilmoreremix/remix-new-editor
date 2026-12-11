@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyPutOutcomes, applyServerList, rebaseAfterSync, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, planSnapshot, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
-  type ApprovalsApi, type PutItem, type PutOutcome, type ServerApproval, type SyncContext, type SyncState,
+  type ApprovalsApi, type PendingContext, type PutItem, type PutOutcome, type ServerApproval, type SyncContext, type SyncState,
 } from '../bulkApprovalsSync'
 import type { BusinessReview } from '../bulkPrep'
 
@@ -389,5 +389,77 @@ describe('one browser, more than one account', () => {
     expect(await api.list()).toEqual({ status: 'ok', approvals: [], owner: B })
     const old = createApprovalsApi(() => res({ ok: true, approvals: [] }))
     expect(await old.list()).toEqual({ status: 'ok', approvals: [], owner: null })
+  })
+})
+
+describe('an approval keeps the context it was made in', () => {
+  const planA = { headline: 'Video A plan' }
+  const videoA = { id: 'vA', title: 'Video A', roles: ['logo'] }
+  const madeInA: PendingContext = { campaignId: 'campA', sourceVideo: videoA, plan: planA }
+
+  it('an approval made offline for video A is uploaded for video A, not for the video open when the retry runs', async () => {
+    const server = fakeServer()
+    server.setDown(true)
+    const offline = await syncOnce(markChanged(emptySync(), 'bella.com', rev('x'), madeInA), server.api, { campaignId: 'campA', sourceVideo: videoA, plans: { 'bella.com': planA } })
+    expect(offline.status).toBe('offline')
+    server.setDown(false)
+    // The person has since opened another campaign and chosen another video.
+    const moved: SyncContext = { campaignId: 'campB', sourceVideo: { id: 'vB', title: 'Video B', roles: [] }, plans: { 'bella.com': { headline: 'Video B plan' } } }
+    const back = await syncOnce(offline.state, server.api, moved)
+    expect(back.status).toBe('synced')
+    const sent = server.calls.items.at(-1)![0]
+    expect(sent.campaignId).toBe('campA')
+    expect(sent.sourceVideo?.id).toBe('vA')
+    expect(sent.plan).toEqual(planA)
+  })
+
+  it('a business that is no longer on screen keeps its approved plan instead of uploading none', async () => {
+    const server = fakeServer()
+    const out = await syncOnce(markChanged(emptySync(), 'gone.com', rev('x'), madeInA), server.api, { campaignId: 'campB', sourceVideo: null, plans: {} })
+    expect(out.status).toBe('synced')
+    expect(server.calls.items[0][0].plan).toEqual(planA)
+  })
+
+  it('an approval with no captured context still uses the panel\'s current one', async () => {
+    const server = fakeServer()
+    await syncOnce(markChanged(emptySync(), 'bella.com', rev('x')), server.api, { campaignId: 'campB', sourceVideo: null, plans: { 'bella.com': { headline: 'now' } } })
+    const sent = server.calls.items[0][0]
+    expect(sent.campaignId).toBe('campB')
+    expect(sent.plan).toEqual({ headline: 'now' })
+  })
+
+  it('the captured context is dropped once the server accepts the approval', async () => {
+    const server = fakeServer()
+    const out = await syncOnce(markChanged(emptySync(), 'bella.com', rev('x'), madeInA), server.api, ctx)
+    expect(out.state.meta['bella.com']).toEqual({ revision: 1, dirty: false })
+  })
+
+  it('survives a reload, and a damaged stored context is discarded', () => {
+    const m = new Map<string, string>()
+    const store = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) } }
+    saveSync(markChanged(emptySync(), 'bella.com', rev('x'), madeInA), store)
+    expect(loadSync(store).meta['bella.com'].ctx).toEqual(madeInA)
+    const meta = JSON.parse(m.get('personalization.bulkApprovals.meta.v1')!)
+    meta['bella.com'].ctx = { campaignId: 42, sourceVideo: 'nope', plan: [] }
+    m.set('personalization.bulkApprovals.meta.v1', JSON.stringify(meta))
+    const back = loadSync(store)
+    expect(back.meta['bella.com'].dirty).toBe(true)
+    expect(back.meta['bella.com'].ctx).toBeUndefined()
+  })
+
+  it('a newer change made while a sync was running keeps its own context', () => {
+    const snapshot = markChanged(emptySync(), 'bella.com', rev('one'), madeInA)
+    const ctxB: PendingContext = { campaignId: 'campB', sourceVideo: null, plan: null }
+    const current = markChanged(snapshot, 'bella.com', rev('two'), ctxB)
+    const result = applyPutOutcomes(snapshot, [{ host: 'bella.com', result: 'ok', current: row('bella.com', rev('one'), 1) }])
+    const rebased = rebaseAfterSync(result, snapshot, current)
+    expect(rebased.meta['bella.com'].dirty).toBe(true)
+    expect(rebased.meta['bella.com'].ctx).toEqual(ctxB)
+  })
+
+  it('choosing "keep mine" keeps the context for the next push', () => {
+    const conflicted = applyServerList(markChanged(emptySync(), 'bella.com', rev('mine'), madeInA), [row('bella.com', rev('theirs'), 3)])
+    const kept = resolveConflict(conflicted, 'bella.com', 'mine')
+    expect(kept.meta['bella.com'].ctx).toEqual(madeInA)
   })
 })
