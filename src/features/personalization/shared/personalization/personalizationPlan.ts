@@ -137,7 +137,7 @@ function bestPhotos(pool: readonly DiscoveredAsset[], item: ProfileProduct): Dis
 export function rankLogos(assets: readonly DiscoveredAsset[]): DiscoveredAsset[] {
   const SUBTYPE_BONUS: Record<string, number> = { primary: 6, horizontal: 5, light_on_dark: 3, dark_on_light: 3, vertical: 2, secondary: 1, icon: 1, favicon: -20 }
   const alpha = (a: DiscoveredAsset) => (a.transparencyHint === 'likely' ? 4 : a.transparencyHint === 'possible' ? 1 : 0)
-  return assets.filter((a) => !a.rejected && a.category === 'logo' && a.previewUrl)
+  return assets.filter((a) => !a.rejected && !a.similarTo && a.category === 'logo' && a.previewUrl)
     .map((a) => ({ a, score: scoreLogoCandidate(a) + (SUBTYPE_BONUS[a.subtype ?? ''] ?? 0) + alpha(a) }))
     .sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id))
     .map((x) => x.a)

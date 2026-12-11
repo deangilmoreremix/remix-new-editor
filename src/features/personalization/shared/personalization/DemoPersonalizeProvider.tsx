@@ -118,6 +118,7 @@ import { imageLoadsInBrowser } from './imageLoadProbe'
 import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
+import { useImageSimilarity } from './useImageSimilarity'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, SIMPLE_AUTO_CATEGORIES, type AutoCategoriesRef, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
@@ -1792,6 +1793,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // Guided (Simple) view cuts out only people, logos and products on its own; Advanced Editing keeps every photo eligible.
   const autoCategoriesRef = useRef<AutoCategoriesRef['current']>(SIMPLE_AUTO_CATEGORIES)
   const autoCutout = useAutoCutout(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous', autoCategoriesRef })
+  // Free, on-device check for the same photo found twice. Later copies are marked, never removed.
+  useImageSimilarity(discoveredAssets, setDiscoveredAssetsState, { paused: discoveryStatus === 'importing', anonymous: access === 'anonymous' })
   // Warm the model up while the modal is open (never without consent, with auto mode off, or where unsupported).
   useEffect(() => {
     if (!isOpen || !autoCutout.willAutoCutOut) return undefined

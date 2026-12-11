@@ -35,7 +35,7 @@ export function recommendAssets(
   assets: readonly DiscoveredAsset[],
   context: { productService?: string; sections?: readonly SuggestedSection[]; perSection?: number } = {},
 ): AssetRecommendation[] {
-  const usable = assets.filter((a) => !a.rejected && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
+  const usable = assets.filter((a) => !a.rejected && !a.similarTo && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
   const wanted = new Set<SuggestedSection>(context.sections ?? ['logo', 'products', 'brand', 'firstFrame', 'lastFrame', 'ctaGraphic'])
   const perSection = context.perSection ?? 3
   const named = (context.productService ?? '').split(',').map(norm).filter(Boolean)

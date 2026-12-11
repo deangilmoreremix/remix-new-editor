@@ -603,6 +603,8 @@ export interface DiscoveredAsset {
   id: string
   sourceUrl: string
   previewUrl: string
+  /** Set by the on-device copy check when this photo repeats an earlier one in the list: the earlier photo, and whether it is the very same file. */
+  similarTo?: { id: string; exact: boolean }
   sourceType: SourceType
   socialProfileUrl?: string
   category: DiscoveredAssetCategory
