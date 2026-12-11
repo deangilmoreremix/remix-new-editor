@@ -21,8 +21,9 @@ import { recommendFont } from './fontRecommend'
 
 const ENDPOINT = '/api/personalization/bulk-approvals'
 const META_KEY = 'personalization.bulkApprovals.meta.v1'
+const CONFLICTS_KEY = 'personalization.bulkApprovals.conflicts.v1'
 export const REVIEW_STORAGE_KEY = 'personalization.bulkReview.v1'
-export { META_KEY as APPROVAL_META_KEY }
+export { META_KEY as APPROVAL_META_KEY, CONFLICTS_KEY as APPROVAL_CONFLICTS_KEY }
 const PUT_CHUNK = 100
 
 export interface SyncMeta { revision: number; dirty: boolean }
@@ -294,10 +295,34 @@ export function loadSync(storage: Store | null = defaultStore()): SyncState {
       if (m && typeof m.revision === 'number' && Number.isInteger(m.revision) && m.revision >= 0) meta[h] = { revision: m.revision, dirty: m.dirty === true }
     }
   } catch { /* an unreadable cache is treated as empty */ }
-  return { reviews, meta, conflicts: {} }
+  return { reviews, meta, conflicts: loadConflicts(storage) }
+}
+
+/** Open conflicts are kept across reloads. Without them a reload would forget that this copy was refused and push it again. */
+function loadConflicts(storage: Store | null): Record<string, ApprovalConflict> {
+  const out: Record<string, ApprovalConflict> = {}
+  try {
+    const raw = storage?.getItem(CONFLICTS_KEY)
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
+    for (const [host, v] of Object.entries(parsed).slice(0, 600)) {
+      const c = v as Record<string, unknown>
+      if (!c || typeof c !== 'object' || typeof c.theirsRevision !== 'number' || !Number.isInteger(c.theirsRevision) || c.theirsRevision < 0) continue
+      out[host] = {
+        host,
+        mine: cleanReview(c.mine),
+        theirs: cleanReview(c.theirs),
+        theirsRevision: c.theirsRevision,
+        theirsUpdatedAt: typeof c.theirsUpdatedAt === 'string' ? c.theirsUpdatedAt.slice(0, 40) : '',
+        theirsApproved: c.theirsApproved === true,
+        theirsDeleted: c.theirsDeleted === true,
+      }
+    }
+  } catch { /* an unreadable cache is treated as empty */ }
+  return out
 }
 
 export function saveSync(state: SyncState, storage: Store | null = defaultStore()): void {
   saveReviews(state.reviews, storage)
   try { storage?.setItem(META_KEY, JSON.stringify(state.meta)) } catch { /* storage full or blocked */ }
+  try { storage?.setItem(CONFLICTS_KEY, JSON.stringify(state.conflicts)) } catch { /* storage full or blocked */ }
 }

@@ -119,6 +119,7 @@ class ProductCatalogItem(BaseModel):
     item_url: Optional[str] = None  # the item's own page
     featured: Optional[bool] = None
     image_urls: list[str] = Field(default_factory=list)  # more photos of the same item
+    features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
 
 
 class ServiceCatalogItem(BaseModel):
@@ -134,6 +135,7 @@ class ServiceCatalogItem(BaseModel):
     area_served: Optional[str] = None
     item_url: Optional[str] = None  # the service's own page
     image_urls: list[str] = Field(default_factory=list)
+    benefits: list[str] = Field(default_factory=list)  # named properties or stated outputs the page lists as structured data
 
 
 class Testimonial(BaseModel):
@@ -209,6 +211,11 @@ class BrandProfile(BaseModel):
     typography: Optional[str] = None
     heading_font: Optional[str] = None
     body_font: Optional[str] = None
+    # Only what the site's own CSS states for headings / body text; absent means the CSS did not say.
+    heading_weight: Optional[int] = None
+    body_weight: Optional[int] = None
+    heading_style: Optional[str] = None  # normal | italic
+    body_style: Optional[str] = None
     logo_variants: list[str] = Field(default_factory=list)
     slogan: Optional[str] = None
     headline: Optional[str] = None
@@ -284,3 +291,5 @@ class JobStatusResponse(BaseModel):
     checkpoint_available: bool = False
     result: Optional[DiscoveryResponse] = None
     error: Optional[str] = None
+    # True when this request is reading another request's crawl of the same site instead of starting its own.
+    shared_crawl: bool = False

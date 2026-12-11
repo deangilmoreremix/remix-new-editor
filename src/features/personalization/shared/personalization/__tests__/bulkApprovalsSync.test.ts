@@ -225,6 +225,26 @@ describe('local cache and other tabs', () => {
     expect(merged.reviews['bella.com'].approvedSig).toBe('legacy')
   })
 
+  it('an open conflict survives a reload and is not pushed again', () => {
+    const store = memory()
+    const merged = applyServerList({ reviews: { 'bella.com': rev('legacy') }, meta: {}, conflicts: {} }, [row('bella.com', rev('server'), 2)])
+    expect(pendingHosts(merged)).toEqual([])
+    saveSync(merged, store)
+    const back = loadSync(store)
+    expect(back.conflicts['bella.com']?.theirs.approvedSig).toBe('server')
+    expect(back.conflicts['bella.com']?.theirsRevision).toBe(2)
+    const again = applyServerList(back, [row('bella.com', rev('server'), 2)])
+    expect(pendingHosts(again)).toEqual([])
+    expect(again.reviews['bella.com'].approvedSig).toBe('legacy')
+  })
+
+  it('a damaged conflict entry is dropped, not trusted', () => {
+    const store = memory()
+    store.setItem('personalization.bulkApprovals.conflicts.v1', JSON.stringify({ 'a.com': { theirsRevision: -3 }, 'b.com': 'x', 'c.com': { theirsRevision: 1, theirs: { approvedSig: 's' } } }))
+    const back = loadSync(store)
+    expect(Object.keys(back.conflicts)).toEqual(['c.com'])
+  })
+
   it('an unreadable cache is treated as empty, not as an error', () => {
     const store = { getItem: () => '{not json', setItem: () => { throw new Error('full') } }
     expect(loadSync(store)).toEqual(emptySync())

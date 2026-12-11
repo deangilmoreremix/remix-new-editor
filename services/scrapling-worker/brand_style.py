@@ -63,6 +63,44 @@ def roles(css: str) -> dict:
     return {"heading": pick(counts["heading"]), "body": pick(counts["body"])}
 
 
+_WEIGHT_DECL = re.compile(r"(?<![\w-])font-weight\s*:\s*([^;}{!]+)", re.I)
+_STYLE_DECL = re.compile(r"(?<![\w-])font-style\s*:\s*([^;}{!]+)", re.I)
+_WEIGHT_WORDS = {"normal": 400, "bold": 700}
+
+
+def _weight(raw: str) -> int | None:
+    """A weight the CSS states outright: 100-900 in steps of 100, or normal/bold. lighter, bolder and var() depend on the
+    parent, so they are not reported."""
+    t = raw.strip().lower()
+    if t in _WEIGHT_WORDS:
+        return _WEIGHT_WORDS[t]
+    return int(t) if t.isdigit() and 100 <= int(t) <= 900 and int(t) % 100 == 0 else None
+
+
+def role_styles(css: str) -> dict:
+    """{'heading_weight', 'body_weight', 'heading_style', 'body_style'}: the weight and style the CSS gives h1-h3 / heading
+    classes and body / html / p. Only what a rule states; a role with no such rule stays None."""
+    weights: dict[str, dict[int, int]] = {"heading": {}, "body": {}}
+    styles: dict[str, dict[str, int]] = {"heading": {}, "body": {}}
+    for sel, block in _RULE.findall(css or ""):
+        w = _WEIGHT_DECL.search(block)
+        weight = _weight(w.group(1)) if w else None
+        st = _STYLE_DECL.search(block)
+        style = st.group(1).strip().lower() if st else None
+        style = style if style in ("italic", "normal") else None
+        if weight is None and style is None:
+            continue
+        for role, pattern in (("heading", _HEADING_SEL), ("body", _BODY_SEL)):
+            if pattern.search(sel.strip()):
+                if weight is not None:
+                    weights[role][weight] = weights[role].get(weight, 0) + 1
+                if style is not None:
+                    styles[role][style] = styles[role].get(style, 0) + 1
+    pick = lambda c: max(c.items(), key=lambda kv: (kv[1], kv[0]))[0] if c else None  # noqa: E731
+    return {"heading_weight": pick(weights["heading"]), "body_weight": pick(weights["body"]),
+            "heading_style": pick(styles["heading"]), "body_style": pick(styles["body"])}
+
+
 def _is_neutral(h: str) -> bool:
     r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5))
     return max(r, g, b) - min(r, g, b) < 18  # greys, white, black
@@ -89,3 +127,19 @@ def colors(css: str, limit: int = 5) -> dict:
     primary = named.get("primary") or named.get("brand") or (palette[0] if palette else None)
     accent = named.get("accent") or named.get("secondary") or next((h for h in palette if h != primary), None)
     return {"primary": primary, "accent": accent, "palette": palette[:limit]}
+
+
+def from_computed(heading: dict | None, body: dict | None) -> dict:
+    """What a browser reports for the first <h1>/<h2> and for <body> (getComputedStyle: fontFamily, fontWeight, fontStyle).
+    Same keys as roles() and role_styles() together. A family list is read left to right and the first named, non-generic
+    family wins, so a page that only shows a system font reports nothing for that role. Never guessed."""
+    out: dict = {"heading": None, "body": None, "heading_weight": None, "body_weight": None, "heading_style": None, "body_style": None}
+    for role, el in (("heading", heading), ("body", body)):
+        if not isinstance(el, dict):
+            continue
+        out[role] = _first_family(str(el.get("family") or ""))
+        weight = el.get("weight")
+        out[role + "_weight"] = _weight(str(weight)) if weight is not None else None
+        style = str(el.get("style") or "").strip().lower()
+        out[role + "_style"] = style if style in ("italic", "normal") else None
+    return out

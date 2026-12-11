@@ -14,6 +14,7 @@ Endpoints:
 from __future__ import annotations
 
 import asyncio
+from urllib.parse import urlparse
 import time
 import uuid
 from typing import Optional
@@ -73,6 +74,11 @@ app = FastAPI(title="SmartVideo Personalization Discovery", version=WORKER_VERSI
 # would be backed by Redis/Supabase; checkpoints survive worker restarts.
 JOBS: dict[str, dict] = {}
 CRAWLERS: dict[str, ScraplingCrawler] = {}
+# A second request for the same site with the same settings, while the first is still running, reads the first one's crawl
+# instead of fetching the site again. INFLIGHT maps that request's key to the job doing the work; ALIASES maps the second
+# request's job id to it.
+INFLIGHT: dict[tuple, str] = {}
+ALIASES: dict[str, str] = {}
 
 CHECKPOINT_DIR = "/tmp/scrapling_checkpoints"
 
@@ -139,6 +145,20 @@ def budget_state() -> dict:
     return out
 
 
+def crawl_key(req: DiscoverAssetsRequest) -> tuple:
+    """What makes two requests the same crawl: the same site (www ignored) read the same way."""
+    host = (urlparse(str(req.website_url)).hostname or "").lower()
+    host = host[4:] if host.startswith("www.") else host
+    return (host, req.depth, req.max_pages, req.max_assets, req.include_assets, tuple(sorted(req.categories or [])),
+            tuple(sorted(req.profile_sections or [])), tuple(sorted(req.include_sections or [])), tuple(sorted(req.exclude_sections or [])))
+
+
+def _running_owner(key: tuple) -> str | None:
+    owner = INFLIGHT.get(key)
+    job = JOBS.get(owner) if owner else None
+    return owner if job and job.get("status") in ("pending", "running") else None
+
+
 def active_jobs() -> int:
     return sum(1 for j in JOBS.values() if j.get("status") in ("pending", "running"))
 
@@ -188,6 +208,18 @@ async def discover(req: DiscoverAssetsRequest):
             error=existing.get("error"),
         )
 
+    # The same site is already being read the same way: share that crawl. Costs no slot and no extra requests to the site.
+    key = crawl_key(req)
+    owner = _running_owner(key)
+    if owner is not None:
+        ALIASES[job_id] = owner
+        shared = JOBS[owner]
+        return JobStatusResponse(
+            job_id=job_id, status=shared["status"], progress=shared.get("progress", 0.0),
+            pages_discovered=shared.get("pages_discovered", 0), pages_completed=shared.get("pages_completed", 0),
+            shared_crawl=True,
+        )
+
     if budget_state()["budget_exhausted"]:
         raise HTTPException(
             status_code=429,
@@ -217,6 +249,7 @@ async def discover(req: DiscoverAssetsRequest):
     )
     crawler = ScraplingCrawler(config)
     CRAWLERS[job_id] = crawler
+    INFLIGHT[key] = job_id
 
     JOBS[job_id] = {
         "status": "pending",
@@ -242,7 +275,8 @@ async def discover(req: DiscoverAssetsRequest):
 
 @app.get("/discover/status", response_model=JobStatusResponse, dependencies=[Depends(require_service_token)])
 async def discover_status(job_id: str):
-    job = JOBS.get(job_id)
+    shared = job_id in ALIASES and ALIASES[job_id] in JOBS
+    job = JOBS.get(ALIASES[job_id]) if shared else JOBS.get(job_id)
     if not job:
         # A restart (scale to zero, redeploy) empties JOBS. If a checkpoint was saved, say so: posting the same
         # job id to /discover again resumes from it instead of starting over.
@@ -267,6 +301,7 @@ async def discover_status(job_id: str):
         checkpoint_available=job.get("checkpoint_available", False),
         result=job.get("result"),
         error=job.get("error"),
+        shared_crawl=shared,
     )
 
 
@@ -278,6 +313,10 @@ class CancelRequest(BaseModel):
 async def discover_cancel(body: CancelRequest):
     # The Netlify client posts {"job_id": ...} as JSON.
     job_id = body.job_id
+    if job_id in ALIASES:
+        # This request only shares another request's crawl; stopping it must not stop the one that is doing the work.
+        ALIASES.pop(job_id, None)
+        return {"ok": True, "job_id": job_id, "shared_crawl": True}
     crawler = CRAWLERS.get(job_id)
     if crawler is None:
         raise HTTPException(status_code=404, detail="Job not found")

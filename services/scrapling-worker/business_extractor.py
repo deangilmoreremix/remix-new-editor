@@ -202,7 +202,22 @@ def catalog_detail(node: dict, page_url: str) -> dict:
             imgs.append(u)
     area = node.get("areaServed")
     area = _s(area.get("name") if isinstance(area, dict) else (area[0] if isinstance(area, list) and area and isinstance(area[0], str) else area))
+    # Features and benefits the page itself lists as structured data: named properties (Product / Service additionalProperty)
+    # and a service's stated output. Nothing is read from prose and nothing is written.
+    highlights: list[str] = []
+    for prop in _as_list(node.get("additionalProperty")):
+        if not isinstance(prop, dict):
+            continue
+        pname, pval = _s(prop.get("name")), _s(prop.get("value")) if not isinstance(prop.get("value"), (dict, list)) else None
+        text = f"{pname}: {pval}" if pname and pval else (pname or pval)
+        if text and 2 <= len(text) <= 80 and text not in highlights:
+            highlights.append(text)
+    for out in _as_list(node.get("serviceOutput")):
+        oname = _s(out.get("name")) if isinstance(out, dict) else _s(out)
+        if oname and 2 <= len(oname) <= 80 and oname not in highlights:
+            highlights.append(oname)
     return {
+        "highlights": highlights[:6],
         "amount": amount, "currency": cur.upper() if cur else None, "availability": _AVAILABILITY.get(avail_raw),
         "category": cat, "variants": variants[:12], "item_url": urljoin(page_url, item_url) if item_url else None,
         "image_urls": imgs[1:6], "area_served": area,
@@ -625,7 +640,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
                         image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
                         amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"] or vertical,
-                        variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"]))
+                        variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"], features=det["highlights"]))
             if "service" in kinds:
                 name = _s(node.get("name"))
                 if name and name.lower() not in seen_svc and len(profile.services) < _MAX_ITEMS:
@@ -635,7 +650,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
                         image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
                         amount=det["amount"], currency=det["currency"], category=det["category"] or _s(node.get("serviceType")),
-                        area_served=det["area_served"], item_url=det["item_url"], image_urls=det["image_urls"]))
+                        area_served=det["area_served"], item_url=det["item_url"], image_urls=det["image_urls"], benefits=det["highlights"]))
             if "review" in kinds:
                 body = _s(node.get("reviewBody"))
                 author = node.get("author")
@@ -825,6 +840,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
             brand.headline = brand.messaging = brand.slogan = brand.personality = brand.tone_of_voice = None
         if "brand" not in wanted:
             brand.primary_color = brand.accent_color = brand.typography = brand.heading_font = brand.body_font = None
+            brand.heading_weight = brand.body_weight = brand.heading_style = brand.body_style = None
             brand.palette, brand.logo_variants = [], []
         kept.brand = brand
     kept.content_hash = content_hash(kept)

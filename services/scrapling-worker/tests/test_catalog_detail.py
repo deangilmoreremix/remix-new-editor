@@ -49,3 +49,17 @@ def test_card_products_keep_link_amount_and_only_evidenced_featured():
     ps = {p.name: p for p in extract_business_profile({URL: html}, URL).products}
     assert ps["Green tea"].amount == "12.00" and ps["Green tea"].item_url == "https://shop.example/p/green"
     assert ps["Green tea"].featured is True and ps["Black tea"].featured is None
+
+
+def test_product_features_come_only_from_listed_properties():
+    node = {"@type": "Product", "name": "Kettle", "additionalProperty": [
+        {"@type": "PropertyValue", "name": "Capacity", "value": "1.7 L"}, {"name": "Auto shut-off", "value": ""},
+        {"name": "Warranty", "value": {"unexpected": "object"}}, {"name": "Capacity", "value": "1.7 L"}, "stray text"]}
+    assert extract_business_profile({URL: page(node)}, URL).products[0].features == ["Capacity: 1.7 L", "Auto shut-off", "Warranty"]
+    assert extract_business_profile({URL: page({"@type": "Product", "name": "Plain"})}, URL).products[0].features == []
+
+
+def test_service_benefits_come_from_stated_output_and_properties_never_from_prose():
+    node = {"@type": "Service", "name": "Drain cleaning", "description": "We are the fastest and cheapest in town.",
+            "serviceOutput": [{"name": "Clear drains"}, "Camera report"], "additionalProperty": {"name": "Response", "value": "Same day"}}
+    assert extract_business_profile({URL: page(node)}, URL).services[0].benefits == ["Response: Same day", "Clear drains", "Camera report"]

@@ -22,13 +22,18 @@ def _env(monkeypatch):
     monkeypatch.setattr(worker, "_run_crawl", idle)
     worker.JOBS.clear()
     worker.CRAWLERS.clear()
+    worker.INFLIGHT.clear()
+    worker.ALIASES.clear()
     yield
     worker.JOBS.clear()
     worker.CRAWLERS.clear()
+    worker.INFLIGHT.clear()
+    worker.ALIASES.clear()
 
 
 def body(job_id=None):
-    b = {"website_url": "https://a.example/", "depth": "deep"}
+    # One site per job id, so these are separate crawls (the same site read the same way is shared; see test_shared_crawl.py).
+    b = {"website_url": f"https://{(job_id or 'a').replace('_', '-')}.example/", "depth": "deep"}
     if job_id:
         b["job_id"] = job_id
     return b

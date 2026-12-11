@@ -60,6 +60,13 @@ import httpx
 
 
 
+def _site_key(host: str | None) -> str:
+    """A host for same-site checks: lower case, without a leading www. A site that redirects example.com to www.example.com
+    (or back) still publishes links on the other name, and those are the same site."""
+    h = (host or "").lower()
+    return h[4:] if h.startswith("www.") else h
+
+
 @dataclass
 class CrawlConfig:
     max_pages: int = 8
@@ -114,6 +121,8 @@ class ScraplingCrawler:
         # Called after the homepage and after every page, with the result so far (partial results while running).
         self.on_progress: Optional[Callable[[CrawlResult, int], None]] = None
         self._rendered_pages = 0
+        # What a browser actually showed for the first page it rendered (see _render_sync). None when no page was rendered.
+        self._rendered_style: dict | None = None
 
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
@@ -302,7 +311,7 @@ class ScraplingCrawler:
         fetched = 0
         while queue and len(found) < self.MAX_SITEMAP_URLS and fetched < 6:
             sm_url, level = queue.pop(0)
-            if sm_url in seen or urlparse(sm_url).hostname != parsed.hostname:
+            if sm_url in seen or _site_key(urlparse(sm_url).hostname) != _site_key(parsed.hostname):
                 continue
             seen.add(sm_url)
             fetched += 1
@@ -312,7 +321,7 @@ class ScraplingCrawler:
             for loc in parse_sitemap(body):
                 if loc.endswith(".xml") and level == 0:
                     queue.append((loc, 1))
-                elif urlparse(loc).hostname == parsed.hostname:
+                elif _site_key(urlparse(loc).hostname) == _site_key(parsed.hostname):
                     found.append(loc)
         return found[: self.MAX_SITEMAP_URLS]
 
@@ -501,6 +510,7 @@ class ScraplingCrawler:
                     css = await asyncio.to_thread(self._site_css, website_url, homepage_html)
                 except Exception:
                     css = ""
+                self._apply_rendered_style(profile, website_url)
                 self._apply_brand_css(profile, website_url, css)
             result.business_profile = profile
             if self.config.depth == "complete_profile":
@@ -571,7 +581,7 @@ class ScraplingCrawler:
             if fetched >= self.MAX_STYLESHEETS:
                 break
             sheet = urljoin(website_url, href)
-            if urlparse(sheet).hostname != host or not self._is_allowed_by_robots(sheet):
+            if _site_key(urlparse(sheet).hostname) != _site_key(host) or not self._is_allowed_by_robots(sheet):
                 continue
             status, body = self._http_get(sheet, max_bytes=self.MAX_CSS_BYTES)
             if status == 200:
@@ -579,13 +589,33 @@ class ScraplingCrawler:
                 fetched += 1
         return "\n".join(chunks)
 
+    def _apply_rendered_style(self, profile: BusinessProfile, website_url: str) -> None:
+        """Fonts as a browser showed them, for a page the worker had to render (a page with no content until JavaScript runs).
+        Filled first, so it wins over the stylesheet rules; a page that was only fetched as HTML has nothing here."""
+        raw = self._rendered_style
+        if not raw:
+            return
+        got = brand_style.from_computed(raw.get("heading"), raw.get("body"))
+        if not any(v is not None for v in got.values()):
+            return
+        brand = profile.brand or BrandProfile(source_url=website_url, confidence=0.6)
+        if got["heading"] and not brand.heading_font:
+            brand.heading_font = got["heading"]
+        if got["body"] and not brand.body_font:
+            brand.body_font = got["body"]
+        for key in ("heading_weight", "body_weight", "heading_style", "body_style"):
+            if got[key] is not None and getattr(brand, key) is None:
+                setattr(brand, key, got[key])
+        profile.brand = brand
+
     def _apply_brand_css(self, profile: BusinessProfile, website_url: str, css: str) -> None:
         if not css:
             return
         fonts = brand_style.fonts(css)
         role_fonts = brand_style.roles(css)
+        role_styles = brand_style.role_styles(css)
         cols = brand_style.colors(css)
-        if not fonts and not cols["palette"] and not any(role_fonts.values()):
+        if not fonts and not cols["palette"] and not any(role_fonts.values()) and not any(v is not None for v in role_styles.values()):
             return
         brand = profile.brand or BrandProfile(source_url=website_url, confidence=0.6)
         if fonts and not brand.typography:
@@ -594,6 +624,9 @@ class ScraplingCrawler:
             brand.heading_font = role_fonts["heading"]
         if role_fonts["body"] and not brand.body_font:
             brand.body_font = role_fonts["body"]
+        for key, value in role_styles.items():
+            if value is not None and getattr(brand, key) is None:
+                setattr(brand, key, value)
         if cols["primary"] and not brand.primary_color:
             brand.primary_color = cols["primary"]
         if cols["accent"] and not brand.accent_color:
@@ -655,6 +688,11 @@ class ScraplingCrawler:
 
     # A browser is slow and heavy, so only a few pages per crawl are rendered.
     MAX_RENDERED_PAGES = 6
+    COMPUTED_STYLE_JS = (
+        "() => { const pick = (el) => { if (!el) return null; const s = getComputedStyle(el);"
+        " return { family: s.fontFamily, weight: s.fontWeight, style: s.fontStyle }; };"
+        " return { heading: pick(document.querySelector('h1') || document.querySelector('h2')), body: pick(document.body) }; }"
+    )
     RENDER_TIMEOUT_MS = 20_000
 
     def _render_sync(self, url: str) -> str | None:
@@ -695,7 +733,17 @@ class ScraplingCrawler:
                 page_obj.route("**/*", _handler)
                 guard_ready["set"] = True
 
-            page = StealthyFetcher.fetch(url, headless=True, network_idle=True, timeout=self.RENDER_TIMEOUT_MS, page_setup=_guard)
+            def _read_style(page_obj: Any) -> Any:
+                # Runs after the page loaded. Reads only what the browser computed for the first heading and the body.
+                try:
+                    got = page_obj.evaluate(self.COMPUTED_STYLE_JS)
+                    if self._rendered_style is None and isinstance(got, dict):
+                        self._rendered_style = got
+                except Exception:
+                    pass
+                return page_obj
+
+            page = StealthyFetcher.fetch(url, headless=True, network_idle=True, timeout=self.RENDER_TIMEOUT_MS, page_setup=_guard, page_action=_read_style)
             if not guard_ready["set"]:
                 return None  # the guard did not install (Scrapling only logs a failed setup): never use an unguarded render
             final_url = str(getattr(page, "url", "") or url)
@@ -765,7 +813,7 @@ class ScraplingCrawler:
             except Exception:
                 continue
             parsed = urlparse(absolute)
-            if parsed.scheme not in ("http", "https") or parsed.hostname != base.hostname:
+            if parsed.scheme not in ("http", "https") or _site_key(parsed.hostname) != _site_key(base.hostname):
                 continue
             if any(parsed.path.lower().endswith(ext) for ext in (".pdf", ".zip", ".mp4", ".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".css", ".js")):
                 continue
