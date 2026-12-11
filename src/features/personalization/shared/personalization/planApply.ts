@@ -17,7 +17,14 @@ export interface PlanPorts {
   client: PlanClient
   updateClientForm: (patch: Partial<PlanClient>) => void
   getLayerText: (layer: LayerKey) => string | undefined
-  setLayerText: (layer: LayerKey, text: string) => void
+  /** Sets the text of a layer. `undefined` puts the layer back to "no text of its own" (the form's text is used again). */
+  setLayerText: (layer: LayerKey, text: string | undefined) => void
+  /**
+   * Remembers everything `setLayerText(layer, ...)` is about to change (the layer's own text and the text of any design layer that
+   * shows the same field) and returns the function that puts all of it back exactly as it was, including "not set".
+   * Optional so older callers keep working; without it only the layer's own text is restored.
+   */
+  captureLayerText?: (layer: LayerKey) => () => void
   /** Imports one discovered photo into a section. Resolves to the library ids it created. */
   importAsset: (assetId: string, section: SuggestedSection) => Promise<string[]>
   removeLibraryAsset: (libraryId: string) => void
@@ -63,11 +70,14 @@ export async function applyPlanItems(items: readonly PlanItem[], ports: PlanPort
           const prev: Partial<PlanClient> = {}
           for (const k of Object.keys(action.patch) as Array<keyof PlanClient>) prev[k] = ports.client[k] ?? ''
           const prevLayer = action.layer ? ports.getLayerText(action.layer) : undefined
+          const text = Object.values(action.patch)[0]
+          // A layer with no text of its own gets one from this item; undo must take that away again, not leave it showing.
+          const restoreLayer = action.layer && text ? (ports.captureLayerText?.(action.layer) ?? (() => ports.setLayerText(action.layer!, prevLayer))) : null
           ports.updateClientForm(action.patch)
-          if (action.layer) { const text = Object.values(action.patch)[0]; if (text) ports.setLayerText(action.layer, text) }
+          if (action.layer && text) ports.setLayerText(action.layer, text)
           undos.push(() => {
             ports.updateClientForm(prev)
-            if (action.layer && prevLayer !== undefined) ports.setLayerText(action.layer, prevLayer)
+            restoreLayer?.()
           })
           break
         }

@@ -108,7 +108,17 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
       setLayerText: (key, text) => {
         const layer = layerOf(key)
         if (layer) updatePreviewLayer(layer.id, { text })
-        for (const u of designPrimarySlotUpdates(layers, remotionDesignTemplates, key, text)) updatePreviewLayer(u.layerId, { text: u.text })
+        // With no text there is nothing to show on a design either; undo of those goes through captureLayerText.
+        if (text !== undefined) for (const u of designPrimarySlotUpdates(layers, remotionDesignTemplates, key, text)) updatePreviewLayer(u.layerId, { text: u.text })
+      },
+      captureLayerText: (key) => {
+        const own = layerOf(key)
+        const ownText = own?.text
+        const designs = designPrimarySlotUpdates(layers, remotionDesignTemplates, key, '').map((u) => ({ id: u.layerId, text: layers.find((l) => l.id === u.layerId)?.text }))
+        return () => {
+          if (own) updatePreviewLayer(own.id, { text: ownText })
+          for (const d of designs) updatePreviewLayer(d.id, { text: d.text })
+        }
       },
       importAsset: async (assetId, section) => (await importDiscoveredAssets?.({ ids: [assetId], section })) ?? [],
       removeLibraryAsset: (id) => deleteLibraryAsset?.(id),

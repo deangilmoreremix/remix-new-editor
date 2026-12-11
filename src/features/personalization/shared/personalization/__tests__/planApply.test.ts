@@ -57,6 +57,29 @@ describe('applyPlanItems', () => {
     expect(state.form.ctaHeadline).toBe('old')
   })
 
+  it('undo takes the text off a layer that had none of its own, so the suggestion stops showing', async () => {
+    const { state, ports } = fakes()
+    delete state.layers.headline
+    const r = await applyPlanItems([item({ id: 'h', action: { type: 'client', patch: { ctaHeadline: 'New' }, layer: 'headline' } })], ports)
+    expect(state.layers.headline).toBe('New')
+    r.undo()
+    expect(state.form.ctaHeadline).toBe('old')
+    expect('headline' in state.layers && state.layers.headline !== undefined).toBe(false)
+  })
+
+  it('undo uses the capture port when there is one, so design text changed by the same item goes back too', async () => {
+    const designs: Record<string, string | undefined> = { d1: undefined }
+    const { state, ports } = fakes({
+      setLayerText: (l, t) => { state.layers[l] = t as string; designs.d1 = t },
+      captureLayerText: () => { const before = { own: state.layers.headline, d1: designs.d1 }; return () => { state.layers.headline = before.own as string; designs.d1 = before.d1 } },
+    })
+    const r = await applyPlanItems([item({ id: 'h', action: { type: 'client', patch: { ctaHeadline: 'New' }, layer: 'headline' } })], ports)
+    expect(designs.d1).toBe('New')
+    r.undo()
+    expect(state.layers.headline).toBe('old layer')
+    expect(designs.d1).toBeUndefined()
+  })
+
   it('undo clears a colour the plan added that was not set before, and leaves a colour it did not touch alone', async () => {
     const { state, ports } = fakes()
     const r = await applyPlanItems([item({ id: 'c', action: { type: 'brandColors', accent: '#dfbf87' } })], ports)

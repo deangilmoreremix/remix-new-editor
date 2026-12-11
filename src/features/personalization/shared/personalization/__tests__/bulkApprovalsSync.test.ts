@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyPutOutcomes, applyServerList, rebaseAfterSync, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, planSnapshot, resolveConflict, saveSync, syncOnce,
+  applyPutOutcomes, applyServerList, rebaseAfterSync, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, planSnapshot, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
   type ApprovalsApi, type PutItem, type PutOutcome, type ServerApproval, type SyncContext, type SyncState,
 } from '../bulkApprovalsSync'
 import type { BusinessReview } from '../bulkPrep'
@@ -300,5 +300,80 @@ describe('a click made while a sync is in flight', () => {
     const snapshot = emptySync()
     const out = await syncOnce(snapshot, server.api, ctx)
     expect(rebaseAfterSync(out.state, snapshot, snapshot).meta['a.com']).toEqual({ revision: 5, dirty: false })
+  })
+})
+
+describe('one browser, more than one account', () => {
+  const A = 'aaaaaaaaaaaaaaaaaaaaaaaa'
+  const B = 'bbbbbbbbbbbbbbbbbbbbbbbb'
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) }, removeItem: (k: string) => { m.delete(k) } } }
+  const photo = { url: 'https://a.test/x.jpg', sourcePage: 'https://a.test/', refId: 'r1', label: 'x', reasons: [], category: 'product' }
+
+  it('the first account to sign in claims what was chosen before anyone signed in', () => {
+    const store = mem()
+    expect(scopeApprovalsToAccount(A, store)).toBe('claimed')
+    expect(scopeApprovalsToAccount(A, store)).toBe('same')
+  })
+  it('without an account tag nothing is claimed or moved', () => {
+    const store = mem()
+    expect(scopeApprovalsToAccount(null, store)).toBe('unverified')
+    expect(scopeApprovalsToAccount('not-a-tag', store)).toBe('unverified')
+  })
+  const asAccount = (server: ReturnType<typeof fakeServer>, owner: string): ApprovalsApi => ({
+    list: async () => { const r = await server.api.list(); return r.status === 'ok' ? { ...r, owner } : r },
+    put: (items) => server.api.put(items),
+  })
+  const scopeFor = (store: ReturnType<typeof mem>) => (owner: string) => (scopeApprovalsToAccount(owner, store) === 'switched' ? loadSync(store) : null)
+
+  it('account B never sees or uploads the choices account A left on this browser, and A gets them back', async () => {
+    const store = mem()
+    scopeApprovalsToAccount(A, store)
+    // A chooses while the server is unreachable: a photo swap and a plan approval, both unsent.
+    saveSync(markChanged(emptySync(), 'bella.com', { approvedSig: 'sigA', approvedAt: '2026-12-10T10:00:00.000Z', overrides: { logo: photo } }), store)
+    expect(Object.keys(loadSync(store).reviews)).toEqual(['bella.com'])
+
+    // B signs in on this browser and syncs: nothing of A's is pushed, and B's state holds none of it.
+    const serverB = fakeServer()
+    const outB = await syncOnce(loadSync(store), asAccount(serverB, B), { ...ctx, scope: scopeFor(store) })
+    expect(serverB.calls.put).toBe(0)
+    expect(serverB.rows.size).toBe(0)
+    expect(outB.state.reviews).toEqual({})
+    expect(pendingHosts(outB.state)).toEqual([])
+
+    // B chooses something of their own; then A signs back in and finds their own unsent choice again, not B's.
+    saveSync(markChanged(outB.state, 'oak.com', rev('sigB')), store)
+    const serverA = fakeServer()
+    const outA = await syncOnce(loadSync(store), asAccount(serverA, A), { ...ctx, scope: scopeFor(store) })
+    expect(Object.keys(outA.state.reviews)).toEqual(['bella.com'])
+    expect(serverA.rows.has('oak.com')).toBe(false)
+    expect(serverA.rows.get('bella.com')?.review.overrides?.logo?.url).toBe('https://a.test/x.jpg')
+  })
+
+  it('an open conflict stays with the account it belongs to', async () => {
+    const store = mem()
+    scopeApprovalsToAccount(A, store)
+    const conflicted: SyncState = { ...markChanged(emptySync(), 'bella.com', rev('mine')), conflicts: { 'bella.com': { host: 'bella.com', mine: rev('mine'), theirs: rev('theirs'), theirsRevision: 3, theirsUpdatedAt: '', theirsApproved: true, theirsDeleted: false } } }
+    saveSync(conflicted, store)
+    const outB = await syncOnce(loadSync(store), asAccount(fakeServer(), B), { ...ctx, scope: scopeFor(store) })
+    expect(outB.state.conflicts).toEqual({})
+    expect(outB.status).toBe('synced')
+  })
+
+  it('the same account keeps its own unsent choices and pushes them', async () => {
+    const store = mem()
+    scopeApprovalsToAccount(A, store)
+    saveSync(markChanged(emptySync(), 'bella.com', rev('sigA')), store)
+    const server = fakeServer()
+    const out = await syncOnce(loadSync(store), asAccount(server, A), { ...ctx, scope: scopeFor(store) })
+    expect(server.rows.get('bella.com')?.review.approvedSig).toBe('sigA')
+    expect(out.status).toBe('synced')
+  })
+
+  it('the account tag from the server reaches the sync', async () => {
+    const res = (body: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => body } as unknown as Response)
+    const api = createApprovalsApi(() => res({ ok: true, owner: B, approvals: [] }))
+    expect(await api.list()).toEqual({ status: 'ok', approvals: [], owner: B })
+    const old = createApprovalsApi(() => res({ ok: true, approvals: [] }))
+    expect(await old.list()).toEqual({ status: 'ok', approvals: [], owner: null })
   })
 })

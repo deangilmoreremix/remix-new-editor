@@ -211,7 +211,7 @@ export function planSnapshot(prep: BusinessPrep, plan: BusinessPlanSummary | nul
 }
 
 // ------------------------------------------------------------------ network
-export type ListResult = { status: 'ok'; approvals: ServerApproval[] } | { status: 'signed_out' | 'offline' | 'unavailable' }
+export type ListResult = { status: 'ok'; approvals: ServerApproval[]; /** An opaque tag for the signed-in account, when the server gives one. */ owner?: string | null } | { status: 'signed_out' | 'offline' | 'unavailable' }
 export type PutResult = { status: 'ok'; results: PutOutcome[] } | { status: 'signed_out' | 'offline' | 'unavailable' | 'rejected'; error?: string }
 export interface ApprovalsApi { list(): Promise<ListResult>; put(items: PutItem[]): Promise<PutResult> }
 
@@ -238,7 +238,7 @@ export function createApprovalsApi(fetchFn: FetchLike = (i, init) => fetch(i, in
         // Only an explicit array is the server's answer. A page from a proxy, or a response of another shape, must never read as "nothing is stored"
         // (that would delete the approvals kept in this browser).
         if (!Array.isArray(data.approvals)) return { status: 'unavailable' }
-        return { status: 'ok', approvals: data.approvals as ServerApproval[] }
+        return { status: 'ok', approvals: data.approvals as ServerApproval[], owner: typeof data.owner === 'string' ? data.owner : null }
       } catch { return { status: 'offline' } }
     },
     async put(items) {
@@ -262,13 +262,20 @@ export interface SyncContext {
   sourceVideo: ServerApproval['sourceVideo']
   /** The approved-plan snapshot for a business, when it is on screen. */
   plans: Record<string, Record<string, unknown> | null>
+  /**
+   * Called with the account tag the server gave, before anything is merged or pushed. Returns the state to continue from when the copy
+   * on this device belonged to another account (now put aside), or null when it is this account's own.
+   */
+  scope?: (owner: string) => SyncState | null
 }
 
 /** One round: read the server, fold it in, push what is dirty in chunks of 100, fold the answers in. Never throws. */
 export async function syncOnce(state: SyncState, api: ApprovalsApi, ctx: SyncContext): Promise<{ state: SyncState; status: SyncStatus; error?: string }> {
   const listed = await api.list()
   if (listed.status !== 'ok') return { state, status: listed.status }
-  let cur = applyServerList(state, listed.approvals)
+  // Whose copy is this? A different account's choices are never merged into, or pushed from, this account's session.
+  const switched = listed.owner && ctx.scope ? ctx.scope(listed.owner) : null
+  let cur = applyServerList(switched ?? state, listed.approvals)
   const hosts = pendingHosts(cur)
   for (let i = 0; i < hosts.length; i += PUT_CHUNK) {
     const chunk = hosts.slice(i, i + PUT_CHUNK)
@@ -325,4 +332,43 @@ export function saveSync(state: SyncState, storage: Store | null = defaultStore(
   saveReviews(state.reviews, storage)
   try { storage?.setItem(META_KEY, JSON.stringify(state.meta)) } catch { /* storage full or blocked */ }
   try { storage?.setItem(CONFLICTS_KEY, JSON.stringify(state.conflicts)) } catch { /* storage full or blocked */ }
+}
+
+// ------------------------------------------------------------------ whose approvals are on this device
+const OWNER_KEY = 'personalization.bulkApprovals.owner.v1'
+const ACCOUNT_PREFIX = 'personalization.bulkApprovals.acct:'
+export type ApprovalScope = 'same' | 'claimed' | 'switched' | 'unverified'
+type FullStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+const fullStore = (): FullStore | null => (typeof window !== 'undefined' ? window.localStorage : null)
+
+/**
+ * The approvals kept in this browser (choices, revision numbers, open conflicts) belong to one account. Without this, a choice account A
+ * made while the server was unreachable was uploaded under account B when B signed in on the same browser. The server gives an opaque
+ * tag for the signed-in account (never the id); the browser remembers whose copy this is:
+ *  - no owner yet (choices made before anyone signed in): the first signed-in account claims them;
+ *  - same account: nothing changes;
+ *  - a different account: the previous account's copy is put aside under that account's tag and this device starts from the new
+ *    account's own aside copy (or nothing). Nothing is deleted, and nothing of A's is ever sent to B.
+ * With no tag from the server (an older server) the copy is left as it is and nothing is claimed.
+ */
+export function scopeApprovalsToAccount(owner: string | null | undefined, storage: FullStore | null = fullStore()): ApprovalScope {
+  if (!storage || !owner || !/^[0-9a-f]{8,64}$/.test(owner)) return 'unverified'
+  try {
+    const stamp = storage.getItem(OWNER_KEY)
+    if (stamp === owner) return 'same'
+    if (!stamp) { storage.setItem(OWNER_KEY, owner); return 'claimed' }
+    const keys = [REVIEW_STORAGE_KEY, META_KEY, CONFLICTS_KEY]
+    const aside: Record<string, string | null> = {}
+    for (const k of keys) aside[k] = storage.getItem(k)
+    storage.setItem(ACCOUNT_PREFIX + stamp, JSON.stringify(aside))
+    let back: Record<string, unknown> | null = null
+    try { back = JSON.parse(storage.getItem(ACCOUNT_PREFIX + owner) ?? 'null') } catch { back = null }
+    for (const k of keys) {
+      const v = back?.[k]
+      if (typeof v === 'string') storage.setItem(k, v); else storage.removeItem(k)
+    }
+    storage.removeItem(ACCOUNT_PREFIX + owner)
+    storage.setItem(OWNER_KEY, owner)
+    return 'switched'
+  } catch { return 'unverified' }
 }

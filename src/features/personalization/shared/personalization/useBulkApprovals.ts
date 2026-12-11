@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import type { BusinessReview } from './bulkPrep'
 import { exclusively } from './webLock'
 import {
-  APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, syncOnce,
+  APPROVAL_META_KEY, REVIEW_STORAGE_KEY, createApprovalsApi, emptySync, loadSync, markChanged, pendingHosts, rebaseAfterSync, resolveConflict, saveSync, scopeApprovalsToAccount, syncOnce,
   type ApprovalConflict, type ApprovalsApi, type ServerApproval, type SyncState, type SyncStatus,
 } from './bulkApprovalsSync'
 
@@ -53,7 +53,7 @@ export function useBulkApprovals({ campaignId, sourceVideo, plansRef, api }: Use
       const snapshot = stateRef.current
       const c = ctxRef.current
       // One tab at a time per browser: a second tab waits instead of pushing the same approvals alongside the first.
-      const out = await exclusively('pz-bulk-approvals-sync', () => syncOnce(snapshot, client, { campaignId: c.campaignId, sourceVideo: c.sourceVideo, plans: c.plansRef.current }))
+      const out = await exclusively('pz-bulk-approvals-sync', () => syncOnce(snapshot, client, { campaignId: c.campaignId, sourceVideo: c.sourceVideo, plans: c.plansRef.current, scope: (owner) => (scopeApprovalsToAccount(owner) === 'switched' ? loadSync() : null) }))
       if (!alive.current) return
       commit(rebaseAfterSync(out.state, snapshot, stateRef.current))
       setStatus(out.status)

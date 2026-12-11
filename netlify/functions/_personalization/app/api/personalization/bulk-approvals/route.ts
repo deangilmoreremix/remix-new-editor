@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from '../../../../shims/next-server'
 import { mapRpcError } from '../../../../src/server/finderContinuity/validate'
 import { approvalFromRow, cleanHost, outcomesFromRpc, validateApprovalWrites } from '../../../../src/server/finderContinuity/bulkApprovals'
@@ -7,6 +8,9 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 const ROUTE = '/api/personalization/bulk-approvals'
+
+/** An opaque, one-way tag for the signed-in account. The browser keeps it to tell whose approvals are on this device; it is not the account id. */
+const ownerTag = (userId: string): string => createHash('sha256').update(`pz-owner:${userId}`).digest('hex').slice(0, 24)
 
 /** Everything this user approved or chose in bulk runs, newest first (at most 600 businesses). */
 export async function GET(req: NextRequest) {
@@ -19,7 +23,7 @@ export async function GET(req: NextRequest) {
     }
     log('db-list', 200)
     const rows = Array.isArray(data) ? (data as Record<string, unknown>[]) : []
-    return NextResponse.json({ ok: true, approvals: rows.map(approvalFromRow) })
+    return NextResponse.json({ ok: true, owner: ownerTag(userId), approvals: rows.map(approvalFromRow) })
   })
 }
 
