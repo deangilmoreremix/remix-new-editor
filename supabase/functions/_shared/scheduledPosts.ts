@@ -1,47 +1,104 @@
 // supabase/functions/_shared/scheduledPosts.ts
 //
-// Pure helpers shared by the social-schedule and social-schedule-worker edge
-// functions (no Deno or network access, so they are unit-testable in vitest).
+// Pure helpers shared by the social-schedule and social-schedule-worker edge functions (no Deno or network access, so they are
+// unit-testable in vitest).
 //
-// A scheduled post stores exactly what the live Social Publish modal would have
-// sent to `${platform}-publish` (see components/modals/SocialPublishModal.jsx
-// buildPayload) so the worker can replay it at run_at.
+// A scheduled POST holds the content and the time; each DESTINATION (platform + connected account) stores exactly what the live
+// Social Publish modal would have sent to `${platform}-publish` (see components/modals/SocialPublishModal.jsx buildPayload) so the
+// worker can replay it when the post is due. MuAPI's publish endpoints are immediate-only (no publish_at), which is why this exists.
 
-export const SCHEDULE_PLATFORMS = ["youtube", "tiktok", "instagram"] as const;
+export const SCHEDULE_PLATFORMS = ["youtube", "tiktok", "instagram", "facebook"] as const;
 export type SchedulePlatform = (typeof SCHEDULE_PLATFORMS)[number];
+
+/** The only MuAPI endpoints a stored destination can ever call. */
+export const PUBLISH_ENDPOINTS: Record<SchedulePlatform, string> = {
+  youtube: "youtube-publish",
+  tiktok: "tiktok-publish",
+  instagram: "instagram-publish",
+  facebook: "facebook-publish",
+};
 
 export const MIN_LEAD_SECONDS = 60;
 export const MAX_LEAD_DAYS = 90;
 export const MAX_PENDING_PER_USER = 100;
+export const MAX_TARGETS_PER_POST = 8;
 export const MAX_ATTEMPTS = 3;
 const MAX_URL_LENGTH = 2048;
 
-// Fields the publish endpoint accepts, per platform. Anything else the client
-// sends is dropped so a scheduled row can never carry arbitrary request params.
+// Fields the publish endpoint accepts, per platform. Anything else the client sends is dropped, so a scheduled row can never
+// carry arbitrary request parameters.
 const PAYLOAD_FIELDS: Record<SchedulePlatform, readonly string[]> = {
   youtube: ["title", "description", "tags", "privacy", "category_id", "made_for_kids"],
   tiktok: ["title", "privacy_level", "disable_comment", "disable_duet", "disable_stitch"],
   instagram: ["caption", "media_type", "placement", "share_to_feed", "cover_url", "thumb_offset"],
+  facebook: ["caption", "placement"],
 };
 
-export interface ValidCreateRequest {
+const VIDEO_ONLY: readonly SchedulePlatform[] = ["youtube", "tiktok"];
+const CLIENT_REQUEST_ID = /^[A-Za-z0-9_-]{8,80}$/;
+/** Server-chosen path of an uploaded file: <owner id>/<uuid>.<ext> (see register_scheduled_media). */
+const MEDIA_PATH = /^[A-Za-z0-9_-]{1,80}\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/;
+export const MEDIA_BUCKET = "scheduled-media";
+export const UPLOAD_TYPES = ["video/mp4", "video/quicktime", "video/webm", "image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_VIDEO_BYTES = 524_288_000;
+export const MAX_THUMBNAIL_BYTES = 2_097_152;
+
+/** True when the path is a well-formed uploaded-file path that belongs to this owner. */
+export function isOwnedMediaPath(path: unknown, userId: string): path is string {
+  return typeof path === "string" && MEDIA_PATH.test(path) && path.startsWith(`${userId}/`);
+}
+
+export interface ValidTarget {
   platform: SchedulePlatform;
   accountId: number;
-  mediaUrl: string;
-  thumbnailUrl: string | null;
-  runAt: Date;
   payload: Record<string, unknown>;
-  muapiKey: string;
+}
+
+export interface ValidCreateRequest {
+  clientRequestId: string;
+  /** An https link, or null when the video was uploaded (mediaPath). */
+  mediaUrl: string | null;
+  mediaPath: string | null;
+  thumbnailPath: string | null;
+  mediaType: "image" | "video";
+  title: string | null;
+  description: string | null;
+  caption: string;
+  hashtags: string[];
+  thumbnailUrl: string | null;
+  scheduledFor: Date;
+  timeZone: string;
+  studio: string;
+  targets: ValidTarget[];
+  /** Present when the request (re)authorizes unattended publishing; null when relying on an already-stored key. */
+  muapiKey: string | null;
 }
 
 export type ValidationResult =
   | { ok: true; value: ValidCreateRequest }
   | { ok: false; error: string };
 
-function isHttpsUrl(value: unknown): value is string {
+export function isHttpsUrl(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > MAX_URL_LENGTH) return false;
   try {
     return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/** Plain text only: no control characters, trimmed, bounded. */
+export function cleanText(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  // deno-lint-ignore no-control-regex
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
+}
+
+export function isValidTimeZone(tz: unknown): tz is string {
+  if (typeof tz !== "string" || tz.length === 0 || tz.length > 64) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
   } catch {
     return false;
   }
@@ -61,59 +118,118 @@ export function pickPublishFields(
   return out;
 }
 
-export function validateCreateRequest(body: unknown, now: Date = new Date()): ValidationResult {
-  if (!body || typeof body !== "object") return { ok: false, error: "Request body must be a JSON object." };
-  const b = body as Record<string, unknown>;
-
+function validateTarget(t: unknown, mediaType: "image" | "video"): { ok: true; value: ValidTarget } | { ok: false; error: string } {
+  if (!t || typeof t !== "object") return { ok: false, error: "Each destination must be an object." };
+  const b = t as Record<string, unknown>;
   const platform = b.platform;
   if (typeof platform !== "string" || !(SCHEDULE_PLATFORMS as readonly string[]).includes(platform)) {
     return { ok: false, error: `platform must be one of: ${SCHEDULE_PLATFORMS.join(", ")}.` };
   }
-
+  const p = platform as SchedulePlatform;
   const accountId = Number(b.account_id);
   if (!Number.isSafeInteger(accountId) || accountId <= 0) {
     return { ok: false, error: "account_id must be a positive integer." };
   }
+  if (mediaType === "image" && VIDEO_ONLY.includes(p)) {
+    return { ok: false, error: `${p === "youtube" ? "YouTube" : "TikTok"} only accepts video.` };
+  }
+  const payload = pickPublishFields(p, b.payload);
+  if ((p === "youtube" || p === "tiktok") && (typeof payload.title !== "string" || payload.title.trim() === "")) {
+    return { ok: false, error: `A ${p === "youtube" ? "YouTube" : "TikTok"} post needs a title.` };
+  }
+  if (JSON.stringify(payload).length > 16 * 1024) return { ok: false, error: "payload is too large." };
+  return { ok: true, value: { platform: p, accountId, payload } };
+}
 
-  if (!isHttpsUrl(b.media_url)) return { ok: false, error: "media_url must be a public https URL." };
+export function validateCreateRequest(body: unknown, now: Date = new Date(), userId?: string): ValidationResult {
+  if (!body || typeof body !== "object") return { ok: false, error: "Request body must be a JSON object." };
+  const b = body as Record<string, unknown>;
+
+  const clientRequestId = b.client_request_id;
+  if (typeof clientRequestId !== "string" || !CLIENT_REQUEST_ID.test(clientRequestId)) {
+    return { ok: false, error: "client_request_id must be 8 to 80 letters, digits, dashes or underscores." };
+  }
+
+  // Something must be published: an uploaded file or a public https link. An empty request is refused here, before anything
+  // is stored, uploaded or queued.
+  const hasPath = b.media_path !== undefined && b.media_path !== null && b.media_path !== "";
+  if (hasPath) {
+    if (!userId || !isOwnedMediaPath(b.media_path, userId)) return { ok: false, error: "media_path is not a valid uploaded file." };
+  } else if (!isHttpsUrl(b.media_url)) {
+    return { ok: false, error: "Choose a video to publish: media_url must be a public https URL, or upload the file." };
+  }
+  const mediaType = b.media_type === "image" ? "image" : "video";
+  const hasThumbPath = b.thumbnail_path !== undefined && b.thumbnail_path !== null && b.thumbnail_path !== "";
+  if (hasThumbPath && (!userId || !isOwnedMediaPath(b.thumbnail_path, userId))) {
+    return { ok: false, error: "thumbnail_path is not a valid uploaded file." };
+  }
   const thumbnailUrl = b.thumbnail_url == null || b.thumbnail_url === "" ? null : b.thumbnail_url;
   if (thumbnailUrl !== null && !isHttpsUrl(thumbnailUrl)) {
     return { ok: false, error: "thumbnail_url must be a public https URL." };
   }
 
-  if (typeof b.run_at !== "string") return { ok: false, error: "run_at must be an ISO 8601 timestamp." };
-  const runAt = new Date(b.run_at);
-  if (Number.isNaN(runAt.getTime())) return { ok: false, error: "run_at must be an ISO 8601 timestamp." };
-  const leadSeconds = (runAt.getTime() - now.getTime()) / 1000;
+  const timeZone = b.time_zone == null || b.time_zone === "" ? "UTC" : b.time_zone;
+  if (!isValidTimeZone(timeZone)) return { ok: false, error: "time_zone must be a valid IANA time zone." };
+
+  // The request carries an absolute instant (ISO 8601 with offset or Z), so daylight saving time cannot shift it.
+  if (typeof b.scheduled_for !== "string") return { ok: false, error: "scheduled_for must be an ISO 8601 timestamp." };
+  const scheduledFor = new Date(b.scheduled_for);
+  if (Number.isNaN(scheduledFor.getTime())) return { ok: false, error: "scheduled_for must be an ISO 8601 timestamp." };
+  const leadSeconds = (scheduledFor.getTime() - now.getTime()) / 1000;
   if (leadSeconds < MIN_LEAD_SECONDS) {
-    return { ok: false, error: `run_at must be at least ${MIN_LEAD_SECONDS} seconds in the future.` };
+    return { ok: false, error: `scheduled_for must be at least ${MIN_LEAD_SECONDS} seconds in the future.` };
   }
   if (leadSeconds > MAX_LEAD_DAYS * 86400) {
-    return { ok: false, error: `run_at must be within ${MAX_LEAD_DAYS} days.` };
+    return { ok: false, error: `scheduled_for must be within ${MAX_LEAD_DAYS} days.` };
   }
 
-  const muapiKey = typeof b.muapi_api_key === "string" ? b.muapi_api_key.trim() : "";
-  if (!muapiKey || muapiKey.length > 256) {
-    return { ok: false, error: "muapi_api_key is required to publish at the scheduled time." };
+  if (!Array.isArray(b.targets) || b.targets.length < 1 || b.targets.length > MAX_TARGETS_PER_POST) {
+    return { ok: false, error: `targets must list 1 to ${MAX_TARGETS_PER_POST} destinations.` };
+  }
+  const targets: ValidTarget[] = [];
+  const seen = new Set<string>();
+  for (const raw of b.targets) {
+    const v = validateTarget(raw, mediaType);
+    if (!v.ok) return { ok: false, error: v.error };
+    const key = `${v.value.platform}:${v.value.accountId}`;
+    if (seen.has(key)) return { ok: false, error: "The same account is listed twice." };
+    seen.add(key);
+    targets.push(v.value);
   }
 
-  const payload = pickPublishFields(platform as SchedulePlatform, b.payload);
-  if (platform === "youtube" && (typeof payload.title !== "string" || payload.title.trim() === "")) {
-    return { ok: false, error: "A YouTube post needs a title." };
-  }
-  if (JSON.stringify(payload).length > 16 * 1024) {
-    return { ok: false, error: "payload is too large." };
+  const hashtagsRaw = Array.isArray(b.hashtags) ? b.hashtags : [];
+  if (hashtagsRaw.length > 30) return { ok: false, error: "At most 30 hashtags." };
+  const hashtags = hashtagsRaw.map((h) => cleanText(h, 100)).filter(Boolean);
+
+  // The key is only accepted together with explicit consent for unattended publishing.
+  let muapiKey: string | null = null;
+  if (b.muapi_api_key !== undefined && b.muapi_api_key !== null && b.muapi_api_key !== "") {
+    if (typeof b.muapi_api_key !== "string" || b.muapi_api_key.trim().length === 0 || b.muapi_api_key.length > 256) {
+      return { ok: false, error: "muapi_api_key is not valid." };
+    }
+    if (b.authorize_unattended !== true) {
+      return { ok: false, error: "Allow automatic publishing before scheduling: your MuAPI key is stored only so the post can go out while you are away." };
+    }
+    muapiKey = b.muapi_api_key.trim();
   }
 
   return {
     ok: true,
     value: {
-      platform: platform as SchedulePlatform,
-      accountId,
-      mediaUrl: b.media_url as string,
+      clientRequestId,
+      mediaUrl: hasPath ? (isHttpsUrl(b.media_url) ? (b.media_url as string) : null) : (b.media_url as string),
+      mediaPath: hasPath ? (b.media_path as string) : null,
+      thumbnailPath: hasThumbPath ? (b.thumbnail_path as string) : null,
+      mediaType,
+      title: cleanText(b.title, 200) || null,
+      description: cleanText(b.description, 5000) || null,
+      caption: cleanText(b.caption, 5000),
+      hashtags,
       thumbnailUrl,
-      runAt,
-      payload,
+      scheduledFor,
+      timeZone,
+      studio: cleanText(b.studio, 80),
+      targets,
       muapiKey,
     },
   };
@@ -125,41 +241,32 @@ export function buildPublishBody(row: {
   account_id: number;
   media_url: string;
   payload: Record<string, unknown>;
+  /** The post's thumbnail as a link that is valid RIGHT NOW (signed when the destination became due). */
+  thumbnail_url?: string | null;
 }): Record<string, unknown> {
-  return {
+  const body: Record<string, unknown> = {
     ...pickPublishFields(row.platform, row.payload),
     account_id: row.account_id,
     media_url: row.media_url,
   };
-}
-
-export type SubmitOutcome =
-  | { kind: "retry"; delaySeconds: number }
-  | { kind: "fail" };
-
-/**
- * Decide what to do with a failed publish submit. Only throttling (429) and
- * transient upstream errors (5xx) or network failures (status 0) are retried;
- * every other 4xx means Muapi rejected the request, so retrying cannot help.
- */
-export function classifySubmitFailure(status: number, attempts: number): SubmitOutcome {
-  const transient = status === 0 || status === 429 || status >= 500;
-  if (!transient || attempts >= MAX_ATTEMPTS) return { kind: "fail" };
-  return { kind: "retry", delaySeconds: 60 * 2 ** (attempts - 1) };
+  // Only Instagram takes a cover image at publish time (YouTube's thumbnail is a follow-up call; Facebook and TikTok take none).
+  // A hand-typed cover link in the payload is kept; otherwise the post's own thumbnail is the cover.
+  if (row.platform === "instagram" && row.thumbnail_url && !body.cover_url) body.cover_url = row.thumbnail_url;
+  return body;
 }
 
 export function pollResultState(
   result: { status?: unknown; error?: unknown; message?: unknown } | null,
-): "done" | "failed" | "pending" {
+): "done" | "failed" | "cancelled" | "pending" {
   const status = typeof result?.status === "string" ? result.status.toLowerCase() : "";
-  if (status === "completed" || status === "succeeded") return "done";
+  if (status === "completed" || status === "succeeded" || status === "success") return "done";
   if (status === "failed" || status === "error") return "failed";
+  if (status === "cancelled" || status === "canceled") return "cancelled";
   return "pending";
 }
 
 /**
- * The YouTube publish result only carries the watch URL
- * (https://youtube.com/watch?v=<id>), so the video id is parsed from it.
+ * The YouTube publish result only carries the watch URL (https://youtube.com/watch?v=<id>), so the video id is parsed from it.
  * Mirrors extractYoutubeVideoId in src/lib/socialPublishing.js.
  */
 export function extractYoutubeVideoId(urlOrId: unknown): string | null {
@@ -183,4 +290,11 @@ export function constantTimeEqual(a: string, b: string): boolean {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+/** Remove every occurrence of the given secrets (and anything that looks like an API key header value) from a string. */
+export function redact(text: unknown, ...secrets: Array<string | null | undefined>): string {
+  let out = typeof text === "string" ? text : String(text ?? "");
+  for (const s of secrets) if (s && s.length >= 6) out = out.split(s).join("[redacted]");
+  return out.replace(/(x-api-key["']?\s*[:=]\s*["']?)[A-Za-z0-9._-]{8,}/gi, "$1[redacted]");
 }
