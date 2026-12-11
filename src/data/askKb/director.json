@@ -251,14 +251,14 @@
     },
     {
       "limitation": "Plan required",
-      "impact": "Without an active plan you see 'This feature requires an active subscription. Please check your plan in Settings.'",
-      "workaround": "Check or upgrade your plan."
+      "impact": "Anyone can open and look around Director, but running an agent needs SmartVideo full access. Without it, the upgrade screen opens (sign in with your SmartVideo account, then pick a plan) and the chat says 'Running Director agents needs SmartVideo full access. Sign in or upgrade to continue.'",
+      "workaround": "Sign in with the SmartVideo account you bought with, or upgrade in the screen that opens."
     }
   ],
   "troubleshooting": [
     "'No video loaded' or 'Please open Director with a video URL...': go back to the Render studio and open Director from there with your video.",
     "'Missing API key. Add your VideoDB + OpenAI keys in Settings...': open Settings and save both keys, then run again.",
-    "'This feature requires an active subscription...': check your plan under Settings.",
+    "'Running Director agents needs SmartVideo full access...': sign in with the SmartVideo account you bought with, or upgrade in the screen that opens.",
     "'I couldn't match that to a specific agent': click one of the suggestion chips or an agent card instead.",
     "'<Agent> failed: ...': read the message, check your keys and connection, and retry; the app already retries network, 429 and 5xx errors up to 3 times.",
     "'Job timed out after 10 minutes': the video may be too long; try a shorter video or another agent.",

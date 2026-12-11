@@ -6,6 +6,8 @@
 
 'use client'
 
+import { retargetFocusTrack } from './preview/focusTrack'
+import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
@@ -67,6 +69,7 @@ import type {
 import { EMPTY_GENERATION_STATE } from './types'
 import type { ProtectedZone } from './preview/types'
 import { measureImageHints, measureLogoTrim } from './preview/imageHintsLoader'
+import { getIncludedViewerOverride, withIncludedViewerAdjustments } from './preview/viewerAdjustStore'
 import { normalizePersonalizationSource, getEligibility } from './sourceNormalizer'
 import {
   loadClients,
@@ -691,6 +694,13 @@ type OpenPersonalizeOptions = {
    */
   initialAssets?: AssetLibrary
   /**
+   * Open straight on a guided step (e.g. 4, "Preview and approve") with the
+   * client details the visitor already typed, e.g. from the demo-card sidebar.
+   * Absent: the modal opens on step 1 exactly as before.
+   */
+  initialGuidedStep?: 1 | 2 | 3 | 4
+  initialClient?: Partial<ClientProfile>
+  /**
    * Called once, with the finished outputs, when the run produces a final
    * result. Cleared when the modal closes, so it never leaks into the next
    * open.
@@ -1087,7 +1097,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -2148,11 +2158,22 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // the generation workflow — that is NOT a source change and must not wipe the
   // in-progress project, so the reset only runs when the id actually changes.
   const resetSourceIdRef = useRef<string | null | undefined>(undefined)
+  // Set by openPersonalize for a hand-off from the demo-card sidebar; consumed by the reset effect below.
+  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile> } | null>(null)
 
   useEffect(() => {
     if (!source) return
     const nextId = source.id ?? null
-    if (resetSourceIdRef.current === nextId) return
+    if (resetSourceIdRef.current === nextId) {
+      // Same source re-opened: keep the project, but still honour a sidebar hand-off.
+      const again = initialIntentRef.current
+      if (again) {
+        initialIntentRef.current = null
+        if (again.client) setClientForm(again.client)
+        if (again.step) setGuidedStepState(again.step)
+      }
+      return
+    }
     resetSourceIdRef.current = nextId
     endBusinessSession()
     // Revoke any outstanding blob URLs before resetting state. A studio that
@@ -2188,6 +2209,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setPreviewVideo(null)
     setPreviewApproved(false)
     setApprovalStale(false)
+    const intent = initialIntentRef.current
+    if (intent) {
+      initialIntentRef.current = null
+      if (intent.client) setClientForm(intent.client)
+      if (intent.step) setGuidedStepState(intent.step)
+    }
   }, [source?.id, source, endBusinessSession])
 
   // A Full Body Recast that finished while the modal was closed (or before a
@@ -2884,6 +2911,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       returnToRef.current = opts.returnTo || null
       returnPayloadRef.current = opts.returnPayload || null
       onCompleteFiredRef.current = false
+      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient
+        ? { step: opts.initialGuidedStep, client: opts.initialClient }
+        : null
       if (opts.initialAssets) {
         // Applied eagerly as well as in the reset effect below: re-opening the
         // SAME source id skips the reset, so the seeded assets would otherwise
@@ -4366,6 +4396,15 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       return next
     })
+
+    // 3b. Importing is only half of "Use N assets": put the best new product picture on the product layer when that slot is
+    // empty, so it is in the video and not just in the library. A picture the customer chose, or a locked or hand-placed
+    // layer, is never replaced.
+    {
+      const quality: Record<string, number> = {}
+      for (const { item } of assetsToCreate) quality[item.id] = (item.qualityScore ?? 0) + (item.relevanceScore ?? 0)
+      setPreviewSettings((prev) => assignImportedAssets(prev, createdAssets, quality).settings)
+    }
 
     // 4. Store the assets that carry bytes; linked website images are ready.
     const uploadErrors: string[] = []
@@ -6249,7 +6288,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
@@ -6260,6 +6299,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           // Untouched layout layers follow the new shape's default geometry;
           // anything the customer moved or resized is left exactly where it is.
           next = reflowLayersForAspect(next, prev.aspectRatio, patch.aspectRatio)
+          // A follow-the-subject crop is planned for one video shape: re-plan it for the new one (never keep a wrong one).
+          if (!patch.videoFocusTrack) next = retargetFocusTrack(next, { w: next.width, h: next.height })
         }
         // A new length or frame rate moves the closing scene to the new end.
         if (patch.durationInFrames !== undefined || patch.fps !== undefined) return retimeScenes(next)
@@ -6349,6 +6390,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const controller = new AbortController()
     shapeExportAbortRef.current = controller
     const inputProps = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })
+    const includedForShapes = getIncludedViewerOverride() // before any state change unmounts the player that published it
     const items: ShapeExportItem[] = ALL_ASPECT_RATIOS.map((aspect) => ({ aspect, status: 'waiting', progress: 0 }))
     const update = (aspect: string, patch: Partial<ShapeExportItem>) =>
       setShapeExport((prev) => ({ ...prev, items: prev.items.map((i) => (i.aspect === aspect ? { ...i, ...patch } : i)) }))
@@ -6356,10 +6398,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     try {
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       const stamp = Date.now().toString(36)
+      const included = includedForShapes
       await exportAllAspects({
         inputProps,
         signal: controller.signal,
-        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, onProgress, signal: controller.signal }),
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: included ? { ...props, viewerOverride: included } : props, applyViewerAdjustments: !!included, onProgress, signal: controller.signal }),
         onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
         onResult: ({ aspect, result }) => {
           if (result.ok) {
@@ -6467,6 +6510,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       clientForm: frozenClientForm,
       assets: frozenAssets,
     })
+    // Read the person's "Include in download" choice NOW. Starting the render swaps the editor for the progress view and the
+    // player (which published it) unmounts and withdraws it before the lazy export import below has finished.
+    const includedViewerAdjustments = withIncludedViewerAdjustments(inputProps)
 
     setGeneration({
       ...EMPTY_GENERATION_STATE,
@@ -6488,8 +6534,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       if (stale()) return
 
+      // Only when the person ticked "Include my changes in the download" in the player; otherwise exactly the design.
+      const included = includedViewerAdjustments
       const exported = await exportPersonalizedVideo({
-        inputProps,
+        inputProps: included.props,
+        applyViewerAdjustments: included.apply,
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the

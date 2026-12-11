@@ -4,7 +4,7 @@
   "route": "#/edit",
   "description": "Edit Studio is a gallery of 16 focused AI photo-editing tools plus 72 one-click apps. You pick a tool or app, upload a photo, adjust a few settings and click the Apply Edit or Generate button to get a result.",
   "shortDescription": "16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.",
-  "fullDescription": "Edit Studio opens on a grid of 16 tool cards. Clicking a card opens that tool's own mini-studio with a 'Source image' upload, any extra inputs the tool needs (a mask, an outfit photo, a face photo, a logo), an optional prompt, a Settings panel and an 'Apply Edit' button. A Preview panel on the right shows your photo, then a Before / After comparison slider with Download, Generate Again and 'Use result as new source' buttons. Five of the tools (AI Edit, Upscale, Product Shot, Photo Effects, Character & Reference) have a Model dropdown so you can choose between several AI models; the screen adapts to the model (prompt box, number of extra reference images, settings). Edit Studio works on images only in the current code; the upload picker does not accept video. Below the tool cards is a 'Free tools' section (tools that run on your own device with no credits and no API key, plus a layered Photo Editor and Batch), followed by an Apps section with 72 apps in 7 categories (Professional, Enhance & Style, Face & Identity, Video Editing, Ads & Products, Games & Characters and Trending), with a search box and category filters. Each app card opens that app's own studio with its presets, sliders, an optional prompt box and the price on the Generate button. 27 apps make an image and 45 make a short video, usually from one photo; Video Face Swap and Video Background Remover take a video instead.",
+  "fullDescription": "Edit Studio opens on a grid of 16 tool cards. Clicking a card opens that tool's own mini-studio with a 'Source image' upload, any extra inputs the tool needs (a mask, an outfit photo, a face photo, a logo), an optional prompt, a Settings panel and an 'Apply Edit' button. A Preview panel on the right shows your photo, then a Before / After comparison slider with Download, Generate Again and 'Use result as new source' buttons. Five of the tools (AI Edit, Upscale, Product Shot, Photo Effects, Character & Reference) have a Model dropdown so you can choose between several AI models; the screen adapts to the model (prompt box, number of extra reference images, settings). Edit Studio works on images only in the current code; the upload picker does not accept video. Below the tool cards is an Apps section with 72 apps in 7 categories (Professional, Enhance & Style, Face & Identity, Video Editing, Ads & Products, Games & Characters and Trending), with a search box and category filters. Each app card opens that app's own studio with its presets, sliders, an optional prompt box and the price on the Generate button. 27 apps make an image and 45 make a short video, usually from one photo; Video Face Swap and Video Background Remover take a video instead.",
   "bestFor": "Beginners who want to fix or change a photo with a single clear tool, without writing long prompts: removing something from a picture, cutting out a background, putting a product in a scene, trying an outfit, adding a logo, or giving a photo a one-click look.",
   "whenToUse": [
     "You have a photo and want one specific change (remove an object, remove the background, extend it, change the aspect ratio).",
@@ -42,9 +42,6 @@
     "'Apps' section under the tools with a 'Search apps…' box, category chips and VIDEO / IMAGE badges.",
     "Apps have a Style/Preset picker, adjustment sliders, a 3D camera (Angles, Zooms), optional extra inputs and a price on the Generate button.",
     "'Video Pages' button in the preview header that puts the latest result on a landing page.",
-    "4 free on-device tools (Remove Background, Upscale, Reframe, Add Watermark): no credits and no API key.",
-    "18 more free on-device tools (crop, resize, colour, Apply LUT / Look, filters, effects, text, compress/convert, Remove Metadata, vectorize) and a layered Photo Editor.",
-    "Batch (Free tools section): run one free tool over many pictures, watch each one's status, and download them one by one or all together as a ZIP.",
     "Open PSD, TIFF and (in browsers that can) HEIC files on your own device, using the 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…' link under the source."
   ],
   "featureExplanations": [
@@ -215,6 +212,13 @@
       "whyToUse": "Turn an edited picture or app video into a shareable page.",
       "inputRequired": "None (a result or earlier creation to load).",
       "restrictions": "Only finished results with a secure https link are carried over; your source photo is never sent as the output."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "An edited video result plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.",
+      "whyToUse": "To check an edited video closely before you download it.",
+      "inputRequired": "A finished video result.",
+      "restrictions": "Viewing-only: the downloaded file is not changed. The source-video preview stays a plain player."
     }
   ],
   "howToUse": "1. Open Edit Studio from the side menu (Edit). 2. Click the card of the tool you want, for example Remove Background. 3. Under 'Source image' click the upload button (or the Pexels button) and add your photo; it shows in Preview and the hint changes to 'Image ready'. 4. If the tool shows an extra panel (mask painter, 'Outfit image', 'New face photo', 'Watermark / logo image'), fill it in. 5. If a Model dropdown is shown, choose a model; read the note under it. 6. If a Prompt or 'Scene description' box is shown, type what you want. 7. Adjust anything in the Settings panel. 8. Click Apply Edit. 9. Use the Compare slider, or the Before and After buttons, to check the result. 10. Click Download to save, Generate Again to retry, or 'Use result as new source' to keep editing the result with another tool.",
@@ -345,7 +349,7 @@
   ],
   "limitations": [
     "The 16 AI tools take images only (the upload picker does not accept video or documents; it also opens PSD, TIFF and HEIC picture files from your device); only apps that need a video, such as Video Face Swap or Video Background Remover, show a video upload.",
-    "There are no separate Inpaint or Relight AI tools; the 16 AI tools are the ones listed. The free on-device tools (including Remove Object) are a separate 'Free tools' section.",
+    "There are no separate Inpaint or Relight AI tools; the 16 AI tools are the ones listed.",
     "Each upload is limited to 10MB.",
     "Edits are applied one at a time; the progress bar is an estimate that moves up to about 90% until the result arrives.",
     "The 'This session' history is not saved if you refresh the page (the results themselves are registered in your generation history).",
@@ -380,7 +384,6 @@
     "A red message appears over the preview after Apply Edit: it shows the error text from the AI service. Read it, adjust the input or model and try again.",
     "A sign-in / API key dialog opens when you click Apply Edit: complete it; the edit then restarts automatically.",
     "Nothing seems to happen: check the progress area below Apply Edit; use Cancel to stop and retry.",
-    "I do not see the Model dropdown: only AI Edit, Product Shot, Photo Effects and Character & Reference have one. Remove Background, Upscale, Reframe and Add Watermark are free on-device tools with no model choice.",
     "My painted mask is gone: the mask painter resets when you change tool or source image. Paint it again."
   ],
   "troubleshootingSteps": [
@@ -550,16 +553,8 @@
       "answer": "Remove Background, Upscale, Reframe and Add Watermark run on your own device, so they cost no credits and need no API key (a badge says 'Free · runs on your device'). The other tools (for example AI Edit, Colorize, Face Swap) use AI models in the cloud and spend credits."
     },
     {
-      "question": "What free tools are in Edit Studio's Free tools section?",
-      "answer": "Crop & Rotate, Resize, Skew & Perspective, Adjust Colors, Levels/Curves/Channels, Color Grading, Apply LUT / Look, Replace Color, Restore & Enhance, Photo Filters, Blur & Sharpen, Creative Effects, Distort & Warp, Frames/Corners/Shadow, Add Text, Compress & Convert, Remove Metadata and Vectorize to SVG, plus a Batch card and a layered Photo Editor. All run on your own device: no credits, no API key, nothing uploaded."
-    },
-    {
       "question": "How does the free Remove Object work?",
       "answer": "Paint over what you want gone, then Apply Edit. An on-device AI model fills the gap. The first use downloads a model of about 200 MB (kept for later), and one pass takes roughly 25 to 40 seconds. Paint slightly beyond the object's edge for the best result; quality varies with the scene."
-    },
-    {
-      "question": "What is the SmartVid Photo Editor?",
-      "answer": "A full-screen layered editor opened from the Free tools section or from a result with 'Open in SmartVid Photo Editor'. It has layers, blend modes, masks, a brush and eraser, text, shapes, collage templates, a non-destructive effects stack per layer, undo/redo, before/after, project saving and export (PNG, JPEG, WebP). Everything runs on your device."
     },
     {
       "question": "What does Apply LUT / Look do?",
@@ -568,18 +563,6 @@
     {
       "question": "Which LUT files can I load?",
       "answer": "Text .cube files with a LUT_1D_SIZE or a LUT_3D_SIZE line (up to 129 points per side for 3D). A file with both a 1D and a 3D table, a LUT_2D_SIZE file, a file whose number of entries does not match its size, or a non-.cube file shows an error that says what is wrong."
-    },
-    {
-      "question": "How do I remove GPS location and camera info from a photo?",
-      "answer": "Open Remove Metadata in the Free tools section and add the photo. A panel lists what is hidden in it (camera, date taken, GPS position, lens, exposure, software, author). Click Apply Edit and download the clean copy: it is saved again through the browser, so EXIF, GPS, XMP and IPTC are not carried over. The result tells you what was removed, for example 'Removed GPS location, camera model, date'. You can save as the same type, JPEG, PNG or WebP. The picture is not resized."
-    },
-    {
-      "question": "Can I open PSD, TIFF or HEIC files?",
-      "answer": "PSD (Photoshop) and TIFF open on your device: in a free tool use 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…' under the source image, or add them in Batch. A PSD is opened as its flattened picture (layers are not kept); save it in Photoshop with Maximize Compatibility on if it opens blank. HEIC only works in browsers that can decode it themselves (Safari). Elsewhere you will see a message that this browser cannot open HEIC; convert the photo to JPG first (on an iPhone: Settings > Camera > Formats > Most Compatible)."
-    },
-    {
-      "question": "What is Batch in Edit Studio?",
-      "answer": "A card in the Free tools section that runs ONE free tool over many pictures. Add files with the picker or by dragging them in (JPG, PNG, WebP, GIF, AVIF, BMP, TIFF, PSD), choose a tool (any free pixel tool such as Resize, Adjust Colors or Apply LUT, plus Compress & Convert and Remove Metadata), set its options once, and press Process all. Pictures are done one after another; each row shows Waiting, Working, Done or Failed with the reason. A picture that fails does not stop the others. Cancel stops after the current picture. Download each result, or 'Download all (ZIP)' for everything that worked. Up to 100 pictures per batch. 'Apply to all' buttons set Resize or Convert (WebP/JPEG) in one click. Nothing is uploaded."
     }
   ],
   "glossary": {

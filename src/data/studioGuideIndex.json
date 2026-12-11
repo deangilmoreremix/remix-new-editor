@@ -33,7 +33,7 @@
         "name": "Edit Studio",
         "route": "edit",
         "shortDescription": "16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.",
-        "features": 24,
+        "features": 25,
         "thumbnail": "/guides/edit-studio/overview.webp"
       },
       {
@@ -104,7 +104,7 @@
         "name": "Avatar Studio",
         "route": "avatar",
         "shortDescription": "Create talking avatars and lip sync videos.",
-        "features": 12,
+        "features": 13,
         "thumbnail": "/guides/avatar-studio/overview.webp"
       },
       {
@@ -120,7 +120,7 @@
         "name": "Cinema Templates",
         "route": "cinema-template",
         "shortDescription": "Ready-made cinematic templates: pick one, add your media and generate.",
-        "features": 17,
+        "features": 18,
         "thumbnail": "/guides/cinema-templates/overview.webp"
       },
       {
@@ -136,7 +136,7 @@
         "name": "Lip Sync Studio",
         "route": "lipsync",
         "shortDescription": "Make a portrait talk or re-sync any video to new audio.",
-        "features": 14,
+        "features": 15,
         "thumbnail": "/guides/lip-sync-studio/overview.webp"
       },
       {
@@ -160,7 +160,7 @@
         "name": "Video Studio",
         "route": "video",
         "shortDescription": "Create AI videos from text, images or existing videos with a large catalog of models.",
-        "features": 17,
+        "features": 18,
         "thumbnail": "/guides/video-studio/overview.webp"
       },
       {
@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-        "features": 19,
+        "features": 24,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -341,8 +341,16 @@
         "name": "Smart Video Viral",
         "route": "viral",
         "shortDescription": "Continuously refreshed feed of trending AI prompts from X - copy any prompt into your studio and create.",
-        "features": 14,
+        "features": 15,
         "thumbnail": "/guides/smart-video-viral/overview.webp"
+      },
+      {
+        "slug": "smartagentsdr",
+        "name": "SmartAgentSDR",
+        "route": "agentsdr",
+        "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
+        "features": 14,
+        "thumbnail": "/guides/smartagentsdr/overview.webp"
       },
       {
         "slug": "smartwarmupai",
@@ -365,7 +373,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 57,
+        "features": 58,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -374,7 +382,7 @@
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
         "features": 3,
-        "thumbnail": "/thumbnails/pages/placeholder.webp"
+        "thumbnail": "/guides/video-pages/overview.webp"
       },
       {
         "slug": "video-render",
@@ -444,7 +452,7 @@
         "name": "Templates",
         "route": "templates",
         "shortDescription": "Ready-made templates: pick one, add your media, generate.",
-        "features": 18,
+        "features": 19,
         "thumbnail": "/guides/templates/overview.webp"
       }
     ]

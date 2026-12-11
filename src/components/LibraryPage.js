@@ -4,6 +4,7 @@ import { loadGenerationHistory, confirmDeleteGeneration } from '../lib/generatio
 import { showToast } from '../lib/loading.js';import { createSafeImage, createSafeVideo, safeSetText } from '../lib/security.js';
 import { MediaDetailView } from './MediaDetailView.js';
 import { queueAssetForStudio } from './UploadPicker.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 // Studios that accept an Asset Library reference handed over from the Library.
 // Ids match the `studioId` passed to createUploadPicker() by each studio.
@@ -65,6 +66,7 @@ export function LibraryPage() {
   pagesLink.textContent = 'My Video Pages';
   pagesLink.onclick = async () => { const { openMyVideoPages } = await import('./modals/MyVideoPagesModal.js'); openMyVideoPages(); };
   controls.appendChild(pagesLink);
+  controls.appendChild(createStudioVideoPagesButton({ studioId: 'library' }));
 
   const right = document.createElement('div');
   right.className = 'ml-auto flex items-center gap-2';
@@ -86,6 +88,7 @@ export function LibraryPage() {
 
   const gridArea = document.createElement('div');
   gridArea.className = 'studio-short-body flex-1 overflow-y-auto px-4 md:px-8 pb-8';
+  gridArea.dataset.tour = 'library-grid'; // guided tours (src/lib/tours)
   container.appendChild(gridArea);
 
   async function loadHistory() {

@@ -38,7 +38,13 @@
     "Personalize and Video Pages buttons in the top bar (Video Pages opens the landing page picker with your newest video or picture).",
     "Record a video button: opens the Recorder studio.",
     "Personalization window: Simple Mode in four steps with an optional free Captions panel in Step 3, or Advanced Editing.",
-    "Email tab: one merge-tag link for Mailchimp, Klaviyo, HubSpot and other providers, with recipient id, UTM, a checklist, an email snippet and one link per saved lead."
+    "Email tab: one merge-tag link for Mailchimp, Klaviyo, HubSpot and other providers, with recipient id, UTM, a checklist, an email snippet and one link per saved lead.",
+    "Optimize assets (Step 1): finds duplicate, blurry and small pictures, likely logos and products and a suggested brand palette, with product crop and optional text reading, all on this device.",
+    "Check my video (Step 2): scene changes, sharpness, brightness, loudness, clipping and silent pauses, plus one-click Fix audio, Voice clarity, Improve video and background looks.",
+    "Follow the subject: tracks the main person or object so the crop follows it and overlays move out of its way, with Undo and approval for layers you placed or locked.",
+    "One-click fixes and Final checks (Step 4): fixes for placement, readability, cropping, audio and assets, a checklist that says what was verified, safe-zone guides for social apps, and a block on unfilled {{tokens}}.",
+    "Captions tools: translate captions keeping their timing and the original, find words, suggested chapters, highlights and cuts, with captions that stay off the subject.",
+    "Speak this script: the video script written in Step 3 can be voiced in one click with Smart Speech (free local voice first) and added to the audio mix as a voiceover."
   ],
   "featureExplanations": [
     {
@@ -173,6 +179,31 @@
       "whyToUse": "Send one personalized video to a whole email list from your own email tool.",
       "inputRequired": "A published video link (https), a personalized result with {{tokens}}, and an email provider.",
       "restrictions": "Without tokens it says to use {{tokens}} such as {{firstName}}. Image tokens cannot be merge tags and are left out. Providers under 'More providers (not checked)' are not checked against their own docs: send yourself a test. Email and phone are left out of the link unless you tick the box. The link must point to a page that reads token values from the link. Saved leads need sign-in ('Sign in to use your saved leads.'). When the sender has stored a recipient's details, the watch page looks them up from the recipient id instead of the address."
+    },
+    {
+      "feature": "Optimize assets, duplicates and brand colours",
+      "explanation": "In Step 1, 'Optimize discovered assets' checks the found pictures on your device and lists near-duplicates, blurry or small ones, likely logos and products, and a suggested brand palette. Nothing changes until you choose: 'Hide duplicates' only hides them (Restore all brings them back), 'Use these brand colours' asks before replacing your colours, and 'Assign best pictures to the video' only fills empty slots. 'Detect product' and 'Crop to product' add a cropped copy and keep the original; Advanced adds 'Crop by hand'. 'Read text' reads words in a picture after you agree to a one-time download; prices and offers must be ticked as accurate before they can be copied.",
+      "whyToUse": "Pick the best pictures quickly without losing any original."
+    },
+    {
+      "feature": "Check my video, audio and pauses",
+      "explanation": "In Step 2, 'Analyze video' samples frames and the sound on your device and reports scenes, sharpness, brightness, loudness, clipping and long pauses. 'Fix audio' only lowers a clipping sound, 'Voice clarity' makes a cleaner voice track (low-cut, presence and even levels, not AI noise removal) and 'Undo' restores the original, 'Improve video' applies a gentle look over a neutral one, and 'Blur / Brand colour / Brand gradient' use the in-browser background removal. Pauses are suggestions only: nothing is cut, and you can copy or download the list. 'Time overlays to scenes' times only overlays you have not timed yourself.",
+      "whyToUse": "Catch distorted sound, soft footage and dead air before you approve."
+    },
+    {
+      "feature": "Follow the subject",
+      "explanation": "'Track the subject' finds the main person or object in sampled frames with a free on-device detector (it asks before downloading it) and shows how many frames it was found in. 'Make the crop follow the subject' moves the crop of narrow video shapes, and 'Keep overlays clear of the subject' adds keyframes that move overlays away. Locked, hand-placed or already keyframed layers are only changed if you tick them in Advanced, and Undo restores everything. The crop is re-planned for each shape when you change shape or export other formats.",
+      "whyToUse": "Keep faces and products visible in 9:16, 1:1 and 4:5 versions."
+    },
+    {
+      "feature": "One-click fixes, final checks and safe zones",
+      "explanation": "Step 4 has 'One-click fixes' for placement, readability, cropping, audio and assets with 'Fix all safe issues', 'Review all' and one Undo; a fix whose check was not run says 'not checked'. 'Final checks' lists what was verified, flags overlays that cover the subject or text inside a picture, and blocks Approve and export while a raw placeholder such as {{firstname}} remains; you choose the replacement text. 'Show guides for' draws a social app's covered area on the preview, as an estimate, and Advanced lets you adjust the margins.",
+      "whyToUse": "Publish with nothing hidden under app buttons and no raw placeholders."
+    },
+    {
+      "feature": "Speak this script (voiceover)",
+      "explanation": "In Step 3, 'Generate free content' writes a short video script from your business details. 'Speak this script' opens Smart Speech with that text already in it, using exactly what is in the box (including your edits). Pick the free local voice (a one-time download that asks first) or one of your own MiniMax/OpenAI voices; nothing switches to a paid voice by itself. When you add it, it is saved to the audio mix as a voiceover and you can set its volume, start time and fades under Audio in Step 4. This is the same Smart Speech and the same 'Spoken personalization' option as before; there is no extra step.",
+      "whyToUse": "Turn the script into a spoken voiceover without retyping it."
     }
   ],
   "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself. 6. Under Personalization choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",
@@ -210,7 +241,9 @@
     "Saved canvases live in this browser only.",
     "Token resolution needs a contact with data.",
     "Website discovery needs sign-in.",
-    "Pop-up blockers can stop Export HTML."
+    "Pop-up blockers can stop Export HTML.",
+    "The on-device tools estimate; they can miss a subject, misread text or hear speech only partly, so check the preview.",
+    "Silent pauses and suggested cuts are lists only: the personalization window does not cut your video."
   ],
   "limitationDetails": [
     {"limitation": "Local-only save", "impact": "Clearing browser data loses the canvas.", "workaround": "Export HTML when finished."},
@@ -281,12 +314,15 @@
     "src/lib/personalizerHandoff.js",
     "src/features/personalization/mount.jsx",
     "src/features/personalization/shared/personalization/PersonalizationModal.tsx",
-    "src/components/AppsHub.js"
+    "src/components/AppsHub.js",
+    "src/features/personalization/shared/personalization/guided/SmartTools.tsx",
+    "src/features/personalization/shared/personalization/guided/FixCenter.tsx",
+    "src/features/personalization/shared/personalization/intelligence/subjectTrack.ts"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read Personalizer.js sidebar, actions and properties code, tokenSchema.js, hub panel strings and the modal source.",
-    "verifiedAt": "2026-11-12",
+    "evidence": "Read Personalizer.js sidebar, actions and properties code, tokenSchema.js, hub panel strings and the modal source. Added the on-device tools from SmartTools.tsx and FixCenter.tsx.",
+    "verifiedAt": "2026-12-09",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

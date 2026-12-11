@@ -63,6 +63,27 @@ Security: the browser can only call `emit_notification` (owner = the signed-in a
 read its own rows, and change `read_at` / `archived_at`; the server emitter `emit_notification_for` and the delivery log are
 service-role only. Public landing pages cannot create notifications; their leads go through the existing validated paths.
 
+## Hot prospects: engagement scores (`20261209100000_prospect_engagement_scores.sql`)
+
+Database triggers on `video_events` (published videos) and `landing_page_events` (landing pages) score each **prospect**: a person
+with a personal link (`c:<contact>` for videos, `p:<contact>` for landing pages) or, without one, an anonymous viewer code
+(`v:<hash>`). A prospect earns points **once per milestone per video or page**: view, play, 50% watched, 90% watched or finished,
+re-watch, a click (a pricing button counts as `pricing`), a return visit, a lead form. Repeats, retries and refreshes earn nothing
+(the primary key of `prospect_engagement_awards` is what enforces this). Point values reuse the owner's Retarget rule weights
+(`retarget_rules.weights`, see `_rule_weights`); `view` (2) and `play` (5) are new keys with defaults.
+
+The first time a prospect's total reaches `retarget_preferences.hot_prospect_threshold` (default 100, allowed 20 to 1000, set in
+Notifications > Preferences > "Hot-prospect score") one alert of type `hot_prospect_reached`, category `hot_prospects`, priority
+`high` is created through `emit_notification_for` (so category switches, in-app off and Do Not Disturb apply, and push/e-mail follow
+the owner's push/e-mail settings). It is deduplicated per prospect (`hotp:<prospect key>`) and **never contains a name, address or
+link**: it only says that someone reached the score and points the owner to Retarget. `prospect_engagement` (score, `hot_at`) is
+readable by its owner; the award log and the writers are not exposed to the browser. Scores keep counting after the alert, but the
+alert is never repeated. If the threshold is lowered later, a prospect who is already above it is alerted on their next new milestone.
+
+Limits: an anonymous viewer code is per video, so two anonymous visits cannot be tied to one person; there is no backfill, so
+only events after the migration is applied are scored; the hot-prospect alert has no on/off box of its own (turn the **Hot prospect**
+category off in the notification center); a Leads-tab view of the server score and an hourly digest are not built.
+
 ## Device settings vs account settings
 
 * **This device** (bell → Settings): toasts, desktop notifications, badge, sound (volume, silent mode, per category), vibration,

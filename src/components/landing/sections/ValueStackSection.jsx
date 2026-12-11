@@ -10,18 +10,18 @@ const FULL_SCENE_SCREENSHOTS = [
 ];
 
 const SMALL_SCREENSHOTS = [
-  { src: '/thumbnails/studios/image.webp', alt: 'Image studio' },
-  { src: '/thumbnails/studios/video.webp', alt: 'Video studio' },
-  { src: '/thumbnails/studios/cinema.webp', alt: 'Cinema studio' },
-  { src: '/thumbnails/studios/edit.webp', alt: 'Edit studio' },
-  { src: '/thumbnails/studios/effects.webp', alt: 'Effects studio' },
-  { src: '/thumbnails/studios/audio.webp', alt: 'Audio studio' },
-  { src: '/thumbnails/studios/director.webp', alt: 'Director studio' },
-  { src: '/thumbnails/studios/storyboard.webp', alt: 'Storyboard studio' },
-  { src: '/thumbnails/studios/render.webp', alt: 'Render studio' },
-  { src: '/thumbnails/studios/timeline.webp', alt: 'Timeline editor' },
-  { src: '/thumbnails/studios/templates.webp', alt: 'Templates library' },
-  { src: '/thumbnails/studios/library.webp', alt: 'Explore page' },
+  { src: '/screenshots/image.png', alt: 'Image studio' },
+  { src: '/screenshots/video.png', alt: 'Video studio' },
+  { src: '/screenshots/cinema.png', alt: 'Cinema studio' },
+  { src: '/screenshots/edit.png', alt: 'Edit studio' },
+  { src: '/screenshots/effects.png', alt: 'Effects studio' },
+  { src: '/screenshots/audio.png', alt: 'Audio studio' },
+  { src: '/screenshots/director.png', alt: 'Director studio' },
+  { src: '/screenshots/storyboard.png', alt: 'Storyboard studio' },
+  { src: '/screenshots/render.png', alt: 'Render studio' },
+  { src: '/screenshots/timeline.png', alt: 'Timeline editor' },
+  { src: '/screenshots/templates.png', alt: 'Templates library' },
+  { src: '/screenshots/explore.png', alt: 'Explore page' },
 ];
 
 const LONG_SCREENSHOTS = [
@@ -58,7 +58,7 @@ export function ValueStackSection() {
   section.innerHTML = `
     <div class="container mx-auto max-w-7xl">
       <div class="text-center mb-16">
-        <h2 id="value-heading" class="value-headline text-3xl md:text-4xl lg:text-5xl font-black text-white mb-6 opacity-0">
+        <h2 id="value-heading" class="value-headline text-3xl md:text-4xl lg:text-5xl font-black text-white mb-6">
           You're Not Getting One AI Tool — You're Getting A <span class="text-cyan-400 italic">Full AI Creative Personalization Production Suite</span>
         </h2>
         <p class="text-xl text-gray-300 max-w-4xl mx-auto">

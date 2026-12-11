@@ -374,6 +374,36 @@ export async function fetchStylesheet(url: string, deadlineAt?: number): Promise
   }
 }
 
+/** Fetches a small plain-text file (robots.txt) through the same SSRF-validated, redirect-checked path as pages. */
+export async function fetchTextFile(
+  url: string,
+  deadlineAt?: number,
+  maxBytes = 100_000,
+): Promise<{ status: number | null; body: string }> {
+  const timeout = remainingBudgetMs(deadlineAt)
+  if (timeout <= 0) return { status: null, body: '' }
+  try {
+    const response = await requestWithValidatedRedirects(
+      url,
+      (target, config) =>
+        axios.get(target, {
+          ...config,
+          responseType: 'arraybuffer',
+          headers: { ...PAGE_HEADERS, Accept: 'text/plain,*/*;q=0.1' },
+          maxContentLength: maxBytes,
+          maxBodyLength: maxBytes,
+          validateStatus: () => true,
+        }),
+      REDIRECT_LIMIT,
+      timeout,
+      deadlineAt,
+    )
+    return { status: response.status, body: Buffer.from(response.data as ArrayBuffer).toString('utf-8') }
+  } catch {
+    return { status: null, body: '' }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Link extraction
 // ---------------------------------------------------------------------------

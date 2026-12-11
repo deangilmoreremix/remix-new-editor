@@ -98,7 +98,7 @@ export function OccLibraryModal({ onClose, onPickFx, onPickLut, onPickTransition
           {tab !== 'ext' && (
             <label className="cg-search">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-              <input ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${tab === 'fx' ? 'effects' : tab === 'lut' ? 'looks' : 'transitions'}…`} data-testid="library-search" />
+              <input data-help="edit pack search" ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${tab === 'fx' ? 'effects' : tab === 'lut' ? 'looks' : 'transitions'}…`} data-testid="library-search" />
               <span className="cg-kbd" aria-hidden="true">/</span>
             </label>
           )}
@@ -163,11 +163,11 @@ function ExtensionsPanel() {
     <div data-testid="extensions-panel" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div className="cg-note">Plugin packs (<code>openchatcut-plugin@1</code>) add effects, LUTs, transitions and zoom presets. A pack is checked against OpenChatCut's limits and its shaders are compiled before install. Packs are data only — no script from a pack is ever run.</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', padding: 14, borderRadius: 12, border: '1px dashed var(--border-medium)', background: 'rgba(255,255,255,0.02)' }}>
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden data-testid="extension-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await run(async () => installFromText(await f.text(), { source: { kind: 'file' } })); }} />
-        <button type="button" className="cg-btn" disabled={busy} onClick={() => fileRef.current?.click()}>Install from file…</button>
-        <input className="cg-field" aria-label="Pack URL" placeholder="https://…/pack.json" value={url} onChange={(e) => setUrl(e.target.value)} style={{ flex: 1, minWidth: 180, width: 'auto' }} />
-        <input className="cg-field" aria-label="Expected SHA-256 (optional)" placeholder="SHA-256 (optional)" value={sha} onChange={(e) => setSha(e.target.value)} style={{ width: 170 }} />
-        <button type="button" className="cg-btn cg-btn--primary" disabled={busy || !url.trim()} onClick={() => run(() => installFromUrl(url.trim(), sha.trim() ? { sha256: sha.trim() } : undefined))}>Install from URL</button>
+        <input data-help="edit pack file" ref={fileRef} type="file" accept=".json,application/json" hidden data-testid="extension-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await run(async () => installFromText(await f.text(), { source: { kind: 'file' } })); }} />
+        <button data-help="edit pack file" type="button" className="cg-btn" disabled={busy} onClick={() => fileRef.current?.click()}>Install from file…</button>
+        <input data-help="edit pack url" className="cg-field" aria-label="Pack URL" placeholder="https://…/pack.json" value={url} onChange={(e) => setUrl(e.target.value)} style={{ flex: 1, minWidth: 180, width: 'auto' }} />
+        <input data-help="edit pack sha" className="cg-field" aria-label="Expected SHA-256 (optional)" placeholder="SHA-256 (optional)" value={sha} onChange={(e) => setSha(e.target.value)} style={{ width: 170 }} />
+        <button data-help="edit pack install url" type="button" className="cg-btn cg-btn--primary" disabled={busy || !url.trim()} onClick={() => run(() => installFromUrl(url.trim(), sha.trim() ? { sha256: sha.trim() } : undefined))}>Install from URL</button>
       </div>
       {busy && <div role="status" className="cg-note">Checking and installing…</div>}
       {note && <div role="status" data-testid="extension-note" className="cg-ok">{note}</div>}

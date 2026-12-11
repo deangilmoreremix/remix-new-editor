@@ -108,6 +108,7 @@ Photo Studio (#/photo-studio, also #/brand-photo-studio, under Brand in the app 
 - Generation Mode: Brand API or Direct MuAPI with a model picker and advanced settings
 - One photo per preset, two at a time
 - Results with Download, Personalize and Animate →
+- Video Pages button to put the newest result on a landing page
 
 ## Modes
 
@@ -235,6 +236,16 @@ On a result card, 'Animate →' opens Animate Studio with the photo loaded.
 **You need:** A result photo.
 
 **Watch out:** Leaves Photo Studio; the page's results are not kept on the page.
+
+### Video Pages
+
+The 'Video Pages' button under 'Generate Product Photos' (tooltip 'Put this video or picture on a landing page') opens the landing page picker with your most recent photo from this page loaded. If you have not made one on this page, it uses the newest picture or video you made this session.
+
+**Why use it:** Turn a finished product photo into a shareable landing page without leaving the studio.
+
+**You need:** None (a finished photo or an earlier creation to load).
+
+**Watch out:** The product image you uploaded is never sent as the result; only finished results are carried over.
 
 ## How to use it
 

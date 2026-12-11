@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import getToken from "./helper/getToken";
 import exchangeClerk from "./api/client/auth/exchangeClerk";
-import { bootHostSession, isHostSessionExempt, showHostSessionFailure, signOutOfHost, syncHostToken } from "./hostSession";
+import { bootHostSession, describeHostSessionFailure, isHostSessionExempt, showHostSessionFailure, signOutOfHost, syncHostToken } from "./hostSession";
+import { isNotEntitled, tellHostNotEntitled } from "./hostSessionAccess";
 
 vi.mock("./api/client/auth/exchangeClerk", () => ({ default: vi.fn() }));
 
@@ -97,6 +98,52 @@ describe("host session (one login)", () => {
         expect(root.classList.contains("app-ready")).toBe(true); // visible, not left at opacity 0
     });
 
+    describe("says why it could not connect", () => {
+        it("a network error or timeout: the service did not answer, and waiting may help", () => {
+            expect(describeHostSessionFailure({ error: "Network Error", message: "Please check your connection." }).reason).toMatch(/did not answer.*try again in a moment/i);
+        });
+
+        it("a server error: shows the status and says it may still be starting", () => {
+            const d = describeHostSessionFailure({ error: "Gateway Timeout", message: "x", status: 504, request_id: "req-1" });
+            expect(d.reason).toMatch(/HTTP 504.*still be starting up/);
+            expect(d.reference).toBe("req-1");
+        });
+
+        it("a refusal: quotes the service's reason, says retrying will not help, and gives the reference", () => {
+            const d = describeHostSessionFailure({ error: "Bad Request", message: "Invalid or expired code, please try again.", status: 400, code: "bad_request", request_id: "req-2" });
+            expect(d.reason).toMatch(/refused your sign-in \(HTTP 400\)/);
+            expect(d.reason).toContain("Invalid or expired code");
+            expect(d.reason).toMatch(/will not help/);
+            expect(d.reference).toBe("bad_request · req-2");
+            expect(describeHostSessionFailure({ error: "Unauthorized", message: "m", status: 401 }).reason).toMatch(/HTTP 401/);
+            expect(describeHostSessionFailure({ error: "Forbidden", message: "m", status: 403 }).reason).toMatch(/HTTP 403/);
+        });
+
+        it("any other status: reports it as unexpected", () => {
+            expect(describeHostSessionFailure({ error: "Not Found", message: "nope", status: 404 }).reason).toMatch(/unexpected answer \(HTTP 404\)/);
+        });
+
+        it("a local error (an account needing extra steps) shows its own message", () => {
+            expect(describeHostSessionFailure(new Error("This account needs extra sign-in steps that the host app's sign-in does not cover.")).reason).toMatch(/extra sign-in steps/);
+        });
+
+        it("clips a very long service message", () => {
+            expect(describeHostSessionFailure({ error: "x", message: "a".repeat(500), status: 400 }).reason.length).toBeLessThan(450);
+        });
+
+        it("renders the reason and the reference on the page, as text and not as markup", () => {
+            document.body.innerHTML = '<div id="root"></div>';
+            vi.spyOn(console, "error").mockImplementation(() => {});
+            showHostSessionFailure({ error: "Bad Request", message: "<img src=x onerror=alert(1)>", status: 400, request_id: "req-3" });
+            const alert = document.querySelector('[role="alert"]')!;
+            expect(alert.textContent).toMatch(/couldn't connect you to SmartWarmupAI/);
+            expect(alert.textContent).toMatch(/refused your sign-in \(HTTP 400\)/);
+            expect(alert.textContent).toContain("Reference: req-3");
+            expect(alert.querySelector("img")).toBeNull();
+            expect(alert.querySelector("button")?.textContent).toBe("Try again");
+        });
+    });
+
     it("leaves the provider pop-up landing pages alone (they have no host app to read a session from)", () => {
         for (const p of ["/smartwarmupai-app/oauth-return", "/smartwarmupai-app/cloud-oauth/done", "/smartwarmupai-app/reauth/complete/"]) {
             expect(isHostSessionExempt(p)).toBe(true);
@@ -179,5 +226,49 @@ describe("host session (one login)", () => {
             await expect(done).resolves.toMatchObject({ status: 504 });
             expect(exchangeClerk).toHaveBeenCalledTimes(4);
         });
+    });
+});
+
+describe("SmartVideo paid access refused (not_entitled)", () => {
+    const refusal = { error: "Forbidden", message: "SmartWarmupAI is included with SmartVideo full access.", status: 403, code: "not_entitled", request_id: "req-9" };
+
+    it("says it needs SmartVideo full access, with no retry, and tells the host studio", () => {
+        document.body.innerHTML = '<div id="root"></div>';
+        const parent = { postMessage: vi.fn(), location: { origin: window.location.origin } };
+        vi.spyOn(window, "parent", "get").mockReturnValue(parent as unknown as Window);
+        showHostSessionFailure(refusal);
+        const root = document.getElementById("root")!;
+        expect(root.querySelector('[role="alert"]')?.textContent).toMatch(/needs SmartVideo full access/);
+        expect(root.querySelector("button")).toBeNull();
+        expect(parent.postMessage).toHaveBeenCalledWith({ source: "smartwarmupai", type: "not_entitled" }, window.location.origin);
+        vi.restoreAllMocks();
+    });
+
+    it("is told apart from other refusals", () => {
+        expect(isNotEntitled(refusal)).toBe(true);
+        expect(isNotEntitled({ ...refusal, code: "forbidden" })).toBe(false);
+        expect(isNotEntitled({ ...refusal, status: 401 })).toBe(false);
+        expect(describeHostSessionFailure(refusal).reason).toMatch(/SmartVideo full access/);
+    });
+
+    it("does not post anywhere when the dashboard is opened on its own", () => {
+        expect(tellHostNotEntitled()).toBe(false);
+    });
+
+    it("does not post to a host on another origin", () => {
+        const crossOrigin = {
+            postMessage: vi.fn(),
+            get location(): Location {
+                throw new DOMException("Blocked a frame from accessing a cross-origin frame.", "SecurityError");
+            },
+        };
+        vi.spyOn(window, "parent", "get").mockReturnValue(crossOrigin as unknown as Window);
+        expect(tellHostNotEntitled()).toBe(false);
+        expect(crossOrigin.postMessage).not.toHaveBeenCalled();
+        const otherOrigin = { postMessage: vi.fn(), location: { origin: "https://elsewhere.example" } };
+        vi.spyOn(window, "parent", "get").mockReturnValue(otherOrigin as unknown as Window);
+        expect(tellHostNotEntitled()).toBe(false);
+        expect(otherOrigin.postMessage).not.toHaveBeenCalled();
+        vi.restoreAllMocks();
     });
 });

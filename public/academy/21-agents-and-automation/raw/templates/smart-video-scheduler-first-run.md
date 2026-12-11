@@ -11,8 +11,15 @@
 ## Steps
 
 - [ ] Open #/smart-video-scheduler.
-- [ ] Click Publish, then Publish to Social.
-- [ ] Add the media, a thumbnail and the copy, choose an account and publish.
+- [ ] Click 'Schedule a post'.
+- [ ] Add media, thumbnail and copy, and pick an account on the Platform step.
+- [ ] Choose a time under 'When' and click Schedule.
+- [ ] Open Calendar to follow the post's status.
+
+## What you should see
+
+- A scheduled post that publishes at the chosen time
+- A status on the Calendar for each post
 
 ## Notes for next time
 

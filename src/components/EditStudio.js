@@ -18,6 +18,7 @@ import { createMediaRemoveButton } from '../lib/studioHelpers.js';
 import { createMaskPainter } from './edit/maskPainter.js';
 import { createBatchView } from './edit/batchView.js';
 import { createCameraAngleControl } from './edit/cameraAngleControl.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 import {
   EDIT_APPS, getEditAppBySlug, getEditAppGroups, buildAppPrompt, splitAppControlValues, validateAppInputs, formatAppCost,
 } from '../lib/muapiEditApps.js';
@@ -367,6 +368,11 @@ export function EditStudio({ embed = false } = {}) {
   galleryView.className = 'px-4 md:px-8 pt-6 pb-10';
   galleryView.dataset.editView = 'gallery';
   galleryView.appendChild(createStudioHeader('edit', 'Edit Studio', '16 AI editing tools: remove objects, backgrounds, reframe, effects and more', 'mb-5'));
+  // Video Pages on the tool gallery too (the tool view has its own in its header; only one view shows at a time).
+  const galleryActions = document.createElement('div');
+  galleryActions.className = 'flex mb-5';
+  galleryActions.appendChild(createStudioVideoPagesButton({ studioId: 'edit', getResult: () => resultUrl || '', getAsset: () => ({ type: resultKind }) }));
+  galleryView.appendChild(galleryActions);
 
   const toolGrid = document.createElement('div');
   toolGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
@@ -423,38 +429,6 @@ export function EditStudio({ embed = false } = {}) {
   }
   EDIT_TOOLS.forEach(tool => toolGrid.appendChild(buildToolCard(tool)));
   galleryView.appendChild(toolGrid);
-
-  // ── Free tools (on-device) ───────────────────────────────────────────
-  const freeSection = document.createElement('section');
-  freeSection.dataset.editFreeSection = 'true';
-  freeSection.className = 'mt-10';
-  freeSection.innerHTML = '<h2 class="text-lg font-black text-white">Free tools</h2><p class="text-xs text-muted mt-0.5">Run on your own device: no credits, no API key, nothing uploaded.</p>';
-  const editorCard = document.createElement('button');
-  editorCard.type = 'button';
-  editorCard.dataset.openPhotoEditor = 'card';
-  editorCard.setAttribute('aria-label', 'Open the SmartVid Photo Editor');
-  editorCard.className = 'mt-4 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
-  editorCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">SmartVid Photo Editor</span><span class="block text-[11px] text-muted mt-0.5">Layers, masks, blend modes, brushes, text, shapes, collage, effects, undo/redo, save projects and export, all on your device.</span></span><span class="text-xs font-black text-primary">Open →</span>';
-  editorCard.onclick = () => openLayeredEditor(null);
-  freeSection.appendChild(editorCard);
-  const batchCard = document.createElement('button');
-  batchCard.type = 'button';
-  batchCard.dataset.editBatch = 'card';
-  batchCard.setAttribute('aria-label', 'Open Batch: run one free tool over many pictures');
-  batchCard.className = 'mt-3 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
-  batchCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">Batch</span><span class="block text-[11px] text-muted mt-0.5">Resize, convert, colour-grade or clean the metadata of many pictures at once (JPG, PNG, WebP, TIFF, PSD), then download them all as a ZIP.</span></span><span class="text-xs font-black text-primary">Open →</span>';
-  batchCard.onclick = () => openBatch();
-  freeSection.appendChild(batchCard);
-  [...new Set(FREE_STUDIO_TOOLS.map(t => t.group))].forEach(groupName => {
-    const head = document.createElement('h3');
-    head.className = 'mt-5 mb-2 text-[11px] font-black uppercase tracking-wider text-secondary';
-    head.textContent = groupName;
-    const grid = document.createElement('div');
-    grid.className = toolGrid.className;
-    FREE_STUDIO_TOOLS.filter(t => t.group === groupName).forEach(tool => grid.appendChild(buildToolCard(tool)));
-    freeSection.append(head, grid);
-  });
-  galleryView.appendChild(freeSection);
 
   // ── Apps (muapi Studio apps) ───────────────────────────────────────────
   const CHIP_ON = 'bg-primary/20 text-primary border-primary/30';
@@ -589,17 +563,6 @@ export function EditStudio({ embed = false } = {}) {
     option.value = tool.slug;
     option.textContent = tool.name;
     toolSwitch.appendChild(option);
-  });
-  [...new Set(FREE_STUDIO_TOOLS.map(t => t.group))].forEach(groupName => {
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = `Free · ${groupName}`;
-    FREE_STUDIO_TOOLS.filter(t => t.group === groupName).forEach(tool => {
-      const option = document.createElement('option');
-      option.value = tool.slug;
-      option.textContent = tool.name;
-      optgroup.appendChild(option);
-    });
-    toolSwitch.appendChild(optgroup);
   });
   getEditAppGroups().forEach(group => {
     const optgroup = document.createElement('optgroup');
@@ -1142,13 +1105,25 @@ export function EditStudio({ embed = false } = {}) {
   rightCol.appendChild(previewPanel);
 
   // ── State updates ──────────────────────────────────────────────────────
+  // A finished RESULT plays in the shared viewer; the SOURCE preview stays the plain element (and so does everything if
+  // the viewer cannot start).
+  let resultViewerHandle = null;
+  function restorePlainVideo() {
+    releaseResultViewer(resultViewerHandle);
+    resultViewerHandle = null;
+    if (videoEl.parentNode !== videoBox) { videoBox.textContent = ''; videoBox.append(videoEl, videoTag); }
+    videoTag.classList.remove('hidden');
+  }
+
   function hideVideoBox() {
+    restorePlainVideo();
     try { videoEl.pause(); } catch { /* not playing */ }
     videoEl.removeAttribute('src');
     videoBox.classList.add('hidden');
   }
 
   function showVideo(url, tag) {
+    restorePlainVideo();
     videoEl.src = url;
     videoTag.textContent = tag;
     emptyState.classList.add('hidden');
@@ -1157,6 +1132,10 @@ export function EditStudio({ embed = false } = {}) {
     viewToggle.classList.add('hidden');
     errorState.classList.add('hidden');
     try { const played = videoEl.play(); if (played && played.catch) played.catch(() => {}); } catch { /* autoplay blocked or unsupported */ }
+    if (tag === 'RESULT') {
+      resultViewerHandle = upgradeResultVideo(videoEl, { url, label: 'Edited video', holderClass: 'w-full' });
+      if (resultViewerHandle) videoTag.classList.add('hidden'); // the viewer has its own tool row; the tag would sit on top of it
+    }
   }
 
   function showVideoSource(url) {
@@ -1673,7 +1652,7 @@ export function EditStudio({ embed = false } = {}) {
     if (tool) showTool(tool); else showGallery();
   };
   window.addEventListener('popstate', onPopState);
-  container.cleanup = () => { window.removeEventListener('popstate', onPopState); batchView?.destroy(); };
+  container.cleanup = () => { window.removeEventListener('popstate', onPopState); batchView?.destroy(); releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
 
   // ── Apply ──────────────────────────────────────────────────────────────
   let progressPoll = null;

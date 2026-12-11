@@ -145,7 +145,8 @@ Real Chromium, landing "Personalize this demo", each option ticked in step 3 and
 | Batch speech (3 contacts, finished, Clear, interrupted batch offered again after reload) | Pass. Pause and Cancel were too fast to hit in the browser; covered by queue unit tests |
 | Transcript variables, build, add, A/B compare in step 4 | Pass with a generated speech clip (the demo clip only has music) |
 | Advanced editing, Overlays & Create shows the picker and panels; step 4 does not mount them twice | Pass |
-| Batch videos | Not run in a browser; unit tests only |
-| Anonymous visitor | Same flow with no bypass cookie; the app allows it, gating not otherwise probed |
+| Batch videos (2 contacts finished, Save video, Clear) | Pass |
+| Batch Pause, Resume, Cancel, Retry (30 contacts) | Pass |
+| Anonymous visitor (no bypass cookie) | Pass: footer says "Sign in to create" and goes to the sign-in page. Step 4 in Simple mode still shows the "Generate with AI" buttons (same as SmartVideo GO) |
 
 Bugs found and fixed: transcript editor used the opened demo instead of the video picked in step 2; the before/after comparison vanished when leaving step 3; step 4 asked for spoken audio when only translate was ticked.

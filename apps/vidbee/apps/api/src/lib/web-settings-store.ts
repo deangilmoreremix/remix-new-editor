@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { type DownloadRuntimeSettings, WebAppSettingsSchema } from '@vidbee/downloader-core'
 import { DEFAULT_SUBTITLE_LANGUAGES } from '@vidbee/downloader-core/subtitle-languages'
 import { apiDataDir, apiDefaultDownloadDir, apiSettingsFile } from './api-paths'
+import { LOCKED_RUNTIME_SETTINGS } from './host-lockdown'
 
 const defaultWebSettings = WebAppSettingsSchema.parse({
   downloadPath: apiDefaultDownloadDir,
@@ -37,6 +38,16 @@ const defaultWebSettings = WebAppSettingsSchema.parse({
 
 type WebAppSettings = typeof defaultWebSettings
 
+/**
+ * [host patch] The download folder, cookies, yt-dlp config and proxy are fixed on the server (host-lockdown.ts): whatever a
+ * client saves, or a settings file written before this patch holds, is replaced on read and on write.
+ */
+const lockSettings = (settings: WebAppSettings): WebAppSettings => ({
+  ...settings,
+  ...LOCKED_RUNTIME_SETTINGS,
+  downloadPath: apiDefaultDownloadDir
+})
+
 class WebSettingsStore {
   private settings = defaultWebSettings
   private initialized = false
@@ -53,9 +64,7 @@ class WebSettingsStore {
       const parsed = JSON.parse(raw)
       const result = WebAppSettingsSchema.safeParse(parsed)
       if (result.success) {
-        this.settings = result.data.downloadPath.trim()
-          ? result.data
-          : { ...result.data, downloadPath: apiDefaultDownloadDir }
+        this.settings = lockSettings(result.data)
       }
     } catch {
       this.settings = defaultWebSettings
@@ -69,10 +78,7 @@ class WebSettingsStore {
 
   async set(nextSettings: WebAppSettings): Promise<WebAppSettings> {
     await this.ensureInitialized()
-    const validated = WebAppSettingsSchema.parse({
-      ...nextSettings,
-      downloadPath: nextSettings.downloadPath.trim() || apiDefaultDownloadDir
-    })
+    const validated = lockSettings(WebAppSettingsSchema.parse(lockSettings(nextSettings)))
     await mkdir(apiDataDir, { recursive: true })
     await writeFile(apiSettingsFile, JSON.stringify(validated), 'utf-8')
     this.settings = validated

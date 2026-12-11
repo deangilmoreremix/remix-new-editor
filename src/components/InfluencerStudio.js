@@ -361,6 +361,7 @@ export async function InfluencerStudio() {
   const modelSelectorContainer = document.createElement('div');
   modelSelectorContainer.className = 'w-full mb-4 flex justify-start relative';
   modelSelectorContainer.dataset.help = 'model';
+  modelSelectorContainer.dataset.tour = 'model'; // guided tours (src/lib/tours)
   const modelPill = createPill({ label: selectedModel.name || selectedModel.id, title: 'Model' });
   modelPill.setAttribute('aria-haspopup', 'dialog');
   let modelPicker = null;

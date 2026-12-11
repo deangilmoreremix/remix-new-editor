@@ -1,5 +1,7 @@
 'use client'
 
+import { SubjectTrackingPanel } from './SmartTools'
+import { TranscriptToolsPanel } from './SmartTools'
 import { AssetUsagePanel } from './AssetUsagePanel'
 import { CopySuggestionsPanel } from './CopySuggestionsPanel'
 import { useEffect, useRef, useState } from 'react'
@@ -19,6 +21,7 @@ import { PersonalizationOptions } from './PersonalizationOptions'
 import { buildPreviewInput } from './buildPreviewInput'
 import type { ClientProfile } from '../types'
 import type { PreviewLayerKind, PreviewLayoutId } from '../preview/types'
+import { FreeContentPanel } from './SmartTools'
 
 const LAYER_LABELS: Record<PreviewLayerKind, string> = {
   logo: 'Logo',
@@ -298,6 +301,9 @@ export function StepPersonalize({
           </div>
         </div>
         <CopySuggestionsPanel client={clientForm} onPick={(field, value, layer) => setField(field, value, layer)} />
+        <SubjectTrackingPanel />
+        <TranscriptToolsPanel />
+        <FreeContentPanel onPick={(field, value, layer) => setField(field, value, layer)} />
       </div>
 
       {/* ── Brand colors ────────────────────────────────────────────────── */}

@@ -247,7 +247,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                   providerLabel={adapter.label}
                   onChange={(resolution) => onChange({ ...show, resolution })}
                 />
-                <button
+                <button data-help="director generate clip"
                   type="button"
                   className={`director-tab__btn director-tab__btn--accent${generating ? ' director-tab__btn--busy' : ''}`}
                   onClick={() => onGenerate('active')}
@@ -265,14 +265,14 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                 </button>
                 <span className="dgen-actions-rule" aria-hidden />
                 <label className="dsl-queue dgen-queue" title="Queue this clip for batch generate">
-                  <input
+                  <input data-help="director queue clip"
                     type="checkbox"
                     checked={Boolean(clip.queued)}
                     onChange={(event) => patchClip((current) => ({ ...current, queued: event.target.checked }))}
                   />
                   <span className="dsl-queue-box" aria-hidden />
                 </label>
-                <button
+                <button data-help="director generate queued"
                   type="button"
                   className="director-tab__btn"
                   disabled={queuedCount === 0 || generating}
@@ -281,7 +281,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                 >
                   Queued · {queuedCount}
                 </button>
-                <button
+                <button data-help="director generate scene"
                   type="button"
                   className="director-tab__btn"
                   disabled={sceneClipCount === 0 || generating}
@@ -303,7 +303,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
             </div>
           )}
           <div className="dgen-seg" role="group" aria-label="Variant">
-            <button
+            <button data-help="director variant full"
               type="button"
               className={`dgen-seg-btn${!isolated ? ' dgen-seg-btn--on' : ''}`}
               onClick={() => setVariant({ kind: 'full' })}
@@ -319,7 +319,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
               const setup = setupColors[index];
               const selected = isolated && variant.beatN === entry.n;
               return (
-                <button
+                <button data-help="director variant shot"
                   key={entry.n}
                   type="button"
                   className={`dgen-seg-btn${selected ? ' dgen-seg-btn--on' : ''}${setup != null ? ' dgen-seg-btn--setup' : ''}`}
@@ -337,7 +337,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
           </div>
           {isolated && beat && (
             <div className="dgen-seg" role="group" aria-label="Isolation length">
-              <button
+              <button data-help="director variant held"
                 type="button"
                 className={`dgen-seg-btn${variant.mode === 'held' ? ' dgen-seg-btn--on' : ''}`}
                 onClick={() => setVariant({ kind: 'isolated', beatN, mode: 'held' })}
@@ -345,7 +345,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                 Held · {clip.seconds}s
                 {heldTakeCount > 0 && <span className="dgen-seg-count">{heldTakeCount}</span>}
               </button>
-              <button
+              <button data-help="director variant native"
                 type="button"
                 className={`dgen-seg-btn${variant.mode === 'native' ? ' dgen-seg-btn--on' : ''}`}
                 onClick={() => setVariant({ kind: 'isolated', beatN, mode: 'native' })}
@@ -426,7 +426,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
         {/* ── RIGHT: the prompt stack ── */}
         <div className="dgen-right">
           <details className="dsl-section" open>
-            <summary className="dsl-section-head">
+            <summary data-help="director section notes" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Director&rsquo;s notes</span>
               <span className="director-tab__meta">
@@ -457,11 +457,11 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
             </div>
           </details>
           <details className="dsl-section">
-            <summary className="dsl-section-head">
+            <summary data-help="director section prompt" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Prompt</span>
               <span className="director-tab__meta">{adapter.label} format · what this variant sends</span>
-              <button
+              <button data-help="director copy prompt"
                 type="button"
                 className="director-tab__btn"
                 style={{ marginLeft: 'auto' }}
@@ -476,20 +476,20 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
           </details>
 
           <details className="dsl-section">
-            <summary className="dsl-section-head">
+            <summary data-help="director section edit body" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Edit body</span>
               <span className="director-tab__meta">{clip.bodyEdits[key] ? 'manually edited' : 'compiled'}</span>
             </summary>
             <div className="dgen-section-body">
-              <textarea className="director-tab__prompt dgen-bodyedit" value={activeBody(show, clip)}
+              <textarea data-help="director edit body text" className="director-tab__prompt dgen-bodyedit" value={activeBody(show, clip)}
                 onChange={(event) => patchClip((current) => ({ ...current, bodyEdits: { ...current.bodyEdits, [variantKey(current.activeVariant)]: event.target.value } }))} />
-              <button type="button" className="director-tab__btn" onClick={() => patchClip((current) => { const next = { ...current.bodyEdits }; delete next[variantKey(current.activeVariant)]; return { ...current, bodyEdits: next }; })}>Reset to compiled</button>
+              <button data-help="director reset body" type="button" className="director-tab__btn" onClick={() => patchClip((current) => { const next = { ...current.bodyEdits }; delete next[variantKey(current.activeVariant)]; return { ...current, bodyEdits: next }; })}>Reset to compiled</button>
             </div>
           </details>
 
           <details className="dsl-section">
-            <summary className="dsl-section-head">
+            <summary data-help="director section camera" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Camera</span>
               <span className="director-tab__meta">movement · match this size across the scene</span>
@@ -502,7 +502,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                 onChange={(cameraMove) => patchClip((current) => ({ ...current, cameraMove }))}
               />
               {clip.cameraMove && scene?.cameraMove && (
-                <button
+                <button data-help="director use scene movement"
                   type="button"
                   className="director-tab__btn"
                   onClick={() => patchClip((current) => ({ ...current, cameraMove: undefined }))}
@@ -516,7 +516,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                 const sizeLabel = SHOT_SIZES.find((entry) => entry.id === size)?.label;
                 if (!size || !scene) return null;
                 return (
-                  <button
+                  <button data-help="director match size scene"
                     type="button"
                     className="director-tab__btn director-tab__btn--accent"
                     onClick={() => onChange(applyMatchSizeToScene(show, scene.id, { clipId: clip.id, beatN }))}
@@ -529,7 +529,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
           </details>
 
           <details className="dsl-section" ref={shotsSectionRef}>
-            <summary className="dsl-section-head">
+            <summary data-help="director section shots" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Shots</span>
               <span className="director-tab__meta">{clip.beats.length} · durations must sum to {clip.seconds}s</span>
@@ -544,7 +544,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                 return (
                   <div key={entry.n} className="dcov-shot" data-shot={entry.n}>
                     <div className="dgen-shotedit">
-                      <button
+                      <button data-help="director select shot"
                         type="button"
                         className={`director-tab__iso${entry.n === beatN ? ' director-tab__iso--active' : ''}${setup != null ? ' director-tab__iso--setup' : ''}`}
                         data-setup={setup != null ? String(setup % SETUP_SWATCH_COUNT) : undefined}
@@ -553,11 +553,11 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                       >
                         S{entry.n}{size ? ` · ${size}` : ''}
                       </button>
-                      <input
+                      <input data-help="director shot duration"
                         type="number" min={1} value={entry.dur} className="dgen-shotedit-dur"
                         onChange={(event) => patchClip((current) => applyBeatDurations({ ...current, beats: current.beats.map((row) => row.n === entry.n ? { ...row, dur: Math.max(1, Number(event.target.value) || row.dur) } : row) }))}
                       />
-                      <button
+                      <button data-help="director reset shot"
                         type="button"
                         className="director-tab__btn"
                         disabled={!beatIsDirtyFromOrigin(entry)}
@@ -573,7 +573,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                     <p className="dcov-beat-context">{beatScriptContext(entry)}</p>
                     <label className="dsl-scenefield">
                       <span className="dsl-scenefield-label">Action</span>
-                      <input
+                      <input data-help="director shot action"
                         value={entry.text}
                         onChange={(event) => patchClip((current) => ({ ...current, beats: current.beats.map((row) => row.n === entry.n ? { ...row, text: event.target.value } : row) }))}
                       />
@@ -601,7 +601,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
           </details>
 
           <details className="dsl-section">
-            <summary className="dsl-section-head">
+            <summary data-help="director section setup" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Setup</span>
               <span className="director-tab__meta">title · length · subject · location</span>
@@ -610,26 +610,26 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
               <div className="dgen-two">
                 <label className="dsl-scenefield">
                   <span className="dsl-scenefield-label">Title</span>
-                  <input value={clip.title} onChange={(event) => patchClip((current) => ({ ...current, title: event.target.value }))} />
+                  <input data-help="director clip title" value={clip.title} onChange={(event) => patchClip((current) => ({ ...current, title: event.target.value }))} />
                 </label>
                 <label className="dsl-scenefield" style={{ maxWidth: 120 }}>
                   <span className="dsl-scenefield-label">Seconds</span>
-                  <input type="number" min={1} value={clip.seconds} onChange={(event) => patchClip((current) => retimeClipToSeconds(current, Number(event.target.value) || current.seconds))} />
+                  <input data-help="director clip seconds" type="number" min={1} value={clip.seconds} onChange={(event) => patchClip((current) => retimeClipToSeconds(current, Number(event.target.value) || current.seconds))} />
                 </label>
               </div>
               <label className="dsl-scenefield">
                 <span className="dsl-scenefield-label">Subject</span>
-                <textarea value={clip.subject} onChange={(event) => patchClip((current) => ({ ...current, subject: event.target.value }))} />
+                <textarea data-help="director clip subject" value={clip.subject} onChange={(event) => patchClip((current) => ({ ...current, subject: event.target.value }))} />
               </label>
               <label className="dsl-scenefield">
                 <span className="dsl-scenefield-label">Location</span>
-                <textarea value={clip.location} onChange={(event) => patchClip((current) => ({ ...current, location: event.target.value }))} />
+                <textarea data-help="director clip location" value={clip.location} onChange={(event) => patchClip((current) => ({ ...current, location: event.target.value }))} />
               </label>
             </div>
           </details>
 
           <details className="dsl-section">
-            <summary className="dsl-section-head">
+            <summary data-help="director section craft" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Craft</span>
               <span className="director-tab__meta">blocking · lens · acting · staging</span>
@@ -647,7 +647,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
           </details>
 
           <details className="dsl-section">
-            <summary className="dsl-section-head">
+            <summary data-help="director section style" className="dsl-section-head">
               <span className="dsl-tw" aria-hidden />
               <span className="dsl-section-title">Style &amp; constraints</span>
               <span className="director-tab__meta">palette · failure locks · framing ref</span>
@@ -655,14 +655,14 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
             <div className="dgen-section-body director-tab__fields">
               <label className="dsl-scenefield">
                 <span className="dsl-scenefield-label">Style — 60/30/10</span>
-                <textarea value={clip.style} onChange={(event) => patchClip((current) => ({ ...current, style: event.target.value }))} />
+                <textarea data-help="director clip style" value={clip.style} onChange={(event) => patchClip((current) => ({ ...current, style: event.target.value }))} />
               </label>
               <label className="dsl-scenefield">
                 <span className="dsl-scenefield-label">Constraints — the failures this shot invites</span>
-                <textarea value={clip.constraints} onChange={(event) => patchClip((current) => ({ ...current, constraints: event.target.value }))} />
+                <textarea data-help="director clip constraints" value={clip.constraints} onChange={(event) => patchClip((current) => ({ ...current, constraints: event.target.value }))} />
               </label>
               <label className="director-tab__row" style={{ alignItems: 'center', fontSize: 12 }}>
-                <input
+                <input data-help="director framing reference"
                   type="checkbox"
                   checked={Boolean(clip.framingRefOn)}
                   style={{ width: 'auto' }}
@@ -671,7 +671,7 @@ export function DirectorGenerateTab(props: DirectorGenerateTabProps) {
                 Framing reference
               </label>
               {clip.framingRefOn && (
-                <input
+                <input data-help="director framing reference tag"
                   value={clip.framingRefTag ?? ''}
                   placeholder="@Composition-Tag"
                   onChange={(event) => patchClip((current) => ({ ...current, framingRefTag: event.target.value }))}

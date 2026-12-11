@@ -14,6 +14,7 @@ import { apiKeyManager } from '../../../lib/apiKeyManager.js';
 import { WORKBENCH_APP_PATH, consumeWorkbenchHandoff, isWorkbenchEligible, toWorkbenchAsset } from '../../../lib/workbench.js';
 import { loadGenerationHistory, saveGeneration } from '../../../lib/generationHistory.js';
 import { uploadFileToSupabase } from '../../../lib/uploadService.js';
+import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
 
 // BYOK: the user's own OpenAI key (API key modal) is re-sent on this timer and when the
 // window regains focus, so a key added or changed in Settings reaches the editor quickly.
@@ -54,6 +55,7 @@ export function WorkbenchStudio() {
   fit();
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  window.addEventListener('sv:chrome-changed', fit); // full-screen studio mode hides or restores the top bar
   const { topbar } = mountStudioChrome(container, { currentRoute: 'workbench', title: 'Workbench' });
   // The banner carries the page title, so the bar below it only holds status and actions.
   topbar.querySelector('.studio-topbar__title')?.remove();
@@ -63,7 +65,7 @@ export function WorkbenchStudio() {
   status.setAttribute('aria-live', 'polite');
   const addBtn = el('button', 'btn-primary-modern', '+ Add your generations');
   addBtn.type = 'button';
-  topbar.append(status, addBtn);
+  topbar.append(status, addBtn, createStudioVideoPagesButton({ studioId: 'workbench' }));
 
   const body = el('div', 'relative flex-1 min-h-0 studio-short-host');
   container.appendChild(body);
@@ -221,6 +223,7 @@ export function WorkbenchStudio() {
     clearInterval(tokenTimer);
     window.removeEventListener('message', onMessage);
     window.removeEventListener('resize', fit);
+    window.removeEventListener('sv:chrome-changed', fit);
     window.removeEventListener('focus', sendToken);
   };
   return container;

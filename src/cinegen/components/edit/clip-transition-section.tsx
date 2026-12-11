@@ -25,7 +25,7 @@ export function ClipTransitionSection({ clip, timeline, onTimelineEdit }: { clip
       {existing ? (
         <>
           <div className="clip-properties-panel__row">
-            <button className="clip-properties-panel__toggle-btn" aria-pressed={!existing.glType} onClick={() => onTimelineEdit((tl) => setGlType(tl, existing.id, undefined))}>Plain dissolve</button>
+            <button data-help="edit transition plain dissolve" className="clip-properties-panel__toggle-btn" aria-pressed={!existing.glType} onClick={() => onTimelineEdit((tl) => setGlType(tl, existing.id, undefined))}>Plain dissolve</button>
           </div>
           <TransitionPicker value={existing.glType} classic={classic} plugin={pluginItems} onPick={async (v) => { const snap = v.startsWith('plugin:') ? await transitionSnapshotFor(v) : undefined; onTimelineEdit((tl) => setGlType(tl, existing.id, v, snap)); }} />
           {existing.glType && <TransitionParams id={existing.glType} params={existing.glParams} onChange={(np) => onTimelineEdit((tl) => setGlParams(tl, existing.id, np))} />}
@@ -41,11 +41,11 @@ export function ClipTransitionSection({ clip, timeline, onTimelineEdit }: { clip
           <TransitionParams id={type} params={params} onChange={setParams} />
           <div className="clip-properties-panel__row">
             <span className="clip-properties-panel__label">Length</span>
-            <input type="range" className="clip-properties-panel__slider" min={0.2} max={Math.max(0.2, Math.min(2, handle))} step={0.05} value={Math.min(dur, handle)} onChange={(e) => setDur(parseFloat(e.target.value))} />
+            <input data-help="edit transition length" type="range" className="clip-properties-panel__slider" min={0.2} max={Math.max(0.2, Math.min(2, handle))} step={0.05} value={Math.min(dur, handle)} onChange={(e) => setDur(parseFloat(e.target.value))} />
             <span className="clip-properties-panel__value">{Math.min(dur, handle).toFixed(2)}s</span>
           </div>
           <div className="clip-properties-panel__row">
-            <button className="clip-properties-panel__toggle-btn" onClick={async () => { const snap = type.startsWith('plugin:') ? await transitionSnapshotFor(type) : undefined; onTimelineEdit((tl) => addGlTransition(tl, clip, next, type, Math.min(dur, handle), snap, params)); }}>Add transition</button>
+            <button data-help="edit transition add" className="clip-properties-panel__toggle-btn" onClick={async () => { const snap = type.startsWith('plugin:') ? await transitionSnapshotFor(type) : undefined; onTimelineEdit((tl) => addGlTransition(tl, clip, next, type, Math.min(dur, handle), snap, params)); }}>Add transition</button>
           </div>
         </>
       )}

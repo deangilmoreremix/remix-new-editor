@@ -23,6 +23,7 @@ import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { showToast } from '../lib/loading.js';
 import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 export function AvatarStudio() {
   const container = document.createElement('div');
@@ -59,6 +60,7 @@ export function AvatarStudio() {
 
 const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const provider = selectedModel.provider || 'muapi';
@@ -513,6 +515,8 @@ const triggerBtn = document.createElement('button');
       const result = await muapi.generateAvatar(params);
       if (result?.url) {
         resultArea.classList.remove('hidden');
+        releaseResultViewer(resultArea.__resultViewer); // a new result replaces the last viewer (no leaks)
+        resultArea.__resultViewer = null;
         resultArea.innerHTML = `
           <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4">
             <video controls class="w-full rounded-xl mb-3" src="${result.url}"></video>
@@ -520,6 +524,8 @@ const triggerBtn = document.createElement('button');
             <button type="button" class="publish-social-btn block w-full mt-2 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-2.5 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
           </div>
         `;
+        // The finished video plays in the shared viewer (the plain <video> above stays if the viewer cannot start).
+        resultArea.__resultViewer = upgradeResultVideo(resultArea.querySelector('video'), { url: result.url, autoplay: false, loop: false, label: 'Generated avatar video', holderClass: 'mb-3' });
         const publishBtn = resultArea.querySelector('.publish-social-btn');
         if (publishBtn) publishBtn.onclick = () => openSocialPublish({ mediaUrl: result.url, mediaType: 'video' });
         if (result.url && /\.(mp4|webm|mov|m3u8)/i.test(result.url)) {
@@ -567,6 +573,9 @@ const triggerBtn = document.createElement('button');
       const gallery = ExampleGallery({ studioId: 'avatar', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);
     }
+
+    // Leaving the studio releases the result viewer (its listeners and mini-player).
+    container.cleanup = () => { releaseResultViewer(resultArea.__resultViewer); resultArea.__resultViewer = null; };
 
     return container;
 }

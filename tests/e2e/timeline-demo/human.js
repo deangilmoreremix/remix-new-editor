@@ -153,6 +153,7 @@ export class Recorder {
     this.outDir = outDir;
     this.file = path.join(outDir, 'master.mp4');
     this.chapters = [];
+    this.steps = []; // [{chapter, step, start}] in seconds from the first frame (same clock as chapters)
     this.t0 = null; // set by the first recorded frame (see start())
   }
 
@@ -197,6 +198,11 @@ export class Recorder {
     console.log(`\n== chapter: ${id} (${title}) @ ${t.toFixed(1)}s`);
   }
 
+  /** Stamp the moment a narrated step starts (steps.json, used by scripts/timeline-demo/mix-narration.mjs). */
+  mark(chapter, step) {
+    this.steps.push({ chapter, step, start: this.now() });
+  }
+
   async stop() {
     const prev = this.chapters[this.chapters.length - 1];
     if (prev && prev.end == null) prev.end = this.now();
@@ -206,5 +212,6 @@ export class Recorder {
     const r = await this.done;
     if (r.code !== 0) throw new Error(`ffmpeg failed: ${r.err.split('\n')[0]}`);
     fs.writeFileSync(path.join(this.outDir, 'chapters.json'), JSON.stringify({ file: 'master.mp4', chapters: this.chapters }, null, 2));
+    fs.writeFileSync(path.join(this.outDir, 'steps.json'), JSON.stringify({ steps: this.steps }, null, 2));
   }
 }

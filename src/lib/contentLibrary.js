@@ -62,7 +62,7 @@ export function removeSavedContent(idOrUrl) {
 
 export async function listContentLibrary() {
   const saved = readSaved();
-  // Only the signed-in account's own rows: the table's read policy lets anyone read every row.
+  // Only the signed-in account's own rows (the table's policies also allow only those, see 20261210120000).
   if (!isSupabaseConfigured()) return saved;
   const ownerId = getClerkUserId();
   if (!ownerId) return saved;
@@ -185,7 +185,9 @@ export async function saveContentLibraryEntry(url, meta = {}) {
 
     if (meta.attribution !== undefined) record.attribution = meta.attribution;
     if (meta.pexelsId !== undefined) record.pexels_id = meta.pexelsId;
-    if (meta.source !== undefined) record.source = meta.source;
+    // Always send a source: the column's old default was 'pexels', which tagged
+    // every plain upload as stock media. Pexels picks pass source: 'pexels'.
+    record.source = meta.source || 'upload';
     if (meta.thumb !== undefined) record.thumb = meta.thumb;
     if (meta.width !== undefined) record.width = meta.width;
     if (meta.height !== undefined) record.height = meta.height;

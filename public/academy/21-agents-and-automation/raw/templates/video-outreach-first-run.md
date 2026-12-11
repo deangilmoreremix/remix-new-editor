@@ -10,7 +10,7 @@
 
 ## Steps
 
-- [ ] On Videos, click + New dynamic video.
+- [ ] On Videos, click Create Dynamic Video.
 - [ ] Record: record or upload your video.
 - [ ] AI intro: clone your voice or choose a stock voice, and write the greeting with the variable chips.
 - [ ] Page: write the header and message, your details and the booking button.
