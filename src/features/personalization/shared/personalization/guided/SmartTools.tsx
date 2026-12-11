@@ -532,7 +532,7 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
           {tight?.changed && facts.offer && (
             <div data-testid="fc-offer">
               <div style={{ ...hintStyle, marginBottom: 4 }}>Shorter version of your offer (same numbers, nothing added)</div>
-              <button type="button" onClick={() => pick('offer', tight.text, 'offer')} style={small}>{tight.text}</button>
+              <button type="button" data-help="use shorter offer" onClick={() => pick('offer', tight.text, 'offer')} style={small}>{tight.text}</button>
               {confirmClaim === tight.text && <div data-testid="fc-claim-confirm" style={{ ...hintStyle, color: C.text, marginTop: 4 }}>This states a price or promotion. Only use it if it is accurate and currently valid. <button type="button" data-testid="fc-claim-yes" onClick={() => pick('offer', tight.text, 'offer')} style={{ ...small, minHeight: 24 }}>It’s accurate — use it</button></div>}
             </div>
           )}

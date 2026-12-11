@@ -83,7 +83,7 @@ export function BrandAndTemplates(): React.JSX.Element | null {
           aria-label="Template name" data-testid="template-name" value={name} maxLength={40} placeholder="Name this look"
           onChange={(e) => setName(e.target.value)} style={{ ...inputStyle, minHeight: 28, height: 28, width: 150, fontSize: 11, padding: '0 8px' }}
         />
-        <button type="button" data-testid="template-save" onClick={onSave} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 10px' }}>Save this look</button>
+        <button type="button" data-testid="template-save" data-help="save this look" onClick={onSave} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 10px' }}>Save this look</button>
       </div>
       {templates.length > 0 && (
         <ul data-testid="template-list" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
