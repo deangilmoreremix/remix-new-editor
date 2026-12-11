@@ -1812,6 +1812,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const restoredProfileRef = useRef<BeamBusinessProfile | null>(null)
   /** What the run that produced `discoveredProfile` was asked to read, so a filtered run is saved as filtered. */
   const discoveredScopeRef = useRef<RequestScope>({})
+  /** The depth the run that produced `discoveredProfile` was asked for. The selector can be changed afterwards, and that must not relabel a finished run when it is saved. */
+  const discoveredDepthRef = useRef<DiscoveryDepth>('quick')
   const [discoveryError, setDiscoveryError] = useState<string | null>(null)
   const [importConfirmation, setImportConfirmation] = useState<{ count: number; failedCount?: number; clientName?: string } | null>(null)
   // Guided (Simple) view cuts out only people, logos and products on its own; Advanced Editing keeps every photo eligible.
@@ -3128,7 +3130,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       // Photo references come from this run's photos; with none loaded (a profile reopened from storage) the saved ones are kept.
       const photoRefs = discoveredAssets.length > 0 ? refsFromAssets(discoveredAssets) : (base.savedProfile?.assets ?? null)
       // A profile that was only reopened from storage was not discovered now: keep its own snapshot (time, depth) as it was.
-      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveryDepth, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current)
+      const savedProfile = snapshotForSave(discoveredProfile, restoredProfileRef.current, discoveredDepthRef.current, base.website, base.savedProfile, new Date(), photoRefs, discoveredScopeRef.current)
       const partial: Partial<ClientProfile> = savedProfile ? { ...base, savedProfile } : base
       let saved: ClientProfile
       if (selectedClientId && clients.some((c) => c.id === selectedClientId)) {
@@ -3160,7 +3162,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     } catch {
       return null
     }
-  }, [clientForm, selectedClientId, clients, assets, discoveredProfile, discoveredAssets, discoveryDepth, access])
+  }, [clientForm, selectedClientId, clients, assets, discoveredProfile, discoveredAssets, access])
 
   const updateClient = useCallback((client: ClientProfile) => {
     const saved = saveClientRecord(client)
@@ -5422,6 +5424,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
                 live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
                 live((scope: RequestScope) => { discoveredScopeRef.current = scope })(askedScope)
+                live((depth: DiscoveryDepth) => { discoveredDepthRef.current = depth })(discoveryDepth)
                 live(setDiscoveredProfile)(statusData?.result?.businessProfile ?? null)
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)

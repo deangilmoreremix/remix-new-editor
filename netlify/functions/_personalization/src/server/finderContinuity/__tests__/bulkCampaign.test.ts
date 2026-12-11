@@ -228,6 +228,37 @@ describe('drainTick: running work', () => {
     expect(cancel).toHaveBeenCalledWith('j')
     expect(finishArgs(calls)).toMatchObject({ p_status: 'failed', p_error: 'Took too long' })
   })
+  it('still finishes an expired item when the worker never answers the cancel call', async () => {
+    vi.useFakeTimers()
+    try {
+      const { deps, calls } = makeDeps({ running: [item({ job_id: 'j', claimed_at: iso(30 * 60_000) })] })
+      deps.cancelBeam = () => new Promise(() => {})
+      const pending = drainTick(deps, { runningTimeoutMs: 25 * 60_000 })
+      await vi.advanceTimersByTimeAsync(25_000)
+      const out = await pending
+      expect(out.failed).toBe(1)
+      expect(finishArgs(calls)).toMatchObject({ p_status: 'failed', p_error: 'Took too long' })
+    } finally { vi.useRealTimers() }
+  })
+  it('still finishes an expired item whose status call failed and whose cancel call never answers', async () => {
+    vi.useFakeTimers()
+    try {
+      const { deps, calls } = makeDeps({ running: [item({ job_id: 'j', claimed_at: iso(30 * 60_000) })], beamStatus: () => ({ error: 'BEAM_UNREACHABLE' }) })
+      deps.cancelBeam = () => new Promise(() => {})
+      const pending = drainTick(deps, { runningTimeoutMs: 25 * 60_000 })
+      await vi.advanceTimersByTimeAsync(45_000)
+      const out = await pending
+      expect(out.failed).toBe(1)
+      expect(finishArgs(calls)).toMatchObject({ p_status: 'failed', p_error: 'Took too long' })
+    } finally { vi.useRealTimers() }
+  })
+  it('still finishes an expired item when the cancel call throws', async () => {
+    const { deps, calls } = makeDeps({ running: [item({ job_id: 'j', claimed_at: iso(30 * 60_000) })] })
+    deps.cancelBeam = async () => { throw new Error('connection reset') }
+    const out = await drainTick(deps, { runningTimeoutMs: 25 * 60_000 })
+    expect(out.failed).toBe(1)
+    expect(finishArgs(calls)).toMatchObject({ p_status: 'failed', p_error: 'Took too long' })
+  })
   it('does not stall the pass when the worker never answers a status call', async () => {
     vi.useFakeTimers()
     try {

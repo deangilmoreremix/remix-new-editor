@@ -101,6 +101,11 @@ const withTimeout = <T,>(work: Promise<T>, ms: number, onTimeout: T): Promise<T>
     work.then((v) => { clearTimeout(timer); resolve(v) }, (e) => { clearTimeout(timer); reject(e) })
   })
 
+/** Ask the worker to stop a job, but never let that hold up finishing the item: a worker that does not answer is the very reason it expired. */
+const cancelQuietly = async (deps: Pick<DrainDeps, 'cancelBeam'>, jobId: string): Promise<void> => {
+  try { await withTimeout(deps.cancelBeam(jobId), WORKER_CALL_TIMEOUT_MS, undefined) } catch { /* the item is finished either way */ }
+}
+
 export interface DrainDeps {
   rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>
   select: (path: string) => Promise<unknown[]>
@@ -213,7 +218,7 @@ export async function drainTick(deps: DrainDeps, opts: DrainOptions = {}): Promi
       const st = await withTimeout(deps.beamStatus(item.job_id, corr(item.id)), WORKER_CALL_TIMEOUT_MS, { error: 'WORKER_TIMEOUT' })
       if ('error' in st && !('job_id' in st)) {
         // The status call itself failed (worker asleep, network): try again next tick unless it has run too long.
-        if (expired) { await deps.cancelBeam(item.job_id); await finish(deps, item.id, 'failed', 'Took too long', null, null); out.failed += 1 }
+        if (expired) { await cancelQuietly(deps, item.job_id); await finish(deps, item.id, 'failed', 'Took too long', null, null); out.failed += 1 }
         else out.stillRunning += 1
         continue
       }
@@ -244,7 +249,7 @@ export async function drainTick(deps: DrainDeps, opts: DrainOptions = {}): Promi
         if (r.error) await failOrRetry(item, 'The website read was interrupted')
         else out.stillRunning += 1
       } else if (expired) {
-        await deps.cancelBeam(item.job_id)
+        await cancelQuietly(deps, item.job_id)
         await finish(deps, item.id, 'failed', 'Took too long', s.pages_completed ?? null, null)
         out.failed += 1
       } else {

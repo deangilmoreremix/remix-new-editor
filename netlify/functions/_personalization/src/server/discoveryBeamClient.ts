@@ -174,14 +174,22 @@ export async function cancelBeamJob(jobId: string): Promise<boolean> {
   if (!isBeamConfigured()) return false
   try {
     const url = `${BEAM_URL.replace(/\/+$/, '')}/discover/cancel`
-    await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-internal-service-token': INTERNAL_SECRET,
-      },
-      body: JSON.stringify({ job_id: jobId }),
-    } as RequestInit)
+    // Bounded like the start and status calls: a worker that stopped answering must not hold the caller (the campaign drainer waits on this).
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    try {
+      await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-service-token': INTERNAL_SECRET,
+        },
+        body: JSON.stringify({ job_id: jobId }),
+        signal: controller.signal,
+      } as RequestInit)
+    } finally {
+      clearTimeout(timer)
+    }
     return true
   } catch {
     return false

@@ -2583,6 +2583,35 @@ describe('DemoPersonalizeProvider zero-key discovery', () => {
     expect(latest().discoveryStatus).not.toBe('reviewing')
   })
 
+  it('saves a business with the depth that produced its profile, not the depth chosen afterwards', async () => {
+    const { latest } = await renderProvider()
+    const src = { source_url: 'https://acme.example/p' }
+    // @ts-ignore
+    global.fetch = vi.fn(async (url: string) => {
+      if (url.includes('/api/personalization/discover-assets/status?jobId=')) {
+        return { ok: true, status: 200, json: async () => ({ status: 'complete', result: { discoveredAssets: [], businessProfile: { name: 'Acme Plumbing', offers: [{ text: '20% off', ...src }] } } }) }
+      }
+      return { ok: true, status: 202, json: async () => ({ ok: true, status: 'processing', jobId: 'job-depth-1', browserQueued: true, discoveredAssets: [], providerUsed: 'SMARTVIDEO_STATIC' }) }
+    })
+
+    await act(async () => { latest().setDiscoveryDepth('deep') })
+    await act(async () => { latest().updateClientForm({ businessName: 'Acme Plumbing', website: 'https://acme.example' }) })
+    await act(async () => { latest().discoverAssets('https://acme.example') })
+    await waitForDiscoveryState(latest, (ctx) => ctx.discoveredProfile != null)
+
+    // The person changes the selector after the run finished, then saves without running anything again.
+    await act(async () => { latest().setDiscoveryDepth('complete_profile') })
+    await act(async () => { await latest().saveClient() })
+    const saved = latest().clients.find((c: any) => c.businessName === 'Acme Plumbing')
+    expect(saved?.savedProfile?.depth).toBe('deep')
+
+    // Switching to Quick afterwards must not drop the profile that was found either.
+    await act(async () => { latest().setDiscoveryDepth('quick') })
+    await act(async () => { await latest().saveClient() })
+    const again = latest().clients.find((c: any) => c.businessName === 'Acme Plumbing')
+    expect(again?.savedProfile?.depth).toBe('deep')
+  }, 20000)
+
   it('shows no-assets message only after background job completes with zero assets', async () => {
     const { latest } = await renderProvider()
 
