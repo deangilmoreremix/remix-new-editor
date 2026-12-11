@@ -135,7 +135,7 @@ export function StudioDemosSection() {
       poster: media.poster,
       fallbackPoster: guide.thumbnail,
       src: media.mp4,
-      captions: shown === 'tour' ? tour.captions : undefined,
+      captions: shown === 'tour' ? tour.captions : shown === 'promo' ? promo.captions : undefined,
       className: 'rounded-2xl border border-white/10 shadow-2xl shadow-cyan-400/10',
     });
     stage.replaceChildren(current);

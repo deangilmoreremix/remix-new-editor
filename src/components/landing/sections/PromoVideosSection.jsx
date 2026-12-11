@@ -1,4 +1,4 @@
-// Offer promos: one short sales video each for SmartWarmupAI, Video Outreach and Viral Video.
+// Product overviews: one short video each for SmartWarmupAI, Video Outreach and Viral Video.
 // Click-to-play (nothing downloads until a visitor presses play), same player as Product Demo.
 import { createDemoPlayer, formatDuration } from '../common/demoPlayer.js';
 import PROMOS from '../../../data/promoVideos.json';
@@ -19,7 +19,7 @@ export function PromoVideosSection() {
   section.innerHTML = `
     <div class="container mx-auto max-w-6xl">
       <div class="text-center mb-12">
-        <span class="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-cyan-400 border border-cyan-400/30 bg-cyan-400/[0.08] rounded-full px-4 py-1.5 mb-5">Add-ons</span>
+        <span class="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-cyan-400 border border-cyan-400/30 bg-cyan-400/[0.08] rounded-full px-4 py-1.5 mb-5">Product overviews</span>
         <h2 id="promo-videos-heading" class="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-4">
           Three ways to <span class="text-cyan-400 italic">send video at scale.</span>
         </h2>
@@ -38,6 +38,7 @@ export function PromoVideosSection() {
       label: `${p.name} promo video`,
       poster: p.poster,
       src: p.src,
+      captions: p.captions,
       className: 'rounded-2xl border border-cyan-400/20 shadow-xl shadow-cyan-400/10',
     });
     players.push(player);
