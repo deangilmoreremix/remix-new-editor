@@ -50,3 +50,17 @@ export async function probeAudio(url: string): Promise<AssetProbe> {
     a.src = url
   })
 }
+
+/** Loads the first frame's metadata of a video the way the player will; a video that cannot be loaded is missing. */
+export function probeVideo(url: string, timeoutMs = 20000): Promise<AssetProbe> {
+  return new Promise((resolve) => {
+    const v = document.createElement('video')
+    v.preload = 'metadata'
+    v.muted = true
+    const done = (r: AssetProbe) => { clearTimeout(timer); v.onloadedmetadata = v.onerror = null; v.removeAttribute('src'); v.load(); resolve(r) }
+    const timer = setTimeout(() => done({ state: 'unknown' }), timeoutMs)
+    v.onloadedmetadata = () => done({ state: 'ok', seconds: Number.isFinite(v.duration) ? v.duration : undefined })
+    v.onerror = () => done({ state: 'missing' })
+    v.src = url
+  })
+}

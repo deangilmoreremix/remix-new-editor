@@ -3,7 +3,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
 import { runProjectQa, type AssetProbe } from '../localAI/qa/projectQa'
 import type { QaCheck } from '../localAI/qa/speechQa'
-import { probeAudio, probeImage } from '../localAI/qa/assetProbe'
+import { probeAudio, probeImage, probeVideo } from '../localAI/qa/assetProbe'
 import { paidReport, startPaidWatch } from '../localAI/qa/paidWatch'
 // @ts-ignore -- untyped JS module
 import { TIMING_MODEL_MB, timingModelCached } from '../../../../../lib/editor/agent/speechTiming.js'
@@ -59,6 +59,7 @@ export function useProjectQa(): ProjectQa {
     const layers = previewSettings.layers ?? []
     const imageUrls = layers.filter((l) => l.visible && IMAGE_KINDS.has(l.kind)).map((l) => l.imageUrl || (l.kind === 'logo' ? brand?.logoUrl : l.kind === 'productImage' ? brand?.productUrl : brand?.serviceUrl) || '').filter(Boolean)
     const audioUrls = tracks.map((t) => t.url).filter(Boolean)
+    const sourceUrl = previewVideo?.url || source?.sourceMedia || ''
     const texts: Record<string, string> = {}
     for (const [k, v] of Object.entries(brand ?? {})) if (typeof v === 'string' && !/Url$/.test(k) && v) texts[k] = v
     for (const [k, v] of Object.entries(clientForm as Record<string, unknown>)) if (typeof v === 'string' && v && !/url|link|facebook|instagram|linkedin|youtube|tiktok/i.test(k)) texts[`form.${k}`] = v
@@ -67,30 +68,32 @@ export function useProjectQa(): ProjectQa {
       brandImages: { logoUrl: brand?.logoUrl, productUrl: brand?.productUrl, serviceUrl: brand?.serviceUrl },
       captions: previewSettings.captions ? { enabled: previewSettings.captions.enabled, cues: previewSettings.captions.cues, language: previewSettings.captions.language } : undefined,
       recipient: { name: (clientForm as { name?: string }).name, business: (clientForm as { businessName?: string }).businessName },
-      imageUrls: [...new Set(imageUrls)], audioUrls: [...new Set(audioUrls)],
+      media: sourceUrl ? [{ id: 'source', label: 'The source video', url: sourceUrl }] : [],
+      imageUrls: [...new Set([...imageUrls, ...(sourceUrl && source?.mediaType === 'image' ? [sourceUrl] : [])])], audioUrls: [...new Set(audioUrls)], videoUrls: sourceUrl && source?.mediaType !== 'image' ? [sourceUrl] : [],
     }
-  }, [previewSettings, brand, clientForm])
+  }, [previewSettings, brand, clientForm, previewVideo, source])
   const debounced = useDebounced(input, DEBOUNCE_MS)
 
-  const readFiles = useCallback(async (images: string[], audio: string[], force: boolean) => {
+  const readFiles = useCallback(async (images: string[], audio: string[], videos: string[], force: boolean) => {
     const next: Record<string, AssetProbe> = {}
     await Promise.all([
       ...images.map(async (u) => { if (!force && cache.get(u)?.state === 'ok') { if (!local(u) || await stillThere(u)) { next[u] = cache.get(u)!; return } } const r = await probeImage(u); cache.set(u, r); next[u] = r }),
+      ...videos.map(async (u) => { const hit = cache.get(u); if (!force && hit?.state === 'ok' && (!local(u) || await stillThere(u))) { next[u] = hit; return } const r = await probeVideo(u); cache.set(u, r); next[u] = r }),
       ...audio.map(async (u) => { const hit = cache.get(u); if (!force && hit && hit.state !== 'missing') { if (hit.state === 'unknown' || !local(u) || await stillThere(u)) { next[u] = hit; return } } const r = await probeAudio(u); cache.set(u, r); next[u] = r }),
     ])
     return next
   }, [])
 
-  const key = `${debounced.imageUrls.join('|')}#${debounced.audioUrls.join('|')}`
+  const key = `${debounced.imageUrls.join('|')}#${debounced.audioUrls.join('|')}#${debounced.videoUrls.join('|')}`
   useEffect(() => {
     let cancelled = false
     setBusy(true)
-    void readFiles(debounced.imageUrls, debounced.audioUrls, false).then((next) => { if (!cancelled && alive.current) { setProbes(next); setBusy(false) } })
+    void readFiles(debounced.imageUrls, debounced.audioUrls, debounced.videoUrls, false).then((next) => { if (!cancelled && alive.current) { setProbes(next); setBusy(false) } })
     return () => { cancelled = true }
   }, [key, readFiles, debounced.layers, debounced.tracks])
 
   const compute = useCallback((i: typeof debounced, a: Record<string, AssetProbe>) => runProjectQa({
-    fps: i.fps, durationInFrames: i.durationInFrames, layers: i.layers, texts: i.texts, brandImages: i.brandImages, tracks: i.tracks,
+    fps: i.fps, durationInFrames: i.durationInFrames, layers: i.layers, texts: i.texts, brandImages: i.brandImages, tracks: i.tracks, media: i.media,
     captions: i.captions, assets: a, recipient: i.recipient, paid: paidReport(), timingCached, timingMB: TIMING_MODEL_MB,
   }), [timingCached])
   const checks = useMemo(() => compute(debounced, probes), [compute, debounced, probes])
@@ -99,7 +102,7 @@ export function useProjectQa(): ProjectQa {
   latest.current = input
   const recheck = useCallback(async () => {
     const i = latest.current
-    const next = await readFiles(i.imageUrls, i.audioUrls, true)
+    const next = await readFiles(i.imageUrls, i.audioUrls, i.videoUrls, true)
     if (alive.current) setProbes(next)
     return compute(i, next)
   }, [compute, readFiles])

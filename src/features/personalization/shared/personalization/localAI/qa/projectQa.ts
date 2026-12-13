@@ -25,6 +25,8 @@ export interface ProjectQaInput {
   /** Pictures the brand supplies when a layer has none of its own. */
   brandImages?: Readonly<{ logoUrl?: string | null; productUrl?: string | null; serviceUrl?: string | null }>
   tracks: readonly AudioTrack[]
+  /** Other files the video plays (video and picture clips on a timeline), by id and name. */
+  media?: ReadonlyArray<{ id: string; label: string; url: string }>
   captions?: { enabled?: boolean; cues?: readonly CaptionCue[]; language?: string }
   /** Probe results by URL (images and audio). A URL without an entry has not been looked at yet. */
   assets?: Readonly<Record<string, AssetProbe>>
@@ -73,7 +75,7 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
 
   // ── 1. raw {{tokens}} in anything that reaches the video ───────────────────────────────────────────────────────────────
   const places: Array<{ where: string; text: string; op: 'openOverlay' | 'openAudio' }> = [
-    ...visibleLayers.filter((l) => l.text).map((l) => ({ where: `the ${l.kind} text`, text: l.text as string, op: 'openOverlay' as const })),
+    ...visibleLayers.filter((l) => l.text).map((l) => ({ where: (l as { label?: string }).label ?? `the ${l.kind} text`, text: l.text as string, op: 'openOverlay' as const })),
     ...Object.entries(i.texts ?? {}).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => ({ where: `"${k}"`, text: v as string, op: 'openOverlay' as const })),
     ...voiced.map((t) => ({ where: `${nameOf(t).toLowerCase()} script`, text: t.speech!.script, op: 'openAudio' as const })),
     ...(i.captions?.enabled !== false ? (i.captions?.cues ?? []).map((c) => ({ where: 'a caption', text: c.text, op: 'openAudio' as const })) : []),
@@ -105,6 +107,16 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
     else if (none.length) add({ id: 'images', label: 'Pictures are present', status: 'fail', detail: `${none.map((l) => l.kind).join(', ')} ${none.length === 1 ? 'is' : 'are'} shown but ${none.length === 1 ? 'has' : 'have'} no picture.`, fix: 'Choose a picture or hide the layer.', action: act({ kind: 'fix', op: 'hideLayers', label: 'Hide these layers', target: none.map((l) => l.id).join(',') }) })
     else if (unseen.length) add({ id: 'images', label: 'Pictures are present', status: 'not-checked', detail: `${unseen.length} picture${unseen.length === 1 ? '' : 's'} could not be looked at from this page${i.assets ? ' (they are on another site)' : ' yet'}.` })
     else add({ id: 'images', label: 'Pictures are present', status: 'pass', detail: `${imageLayers.length} picture${imageLayers.length === 1 ? '' : 's'} loaded.` })
+  }
+
+  // ── 3b. video and picture clips (timelines) ───────────────────────────────────────────────────────────────────────────
+  if (i.media?.length) {
+    const gone = i.media.filter((m) => !m.url || i.assets?.[m.url]?.state === 'missing')
+    const unseen = i.media.filter((m) => m.url && (!i.assets?.[m.url] || i.assets[m.url].state === 'unknown'))
+    add(gone.length
+      ? { id: 'media', label: 'Video and picture files', status: 'fail', hard: true, detail: `${gone.map((m) => m.label).slice(0, 4).join(', ')}${gone.length > 4 ? ` and ${gone.length - 4} more` : ''} cannot be read (removed, moved or a broken link).`, fix: 'Relink the file or remove the clip.', action: act({ kind: 'fix', op: 'removeTrack', label: gone.length === 1 ? 'Remove the clip' : 'Remove the first clip', target: gone[0].id }) }
+      : unseen.length ? { id: 'media', label: 'Video and picture files', status: 'not-checked', detail: `${unseen.length} file${unseen.length === 1 ? '' : 's'} could not be looked at from this page${i.assets ? ' (on another site)' : ' yet'}.` }
+        : { id: 'media', label: 'Video and picture files', status: 'pass', detail: `${i.media.length} file${i.media.length === 1 ? '' : 's'} can be read.` })
   }
 
   // ── 4. audio files ─────────────────────────────────────────────────────────────────────────────────────────────────────

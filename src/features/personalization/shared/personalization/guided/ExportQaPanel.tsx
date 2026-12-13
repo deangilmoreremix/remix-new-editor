@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
-import { QaList, summaryText } from './ProjectQaPanel'
+import { QaList, summaryText } from './QaList'
 import { useQaActions } from './qaActions'
 import { C, hintStyle, labelStyle } from './tokens'
 import type { QaCheck } from '../localAI/qa/speechQa'

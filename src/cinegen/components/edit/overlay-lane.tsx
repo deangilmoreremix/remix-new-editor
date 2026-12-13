@@ -27,6 +27,8 @@ interface Props {
   onOpenAdd: () => void;
   /** Smart Speech has its own modal (personalized speech), so it is not part of the Add modal */
   onOpenSpeech?: () => void;
+  /** Opens the quality check of the whole timeline. */
+  onOpenQa?: () => void;
   /** Template Generator and Personalization also have their own modals */
   onOpenGenerator?: () => void;
   onOpenPersonalization?: () => void;
@@ -46,7 +48,7 @@ const MIN = 0.5;
 /** The small icon buttons next to + Add: each opens its own modal (they are not part of the Add modal). */
 const ICON_BTN = { flex: '0 0 auto', background: 'transparent', color: 'inherit', border: '1px solid var(--border-medium, rgba(255,255,255,.18))', borderRadius: 6, fontSize: 12, padding: '2px 4px', cursor: 'pointer' } as const;
 
-export function OverlayLane({ overlays, pxPerSecond, scrollLeft, labelWidth, sequenceDuration, onOpenAdd, onOpenSpeech, onOpenGenerator, onOpenPersonalization, onUpdate, onRemove, onLibraryDrop, onAssetDrop }: Props) {
+export function OverlayLane({ overlays, pxPerSecond, scrollLeft, labelWidth, sequenceDuration, onOpenAdd, onOpenSpeech, onOpenQa, onOpenGenerator, onOpenPersonalization, onUpdate, onRemove, onLibraryDrop, onAssetDrop }: Props) {
   const selected = useSelectedOverlay();
   const contact = usePreviewContact(); // the contact the preview shows: the lane's pictures and text use them too
   const overlaysRef = useRef(overlays); overlaysRef.current = overlays;
@@ -113,6 +115,7 @@ export function OverlayLane({ overlays, pxPerSecond, scrollLeft, labelWidth, seq
             + Add
           </button>
           {onOpenSpeech && <button type="button" aria-label="Smart Speech" title="Smart Speech: personalized speech" onClick={onOpenSpeech} style={ICON_BTN}>🎙</button>}
+          {onOpenQa && <button type="button" aria-label="Quality check" data-testid="timeline-qa-open" title="Quality check: raw placeholders, missing files, narration timing and overlaps, paid services" onClick={onOpenQa} style={ICON_BTN}>✔</button>}
           {onOpenGenerator && <button type="button" aria-label="Template Generator" title="Template Generator: generate a templated video from a prompt" onClick={onOpenGenerator} style={ICON_BTN}>✨</button>}
           {onOpenPersonalization && <button type="button" aria-label="Personalization" title="Personalization: personalize the video for each contact" onClick={onOpenPersonalization} style={ICON_BTN}>👤</button>}
         </div>
