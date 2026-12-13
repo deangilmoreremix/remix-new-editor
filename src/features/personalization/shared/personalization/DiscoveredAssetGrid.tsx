@@ -800,7 +800,7 @@ function SimpleAssetTile({
             onClick={(e) => { e.stopPropagation(); cutout?.retry(asset.id) }}
             aria-label="Retry background removal"
             title={asset.bgRemoval?.message || 'Background removal failed. Try again.'}
-            style={{ position: 'absolute', top: 10, left: 40, zIndex: 10, maxWidth: 'calc(100% - 80px)', padding: '2px 8px', borderRadius: 999, border: 0, cursor: 'pointer', background: 'rgba(239,91,103,.92)', color: '#fff', fontSize: 10, fontWeight: 800 }}
+            style={{ position: 'absolute', top: 38, left: 8, zIndex: 10, maxWidth: 'calc(100% - 16px)', padding: '2px 8px', borderRadius: 999, border: 0, cursor: 'pointer', background: 'rgba(239,91,103,.92)', color: '#fff', fontSize: 10, fontWeight: 800 }}
           >
             {facts.pill.text}
           </button>
@@ -808,7 +808,7 @@ function SimpleAssetTile({
           <span
             data-testid="tile-pill"
             title={facts.title}
-            style={{ position: 'absolute', top: 10, left: 40, zIndex: 10, maxWidth: 'calc(100% - 80px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '2px 8px', borderRadius: 999, background: facts.pill.tone === 'green' ? 'rgba(16,185,129,.92)' : 'rgba(8,11,15,.72)', color: '#fff', fontSize: 10, fontWeight: 800, pointerEvents: 'none' }}
+            style={{ position: 'absolute', top: 38, left: 8, zIndex: 10, maxWidth: 'calc(100% - 16px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '2px 8px', borderRadius: 999, background: facts.pill.tone === 'green' ? 'rgba(16,185,129,.92)' : 'rgba(8,11,15,.72)', color: '#fff', fontSize: 10, fontWeight: 800, pointerEvents: 'none' }}
           >
             {facts.pill.text}
           </span>
