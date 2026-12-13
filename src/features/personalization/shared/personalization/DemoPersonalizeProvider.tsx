@@ -106,6 +106,7 @@ import { businessAddressLine, usableOpeningHours } from './businessProof'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
 import { combineSameSite } from './profileMerge'
+import { jobFlagsFromStatus, NO_JOB_FLAGS, type DiscoveryJobFlags } from './discoveryJobNotes'
 import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
@@ -960,6 +961,8 @@ export type DemoPersonalizeContextValue = {
   setDiscoveryMaxAssets: (n: number | null) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
+  /** What the worker reports about the running deep crawl: first results are in, progress is saved, the crawl is shared. */
+  discoveryJobFlags: DiscoveryJobFlags
   /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
   discoveredProfile: BeamBusinessProfile | null
   /** Correct one found fact by hand; the correction survives a refresh of the same website and is saved with the business. */
@@ -1814,6 +1817,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
   const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
+  const [discoveryJobFlags, setDiscoveryJobFlags] = useState<DiscoveryJobFlags>(NO_JOB_FLAGS)
   const [rawDiscoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
   /** Corrections the customer made by hand to found facts. Tied to one website, applied over every fresh crawl of it. */
   const [profileEditState, setProfileEditState] = useState<{ key: string; list: ProfileEdit[] }>({ key: '', list: [] })
@@ -4779,6 +4783,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     discoveryRequestRef.current += 1
     setDiscoveredProfile(null)
     setDiscoveryPagesCrawled(0)
+    setDiscoveryJobFlags(NO_JOB_FLAGS)
     setDiscoveredAssetsState([])
     setDiscoveryStatus('idle')
     setDiscoveryError(null)
@@ -5430,6 +5435,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
               if (stale()) return
               const jobStatus = typeof statusData?.status === 'string' ? statusData.status : 'unknown'
               if (typeof statusData?.pagesCrawled === 'number') live(setDiscoveryPagesCrawled)(statusData.pagesCrawled)
+              live(setDiscoveryJobFlags)(jobStatus === 'complete' || jobStatus === 'error' ? NO_JOB_FLAGS : jobFlagsFromStatus(statusData))
 
               // Assets found so far arrive while a deep crawl is still running; show them as they come.
               if (jobStatus !== 'complete' && Array.isArray(statusData?.partialAssets) && statusData.partialAssets.length > 0) {
@@ -7335,6 +7341,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     discoveryMaxAssets,
     setDiscoveryMaxAssets,
     discoveryPagesCrawled,
+    discoveryJobFlags,
     discoveredProfile,
     editProfileFact,
     applyProfileFact,

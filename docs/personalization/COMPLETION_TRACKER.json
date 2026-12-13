@@ -5352,15 +5352,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/presenterPhoto.test.ts::lists each public photo of a person, best first, and applies nothing until permission is confirmed",
+        "src/shared/personalization/__tests__/presenterPhoto.test.ts::becomes appliable to the person slot once permission for that one photo is confirmed, and is still never ticked for you"
+      ],
+      "entryPoint": [
+        "buildPlan",
+        "reviewPermissions"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Starting a face or person replacement, or a scene recreation, stays the existing tool and uses AI credits; nothing here starts one.",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-18",
@@ -5377,15 +5383,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/presenterPhoto.test.ts::puts the photo where the replacement tools read the person, and takes it out again on undo",
+        "src/shared/personalization/__tests__/presenterPhoto.test.ts::offers nothing when the video has no spokesperson, and never offers a rejected photo or a photo that is not of a person"
+      ],
+      "entryPoint": [
+        "applyPlanItems",
+        "buildPlan",
+        "person"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Starting a face or person replacement, or a scene recreation, stays the existing tool and uses AI credits; nothing here starts one.",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-19",
@@ -5398,15 +5411,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::assigns brand graphics to the elements they suit: the logo to the logo, scenic photos to the opening and closing scenes"
+      ],
+      "entryPoint": [
+        "applyPlanItems",
+        "buildPlan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Starting a face or person replacement, or a scene recreation, stays the existing tool and uses AI credits; nothing here starts one.",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-20",
@@ -5489,15 +5507,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen",
+        "src/shared/personalization/__tests__/speechScripts.test.ts::writes opening and closing messages only after a tone is chosen"
+      ],
+      "entryPoint": [
+        "opening",
+        "buildPlan",
+        "openingMessage"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-23",
@@ -5514,15 +5539,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen",
+        "src/shared/personalization/__tests__/planApply.test.ts::applies each kind of change through the manual controls"
+      ],
+      "entryPoint": [
+        "closing",
+        "lastFrame",
+        "endCard",
+        "applyPlanItems"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-24",
@@ -5601,15 +5634,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/speechScripts.test.ts::changes the wording, not the facts, when a tone is chosen",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::script lines are copy-only and say nothing is generated; the spokesperson stays manual"
+      ],
+      "entryPoint": [
+        "script",
+        "Script",
+        "buildPlan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-27",
@@ -5626,15 +5666,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::also proposes the body font for captions when captions are on and it is a caption font",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::stays plain until a tone is chosen, then writes the headline, call to action, promo, script, captions and landing copy in it"
+      ],
+      "entryPoint": [
+        "caption",
+        "captions"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-28",
@@ -5651,15 +5697,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/marketingIntelligence.test.ts::the video ideas follow the published facts and each names its source",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the business slogan as an alternative headline, sourced and never applied by default"
+      ],
+      "entryPoint": [
+        "alternatives",
+        "ideas",
+        "Ideas",
+        "video"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-29",
@@ -5676,15 +5730,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::puts the product picked first in scene 1, even when the site lists it later",
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::picks the opening scene by the video’s shape in the plan, and the reason says how well it fits"
+      ],
+      "entryPoint": [
+        "scene",
+        "buildPlan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-30",
@@ -5701,15 +5761,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::ranks a restaurant’s own kind of video first and leaves unrelated ones out",
+        "src/shared/personalization/preview/__tests__/designSlots.test.ts::gives the primary slot the layer text and the others their brand value"
+      ],
+      "entryPoint": [
+        "recommendTemplates",
+        "resolveDesignSlot",
+        "slot",
+        "Slot"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-31",
@@ -5792,15 +5860,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/preview/__tests__/designSlots.test.ts::pushes a form edit onto the design layer whose primary slot reads that field",
+        "src/shared/personalization/__tests__/planApply.test.ts::undo uses the capture port when there is one, so design text changed by the same item goes back too"
+      ],
+      "entryPoint": [
+        "designPrimarySlotUpdates",
+        "captureLayerText"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-34",
@@ -5817,15 +5891,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/roleSuggestions.test.ts::suggests the logo, a background and a closing image, each with its source page",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes backgrounds, opening and closing scenes from the business’s own photos, and the end screen"
+      ],
+      "entryPoint": [
+        "buildPlan",
+        "section",
+        "sourceUrl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-07-35",
@@ -5842,15 +5923,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/businessPreview.test.ts::takes text only from the plan, falling back to the name",
+        "src/shared/personalization/preview/__tests__/designLayerComposition.test.tsx::mounts the registered design component with the resolved brand values"
+      ],
+      "entryPoint": [
+        "clientFormForBusiness",
+        "applyDesignTemplate",
+        "mountComposition"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Drawn from the real preview components in a test renderer; the live modal with a signed-in session has not been driven here.",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-08-01",
@@ -6029,15 +6117,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/roleSuggestions.test.ts::suggests the logo, a background and a closing image, each with its source page",
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::assigns brand graphics to the elements they suit: the logo to the logo, scenic photos to the opening and closing scenes"
+      ],
+      "entryPoint": [
+        "applyPlanItems",
+        "type: 'asset'"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-08-07",
@@ -6120,15 +6214,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::offers the logo or a brand image for the call-to-action graphic and applies it to that slot, not another",
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::does not offer a call-to-action graphic when the video has no call to action, and flags a slot that already holds one"
+      ],
+      "entryPoint": [
+        "ctaGraphic",
+        "buildPlan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-08-10",
@@ -6178,15 +6278,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::recommends the wide photo for a wide video and the tall one for a tall video",
+        "src/shared/personalization/__tests__/assetFit.test.ts::says how much of a photo a tall frame would cut away from a wide one"
+      ],
+      "entryPoint": [
+        "videoAspect",
+        "assessFit",
+        "recommendAssets"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-08-12",
@@ -6203,15 +6310,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/assetFitPlan.test.ts::puts a photo that is too small for a full frame behind the others, and says why",
+        "src/shared/personalization/__tests__/assetFit.test.ts::rates the resolution against the place: a small photo is soft or too small for a full frame, but fine for a logo"
+      ],
+      "entryPoint": [
+        "recommendAssets",
+        "assessFit"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-08-13",
@@ -6257,15 +6370,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_relevance_rises_with_a_descriptive_caption_and_the_right_kind_of_page",
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo"
+      ],
+      "entryPoint": [
+        "relevance",
+        "buildPlan",
+        "relevance_score"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-08-15",
@@ -6349,15 +6469,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_a_bigger_picture_and_a_vector_logo_rank_above_a_small_one",
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_a_thumbnail_or_a_sprite_ranks_below_the_full_picture",
+        "src/shared/personalization/__tests__/assetFit.test.ts::puts a photo of the right shape ahead of one that must be cut, and a big one ahead of a small one"
+      ],
+      "entryPoint": [
+        "rank",
+        "assessFit",
+        "score"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "47110ef371052045ba6bd1d2fc62d28fd0921ece"
     },
     {
       "id": "PM-08-18",
@@ -7238,7 +7366,7 @@
       "scraplingContribution": null,
       "freeApis": [],
       "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
-      "implementation": "partial",
+      "implementation": "blocked",
       "verification": "unverified",
       "acceptanceCriteria": null,
       "behaviorTest": [
@@ -7248,7 +7376,7 @@
         "video"
       ],
       "runtimeEvidence": [],
-      "blocker": "The dubbing model (video translate) takes a video and a language, not a script, so a personalized script cannot feed it. The script is spoken by the local voice (Scenario D) and the spoken audio goes to lip-sync; this row stays partial for that reason.",
+      "blocker": "The existing dubbing model (heygen-video-translate) accepts only a video and a target language (hasPrompt: false; the source language is automatic), so a script cannot be handed to it. What works today: personalize the soundtrack with the local voice, then dub the personalized video; the dub carries the spoken names along. Needs a provider model that takes a script.",
       "lastVerifiedCommit": null
     },
     {
@@ -7962,35 +8090,35 @@
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
-        "src/shared/personalization/guided/DubPanel.tsx",
-        "src/shared/personalization/guided/LipSyncPanel.tsx",
-        "src/shared/personalization/dubJob.ts",
-        "src/shared/personalization/lipSyncJob.ts"
+        "src/shared/personalization/localAI/batch/clientRecords.ts",
+        "src/shared/personalization/guided/BatchSpeechPanel.tsx",
+        "src/shared/personalization/localAI/batch/speechBatch.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
-        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
-        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
-        "src/features/personalization/shared/personalization/dubJob.ts",
-        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+        "src/features/personalization/shared/personalization/localAI/batch/clientRecords.ts",
+        "src/features/personalization/shared/personalization/guided/BatchSpeechPanel.tsx",
+        "src/features/personalization/shared/personalization/localAI/batch/speechBatch.ts"
       ],
-      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
+      "uiLocation": "Personalization options > Batch spoken lines",
       "scraplingContribution": null,
       "freeApis": [],
       "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
-      "implementation": "partial",
-      "verification": "unverified",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/bulkPlans.test.ts::a business with nothing published gets no invented brand or speech details"
+        "src/shared/personalization/__tests__/batchClientRecords.test.ts::gives every business its own facts from its saved website profile",
+        "src/shared/personalization/__tests__/batchClientRecords.test.ts::speaks each business its own offer, and fails only the business that has none",
+        "src/shared/personalization/guided/__tests__/batchSpeechPanelLines.test.tsx::lists the lines the saved businesses can speak with how many can, and fills the script when one is chosen"
       ],
       "entryPoint": [
-        "speech"
+        "batchRecordsFromClients",
+        "suggestBatchLines",
+        "batch-line-offer"
       ],
       "runtimeEvidence": [],
-      "blocker": "Each business gets its own prepared spoken variables with sources; generating audio for every business in one batch is not built (each is spoken when its plan is opened).",
-      "lastVerifiedCommit": null
+      "blocker": "Speech is generated by the free local voice in the browser, one saved business at a time, and only while the page stays open; the voice model download was not run in this sandbox, so the audio itself is not verified here.",
+      "lastVerifiedCommit": "f083887d47645af6988afbac92f51d246107e49f"
     },
     {
       "id": "PM-10-24",
@@ -9150,27 +9278,35 @@
       "category": "Advanced Mode Enhancements",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/roleSuggestions.ts",
+        "src/shared/personalization/VideoRolesPanel.tsx",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/roleSuggestions.ts",
+        "src/features/personalization/shared/personalization/VideoRolesPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "\"For this video\" list in Advanced Editing and Simple step 3, a photo picker on each photo part",
       "scraplingContribution": null,
       "freeApis": [],
       "engineReused": "Existing Personalization Modal",
-      "implementation": "partial",
-      "verification": "unverified",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+        "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::lists the ranked photos for a part, best first, and none for a part with one candidate",
+        "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::uses the photo the person picked, not the suggested one, and only on click",
+        "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::keeps the suggested photo when nothing else is chosen"
       ],
       "entryPoint": [
-        "applyDefaults"
+        "alternatives",
+        "use-product",
+        "suggestForRoles"
       ],
       "runtimeEvidence": [],
-      "blocker": "Scenes are set through the layer and slot placement the plan fills; there is no per-scene assignment editor beyond the existing layer controls.",
-      "lastVerifiedCommit": null
+      "blocker": "Parts come from the video layers, not from looking at the footage. Real-browser use of the picker is not checked here.",
+      "lastVerifiedCommit": "f083887d47645af6988afbac92f51d246107e49f"
     },
     {
       "id": "PM-12-23",
@@ -9239,27 +9375,37 @@
       "category": "Advanced Mode Enhancements",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/discoveryJobNotes.ts",
+        "src/shared/personalization/guided/StepFindBusiness.tsx",
+        "src/shared/personalization/PersonalizationModal.tsx",
+        "app/api/personalization/discover-assets/status/route.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/discoveryJobNotes.ts",
+        "src/features/personalization/shared/personalization/guided/StepFindBusiness.tsx",
+        "src/features/personalization/shared/personalization/PersonalizationModal.tsx",
+        "netlify/functions/_personalization/app/api/personalization/discover-assets/status/route.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1 and Advanced discovery, under Cancel while a deep crawl runs",
       "scraplingContribution": null,
       "freeApis": [],
       "engineReused": "Existing Personalization Modal",
-      "implementation": "partial",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::shows the sourced profile for review"
+        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::explains a shared, partial or saved crawl under Cancel while it runs, and says nothing otherwise",
+        "src/server/__tests__/discoveryJobFlags.test.ts::passes the worker flags on to the modal",
+        "src/shared/personalization/__tests__/discoveryJobNotes.test.ts::explains each flag in plain words and combines them"
       ],
       "entryPoint": [
-        "profile"
+        "discoveryJobNote",
+        "discovery-job-note",
+        "partialResults",
+        "jobFlagsFromStatus"
       ],
       "runtimeEvidence": [],
-      "blocker": "The worker returns partial results and checkpoint flags with the job status; the modal does not yet show them while a run is in progress.",
-      "lastVerifiedCommit": null
+      "blocker": "The three flags are only sent by the redeployed worker; with the live (old) worker no note appears. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-12-26",
@@ -12053,27 +12199,37 @@
       "category": "Free Browser-Based Asset Preparation",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/webExport.ts"
+        "src/shared/personalization/localAI/vision/LocalImageClassifier.ts",
+        "src/shared/personalization/guided/PhotoCheck.tsx",
+        "src/shared/personalization/guided/StepFindBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/webExport.ts"
+        "src/features/personalization/shared/personalization/localAI/vision/LocalImageClassifier.ts",
+        "src/features/personalization/shared/personalization/guided/PhotoCheck.tsx",
+        "src/features/personalization/shared/personalization/guided/StepFindBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple step 1, under the photo grid: \"Check photos on this device\" (signed-in visitors)",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": "Existing Personalization Modal",
-      "implementation": "partial",
-      "verification": "unverified",
+      "engineReused": "Transformers.js (already a dependency) with the same ask-before-download pattern as local translation",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/__tests__/faceTracking.test.ts::orders faces largest first and picks the largest by default"
+        "src/shared/personalization/__tests__/localImageClassifier.test.ts::takes the best-scoring prompt of each photo as its kind",
+        "src/shared/personalization/__tests__/localImageClassifier.test.ts::asks before downloading, never loads when declined, and loads once for later checks",
+        "src/shared/personalization/__tests__/localImageClassifier.test.ts::suggests a different kind only when the model is sure enough",
+        "src/shared/personalization/guided/__tests__/photoCheck.test.tsx::lists photos it reads differently and changes one only when its button is pressed"
       ],
       "entryPoint": [
-        "FaceTrackingEngine"
+        "LocalImageClassifier",
+        "suggestCategoryChanges",
+        "photo-check-change",
+        "classify"
       ],
       "runtimeEvidence": [],
-      "blocker": "The worker classifies photos from page context with fixed rules, and that is what feeds the Asset Finder. An optional on-device image model that reads the picture itself has NOT been built: no image model is bundled in the repo, and downloading and running one cannot be tested from this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "Tested with a stand-in model only. The real CLIP model (about 90 MB) was not downloaded or run here, so how well it sorts real photos is unmeasured, and the site must allow its pictures to be read by the browser. The worker still sorts photos from page context; this check only suggests changes.",
+      "lastVerifiedCommit": "bceeb7fd9fb259502d9c7e171cd5b0e9b2809d68"
     },
     {
       "id": "PM-15-15",
@@ -13389,7 +13545,7 @@
         "routes"
       ],
       "runtimeEvidence": [],
-      "blocker": "Both repos hold identical worker folders (compared file by file) and call one Beam address, but no automated test compares the two folders, and the live worker is still the old build.",
+      "blocker": "Compared file by file just now: the two worker folders are identical. No automated test compares them, and the live worker is still the old build.",
       "lastVerifiedCommit": null
     },
     {

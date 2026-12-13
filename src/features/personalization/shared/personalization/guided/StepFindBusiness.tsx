@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
+import { discoveryJobNote } from '../discoveryJobNotes'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -15,6 +16,7 @@ import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
 import { isExpired } from '../beamProfileContent'
+import { PhotoCheck } from './PhotoCheck'
 import { FoundContentTabs } from './FoundContentTabs'
 import { requestFullscreenOnce } from '../modalFullscreen'
 import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
@@ -107,6 +109,7 @@ export function StepFindBusiness({
     discoveryCategories = [],
     setDiscoveryCategories,
     discoveryPagesCrawled = 0,
+    discoveryJobFlags,
     discoveredProfile = null,
     applyProfileFact,
     savedProfile = null,
@@ -413,6 +416,9 @@ export function StepFindBusiness({
                 Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
               </button>
             )}
+            {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && discoveryJobNote(discoveryJobFlags) && (
+              <p data-testid="discovery-job-note" style={hintStyle}>{discoveryJobNote(discoveryJobFlags)}</p>
+            )}
           </>
         )}
         <p style={hintStyle}>
@@ -567,6 +573,7 @@ export function StepFindBusiness({
                           void importDiscoveredAssets({ ids: [id], section })
                         }}
                       />
+                      {!isAnonymous && <PhotoCheck assets={discoveredAssets} onCategoryChange={updateDiscoveredAssetCategory} />}
                       <AssetIntelligencePanel />
                       {signInNeeded && (
                         <p data-testid="sign-in-note" style={{ margin: '12px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>

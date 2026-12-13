@@ -21,6 +21,10 @@ export interface DiscoveryJobResponse {
   websiteUrl: string
   providerAttempts: string[]
   pagesCrawled: number
+  /** Set while a deep crawl is running: the first results are already shown, progress is saved, or the crawl is shared with another request. */
+  partialResults?: boolean
+  checkpointAvailable?: boolean
+  sharedCrawl?: boolean
   created_at: string
   started_at: string | null
   completed_at: string | null
@@ -108,6 +112,9 @@ export function buildDiscoveryJobResponse(job: DiscoveryJobRow): DiscoveryJobRes
       ? (safeTelemetry as any).providerAttempts
       : [],
     pagesCrawled: (safeTelemetry as any)?.pagesCrawled ?? 0,
+    ...((safeTelemetry as any)?.partialResults === true ? { partialResults: true } : {}),
+    ...((safeTelemetry as any)?.checkpointAvailable === true ? { checkpointAvailable: true } : {}),
+    ...((safeTelemetry as any)?.sharedCrawl === true ? { sharedCrawl: true } : {}),
     created_at: job.created_at,
     started_at: job.started_at,
     completed_at: job.completed_at,

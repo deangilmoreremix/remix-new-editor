@@ -31,7 +31,8 @@ export type PlanGroup = 'brand' | 'products' | 'services' | 'backgrounds' | 'tex
 export type PlanField = 'businessName' | 'phone' | 'website' | 'email' | 'location' | 'productService' | 'offer' | 'callToAction' | 'ctaHeadline' | 'brandDescription'
 
 export type PlanAction =
-  | { type: 'asset'; assetId: string; section: SuggestedSection }
+  /** `person` is the slot the face and person replacement tools read; it is only ever used after a person confirms permission. */
+  | { type: 'asset'; assetId: string; section: SuggestedSection | 'person' }
   | { type: 'client'; patch: Partial<Record<PlanField, string>>; layer?: 'headline' | 'offer' | 'cta' | 'tagline' }
   | { type: 'brandColors'; primary?: string; accent?: string }
   | { type: 'endCard' }
@@ -90,6 +91,8 @@ export interface PlanContext {
   brandFonts?: { heading?: string; body?: string; headingWeight?: number; bodyWeight?: number; headingStyle?: BrandFontStyle; bodyStyle?: BrandFontStyle } | null
   captions?: { enabled: boolean; font?: string } | null
   selection: { products: readonly string[]; services: readonly string[] }
+  /** The video's width / height, so frame photos are judged against its shape. Absent means 16:9. */
+  videoAspect?: number
   /** The tone a person approved (or chose). Until one is set the plan stays plain and no tone is assumed. */
   tone?: ToneId | null
   /** Reviews a person confirmed they may quote, by review id. A customer's words are never applied without one. */
@@ -417,7 +420,9 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   const wantSections: SuggestedSection[] = []
   if (roleIds.has('background')) wantSections.push('brand', 'firstFrame')
   if (roleIds.has('closingScene')) wantSections.push('lastFrame')
-  const recs = recommendAssets(ctx.assets, { productService: chosenNames.join(', ') || ctx.client.productService, sections: wantSections, perSection: 3 })
+  // The call to action can carry a brand graphic (the logo or a brand image) beside its text.
+  if (roleIds.has('cta')) wantSections.push('ctaGraphic')
+  const recs = recommendAssets(ctx.assets, { productService: chosenNames.join(', ') || ctx.client.productService, sections: wantSections, perSection: 3, videoAspect: ctx.videoAspect })
   const byId = new Map(ctx.assets.map((a) => [a.id, a]))
   const frameItem = (section: SuggestedSection, group: PlanGroup, label: string, reasonFallback: string) => {
     const list = recs.filter((r) => r.section === section)
@@ -429,7 +434,7 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
     push({
       id: `${group}.${section}`, group, label, proposed: a?.relatedName || a?.altText || 'Photo from the website', assetId: top.assetId,
       status: conflict ? 'conflict' : 'ready', selectedByDefault: !conflict, sourceUrl: a?.sourcePage || a?.sourceUrl,
-      reason: a ? readableReason(a, top.reasons.slice(0, 1)) : reasonFallback,
+      reason: a ? [readableReason(a, top.reasons.slice(0, 1)), top.fit?.note].filter(Boolean).join('. ') : reasonFallback,
       alternatives: rest.slice(0, 2).map((r) => { const b = byId.get(r.assetId); return { label: b ? readableReason(b, r.reasons.slice(0, 1)) : 'Other photo', assetId: r.assetId, sourceUrl: b?.sourcePage || b?.sourceUrl } }),
       action: { type: 'asset', assetId: top.assetId, section },
       ...(conflict ? { note: 'This slot already has a photo. Tick to add this one too.' } : {}),
@@ -438,6 +443,7 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   frameItem('brand', 'backgrounds', 'Background photo', 'Storefront, interior or work photo')
   frameItem('firstFrame', 'opening', 'Opening scene', 'Suits an opening scene')
   frameItem('lastFrame', 'closing', 'Closing scene', 'Suits a closing scene')
+  frameItem('ctaGraphic', 'cta', 'Call-to-action graphic', 'Brand graphic for the call to action')
   if (roleIds.has('closingScene') && !ctx.showEndCard) push({ id: 'closing.endcard', group: 'closing', label: 'End screen', proposed: 'Turn on', current: 'Off', status: 'ready', selectedByDefault: true, reason: 'Shows the logo, name, call to action, phone and website at the end.', action: { type: 'endCard' } })
 
   // ── Customer proof: published reviews, quotes and success stories, only with permission and credit ──────
@@ -538,6 +544,20 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
       alternatives: people.map((c) => ({ label: c.label, assetId: c.assetId, sourceUrl: c.sourceUrl })),
       action: { type: 'none' },
     })
+    // A photo can be prepared for the existing face-replacement and person-replacement tools only after a person says the one
+    // pictured has agreed to appear. Until then it is information only; after it, ticking puts the photo in the "person" slot those
+    // tools read. Nothing is replaced, generated or charged by doing so.
+    for (const c of people.slice(0, 3)) {
+      const key = `likeness:${c.assetId}`
+      const granted = Boolean(ctx.reviewPermissions?.[key])
+      push({
+        id: `presenter.photo.${c.assetId}`, group: 'script', label: 'Photo for face or person replacement', proposed: c.label, sourceUrl: c.sourceUrl, assetId: c.assetId,
+        status: granted ? 'ready' : 'info', selectedByDefault: false,
+        reason: `${granted ? 'Permission confirmed. Tick to put this photo where the face and person replacement tools look for the person.' : 'Confirm that the person pictured has agreed to appear in this video, then tick it.'} For person replacement, check that the photo shows the whole person. Starting the replacement itself stays your choice and uses AI credits.${c.quality === 'small' ? ' This photo is small, so the result may look soft.' : ''}`,
+        permission: { key, label: 'The person in this photo has agreed to appear in this video', granted },
+        action: granted ? { type: 'asset', assetId: c.assetId, section: 'person' } : { type: 'none' },
+      })
+    }
   }
 
   return items

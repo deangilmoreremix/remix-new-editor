@@ -6,6 +6,7 @@ import { idbBlobStore, speechProcessor, type SpeechJobResult } from '../localAI/
 import { KOKORO_VOICES } from '../localAI/voice/LocalVoiceEngine'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
+import { suggestBatchLines } from '../localAI/batch/clientRecords'
 // Saved contacts (Lead Finder + Personalizer): the existing localStorage store, imported directly so the heavy overlay module is not pulled in.
 // @ts-ignore -- untyped JS module
 import { listProfiles } from '../../../../../lib/contactStore.js'
@@ -41,6 +42,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
       .filter((p) => p && p.id)
       .map((p) => ({ id: String(p.id), profile: p as never, label: String(p.name || p.variables?.businessName || p.id) }))
   }, [open])
+  const lines = useMemo(() => suggestBatchLines(records), [records])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
   const consent = state?.consent ?? false
 
@@ -118,6 +120,16 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
             <>
               <label style={labelStyle} htmlFor="batch-script">Line for each contact</label>
               <textarea id="batch-script" data-testid="batch-script" rows={2} value={script} onChange={(e) => setScript(e.target.value)} style={{ ...inputStyle, padding: 8, resize: 'vertical' }} />
+              {lines.length > 1 && (
+                <div data-testid="batch-lines" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {lines.map((l) => (
+                    <button key={l.id} type="button" data-testid={`batch-line-${l.id}`} aria-pressed={script === l.text} onClick={() => setScript(l.text)} title={l.text}
+                      style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 11, padding: '0 8px' }}>
+                      {l.label} · {l.ready} of {l.total}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                 <select data-testid="batch-voice" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)} style={{ ...inputStyle, minHeight: 28, width: 'auto', fontSize: 11 }}>
                   {KOKORO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}

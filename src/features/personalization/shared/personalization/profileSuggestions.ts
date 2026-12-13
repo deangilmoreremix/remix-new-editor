@@ -11,6 +11,7 @@
  *  - Discovered assets carry no pixel size here, so aspect ratio is NOT scored.
  */
 import { toneContent, type ToneId } from './brandTone'
+import { assessFit, slotNeed, type AssetFit, type SlotKind } from './assetFit'
 import { scoreLogoCandidate } from './logoScoring'
 import type { BeamBusinessProfile, ProfileCta } from './beamProfileContent'
 import { isExpired } from './beamProfileContent'
@@ -24,6 +25,8 @@ export interface AssetRecommendation {
   score: number
   /** Plain-language reasons, each from a fact on the asset record. */
   reasons: string[]
+  /** How well the photo's shape and size suit the place it is recommended for (from the size the website declared). */
+  fit?: AssetFit
 }
 
 const norm = (v: string | undefined | null): string => (v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -33,7 +36,7 @@ const BACKGROUND_CATEGORIES = new Set(['storefront', 'office', 'completed_work',
 /** Best candidates per video slot. `wanted` limits slots; `perSection` caps how many are suggested. */
 export function recommendAssets(
   assets: readonly DiscoveredAsset[],
-  context: { productService?: string; sections?: readonly SuggestedSection[]; perSection?: number } = {},
+  context: { productService?: string; sections?: readonly SuggestedSection[]; perSection?: number; /** The video's width / height, so frame photos are judged against its shape. Defaults to 16:9. */ videoAspect?: number } = {},
 ): AssetRecommendation[] {
   const usable = assets.filter((a) => !a.rejected && !a.similarTo && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
   const wanted = new Set<SuggestedSection>(context.sections ?? ['logo', 'products', 'brand', 'firstFrame', 'lastFrame', 'ctaGraphic'])
@@ -43,10 +46,14 @@ export function recommendAssets(
 
   const base = (a: DiscoveredAsset) => (a.recommended ? 30 : 0) + (a.relevanceScore ?? 0) + (a.qualityScore ?? 0) + (a.confidence ?? 0)
 
+  // Each place has its own needs: a frame fills the video, a product photo is roughly square, a logo or brand graphic can be any shape.
+  const SLOT_OF: Record<SuggestedSection, SlotKind> = { logo: 'logo', products: 'product', brand: 'frame', firstFrame: 'frame', lastFrame: 'frame', ctaGraphic: 'graphic' }
   const push = (section: SuggestedSection, list: Array<{ a: DiscoveredAsset; score: number; reasons: string[] }>) => {
     if (!wanted.has(section)) return
-    list.sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id))
-    for (const { a, score, reasons } of list.slice(0, perSection)) out.push({ assetId: a.id, section, score, reasons })
+    const need = slotNeed(SLOT_OF[section], context.videoAspect)
+    const fitted = list.map((item) => { const fit = assessFit(item.a, need); return { ...item, fit, score: item.score + fit.score } })
+    fitted.sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id))
+    for (const { a, score, reasons, fit } of fitted.slice(0, perSection)) out.push({ assetId: a.id, section, score, reasons: fit.note ? [...reasons, fit.note] : reasons, fit })
   }
 
   push('logo', usable.filter((a) => a.category === 'logo').map((a) => ({
