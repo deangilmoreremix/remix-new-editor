@@ -55,7 +55,8 @@ function useLibraryPictures(): LibraryItem[] {
       if (!live) return;
       const store = m.assetLibraryStore;
       const read = () => {
-        const list = (store.getState().assets || []) as Array<{ role: string; name?: string; url?: string; uploadedUrl?: string }>;
+        // getAssets() hides pictures owned by another signed-in user; the raw state does not.
+        const list = (store.getAssets() || []) as Array<{ role: string; name?: string; url?: string; uploadedUrl?: string }>;
         const next: LibraryItem[] = [];
         const seen = new Set<string>();
         for (const a of list) {
