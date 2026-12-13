@@ -103,13 +103,18 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
 
   // 5. step 3 → 4, approve, confirm rights, render, download
   await btn(/^continue/i).click();
+  note('step 4');
   await btn(/approve this personalization/i).waitFor({ timeout: 120000 });
   await btn(/approve this personalization/i).click();
-  await root.locator('[data-testid="guided-rights-confirm"] input').click();
-  const dl = page.waitForEvent('download', { timeout: 15 * 60 * 1000 });
-  await btn(/render branded video/i).click();
+  note('approved');
+  await root.locator('[data-testid="guided-rights-confirm"] input').click({ timeout: 60000 });
+  note('rights confirmed');
+  const dl = page.waitForEvent('download', { timeout: 20 * 60 * 1000 });
+  await btn(/render branded video/i).click({ timeout: 60000 });
+  note('render started');
+  const tick = setInterval(async () => { note('rendering', (await root.innerText().catch(() => '')).split('\n').filter((l) => /render|%|progress|frame/i.test(l)).slice(0, 3).join(' | ').slice(0, 160)); }, 60000);
   const file = path.join(OUT, 'app-smart-speech.mp4');
-  await (await dl).saveAs(file);
+  try { await (await dl).saveAs(file); } finally { clearInterval(tick); }
   note('downloaded', fs.statSync(file).size);
 
   // 6. inspect the real file
