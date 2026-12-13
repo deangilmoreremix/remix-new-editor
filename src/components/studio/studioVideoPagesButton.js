@@ -16,6 +16,14 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// A result that only exists on this device (a free on-device tool's picture is a blob: link, never uploaded or saved to
+// the history). The landing page picker takes it as the main picture and copies it to the account's storage when the
+// page is saved, so nothing leaves the device until you choose to put it on a page.
+export function localResult(entry) {
+  if (!entry || !/^blob:/i.test(String(entry.url || ''))) return null;
+  return { url: entry.url, type: entry.type === 'video' ? 'video' : 'image', prompt: entry.prompt || '', studio: entry.studio || '', thumbnail_url: '' };
+}
+
 const ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" class="text-primary"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18"/><path d="M10 12.5l4 2.5-4 2.5z" fill="currentColor"/></svg>';
 
 /**
@@ -44,7 +52,8 @@ export function createStudioVideoPagesButton({ studioId = '', getResult, getAsse
     let assetType;
     try { assetType = typeof getAsset === 'function' ? getAsset()?.type : undefined; } catch { assetType = undefined; }
     const isVideo = assetType === 'video' || (assetType !== 'image' && /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url));
-    openVideoPages(latestFromSaved({ type: isVideo ? 'video' : 'image', url, prompt: getTextarea?.()?.value || '', studio: studioId }));
+    const entry = { type: isVideo ? 'video' : 'image', url, prompt: getTextarea?.()?.value || '', studio: studioId };
+    openVideoPages(latestFromSaved(entry) || localResult(entry));
   };
   return btn;
 }
