@@ -9,6 +9,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 
 const h = vi.hoisted(() => ({
+  goTo: vi.fn(),
   createScheduledPost: vi.fn(),
   prepareScheduledMedia: vi.fn(),
   publishAndPoll: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock('../lib/supabase.js', () => ({
   getSupabaseAnonKey: vi.fn(),
   getSupabaseUrl: vi.fn(),
 }));
+vi.mock('../lib/routeUrl.js', async () => ({ ...(await vi.importActual('../lib/routeUrl.js')), goTo: h.goTo }));
 vi.mock('../lib/scheduledMedia.js', () => ({ prepareScheduledMedia: h.prepareScheduledMedia }));
 vi.mock('../lib/apiKeyManager.js', () => ({ apiKeyManager: { getMuapiKey: vi.fn(() => 'mu_key') } }));
 
@@ -195,3 +197,41 @@ describe('SocialPublishModal scheduling', () => {
     expect(screen.queryByText(/scheduled for/i)).toBeNull();
   });
 });
+
+describe('SocialPublishModal is attached to the scheduling calendar', () => {
+  test('a link next to "When" opens the calendar and closes the window', async () => {
+    const handleClose = vi.fn();
+    render(<SocialPublishModal options={baseOptions} handleClose={handleClose} />);
+    fireEvent.click(await screen.findByRole('button', { name: /view scheduled posts/i }));
+    expect(handleClose).toHaveBeenCalledTimes(1);
+    expect(h.goTo).toHaveBeenCalledWith('smart-video-scheduler');
+  });
+
+  test('after scheduling, the confirmation offers the calendar and the main button goes there', async () => {
+    const handleClose = vi.fn();
+    render(<SocialPublishModal options={{ ...baseOptions, mode: 'schedule' }} handleClose={handleClose} />);
+    await openPlatformStepAndSelectAccount();
+    fireEvent.click(await screen.findByRole('checkbox', { name: /publish this for me/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /schedule \(/i }));
+    expect(await screen.findByText(/scheduled for/i)).toBeTruthy();
+
+    // the "When" row is gone once scheduled, so the only calendar buttons are the confirmation and the footer
+    expect(screen.queryByRole('button', { name: /view scheduled posts/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /open scheduling calendar/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /view in calendar/i }));
+    expect(handleClose).toHaveBeenCalledTimes(1);
+    expect(h.goTo).toHaveBeenCalledWith('smart-video-scheduler');
+    // "Done" still just closes
+    h.goTo.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(h.goTo).not.toHaveBeenCalled();
+  });
+
+  test('publishing right now does not send people to the calendar', async () => {
+    h.publishAndPoll.mockResolvedValue({ status: 'completed', output: { url: 'https://youtube.com/watch?v=abc' } });
+    render(<SocialPublishModal options={baseOptions} handleClose={() => {}} />);
+    expect(screen.queryByRole('button', { name: /view in calendar/i })).toBeNull();
+    expect(h.goTo).not.toHaveBeenCalled();
+  });
+});
+

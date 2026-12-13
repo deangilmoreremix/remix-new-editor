@@ -16,6 +16,7 @@ import { enhanceSocialPostText, TONALITIES } from '../../lib/socialPostEnhancer'
 // Pure payload builder (muapi field names and limits per platform), shared with the personalization publisher.
 import { toPublicThumbnailUrl } from '../../src/lib/socialThumbnail.js';
 import { prepareScheduledMedia } from '../../src/lib/scheduledMedia.js';
+import { goTo } from '../../src/lib/routeUrl.js';
 import { buildPublishPayload } from '../../src/features/personalization/shared/api/socialPayloads';
 import openaiConfig from '../../lib/config/openaiConfig.js';
 // Same palette as the "Personalize this demo" window (black, lime accent, 22px shell), so every publishing window looks like one app.
@@ -511,7 +512,14 @@ function DevicePreview({ platform, mediaUrl, mediaType, form, thumbnail }) {
 
 // --- main component ----------------------------------------------------------
 
+const SCHEDULER_PAGE = 'smart-video-scheduler';
+
 const SocialPublishModal = ({ options = {}, handleClose }) => {
+  // The scheduling calendar and queue live on the Smart Video Scheduler page; this window links straight to it.
+  const openCalendar = useCallback(() => {
+    if (typeof handleClose === 'function') handleClose();
+    goTo(SCHEDULER_PAGE);
+  }, [handleClose]);
   const opts = options || {};
   const initialType = opts.mediaType || inferMediaType(opts.mediaUrl);
   const initialThumb = seedThumbnailFieldsFromSocialCopy({
@@ -1532,6 +1540,14 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
           <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8 }}>
             This will publish even if your browser is closed, using your own Muapi account. Your key is kept encrypted until nothing is waiting to publish, and you can revoke it any time.
           </div>
+          <button
+            type="button"
+            data-action="open-calendar"
+            onClick={openCalendar}
+            style={{ ...ghostBtn, marginTop: 10, minHeight: 34, padding: '0 14px', fontWeight: 700 }}
+          >
+            Open scheduling calendar
+          </button>
         </div>
       )}
 
@@ -1547,7 +1563,17 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       {/* When to publish */}
       {status !== 'success' && status !== 'scheduled' && (
         <div style={{ padding: '10px 28px 0' }}>
-          <div style={{ ...labelStyle, margin: '0 0 8px' }}>When</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '0 0 8px' }}>
+            <div style={{ ...labelStyle, margin: 0 }}>When</div>
+            <button
+              type="button"
+              data-action="open-calendar"
+              onClick={openCalendar}
+              style={{ background: 'none', border: 'none', padding: 0, color: C.accent || '#d4ff3a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            >
+              View scheduled posts &rarr;
+            </button>
+          </div>
           <div role="radiogroup" aria-label="When to publish" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {SCHEDULE_PRESETS.map((preset) => {
               const active = scheduleMode === preset.id;
@@ -1614,7 +1640,12 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleSaveDraft}>Save draft (⌘S)</button>
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px', opacity: canPreview ? 1 : 0.5 }} disabled={!canPreview} onClick={() => setActiveStep('preview')}>Preview</button>
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleClose}>Close</button>
-        {status === 'success' || status === 'scheduled' ? (
+        {status === 'scheduled' ? (
+          <>
+            <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleClose}>Done</button>
+            <button type="button" data-action="open-calendar" style={primaryBtn(false)} onClick={openCalendar}>View in calendar</button>
+          </>
+        ) : status === 'success' ? (
           <button type="button" style={primaryBtn(false)} onClick={handleClose}>Done</button>
         ) : (
           <button type="button" style={primaryBtn(publishDisabled)} disabled={publishDisabled} onClick={handlePrimary}>
