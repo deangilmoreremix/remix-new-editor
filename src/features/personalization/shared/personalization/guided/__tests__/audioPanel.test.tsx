@@ -50,6 +50,22 @@ describe('AudioPanel', () => {
     expect(patch[1].volume).toBe(1) // the voiceover default is untouched
   })
 
+  it('ducking controls appear only with both a voiceover and music, and write the shared ducking settings', () => {
+    open({ audioTracks: [track()] })
+    expect(screen.queryByTestId('audio-ducking')).toBeNull()
+    cleanup()
+    open({ audioTracks: [track(), track({ id: 't2', kind: 'voiceover' })] })
+    expect(screen.queryByTestId('audio-duck-depth')).toBeNull() // off until switched on
+    fireEvent.click(screen.getByTestId('audio-ducking-on'))
+    expect(updatePreviewComposition).toHaveBeenLastCalledWith({ ducking: { enabled: true } })
+    cleanup()
+    open({ audioTracks: [track(), track({ id: 't2', kind: 'voiceover' })], ducking: { enabled: true, depth: 0.5 } })
+    fireEvent.change(screen.getByTestId('audio-duck-depth'), { target: { value: '80' } })
+    expect(updatePreviewComposition).toHaveBeenLastCalledWith({ ducking: { enabled: true, depth: 0.8 } })
+    fireEvent.change(screen.getByTestId('audio-duck-release'), { target: { value: '1.2' } })
+    expect(updatePreviewComposition).toHaveBeenLastCalledWith({ ducking: { enabled: true, depth: 0.5, releaseSec: 1.2 } })
+  })
+
   it('numeric fields set start, skip and fades, clamped', () => {
     open({ audioTracks: [track()] })
     fireEvent.change(screen.getByTestId('audio-start-t1'), { target: { value: '2.5' } })

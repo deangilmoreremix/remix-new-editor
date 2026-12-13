@@ -172,3 +172,49 @@ describe('Multilingual voice provider (Smart Speech)', () => {
     expect(yes).toHaveBeenCalledTimes(1);
   });
 });
+
+
+describe('Smart Speech fits the line into the room the host has', () => {
+  const tick = () => new Promise((r) => setTimeout(r, 20));
+  const wait = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await tick(); };
+  it('speaks a too-long line again, faster, and adds that version with the fit recorded', async () => {
+    const calls = [];
+    const added = [];
+    const m = openSmartSpeechModal({
+      storage: memory(), hasKey: () => false,
+      getTarget: () => ({ availableSec: 7, canTrim: false, canExtend: false }),
+      generate: async (req) => { calls.push(req); return { url: `blob:${calls.length}`, duration: calls.length === 1 ? 8 : 6.9 }; },
+      add: (c) => added.push(c),
+    });
+    m.el.querySelector('[data-provider="multi"]').click();
+    const ta = m.el.querySelector('[data-k="text"]');
+    ta.value = 'Hi there, this is a long enough line.'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    m.el.querySelector('[data-act="add"]').click();
+    await wait(() => added.length);
+    expect(calls[0].speed).toBe(1);
+    expect(calls[1].speed).toBeCloseTo(8 / 7, 3);
+    expect(added[0].url).toBe('blob:2');
+    expect(added[0].fit).toMatchObject({ fits: true });
+    expect(added[0].fit.rate).toBeCloseTo(8 / 7, 2);
+  });
+  it('does not add a line that cannot fit until the person presses Add again; nothing is cut', async () => {
+    const added = [];
+    const m = openSmartSpeechModal({
+      storage: memory(), hasKey: () => false,
+      getTarget: () => ({ availableSec: 3, canTrim: false, canExtend: false }),
+      generate: async () => ({ url: 'blob:x', duration: 9 }),
+      add: (c) => added.push(c),
+    });
+    m.el.querySelector('[data-provider="multi"]').click();
+    const ta = m.el.querySelector('[data-k="text"]');
+    ta.value = 'A long line'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    m.el.querySelector('[data-act="add"]').click();
+    await wait(() => /Nothing was cut off/.test(m.el.querySelector('.speech-modal__errors')?.textContent || ''));
+    expect(added).toHaveLength(0);
+    expect(m.el.querySelector('.speech-modal__errors').textContent).toMatch(/Nothing was cut off/);
+    m.el.querySelector('[data-act="add"]').click();
+    await wait(() => added.length);
+    expect(added).toHaveLength(1);
+    expect(added[0].fit.fits).toBe(false);
+  });
+});

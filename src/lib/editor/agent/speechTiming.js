@@ -18,12 +18,27 @@ async function decode(url) {
   } finally { ctx.close?.(); }
 }
 
-/** A transcriber over the cached Whisper model, or undefined when it is not already downloaded. */
-async function cachedTranscriber(url, signal) {
+const TIMING_MODEL = 'onnx-community/whisper-base_timestamped'; // 80 MB: measured about 0.25 s late on word starts, better than tiny
+const TIMING_MODEL_MB = 80;
+
+async function timingModelCached() {
+  try {
+    if (typeof caches === 'undefined') return false;
+    return (await (await caches.open('transformers-cache')).keys()).some((r) => r.url.includes(`/${TIMING_MODEL}/`));
+  } catch { return false; }
+}
+
+/**
+ * A transcriber over Whisper. Used straight away when the model is already in this browser; otherwise only after the person
+ * agrees to the download (`confirmDownload`). With neither, there is no transcriber and the timing stays estimated.
+ */
+async function cachedTranscriber(url, signal, confirmDownload) {
   const engine = await import('../../../features/personalization/shared/personalization/localAI/engine');
-  if (!(await engine.isModelCached('whisper'))) return undefined;
+  if (!(await timingModelCached())) {
+    if (!confirmDownload || !(await confirmDownload({ sizeMB: TIMING_MODEL_MB }))) return undefined;
+  }
   return async (_s, _sr, language) => {
-    const { captions } = await engine.transcribeVideo(url, { language, signal });
+    const { captions } = await engine.transcribeVideo(url, { language, signal, model: TIMING_MODEL });
     return captions.map((c) => ({ word: c.text, startSec: c.startMs / 1000, endSec: c.endMs / 1000 }));
   };
 }
@@ -32,10 +47,10 @@ async function cachedTranscriber(url, signal) {
  * @param {{ url: string, script: string, language?: string, signal?: AbortSignal, decodeAudio?: Function, transcriber?: Function }} i
  * @returns {Promise<object|null>} compact timing, or null when it could not be computed (the clip is still added)
  */
-export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber }) {
+export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber, confirmDownload }) {
   try {
     const { samples, sampleRate } = await decodeAudio(url);
-    const transcribe = transcriber ?? (await cachedTranscriber(url, signal).catch(() => undefined));
+    const transcribe = transcriber ?? (await cachedTranscriber(url, signal, confirmDownload).catch(() => undefined));
     const a = await alignNarration({ script, language, samples, sampleRate, transcribe });
     return {
       source: a.source,

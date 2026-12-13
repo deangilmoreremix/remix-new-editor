@@ -6,7 +6,7 @@ import { loadWaveform, type WaveformData } from './editor/waveform'
 import { AUDIO_ACCEPT_ATTRIBUTE, validateAudioFile } from './audioTrack'
 import { SoundEffectsPicker } from './SoundEffectsPicker'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind } from '../preview/audioMix'
+import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind, type DuckingSettings } from '../preview/audioMix'
 
 /**
  * Audio mix (Step 4): the video's own sound and any number of tracks (music, voiceover) with volume, fades, start, trim, mute and
@@ -123,6 +123,26 @@ export function AudioPanel(): React.JSX.Element {
             ))}
             <input ref={fileRef} type="file" hidden data-testid="audio-file" accept={AUDIO_ACCEPT_ATTRIBUTE} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
           </div>
+          {tracks.some((t) => t.kind === 'voiceover') && tracks.some((t) => t.kind === 'music') && (() => {
+            const duck = previewSettings.ducking
+            const on = !!duck?.enabled
+            const set = (patch: Partial<DuckingSettings>) => updatePreviewComposition({ ducking: { ...(duck ?? { enabled: true }), ...patch, enabled: patch.enabled ?? on } })
+            return (
+              <div data-testid="audio-ducking" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label style={{ ...labelStyle, display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <input data-testid="audio-ducking-on" type="checkbox" checked={on} onChange={(e) => set({ enabled: e.target.checked })} />
+                  Lower the music while the voiceover speaks
+                </label>
+                {on && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+                    {num('audio-duck-depth', 'Lower by (%)', Math.round((duck?.depth ?? 0.7) * 100), 0, 95, 5, (v) => set({ depth: v / 100 }))}
+                    {num('audio-duck-attack', 'Fade down (s)', duck?.attackSec ?? 0.15, 0.01, 5, 0.05, (v) => set({ attackSec: v }))}
+                    {num('audio-duck-release', 'Fade back (s)', duck?.releaseSec ?? 0.5, 0.01, 10, 0.05, (v) => set({ releaseSec: v }))}
+                  </div>
+                )}
+              </div>
+            )
+          })()}
           <SoundEffectsPicker />
           {error && <div role="alert" data-testid="audio-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p style={{ ...hintStyle, margin: 0 }}>Free, no credits. MP3, M4A, WAV, OGG or AAC, up to 25 MB each. Your original video's sound is never changed.</p>

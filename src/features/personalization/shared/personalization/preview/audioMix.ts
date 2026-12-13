@@ -26,6 +26,22 @@ export interface AudioTrack {
   /** Seconds to play; undefined = until the file or the video ends. */
   length?: number
   muted: boolean
+  /** For a Smart Speech voiceover: the script and word timing it was voiced from, so captions and visual cues can follow the speech. */
+  speech?: SpeechTrackInfo
+}
+
+export type SpeechTimingSource = 'native' | 'forced' | 'transcribed' | 'estimated'
+export interface SpeechTrackInfo {
+  language: string
+  script: string
+  source: SpeechTimingSource
+  /** false for estimated timing: it must never be used as precise synchronisation. */
+  verified: boolean
+  confidence: number
+  /** Seconds from the start of the audio file. */
+  words: Array<{ word: string; startSec: number; endSec: number }>
+  /** Speech was fitted to its slot: playback rate it was generated at, scene seconds added. */
+  fit?: { rate: number; extendSec: number; note?: string }
 }
 
 export const MAX_AUDIO_TRACKS = 6
@@ -81,7 +97,22 @@ export function newAudioTrack(patch: Pick<AudioTrack, 'url' | 'name' | 'kind'> &
     trimStart: patch.trimStart ?? 0,
     length: patch.length,
     muted: patch.muted ?? false,
+    ...(patch.speech ? { speech: patch.speech } : {}),
   }
+}
+
+const SOURCES: readonly SpeechTimingSource[] = ['native', 'forced', 'transcribed', 'estimated']
+/** Reads saved speech info defensively (bounded sizes; estimated timing can never come back as verified). */
+export function normalizeSpeechInfo(raw: unknown): SpeechTrackInfo | undefined {
+  if (!isRecord(raw)) return undefined
+  const source = SOURCES.find((s) => s === raw.source)
+  if (!source || !Array.isArray(raw.words)) return undefined
+  const words = raw.words.filter(isRecord).map((w) => ({ word: String(w.word ?? '').slice(0, 80), startSec: w.startSec, endSec: w.endSec }))
+    .filter((w): w is { word: string; startSec: number; endSec: number } => !!w.word && finite(w.startSec) && finite(w.endSec) && w.endSec >= w.startSec && w.startSec >= 0).slice(0, 1500)
+  if (!words.length) return undefined
+  const fit = isRecord(raw.fit) && finite(raw.fit.rate) && finite(raw.fit.extendSec)
+    ? { rate: clamp(raw.fit.rate, 0.25, 4), extendSec: clamp(raw.fit.extendSec, 0, 600), ...(text(raw.fit.note) ? { note: text(raw.fit.note)!.slice(0, 300) } : {}) } : undefined
+  return { language: text(raw.language)?.slice(0, 12) ?? 'en', script: String(raw.script ?? '').slice(0, 2000), source, verified: source !== 'estimated' && raw.verified === true, confidence: finite(raw.confidence) ? clamp(raw.confidence, 0, 1) : 0, words, ...(fit ? { fit } : {}) }
 }
 
 /** Reads one saved track defensively. Session-only (blob:/data:) URLs are dropped because they die on reload. */
@@ -103,6 +134,8 @@ export function normalizeAudioTrack(raw: unknown): AudioTrack | null {
     muted: raw.muted === true,
   }
   if (finite(raw.length) && raw.length > 0) track.length = clamp(raw.length, 0.1, 3600)
+  const speech = normalizeSpeechInfo(raw.speech)
+  if (speech) track.speech = speech
   return track
 }
 

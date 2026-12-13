@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { planVisualSync, speechCaptionCues } from '../localAI/speech/applySpeech'
+import { normalizeAudioTrack, newAudioTrack, type SpeechTrackInfo } from '../preview/audioMix'
+import type { PreviewLayer } from '../preview/types'
+
+const W = (s: string, a: number, b: number) => ({ word: s, startSec: a, endSec: b })
+const info = (source: SpeechTrackInfo['source'] = 'transcribed'): SpeechTrackInfo => ({
+  language: 'en', script: 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.', source, verified: source !== 'estimated', confidence: 0.8,
+  words: [W('Hi', 0.1, 0.3), W('Sarah,', 0.35, 0.8), W('welcome', 0.9, 1.3), W('to', 1.3, 1.4), W('Acme', 1.45, 1.8), W('Dental.', 1.85, 2.4), W('Schedule', 3.0, 3.4), W('your', 3.4, 3.5), W('appointment', 3.5, 4.1), W('today.', 4.1, 4.5)],
+})
+const layer = (id: string, kind: PreviewLayer['kind']) => ({ id, kind, visible: true, startFrame: 0 }) as unknown as PreviewLayer
+
+describe('speechCaptionCues', () => {
+  it('splits at sentence ends and shifts word times by the track start', () => {
+    const cues = speechCaptionCues(info(), 0.5)
+    expect(cues.map((c) => c.text)).toEqual(['Hi Sarah, welcome to Acme Dental.', 'Schedule your appointment today.'])
+    expect(cues[0].start).toBeCloseTo(0.6)
+    expect(cues[1].words![0]).toMatchObject({ text: 'Schedule', start: 3.5 })
+  })
+})
+
+describe('planVisualSync', () => {
+  const layers = [layer('businessName', 'businessName'), layer('cta', 'cta'), layer('logo', 'logo'), layer('offer', 'offer')]
+  const brand = { businessName: 'Acme Dental', cta: 'Schedule your appointment today', offer: '20% off cleaning' }
+  it('places each layer when its phrase is spoken (frames) and reports phrases never spoken', () => {
+    const p = planVisualSync(info(), layers, brand, 0.5, 30)
+    const at = Object.fromEntries(p.patches.map((x) => [x.layerId, x.startFrame]))
+    expect(at.businessName).toBe(Math.round((0.5 + 1.45 - 0.08) * 30))
+    expect(at.logo).toBe(at.businessName)
+    expect(at.cta).toBe(Math.round((0.5 + 3.0 - 0.08) * 30))
+    expect(p.missing).toEqual(['offer'])
+  })
+  it('never moves visuals from estimated timing', () => {
+    const p = planVisualSync(info('estimated'), layers, brand, 0, 30)
+    expect(p.patches).toEqual([])
+    expect(p.skipped).toMatch(/estimated/)
+  })
+})
+
+describe('saved speech info', () => {
+  it('survives a save/restore round trip and estimated timing cannot come back verified', () => {
+    const t = newAudioTrack({ url: 'https://x/a.wav', name: 'Speech', kind: 'voiceover', speech: info('transcribed') })
+    expect(normalizeAudioTrack(JSON.parse(JSON.stringify(t)))!.speech).toMatchObject({ source: 'transcribed', verified: true, words: expect.any(Array) })
+    const est = normalizeAudioTrack({ ...t, speech: { ...info('estimated'), verified: true } })!
+    expect(est.speech!.verified).toBe(false)
+    expect(normalizeAudioTrack({ ...t, speech: { source: 'bogus', words: [] } })!.speech).toBeUndefined()
+  })
+})

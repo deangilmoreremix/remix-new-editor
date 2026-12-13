@@ -4830,6 +4830,14 @@ export function TimelineEditorPage() {
           return !!key && key !== 'dev';
         },
         listClips: () => state.tracks.flatMap((t) => t.items || t.clips || []).filter((c) => c.tts),
+        // Room for the line: from the playhead to the next voiceover clip (the timeline grows for the last one, so no limit then).
+        getTarget: () => {
+          const T = state.timelineSeconds || 60;
+          const start = Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5));
+          const voice = state.tracks.find((t) => t.name === 'Voiceover');
+          const next = (voice?.items || []).map((c) => Number(c.start)).filter((s) => Number.isFinite(s) && s > start + 0.05).sort((a, b) => a - b)[0];
+          return next === undefined ? null : { availableSec: next - start, canTrim: false, canExtend: false };
+        },
         // Personalization Studio contacts (Personalize window + Find a Business details).
         listContacts: () => listContactProfiles(contactStore),
         tokens: TOKEN_DEFS.map((d) => [d.key, d.label]),

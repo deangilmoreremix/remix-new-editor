@@ -13,6 +13,7 @@
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
 import { buildTtsTiming } from './speechTiming.js';
+import { planSpeechFit, shiftTiming } from './speechFit.js';
 import {
   SPEECH_PROVIDERS, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
@@ -53,7 +54,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const storage = services.storage ?? globalThis.localStorage;
   const startProvider = ['local', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
-  const ui = { tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
+  const ui = { allowExtend: 0, fitAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
   const player = typeof Audio !== 'undefined' ? new Audio() : null;
@@ -105,6 +106,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <textarea data-k="fallback" rows="2" placeholder="Hi there, thanks for watching!">${esc(d.fallback)}</textarea></label>
             <p class="speech-modal__note">Used when a viewer’s details aren’t known. In the editor you hear the line for the selected contact; on a shared link viewers hear this fallback.</p>` : ''}
           <ul class="speech-modal__errors" role="alert">${ui.busy ? '<li class="is-busy">Generating voice…</li>' : ui.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+          ${services.getTarget?.()?.canExtend ? `<label class="speech-modal__field"><span>If the line is longer than the video</span>
+            <select data-k="allowExtend">${[[0, 'Speed it up a little, never extend the video'], [2, 'Allow the video to run up to 2 s longer'], [5, 'Allow the video to run up to 5 s longer'], [10, 'Allow the video to run up to 10 s longer']].map(([v, t]) => `<option value="${v}"${Number(ui.allowExtend) === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
           ${keyMissing() ? `<p class="speech-modal__key">Add your ${KEY_NAME[d.provider]} key in <strong>Settings → API keys</strong> to use ${PROVIDER_LABEL[d.provider]} voices.</p>` : ''}
           <audio class="speech-modal__audio" controls hidden></audio>
         </div>
@@ -304,6 +307,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
 
   backdrop.addEventListener('change', (e) => {
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
+    if (e.target.dataset?.k === 'allowExtend') { ui.allowExtend = Number(e.target.value) || 0; ui.fitAckKey = null; return; }
     if (e.target.dataset?.k === 'language') { d.language = e.target.value; last = null; draw(); }
     if (e.target.dataset?.contact) {
       const id = e.target.dataset.contact;
@@ -406,10 +410,42 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       } else {
         const tts = ttsMeta(d);
         const label = tts.personalized ? tts.fallback : tts.text;
-        const timing = await buildTtsTiming({ url: audio.url, script: label, language: tts.language || 'en' });
+        const timingOpts = { script: label, language: tts.language || 'en', confirmDownload: services.confirmTimingDownload };
+        let place = { ...audio };
+        let timing = await buildTtsTiming({ url: place.url, ...timingOpts });
         if (closed) return;
+        // Fit the line into the room the host has for it (the video, or the gap before the next voiceover).
+        const target = services.getTarget?.() ?? null;
+        let fit = null;
+        if (target && Number.isFinite(target.availableSec)) {
+          const spoken = tts.personalized ? String(d.fallback).trim() : previewLine(d, services.resolveTokens);
+          const speedMax = PROVIDER_SETTINGS[d.provider].speed[1];
+          fit = planSpeechFit({ audioSec: place.duration, timing, target, speed: d.speed, speedMax, allowExtendSec: ui.allowExtend });
+          if (fit.rate > 1.001) {
+            // speak it again, faster: the voice models speed up natively, so the pitch is kept
+            ui.busy = true; draw();
+            try {
+              const faster = await services.generate(speechRequest({ ...d, speed: Math.min(speedMax, d.speed * fit.rate) }, spoken));
+              place = { ...faster };
+              timing = await buildTtsTiming({ url: place.url, ...timingOpts });
+              const after = planSpeechFit({ audioSec: place.duration, timing, target, speed: speedMax, speedMax, maxSpeedUp: 1, allowExtendSec: ui.allowExtend });
+              fit = { ...after, rate: fit.rate, steps: [...fit.steps.filter((x) => !/^Scene extended|^Narration is/.test(x)), ...after.steps] };
+            } catch (err) {
+              ui.errors = [err?.message || 'Could not speak the line faster']; return;
+            } finally { ui.busy = false; draw(); }
+            if (closed) return;
+          }
+          if (!fit.fits && ui.fitAckKey !== last.key) {
+            ui.fitAckKey = last.key;
+            ui.errors = [`${fit.warning} Press Add again to add it anyway; nothing is cut off.`];
+            draw();
+            return;
+          }
+        }
+        if (fit?.trimStartSec) timing = shiftTiming(timing, fit.trimStartSec);
         if (timing) tts.timing = timing;
-        services.add?.({ url: audio.url, duration: audio.duration, tts, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
+        if (fit) tts.fit = { rate: fit.rate, extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
+        services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, tts, fit, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
         close();
       }
     }

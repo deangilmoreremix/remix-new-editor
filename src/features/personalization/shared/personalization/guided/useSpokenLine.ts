@@ -1,8 +1,10 @@
 import { discoveredVariables } from '../profileSuggestions'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { DEFAULT_CAPTION_STYLE } from '../preview/captions'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { profileFromClient } from '../registry/variableRegistry'
-import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
+import { MAX_AUDIO_TRACKS, type SpeechTrackInfo } from '../preview/audioMix'
+import { planVisualSync, speechCaptionCues } from '../localAI/speech/applySpeech'
 // The same Smart Speech window the Timeline Editor uses (plain-DOM modal, styled by timeline-addons.css).
 // @ts-ignore -- untyped JS modules
 import { openSmartSpeechModal } from '../../../../../lib/editor/agent/smartSpeechModal.js'
@@ -17,6 +19,7 @@ import '../../../../../../styles/timeline-addons.css'
 /** The business currently being personalized acts as the one "contact" Smart Speech voices the line for. */
 export const CURRENT_BUSINESS_ID = 'current_business'
 
+export interface SpeechTiming { source: SpeechTrackInfo['source']; verified: boolean; confidence: number; words: SpeechTrackInfo['words'] }
 export interface SpeechRequest { provider: string; text: string; voice: string; speed: number }
 
 /**
@@ -26,10 +29,13 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * panel and the script generator both use it.
  */
 export function useSpokenLine() {
-  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
+  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = useDemoPersonalize()
   const [status, setStatus] = useState<string | null>(null)
   const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
+  // the window outlives a render: read the project's current state when it asks, not the state of the render that opened it
+  const live = useRef({ previewSettings, updatePreviewComposition, updatePreviewLayer })
+  live.current = { previewSettings, updatePreviewComposition, updatePreviewLayer }
 
   const openSpeech = useCallback((initialText?: string) => {
     setStatus(null)
@@ -41,6 +47,16 @@ export function useSpokenLine() {
         return !!key && key !== 'dev'
       },
       listClips: () => [],
+      // Where the line will land: after the last voiceover, up to the end of the video. The window fits the line into this room.
+      getTarget: () => {
+        const ps = live.current.previewSettings
+        const fps = ps.fps > 0 ? ps.fps : 30
+        const total = ps.durationInFrames / fps
+        const start = Math.min(total - 0.5, (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0))
+        return { startSec: Math.max(0, start), availableSec: Math.max(0.5, total - Math.max(0, start)), canTrim: true, canExtend: true }
+      },
+      // Word timing needs a speech recogniser. It is only downloaded after a yes.
+      confirmTimingDownload: ({ sizeMB }: { sizeMB: number }) => !!globalThis.confirm?.(`To time the words exactly (so captions and on-screen text appear as they are spoken), a speech recogniser of about ${sizeMB} MB is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
       listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
       tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
       resolveTokens: (text: string) => resolveTokensInText(text, profile),
@@ -48,7 +64,7 @@ export function useSpokenLine() {
         const url: string = await generateAudio('tts', request)
         return { url, duration: (await probeDuration(url)) || 3 }
       },
-      async add({ url, tts, name }: { url: string; tts: { variants?: Record<string, { url: string }> }; name: string }) {
+      async add({ url, tts, name, fit }: { url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
         // A personalized line was voiced for this business: that variant is the one to add, not the generic fallback.
         const chosen = tts?.variants?.[CURRENT_BUSINESS_ID]?.url ?? url
         const existing = previewSettings?.audioTracks ?? []
@@ -64,8 +80,40 @@ export function useSpokenLine() {
             await addAudioTrack(new File([own], 'Video soundtrack', { type: own.type || 'audio/mpeg' }), 'music')
           }
           const blob = await (await fetch(chosen)).blob()
-          await addAudioTrack(new File([blob], `${name.slice(0, 60) || 'Speech'}.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover')
-          setStatus('Added to the audio mix as a voiceover.')
+          const target = live.current.previewSettings
+          const fps = target.fps > 0 ? target.fps : 30
+          const startSec = tts?.variants ? 0 : (existing.filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0))
+          const timing = tts?.variants?.[CURRENT_BUSINESS_ID] ? undefined : tts?.timing // a per-business variant was spoken from other words than the fallback line
+          const speech: SpeechTrackInfo | undefined = timing && timing.words?.length
+            ? { language: tts.language || 'en', script: String(tts.fallback || tts.text || ''), source: timing.source, verified: !!timing.verified, confidence: timing.confidence, words: timing.words, ...(fit ? { fit: { rate: fit.rate, extendSec: fit.extendSec } } : {}) }
+            : undefined
+          await addAudioTrack(new File([blob], `${name.slice(0, 60) || 'Speech'}.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover', {
+            start: startSec,
+            ...(fit?.trimStartSec ? { trimStart: fit.trimStartSec } : {}),
+            ...(fit?.lengthSec ? { length: fit.lengthSec } : {}),
+            ...(speech ? { speech } : {}),
+          })
+          const notes: string[] = ['Added to the audio mix as a voiceover.']
+          if (fit?.extendSec) {
+            live.current.updatePreviewComposition({ durationInFrames: target.durationInFrames + Math.ceil(fit.extendSec * fps) })
+            notes.push(`The video was extended by ${fit.extendSec.toFixed(1)} s.`)
+          }
+          if (fit?.steps.length) notes.push(fit.steps.join(' '))
+          if (speech && !speech.verified) {
+            notes.push('The word timing is estimated, so captions and on-screen text were not moved. Add the voiceover again and allow the timing download to sync them.')
+          } else if (speech) {
+            // captions from the spoken words, and each brand layer appears when its words are spoken: the same plan the preview and the export read
+            if (!(target.captions?.cues?.length)) {
+              live.current.updatePreviewComposition({ captions: { enabled: true, cues: speechCaptionCues(speech, startSec), style: target.captions?.style ?? DEFAULT_CAPTION_STYLE, language: speech.language } })
+              notes.push('Captions were created from the spoken words.')
+            } else notes.push('Your existing captions were kept.')
+            const textOf = (kind: string) => target.layers.find((l) => l.kind === kind && l.visible)?.text
+            const plan = planVisualSync(speech, target.layers, { businessName: textOf('businessName'), headline: textOf('headline'), offer: textOf('offer'), cta: textOf('cta') }, startSec, fps)
+            plan.patches.forEach((p) => live.current.updatePreviewLayer(p.layerId, { startFrame: p.startFrame }))
+            if (plan.patches.length) notes.push(`${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken.`)
+            if (plan.missing.length) notes.push(`Not spoken, so left where they were: ${plan.missing.join(', ')}.`)
+          }
+          setStatus(notes.join(' '))
         } catch (e) {
           setStatus(`Could not add the speech: ${e instanceof Error ? e.message : String(e)}`)
         }
