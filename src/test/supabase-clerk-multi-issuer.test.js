@@ -9,7 +9,9 @@ const originalFetch = global.fetch;
 const servers = [];
 const apps = {};
 
+const fetched = [];
 function nodeFetch(url) {
+  fetched.push(String(url));
   return new Promise((resolve, reject) => {
     const request = http.request(url, (res) => {
       const chunks = [];
@@ -60,6 +62,8 @@ beforeEach(() => vi.spyOn(console, 'error').mockImplementation(() => {}));
 afterEach(() => {
   vi.restoreAllMocks();
   delete process.env.CLERK_ISSUER_URL;
+  delete process.env.CLERK_SECRET_KEY;
+  fetched.length = 0;
 });
 
 describe('clerkAuth with several issuers', () => {
@@ -107,5 +111,19 @@ describe('clerkAuth with several issuers', () => {
     const { verifyClerkToken } = await import('../../supabase/functions/_shared/clerkAuth.ts');
     expect(await verifyClerkToken(req(await mint('main')))).not.toBeNull();
     expect(await verifyClerkToken(req(await mint('go')))).toBeNull();
+  });
+
+  test("a second app's user is never looked up with the primary app's secret", async () => {
+    process.env.CLERK_ISSUER_URL = `${apps.main.issuer},${apps.go.issuer}`;
+    process.env.CLERK_SECRET_KEY = 'sk_test_primary_app';
+    const { verifyClerkToken } = await import('../../supabase/functions/_shared/clerkAuth.ts');
+    const clerkApi = () => fetched.filter((u) => u.includes('/users/'));
+
+    const goUser = await verifyClerkToken(req(await mint('go')));
+    expect(goUser).toMatchObject({ userId: 'user_abc', legacyAccess: false, featureFullAccess: false });
+    expect(clerkApi()).toEqual([]);
+
+    await verifyClerkToken(req(await mint('main')));
+    expect(clerkApi().length).toBe(1);
   });
 });

@@ -136,6 +136,39 @@ describe('discoverWebsitePictures', () => {
     await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })).rejects.toThrow('That address is not allowed.')
   })
 
+  it('shows the readable message from a busy answer, not the bare code', async () => {
+    const fetchImpl = vi.fn(async () => json(429, { error: 'JOB_LIMIT_REACHED', message: 'Too many searches are running. Try again shortly.' })) as unknown as typeof fetch
+    await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })).rejects.toThrow('Too many searches are running. Try again shortly.')
+  })
+
+  it('does not poll again when the person cancels during the wait between polls', async () => {
+    const ctl = new AbortController()
+    const methods: string[] = []
+    const fetchImpl = vi.fn(async (_u: RequestInfo | URL, init?: RequestInit) => {
+      methods.push(init?.method || 'GET')
+      return init?.method === 'POST' ? json(200, { jobId: 'j' }) : json(200, { status: 'done', found: { urls: ['https://a.com/x.png'] } })
+    }) as unknown as typeof fetch
+    await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', signal: ctl.signal, pollMs: 0, sleep: async () => { ctl.abort() } })).rejects.toThrow(/cancelled/)
+    expect(methods).toContain('DELETE')
+    expect(methods).not.toContain('GET')
+  })
+
+  it('ends the search at once when less than a poll is left of the deadline', async () => {
+    let t = 0
+    const methods: string[] = []
+    const fetchImpl = vi.fn(async (_u: RequestInfo | URL, init?: RequestInit) => {
+      methods.push(init?.method || 'GET')
+      return init?.method === 'POST' ? json(200, { jobId: 'j' }) : json(200, { status: 'running' })
+    }) as unknown as typeof fetch
+    const sleeps: number[] = []
+    // The first wait leaves 200 ms of a 100 s budget: under the 500 ms floor, so no further wait or poll.
+    const sleep = async (ms: number) => { sleeps.push(ms); t += 99_800 }
+    await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', sleep, now: () => t, timeoutMs: 100_000, pollMs: 0 })).rejects.toThrow(/took too long/)
+    expect(sleeps).toHaveLength(1)
+    expect(methods).not.toContain('GET')
+    expect(methods).toContain('DELETE')
+  })
+
   it('says busy for a 429 on start', async () => {
     const fetchImpl = vi.fn(async () => json(429, null)) as unknown as typeof fetch
     await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })).rejects.toThrow(/busy/)

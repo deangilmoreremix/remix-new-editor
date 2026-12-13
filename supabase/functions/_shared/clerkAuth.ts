@@ -331,6 +331,11 @@ export async function verifyClerkToken(req: Request): Promise<ClerkIdentity | nu
     return { userId, email, legacyAccess: false, featureFullAccess: true };
   }
 
+  // CLERK_SECRET_KEY belongs to the primary (first) issuer's Clerk app. A user from another configured
+  // app cannot be looked up with it, so they keep only the billing-feature path: no legacy access.
+  if (issuer !== issuers[0]) {
+    return { userId, email, legacyAccess: false, featureFullAccess: false };
+  }
   const legacyResult = await fetchLegacyAccess(userId);
   return {
     userId,

@@ -84,8 +84,8 @@ export function picturesFromFound(found: unknown): FoundPicture[] {
 
 function messageFrom(body: unknown, fallback: string, status?: number): string {
   const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-  // `reason` carries the server's refusals (a blocked address, for example), so it comes first.
-  const text = [b.reason, b.error, b.message].find((v) => typeof v === 'string' && v.trim()) as string | undefined;
+  // `reason` carries the server's refusals (a blocked address, for example), so it comes first; a readable `message` beats a bare code such as JOB_LIMIT_REACHED.
+  const text = [b.reason, b.message, b.error].find((v) => typeof v === 'string' && v.trim()) as string | undefined;
   if (text) return text.slice(0, 200);
   if (status === 429) return 'The search service is busy. Try again in a moment.';
   if (status === 502 || status === 503 || status === 504) return 'The search service is starting up. Try again in a moment.';
@@ -163,9 +163,11 @@ export async function discoverWebsitePictures(
     polls += 1;
     const h = await headers();
     if (!h) throw new DiscoveryError(SIGN_IN_MESSAGE);
+    // A cancel pressed during the wait above must not start another request.
+    if (signal?.aborted) { await cancel(); throw new DiscoveryError('Search cancelled.'); }
     // One request may not outlast the search deadline, and a user's cancel still wins.
     const budget = deadline - now();
-    if (budget < MIN_POLL_MS) continue; // too little time left for a real request: the loop top ends the search
+    if (budget < MIN_POLL_MS) { await cancel(); throw new DiscoveryError('The search took too long. The site may be slow: try again.'); }
     const pollCtl = new AbortController();
     const onAbort = () => pollCtl.abort();
     signal?.addEventListener('abort', onAbort);

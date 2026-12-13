@@ -2257,7 +2257,6 @@ export class TemplateThumbnailModal extends BaseModal {
     keyBadge.innerHTML = this._keyBadgeHtml();
     this._panel.appendChild(keyBadge);
     this._keyBadge = keyBadge;
-    this._bindKeyBadgeLink();
 
     // Body (scrollable middle region)
     const body = this._renderPanelBody();
@@ -2360,7 +2359,8 @@ export class TemplateThumbnailModal extends BaseModal {
   /** Which provider the selected image model is billed to: MuAPI or OpenAI. */
   _keyProvider() {
     const id = this.model || openaiConfig.defaultConfig.thumbnailModel;
-    return ThumbnailService.isOpenAIImageModel(id)
+    // Animated thumbnails go through the OpenAI video route whatever image model is picked.
+    return this.videoThumbEnabled || ThumbnailService.isOpenAIImageModel(id)
       ? { name: 'OpenAI', hasUserKey: ThumbnailService.hasUserOpenAIKey() }
       : { name: 'MuAPI', hasUserKey: ThumbnailService.hasUserMuapiKey() };
   }
@@ -2918,6 +2918,7 @@ export class TemplateThumbnailModal extends BaseModal {
     const videoToggle = container.querySelector('#thumb-video-toggle');
     videoToggle.addEventListener('change', (e) => {
       this.videoThumbEnabled = e.target.checked;
+      this._syncKeyBadge();
       this._refreshPanel();
     });
 
@@ -3041,7 +3042,8 @@ export class TemplateThumbnailModal extends BaseModal {
       const room = Math.max(1, refOpts.maxReferenceImages - this.referenceImages.length);
       // The picker positions its popover against this element, so it must not scroll (or clip) with the
       // drawer body: use the drawer itself when there is one.
-      const pickerHost = container.closest('.studio-thumb-panel') || container;
+      const pickerHost = this._panel || container.closest('.studio-thumb-panel') || container;
+      this._refPickerPanel?.remove();
       const picker = createUploadPicker({
         anchorContainer: pickerHost,
         maxImages: room,
@@ -3061,6 +3063,7 @@ export class TemplateThumbnailModal extends BaseModal {
       });
       pickerSlot.appendChild(picker.trigger);
       pickerHost.appendChild(picker.panel);
+      this._refPickerPanel = picker.panel;
     }
     // Without a MuAPI key the shared picker cannot store an upload, so keep a device upload that works
     // with the generator's own credentials (OpenAI file, falling back to base64).

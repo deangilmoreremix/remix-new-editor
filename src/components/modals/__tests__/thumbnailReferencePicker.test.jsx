@@ -110,4 +110,37 @@ describe('Thumbnail Studio: reference image picker', () => {
     expect(seen.length).toBeGreaterThan(0);
     expect(seen[0].referenceImageUrl).toEqual(['https://cdn.example.com/logo.png']);
   });
+
+  it('mounts the picker panel inside the drawer and leaves only one after a refresh', () => {
+    vi.spyOn(apiKeyManager, 'getMuapiKey').mockReturnValue('muapi-key-present');
+    modal = new TemplateThumbnailModal({ layout: 'panel', studioId: 'image-studio', studioName: 'Image Studio', aspectRatio: '16:9' });
+    openAdvanced(modal);
+    const cfg = pickerCalls.at(-1);
+    expect(cfg.anchorContainer.classList.contains('studio-thumb-panel')).toBe(true);
+    modal._refreshPanel();
+    modal._refreshPanel();
+    const panels = document.querySelectorAll('.fake-upload-picker-panel');
+    expect(panels.length).toBe(1);
+    expect(panels[0].parentElement.classList.contains('studio-thumb-panel')).toBe(true);
+  });
+
+  it('binds the Settings link once, so one click opens one Settings window', () => {
+    vi.spyOn(apiKeyManager, 'getMuapiKey').mockReturnValue('');
+    modal = new TemplateThumbnailModal({ layout: 'panel', studioId: 'image-studio', studioName: 'Image Studio', aspectRatio: '16:9' });
+    const open = vi.spyOn(modal, '_openSettingsModal').mockImplementation(() => {});
+    modal.open();
+    const link = document.querySelector('.thumb-key-link');
+    expect(link).toBeTruthy();
+    link.click();
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the OpenAI key for animated thumbnails even when a MuAPI image model is picked', () => {
+    modal = new TemplateThumbnailModal({ layout: 'panel', studioId: 'image-studio', studioName: 'Image Studio', aspectRatio: '16:9' });
+    modal.model = 'nano-banana';
+    modal.videoThumbEnabled = false;
+    expect(modal._keyProvider().name).toBe('MuAPI');
+    modal.videoThumbEnabled = true;
+    expect(modal._keyProvider().name).toBe('OpenAI');
+  });
 });

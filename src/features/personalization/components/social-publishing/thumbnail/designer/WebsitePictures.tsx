@@ -64,17 +64,21 @@ function useLibraryPictures(): { items: LibraryItem[]; refresh: () => LibraryIte
       let lastKey = '';
       const read = (): LibraryItem[] => {
         // getAssets() hides pictures owned by another signed-in user (or by nobody once signed out); the raw state does not.
-        const list = (store.getAssets() || []) as Array<{ role: string; name?: string; url?: string; uploadedUrl?: string }>;
+        const list = (store.getAssets() || []) as Array<{ role: string; name?: string; url?: string; uploadedUrl?: string; createdAt?: number | string }>;
+        // New assets are appended, so the cap must keep the newest, not the oldest.
+        const stamp = (v: number | string | undefined) => (typeof v === 'number' ? v : Date.parse(String(v ?? '')) || 0);
+        const newestFirst = [...list].sort((x, y) => stamp(y.createdAt) - stamp(x.createdAt));
         const next: LibraryItem[] = [];
         const seen = new Set<string>();
-        for (const a of list) {
+        for (const a of newestFirst) {
           const url = a.uploadedUrl || a.url || '';
           if (!/^(https?:|data:image\/|blob:)/i.test(url) || seen.has(url)) continue;
           seen.add(url);
           next.push({ url, kind: ROLE_KIND[a.role] ?? 'other', name: a.name || nameFromUrl(url) });
           if (next.length >= MAX_LIBRARY) break;
         }
-        const key = next.map((i) => i.url).join('\n');
+        // Name and kind are part of the key: the same address re-saved as another kind must redraw.
+        const key = next.map((i) => `${i.url}|${i.kind}|${i.name}`).join('\n');
         if (live && key !== lastKey) { lastKey = key; setItems(next); }
         return next;
       };
