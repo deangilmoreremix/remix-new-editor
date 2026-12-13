@@ -129,6 +129,25 @@ def colors(css: str, limit: int = 5) -> dict:
     return {"primary": primary, "accent": accent, "palette": palette[:limit]}
 
 
+_BG_DECL = re.compile(r"(?<![\w-])background(?:-color)?\s*:\s*([^;}{!]+)", re.I)
+_PAGE_SEL = re.compile(r"^(?:html|body|:root)$", re.I)
+
+
+def background(css: str) -> str | None:
+    """The colour the CSS gives the page itself (html / body / :root background), most-used first. Greys and white are kept: a white or
+    dark page is the brand's background. None when no such rule states a hex colour."""
+    counts: dict[str, int] = {}
+    for sel, block in _RULE.findall(css or ""):
+        if not any(_PAGE_SEL.match(part.strip()) for part in sel.split(",")):
+            continue
+        for m in _BG_DECL.finditer(block):
+            hit = _HEX.search(m.group(1))
+            if hit:
+                h = _norm_hex(hit.group(0))
+                counts[h] = counts.get(h, 0) + 1
+    return max(counts.items(), key=lambda kv: (kv[1], kv[0]))[0] if counts else None
+
+
 def from_computed(heading: dict | None, body: dict | None) -> dict:
     """What a browser reports for the first <h1>/<h2> and for <body> (getComputedStyle: fontFamily, fontWeight, fontStyle).
     Same keys as roles() and role_styles() together. A family list is read left to right and the first named, non-generic

@@ -21,8 +21,13 @@ export interface ProfileProduct extends NamedItem, Sourcing {
   area_served?: Maybe<string>
   /** Named properties the page lists as structured data (a product's features, a service's stated outputs). Never read from prose. */
   features?: Maybe<string[]>; benefits?: Maybe<string[]>
+  /** Demonstration videos the item's own page publishes (never searched for). */
+  video_urls?: Maybe<string[]>
 }
-export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
+/** `season`: the season or holiday the offer's own words name ("black friday", "winter"); absent when it names none. */
+export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string>; season?: Maybe<string> }
+/** What the site says about its own history, word for word ("Founded in 1987"). */
+export interface ProfileHistory extends Sourcing { text: string; year?: Maybe<number> }
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
 export interface ProfileTestimonial extends Sourcing {
   text: string; author?: Maybe<string>
@@ -60,6 +65,7 @@ export interface BeamBusinessProfile {
   faqs?: Maybe<ProfileFaq[]>
   events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
+  history?: Maybe<ProfileHistory[]>
   locations?: Maybe<ProfileLocation[]>
   videos?: Maybe<string[]>
   about_text?: Maybe<string>
@@ -67,7 +73,7 @@ export interface BeamBusinessProfile {
   content_hash?: Maybe<string>
   brand?: Maybe<{
     messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>
-    primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>; heading_font?: Maybe<string>; body_font?: Maybe<string>
+    primary_color?: Maybe<string>; accent_color?: Maybe<string>; background_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>; heading_font?: Maybe<string>; body_font?: Maybe<string>
     /** Only what the site's own CSS states for headings and body text. */
     heading_weight?: Maybe<number>; body_weight?: Maybe<number>; heading_style?: Maybe<string>; body_style?: Maybe<string>
     logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>; differentiators?: Maybe<string[]>

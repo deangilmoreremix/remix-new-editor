@@ -626,7 +626,8 @@ class ScraplingCrawler:
         role_fonts = brand_style.roles(css)
         role_styles = brand_style.role_styles(css)
         cols = brand_style.colors(css)
-        if not fonts and not cols["palette"] and not any(role_fonts.values()) and not any(v is not None for v in role_styles.values()):
+        page_bg = brand_style.background(css)
+        if not fonts and not page_bg and not cols["palette"] and not any(role_fonts.values()) and not any(v is not None for v in role_styles.values()):
             return
         brand = profile.brand or BrandProfile(source_url=website_url, confidence=0.6)
         if fonts and not brand.typography:
@@ -640,6 +641,8 @@ class ScraplingCrawler:
                 setattr(brand, key, value)
         if cols["primary"] and not brand.primary_color:
             brand.primary_color = cols["primary"]
+        if page_bg and not brand.background_color:
+            brand.background_color = page_bg
         if cols["accent"] and not brand.accent_color:
             brand.accent_color = cols["accent"]
         for c in cols["palette"]:

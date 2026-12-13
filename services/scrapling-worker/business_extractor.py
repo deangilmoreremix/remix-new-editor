@@ -19,7 +19,7 @@ from scrapling.parser import Selector
 
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
-    FaqItem, Offer, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
+    FaqItem, HistoryFact, Offer, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
 )
 
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -462,6 +462,69 @@ def _page_benefits(page: Selector) -> list[str]:
     return out[:6]
 
 
+_SEASONS = (
+    ("black friday", r"black friday"), ("cyber monday", r"cyber monday"), ("christmas", r"christmas|xmas"), ("thanksgiving", r"thanksgiving"),
+    ("new year", r"new year"), ("valentine's day", r"valentine"), ("easter", r"easter"), ("mother's day", r"mother.?s day"),
+    ("father's day", r"father.?s day"), ("memorial day", r"memorial day"), ("labor day", r"labor day"),
+    ("independence day", r"4th of july|july 4(?:th)?|fourth of july|independence day"), ("halloween", r"halloween"),
+    ("back to school", r"back.to.school"), ("holiday", r"holidays?(?: season)?"), ("summer", r"summer"), ("spring", r"spring"),
+    ("winter", r"winter"), ("fall", r"fall (?:sale|special|savings|offer|promotion)s?|autumn"),
+)
+
+
+def _season_of(text: str) -> str | None:
+    """The season or holiday an offer's own words name. Nothing is inferred from dates or from the time of year."""
+    t = (text or "").lower()
+    for label, rx in _SEASONS:
+        if re.search(rf"\b(?:{rx})\b", t):
+            return label
+    return None
+
+
+_HISTORY_RE = re.compile(r"\b(?:founded|established|started|opened|since|est\.?|family[- ](?:owned|operated|run)|over \d{1,3} years|more than \d{1,3} years|\d{1,3}\+? years)\b", re.I)
+_YEAR_RE = re.compile(r"\b(1[89]\d{2}|20[0-2]\d)\b")
+
+
+def _history_facts(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
+    """What the site says about its own history: a JSON-LD foundingDate, or a sentence naming a founding year, "family owned" or a number
+    of years in business. The sentence is kept word for word. Nothing is calculated or inferred."""
+    this_year = datetime.now(timezone.utc).year
+
+    def add(text: str, year: int | None, method: str, conf: float) -> None:
+        text = re.sub(r"\s+", " ", text).strip()
+        if not (10 <= len(text) <= 220) or text.lower() in seen or len(into) >= 6 or (year is not None and year > this_year):
+            return
+        seen.add(text.lower())
+        into.append(HistoryFact(text=text, year=year, source_url=url, method=method, confidence=conf))
+
+    for node in nodes:
+        if _is_business(node, _types(node)):
+            hit = _YEAR_RE.search(_s(node.get("foundingDate")) or "")
+            if hit:
+                add(f"Founded in {hit.group(1)}", int(hit.group(1)), "json-ld", 0.9)
+    for el in page.css("h1, h2, h3, p, li"):
+        for sentence in re.split(r"(?<=[.!?])\s+", el.get_all_text(strip=True)):
+            if _HISTORY_RE.search(sentence) and (_YEAR_RE.search(sentence) or re.search(r"\d{1,3}\+? years|family", sentence, re.I)):
+                year = _YEAR_RE.search(sentence)
+                add(sentence, int(year.group(1)) if year else None, "page-text", 0.5)
+
+
+def _page_video_urls(page: Selector, url: str) -> list[str]:
+    """Videos the page itself publishes: <video> sources and YouTube / Vimeo embeds. Never a search for a related video."""
+    out: list[str] = []
+    for el in page.css("video[src], video source[src]"):
+        v = urljoin(url, el.attrib.get("src", ""))
+        if urlparse(v).scheme in ("http", "https") and v not in out:
+            out.append(v)
+    for el in page.css("iframe[src], iframe[data-src]"):
+        v = (el.attrib.get("src") or el.attrib.get("data-src") or "").strip()
+        if v.startswith("//"):
+            v = "https:" + v
+        if _VIDEO_EMBED_RE.match(v) and v not in out:
+            out.append(v.split("?")[0])
+    return out[:4]
+
+
 def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
     """Questions and answers the page publishes: FAQPage JSON-LD, else <details><summary> pairs. Nothing is written."""
     def add(q: str | None, a: str | None, method: str, conf: float) -> None:
@@ -600,6 +663,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     brand = BrandProfile(source_url=website_url, confidence=0.6)
     seen_sell: set[str] = set()
     seen_faq: set[str] = set()
+    seen_hist: set[str] = set()
     brand_touched = False
 
     for url, html in pages.items():
@@ -712,6 +776,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 found = _page_benefits(page)
                 if found:
                     item.benefits = found
+            if not item.video_urls:
+                item.video_urls = _page_video_urls(page, url)
         for card in _cards_from_page(page, url):
             if card["name"].lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                 seen_prod.add(card["name"].lower())
@@ -721,6 +787,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     source_url=url, confidence=0.6, amount=num.group(0).replace(",", "") if num else None,
                     item_url=card.get("link"), featured=card.get("featured")))
         _selling_points(page, url, seen_sell, profile.selling_points)
+        if url == next(iter(pages)) or re.search(r"about|history|story|who-we-are|team|company", urlparse(url).path, re.I):
+            _history_facts(page, nodes, url, profile.history, seen_hist)
         if profile.about_text is None and re.search(r"about|our-story|who-we-are|team", urlparse(url).path, re.I):
             about = _about_text(page)
             if about:
@@ -798,6 +866,9 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             if theme and re.fullmatch(r"#[0-9a-fA-F]{3,8}", theme):
                 brand.primary_color, brand_touched = theme, True
 
+    for offer in profile.offers:
+        if offer.season is None:
+            offer.season = _season_of(offer.text)
     if profile.about_text is None and pages:
         first = next(iter(pages.values()))
         try:
@@ -851,7 +922,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
         return profile
     kept = BusinessProfile(website=profile.website, extraction_method=profile.extraction_method, extracted_at=profile.extracted_at)
     if "info" in wanted:
-        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events"):
+        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events", "history"):
             setattr(kept, f, getattr(profile, f))
     if "contact" in wanted:
         kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles
@@ -869,7 +940,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
         if "messaging" not in wanted:
             brand.headline = brand.messaging = brand.slogan = brand.personality = brand.tone_of_voice = None
         if "brand" not in wanted:
-            brand.primary_color = brand.accent_color = brand.typography = brand.heading_font = brand.body_font = None
+            brand.primary_color = brand.accent_color = brand.background_color = brand.typography = brand.heading_font = brand.body_font = None
             brand.heading_weight = brand.body_weight = brand.heading_style = brand.body_style = None
             brand.palette, brand.logo_variants = [], []
         kept.brand = brand

@@ -11,6 +11,7 @@ import { displayHost } from '../displayUrl'
 import { applicableInfo, type InfoChoice } from '../businessOverview'
 import { describeProfileHours, fontLook, isExpired, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
 import { isSeasonalOffer, videoIdeas } from '../videoIdeas'
+import type { IdentityCheck } from '../businessIdentity'
 import { usePlanSelection } from '../planUiStore'
 import { COMPLETENESS_LABEL, evaluateCompleteness } from '../discoveryCompleteness'
 import { exportFileName, profileToCsv, profileToJson } from '../profileExport'
@@ -38,6 +39,8 @@ interface Props {
   photosTabAlways?: boolean
   /** Which tab opens first; defaults to photos when there are photos, otherwise the first tab with content. */
   initialTab?: FoundTabId
+  /** Whether the website is the business that was picked (searched record vs what the site states). */
+  identity?: IdentityCheck | null
 }
 
 const swatch = (hex: string) => (
@@ -52,7 +55,7 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function FoundContentTabs({ profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
+export function FoundContentTabs({ identity, profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
   const [picked, setPicked] = usePlanSelection()
   const [used, setUsed] = useState<Set<string>>(new Set())
   const [showExpired, setShowExpired] = useState(false)
@@ -63,7 +66,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
   const info = useMemo<InfoChoice[]>(() => applicableInfo({ profile, client }), [profile, client])
   const hours = describeProfileHours(profile?.opening_hours)
   const brand = profile?.brand ?? null
-  const palette = [brand?.primary_color, brand?.accent_color, ...(brand?.palette ?? [])].filter(isHex)
+  const palette = [brand?.primary_color, brand?.accent_color, ...(brand?.palette ?? []), brand?.background_color].filter(isHex)
   const colorsUnique = palette.filter((c, i) => palette.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i)
 
   const counts: Record<FoundTabId, number> = {
@@ -99,6 +102,12 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
 
   return (
     <div data-testid="found-content-tabs">
+      {identity && identity.verdict !== 'unknown' && (
+        <p data-testid="identity-check" data-verdict={identity.verdict} role={identity.verdict === 'mismatch' ? 'alert' : 'status'}
+          style={{ margin: '0 0 8px', fontSize: 12, color: identity.verdict === 'mismatch' ? C.danger : C.muted }}>
+          {identity.summary}
+        </p>
+      )}
       <div role="tablist" aria-label="What we found" style={{ display: 'flex', gap: 4, overflowX: 'auto', borderBottom: `1px solid ${C.border}` }}>
         {tabs.map((id) => {
           const on = id === active
@@ -135,7 +144,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
             {(profile.products ?? []).length > 0 && (
               <FoundGroup title="Products" count={(profile.products ?? []).length}>
                 {(profile.products ?? []).slice(0, 12).map((p, i) => (
-                  <FoundRow key={`p${i}`} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3), ...(p.benefits ?? []).slice(0, 3)].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
+                  <FoundRow key={`p${i}`} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3), ...(p.benefits ?? []).slice(0, 3), (p.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
                     actions={[featureAction('products', (p.name ?? '').trim()), use(`p${i}`, p.name ?? 'product', { kind: 'product', fact: p })]} />
                 ))}
               </FoundGroup>
@@ -143,7 +152,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
             {(profile.services ?? []).length > 0 && (
               <FoundGroup title="Services" count={(profile.services ?? []).length}>
                 {(profile.services ?? []).slice(0, 12).map((s, i) => (
-                  <FoundRow key={`s${i}`} value={s.name ?? ''} note={(s.benefits ?? []).slice(0, 3).join(' · ') || undefined} sourceUrl={s.source_url}
+                  <FoundRow key={`s${i}`} value={s.name ?? ''} note={[...(s.benefits ?? []).slice(0, 3), (s.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={s.source_url}
                     actions={[featureAction('services', (s.name ?? '').trim()), use(`s${i}`, s.name ?? 'service', { kind: 'product', fact: s })]} />
                 ))}
               </FoundGroup>
@@ -152,7 +161,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
               <FoundGroup title="Offers" count={offers.length}>
                 {offers.slice(0, 8).map((o, i) => (
                   <FoundRow key={`o${i}`} value={o.text} sourceUrl={o.source_url}
-                    note={`${isSeasonalOffer(o.text) ? 'seasonal; ' : ''}${o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'}`}
+                    note={`${o.season ? `${o.season}; ` : isSeasonalOffer(o.text) ? 'seasonal; ' : ''}${o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'}`}
                     actions={[use(`o${i}`, o.text, { kind: 'offer', fact: o })]} />
                 ))}
                 {hiddenOffers > 0 && (
@@ -187,7 +196,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
               <FoundGroup title="Colors">
                 <li style={{ padding: '10px 0', display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
                   {colorsUnique.slice(0, 8).map(swatch)}
-                  <span style={{ color: C.muted2, fontSize: 11, marginLeft: 6 }}>Applied together in Personalize → Prepare this video</span>
+                  <span style={{ color: C.muted2, fontSize: 11, marginLeft: 6 }}>{brand?.background_color && isHex(brand.background_color) ? `Their page background is ${brand.background_color}. ` : ''}Applied together in Personalize → Prepare this video</span>
                 </li>
               </FoundGroup>
             )}

@@ -120,6 +120,7 @@ class ProductCatalogItem(BaseModel):
     featured: Optional[bool] = None
     image_urls: list[str] = Field(default_factory=list)  # more photos of the same item
     features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
+    video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one product (a demonstration), never guessed
     benefits: list[str] = Field(default_factory=list)  # the product page's own "Benefits" / "Why you'll love it" list, read only on a page about this one product
 
 
@@ -137,6 +138,7 @@ class ServiceCatalogItem(BaseModel):
     item_url: Optional[str] = None  # the service's own page
     image_urls: list[str] = Field(default_factory=list)
     benefits: list[str] = Field(default_factory=list)  # named properties or stated outputs the page lists as structured data
+    video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one service (a demonstration), never guessed
 
 
 class Testimonial(BaseModel):
@@ -165,6 +167,7 @@ class RatingSummary(BaseModel):
 class Offer(BaseModel):
     text: str
     valid_until: Optional[str] = None  # ISO date when the page states one; None = unknown
+    season: Optional[str] = None  # a named season or holiday the offer text itself mentions (e.g. "black friday"); None = not stated
     source_url: str
     method: str  # json-ld | page-text
     confidence: float
@@ -207,6 +210,7 @@ class CallToAction(BaseModel):
 
 class BrandProfile(BaseModel):
     primary_color: Optional[str] = None
+    background_color: Optional[str] = None  # the colour the site's own CSS gives the page (body / html); greys and white included
     accent_color: Optional[str] = None
     palette: list[str] = Field(default_factory=list)
     typography: Optional[str] = None
@@ -232,6 +236,15 @@ class BrandProfile(BaseModel):
     confidence: float
 
 
+class HistoryFact(BaseModel):
+    """A statement about the company's history the site itself makes (founded, established, "since 1998", "over 20 years")."""
+    text: str
+    year: Optional[int] = None  # the founding year when the statement gives one
+    source_url: str
+    method: str  # json-ld | page-text
+    confidence: float
+
+
 class BusinessProfile(BaseModel):
     name: Optional[str] = None
     category: Optional[str] = None
@@ -242,6 +255,7 @@ class BusinessProfile(BaseModel):
     website: Optional[str] = None
     social_profiles: dict[str, str] = Field(default_factory=dict)
     opening_hours: list[BusinessHours] = Field(default_factory=list)
+    history: list[HistoryFact] = Field(default_factory=list)
     products: list[ProductCatalogItem] = Field(default_factory=list)
     services: list[ServiceCatalogItem] = Field(default_factory=list)
     testimonials: list[Testimonial] = Field(default_factory=list)

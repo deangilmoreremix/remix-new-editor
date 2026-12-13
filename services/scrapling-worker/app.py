@@ -40,9 +40,9 @@ import durable_checkpoint
 
 # What is deployed. WORKER_VERSION changes when the worker's contract changes; the build id comes from the deploy
 # (`--env WORKER_BUILD_SHA=$(git rev-parse HEAD)`), so a later check can tell which commit is actually running.
-WORKER_VERSION = "2026.12.13"
+WORKER_VERSION = "2026.12.14"
 # What this worker returns beyond the first version. A client or a deploy check can look for these to know it is current.
-WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits")
+WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos")
 
 
 def _stamp() -> dict:

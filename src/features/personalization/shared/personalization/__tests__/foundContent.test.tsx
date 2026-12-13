@@ -71,6 +71,27 @@ describe('FoundContentTabs', () => {
     expect(screen.getByText(/Origin: Uji · Low caffeine · Sourced from one farm/)).toBeTruthy()
   })
 
+  it('says when an item’s own page publishes a demo video, and names the season an offer’s words state', () => {
+    const p = { ...profile, products: [{ name: 'Green tea', video_urls: ['https://tea.example/demo.mp4'], source_url: S }], services: [{ name: 'Tasting', video_urls: ['https://www.youtube.com/embed/x'], source_url: S }],
+      offers: [{ text: 'Winter warm-up: 10% off', season: 'winter', source_url: S, valid_until: '2099-01-01' }] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.getAllByText(/demo video on its page/).length).toBe(2)
+    expect(screen.getByText(/winter;/)).toBeTruthy()
+  })
+
+  it('shows the page background colour with the other brand colours', () => {
+    const p = { ...profile, brand: { ...profile.brand, background_color: '#faf7f0' } } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="brand" />)
+    expect(screen.getByText(/Their page background is #faf7f0/)).toBeTruthy()
+  })
+
+  it('tells the person when the website may be a different business, and stays quiet when it cannot tell', () => {
+    const { rerender } = render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} identity={{ verdict: 'mismatch', signals: [], summary: 'The website may be a different business: name do not match.' }} />)
+    expect(screen.getByTestId('identity-check').getAttribute('data-verdict')).toBe('mismatch')
+    rerender(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} identity={{ verdict: 'unknown', signals: [], summary: 'x' }} />)
+    expect(screen.queryByTestId('identity-check')).toBeNull()
+  })
+
   it('features a product or service in the video through the shared selection', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Feature Green tea' }))

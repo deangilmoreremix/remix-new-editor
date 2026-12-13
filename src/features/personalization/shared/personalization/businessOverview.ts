@@ -71,6 +71,7 @@ export function businessOverview({ profile, assets, client = {}, now = new Date(
   if (clean(client.website)) identity.push({ label: 'Website', value: clean(client.website) })
   for (const p of (profile.selling_points ?? []).slice(0, 3)) identity.push({ label: p.kind === 'guarantee' ? 'Guarantee they publish' : 'Selling point', value: clean(p.text), sourceUrl: p.source_url })
   for (const d of (profile.brand?.differentiators ?? []).slice(0, 2)) identity.push({ label: 'What sets them apart', value: clean(d), sourceUrl: src })
+  for (const h of (profile.history ?? []).slice(0, 3)) identity.push({ label: 'History (their words)', value: clean(h.text), sourceUrl: h.source_url })
   sections.push({ id: 'identity', title: 'Business', rows: identity, empty: 'The website did not describe the business in words we could read.' })
 
   const brand: OverviewValue[] = []
