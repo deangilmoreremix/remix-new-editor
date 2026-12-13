@@ -1,62 +1,109 @@
 /**
- * Translates a Smart Speech line on this device (free): the browser's own Translator when it has the language pair,
- * else the M2M100 model (about 480 MB, downloaded only after a yes). Personalization {{tokens}}, URLs and protected brand
+ * Translates a Smart Speech line on this device (free). Personalization {{tokens}}, URLs and protected brand
  * terms are swapped for placeholders before translation and put back after; if any is lost or duplicated the result is rejected
  * rather than spoken with a corrupted name.
  */
-import { protect, restore } from '../../../features/personalization/shared/personalization/localAI/speech/protectedTokens';
+import { protect, restore, splitSegments } from '../../../features/personalization/shared/personalization/localAI/speech/protectedTokens';
+import { splitSentences, normalizeQuotes } from '../../../features/personalization/shared/personalization/localAI/translation/LocalTranslationEngine';
+import { rankProviders, opusAttribution } from '../../../features/personalization/shared/personalization/localAI/translation/TranslationProviderRegistry';
+import { TRANSLATION_PROVIDERS } from '../../../features/personalization/shared/personalization/localAI/translation/providers';
 
-export const TRANSLATE_MODEL_MB = 480;
-const CONSENT_KEY = 'remix.smartSpeech.translateModelOk';
+const CONSENT_PREFIX = 'remix.smartSpeech.translateOk:';
 
-async function browserTranslate(text, from, to) {
-  const T = globalThis.Translator;
-  if (!T?.availability) return null;
-  const pair = { sourceLanguage: from, targetLanguage: to };
-  if ((await T.availability(pair)) !== 'available') return null; // not downloading browser models silently either
-  const t = await T.create(pair);
-  return t.translate(text);
-}
 
-async function localTranslate(text, from, to, { signal, confirmDownload, storage = globalThis.localStorage }) {
-  let consented = false;
-  try { consented = storage?.getItem(CONSENT_KEY) === '1'; } catch { /* storage blocked */ }
-  if (!consented) {
-    if (!confirmDownload || !(await confirmDownload({ sizeMB: TRANSLATE_MODEL_MB }))) {
-      throw Object.assign(new Error('The translation model was not downloaded.'), { name: 'AbortError' });
-    }
-    try { storage?.setItem(CONSENT_KEY, '1'); } catch { /* storage blocked */ }
+const hasLetters = (t) => /[\p{L}\p{N}]/u.test(t);
+
+/**
+ * Translation that cannot corrupt a protected word. First whole sentences with a placeholder in place of each name, token and link
+ * (sentence by sentence, so a small model cannot drop one); if a placeholder does not survive, the text between the protected words is
+ * translated on its own and the protected words are put back untouched. The second way is slightly less fluent, so it is reported.
+ */
+async function runStrategies(provider, src, from, to, { terms, signal, onStatus }) {
+  const wholeSentences = async (style) => {
+    const p = protect(src, { terms, style });
+    const sentences = splitSentences(normalizeQuotes(p.text));
+    const out = await provider.translate(sentences, from, to, { signal, onStatus });
+    if (out.length !== sentences.length || out.some((t) => !String(t ?? '').trim())) return { ok: false, problems: ['A sentence came back empty.'] };
+    const r = restore(out.map((t) => String(t).trim()).join(' '), p);
+    return r.ok ? { ok: true, text: r.text } : { ok: false, problems: r.problems };
+  };
+  const tried = [];
+  for (const style of ['brackets', 'zqx']) {
+    const r = await wholeSentences(style);
+    if (r.ok) return { text: r.text, strategy: 'sentences', warnings: [] };
+    tried.push(...r.problems);
   }
-  const { translateTexts } = await import('../../../features/personalization/shared/personalization/localAI/engine');
-  const [out] = await translateTexts([text], from, to, { signal });
-  return out;
+  // the model mangled the placeholders: translate only the words between protected ones, keep the protected ones exactly
+  const p = protect(src, { terms, style: 'zqx' });
+  const segs = splitSegments(p);
+  const idx = segs.map((sg, i) => (sg.kind === 'text' && hasLetters(sg.value) ? i : -1)).filter((i) => i >= 0);
+  const out = idx.length ? await provider.translate(idx.map((i) => normalizeQuotes(segs[i].value.trim())), from, to, { signal, onStatus }) : [];
+  if (idx.some((_, k) => !String(out[k] ?? '').trim())) throw new Error('The translation was rejected so nothing is spoken wrongly: part of the line came back empty. Edit the line or try again.');
+  const text = segs.map((sg, i) => {
+    const k = idx.indexOf(i);
+    if (k < 0) return sg.value;
+    const lead = sg.value.match(/^\s*/)[0];
+    const trail = sg.value.match(/\s*$/)[0];
+    return `${lead}${String(out[k] ?? '').trim()}${trail}`;
+  }).join('');
+  const spans = segs.filter((sg) => sg.kind === 'span').map((sg) => sg.value);
+  if (!spans.every((sp) => text.includes(sp))) throw new Error('The translation was rejected so nothing is spoken wrongly: a protected word was lost. Edit the line or try again.');
+  return { text: text.replace(/\s+/g, ' ').trim(), strategy: 'pieces', warnings: ['Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.'] };
 }
 
 /**
- * @param {{ text: string, from: string, to: string, terms?: string[], signal?: AbortSignal, confirmDownload?: Function, storage?: Storage, translators?: { browser?: Function, local?: Function } }} i
- * @returns {Promise<{ text: string, engine: 'browser'|'m2m100'|'none' }>}
+ * Translates a line with the best free provider for the pair: the browser's own translator when it has the pair, else the small
+ * OPUS-MT model for that pair, else M2M100. A model is only downloaded after a yes (`confirmDownload`, told the provider and size),
+ * and the yes is remembered per provider. If the chosen provider fails, the next free one is tried and the result says which ran.
+ * Status events report the real stages: downloading (with measured speed), initializing, translating.
+ *
+ * @param {{ text: string, from: string, to: string, terms?: string[], signal?: AbortSignal, confirmDownload?: Function, storage?: Storage, providers?: object[], onStatus?: Function, maxMemoryMB?: number, disabled?: string[] }} i
+ * @returns {Promise<{ text: string, engine: string, strategy?: string, warnings?: string[], attribution?: string }>}
  */
-export async function translateLine({ text, from, to, terms = [], signal, confirmDownload, storage, translators = {} }) {
+export async function translateLine({ text, from, to, terms = [], signal, confirmDownload, storage = globalThis.localStorage, providers = TRANSLATION_PROVIDERS, onStatus, maxMemoryMB, disabled }) {
   const src = String(text || '');
   if (!src.trim() || from === to) return { text: src, engine: 'none' };
-  const p = protect(src, { terms });
-  const viaBrowser = translators.browser ?? browserTranslate;
-  const viaLocal = translators.local ?? ((t, f, o) => localTranslate(t, f, o, { signal, confirmDownload, storage }));
-  let engine = 'browser';
-  let out = null;
-  try { out = await viaBrowser(p.text, from, to); } catch { out = null; }
-  if (out == null) { engine = 'm2m100'; out = await viaLocal(p.text, from, to); }
-  const r = restore(String(out ?? ''), p);
-  if (!r.ok) throw new Error(`The translation was rejected so nothing is spoken wrongly: ${r.problems.join(' ')} Edit the line or try again.`);
-  return { text: r.text, engine };
+  const ranked = await rankProviders({ providers, from, to, maxMemoryMB, disabled });
+  if (!ranked.length) throw new Error(`No free translator on this device can do ${from} to ${to}. Try another language or a device with more memory.`);
+  let lastError = null;
+  for (const { provider, availability, sizeMB } of ranked) {
+    if (signal?.aborted) { onStatus?.({ stage: 'cancelled' }); throw Object.assign(new Error('Cancelled.'), { name: 'AbortError' }); }
+    const consentKey = `${CONSENT_PREFIX}${provider.id}`;
+    if (availability === 'downloadable') {
+      let ok = false;
+      try { ok = storage?.getItem(consentKey) === '1'; } catch { /* storage blocked */ }
+      if (!ok) {
+        onStatus?.({ stage: 'not-downloaded', provider: provider.id, message: `${provider.label}: about ${sizeMB} MB, downloaded once.` });
+        if (!confirmDownload || !(await confirmDownload({ sizeMB, provider: provider.id, label: provider.label }))) {
+          throw Object.assign(new Error('The translation model was not downloaded.'), { name: 'AbortError' });
+        }
+        try { storage?.setItem(consentKey, '1'); } catch { /* storage blocked */ }
+      }
+    }
+    try {
+      const done = await runStrategies(provider, src, from, to, { terms, signal, onStatus });
+      onStatus?.({ stage: 'complete', provider: provider.id });
+      const attribution = provider.id === 'opus-mt' ? opusAttribution(from, to) : undefined;
+      return { text: done.text, engine: provider.id, strategy: done.strategy, ...(done.warnings.length ? { warnings: done.warnings } : {}), ...(attribution ? { attribution } : {}) };
+    } catch (err) {
+      if (err?.name === 'AbortError' || signal?.aborted) { onStatus?.({ stage: 'cancelled', provider: provider.id }); throw err; }
+      // a rejected (token-damaged) translation is shown to the person; only a provider that failed to run falls through to the next
+      if (/rejected/.test(err?.message || '')) { onStatus?.({ stage: 'failed', provider: provider.id, message: err.message }); throw err; }
+      lastError = err;
+      onStatus?.({ stage: 'failed', provider: provider.id, message: err?.message || 'Translation failed' });
+    }
+  }
+  throw new Error(`Translation failed: ${lastError?.message || 'no translator could run'}`);
 }
 
 /** The language of a line, when the browser's own detector is available and confident; otherwise null (the chosen language is used). */
 export async function detectLanguage(text) {
   try {
     const D = globalThis.LanguageDetector;
-    if (!D?.create || (D.availability && (await D.availability()) !== 'available')) return null;
-    const best = (await (await D.create()).detect(String(text || '')))?.[0];
+    const within = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), 2000))]);
+    if (!D?.create || (D.availability && (await within(D.availability())) !== 'available')) return null;
+    const det = await within(D.create());
+    const best = det ? (await within(det.detect(String(text || ''))))?.[0] : null;
     return best && best.confidence >= 0.8 ? String(best.detectedLanguage).split('-')[0] : null;
   } catch { return null; }
 }

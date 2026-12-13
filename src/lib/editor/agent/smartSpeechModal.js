@@ -91,7 +91,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${p.languages ? `<div class="speech-modal__field speech-modal__translate"><span>Translate this line</span>
             <div class="speech-modal__row"><select data-k="xlang" aria-label="Translate into">${p.languages.filter(([c]) => c !== d.language).map(([c, name]) => `<option value="${esc(c)}"${c === ui.xlang ? ' selected' : ''}>${esc(c.toUpperCase())} · ${esc(name)}</option>`).join('')}</select>
             <button type="button" class="speech-modal__btn" data-act="translate"${ui.busy || ui.translating ? ' disabled' : ''}>${ui.translating ? 'Translating…' : 'Translate'}</button>
-            ${ui.undo ? '<button type="button" class="speech-modal__ghost" data-act="untranslate">Undo</button>' : ''}</div>
+            ${ui.translating ? '<button type="button" class="speech-modal__ghost" data-act="stop-translate">Cancel</button>' : ''}${ui.undo ? '<button type="button" class="speech-modal__ghost" data-act="untranslate">Undo</button>' : ''}</div>
+            ${trStatusHtml()}${trNoteHtml()}
             <small>Names, {{tokens}}, links and your protected terms are kept exactly. Runs on this device (free).</small></div>` : ''}
           <div class="speech-modal__sliders">
             <label class="speech-modal__field"><span>Speed <output data-out="speed">${Number(d.speed).toFixed(2)}×</output></span>
@@ -237,6 +238,17 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
 
 
   const QA_ICON = { pass: '✓', warn: '!', fail: '✕', review: '?', 'not-checked': '–' };
+  const STAGE_TEXT = { 'not-downloaded': 'Needs a one-time download', downloading: 'Downloading the translation model', initializing: 'Starting the model', ready: 'Model ready', translating: 'Translating', complete: 'Translated', failed: 'Failed', cancelled: 'Cancelled' };
+  function trStatusHtml() {
+    const t = ui.trStatus;
+    if (!t || !ui.translating) return '';
+    const pct = t.progress != null && (t.stage === 'downloading' || t.stage === 'translating') ? ` ${Math.round(t.progress * 100)}%` : '';
+    const speed = t.bytesPerSec ? ` · ${(t.bytesPerSec / 1e6).toFixed(1)} MB/s` : '';
+    return `<small class="speech-modal__trstatus" role="status" data-stage="${esc(t.stage)}">${esc(STAGE_TEXT[t.stage] || t.stage)}${pct}${speed}${t.provider ? ` · ${esc(t.provider)}` : ''}</small>`;
+  }
+  function trNoteHtml() {
+    return ui.trNote?.length ? `<small class="speech-modal__trnote" role="note">${ui.trNote.map((n) => esc(n)).join(' ')}</small>` : '';
+  }
   function qaHtml() {
     const qa = ui.qa;
     if (!qa) return '';
@@ -438,20 +450,23 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       draw();
       return;
     }
+    if (act === 'stop-translate') { ui.trController?.abort(); return; }
     if (act === 'untranslate' && ui.undo) {
-      Object.assign(d, ui.undo); ui.undo = null; last = null; draw();
+      Object.assign(d, ui.undo); ui.undo = null; ui.trNote = null; last = null; draw();
       return;
     }
     if (act === 'translate') {
       if (!String(d.text).trim()) { ui.errors = ['Type the line first, then translate it.']; draw(); return; }
-      ui.translating = true; ui.errors = []; draw();
+      ui.translating = true; ui.errors = []; ui.trStatus = null; ui.trController = new AbortController(); draw();
+      const onStatus = (st) => { ui.trStatus = st; const el = backdrop.querySelector('.speech-modal__trstatus'); if (el) el.outerHTML = trStatusHtml() || '<small class="speech-modal__trstatus"></small>'; else draw(); };
       try {
         const detected = await detectLanguage(d.text);
         const from = detected && detected !== d.language && p0().languages?.some(([c]) => c === detected) ? detected : d.language;
         const terms = services.protectedTerms?.() || [];
-        const ask = ({ sizeMB }) => (services.confirmModelDownload ?? ((x) => globalThis.confirm?.(`Translating on this device needs a one-time ${x.sizeMB} MB download (M2M100, MIT licence). Your text stays on your device. Download now?`)))({ sizeMB });
-        const text = await translateLine({ text: d.text, from, to: ui.xlang, terms, confirmDownload: ask });
-        const fallback = d.fallback && hasTokens(d.text) ? await translateLine({ text: d.fallback, from, to: ui.xlang, terms, confirmDownload: ask }) : null;
+        const ask = (info) => (services.confirmModelDownload ?? ((x) => globalThis.confirm?.(`Translating on this device needs a one-time ${x.sizeMB} MB download (${x.label || 'translation model'}). Your text stays on your device. Download now?`)))(info);
+        const text = await translateLine({ text: d.text, from, to: ui.xlang, terms, confirmDownload: ask, onStatus, signal: ui.trController.signal });
+        const fallback = d.fallback && hasTokens(d.text) ? await translateLine({ text: d.fallback, from, to: ui.xlang, terms, confirmDownload: ask, onStatus, signal: ui.trController.signal }) : null;
+        ui.trNote = [...(text.warnings || []), ...(text.attribution ? [text.attribution] : [])];
         ui.undo = { text: d.text, fallback: d.fallback, language: d.language };
         d.text = text.text; if (fallback) d.fallback = fallback.text;
         d.language = ui.xlang; last = null;

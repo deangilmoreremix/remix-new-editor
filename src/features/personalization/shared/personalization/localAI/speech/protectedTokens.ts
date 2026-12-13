@@ -6,13 +6,15 @@
 const TOKEN_RE = /\{\{[^}]+\}\}/g
 const URL_RE = /\b(?:https?:\/\/|www\.)[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|app|co|ai|dev|us|uk)\b(?:\/[^\s]*)?/gi
 
-export interface Protected { text: string; map: Array<{ id: string; original: string }> }
+export type PlaceholderStyle = 'zqx' | 'brackets'
+export interface Protected { text: string; map: Array<{ id: string; original: string }>; style: PlaceholderStyle }
 
-const mk = (n: number) => `ZQX${n}ZQX`
+const mk = (n: number, style: PlaceholderStyle) => (style === 'brackets' ? `[[${n}]]` : `ZQX${n}ZQX`)
 
-export function protect(text: string, opts: { terms?: readonly string[] } = {}): Protected {
+export function protect(text: string, opts: { terms?: readonly string[]; style?: PlaceholderStyle } = {}): Protected {
+  const style = opts.style ?? 'zqx'
   const map: Protected['map'] = []
-  const swap = (m: string) => { const id = mk(map.length); map.push({ id, original: m }); return id }
+  const swap = (m: string) => { const id = mk(map.length, style); map.push({ id, original: m }); return id }
   let out = text.replace(TOKEN_RE, swap)
   const terms = [...(opts.terms ?? [])].filter((t) => t.trim()).sort((a, b) => b.length - a.length)
   for (const t of terms) {
@@ -20,7 +22,7 @@ export function protect(text: string, opts: { terms?: readonly string[] } = {}):
     out = out.replace(re, swap)
   }
   out = out.replace(URL_RE, swap)
-  return { text: out, map }
+  return { text: out, map, style }
 }
 
 export interface RestoreResult { text: string; ok: boolean; problems: string[] }
@@ -30,12 +32,29 @@ export function restore(translated: string, p: Protected): RestoreResult {
   let text = translated
   for (const { id, original } of p.map) {
     // MT models sometimes add spaces or change case inside placeholders.
-    const loose = new RegExp(id.split('').join('\\s*'), 'gi')
+    const loose = new RegExp(id.replace(/[[\]]/g, '\\$&').split('').join('\\s*').replace(/\\\s\*\[/g, '\\[').replace(/\\\s\*\]/g, '\\]'), 'gi')
     const hits = text.match(loose)?.length ?? 0
     if (hits === 0) problems.push(`Lost "${original}" in translation.`)
     else if (hits > 1) problems.push(`"${original}" appeared ${hits} times.`)
     text = text.replace(loose, () => original)
   }
-  if (/ZQX\d+ZQX/i.test(text)) problems.push('A placeholder was left in the text.')
+  if (/ZQX\d+ZQX|\[\[\d+\]\]/i.test(text)) problems.push('A placeholder was left in the text.')
   return { text, ok: problems.length === 0, problems }
+}
+
+export type Segment = { kind: 'text'; value: string } | { kind: 'span'; value: string }
+
+/** The text between protected spans, and the spans themselves in order. Only the text pieces are ever sent to a translator. */
+export function splitSegments(p: Protected): Segment[] {
+  const out: Segment[] = []
+  let rest = p.text
+  for (const { id, original } of p.map) {
+    const at = rest.indexOf(id)
+    if (at < 0) continue
+    if (at > 0) out.push({ kind: 'text', value: rest.slice(0, at) })
+    out.push({ kind: 'span', value: original })
+    rest = rest.slice(at + id.length)
+  }
+  if (rest) out.push({ kind: 'text', value: rest })
+  return out
 }

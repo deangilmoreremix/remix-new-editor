@@ -314,6 +314,23 @@ const TASKS = {
     return { result: turns };
   },
 
+  /** One OPUS-MT pair model (about 120 MB), loaded only for the pair asked for and kept for the next line. */
+  async 'translate.pair'({ texts, src, tgt }) {
+    const id = `Xenova/opus-mt-${src}-${tgt}`;
+    const key = `opus:${src}-${tgt}`;
+    const tr = await once(key, async () => {
+      const { progress_callback } = await common(key);
+      return pipeline('translation', id, { device: 'wasm', dtype: 'q8', progress_callback });
+    });
+    const out = [];
+    for (let i = 0; i < texts.length; i += 16) {
+      const res = await tr(texts.slice(i, i + 16));
+      (Array.isArray(res) ? res : [res]).forEach((r) => out.push(r.translation_text ?? ''));
+      self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + 16) / texts.length) });
+    }
+    return { result: out };
+  },
+
   async translate({ texts, src = 'en', tgt }) {
     const tr = await LOADERS.translate();
     const out = [];

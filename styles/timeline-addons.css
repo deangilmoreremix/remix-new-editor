@@ -1741,3 +1741,6 @@
 .speech-modal__qa .is-review b { color: #6bb7ff; }
 .speech-modal__qa .is-pass b { color: #5fd38d; }
 .speech-modal__qa .is-not-checked { opacity: .7; }
+.speech-modal__trstatus { display: block; margin-top: 4px; opacity: .85; }
+
+.speech-modal__trnote { display: block; margin-top: 4px; opacity: .85; }

@@ -116,6 +116,13 @@ export async function transcribeVideo(src: string, opts: { onProgress?: (p: Prog
   return { text: String(out.text || ''), captions: (out.captions as CaptionLine[]) ?? [] }
 }
 
+/** Translates with one OPUS-MT pair model (about 120 MB, downloaded for this pair only). */
+export async function translateTextsPair(texts: string[], src: string, tgt: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<string[]> {
+  const { runLocalTask } = await loadClient()
+  const out = await runLocalTask('translate.pair', { texts, src, tgt }, opts)
+  return (out as string[]).map((t) => String(t ?? ''))
+}
+
 /** Translates short texts on this device (M2M100, MIT). Languages are ISO codes such as 'en', 'es'. */
 export async function translateTexts(texts: string[], src: string, tgt: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<string[]> {
   const { runLocalTask } = await loadClient()
