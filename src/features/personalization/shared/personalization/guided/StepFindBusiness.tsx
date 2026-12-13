@@ -18,7 +18,6 @@ import { FoundBusinessRow } from './FoundBusinessRow'
 import { isExpired } from '../beamProfileContent'
 import { FoundContentTabs } from './FoundContentTabs'
 import { requestFullscreenOnce } from '../modalFullscreen'
-import { displayHost } from '../displayUrl'
 import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
@@ -155,9 +154,6 @@ export function StepFindBusiness({
   const signInNeeded = Boolean(discoveryError && /authentication required|please sign in/i.test(discoveryError))
   const showFoundTabs = discoveredCount > 0 || discoveredAssets.some((a) => a.rejected) || discoveryStatus === 'discovering' || (!isAnonymous && Boolean(discoveredProfile))
   // With results on screen the website form folds into one line; Change brings it back (same fields, same handlers).
-  const [finderOpen, setFinderOpen] = useState(false)
-  const finderFolded = showFoundTabs && !finderOpen && !!website.trim()
-  const depthName = discoveryDepth === 'deep' ? 'Deep discovery' : discoveryDepth === 'complete_profile' ? 'Complete profile' : 'Quick discovery'
   const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length
   const ready: ReadyItem[] = [
     { label: 'Logos', count: logoCount, none: 'No logo found yet', action: { label: 'Add one in Advanced Editing', onClick: () => setViewMode('advanced') } },
@@ -236,17 +232,6 @@ export function StepFindBusiness({
           business already has — logo, photos and details — to brand your video.
         </p>
       </div>
-
-      {finderFolded && (
-        <div data-testid="finder-strip" style={{ order: -2, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', color: C.muted, fontSize: 12 }}>
-          <Globe size={14} color={C.cyan} aria-hidden />
-          <span style={{ color: C.text, fontWeight: 700 }}>{displayHost(website)}</span>
-          {!isAnonymous && <span>· {depthName}</span>}
-          <button type="button" data-testid="finder-change" onClick={() => setFinderOpen(true)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 12px' }}>
-            Change website or discovery depth
-          </button>
-        </div>
-      )}
 
       {/* ── (a) Search local businesses ─────────────────────────────────── */}
       {/* With a business already found it sits at the bottom, as before; once a search is open or has results it moves up
@@ -372,7 +357,7 @@ export function StepFindBusiness({
       </div>
 
       {/* ── (b) Website — the ONLY website input in the guided flow ─────── */}
-      <div style={{ ...panelStyle, ...(finderFolded ? { display: 'none' } : null) }}>
+      <div style={panelStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <Globe size={15} color={C.cyan} />
           <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>
