@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 /** What the redeployed worker must publish. Names come from services/scrapling-worker/schemas.py. */
 export const EXPECTED = {
   paths: ['/health', '/usage', '/discover', '/discover/status', '/discover/cancel'],
-  features: ['usage', 'compute_budget', 'faqs', 'events', 'rating_summary', 'asset_subtype', 'catalog_detail', 'adaptive_elements', 'concurrency_gate', 'job_time_limit', 'product_benefits', 'history', 'background_color', 'offer_season', 'item_videos', 'people'],
+  features: ['usage', 'compute_budget', 'faqs', 'events', 'rating_summary', 'asset_subtype', 'catalog_detail', 'adaptive_elements', 'concurrency_gate', 'job_time_limit', 'product_benefits', 'history', 'background_color', 'offer_season', 'item_videos', 'people', 'page_dedup'],
   fields: {
     BusinessProfile: ['faqs', 'events', 'rating_summary', 'brand', 'products', 'services'],
     BrandProfile: ['heading_font', 'body_font', 'heading_weight', 'body_weight', 'heading_style', 'body_style', 'logo_variants'],

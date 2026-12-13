@@ -33,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
-from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit, parse_qsl, urlencode
 
 from security import (
     SSRFError,
@@ -66,6 +66,37 @@ def _site_key(host: str | None) -> str:
     (or back) still publishes links on the other name, and those are the same site."""
     h = (host or "").lower()
     return h[4:] if h.startswith("www.") else h
+
+
+# Query parameters that only say where a visitor came from. They never change the page, so they are not part of its identity.
+_TRACKING_PARAMS = ("utm_", "gclid", "gad_", "fbclid", "msclkid", "mc_", "_hs", "ref", "referrer", "source", "sessionid", "sid", "phpsessid")
+_INDEX_FILES = ("index.html", "index.htm", "index.php", "default.html", "default.aspx")
+
+
+def canonical_page_url(url: str) -> str:
+    """One name for one page, used to tell whether a page was already read.
+
+    http and https, a leading www, letter case in the host, a fragment, tracking parameters, the order of the remaining
+    parameters, a trailing slash and an index file name all point at the same page, so they map to the same string.
+    The page that is actually fetched stays the first address that was found; this is only the comparison key."""
+    try:
+        u = urlparse(url.strip())
+    except Exception:
+        return url
+    host = _site_key(u.hostname)
+    port = u.port
+    netloc = host if port in (None, 80, 443) else f"{host}:{port}"
+    path = u.path or "/"
+    low = path.lower()
+    for name in _INDEX_FILES:
+        if low.endswith("/" + name):
+            path = path[: -len(name)]
+            break
+    if len(path) > 1:
+        path = path.rstrip("/") or "/"
+    pairs = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=False) if not k.lower().startswith(_TRACKING_PARAMS)]
+    query = urlencode(sorted(pairs))
+    return f"{netloc}{path}" + (f"?{query}" if query else "")
 
 
 @dataclass
@@ -112,6 +143,7 @@ class ScraplingCrawler:
         self._visited: set[str] = set()
         self._packed_pages: dict[str, str] = {}  # url -> compressed page, kept so a checkpoint can carry the pages
         self._fingerprints: set[str] = set()
+        self._content_hashes: set[str] = set()  # pages already read, by what they say, so one page under two addresses is read once
         self._cancelled = False
         self._checkpoint_path: Optional[str] = None
         self._start_time = 0.0
@@ -147,7 +179,15 @@ class ScraplingCrawler:
 
     @staticmethod
     def _fingerprint(url: str) -> str:
-        return hashlib.sha256(url.encode("utf-8")).hexdigest()
+        return hashlib.sha256(canonical_page_url(url).encode("utf-8")).hexdigest()
+
+    def _seen_content(self, html: str) -> bool:
+        """True when a page with this very text was already read. Whitespace is ignored, so a reformatted copy is the same page."""
+        digest = hashlib.sha256(" ".join(html.split()).encode("utf-8", "ignore")).hexdigest()
+        if digest in self._content_hashes:
+            return True
+        self._content_hashes.add(digest)
+        return False
 
     # ── Checkpoint persistence ─────────────────────────────────────────────
 
@@ -398,6 +438,7 @@ class ScraplingCrawler:
             result.pages_crawled += 1
         self._visited.add(website_url)
         # A resumed crawl keeps the pages its checkpoint carried; a fresh one starts from the homepage alone.
+        self._seen_content(homepage_html)  # a later address that returns this same page is not read again
         self._pages = {**self._pages, website_url: homepage_html} if base is not None else {website_url: homepage_html}
         self._pack_page(website_url, homepage_html)
 
@@ -449,7 +490,7 @@ class ScraplingCrawler:
             if restored_links:
                 priority_links = self._score_links(list(dict.fromkeys(priority_links + restored_links)))
         priority_links = [l for l in priority_links if self._section_allowed(l)]
-        pages_to_crawl = [l for l in priority_links if l not in self._visited][: max_pages - 1]
+        pages_to_crawl = self._unique_pages(priority_links, self._visited)[: max_pages - 1]
         self._notify(result, len(pages_to_crawl) + 1)
 
         # Concurrent crawl with per-domain throttling.
@@ -468,6 +509,9 @@ class ScraplingCrawler:
                     return
                 if is_captcha_or_block(html):
                     return
+                if self._seen_content(html):
+                    self._visited.add(url)  # not fetched again, and not counted as another page
+                    return
                 self._visited.add(url)
                 result.pages_crawled += 1
                 if len(self._pages) < self.MAX_RETAINED_PAGES:
@@ -478,8 +522,8 @@ class ScraplingCrawler:
                 result.raw_candidates += len(assets)
                 # Deeper links only for deep/complete profiles.
                 if self.config.depth in ("deep", "complete_profile"):
-                    for link in self._extract_links(url, html):
-                        if link not in self._visited and link not in pages_to_crawl and self._section_allowed(link):
+                    for link in self._unique_pages(self._extract_links(url, html), self._visited | set(pages_to_crawl)):
+                        if self._section_allowed(link):
                             pages_to_crawl.append(link)
                 self._save_checkpoint(result)
                 self._notify(result, len(pages_to_crawl) + 1)
@@ -883,7 +927,20 @@ class ScraplingCrawler:
             if any(parsed.path.lower().endswith(ext) for ext in (".pdf", ".zip", ".mp4", ".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".css", ".js")):
                 continue
             links.append(absolute)
-        return links
+        return self._unique_pages(links)
+
+    @staticmethod
+    def _unique_pages(links: list[str], exclude: "set[str] | None" = None) -> list[str]:
+        """The links with each page once (the first address found for it), skipping pages named in `exclude` (URLs already read or queued)."""
+        taken = {canonical_page_url(u) for u in (exclude or ())}
+        out: list[str] = []
+        for link in links:
+            key = canonical_page_url(link)
+            if key in taken:
+                continue
+            taken.add(key)
+            out.append(link)
+        return out
 
     def _score_links(self, links: list[str]) -> list[str]:
         """Priority-scoring for which pages to crawl first (About, Services, Products, Contact, ...)."""
