@@ -14,6 +14,7 @@
  */
 import { buildTtsTiming } from './speechTiming.js';
 import { planSpeechFit, shiftTiming } from './speechFit.js';
+import { translateLine, detectLanguage } from './speechTranslate.js';
 import {
   SPEECH_PROVIDERS, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
@@ -51,10 +52,11 @@ const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 
  * @returns {{ el, close(), draft }}
  */
 export function openSmartSpeechModal(services = {}, { mount = document.body } = {}) {
+  const p0 = () => PROVIDER_SETTINGS[d.provider];
   const storage = services.storage ?? globalThis.localStorage;
   const startProvider = ['local', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
-  const ui = { allowExtend: 0, fitAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
+  const ui = { xlang: 'es', undo: null, translating: false, allowExtend: 0, fitAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
   const player = typeof Audio !== 'undefined' ? new Audio() : null;
@@ -85,6 +87,11 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
           ${p.languages ? `<label class="speech-modal__field"><span>Language</span>
             <select data-k="language">${p.languages.map(([c, name]) => `<option value="${esc(c)}"${c === d.language ? ' selected' : ''}>${esc(c.toUpperCase())} · ${esc(name)}</option>`).join('')}</select></label>` : ''}
+          ${p.languages ? `<div class="speech-modal__field speech-modal__translate"><span>Translate this line</span>
+            <div class="speech-modal__row"><select data-k="xlang" aria-label="Translate into">${p.languages.filter(([c]) => c !== d.language).map(([c, name]) => `<option value="${esc(c)}"${c === ui.xlang ? ' selected' : ''}>${esc(c.toUpperCase())} · ${esc(name)}</option>`).join('')}</select>
+            <button type="button" class="speech-modal__btn" data-act="translate"${ui.busy || ui.translating ? ' disabled' : ''}>${ui.translating ? 'Translating…' : 'Translate'}</button>
+            ${ui.undo ? '<button type="button" class="speech-modal__ghost" data-act="untranslate">Undo</button>' : ''}</div>
+            <small>Names, {{tokens}}, links and your protected terms are kept exactly. Runs on this device (free).</small></div>` : ''}
           <div class="speech-modal__sliders">
             <label class="speech-modal__field"><span>Speed <output data-out="speed">${Number(d.speed).toFixed(2)}×</output></span>
               <input type="range" data-k="speed" min="${p.speed[0]}" max="${p.speed[1]}" step="0.05" value="${d.speed}"/></label>
@@ -307,6 +314,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
 
   backdrop.addEventListener('change', (e) => {
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
+    if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; return; }
     if (e.target.dataset?.k === 'allowExtend') { ui.allowExtend = Number(e.target.value) || 0; ui.fitAckKey = null; return; }
     if (e.target.dataset?.k === 'language') { d.language = e.target.value; last = null; draw(); }
     if (e.target.dataset?.contact) {
@@ -399,6 +407,29 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       ui.selected = null;
       ui.errors = [];
       draw();
+      return;
+    }
+    if (act === 'untranslate' && ui.undo) {
+      Object.assign(d, ui.undo); ui.undo = null; last = null; draw();
+      return;
+    }
+    if (act === 'translate') {
+      if (!String(d.text).trim()) { ui.errors = ['Type the line first, then translate it.']; draw(); return; }
+      ui.translating = true; ui.errors = []; draw();
+      try {
+        const detected = await detectLanguage(d.text);
+        const from = detected && detected !== d.language && p0().languages?.some(([c]) => c === detected) ? detected : d.language;
+        const terms = services.protectedTerms?.() || [];
+        const ask = ({ sizeMB }) => (services.confirmModelDownload ?? ((x) => globalThis.confirm?.(`Translating on this device needs a one-time ${x.sizeMB} MB download (M2M100, MIT licence). Your text stays on your device. Download now?`)))({ sizeMB });
+        const text = await translateLine({ text: d.text, from, to: ui.xlang, terms, confirmDownload: ask });
+        const fallback = d.fallback && hasTokens(d.text) ? await translateLine({ text: d.fallback, from, to: ui.xlang, terms, confirmDownload: ask }) : null;
+        ui.undo = { text: d.text, fallback: d.fallback, language: d.language };
+        d.text = text.text; if (fallback) d.fallback = fallback.text;
+        d.language = ui.xlang; last = null;
+        ui.xlang = (p0().languages.find(([c]) => c !== d.language) || [])[0] || ui.xlang;
+      } catch (err) {
+        ui.errors = [err?.name === 'AbortError' ? 'Not translated.' : (err?.message || 'Translation failed')];
+      } finally { ui.translating = false; draw(); }
       return;
     }
     if (act === 'preview' || act === 'add') {

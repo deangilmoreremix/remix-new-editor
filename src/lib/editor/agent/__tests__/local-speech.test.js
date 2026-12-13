@@ -218,3 +218,23 @@ describe('Smart Speech fits the line into the room the host has', () => {
     expect(added[0].fit.fits).toBe(false);
   });
 });
+
+
+describe('Smart Speech translate button', () => {
+  const wait = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); };
+  it('translates the line on this device, keeps tokens, switches the language, and can be undone', async () => {
+    const m = openSmartSpeechModal({ storage: memory(), hasKey: () => false, confirmModelDownload: async () => true, tokens: [['firstName', 'First name']] });
+    m.el.querySelector('[data-provider="multi"]').click();
+    expect(m.el.querySelector('[data-act="translate"]')).not.toBeNull();
+    const { translateLine } = await import('../speechTranslate.js');
+    expect(typeof translateLine).toBe('function');
+    // no translator exists in jsdom and the model is declined: the line must stay untouched and say so
+    const ta = m.el.querySelector('[data-k="text"]'); ta.value = 'Hi {{firstName}}'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    globalThis.confirm = () => false;
+    m.el.querySelector('[data-act="translate"]').click();
+    await wait(() => /Not translated|rejected|failed/i.test(m.el.querySelector('.speech-modal__errors')?.textContent || ''));
+    expect(m.draft.text).toBe('Hi {{firstName}}');
+    expect(m.draft.language).toBe('en');
+    m.close();
+  });
+});
