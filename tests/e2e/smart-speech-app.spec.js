@@ -15,6 +15,9 @@ import { execFileSync } from 'node:child_process';
 const APP = process.env.APP || 'http://127.0.0.1:3100';
 const PROVIDER = process.env.SPEECH_PROVIDER || 'piper';
 const LINE = process.env.SPEECH_LINE || 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.';
+// SS_VARIANT=nonarration renders the same project with no Smart Speech clip (A/B: is it the composition or the audio?).
+const VARIANT = process.env.SS_VARIANT || '';
+const RENDER_MIN = Number(process.env.SS_RENDER_MIN || 20);
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'test-results/smart-speech-app-evidence');
 const PAID = /api\.openai\.com|api\.minimax|minimax\.io|minimaxi|\/api\/agent-audio|elevenlabs|api\.muapi|muapi\.ai|\/api\/api\/v1\/|openai-enhance|\/api\/v1\/upload_file|personalization\/(image-edit|image-smart-edit|image-analyze|recast)/i;
 
@@ -69,46 +72,45 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   await btn(/^continue/i).click();
   await root.locator('[data-testid="free-content-toggle"]').waitFor({ timeout: 60000 });
 
-  // 3. Smart Speech from the script tool
-  await root.locator('[data-testid="free-content-toggle"]').click();
-  const script = root.locator('[data-testid="fc-script"]');
-  await script.waitFor({ timeout: 20000 });
-  await script.fill(LINE);
-  await root.locator('[data-testid="fc-speak-script"]').click();
-  const modal = page.locator('.speech-modal');
-  await modal.waitFor({ timeout: 30000 });
-  note('smart speech open');
+  if (VARIANT !== 'nonarration') {
+    // 3. Smart Speech from the script tool
+    await root.locator('[data-testid="free-content-toggle"]').click();
+    const script = root.locator('[data-testid="fc-script"]');
+    await script.waitFor({ timeout: 20000 });
+    await script.fill(LINE);
+    await root.locator('[data-testid="fc-speak-script"]').click();
+    const modal = page.locator('.speech-modal');
+    await modal.waitFor({ timeout: 30000 });
+    note('smart speech open');
 
-  // 4. pick the free engine, generate real audio, add it
-  await modal.locator(`[data-provider="${PROVIDER}"]`).click();
-  await modal.locator('[data-k="text"]').fill(LINE);
-  const t0 = Date.now();
-  await modal.locator('[data-act="preview"]').click();
-  // Wait for real audio, but surface the window's own error text instead of hanging when generation fails.
-  let lastTick = -1;
-  const deadline = Date.now() + Number(process.env.SS_GEN_MIN || 15) * 60 * 1000;
-  for (;;) {
-    if (await modal.locator('audio.speech-modal__audio').evaluate((el) => !el.hidden && !!el.src).catch(() => false)) break;
-    const errs = await modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);
-    if (errs.length) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-error.png') }); throw new Error('Smart Speech reported: ' + errs.join(' | ')); }
-    if (Date.now() > deadline) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-timeout.png') }); throw new Error('generation did not finish in 15 min'); }
-    if (Math.floor((Date.now() - t0) / 30000) !== lastTick) { lastTick = Math.floor((Date.now() - t0) / 30000); note('waiting', { s: Math.round((Date.now() - t0) / 1000), busy: await modal.locator('.speech-modal__errors').innerText().catch(() => '') }); }
-    await page.waitForTimeout(2000);
+    // 4. pick the free engine, generate real audio, add it
+    await modal.locator(`[data-provider="${PROVIDER}"]`).click();
+    await modal.locator('[data-k="text"]').fill(LINE);
+    const t0 = Date.now();
+    await modal.locator('[data-act="preview"]').click();
+    // Wait for real audio, but surface the window's own error text instead of hanging when generation fails.
+    let lastTick = -1;
+    const deadline = Date.now() + Number(process.env.SS_GEN_MIN || 15) * 60 * 1000;
+    for (;;) {
+      if (await modal.locator('audio.speech-modal__audio').evaluate((el) => !el.hidden && !!el.src).catch(() => false)) break;
+      const errs = await modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);
+      if (errs.length) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-error.png') }); throw new Error('Smart Speech reported: ' + errs.join(' | ')); }
+      if (Date.now() > deadline) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-timeout.png') }); throw new Error('generation did not finish in 15 min'); }
+      if (Math.floor((Date.now() - t0) / 30000) !== lastTick) { lastTick = Math.floor((Date.now() - t0) / 30000); note('waiting', { s: Math.round((Date.now() - t0) / 1000), busy: await modal.locator('.speech-modal__errors').innerText().catch(() => '') }); }
+      await page.waitForTimeout(2000);
+    }
+    note('generated', { provider: PROVIDER, seconds: (Date.now() - t0) / 1000 });
+    await page.screenshot({ path: path.join(OUT, 'app-smart-speech.png') });
+    await modal.locator('[data-act="add"]').click();
+    await modal.waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+    note('added to the audio mix');
+
   }
-  note('generated', { provider: PROVIDER, seconds: (Date.now() - t0) / 1000 });
-  await page.screenshot({ path: path.join(OUT, 'app-smart-speech.png') });
-  await modal.locator('[data-act="add"]').click();
-  await modal.waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
-  note('added to the audio mix');
 
   // 5. step 3 → 4, approve, confirm rights, render, download
   await btn(/^continue/i).click();
   note('step 4');
   await btn(/approve this personalization/i).waitFor({ timeout: 120000 });
-  await btn(/approve this personalization/i).click();
-  note('approved');
-  await root.locator('[data-testid="guided-rights-confirm"] input').click({ timeout: 60000 });
-  note('rights confirmed');
   // A small output keeps a GPU-less CI browser fast; set through the real format controls.
   await root.locator('#guided-fps').selectOption('24').catch(() => {});
   await root.locator('#guided-duration').fill(process.env.SS_RENDER_SECONDS || '12').catch(() => {});
@@ -117,11 +119,28 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   const square = opts.find((o) => /^1:1$/.test(o.trim()));
   if (square) await asp.selectOption({ label: square }).catch(() => {});
   note('render format', { opts, fps: 24 });
+  await btn(/approve this personalization/i).click();
+  note('approved');
+  await root.locator('[data-testid="guided-rights-confirm"] input').click({ timeout: 60000 });
+  note('rights confirmed');
   page.on('crash', () => note('PAGE CRASHED'));
-  const dl = page.waitForEvent('download', { timeout: 20 * 60 * 1000 });
+  const dl = page.waitForEvent('download', { timeout: RENDER_MIN * 60 * 1000 });
   await btn(/render branded video/i).click({ timeout: 60000 });
   note('render started');
-  const tick = setInterval(async () => { note('rendering', (await root.innerText().catch(() => '')).split('\n').filter((l) => /Rendering…|\d+%/i.test(l)).slice(0, 3).join(' | ').slice(0, 160)); }, 15000);
+  let lastPct = ''; let sameFor = 0; let dumped = false;
+  const tick = setInterval(async () => {
+    const line = (await root.innerText().catch(() => '')).split('\n').filter((l) => /Rendering…|\d+%/i.test(l)).slice(0, 1).join(' | ').slice(0, 80);
+    note('rendering', line);
+    sameFor = line === lastPct ? sameFor + 15 : 0; lastPct = line;
+    if (sameFor >= 90 && !dumped) {
+      dumped = true;
+      const cdp = await context.newCDPSession(page).catch(() => null);
+      const metrics = cdp ? await cdp.send('Performance.getMetrics').catch(() => null) : null;
+      const mem = await page.evaluate(() => performance.memory ? { used: performance.memory.usedJSHeapSize, limit: performance.memory.jsHeapSizeLimit } : null).catch(() => null);
+      note('STALLED', { at: line, sameFor, mem, metrics: metrics && Object.fromEntries(metrics.metrics.filter((m) => /JSHeap|Nodes|Documents|TaskDuration|ScriptDuration/.test(m.name)).map((m) => [m.name, Math.round(m.value)])) });
+      await page.screenshot({ path: path.join(OUT, 'app-render-stalled.png') }).catch(() => {});
+    }
+  }, 15000);
   const file = path.join(OUT, 'app-smart-speech.mp4');
   try { await (await dl).saveAs(file); } finally { clearInterval(tick); }
   note('downloaded', fs.statSync(file).size);
@@ -134,6 +153,7 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   expect(v?.codec_name).toBe('h264');
   expect(a?.codec_name).toBe('aac');
   expect(Number(probe.format.duration)).toBeGreaterThan(1);
+  if (VARIANT === 'nonarration') { note('variant nonarration finished', { duration: probe.format.duration }); fs.writeFileSync(path.join(OUT, 'log.json'), JSON.stringify(log, null, 2)); return; }
   const wav = path.join(OUT, 'app-en.wav');
   run('ffmpeg', ['-y', '-v', 'error', '-i', file, '-vn', '-ac', '1', '-ar', '16000', wav]);
   const stderr = (() => { try { return execFileSync('sh', ['-c', `ffmpeg -i ${JSON.stringify(wav)} -af volumedetect -f null - 2>&1`], { encoding: 'utf8' }); } catch (e) { return String(e.stdout || ''); } })();
