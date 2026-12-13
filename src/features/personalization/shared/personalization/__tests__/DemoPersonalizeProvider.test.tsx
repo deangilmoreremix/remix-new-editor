@@ -1835,6 +1835,27 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     fetchSpy.mockRestore()
     await act(async () => { root.unmount() })
   })
+  it('Choose another photo then Use: the picked photo is placed in the video part, the suggested one is not, and a later refresh keeps the pick', async () => {
+    imageProbe.loads.mockResolvedValue(true)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200, json: async () => ({}) } as Response)
+    await renderProvider()
+    await openSource()
+    const photo = (id: string, url: string) => ({ id, sourceUrl: url, previewUrl: url, sourceType: 'WEBSITE', category: 'product', confidence: 90, selected: false, recommended: true, rejected: false, originalPreviewUrl: url, edited: false, videoReady: false })
+    const found = [photo('p1', 'https://biz.example/suggested.jpg'), photo('p2', 'https://biz.example/chosen.jpg')]
+    await act(async () => { ;(window as any).__personalizationCtx.setDiscoveredAssets(found) })
+    // what the "Use" button does for a photo part (guided/PrepareFromWebsite): import exactly the chosen photo into that part
+    await act(async () => { await (window as any).__personalizationCtx.importDiscoveredAssets({ ids: ['p2'], section: 'products' }) })
+    let ctx = (window as any).__personalizationCtx
+    expect(ctx.assets.products.map((a: any) => a.originalUrl)).toEqual(['https://biz.example/chosen.jpg'])
+    expect(ctx.assets.products[0].uploadStatus).toBe('ready')
+    // a refresh of the website results (same photos found again) must not move or drop the person's pick
+    await act(async () => { ;(window as any).__personalizationCtx.setDiscoveredAssets(found.map((a) => ({ ...a, confidence: 95 }))) })
+    ctx = (window as any).__personalizationCtx
+    expect(ctx.assets.products.map((a: any) => a.originalUrl)).toEqual(['https://biz.example/chosen.jpg'])
+    imageProbe.loads.mockResolvedValue(false)
+    fetchSpy.mockRestore()
+  })
+
   it('reports and keeps blocked images whose download fails, alongside linked ones', async () => {
     imageProbe.loads.mockImplementation(async (url: string) => !url.includes('blocked'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {

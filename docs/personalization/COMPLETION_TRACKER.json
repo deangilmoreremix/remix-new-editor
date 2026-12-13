@@ -3603,7 +3603,7 @@
       ],
       "engineReused": "Embedded fonts, Remotion",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "export_verified",
       "acceptanceCriteria": "Approved fonts, weight and style reach the preview settings and can be undone; manual fonts are kept.",
       "behaviorTest": [
         "src/shared/personalization/__tests__/planApply.test.ts::applies the weight and style with the font, and undo restores the previous fonts whole"
@@ -3613,10 +3613,11 @@
         "setBrandFonts"
       ],
       "runtimeEvidence": [
-        "docs/personalization/evidence/font-export-check.txt"
+        "docs/personalization/evidence/font-export-check.txt",
+        "docs/personalization/evidence/personalized-export.json"
       ],
-      "blocker": "The font-to-video path is checked in real Chromium (canvas, then a VP8 WebM file, then a frame decoded with ffmpeg: weights and italics change the frame, widths match the font, a one-weight font is not faked bold). The full composition export through the app's export button has not been compared yet.",
-      "lastVerifiedCommit": "e96a66f9"
+      "blocker": "The font-to-video path is checked in real Chromium (canvas, then a VP8 WebM file, then a frame decoded with ffmpeg: weights and italics change the frame, widths match the font, a one-weight font is not faked bold). The full composition export through the app's export button has not been compared yet. Export verified on a fixture business with the real exportPersonalizedVideo in headless Chromium (Oswald vs default font, 1080p H.264 + AAC); not yet a customer export or a headed-browser run.",
+      "lastVerifiedCommit": "c705834f252564abb071306e253cbf99a7f1d1a2"
     },
     {
       "id": "PM-05-16",
@@ -4927,7 +4928,7 @@
       "freeApis": [],
       "engineReused": "buildPlan, applyPlanItems, fontFaces",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "export_verified",
       "acceptanceCriteria": "The site's heading and body fonts are matched to embedded fonts and set, with the weight the site states.",
       "behaviorTest": [
         "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
@@ -4935,9 +4936,11 @@
       "entryPoint": [
         "fonts"
       ],
-      "runtimeEvidence": [],
-      "blocker": "Applied to the preview settings; the encoded-video check of the font path is in docs/personalization/evidence/font-export-check.txt, the full composition export is not compared yet.",
-      "lastVerifiedCommit": "4502950e"
+      "runtimeEvidence": [
+        "docs/personalization/evidence/personalized-export.json"
+      ],
+      "blocker": "Applied to the preview settings; the encoded-video check of the font path is in docs/personalization/evidence/font-export-check.txt, the full composition export is not compared yet. Export verified on a fixture business with the real exportPersonalizedVideo in headless Chromium (Oswald vs default font, 1080p H.264 + AAC); not yet a customer export or a headed-browser run.",
+      "lastVerifiedCommit": "c705834f252564abb071306e253cbf99a7f1d1a2"
     },
     {
       "id": "PM-07-05",
@@ -7370,14 +7373,18 @@
       "verification": "unverified",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address",
+        "src/shared/personalization/guided/__tests__/dubPersonalizedVideo.test.tsx::puts the speech on the video, uploads THAT video and dubs the uploaded address (not the original)",
+        "src/shared/personalization/guided/__tests__/dubPersonalizedVideo.test.tsx::says plainly that this dubs what the provider hears, not a script, and that nothing is charged until Start"
       ],
       "entryPoint": [
-        "video"
+        "runDubPersonalized"
       ],
-      "runtimeEvidence": [],
-      "blocker": "The existing dubbing model (heygen-video-translate) accepts only a video and a target language (hasPrompt: false; the source language is automatic), so a script cannot be handed to it. What works today: personalize the soundtrack with the local voice, then dub the personalized video; the dub carries the spoken names along. Needs a provider model that takes a script.",
-      "lastVerifiedCommit": null
+      "runtimeEvidence": [
+        "docs/personalization/evidence/mux-audio.json"
+      ],
+      "blocker": "Script-controlled dubbing cannot be built: the provider model (heygen-video-translate) takes only a video and a language, and listens to the speech in the video. The supported route is built instead: the approved personalized speech is put on the video in the browser (free, mediabunny), uploaded, and that video is dubbed, so business names and offers travel inside the video. The provider translates what it hears, so names and numbers must be checked in the result (the note says so). Provider calls are contract stand-ins only; no live dub was run.",
+      "lastVerifiedCommit": "9f589115"
     },
     {
       "id": "PM-10-04",
@@ -7407,14 +7414,15 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back",
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::uploads exactly the speech the person approved, shows each stage while it runs, and Stop waiting leaves the preview untouched"
       ],
       "entryPoint": [
         "audio"
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
+      "lastVerifiedCommit": "9f589115"
     },
     {
       "id": "PM-10-05",
@@ -7444,14 +7452,16 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address",
+        "src/shared/personalization/guided/__tests__/dubPersonalizedVideo.test.tsx::goes through the whole customer path: choose, read the note, tick, Start, then the dubbed video returns to the preview with the original one press away"
       ],
       "entryPoint": [
-        "language"
+        "language",
+        "dub-mode-personalized"
       ],
       "runtimeEvidence": [],
       "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
-      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
+      "lastVerifiedCommit": "9f589115"
     },
     {
       "id": "PM-10-06",
@@ -9297,16 +9307,18 @@
       "behaviorTest": [
         "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::lists the ranked photos for a part, best first, and none for a part with one candidate",
         "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::uses the photo the person picked, not the suggested one, and only on click",
-        "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::keeps the suggested photo when nothing else is chosen"
+        "src/shared/personalization/__tests__/VideoRolesPanel.test.tsx::keeps the suggested photo when nothing else is chosen",
+        "src/shared/personalization/__tests__/DemoPersonalizeProvider.test.tsx::Choose another photo then Use: the picked photo is placed in the video part, the suggested one is not, and a later refresh keeps the pick"
       ],
       "entryPoint": [
         "alternatives",
         "use-product",
-        "suggestForRoles"
+        "suggestForRoles",
+        "importDiscoveredAssets"
       ],
       "runtimeEvidence": [],
       "blocker": "Parts come from the video layers, not from looking at the footage. Real-browser use of the picker is not checked here.",
-      "lastVerifiedCommit": "f083887d47645af6988afbac92f51d246107e49f"
+      "lastVerifiedCommit": "c705834f252564abb071306e253cbf99a7f1d1a2"
     },
     {
       "id": "PM-12-23",
@@ -12227,8 +12239,10 @@
         "photo-check-change",
         "classify"
       ],
-      "runtimeEvidence": [],
-      "blocker": "Tested with a stand-in model only. The real CLIP model (about 90 MB) was not downloaded or run here, so how well it sorts real photos is unmeasured, and the site must allow its pictures to be read by the browser. The worker still sorts photos from page context; this check only suggests changes.",
+      "runtimeEvidence": [
+        "docs/personalization/evidence/photo-model.json"
+      ],
+      "blocker": "The real CLIP model (Xenova/clip-vit-base-patch32, q8) was run in Node over 46 sample photos: 27 agreed with my own file-name labels (logos 11/12, people 4/4, products 4/6, interiors 5/7, vehicles 2/3, teams 1/2, storefronts 0/3, completed work 0/5, unrelated 0/4). That is a measurement on a small stock set, not an accuracy figure. It was not run inside a browser, so browser speed, memory and the site-must-allow-pixel-reading limit are unmeasured. The worker still sorts photos from page context; this check only suggests changes the customer approves.",
       "lastVerifiedCommit": "bceeb7fd9fb259502d9c7e171cd5b0e9b2809d68"
     },
     {
@@ -12379,7 +12393,8 @@
         "box"
       ],
       "runtimeEvidence": [
-        "docs/personalization/evidence/font-export-check.txt"
+        "docs/personalization/evidence/font-export-check.txt",
+        "docs/personalization/evidence/personalized-export.json"
       ],
       "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
       "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
@@ -13528,25 +13543,33 @@
       "description": "Allows both Personalization Modal implementations to use one worker.",
       "category": "Scrapling and Beam Cloud Backend Features",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
+      "ohbSources": [
+        "services/scrapling-worker/PARITY_MANIFEST.json",
+        "services/scrapling-worker/tests/test_worker_parity.py",
+        "scripts/worker-parity.mjs"
+      ],
+      "rneSources": [
+        "services/scrapling-worker/PARITY_MANIFEST.json",
+        "services/scrapling-worker/tests/test_worker_parity.py",
+        "scripts/worker-parity.mjs"
+      ],
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
       "engineReused": "Existing Personalization Modal",
       "implementation": "implemented_connected",
-      "verification": "unverified",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
       "behaviorTest": [
-        "services/scrapling-worker/tests/test_build_info.py::test_openapi_lists_the_current_routes"
+        "services/scrapling-worker/tests/test_worker_parity.py::test_every_worker_file_matches_the_shared_manifest"
       ],
       "entryPoint": [
-        "openapi",
-        "routes"
+        "PARITY_MANIFEST",
+        "_hashes"
       ],
       "runtimeEvidence": [],
-      "blocker": "Compared file by file just now: the two worker folders are identical. No automated test compares them, and the live worker is still the old build.",
-      "lastVerifiedCommit": null
+      "blocker": "Both repos hold the same 60 worker files with the same sha256 (node scripts/worker-parity.mjs --compare, run 2026-12-13: 60 compared, 60 identical, manifests identical), and each repo fails its own tests if a file drifts. Whether the live Beam worker is the updated build is a separate live check.",
+      "lastVerifiedCommit": "ea540788b11522f73fdd16305dcf78ceb3cac8dd"
     },
     {
       "id": "PM-16-39",

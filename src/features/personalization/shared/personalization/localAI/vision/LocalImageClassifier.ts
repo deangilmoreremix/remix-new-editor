@@ -5,7 +5,7 @@
  */
 import type { DiscoveredAsset, DiscoveredAssetCategory } from '../../types'
 
-export const IMAGE_MODEL = { id: 'Xenova/clip-vit-base-patch32', sizeMB: 90, license: 'OpenAI CLIP (MIT licence)' } as const
+export const IMAGE_MODEL = { id: 'Xenova/clip-vit-base-patch32', sizeMB: 156, license: 'OpenAI CLIP (MIT licence)' } as const
 
 /** What each plain-language prompt means. The model scores the picture against every prompt and the best one wins. */
 export const IMAGE_PROMPTS: ReadonlyArray<{ prompt: string; category: DiscoveredAssetCategory }> = [
