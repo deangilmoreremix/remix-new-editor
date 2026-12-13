@@ -67,6 +67,9 @@ describe('clicking a demo video opens the detail view', () => {
     await open(first.frame.querySelector('.poster'));
     const view = detail();
     expect(view.getAttribute('role')).toBe('dialog');
+    // `.mmx-modal-backdrop` is opacity 0 until `.mmx-open`: without it the view is an invisible layer over the page.
+    expect(view.classList.contains('mmx-open')).toBe(true);
+    expect(getComputedStyle(view).opacity).not.toBe('0');
     expect(view.textContent).toContain('Hydrating Serum');
     expect(view.textContent).toContain('Back to all demos');
     expect(view.textContent).toContain('Related demos');

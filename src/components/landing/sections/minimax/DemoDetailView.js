@@ -249,6 +249,9 @@ export function openDemoDetail(demo, trigger, options = {}) {
   lockScroll();
   render(current);
   document.body.appendChild(overlay);
+  // `.mmx-modal-backdrop` starts at opacity 0 and only `.mmx-open` makes it visible; without this the view
+  // is a transparent full-screen layer that blocks the page.
+  overlay.classList.add('mmx-open');
   overlay.querySelector('[data-mmx-detail-close]')?.focus({ preventScroll: true });
 
   active = { element: overlay, close };
