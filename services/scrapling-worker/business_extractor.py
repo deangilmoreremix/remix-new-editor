@@ -442,6 +442,26 @@ def _selling_points(page: Selector, url: str, seen: set[str], into: list[Selling
                     break
 
 
+_BENEFIT_HEADING_RE = re.compile(r"\b(benefits?|advantages?|why (?:you(?:'|’)?ll )?(?:love|choose)|what you(?:'|’)?ll get|what you get|what(?:'|’)?s included)\b", re.I)
+
+
+def _page_benefits(page: Selector) -> list[str]:
+    """The bullet list under a heading such as "Benefits" or "Why you'll love it": what the page itself says, word for word.
+    Only the list directly after the heading is read, the first such block only, and nothing is written or rephrased."""
+    out: list[str] = []
+    for h in page.css("h2, h3, h4"):
+        text = h.get_all_text(strip=True)
+        if not text or len(text) > 40 or not _BENEFIT_HEADING_RE.search(text):
+            continue
+        for li in h.xpath("following-sibling::*[1][self::ul or self::ol]/li"):
+            t = re.sub(r"\s+", " ", li.get_all_text(strip=True))
+            if 3 <= len(t) <= 100 and t not in out:
+                out.append(t)
+        if out:
+            break
+    return out[:6]
+
+
 def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
     """Questions and answers the page publishes: FAQPage JSON-LD, else <details><summary> pairs. Nothing is written."""
     def add(q: str | None, a: str | None, method: str, conf: float) -> None:
@@ -591,6 +611,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             continue
 
         nodes = json_ld_nodes(page)
+        prod_before, svc_before = len(profile.products), len(profile.services)
         _faq_items(page, nodes, url, profile.faqs, seen_faq)
         _event_items(nodes, url, profile.events)
         for node in nodes:
@@ -682,6 +703,15 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     profile.videos.append(urljoin(url, v))
 
         # Page-level facts.
+        # A page about exactly one product or service (not the homepage) may list its benefits. A list on a page that shows several
+        # items, or on the homepage, cannot be told apart from the business's own and is left unattributed.
+        new_products, new_services = profile.products[prod_before:], profile.services[svc_before:]
+        if len(new_products) + len(new_services) == 1 and urlparse(url).path.strip("/"):
+            item = (new_products or new_services)[0]
+            if not getattr(item, "benefits", None):
+                found = _page_benefits(page)
+                if found:
+                    item.benefits = found
         for card in _cards_from_page(page, url):
             if card["name"].lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                 seen_prod.add(card["name"].lower())

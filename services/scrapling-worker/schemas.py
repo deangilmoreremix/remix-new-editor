@@ -120,6 +120,7 @@ class ProductCatalogItem(BaseModel):
     featured: Optional[bool] = None
     image_urls: list[str] = Field(default_factory=list)  # more photos of the same item
     features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
+    benefits: list[str] = Field(default_factory=list)  # the product page's own "Benefits" / "Why you'll love it" list, read only on a page about this one product
 
 
 class ServiceCatalogItem(BaseModel):

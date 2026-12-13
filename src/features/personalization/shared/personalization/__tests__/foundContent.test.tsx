@@ -65,6 +65,12 @@ describe('FoundContentTabs', () => {
     expect(screen.getByText(/Same day/)).toBeTruthy()
   })
 
+  it('shows a product’s benefits after its features, as the page worded them', () => {
+    const p = { ...profile, products: [{ name: 'Green tea', features: ['Origin: Uji'], benefits: ['Low caffeine', 'Sourced from one farm'], source_url: S }], services: [] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.getByText(/Origin: Uji · Low caffeine · Sourced from one farm/)).toBeTruthy()
+  })
+
   it('features a product or service in the video through the shared selection', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Feature Green tea' }))

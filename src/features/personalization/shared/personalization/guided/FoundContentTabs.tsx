@@ -135,7 +135,7 @@ export function FoundContentTabs({ profile, photos, photoCount, onApply, client,
             {(profile.products ?? []).length > 0 && (
               <FoundGroup title="Products" count={(profile.products ?? []).length}>
                 {(profile.products ?? []).slice(0, 12).map((p, i) => (
-                  <FoundRow key={`p${i}`} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3)].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
+                  <FoundRow key={`p${i}`} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3), ...(p.benefits ?? []).slice(0, 3)].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
                     actions={[featureAction('products', (p.name ?? '').trim()), use(`p${i}`, p.name ?? 'product', { kind: 'product', fact: p })]} />
                 ))}
               </FoundGroup>
