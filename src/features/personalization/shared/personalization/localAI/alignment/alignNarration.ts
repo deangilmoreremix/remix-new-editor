@@ -17,7 +17,7 @@ const seg = (s: string, lang: string): string[] => {
   if (S) return [...new S(lang, { granularity: 'word' }).segment(s)].filter((x) => x.isWordLike).map((x) => x.segment)
   return s.split(/\s+/).filter(Boolean)
 }
-const norm = (w: string) => w.toLowerCase().normalize('NFKD').replace(/[\p{M}\p{P}\p{S}]+/gu, '')
+const norm = (w: string) => w.toLowerCase().normalize('NFKD').replace(/[\p{M}\p{P}\p{S}\s]+/gu, '')
 
 export interface AlignInput {
   /** Resolved script (all variables filled). */

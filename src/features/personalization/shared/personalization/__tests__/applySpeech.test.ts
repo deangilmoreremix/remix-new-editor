@@ -19,6 +19,13 @@ describe('speechCaptionCues', () => {
   })
 })
 
+describe('speechCaptionCues with unpunctuated timed words', () => {
+  it('still breaks at the script sentences (the timed words carry no punctuation)', () => {
+    const plain = { ...info(), words: info().words.map((w) => ({ ...w, word: w.word.replace(/[.,]/g, '') })) }
+    expect(speechCaptionCues(plain, 0).map((c) => c.text)).toEqual(['Hi Sarah welcome to Acme Dental', 'Schedule your appointment today'])
+  })
+})
+
 describe('planVisualSync', () => {
   const layers = [layer('businessName', 'businessName'), layer('cta', 'cta'), layer('logo', 'logo'), layer('offer', 'offer')]
   const brand = { businessName: 'Acme Dental', cta: 'Schedule your appointment today', offer: '20% off cleaning' }

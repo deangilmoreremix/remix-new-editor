@@ -72,3 +72,11 @@ describe('captions and visual cues', () => {
     expect(t.needsReview.join(' ')).toMatch(/past the end of the scene/)
   })
 })
+
+describe('matching recogniser words with surrounding spaces', () => {
+  it('matches " Hi" (as Whisper returns it) to the script word "Hi"', async () => {
+    const { matchWords } = await import('../localAI/alignment/alignNarration')
+    const heard = [' Hi', ' Sarah,', ' welcome'].map((word, i) => ({ word, startSec: i, endSec: i + 0.9 }))
+    expect(matchWords(['Hi', 'Sarah', 'welcome'], heard, 0, 3).matched).toBe(3)
+  })
+})

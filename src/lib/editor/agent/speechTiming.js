@@ -36,6 +36,8 @@ async function cachedTranscriber(url, signal, confirmDownload) {
   const engine = await import('../../../features/personalization/shared/personalization/localAI/engine');
   if (!(await timingModelCached())) {
     if (!confirmDownload || !(await confirmDownload({ sizeMB: TIMING_MODEL_MB }))) return undefined;
+    // the person just agreed to this exact download: the recogniser's own consent gate (one yes per model) must not ask a second time
+    try { globalThis.localStorage?.setItem(`remix-whisper-consent:${TIMING_MODEL}`, '1'); } catch { /* storage blocked: it asks itself */ }
   }
   return async (_s, _sr, language) => {
     const { captions } = await engine.transcribeVideo(url, { language, signal, model: TIMING_MODEL });

@@ -20,5 +20,27 @@ window.render = async ({ withMusic, ducking }) => {
   if (!r.ok) return { ok: false, error: r.error, reason: r.reason };
   return { ok: true, ms: Math.round(performance.now() - t0), mime: r.mimeType, ext: r.extension, warning: r.warning, size: r.blob.size, b64: await b64(r.blob) };
 };
+
+import { buildTtsTiming } from '/@fs/home/user/remix-new-editor/src/lib/editor/agent/speechTiming.js';
+import { planVisualSync, speechCaptionCues } from '/@fs/home/user/remix-new-editor/src/features/personalization/shared/personalization/localAI/speech/applySpeech.ts';
+import { DEFAULT_CAPTION_STYLE } from '/@fs/home/user/remix-new-editor/src/features/personalization/shared/personalization/preview/captions.ts';
+window.renderSynced = async () => {
+  const TEXT = 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.';
+  const t = await buildTtsTiming({ url: window.__wav, script: TEXT, language: 'en', confirmDownload: async () => true });
+  if (!t) return { ok: false, error: 'no timing' };
+  const speech = { language: 'en', script: TEXT, source: t.source, verified: t.verified, confidence: t.confidence, words: t.words };
+  const start = 0.5;
+  const base = createDefaultPreviewSettings({ durationInFrames: 240, showEndCard: false, videoMuted: true });
+  const brand = { businessName: 'Acme Dental', headline: 'Hi Sarah', cta: 'Schedule your appointment today' };
+  const plan = planVisualSync(speech, base.layers, brand, start, 30);
+  const layers = base.layers.map((l) => { const p = plan.patches.find((x) => x.layerId === l.id); return p ? { ...l, startFrame: p.startFrame } : l; });
+  const settings = { ...base, layers, audioTracks: [newAudioTrack({ url: window.__wav, name: 'Speech', kind: 'voiceover', start, length: window.__dur, speech })],
+    captions: { enabled: true, cues: speechCaptionCues(speech, start), style: DEFAULT_CAPTION_STYLE, language: 'en' } };
+  const inputProps = { videoUrl: location.origin + '/@fs/tmp/claude-0/s/371114032132/scratchpad/h/src8.mp4', posterUrl: null, isImageSource: false, audioUrl: null, settings,
+    brand: { ...brand, offer: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null } };
+  const r = await exportPersonalizedVideo({ inputProps, onProgress: (p) => { window.__rp = p; } });
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, notes: t.notes, ext: r.extension, size: r.blob.size, source: t.source, verified: t.verified, confidence: t.confidence, plan, words: t.words, captions: settings.captions.cues, layerIds: base.layers.map((l) => l.id + ':' + l.kind), b64: await b64(r.blob) };
+};
 window.ready = true;
 </script></body></html>

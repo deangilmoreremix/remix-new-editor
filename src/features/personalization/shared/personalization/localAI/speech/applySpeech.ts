@@ -27,8 +27,25 @@ const phraseFor = (kind: PreviewLayerKind, b: BrandSpeechValues): string => {
 }
 
 /** Caption cues for a voiced line, in composition seconds (the track's `startSec` shifts them). One cue per sentence/phrase, with each word timed. */
+const wordCount = (text: string, lang: string): number => {
+  const S = (Intl as unknown as { Segmenter?: new (l: string, o: object) => { segment(t: string): Iterable<{ isWordLike?: boolean }> } }).Segmenter
+  if (S) { let n = 0; for (const x of new S(lang, { granularity: 'word' }).segment(text)) if (x.isWordLike) n++; return n }
+  return text.split(/\s+/).filter(Boolean).length
+}
+
+/** Word indexes (exclusive ends) where the script's sentences end. The timed words are the script's own words, so the counts line up. */
+function sentenceEnds(info: SpeechTrackInfo): Set<number> {
+  const ends = new Set<number>()
+  const parts = info.script.split(/(?<=[.!?。！？])\s*/u).map((p) => p.trim()).filter(Boolean)
+  let n = 0
+  for (const part of parts) { n += wordCount(part, info.language); ends.add(n) }
+  return n === info.words.length ? ends : new Set()
+}
+
+/** Caption cues for a voiced line, in composition seconds (the track's `startSec` shifts them). One cue per sentence (or up to 7 words), with each word timed. */
 export function speechCaptionCues(info: SpeechTrackInfo, trackStartSec: number, idPrefix = 'speech'): CaptionCue[] {
   const cues: CaptionCue[] = []
+  const ends = sentenceEnds(info)
   let cur: SpeechTrackInfo['words'] = []
   const flush = () => {
     if (!cur.length) return
@@ -44,8 +61,7 @@ export function speechCaptionCues(info: SpeechTrackInfo, trackStartSec: number, 
   info.words.forEach((w, i) => {
     cur.push(w)
     const next = info.words[i + 1]
-    const sentenceEnd = /[.!?。！？]$/.test(w.word)
-    if (sentenceEnd || cur.length >= 7 || (next && next.startSec - w.endSec > 0.6)) flush()
+    if (ends.has(i + 1) || /[.!?。！？]$/.test(w.word) || cur.length >= 7 || (next && next.startSec - w.endSec > 0.6)) flush()
   })
   flush()
   return cues

@@ -26,6 +26,16 @@ const TEXT = 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.
   fs.writeFileSync(`${OUT}/speech.wav`, Buffer.from(sp.b64, 'base64'));
   console.log('speech', sp.duration);
   const poll = setInterval(async () => { try { const p = await page.evaluate(() => window.__rp); if (p != null) process.stdout.write(`\rrender ${(p * 100).toFixed(0)}%  `); } catch {} }, 3000);
+  if (process.env.SYNC === '1') {
+    const r = await page.evaluate(() => window.renderSynced());
+    clearInterval(poll);
+    if (!r.ok) { console.log('SYNC FAILED', JSON.stringify(r)); process.exit(2); }
+    const { b64, ...rest } = r;
+    fs.writeFileSync(`${OUT}/synced.mp4`, Buffer.from(b64, 'base64'));
+    fs.writeFileSync(`${OUT}/synced.json`, JSON.stringify(rest, null, 1));
+    console.log('synced', JSON.stringify({ notes: r.notes, source: r.source, verified: r.verified, confidence: r.confidence, patches: r.plan.patches, missing: r.plan.missing, layers: r.layerIds }));
+    await browser.close(); return;
+  }
   const r = await page.evaluate((o) => window.render(o), { withMusic: process.env.MUSIC === '1', ducking: process.env.MUSIC === '1' ? { enabled: true, depth: 0.7, attackSec: 0.1, releaseSec: 0.4 } : undefined });
   clearInterval(poll);
   if (!r.ok) { console.log('\nRENDER FAILED', JSON.stringify(r)); process.exit(2); }
