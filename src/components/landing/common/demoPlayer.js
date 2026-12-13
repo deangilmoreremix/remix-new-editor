@@ -42,6 +42,23 @@ export function promoFor(slug) {
   return { name: p.name, seconds: p.seconds, mp4: p.src, poster: p.poster, captions: p.captions };
 }
 
+/**
+ * The Personalization chapter of the platform tour (0:30 to 3:31), for the demo detail views.
+ * The captions file covers the whole tour, so its cue times stay valid for the chapter.
+ */
+export function personalizeTourFor() {
+  const p = PROMOS.platform;
+  const c = p?.chapters?.personalization;
+  if (!p || !c) return null;
+  return {
+    name: 'How personalizing a demo works',
+    seconds: c.end - c.start,
+    mp4: `${p.src}#t=${c.start},${c.end}`,
+    poster: p.poster,
+    captions: p.captions,
+  };
+}
+
 const PLAY_ICON ='<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 
 /**

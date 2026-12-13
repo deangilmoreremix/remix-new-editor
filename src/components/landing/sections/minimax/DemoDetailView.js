@@ -12,6 +12,7 @@ import { MINIMAX_MODEL, formatDuration, ratioToNumber, loadDemoPrompt as loadMin
 import { createMediaFrame } from './mediaFrame.js';
 import { createStyleLink, createPersonalizeButton, escapeHtml, injectMinimaxStyles, getRegisteredDemos } from './ui.js';
 import { pickRelatedDemos } from './relatedDemos.js';
+import { createDemoPlayer, personalizeTourFor, formatDuration as formatTourDuration } from '../../common/demoPlayer.js';
 
 const FOCUSABLE = ['a[href]', 'button:not([disabled])', 'textarea', 'input', 'select', '[tabindex]:not([tabindex="-1"])'].join(',');
 const RASTER_POSTER = /\.(jpe?g|png|webp|avif|gif)(\?|#|$)/i;
@@ -82,11 +83,14 @@ export function openDemoDetail(demo, trigger, options = {}) {
 
   const previouslyFocused = trigger || document.activeElement;
   let frame = null;
+  let howTo = null;
   let closed = false;
   let current = { demo, options };
   let renderToken = 0;
 
   const cleanupFrame = () => {
+    howTo?.stop?.();
+    howTo = null;
     if (!frame) return;
     frame.cleanup?.();
     frame.remove();
@@ -102,6 +106,7 @@ export function openDemoDetail(demo, trigger, options = {}) {
     cleanupFrame();
 
     const related = pickRelatedDemos(d, getRegisteredDemos());
+    const tour = personalizeTourFor();
     const ratio = ratioToNumber(d.aspectRatio);
     const tags = (d.tags || []).slice(0, 4);
     overlay.setAttribute('aria-labelledby', `mmx-detail-title-${d.slug}`);
@@ -151,6 +156,11 @@ export function openDemoDetail(demo, trigger, options = {}) {
                     </button>`).join('')}</div>`
                 : '<p class="mt-4 text-sm text-white/50">No related demos yet.</p>'}
             </div>
+            ${tour ? `<div class="mt-6 rounded-3xl border border-white/10 bg-white/[0.02] p-5" data-mmx-howto-card>
+              <h3 id="mmx-detail-howto-title" class="text-sm font-semibold uppercase tracking-[0.25em] text-white/50">How personalizing works</h3>
+              <p class="mt-2 text-xs leading-5 text-white/55">Find a business, add its logo and name, compare, and download. ${escapeHtml(formatTourDuration(tour.seconds))}, with captions.</p>
+              <div data-mmx-howto class="mt-4 overflow-hidden rounded-2xl"></div>
+            </div>` : ''}
           </aside>
         </div>
       </main>`;
@@ -159,6 +169,13 @@ export function openDemoDetail(demo, trigger, options = {}) {
     const host = overlay.querySelector('[data-mmx-detail-player]');
     frame = createMediaFrame(d, { mode: 'inview', priority: true, ariaLabel: `${d.title} preview`, className: 'absolute inset-0 h-full w-full', objectFit: 'contain' });
     host.appendChild(frame);
+
+    // The Personalization chapter of the platform tour; nothing downloads until it is played.
+    const howToHost = overlay.querySelector('[data-mmx-howto]');
+    if (howToHost && tour) {
+      howTo = createDemoPlayer({ label: tour.name, poster: tour.poster, src: tour.mp4, captions: tour.captions });
+      howToHost.appendChild(howTo);
+    }
 
     // Create This Style + Personalize This Demo (the same buttons the card and View Prompt use).
     const actions = overlay.querySelector('[data-mmx-detail-actions]');

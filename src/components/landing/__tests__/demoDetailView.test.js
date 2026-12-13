@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createViewPromptButton } from '../sections/minimax/ui.js';
 import { pickRelatedDemos } from '../sections/minimax/relatedDemos.js';
+import { personalizeTourFor } from '../common/demoPlayer.js';
 
 afterEach(() => {
   // Close a view a test left open, so its page lock is released before the next test starts.
@@ -135,5 +136,27 @@ describe('clicking a demo video opens the detail view', () => {
     card.querySelector('.poster').click();
     await new Promise((r) => setTimeout(r, 30));
     expect(detail()).toBeNull();
+  });
+});
+
+describe('personalizing walkthrough in the detail view', () => {
+  it('points at the Personalization chapter of the platform tour, with its captions', () => {
+    const tour = personalizeTourFor();
+    expect(tour.mp4).toBe('/promo-videos/smartvideo-platform-tour.mp4#t=30,211');
+    expect(tour.captions).toBe('/promo-videos/smartvideo-platform-tour.vtt');
+    expect(tour.seconds).toBe(181);
+  });
+
+  it('shows a click-to-play player that downloads nothing until it is played', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-howto-card]');
+    expect(card.textContent).toContain('How personalizing works');
+    expect(card.textContent).toContain('3:01');
+    expect(card.querySelector('[data-demo-player] video')).toBeNull();
+    card.querySelector('[data-demo-player] button').click();
+    const video = card.querySelector('video');
+    expect(video.getAttribute('src')).toContain('#t=30,211');
+    expect(video.querySelector('track[kind="captions"]')).not.toBeNull();
   });
 });
