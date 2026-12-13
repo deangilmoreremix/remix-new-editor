@@ -1,0 +1,101 @@
+{
+ "summary": {
+  "clips": 10,
+  "closestScriptIsOwn": 10,
+  "nameHeardFuzzy": 9,
+  "businessHeardFuzzy": 10,
+  "note": "ASR = Whisper-small; fuzzy = edit distance <= 25% of phrase length"
+ },
+ "out": [
+  {
+   "id": "r001",
+   "ownWer": 0.11,
+   "nextBestWer": 0.47,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Sarah, this video is for Maple Dental, we have 10% off your first visit, book online today."
+  },
+  {
+   "id": "r002",
+   "ownWer": 0,
+   "nextBestWer": 0.47,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Marcus, this video is for Harbor Fitness, we have a free quote this week, call us now."
+  },
+  {
+   "id": "r003",
+   "ownWer": 0,
+   "nextBestWer": 0.58,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Priya, this video is for Sunrise Yoga, we have two for one on Fridays, visit us this week."
+  },
+  {
+   "id": "r004",
+   "ownWer": 0.11,
+   "nextBestWer": 0.61,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Diego, this video is for Summit Plumbing, we have a free check up for new customers, reserve your spot."
+  },
+  {
+   "id": "r005",
+   "ownWer": 0.16,
+   "nextBestWer": 0.58,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Hannah, this video is for Boo Lake Veterinary, we have 15% off all services. Claim your offer."
+  },
+  {
+   "id": "r006",
+   "ownWer": 0,
+   "nextBestWer": 0.53,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Omar, this video is for Cedar Auto Repair. We have free delivery on your first order. Message us today."
+  },
+  {
+   "id": "r007",
+   "ownWer": 0.18,
+   "nextBestWer": 0.65,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "High Lena, this video is for Golden Gate Bakery, we have a complimentary consultation, Tkeju will a visit."
+  },
+  {
+   "id": "r008",
+   "ownWer": 0,
+   "nextBestWer": 0.55,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Tyler, this video is for Redwood Law Office. We have half price setup this month, order today."
+  },
+  {
+   "id": "r009",
+   "ownWer": 0.12,
+   "nextBestWer": 0.47,
+   "closestIsOwn": true,
+   "nameFuzzy": false,
+   "bizFuzzy": true,
+   "heard": "Hi Asia, this video is for Willow Forest, we have a free trial class. Book online today."
+  },
+  {
+   "id": "r010",
+   "ownWer": 0.11,
+   "nextBestWer": 0.5,
+   "closestIsOwn": true,
+   "nameFuzzy": true,
+   "bizFuzzy": true,
+   "heard": "Hi Victor, this video is for Iron Anchor Roofing, we have 20% off for neighbors, call us now."
+  }
+ ]
+}

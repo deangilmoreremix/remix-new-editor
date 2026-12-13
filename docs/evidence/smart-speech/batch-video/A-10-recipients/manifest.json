@@ -1,0 +1,842 @@
+{
+  "manifestVersion": 1,
+  "batchId": "batch-mxlxc88m",
+  "createdAt": "2026-12-13T14:13:34.775Z",
+  "exportedAt": "2026-12-13T14:25:28.517Z",
+  "note": "One MP4 per recipient, made in the browser with a free local voice. Spoken text and recipient fields are the data you supplied.",
+  "config": {
+    "provider": "piper",
+    "voice": "en_US-lessac-medium",
+    "language": "en",
+    "speed": 1,
+    "script": "Hi {{firstName}}, this video is for {{businessName}}. We have {{offer}}. {{callToAction}}.",
+    "visual": {
+      "businessName": "{{businessName}}",
+      "offer": "{{offer}}",
+      "cta": "{{callToAction}}",
+      "headline": "{{firstName}}, welcome"
+    },
+    "startSec": 0.3
+  },
+  "summary": {
+    "state": "finished",
+    "total": 10,
+    "done": 10,
+    "failed": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "duplicate": 0,
+    "madeThisSession": 0,
+    "wallMs": 0,
+    "avgVideoMs": null,
+    "avgRenderMs": null,
+    "avgSpeechMs": null,
+    "speechCacheHits": 0,
+    "speechCacheMisses": 0,
+    "speechCacheHitRate": null,
+    "peakHeapMB": null
+  },
+  "items": [
+    {
+      "recipientId": "r001",
+      "label": "Maple Dental",
+      "email": "sarah0@example.test",
+      "status": "done",
+      "file": "r001__Maple_Dental.mp4",
+      "bytes": 217498,
+      "sha256": "46ffe3d255600f6e29070999d8e6d95f3a5f5c9fdc982227a595c800ba78ffb8",
+      "spokenText": "Hi Sarah, this video is for Maple Dental. We have ten percent off your first visit. Book online today.",
+      "onScreen": {
+        "businessName": "Maple Dental",
+        "headline": "Sarah, welcome",
+        "offer": "ten percent off your first visit",
+        "cta": "Book online today"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "cab5f18b1ef72c5dbaa4f41a67027fbee3324b8dd72da5424617392178b68b15",
+      "speechCacheHit": false,
+      "speechSec": 5.93,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.25,
+        "plannedSec": 6.23,
+        "outputRms": 0.0764,
+        "outputPeak": 0.611,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.23 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.25 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.25 s vs 6.23 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.017 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.076, peak 0.61."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 11203,
+        "render": 8407,
+        "verify": 331,
+        "total": 19950
+      },
+      "warnings": [
+        "The video was lengthened by 1.2 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r002",
+      "label": "Harbor Fitness",
+      "email": "marcus1@example.test",
+      "status": "done",
+      "file": "r002__Harbor_Fitness.mp4",
+      "bytes": 198843,
+      "sha256": "6c148d9c96ea3b5722dc2ca0cc3e48bf3fa9a44532eefb55614b447de1cbe8b6",
+      "spokenText": "Hi Marcus, this video is for Harbor Fitness. We have a free quote this week. Call us now.",
+      "onScreen": {
+        "businessName": "Harbor Fitness",
+        "headline": "Marcus, welcome",
+        "offer": "a free quote this week",
+        "cta": "Call us now"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "d6c8d3e9f2a6f5ab3b6cec9d95b980df9cfee50cca2f849a60f52081290df150",
+      "speechCacheHit": false,
+      "speechSec": 5.14,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 5.48,
+        "plannedSec": 5.47,
+        "outputRms": 0.0744,
+        "outputPeak": 0.608,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 5.47 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 5.48 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "5.48 s vs 5.47 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.016 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.074, peak 0.61."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3380,
+        "render": 5560,
+        "verify": 85,
+        "total": 9044
+      },
+      "warnings": [
+        "The video was lengthened by 0.4 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r003",
+      "label": "Sunrise Yoga",
+      "email": "priya2@example.test",
+      "status": "done",
+      "file": "r003__Sunrise_Yoga.mp4",
+      "bytes": 209372,
+      "sha256": "2321c6e184c7e8527e2893e9f492bc84e96d31be0855d5aec07a31aac387c9cd",
+      "spokenText": "Hi Priya, this video is for Sunrise Yoga. We have two for one on Fridays. Visit us this week.",
+      "onScreen": {
+        "businessName": "Sunrise Yoga",
+        "headline": "Priya, welcome",
+        "offer": "two for one on Fridays",
+        "cta": "Visit us this week"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "2ea055350c44202e72132231e815126ddc91860f9cc1a1d73944d377ce04bb4b",
+      "speechCacheHit": false,
+      "speechSec": 5.74,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.08,
+        "plannedSec": 6.07,
+        "outputRms": 0.0778,
+        "outputPeak": 0.534,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.07 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.08 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.08 s vs 6.07 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.013 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.078, peak 0.53."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3600,
+        "render": 5839,
+        "verify": 60,
+        "total": 9514
+      },
+      "warnings": [
+        "The video was lengthened by 1.0 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r004",
+      "label": "Summit Plumbing",
+      "email": "diego3@example.test",
+      "status": "done",
+      "file": "r004__Summit_Plumbing.mp4",
+      "bytes": 222291,
+      "sha256": "e0b3b95ec263abc627b273efe5b43e8e4c3c305ef13fc80d65a175e1de639060",
+      "spokenText": "Hi Diego, this video is for Summit Plumbing. We have a free checkup for new customers. Reserve your spot.",
+      "onScreen": {
+        "businessName": "Summit Plumbing",
+        "headline": "Diego, welcome",
+        "offer": "a free checkup for new customers",
+        "cta": "Reserve your spot"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "072cc2a5c0401d787918c8cbd7d8ed8849e3dd7bbd97d79917182d2b4b39b971",
+      "speechCacheHit": false,
+      "speechSec": 6.19,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.51,
+        "plannedSec": 6.5,
+        "outputRms": 0.0818,
+        "outputPeak": 0.589,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.50 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.51 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.51 s vs 6.50 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.007 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.082, peak 0.59."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3300,
+        "render": 5962,
+        "verify": 47,
+        "total": 9320
+      },
+      "warnings": [
+        "The video was lengthened by 1.5 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r005",
+      "label": "Blue Lake Veterinary",
+      "email": "hannah4@example.test",
+      "status": "done",
+      "file": "r005__Blue_Lake_Veterinary.mp4",
+      "bytes": 230624,
+      "sha256": "e283de5cfd4de5ecbfb0fd18dd97c0d6456b71d0ef60ddd09341ca4a477affc4",
+      "spokenText": "Hi Hannah, this video is for Blue Lake Veterinary. We have fifteen percent off all services. Claim your offer.",
+      "onScreen": {
+        "businessName": "Blue Lake Veterinary",
+        "headline": "Hannah, welcome",
+        "offer": "fifteen percent off all services",
+        "cta": "Claim your offer"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "49594867e4c43b95b2da0377b8cc0ac6775943e75e4c938446376b8f5fb68d2a",
+      "speechCacheHit": false,
+      "speechSec": 6.25,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.57,
+        "plannedSec": 6.57,
+        "outputRms": 0.0813,
+        "outputPeak": 0.693,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.57 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.57 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.57 s vs 6.57 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.004 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.081, peak 0.69."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3590,
+        "render": 6259,
+        "verify": 50,
+        "total": 9907
+      },
+      "warnings": [
+        "The video was lengthened by 1.5 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r006",
+      "label": "Cedar Auto Repair",
+      "email": "omar5@example.test",
+      "status": "done",
+      "file": "r006__Cedar_Auto_Repair.mp4",
+      "bytes": 238974,
+      "sha256": "bc5ca6aa08edf8f9a45b994164c06f08ee5ab9b6ef3d9106e4e30689884ecd89",
+      "spokenText": "Hi Omar, this video is for Cedar Auto Repair. We have free delivery on your first order. Message us today.",
+      "onScreen": {
+        "businessName": "Cedar Auto Repair",
+        "headline": "Omar, welcome",
+        "offer": "free delivery on your first order",
+        "cta": "Message us today"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "e775188c38671d4c4f368322e4868e0db1f3ad2c93b058677f27ea760b06694c",
+      "speechCacheHit": false,
+      "speechSec": 6.42,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.74,
+        "plannedSec": 6.73,
+        "outputRms": 0.086,
+        "outputPeak": 0.564,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.73 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.74 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.74 s vs 6.73 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.008 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.086, peak 0.56."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3573,
+        "render": 6186,
+        "verify": 54,
+        "total": 9822
+      },
+      "warnings": [
+        "The video was lengthened by 1.7 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r007",
+      "label": "Golden Gate Bakery",
+      "email": "lena6@example.test",
+      "status": "done",
+      "file": "r007__Golden_Gate_Bakery.mp4",
+      "bytes": 241186,
+      "sha256": "ba383809597cdc313e2f5c9b21118f721e87551a1f6cc4ffae1790d0364e26cf",
+      "spokenText": "Hi Lena, this video is for Golden Gate Bakery. We have a complimentary consultation. Schedule a visit.",
+      "onScreen": {
+        "businessName": "Golden Gate Bakery",
+        "headline": "Lena, welcome",
+        "offer": "a complimentary consultation",
+        "cta": "Schedule a visit"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "63d2542f867359ee2f02e48331039c9f01f413a4db6833e00e7f16d837f4a11c",
+      "speechCacheHit": false,
+      "speechSec": 6.37,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.72,
+        "plannedSec": 6.7,
+        "outputRms": 0.0876,
+        "outputPeak": 0.582,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.70 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.72 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.72 s vs 6.70 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.020 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.088, peak 0.58."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3371,
+        "render": 6191,
+        "verify": 58,
+        "total": 9625
+      },
+      "warnings": [
+        "The video was lengthened by 1.7 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r008",
+      "label": "Redwood Law Office",
+      "email": "tyler7@example.test",
+      "status": "done",
+      "file": "r008__Redwood_Law_Office.mp4",
+      "bytes": 210908,
+      "sha256": "972f50aa6304b3cd2b24473b17243f3c3ddb81e496c5f4b5ec2216d163a9eb56",
+      "spokenText": "Hi Tyler, this video is for Redwood Law Office. We have half price setup this month. Order today.",
+      "onScreen": {
+        "businessName": "Redwood Law Office",
+        "headline": "Tyler, welcome",
+        "offer": "half price setup this month",
+        "cta": "Order today"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "d1b6b923afe20e2b9aba0bc729ec14ea2247539b99a7db61d4ff841dc85b4b98",
+      "speechCacheHit": false,
+      "speechSec": 5.69,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.02,
+        "plannedSec": 6,
+        "outputRms": 0.0803,
+        "outputPeak": 0.59,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.00 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.02 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.02 s vs 6.00 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.016 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.080, peak 0.59."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3444,
+        "render": 5511,
+        "verify": 61,
+        "total": 9026
+      },
+      "warnings": [
+        "The video was lengthened by 1.0 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r009",
+      "label": "Willow Florist",
+      "email": "aisha8@example.test",
+      "status": "done",
+      "file": "r009__Willow_Florist.mp4",
+      "bytes": 208472,
+      "sha256": "a21f64b05bf074a56a3d0d09fa079a1797718f5a765908ed81c55dcb82db059b",
+      "spokenText": "Hi Aisha, this video is for Willow Florist. We have a free trial class. Book online today.",
+      "onScreen": {
+        "businessName": "Willow Florist",
+        "headline": "Aisha, welcome",
+        "offer": "a free trial class",
+        "cta": "Book online today"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "51e0ec5c56daa2c891417ec498793004af32a8086261bc7d5e56e77ed8d922ba",
+      "speechCacheHit": false,
+      "speechSec": 5.5,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 5.85,
+        "plannedSec": 5.83,
+        "outputRms": 0.0806,
+        "outputPeak": 0.621,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 5.83 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 5.85 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "5.85 s vs 5.83 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.012 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.081, peak 0.62."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3207,
+        "render": 5846,
+        "verify": 162,
+        "total": 9226
+      },
+      "warnings": [
+        "The video was lengthened by 0.8 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    },
+    {
+      "recipientId": "r010",
+      "label": "Iron Anchor Roofing",
+      "email": "victor9@example.test",
+      "status": "done",
+      "file": "r010__Iron_Anchor_Roofing.mp4",
+      "bytes": 214431,
+      "sha256": "31d6fb0f21e5a0823c502a8bcc34447f58614d8ab3d66117e673e5eca7b73cce",
+      "spokenText": "Hi Victor, this video is for Iron Anchor Roofing. We have twenty percent off for neighbors. Call us now.",
+      "onScreen": {
+        "businessName": "Iron Anchor Roofing",
+        "headline": "Victor, welcome",
+        "offer": "twenty percent off for neighbors",
+        "cta": "Call us now"
+      },
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "speed": 1,
+      "modelRevision": "piper-voices@main(unpinned)+vits-web@vendored",
+      "speechKey": "5212f1cadf1eff2d2e6cd8e16629e0266baaf146340e8d2082d488804e4389af",
+      "speechCacheHit": false,
+      "speechSec": 5.84,
+      "timing": {
+        "source": "estimated",
+        "verified": false
+      },
+      "output": {
+        "hasVideo": true,
+        "hasAudio": true,
+        "videoCodec": "avc",
+        "audioCodec": "aac",
+        "durationSec": 6.19,
+        "plannedSec": 6.17,
+        "outputRms": 0.083,
+        "outputPeak": 0.592,
+        "checks": [
+          {
+            "id": "silent",
+            "status": "not-checked",
+            "detail": "No audio was given to check."
+          },
+          {
+            "id": "videoStream",
+            "status": "pass",
+            "detail": "avc, 6.17 s."
+          },
+          {
+            "id": "audioStream",
+            "status": "pass",
+            "detail": "aac, 6.19 s."
+          },
+          {
+            "id": "duration",
+            "status": "pass",
+            "detail": "6.19 s vs 6.17 s."
+          },
+          {
+            "id": "drift",
+            "status": "pass",
+            "detail": "0.020 s apart."
+          },
+          {
+            "id": "outputAudible",
+            "status": "pass",
+            "detail": "Audio in the finished file: level 0.083, peak 0.59."
+          }
+        ]
+      },
+      "ms": {
+        "speech": 3792,
+        "render": 7152,
+        "verify": 283,
+        "total": 11241
+      },
+      "warnings": [
+        "The video was lengthened by 1.1 s to fit the line.",
+        "Word timing is estimated, so captions and on-screen timing were not synchronised to the speech."
+      ]
+    }
+  ]
+}

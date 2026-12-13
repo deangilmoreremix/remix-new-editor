@@ -166,3 +166,31 @@ set('ENG', 'Piper: personalized speech', CN, { src: 'agent/smartSpeech.js', rem:
 set('ENG', 'Piper: previews', CN, { src: 'smartSpeechModal.js preview', ui: 'Preview button', ev: PEV, rem: 'Preview exercised with Arabic.' });
 set('ENG', 'Piper: regional accents', CN, { src: 'agent/piperVoices.js', rem: 'Locales (en-GB, es-MX, pt-BR...) are listed in voice labels; not offered as a separate accent filter.' });
 set('LANG', 'Arabic', CN, { src: 'Piper ar_JO voices', ev: PEV, rem: 'Speech generated and an MP4 exported (Whisper 0.86). Translation en->ar fails quality; captions/RTL not verified in an export.' });
+
+// Batch personalized MP4 videos (BatchVideoPanel, localAI/batch/*): real Chromium runs, evidence under docs/evidence/smart-speech/batch-video
+const BV = 'docs/evidence/smart-speech/batch-video';
+const BVS = 'guided/BatchVideoPanel.tsx, localAI/batch/personalizedVideoBatch.ts, videoBatchRun.ts', BVT = 'batchPersonalizedVideo.test.ts', BVE = 'docs/evidence/smart-speech/batch-video/A-10-recipients, B-interrupt-resume, C-benchmark-100';
+set('BAT', 'CSV paste', IV, { src: BVS, ui: 'Batch personalized MP4 videos > CSV tab', tests: BVT, ev: BVE });
+set('BAT', 'CSV upload', CN, { src: 'localAI/batch/csvSafe.ts readCsvFile', ui: 'Choose CSV file', tests: BVT, rem: 'Parser unit-tested (BOM, quotes, limits, formula cells); the file chooser was not driven in a browser.' });
+set('BAT', 'Saved client selection', CN, { src: 'localAI/batch/recipients.ts recipientsFromProfiles', ui: 'Saved clients tab', tests: BVT, rem: 'Unit-tested; not driven in a browser.' });
+set('BAT', 'Discovered business selection', CN, { src: 'recipients.ts recipientsFromProfiles', ui: 'This business tab', tests: BVT, rem: 'Unit-tested; not driven in a browser.' });
+for (const l of ['Column-to-token mapping', 'Offer mapping', 'CTA mapping']) set('BAT', l, IV, { src: BVS, ui: 'Map columns', tests: BVT, ev: BVE });
+for (const l of ['Language mapping', 'Voice mapping', 'Pronunciation mapping']) set('BAT', l, CN, { src: 'recipients.ts autoMapColumns', ui: 'Map columns', tests: BVT, rem: 'Unit-tested; real runs used one English Piper voice and no per-recipient voice, language or pronunciation column.' });
+for (const l of ['Missing-token validation', 'Duplicate detection', 'Recipient preview']) set('BAT', l, CN, { src: 'recipients.ts checkRecipients', ui: 'Check list before approval', tests: BVT, rem: 'Unit-tested; real runs had complete, unique recipients (all rows ready).' });
+set('BAT', 'Batch preview', CN, { src: BVS, ui: 'Make a sample video', rem: 'Sample button not driven in a real run.' });
+set('BAT', 'Batch approval', IV, { src: BVS, ui: 'Approval box gates Start', ev: BVE });
+for (const l of ['Recipient-specific script', 'Recipient-specific speech', 'One MP4 per recipient']) set('BAT', l, IV, { src: BVS, ui: 'Start', tests: BVT, ev: BVE + ': 10 and 100 distinct MP4s, Whisper and OCR checked for 10' });
+set('BAT', 'Recipient-specific timing', CN, { src: 'personalizedVideoBatch.ts', ev: BVE, rem: 'Timing is estimated (labelled, never verified) for Piper; native timing only with the Head voice, not run in a batch.' });
+for (const l of ['Recipient-specific visual sync', 'Recipient-specific captions']) set('BAT', l, CN, { src: 'personalizedVideoBatch.ts', tests: BVT, rem: 'Only applied when timing is verified; unit-tested, not rendered in a real batch.' });
+set('BAT', 'Recipient-specific audio mix', CN, { src: 'personalizedVideoBatch.ts', rem: 'Speech track replaced per recipient; ducking not measured in a batch.' });
+set('BAT', 'Multiple languages per recipient', CN, { src: 'personalizedVideoBatch.ts', tests: BVT, rem: 'Language column unit-tested; real runs English only.' });
+for (const l of ['Batch progress', 'Per-recipient progress']) set('BAT', l, IV, { src: BVS, ui: 'Summary and job list', ev: BVE });
+for (const l of ['Per-recipient errors', 'Retry failed', 'Pause', 'Cancel']) set('BAT', l, CN, { src: BVS, ui: l, tests: BVT, rem: 'Unit-tested with fake renderers; not driven in a real browser.' });
+for (const l of ['Resume', 'IndexedDB checkpoints', 'Resume after browser restart', 'Reuse completed jobs']) set('BAT', l, IV, { src: 'videoBatchRun.ts', ui: 'Resume banner and button', tests: BVT, ev: BVE + ': browser closed mid-batch; 3 finished MP4s kept byte-identical, only 3 made after resume; two out-of-memory browser crashes in the 100 run resumed' });
+set('BAT', 'Speech cache with full key', CN, { src: 'localAI/batch/speechIsolationCache.ts', tests: BVT, ev: BVE, rem: 'Key (recipient, provider, model revision, voice, language, speed, pronunciation, text) unit-tested and recorded per recipient in the manifest; 0 hits in real runs because every recipient is distinct.' });
+set('BAT', 'Recipient-isolated cache', IV, { src: 'speechIsolationCache.ts', tests: BVT, ev: BVE + ': 100 distinct keys and spoken lines; no other recipient words in any of the 10 transcribed and OCR-read videos' });
+set('BAT', 'Shared analysis cache', CN, { src: 'personalizedVideoBatch.ts analyzeTemplate', tests: BVT, rem: 'Template analysed once per batch (unit-tested); not measured separately in the browser.' });
+for (const l of ['Individual downloads', 'ZIP or streaming download', 'Recipient-to-video manifest']) set('BAT', l, IV, { src: BVS + ', zipStore.ts', ui: 'Download MP4, Download ZIP, Manifest', tests: BVT, ev: BVE + ': ZIP streamed to a file handle and as a Blob, both pass unzip -t; manifest sha256 matches all 100 files' });
+set('BAT', 'Optional worker execution', 'NOT STARTED', { rem: 'Renders run on the page main thread, one at a time.' });
+set('BAT', '10 distinct verified MP4s', IV, { ev: BV + '/A-10-recipients: ffprobe, Whisper-small, OCR, isolation check', rem: 'Whisper heard 9 of 10 first names and 10 of 10 business names (fuzzy); every transcript was closest to its own script.' });
+set('BAT', '100-recipient benchmark', IV, { ev: BV + '/C-benchmark-100: 100 of 100 made, 0 failed, 18.6 min wall, 10.7 s per video (shared, memory-limited sandbox)', rem: 'Two browser out-of-memory crashes were resumed from the checkpoints; browser memory grew to about 7 GB.' });

@@ -1,0 +1,48 @@
+{
+ "before": [
+  {
+   "id": "r001",
+   "status": "done",
+   "text": "Maple Dental Done6.25s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r002",
+   "status": "done",
+   "text": "Harbor Fitness Done5.48s · 0.19 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r003",
+   "status": "done",
+   "text": "Sunrise Yoga Done6.19s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r004",
+   "status": "running",
+   "text": "Summit Plumbing Working · Speaking"
+  },
+  {
+   "id": "r005",
+   "status": "queued",
+   "text": "Blue Lake Veterinary Waiting"
+  },
+  {
+   "id": "r006",
+   "status": "queued",
+   "text": "Cedar Auto Repair Waiting"
+  }
+ ],
+ "snap": [
+  {
+   "id": "r001",
+   "text": "Maple Dental Done6.25s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r002",
+   "text": "Harbor Fitness Done5.48s · 0.19 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r003",
+   "text": "Sunrise Yoga Done6.19s · 0.21 MB · avc/aacDownload MP4"
+  }
+ ]
+}

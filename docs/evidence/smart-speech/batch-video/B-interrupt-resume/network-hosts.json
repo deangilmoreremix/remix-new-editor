@@ -1,0 +1,28 @@
+{
+ "part1": {
+  "hosts": [
+   "",
+   "127.0.0.1:5600",
+   "cdn.jsdelivr.net",
+   "cdn.muapi.ai",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "huggingface.co",
+   "us.aws.cdn.hf.co",
+   "www.remotion.pro"
+  ],
+  "paid": []
+ },
+ "part2": {
+  "hosts": [
+   "",
+   "127.0.0.1:5600",
+   "cdn.jsdelivr.net",
+   "cdn.muapi.ai",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "www.remotion.pro"
+  ],
+  "paid": []
+ }
+}

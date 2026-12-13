@@ -1,0 +1,1202 @@
+[
+ {
+  "id": "r001",
+  "bytes": 216881,
+  "dur": 6.25,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r002",
+  "bytes": 199292,
+  "dur": 5.48,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r003",
+  "bytes": 216732,
+  "dur": 6.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r004",
+  "bytes": 219765,
+  "dur": 6.49,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.8,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r005",
+  "bytes": 231851,
+  "dur": 6.57,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r006",
+  "bytes": 254918,
+  "dur": 6.87,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r007",
+  "bytes": 254422,
+  "dur": 6.87,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r008",
+  "bytes": 214908,
+  "dur": 6.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r009",
+  "bytes": 211936,
+  "dur": 6.02,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r010",
+  "bytes": 227926,
+  "dur": 6.57,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r011",
+  "bytes": 240394,
+  "dur": 6.72,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r012",
+  "bytes": 221280,
+  "dur": 6.31,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r013",
+  "bytes": 206905,
+  "dur": 5.91,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r014",
+  "bytes": 245143,
+  "dur": 6.72,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r015",
+  "bytes": 237944,
+  "dur": 6.74,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r016",
+  "bytes": 250005,
+  "dur": 6.81,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r017",
+  "bytes": 216519,
+  "dur": 6.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r018",
+  "bytes": 238423,
+  "dur": 6.68,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.8,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r019",
+  "bytes": 208467,
+  "dur": 5.97,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r020",
+  "bytes": 251957,
+  "dur": 6.78,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r021",
+  "bytes": 254620,
+  "dur": 6.81,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r022",
+  "bytes": 222333,
+  "dur": 6.44,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r023",
+  "bytes": 243527,
+  "dur": 7.17,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r024",
+  "bytes": 239375,
+  "dur": 7.04,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r025",
+  "bytes": 251014,
+  "dur": 7.51,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r026",
+  "bytes": 237252,
+  "dur": 7.04,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r027",
+  "bytes": 249768,
+  "dur": 7.4,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.6,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r028",
+  "bytes": 256585,
+  "dur": 6.91,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -23.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r029",
+  "bytes": 220010,
+  "dur": 6.44,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r030",
+  "bytes": 246510,
+  "dur": 7.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r031",
+  "bytes": 252376,
+  "dur": 7.47,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r032",
+  "bytes": 259518,
+  "dur": 6.85,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r033",
+  "bytes": 253680,
+  "dur": 7.57,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r034",
+  "bytes": 249928,
+  "dur": 7.4,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r035",
+  "bytes": 257101,
+  "dur": 7.62,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r036",
+  "bytes": 248043,
+  "dur": 7.34,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r037",
+  "bytes": 245398,
+  "dur": 7.25,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r038",
+  "bytes": 244129,
+  "dur": 7.17,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r039",
+  "bytes": 240828,
+  "dur": 6.68,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r040",
+  "bytes": 253468,
+  "dur": 6.81,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r041",
+  "bytes": 248509,
+  "dur": 7.34,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.8,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r042",
+  "bytes": 240377,
+  "dur": 6.63,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r043",
+  "bytes": 245766,
+  "dur": 7.21,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r044",
+  "bytes": 248931,
+  "dur": 7.34,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r045",
+  "bytes": 256898,
+  "dur": 7.74,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r046",
+  "bytes": 252294,
+  "dur": 7.51,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r047",
+  "bytes": 255562,
+  "dur": 7.64,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.6,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r048",
+  "bytes": 250435,
+  "dur": 7.45,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -23.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r049",
+  "bytes": 247183,
+  "dur": 7.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.6,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r050",
+  "bytes": 258499,
+  "dur": 7.79,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -20.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r051",
+  "bytes": 256981,
+  "dur": 7.7,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r052",
+  "bytes": 247126,
+  "dur": 7.17,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r053",
+  "bytes": 244709,
+  "dur": 7.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r054",
+  "bytes": 269400,
+  "dur": 8.15,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r055",
+  "bytes": 247951,
+  "dur": 7.47,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r056",
+  "bytes": 242489,
+  "dur": 7.17,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r057",
+  "bytes": 250557,
+  "dur": 7.47,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r058",
+  "bytes": 244576,
+  "dur": 7.21,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r059",
+  "bytes": 258153,
+  "dur": 6.93,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r060",
+  "bytes": 267737,
+  "dur": 8.11,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r061",
+  "bytes": 247601,
+  "dur": 7.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r062",
+  "bytes": 257633,
+  "dur": 6.87,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r063",
+  "bytes": 243409,
+  "dur": 7.15,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -23.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r064",
+  "bytes": 248218,
+  "dur": 7.45,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r065",
+  "bytes": 260107,
+  "dur": 7.79,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r066",
+  "bytes": 250124,
+  "dur": 7.47,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r067",
+  "bytes": 268380,
+  "dur": 8.15,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r068",
+  "bytes": 254774,
+  "dur": 7.62,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r069",
+  "bytes": 256734,
+  "dur": 6.81,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r070",
+  "bytes": 265806,
+  "dur": 8.09,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r071",
+  "bytes": 253117,
+  "dur": 7.45,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r072",
+  "bytes": 244821,
+  "dur": 7.15,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.6,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r073",
+  "bytes": 252633,
+  "dur": 7.55,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r074",
+  "bytes": 258382,
+  "dur": 7.79,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r075",
+  "bytes": 259376,
+  "dur": 7.81,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.8,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r076",
+  "bytes": 259101,
+  "dur": 7.74,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.6,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r077",
+  "bytes": 264594,
+  "dur": 8.04,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.8,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r078",
+  "bytes": 262914,
+  "dur": 7.94,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -23.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r079",
+  "bytes": 243435,
+  "dur": 7.1,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -20.8,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r080",
+  "bytes": 258020,
+  "dur": 7.85,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r081",
+  "bytes": 250524,
+  "dur": 7.45,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.0,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r082",
+  "bytes": 218690,
+  "dur": 6.49,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r083",
+  "bytes": 249972,
+  "dur": 7.34,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r084",
+  "bytes": 264224,
+  "dur": 8.0,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r085",
+  "bytes": 256936,
+  "dur": 7.7,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r086",
+  "bytes": 264169,
+  "dur": 7.94,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r087",
+  "bytes": 263363,
+  "dur": 7.91,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.3,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r088",
+  "bytes": 243603,
+  "dur": 7.15,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r089",
+  "bytes": 250462,
+  "dur": 6.98,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r090",
+  "bytes": 252735,
+  "dur": 7.57,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r091",
+  "bytes": 249834,
+  "dur": 7.34,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r092",
+  "bytes": 245678,
+  "dur": 7.08,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r093",
+  "bytes": 245360,
+  "dur": 7.21,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.9,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r094",
+  "bytes": 273542,
+  "dur": 8.28,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.6,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r095",
+  "bytes": 246771,
+  "dur": 7.27,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.4,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r096",
+  "bytes": 250092,
+  "dur": 7.45,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.2,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r097",
+  "bytes": 262838,
+  "dur": 8.0,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.8,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r098",
+  "bytes": 242928,
+  "dur": 7.17,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -22.1,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r099",
+  "bytes": 251726,
+  "dur": 6.78,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.7,
+  "shaMatchesManifest": true,
+  "ok": true
+ },
+ {
+  "id": "r100",
+  "bytes": 252375,
+  "dur": 7.47,
+  "codecs": {
+   "video": "h264",
+   "audio": "aac"
+  },
+  "meanVolDb": -21.5,
+  "shaMatchesManifest": true,
+  "ok": true
+ }
+]
