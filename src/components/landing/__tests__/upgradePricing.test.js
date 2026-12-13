@@ -29,4 +29,11 @@ describe('upgrade pricing', () => {
   it('every product lists features', () => {
     for (const p of UPGRADE_PRODUCTS) expect(p.features.flatMap((g) => g.items).length).toBeGreaterThan(2);
   });
+  it('every plan has a Stripe Payment Link, so no button says "Checkout opening soon"', () => {
+    for (const p of UPGRADE_PRODUCTS) {
+      for (const o of p.options) expect(o.checkoutUrl, `${p.id} / ${o.id}`).toMatch(/^https:\/\/buy\.stripe\.com\/\w+$/);
+    }
+    const urls = UPGRADE_PRODUCTS.flatMap((p) => p.options.map((o) => o.checkoutUrl));
+    expect(new Set(urls).size).toBe(urls.length);
+  });
 });

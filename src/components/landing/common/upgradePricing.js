@@ -7,8 +7,9 @@ const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
 
 const opt = (product, id, billing, label, price, period, extra = {}) => ({
   id, billing, label, price, period,
-  checkoutUrl: (env[`VITE_CHECKOUT_${product}_${id}`.toUpperCase().replace(/-/g, '_')] || extra.checkoutUrl || '').trim(),
   ...extra,
+  // A build-time VITE_CHECKOUT_<PRODUCT>_<OPTION> wins over the link written here.
+  checkoutUrl: (env[`VITE_CHECKOUT_${product}_${id}`.toUpperCase().replace(/-/g, '_')] || extra.checkoutUrl || '').trim(),
 });
 
 export const UPGRADE_PRODUCTS = [
@@ -17,7 +18,7 @@ export const UPGRADE_PRODUCTS = [
     slugs: ['smart-video-viral', 'go-ai-viral'],
     name: 'GO-Viral & Smart Video Viral',
     tagline: 'The viral prompt feed. One payment, yours to keep.',
-    options: [opt('GO_VIRAL', 'once', 'once', 'Lifetime access', 99, 'one time', { highlight: true })],
+    options: [opt('GO_VIRAL', 'once', 'once', 'Lifetime access', 99, 'one time', { highlight: true, checkoutUrl: 'https://buy.stripe.com/cNibJ0fBagiI9qdgeQ5Rm1n' })],
     features: [
       { group: 'Prompt library', items: ['The full viral prompt feed, searchable and filterable by category and model', 'Seedance video prompts behind videos that already work', 'Copy any prompt to use anywhere'] },
       { group: 'Send and personalize', items: ['One-click send of any prompt to the studio that can run it', 'Personalize any viral prompt for a client business'] },
@@ -29,8 +30,8 @@ export const UPGRADE_PRODUCTS = [
     name: 'SmartWarmupAI',
     tagline: 'Warm up your mailboxes and land in the inbox.',
     options: [
-      opt('SMART_WARMUP', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,049 a year vs monthly' }),
-      opt('SMART_WARMUP', 'monthly', 'monthly', 'Monthly', 129, '/month'),
+      opt('SMART_WARMUP', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,049 a year vs monthly', checkoutUrl: 'https://buy.stripe.com/9B69AS0Gg3vWdGtfaM5Rm1o' }),
+      opt('SMART_WARMUP', 'monthly', 'monthly', 'Monthly', 129, '/month', { checkoutUrl: 'https://buy.stripe.com/9B66oGagQ5E4fOBbYA5Rm1p' }),
     ],
     features: [
       { group: 'Warm-up', items: ['Automatic mailbox warm-up on autopilot', 'Connect your own mailboxes', 'Add-on to SmartVideo GO'] },
@@ -43,8 +44,8 @@ export const UPGRADE_PRODUCTS = [
     name: 'Video Outreach',
     tagline: 'Personalized prospecting videos, from list to send.',
     options: [
-      opt('VIDEO_OUTREACH', 'yearly', 'yearly', 'Yearly', 399, '/year', { highlight: true, blurb: 'Save $789 a year vs monthly' }),
-      opt('VIDEO_OUTREACH', 'monthly', 'monthly', 'Monthly', 99, '/month'),
+      opt('VIDEO_OUTREACH', 'yearly', 'yearly', 'Yearly', 399, '/year', { highlight: true, blurb: 'Save $789 a year vs monthly', checkoutUrl: 'https://buy.stripe.com/6oU9AS9cM3vW1XLaUw5Rm1q' }),
+      opt('VIDEO_OUTREACH', 'monthly', 'monthly', 'Monthly', 99, '/month', { checkoutUrl: 'https://buy.stripe.com/8x200iex6feE6e17Ik5Rm1r' }),
     ],
     features: [
       { group: 'Campaigns', items: ['Personalized video campaigns', 'One message with merge tags, one email per person', 'Import your list from a CSV'] },
@@ -57,8 +58,8 @@ export const UPGRADE_PRODUCTS = [
     name: 'SmartAgentSDR',
     tagline: 'Your AI sales rep, working your pipeline for you.',
     options: [
-      opt('SMART_AGENT_SDR', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,889 a year vs monthly' }),
-      opt('SMART_AGENT_SDR', 'monthly', 'monthly', 'Monthly', 199, '/month'),
+      opt('SMART_AGENT_SDR', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,889 a year vs monthly', checkoutUrl: 'https://buy.stripe.com/aFa6oGex64A09qd0fS5Rm1s' }),
+      opt('SMART_AGENT_SDR', 'monthly', 'monthly', 'Monthly', 199, '/month', { checkoutUrl: 'https://buy.stripe.com/28EbJ060AeaAbylaUw5Rm1t' }),
     ],
     features: [
       { group: 'Prospecting', items: ['Lead database and enrichment', 'Email and LinkedIn outreach sequences'] },
