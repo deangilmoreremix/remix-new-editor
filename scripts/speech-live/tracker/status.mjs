@@ -141,3 +141,6 @@ set('VAR', 'Unresolved tokens never spoken or rendered', CN, { src: 'speechQa.ts
 
 // Tests
 set('TST', 'Test A: free English narration MP4', IP, { ev: 'MP4 verified through a harness, not the real UI; network log clean', rem: 'Drive it through the real UI.' });
+
+// Real-window run
+set('TST', 'Test R — Browser testing', CN, { src: 'scratchpad harness modalrun.cjs (not in repo)', ev: 'docs/evidence/smart-speech/via-modal-run.txt, modal-real-click-qa.png, via-modal.mp4', rem: 'Real clicks on the real window and a real exported MP4 verified; not yet a committed Playwright spec, and the app page and its Download button are not driven.' });
