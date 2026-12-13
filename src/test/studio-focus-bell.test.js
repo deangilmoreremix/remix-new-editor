@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { mountStudioFocusBell } from '../components/studio/StudioFocusBell.js';
+import { mountStudioFocusBell, focusAnchorFor } from '../components/studio/StudioFocusBell.js';
 
 // A stand-in for the top bar's real bell (src/lib/notificationsBell.js): same label, hidden class and badge child.
 function fakeHeader({ signedIn = true, count = 0 } = {}) {
@@ -85,13 +85,46 @@ describe('mountStudioFocusBell', () => {
 describe('bell styles', () => {
   const css = fs.readFileSync(path.resolve(__dirname, '../styles/global.css'), 'utf8');
 
-  // visibility:hidden / display:none drop an element from the Tab order, so Tab from the Menu tab would skip the bell.
-  it('never hides the bell while the Menu tab is hovered or focused (it must stay in the Tab order)', () => {
+  // The bell must not move or hide when the Menu tab expands: a bell that slides away can leave the pointer, and one that
+  // is hidden drops out of the Tab order.
+  it('keeps the bell at one fixed spot clear of the expanded Menu tab', () => {
+    const base = css.match(/(?:^|\n)\.studio-focus-bell\s*\{([^}]*)\}/);
+    expect(base, 'base .studio-focus-bell rule').toBeTruthy();
+    expect(base[1]).toMatch(/left\s*:\s*76px/);
+    expect(base[1]).not.toMatch(/transition[^;]*\bleft\b/);
+  });
+
+  it('has no sibling rule that moves or hides the bell when the Menu tab is hovered or focused', () => {
     const rules = [...css.matchAll(/([^{}]*\.studio-focus-toggle[^{}]*~\s*\.studio-focus-bell[^{}]*)\{([^}]*)\}/g)];
-    expect(rules.length).toBeGreaterThan(0); // the overlap rule exists
-    for (const [, selector, body] of rules) {
-      expect(body, selector.trim()).not.toMatch(/visibility\s*:|display\s*:|opacity\s*:\s*0\b|pointer-events\s*:\s*none/);
-      expect(body, selector.trim()).toMatch(/left\s*:/); // it moves aside instead
-    }
+    expect(rules).toEqual([]);
+  });
+});
+
+describe('focusAnchorFor (where the center returns focus when it closes)', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+  // jsdom has no layout, so each button states whether it is on screen.
+  const shown = (el, on) => { el.checkVisibility = () => on; return el; };
+
+  it('returns the mirror when the top bar bell is hidden (full screen), so focus lands on a button that exists', () => {
+    const { header, real } = fakeHeader({ count: 1 });
+    const mirror = mountStudioFocusBell(header);
+    shown(real, false); shown(mirror, true);
+    expect(focusAnchorFor(real)).toBe(mirror);
+  });
+
+  it('returns the top bar bell when it is on screen (top bar showing)', () => {
+    const { header, real } = fakeHeader({ count: 1 });
+    const mirror = mountStudioFocusBell(header);
+    shown(real, true); shown(mirror, false);
+    expect(focusAnchorFor(real)).toBe(real);
+  });
+
+  it('keeps the opener when there is no mirror, or the mirror is hidden (signed out)', () => {
+    const { header, real } = fakeHeader({ signedIn: false });
+    expect(focusAnchorFor(real)).toBe(real); // no mirror mounted yet
+    const mirror = mountStudioFocusBell(header); // hidden while signed out
+    shown(real, false); shown(mirror, true);
+    expect(focusAnchorFor(real)).toBe(real);
+    expect(focusAnchorFor(null)).toBeNull();
   });
 });
