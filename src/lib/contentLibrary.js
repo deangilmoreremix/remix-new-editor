@@ -23,6 +23,8 @@ const pendingKey = (ownerId) => `${SAVED_KEY}:${ownerId}`;
 const deletedKey = (ownerId) => `sv_saved_deleted:${ownerId}`;
 // How long Content waits for this browser's pending account writes before it lists anyway (they carry on in the background).
 export const SYNC_WAIT_MS = 8000;
+// Postgres unique_violation: the account already has a saved row for that link.
+const UNIQUE_VIOLATION = '23505';
 // Saved URLs known to be in each account (filled when Content is listed), for isSavedToContent. Kept per account, so
 // another account, or a late write for one, never changes what the person signed in now sees.
 const knownByOwner = new Map();
@@ -165,7 +167,14 @@ async function sendSavedOnce(ownerId) {
     const fresh = queued.filter((i) => !present.has(i.url));
     if (fresh.length) {
       const { error: insertError } = await supabase.from('content_library').insert(fresh.map((i) => savedRow(i, ownerId)));
-      if (insertError) { console.error('Failed to save to Content:', insertError); ok = false; }
+      if (insertError?.code === UNIQUE_VIOLATION) {
+        // Another browser saved one of these links between the check and the insert (index content_library_saved_owner_url),
+        // which fails the whole batch: send them one at a time, counting "already saved" as saved.
+        for (const item of fresh) {
+          const { error: oneError } = await supabase.from('content_library').insert(savedRow(item, ownerId));
+          if (oneError && oneError.code !== UNIQUE_VIOLATION) { console.error('Failed to save to Content:', oneError); ok = false; }
+        }
+      } else if (insertError) { console.error('Failed to save to Content:', insertError); ok = false; }
     }
     if (ok) {
       queued.forEach((i) => accountUrls(ownerId).add(i.url));
