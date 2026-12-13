@@ -20,7 +20,7 @@ create table if not exists public.outreach_business_profiles (
   website text
     check (website is null or (website ~ '^https?://' and char_length(website) <= 2048)),
   depth text not null default 'quick'
-    check (depth in ('quick', 'deep', 'complete')),
+    check (depth in ('quick', 'deep', 'complete_profile')),
   profile jsonb not null
     check (jsonb_typeof(profile) = 'object' and pg_column_size(profile) < 524288),
   degraded text not null default ''

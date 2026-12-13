@@ -264,8 +264,15 @@ export function OutreachStudio() {
       if (!draft.syncId) draft.syncId = `c${Math.random().toString(36).slice(2, 12)}${Date.now().toString(36)}`.slice(0, 40);
       if (pull) {
         await cloud.pullProfiles(researchStore);
-        const got = await cloud.pullApprovals(draft.syncId, { research: draft.research, prospectPages: draft.prospectPages, revisions: draft.syncRevisions });
-        draft.research = got.research; draft.prospectPages = got.prospectPages; draft.syncRevisions = got.revisions;
+        // Edits made while the account answers must not be replaced by the older snapshot: if the draft changed during the request, merge again against the current draft.
+        let got = null;
+        for (let tries = 0; tries < 3; tries += 1) {
+          const sent = { research: draft.research, prospectPages: draft.prospectPages, revisions: draft.syncRevisions };
+          got = await cloud.pullApprovals(draft.syncId, sent);
+          if (draft.research === sent.research && draft.prospectPages === sent.prospectPages && draft.syncRevisions === sent.revisions) break;
+          got = null;
+        }
+        if (got) { draft.research = got.research; draft.prospectPages = got.prospectPages; draft.syncRevisions = got.revisions; }
       }
       await cloud.pushProfiles(researchStore);
       const r = await cloud.pushApprovals(draft.syncId, { research: draft.research, prospectPages: draft.prospectPages, revisions: draft.syncRevisions });

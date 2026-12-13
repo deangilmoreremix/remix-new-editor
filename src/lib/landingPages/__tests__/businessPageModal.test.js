@@ -93,3 +93,11 @@ describe('openBusinessPageModal', () => {
     m.close();
   });
 });
+
+describe('approval wording', () => {
+  it('shows the normalized testimonial quote, not [object Object]', () => {
+    const o = approvalOptions({ assets: [], testimonials: [{ value: { quote: 'Fast and tidy work.', permission: 'granted' } }, { value: 'Plain string quote' }] });
+    expect(o.quotes.map((q) => q.text)).toEqual(['Fast and tidy work.', 'Plain string quote']);
+    expect(o.quotes[0].permission).toBe('granted');
+  });
+});

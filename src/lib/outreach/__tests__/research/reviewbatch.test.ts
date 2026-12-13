@@ -28,19 +28,19 @@ afterEach(() => { registerTokenSource(null); document.body.replaceChildren() })
 
 describe('batch limits', () => {
   it('a quick read may take a whole list (free); deep and complete profile stay at 30', () => {
-    expect(batchLimit('quick')).toBe(QUICK_BATCH); expect(QUICK_BATCH).toBe(500)
+    expect(batchLimit('quick')).toBe(QUICK_BATCH); expect(QUICK_BATCH).toBe(50)
     expect(batchLimit('deep')).toBe(ENABLED_BATCH); expect(batchLimit('complete_profile')).toBe(ENABLED_BATCH)
   })
-  it('lets 120 websites start in one quick run, with a note that this size has not been timed', () => {
-    draft.contacts = Array.from({ length: 120 }, (_, i) => contact(String(i + 1), `https://site${i}.example`)) as never
+  it('lets 50 websites start in one quick run, with a note that this size has not been timed', () => {
+    draft.contacts = Array.from({ length: 50 }, (_, i) => contact(String(i + 1), `https://site${i}.example`)) as never
     redraw(); click($('[data-outreach-research-all]')); redraw()
     expect(($('[data-outreach-research-start]') as HTMLButtonElement).disabled).toBe(false)
-    expect($('[data-outreach-research-plan]').textContent).toMatch(/120 websites, a few at a time.*not been timed/)
+    expect($('[data-outreach-research-plan]').textContent).toMatch(/50 websites, a few at a time.*not been timed/)
   })
-  it('refuses 501 new websites even for a quick read', () => {
-    draft.contacts = Array.from({ length: 501 }, (_, i) => contact(String(i + 1), `https://site${i}.example`)) as never
+  it('refuses 51 new websites even for a quick read', () => {
+    draft.contacts = Array.from({ length: 51 }, (_, i) => contact(String(i + 1), `https://site${i}.example`)) as never
     redraw(); click($('[data-outreach-research-all]')); redraw()
-    expect(($('[data-outreach-research-start]') as HTMLButtonElement).disabled).toBe(true); expect($('[data-outreach-research-plan]').textContent).toMatch(/more than 500 new websites/)
+    expect(($('[data-outreach-research-start]') as HTMLButtonElement).disabled).toBe(true); expect($('[data-outreach-research-plan]').textContent).toMatch(/more than 50 new websites/)
   })
 })
 

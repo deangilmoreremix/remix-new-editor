@@ -59,7 +59,8 @@
     "Social window Media tab: reframe, trim, compress, subtitles, on-device Captions: generate & burn in, Audio adjustment, Animated text and image Background removal.",
     "Social window Batch tab: prepare many files in several shapes at once, with progress, cancel and retry.",
     "Social window Plan tab: schedule, drafts, calendar and Automatic publishing (with a custom YouTube thumbnail when it has a public link).",
-    "Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published."
+    "Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published.",
+    "Alerts bell in full screen: the Timeline runs full screen, which hides the top bar, so a small bell sits next to the Menu tab in the top-left corner. It shows your unread count and opens the notification center (alerts, filters, quiet hours and device settings). Click Menu to bring the top bar and its own bell back."
   ],
   "featureExplanations": [
     {
@@ -390,6 +391,13 @@
       "whyToUse": "Add polish quickly from ready-made animations, effects, looks and sounds.",
       "inputRequired": "None. Search is optional.",
       "restrictions": "Template videos and stock media need an internet connection, and AI generation needs a MuAPI key."
+    },
+    {
+      "feature": "Alerts bell in full screen",
+      "explanation": "The Timeline editor opens full screen, so the app's top bar, and the alerts bell in it, are hidden. A small bell now sits beside the Menu tab in the top-left corner (after it on a phone). It shows how many alerts are unread and opens the same notification center as the top bar's bell.\n\nFrom there you can read, archive and filter alerts, and open Settings for toasts, sound, vibration and do-not-disturb. The bell appears only while you are signed in and while the top bar is hidden; with the top bar showing, use its own bell.",
+      "whyToUse": "See new leads, hot prospects and finished jobs without leaving the editor.",
+      "inputRequired": "None. Sign in to see it.",
+      "restrictions": "It is hidden while you are signed out. Other full screen studios show the same bell."
     }
   ],
   "howToUse": "1. Open Timeline Editor from the side menu or go to #/timeline. 2. In the Project Manager, click New project, type a name in the Project name... box and open it. 3. Open the Edit tab. 4. Import or generate media into the media pool and drag clips onto tracks in the timeline. 5. Press Space to play and pause. Use the Left and Right arrows to step one frame. 6. Pick a tool from the sidebar (for example Blade Tool, B) to split clips, or use trim tools to adjust them. 7. Click a clip to change its properties, or right-click it for the clip menu.\n\n8. Optionally use Fill Gap, Extend, Music Tool or Mask Tool for AI help. 9. Open the Export tab and choose a Preset, Frame Rate and Aspect ratio. 10. Click Render and wait for the progress to finish, then download the MP4. 11. Optionally click Export FCPXML to continue in another editor. 12. To post the video, open the Publish tab, choose Social, click a video under Your exports and go through Write, Thumbnail, Destinations and Review & Publish. 13. To follow who watched, publish it in Share & Leads and open the Analytics tab.",

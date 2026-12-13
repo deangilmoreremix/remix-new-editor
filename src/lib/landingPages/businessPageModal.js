@@ -34,7 +34,7 @@ export function approvalOptions(profile) {
   const https = (a) => { const u = safeUrl(a.url || a.value?.url); return /^https:\/\//i.test(u || '') ? u : ''; };
   const pics = (profile?.assets || []).filter((a) => https(a)).slice(0, 24)
     .map((a, i) => ({ id: `pic${i}`, url: https(a), label: a.role || a.category || 'picture' }));
-  const quotes = (profile?.testimonials || []).map((t, i) => ({ id: `q${i}`, index: i, text: String(t.value?.text || t.value || '').slice(0, 160), permission: t.value?.permission || 'unknown' }))
+  const quotes = (profile?.testimonials || []).map((t, i) => ({ id: `q${i}`, index: i, text: String(t.value?.quote || t.value?.text || (typeof t.value === 'string' ? t.value : '') || '').slice(0, 160), permission: t.value?.permission || 'unknown' }))
     .filter((q) => q.text);
   return { pictures: pics, quotes };
 }
@@ -158,7 +158,9 @@ export function openBusinessPageModal({ zIndex = 2300, onCreated, client = creat
         if (!started.ok) throw new Error(started.error || 'The website could not be read.');
         const done = started.immediate ? { state: 'complete', body: started.immediate } : await client.follow(started.jobId, { signal: controller.signal });
         if (done.state !== 'complete') throw new Error(done.state === 'cancelled' ? 'Cancelled.' : 'The website could not be read. Try again in a moment.');
-        const { profile } = resultToProfile(done.body, { website: url, depth: 'quick', quick: null });
+        // The same best-effort enrichment the outreach runner uses: the name, contact details and services come from it, not from the pictures.
+        const quick = typeof client.enrich === 'function' ? await Promise.resolve().then(() => client.enrich(url, { signal: controller.signal })).catch(() => null) : null;
+        const { profile } = resultToProfile(done.body, { website: url, depth: 'quick', quick });
         state.profile = profile;
         store.set(key, { website: url, depth: 'quick', categories: [], fetchedAt: new Date().toISOString(), profile, degraded: '' });
         status.textContent = 'Done reading the website.';

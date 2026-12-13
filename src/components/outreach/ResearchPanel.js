@@ -30,8 +30,8 @@ import { contactFillProposals, applyProposal, undoProposal, applyBackground, app
 
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
 export const ENABLED_BATCH = 30;
-/** Quick scans are free and run a few at a time, so a whole list can be started at once (up to 500 new websites). A Deep or Complete profile scan uses paid worker time, so it stays at 30 until a larger run has been measured. */
-export const QUICK_BATCH = 500;
+/** Quick scans are free and run a few at a time, so a whole list can be started at once (up to 50 new websites at once; a longer list runs in several rounds). A Deep or Complete profile scan uses paid worker time, so it stays at 30 until a larger run has been measured. */
+export const QUICK_BATCH = 50; // the browser keeps 60 profiles (research/store.js), so a bigger run would lose the first ones before it finished
 export const batchLimit = (depth) => (depth === 'quick' ? QUICK_BATCH : ENABLED_BATCH);
 export const DEPTH_LABELS = Object.freeze({
   quick: ['Quick', 'Reads the home page and a few key pages in your browser’s own request. Fast.'],
