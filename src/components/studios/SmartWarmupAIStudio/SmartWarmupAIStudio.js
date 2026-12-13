@@ -2,6 +2,7 @@ import { routeHash } from '../../../lib/routeUrl.js';
 import { hasPaidAccess } from '../../../lib/clerkEntitlements.js';
 import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
 import { createStudioPromoButton } from '../../studio/studioPromoButton.js';
+import { createEditorBanner } from '../../../lib/thumbnails.js';
 
 // SmartWarmupAI shows its screen without Clerk and reacts when Clerk arrives (whenClerkReady below), so the first page load
 // shows it without waiting for Clerk (see appOpensBeforeClerk in lib/router.js, PR #460).
@@ -180,7 +181,7 @@ export function SmartWarmupAIStudio() {
   bar.append(features, createStudioPromoButton({ studioId: 'smartwarmupai' }) || '', createStudioVideoPagesButton({ studioId: 'smartwarmupai' }));
   const host = document.createElement('div');
   Object.assign(host.style, { position: 'relative', flex: '1 1 0%', minHeight: '0', height: '100%' });
-  container.append(bar, host);
+  container.append(createEditorBanner('smartwarmupai', 'SmartWarmupAI', 'Email warmup, cold outreach, unified inbox and CRM'), bar, host);
 
   const frames = {};
   let disposed = false;

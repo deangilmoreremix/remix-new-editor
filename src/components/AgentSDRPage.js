@@ -13,6 +13,7 @@
 //   - Signing in or buying later (Clerk listener, or closing the UpgradePrompt) moves them to the real app without a reload. When the
 //     workspace session ends, the frame asks this page for a new sign-in.
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 
 // The preview needs nothing from Clerk and the page follows Clerk when it arrives, so the first page load can show it without
 // waiting for Clerk (see appOpensBeforeClerk in lib/router.js, PR #460).
@@ -269,6 +270,8 @@ export function AgentSDRPage() {
   const container = document.createElement('div');
   container.className = 'w-full h-full flex flex-col overflow-hidden bg-app-bg';
   mountStudioChrome(container, { currentRoute: 'agentsdr' });
+  // The preview has its own h1 ("Leads"), so the banner's title is not a second one.
+  container.appendChild(demoteBannerHeading(createEditorBanner('agentsdr', 'SmartAgentSDR', 'AI sales development: leads, enrichment and outreach')));
 
   // Help: the rebranded AgentSDR documentation (apps/smartagentsdr-help, built to public/smartagentsdr-help), open to everyone.
   const helpBar = document.createElement('div');
