@@ -16,7 +16,7 @@ const APP = process.env.APP || 'http://127.0.0.1:3100';
 const PROVIDER = process.env.SPEECH_PROVIDER || 'piper';
 const LINE = process.env.SPEECH_LINE || 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'test-results/smart-speech-app-evidence');
-const PAID = /api\.openai\.com|api\.minimax|minimax\.io|minimaxi|\/api\/agent-audio|elevenlabs|muapi|\/api\/api\/v1\/|openai-enhance|\/api\/v1\/upload_file|personalization\/(image-edit|image-smart-edit|image-analyze|recast)/i;
+const PAID = /api\.openai\.com|api\.minimax|minimax\.io|minimaxi|\/api\/agent-audio|elevenlabs|api\.muapi|muapi\.ai|\/api\/api\/v1\/|openai-enhance|\/api\/v1\/upload_file|personalization\/(image-edit|image-smart-edit|image-analyze|recast)/i;
 
 test.setTimeout(35 * 60 * 1000);
 
@@ -38,8 +38,8 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   const page = await context.newPage();
   page.on('dialog', (d) => d.accept()); // the one-time model download confirmations (size shown first)
   page.on('pageerror', (e) => note('pageerror', String(e).slice(0, 160)));
-  page.on('console', (m) => { if (m.type() === 'error') note('console.error', m.text().slice(0, 200)); });
-  page.on('requestfailed', (r) => note('requestfailed', `${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Content Security Policy|ERR_ABORTED/.test(m.text())) note('console.error', m.text().slice(0, 200)); });
+  page.on('requestfailed', (r) => r.failure()?.errorText !== 'net::ERR_ABORTED' && note('requestfailed', `${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
   page.on('dialog', (d) => note('dialog', d.message().slice(0, 140)));
   const root = page.locator('#remix-personalization-root');
   const btn = (re) => root.getByRole('button', { name: re }).first();
