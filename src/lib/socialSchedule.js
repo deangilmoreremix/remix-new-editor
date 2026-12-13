@@ -162,7 +162,7 @@ export async function getScheduleAuthorization() {
 const TARGET_COLUMNS = [
   'id', 'post_id', 'platform', 'account_id', 'status', 'run_at', 'attempts', 'max_attempts', 'next_attempt_at',
   'error_code', 'last_error', 'post_url', 'result', 'published_at', 'created_at',
-  'scheduled_posts(media_url, thumbnail_url, title, caption, hashtags, time_zone, studio)',
+  'scheduled_posts(media_url, thumbnail_url, media_path, thumbnail_path, media_type, title, caption, hashtags, time_zone, studio, client_request_id)',
 ].join(', ');
 
 /** One destination row -> the row shape the Scheduler screens use (payload.title/caption, error, result.output.url). */
@@ -185,6 +185,9 @@ export function mapTargetRow(r) {
     error_code: r.error_code || null,
     media_url: parent.media_url || null,
     thumbnail_url: parent.thumbnail_url || null,
+    // A file the user uploaded lives in a private bucket: it has a path, not a link. Previews use getPreviewUrls().
+    has_stored_media: !!(parent.media_path || parent.thumbnail_path),
+    media_type: parent.media_type || 'video',
     time_zone: parent.time_zone || null,
     payload: { title: parent.title || undefined, caption: parent.caption || undefined, ...(r.payload || {}) },
     result,
@@ -204,6 +207,62 @@ export async function listScheduledPosts({ limit = 200 } = {}) {
   return (data || []).map(mapTargetRow);
 }
 
+// ------------------------------------------------------------------ queue actions (calendar + queue)
+// Every one goes through the Clerk-gated social-schedule function; the database re-checks ownership and status, so a post the
+// worker has already picked up can never be moved, edited or re-sent from the browser.
+
+/** Move a pending destination (drag and drop / edit time). A draft becomes scheduled. `runAt` is a Date. */
+export async function rescheduleScheduledPost(targetId, runAt) {
+  const err = validateScheduleTime(runAt);
+  if (err) throw new Error(err);
+  return callScheduleFunction({ action: 'reschedule', target_id: targetId, run_at: runAt.toISOString() });
+}
+
+/** Edit the publish fields (title, caption, privacy, ...) of a pending destination. A null value removes a field. */
+export async function updateScheduledPost(targetId, changes) {
+  return callScheduleFunction({ action: 'update', target_id: targetId, changes });
+}
+
+/** Make a pending destination due now; the shared worker sends it on its next run (about a minute). */
+export async function publishScheduledPostNow(targetId) {
+  return callScheduleFunction({ action: 'publish_now', target_id: targetId });
+}
+
+/** Retry a failure MuAPI definitely answered "no" to (throttled, down, low balance). Anything else is refused by the server. */
+export async function retryFailedPost(targetId) {
+  return callScheduleFunction({ action: 'retry_failed', target_id: targetId });
+}
+
+/** The failure codes retryFailedPost accepts (mirrors retry_failed_target in the database). */
+export const RETRYABLE_FAILURE_CODES = ['rate_limited', 'provider_unavailable', 'insufficient_credits'];
+
+/** Copy a destination into a new draft. The request id makes a double click return the same draft. */
+export async function duplicateScheduledPost(targetId, clientRequestId) {
+  return callScheduleFunction({ action: 'duplicate', target_id: targetId, client_request_id: clientRequestId || newClientRequestId() });
+}
+
+/**
+ * The owner checked the platform for a post whose outcome is unknown. `outcome` is 'published' or 'not_published'.
+ * 'not_published' turns it into a draft that can be scheduled again; nothing is ever re-sent automatically.
+ */
+export async function resolveUnknownPost(targetId, outcome, postUrl) {
+  return callScheduleFunction({ action: 'resolve_unknown', target_id: targetId, outcome, confirmed: true, post_url: postUrl || undefined });
+}
+
+/** Short-lived links to preview the owner's uploaded videos / thumbnails: { [targetId]: { media_url, thumbnail_url } }. */
+export async function getPreviewUrls(targetIds) {
+  const ids = (targetIds || []).filter(Boolean).slice(0, 100);
+  if (ids.length === 0) return {};
+  const { previews } = await callScheduleFunction({ action: 'preview_urls', target_ids: ids });
+  return previews || {};
+}
+
+/** { authorized, paused }: whether unattended publishing is allowed, and whether the global pause switch is on. */
+export async function getScheduleState() {
+  const { authorized, paused } = await callScheduleFunction({ action: 'status' });
+  return { authorized: !!authorized, paused: !!paused };
+}
+
 export const STATUS_LABELS = {
   scheduled: 'Scheduled',
   retry_scheduled: 'Retry scheduled',
@@ -218,5 +277,5 @@ export const STATUS_LABELS = {
   draft: 'Draft',
 };
 
-/** Statuses the owner may still cancel (the server enforces the same rule). */
-export const CANCELLABLE_STATUSES = ['scheduled', 'retry_scheduled', 'authorization_required'];
+/** Statuses the owner may still cancel (the server enforces the same rule). A draft is deleted the same way. */
+export const CANCELLABLE_STATUSES = ['draft', 'scheduled', 'retry_scheduled', 'authorization_required'];

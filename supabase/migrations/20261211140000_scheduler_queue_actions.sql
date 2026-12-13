@@ -7,6 +7,7 @@
 --   publish_scheduled_target_now  move a pending destination to "due now"
 --   duplicate_scheduled_post      copy a destination into a new DRAFT
 --   resolve_unknown_target        the owner checked the platform and says what happened
+--   retry_failed_target           retry a failure MuAPI definitely answered with "no" (throttled, down, low balance)
 --   cancel_scheduled_targets      (replaced) drafts can now be deleted too
 --
 -- Safe to apply while the scheduler is paused or running: every action takes the destination row lock, re-reads the status and
@@ -237,6 +238,40 @@ begin
   return jsonb_build_object('post_id', v_new_post, 'target_id', v_new_target, 'duplicate', false);
 end $$;
 
+-- ---------------------------------------------------------------- retry a CONFIRMED-not-sent failure
+-- Only failures where MuAPI itself answered "no" before anything was sent: it throttled us for good (rate_limited), was down
+-- (provider_unavailable) or the balance was too low (insufficient_credits). Those are the only codes the worker records after a
+-- definite HTTP answer without a request id, so clearing the send marker here cannot cause a double post. Anything else (a
+-- rejection, an unknown outcome) stays closed; the owner can copy it to a draft instead.
+create or replace function public.retry_failed_target(p_user text, p_target_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_row public.scheduled_post_targets%rowtype;
+  v_pending int;
+begin
+  if p_user is null or p_user = '' then raise exception 'owner required' using errcode = '42501'; end if;
+  select * into v_row from public.scheduled_post_targets where id = p_target_id and clerk_user_id = p_user for update;
+  if not found then raise exception 'not_found' using errcode = 'P0001'; end if;
+  if v_row.status <> 'failed' or v_row.request_id is not null or v_row.error_code is null
+     or v_row.error_code not in ('rate_limited', 'provider_unavailable', 'insufficient_credits') then
+    raise exception 'not_editable' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from public.social_schedule_keys where clerk_user_id = p_user and revoked_at is null) then
+    raise exception 'authorization_required' using errcode = 'P0001';
+  end if;
+  select count(*) into v_pending from public.scheduled_post_targets
+   where clerk_user_id = p_user and status in ('scheduled', 'retry_scheduled', 'processing', 'submitted');
+  if v_pending + 1 > 100 then raise exception 'pending_limit' using errcode = 'P0001'; end if;
+
+  update public.scheduled_post_targets
+     set status = 'scheduled', attempts = 0, submit_started_at = null, error_code = null, last_error = null, locked_until = null,
+         run_at = now() + interval '1 minute', next_attempt_at = now() + interval '1 minute', updated_at = now()
+   where id = p_target_id;
+  perform public.refresh_scheduled_post_time(v_row.post_id);
+  perform public.refresh_scheduled_post_status(v_row.post_id);
+  return public.scheduler_target_projection(p_target_id);
+end $$;
+
 -- ---------------------------------------------------------------- outcome unknown: the owner checked the platform
 -- 'published'      the post is there: record it as published (optionally with its link).
 -- 'not_published'  the post is NOT there and the owner confirms it (p_confirmed must be true): it becomes a DRAFT with the
@@ -359,6 +394,7 @@ revoke all on function public.update_scheduled_target(text, uuid, jsonb) from pu
 revoke all on function public.publish_scheduled_target_now(text, uuid) from public, anon, authenticated;
 revoke all on function public.duplicate_scheduled_post(text, uuid, text) from public, anon, authenticated;
 revoke all on function public.resolve_unknown_target(text, uuid, text, boolean, text) from public, anon, authenticated;
+revoke all on function public.retry_failed_target(text, uuid) from public, anon, authenticated;
 revoke all on function public.scheduled_media_in_use_elsewhere(text, uuid) from public, anon, authenticated;
 revoke all on function public.scheduled_preview_paths(text, uuid[]) from public, anon, authenticated;
 revoke all on function public.cancel_scheduled_targets(text, uuid, uuid) from public, anon, authenticated;
@@ -372,6 +408,7 @@ grant execute on function public.update_scheduled_target(text, uuid, jsonb) to s
 grant execute on function public.publish_scheduled_target_now(text, uuid) to service_role;
 grant execute on function public.duplicate_scheduled_post(text, uuid, text) to service_role;
 grant execute on function public.resolve_unknown_target(text, uuid, text, boolean, text) to service_role;
+grant execute on function public.retry_failed_target(text, uuid) to service_role;
 grant execute on function public.scheduled_media_in_use_elsewhere(text, uuid) to service_role;
 grant execute on function public.scheduled_preview_paths(text, uuid[]) to service_role;
 grant execute on function public.cancel_scheduled_targets(text, uuid, uuid) to service_role;

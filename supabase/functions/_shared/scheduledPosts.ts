@@ -141,6 +141,65 @@ function validateTarget(t: unknown, mediaType: "image" | "video"): { ok: true; v
   return { ok: true, value: { platform: p, accountId, payload } };
 }
 
+/** A new time for an existing destination. Same window as creating a post: at least a minute ahead, at most 90 days. */
+export function validateRunAt(value: unknown, now: Date = new Date()): { ok: true; value: Date } | { ok: false; error: string } {
+  if (typeof value !== "string") return { ok: false, error: "run_at must be an ISO 8601 timestamp." };
+  const when = new Date(value);
+  if (Number.isNaN(when.getTime())) return { ok: false, error: "run_at must be an ISO 8601 timestamp." };
+  const leadSeconds = (when.getTime() - now.getTime()) / 1000;
+  if (leadSeconds < MIN_LEAD_SECONDS) return { ok: false, error: `Pick a time at least ${MIN_LEAD_SECONDS} seconds in the future.` };
+  if (leadSeconds > MAX_LEAD_DAYS * 86400) return { ok: false, error: `Pick a time within ${MAX_LEAD_DAYS} days.` };
+  return { ok: true, value: when };
+}
+
+const EDIT_TEXT_LIMITS: Record<string, number> = {
+  title: 200, description: 5000, caption: 5000, privacy: 40, privacy_level: 40, category_id: 10, placement: 40, media_type: 20,
+};
+const EDIT_BOOLEANS = new Set(["made_for_kids", "disable_comment", "disable_duet", "disable_stitch", "share_to_feed"]);
+
+/**
+ * An edit to a destination's publish fields. Only the platform's own fields are kept (the same allow-list as creating); a null
+ * removes a field. The result is MERGED into the stored payload by update_scheduled_target. YouTube and TikTok must keep a title.
+ */
+export function validateEditPatch(
+  platform: SchedulePlatform,
+  patch: unknown,
+): { ok: true; value: Record<string, unknown> } | { ok: false; error: string } {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return { ok: false, error: "changes must be an object." };
+  const src = patch as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const field of PAYLOAD_FIELDS[platform]) {
+    if (!(field in src)) continue;
+    const v = src[field];
+    if (v === null) {
+      if ((field === "title") && (platform === "youtube" || platform === "tiktok")) return { ok: false, error: "A title is required." };
+      out[field] = null;
+      continue;
+    }
+    if (field in EDIT_TEXT_LIMITS) {
+      if (typeof v !== "string") return { ok: false, error: `${field} must be text.` };
+      const text = cleanText(v, EDIT_TEXT_LIMITS[field]);
+      if (field === "title" && (platform === "youtube" || platform === "tiktok") && text === "") return { ok: false, error: "A title is required." };
+      out[field] = text;
+    } else if (field === "tags") {
+      if (!Array.isArray(v) || v.length > 30) return { ok: false, error: "At most 30 tags." };
+      out.tags = v.map((x) => cleanText(x, 100)).filter(Boolean);
+    } else if (EDIT_BOOLEANS.has(field)) {
+      if (typeof v !== "boolean") return { ok: false, error: `${field} must be true or false.` };
+      out[field] = v;
+    } else if (field === "cover_url") {
+      if (!isHttpsUrl(v)) return { ok: false, error: "cover_url must be a public https URL." };
+      out.cover_url = v;
+    } else if (field === "thumb_offset") {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n < 0 || n > 600_000) return { ok: false, error: "thumb_offset is out of range." };
+      out.thumb_offset = n;
+    }
+  }
+  if (Object.keys(out).length === 0) return { ok: false, error: "There is nothing to change." };
+  return { ok: true, value: out };
+}
+
 export function validateCreateRequest(body: unknown, now: Date = new Date(), userId?: string): ValidationResult {
   if (!body || typeof body !== "object") return { ok: false, error: "Request body must be a JSON object." };
   const b = body as Record<string, unknown>;

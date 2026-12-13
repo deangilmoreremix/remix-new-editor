@@ -200,4 +200,20 @@ select t.eq('nothing for a link-only post', (select count(*) from public.schedul
 select t.ok('a post with only drafts left is a draft',
   (select public.refresh_scheduled_post_status(((select v ->> 'post_id' from dup where k = 'b'))::uuid)) in ('draft', 'cancelled'));
 
+-- ------------------------------------------------------------------ retry: only failures MuAPI definitely answered "no" to
+insert into fx select 'retry', (t.mk('userQ', 'req_retry_post1') ->> 'post_id')::uuid;
+insert into fx select 'rt1', id from public.scheduled_post_targets where post_id = (select id from fx where k = 'retry') and platform = 'youtube';
+update public.scheduled_post_targets set status = 'failed', error_code = 'insufficient_credits', last_error = 'low balance', attempts = 1,
+  submit_started_at = now() - interval '1 hour' where id = (select id from fx where k = 'rt1');
+select t.fails_with('another user cannot retry it', format($$select public.retry_failed_target('userR2', %L)$$, (select id from fx where k = 'rt1')), 'not_found');
+select public.retry_failed_target('userQ', (select id from fx where k = 'rt1'));
+select t.ok('a low-balance failure goes back to scheduled with the send marker cleared and a fresh attempt count',
+  (select status = 'scheduled' and submit_started_at is null and attempts = 0 and error_code is null and run_at > now() from public.scheduled_post_targets where id = (select id from fx where k = 'rt1')));
+update public.scheduled_post_targets set status = 'failed', error_code = 'rejected', submit_started_at = now() where id = (select id from fx where k = 'rt1');
+select t.fails_with('a rejection is not retried', format($$select public.retry_failed_target('userQ', %L)$$, (select id from fx where k = 'rt1')), 'not_editable');
+update public.scheduled_post_targets set status = 'failed', error_code = 'rate_limited', request_id = 'req_abc' where id = (select id from fx where k = 'rt1');
+select t.fails_with('a destination MuAPI accepted is never retried', format($$select public.retry_failed_target('userQ', %L)$$, (select id from fx where k = 'rt1')), 'not_editable');
+update public.scheduled_post_targets set status = 'outcome_unknown', error_code = 'outcome_unknown', request_id = null where id = (select id from fx where k = 'rt1');
+select t.fails_with('an unknown outcome is never retried', format($$select public.retry_failed_target('userQ', %L)$$, (select id from fx where k = 'rt1')), 'not_editable');
+
 select 'ALL QUEUE ACTION ASSERTIONS PASSED';
