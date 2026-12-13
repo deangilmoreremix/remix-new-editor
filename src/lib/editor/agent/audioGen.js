@@ -81,6 +81,11 @@ export async function generateAudio(kind, params, { fetchImpl, signal, pollMs = 
     const { generateLocalSpeech } = await import('./localSpeech.js');
     return generateLocalSpeech(params, { signal });
   }
+  // Free multilingual voice (Supertonic 3): same rules, own worker and model.
+  if (kind === 'tts' && params?.provider === 'multi') {
+    const { generateMultilingualSpeech } = await import('./multilingualSpeech.js');
+    return generateMultilingualSpeech(params, { signal });
+  }
   const missing = missingKeyMessage(kind, params, keyManager);
   if (missing) throw new Error(missing);
   const first = await call({ action: 'submit', kind, ...params }, { fetchImpl, signal, keyManager });

@@ -203,6 +203,8 @@ export interface PersonalizationPreviewSettings {
   audioTracks?: import('./audioMix').AudioTrack[]
   /** Animations from the Timeline Editor's library, drawn over the video by the timeline's engine (see libraryAnimations.ts). */
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
+  /** Lowers music while narration plays (see audioMix.duckGainAt). */
+  ducking?: import('./audioMix').DuckingSettings
   videoVolume?: number
   /**
    * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).

@@ -10,7 +10,7 @@
  * via /api/agent-audio.
  */
 import { VOICES, OPENAI_VOICES, TTS_PROVIDERS } from './audioGen.js';
-import { LOCAL_VOICES } from './localVoices.js';
+import { LOCAL_VOICES, MULTI_VOICES, MULTI_LANGUAGES } from './localVoices.js';
 
 export const LIMIT = 150;
 export const PERSONAL_LIMIT = 70;
@@ -21,10 +21,19 @@ export const PROVIDER_SETTINGS = {
   openai: { voices: OPENAI_VOICES, defaultVoice: 'marin', speed: [0.25, 4], pitch: false, instructions: true },
   // Free, in the browser (Kokoro): no key, no credits. No pitch or delivery controls and no voice cloning.
   local: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
+  // Free, in the browser (Supertonic 3): 31 languages, 10 preset voices. No pitch, delivery, or pronunciation-respelling controls
+  // (the model reads text in the chosen language; respelling rules are English-specific). Longer lines are fine: it is not a per-use API.
+  multi: { voices: MULTI_VOICES, defaultVoice: 'F1', languages: MULTI_LANGUAGES, defaultLanguage: 'en', speed: [0.5, 2], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
+};
+
+/** Character limits for a provider's lines (the two paid providers keep 150 / 70). */
+export const limitsFor = (provider) => {
+  const p = PROVIDER_SETTINGS[provider] || {};
+  return { limit: p.limit ?? LIMIT, personalLimit: p.personalLimit ?? PERSONAL_LIMIT };
 };
 
 /** Providers Smart Speech offers: the two cloud ones from audioGen (BYOK) plus the free local voice. */
-export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)']];
+export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)'], ['multi', 'Multilingual voice (free, in your browser)']];
 
 // Same rule as agent-audio's CLONE_VOICE_ID.
 export const CLONE_VOICE_ID = /^[A-Za-z][A-Za-z0-9_-]{7,63}$/;
@@ -37,14 +46,15 @@ export function validateSpeech(d) {
   const text = String(d.text || '').trim();
   const personal = hasTokens(text);
   if (!text) errors.push('Type what the voice should say.');
-  if (text.length > (personal ? PERSONAL_LIMIT : LIMIT)) {
-    errors.push(personal ? `Personalized lines can be up to ${PERSONAL_LIMIT} characters.` : `Lines can be up to ${LIMIT} characters.`);
+  const { limit, personalLimit } = limitsFor(d.provider);
+  if (text.length > (personal ? personalLimit : limit)) {
+    errors.push(personal ? `Personalized lines can be up to ${personalLimit} characters.` : `Lines can be up to ${limit} characters.`);
   }
   if (personal) {
     const fb = String(d.fallback || '').trim();
     if (!fb) errors.push('Add a fallback line for viewers without personal details.');
     else if (hasTokens(fb)) errors.push('The fallback line can’t contain {{tokens}}.');
-    else if (fb.length > LIMIT) errors.push(`The fallback line can be up to ${LIMIT} characters.`);
+    else if (fb.length > limit) errors.push(`The fallback line can be up to ${limit} characters.`);
   }
   if (!PROVIDER_SETTINGS[d.provider]) errors.push('Pick a voice provider.');
   return errors;
@@ -62,6 +72,8 @@ export function speechRequest(d, spokenText) {
   };
   if (p.pitch) req.pitch = Math.max(-12, Math.min(12, Math.round(Number(d.pitch) || 0)));
   if (p.instructions && String(d.instructions || '').trim()) req.instructions = String(d.instructions).trim().slice(0, 500);
+  // Multilingual voice: the language the text is written in (a code from the provider's list; anything else falls back to English).
+  if (p.languages) req.language = p.languages.some(([c]) => c === d.language) ? d.language : p.defaultLanguage;
   // Local voice only: "Name = how to say it" lines, applied to the spoken text.
   if (p.pronunciation && String(d.pronunciation || '').trim()) req.pronunciation = String(d.pronunciation).trim().slice(0, 1000);
   // A voice the user cloned (Video Outreach studio) is not in the stock list: keep it, MiniMax only (never the local voice).
@@ -90,6 +102,7 @@ export function ttsMeta(d) {
     ...(req.pitch !== undefined ? { pitch: req.pitch } : {}),
     ...(req.instructions ? { instructions: req.instructions } : {}),
     ...(req.pronunciation ? { pronunciation: req.pronunciation } : {}),
+    ...(req.language ? { language: req.language } : {}),
     text: String(d.text || '').trim(),
     fallback: hasTokens(d.text) ? String(d.fallback || '').trim() : '',
     personalized: hasTokens(d.text),

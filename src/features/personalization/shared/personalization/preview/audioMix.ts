@@ -32,7 +32,25 @@ export const MAX_AUDIO_TRACKS = 6
 /** `solo` value that isolates the video's own sound. */
 export const SOLO_VIDEO = 'video'
 
+/**
+ * Automatic ducking: music (and optionally the video's own sound) is lowered while narration is spoken, then restored.
+ * `windows` are the spoken ranges in seconds (from the speech timing plan); without them the voiceover tracks' own windows are used.
+ */
+export interface DuckingSettings {
+  enabled: boolean
+  /** Fraction of the level removed while narration plays, 0..0.95 (default 0.7). */
+  depth?: number
+  /** Seconds to reach the lowered level, finishing as speech starts (default 0.15). */
+  attackSec?: number
+  /** Seconds to return to full level after speech ends (default 0.5). */
+  releaseSec?: number
+  windows?: Array<{ startSec: number; endSec: number }>
+  /** Also lower the video's own sound. */
+  includeVideoSound?: boolean
+}
+
 export interface AudioMixSettings {
+  ducking?: DuckingSettings
   audioTracks?: AudioTrack[]
   /** The video's own sound, 0..1 (default 1). */
   videoVolume?: number
@@ -131,7 +149,8 @@ export function videoGainAt(settings: AudioMixSettings & { fps: number; duration
   let g = 1
   if (fi > 0 && frame < fi) g = Math.min(g, Math.max(0, frame / fi))
   if (fo > 0 && frame > settings.durationInFrames - fo) g = Math.min(g, Math.max(0, (settings.durationInFrames - frame) / fo))
-  return base * g
+  const ducked = settings.ducking?.enabled && settings.ducking.includeVideoSound ? duckGainAt(settings, frame) : 1
+  return base * g * ducked
 }
 
 export interface TrackWindow {
@@ -154,7 +173,7 @@ export function trackWindow(track: AudioTrack, fps: number, durationInFrames: nu
  * The track's gain at a composition frame: 0 outside its window, ramping in over `fadeIn` and out over `fadeOut`
  * (the end being where it stops: its length, or the end of the video), times its volume, and 0 if muted or not soloed.
  */
-export function trackGainAt(track: AudioTrack, frame: number, fps: number, durationInFrames: number, solo?: string): number {
+export function trackGainAt(track: AudioTrack, frame: number, fps: number, durationInFrames: number, solo?: string, duck?: AudioMixSettings): number {
   if (!isAudible(track, solo)) return 0
   const f = Math.max(1, fps)
   const w = trackWindow(track, f, durationInFrames)
@@ -165,9 +184,56 @@ export function trackGainAt(track: AudioTrack, frame: number, fps: number, durat
   let g = 1
   if (fadeInFrames > 0) g = Math.min(g, clamp((frame - w.startFrame) / fadeInFrames, 0, 1))
   if (fadeOutFrames > 0) g = Math.min(g, clamp((end - frame) / fadeOutFrames, 0, 1))
-  return clamp(track.volume, 0, 1) * g
+  const ducked = duck?.ducking?.enabled && track.kind === 'music' ? duckGainAt({ ...duck, fps: f, durationInFrames }, frame) : 1
+  return clamp(track.volume, 0, 1) * g * ducked
+}
+
+/** Spoken ranges (seconds) that duck the music: the plan's windows, else the audible voiceover tracks that have a known length. */
+export function duckWindows(settings: AudioMixSettings & { fps: number; durationInFrames: number }): Array<{ startSec: number; endSec: number }> {
+  const d = settings.ducking
+  if (d?.windows?.length) return d.windows.filter((w) => finite(w.startSec) && finite(w.endSec) && w.endSec > w.startSec)
+  const out: Array<{ startSec: number; endSec: number }> = []
+  for (const t of settings.audioTracks ?? []) {
+    if (t.kind !== 'voiceover' || !isAudible(t, settings.audioSolo)) continue
+    const w = trackWindow(t, settings.fps, settings.durationInFrames)
+    if (w.endFrame !== undefined) out.push({ startSec: w.startFrame / settings.fps, endSec: w.endFrame / settings.fps })
+  }
+  return out
+}
+
+/**
+ * Gain multiplier (0..1) from ducking at a composition frame. Ramps down over `attackSec` so the music is already low when the first
+ * word starts, holds while any window is active, ramps back up over `releaseSec` after the last word. Windows combine by taking the lowest gain.
+ */
+export function duckGainAt(settings: AudioMixSettings & { fps: number; durationInFrames: number }, frame: number): number {
+  const d = settings.ducking
+  if (!d?.enabled) return 1
+  const depth = clamp(d.depth ?? 0.7, 0, 0.95)
+  const attack = Math.max(0.001, d.attackSec ?? 0.15), release = Math.max(0.001, d.releaseSec ?? 0.5)
+  const t = frame / Math.max(1, settings.fps)
+  let g = 1
+  for (const w of duckWindows(settings)) {
+    let k = 0 // 0 = no ducking, 1 = fully ducked
+    if (t >= w.startSec && t <= w.endSec) k = 1
+    else if (t < w.startSec) k = clamp(1 - (w.startSec - t) / attack, 0, 1)
+    else k = clamp(1 - (t - w.endSec) / release, 0, 1)
+    g = Math.min(g, 1 - depth * k)
+  }
+  return g
+}
+
+export function normalizeDucking(raw: unknown): DuckingSettings | undefined {
+  if (!isRecord(raw) || raw.enabled !== true) return undefined
+  const num = (v: unknown, lo: number, hi: number) => (finite(v) ? clamp(v, lo, hi) : undefined)
+  const windows = Array.isArray(raw.windows)
+    ? raw.windows.filter(isRecord).map((w) => ({ startSec: w.startSec, endSec: w.endSec })).filter((w): w is { startSec: number; endSec: number } => finite(w.startSec) && finite(w.endSec) && w.endSec > w.startSec && w.startSec >= 0).slice(0, 500)
+    : undefined
+  return {
+    enabled: true, depth: num(raw.depth, 0, 0.95), attackSec: num(raw.attackSec, 0.01, 5), releaseSec: num(raw.releaseSec, 0.01, 10),
+    ...(windows?.length ? { windows } : {}), ...(raw.includeVideoSound === true ? { includeVideoSound: true } : {}),
+  }
 }
 
 export function hasMixEdits(s: AudioMixSettings): boolean {
-  return Boolean(s.audioTracks?.length) || (s.videoVolume !== undefined && s.videoVolume < 1) || s.videoMuted === true || Boolean(s.audioSolo)
+  return Boolean(s.ducking?.enabled) || Boolean(s.audioTracks?.length) || (s.videoVolume !== undefined && s.videoVolume < 1) || s.videoMuted === true || Boolean(s.audioSolo)
 }

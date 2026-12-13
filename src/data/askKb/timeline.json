@@ -59,7 +59,8 @@
     "Social window Media tab: reframe, trim, compress, subtitles, on-device Captions: generate & burn in, Audio adjustment, Animated text and image Background removal.",
     "Social window Batch tab: prepare many files in several shapes at once, with progress, cancel and retry.",
     "Social window Plan tab: schedule, drafts, calendar and Automatic publishing (with a custom YouTube thumbnail when it has a public link).",
-    "Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published."
+    "Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published.",
+    "Smart Speech voices: MiniMax and OpenAI (your own keys), a free English Local voice with 28 voices, and a free Multilingual voice in 31 languages that runs in your browser"
   ],
   "featureExplanations": [
     {
@@ -390,6 +391,13 @@
       "whyToUse": "Add polish quickly from ready-made animations, effects, looks and sounds.",
       "inputRequired": "None. Search is optional.",
       "restrictions": "Template videos and stock media need an internet connection, and AI generation needs a MuAPI key."
+    },
+    {
+      "feature": "Smart Speech: Multilingual voice (free, in your browser)",
+      "explanation": "In the Smart Speech window, the provider buttons are MiniMax, OpenAI, Local and Multilingual. Multilingual runs the Supertonic 3 model on your device: pick a Language (31 are listed), one of 10 preset voices (F1 to F5 and M1 to M5) and a Speed from 0.5x to 2x, type your line (up to 500 characters, 300 with a {{token}}) and press Preview or Add to timeline. The first use asks before it downloads about 398 MB once; after that it works offline. Your text never leaves the device and no key or credit is used. Local is the English-only voice (28 Kokoro voices, about 93 MB).",
+      "whyToUse": "Narrate a video in another language for free, or voice a personalized line in a viewer's language.",
+      "inputRequired": "A line of text and a language that matches the text.",
+      "restrictions": "The language must match the language of the text; the voice reads what is typed and does not translate it. Pitch, delivery instructions and respelling pronunciation are not offered for Multilingual. All 31 languages were checked by generating speech and transcribing it back, but only a speaker can judge pronunciation: Danish and Hindi matched the text less closely and should be listened to before use. The model is licensed under BigScience OpenRAIL-M, which has use restrictions. Regional accents such as Mexican Spanish are not offered. Timing for captions and visuals is not taken from this voice, so it is estimated or transcribed, not native."
     }
   ],
   "howToUse": "1. Open Timeline Editor from the side menu or go to #/timeline. 2. In the Project Manager, click New project, type a name in the Project name... box and open it. 3. Open the Edit tab. 4. Import or generate media into the media pool and drag clips onto tracks in the timeline. 5. Press Space to play and pause. Use the Left and Right arrows to step one frame. 6. Pick a tool from the sidebar (for example Blade Tool, B) to split clips, or use trim tools to adjust them. 7. Click a clip to change its properties, or right-click it for the clip menu.\n\n8. Optionally use Fill Gap, Extend, Music Tool or Mask Tool for AI help. 9. Open the Export tab and choose a Preset, Frame Rate and Aspect ratio. 10. Click Render and wait for the progress to finish, then download the MP4. 11. Optionally click Export FCPXML to continue in another editor. 12. To post the video, open the Publish tab, choose Social, click a video under Your exports and go through Write, Thumbnail, Destinations and Review & Publish. 13. To follow who watched, publish it in Share & Leads and open the Analytics tab.",
@@ -869,7 +877,12 @@
     "src/features/personalization/components/social-publishing/studio/PlanPanel.tsx",
     "src/features/personalization/components/social-publishing/studio/AutoPublishPanel.tsx",
     "src/lib/captionStudio/modal.js",
-    "src/lib/hyperframes/catalog.enabled.json"
+    "src/lib/hyperframes/catalog.enabled.json",
+    "src/lib/editor/agent/multilingualSpeech.js",
+    "src/lib/editor/ml/supertonic.worker.js",
+    "src/lib/editor/agent/smartSpeech.js",
+    "src/lib/editor/agent/smartSpeechModal.js",
+    "src/lib/editor/agent/localVoices.js"
   ],
   "verification": {
     "status": "code-review",

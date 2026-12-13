@@ -35,7 +35,7 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 describe('Local voice provider (Smart Speech)', () => {
   it('is offered next to the two cloud providers and needs no key', () => {
-    expect(SPEECH_PROVIDERS.map(([id]) => id)).toEqual(['minimax', 'openai', 'local']);
+    expect(SPEECH_PROVIDERS.map(([id]) => id)).toEqual(['minimax', 'openai', 'local', 'multi']);
     expect(PROVIDER_SETTINGS.local).toMatchObject({ pitch: false, instructions: false, defaultVoice: 'af_heart' });
     expect(voiceInfo('local', 'af_heart')).toMatchObject({ name: 'Heart', desc: 'US female' });
   });
@@ -114,7 +114,7 @@ describe('Local voice provider (Smart Speech)', () => {
   it('the window shows Local, hides the missing-key notice for it, and explains where it runs', () => {
     const m = openSmartSpeechModal({ storage: memory(), hasKey: () => false });
     const el = m.el;
-    expect(el.querySelectorAll('[data-provider]')).toHaveLength(3);
+    expect(el.querySelectorAll('[data-provider]')).toHaveLength(4);
     expect(el.querySelector('.speech-modal__key')).not.toBeNull(); // minimax default, no key
     el.querySelector('[data-provider="local"]').click();
     expect(m.draft.provider).toBe('local');
@@ -124,5 +124,49 @@ describe('Local voice provider (Smart Speech)', () => {
     expect(el.querySelector('[data-k="instructions"]')).toBeNull();
     expect(el.querySelector('[data-k="pitch"]')).toBeNull();
     m.close();
+  });
+});
+
+describe('Multilingual voice provider (Smart Speech)', () => {
+  it('lists 31 languages and 10 voices, with its own longer limits and no pitch / delivery / respelling controls', async () => {
+    const { MULTI_LANGUAGES, MULTI_VOICES } = await import('../localVoices.js');
+    const { limitsFor, speechRequest: req, validateSpeech } = await import('../smartSpeech.js');
+    expect(MULTI_LANGUAGES).toHaveLength(31);
+    expect(MULTI_VOICES).toHaveLength(10);
+    expect(PROVIDER_SETTINGS.multi).toMatchObject({ pitch: false, instructions: false, pronunciation: false, defaultVoice: 'F1', defaultLanguage: 'en' });
+    expect(limitsFor('multi')).toEqual({ limit: 500, personalLimit: 300 });
+    expect(limitsFor('openai')).toEqual({ limit: 150, personalLimit: 70 });
+    expect(req({ provider: 'multi', voice: 'M2', language: 'ja', speed: 9, pitch: 3, instructions: 'x', pronunciation: 'a = b' }, 'こんにちは')).toEqual({ provider: 'multi', text: 'こんにちは', voice: 'M2', speed: 2, language: 'ja' });
+    expect(req({ provider: 'multi', voice: 'nope', language: 'xx' }, 'Hi')).toMatchObject({ voice: 'F1', language: 'en' });
+    expect(validateSpeech({ provider: 'multi', text: 'a'.repeat(400) })).toEqual([]);
+    expect(validateSpeech({ provider: 'local', text: 'a'.repeat(400) })).not.toEqual([]);
+  });
+
+  it('shows a language picker and keeps the language when the provider is chosen', () => {
+    const m = openSmartSpeechModal({ storage: memory(), hasKey: () => false });
+    m.el.querySelector('[data-provider="multi"]').click();
+    const sel = m.el.querySelector('[data-k="language"]');
+    expect(sel).not.toBeNull();
+    expect(sel.options).toHaveLength(31);
+    expect(m.el.querySelector('.speech-modal__key')).toBeNull();
+    sel.value = 'es';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(m.draft.language).toBe('es');
+    m.close();
+  });
+
+  it('asks before downloading, never calls a paid provider, and returns a blob URL', async () => {
+    const { generateMultilingualSpeech } = await import('../multilingualSpeech.js');
+    const store = { v: null, getItem() { return this.v; }, setItem(_, x) { this.v = x; } };
+    const runVoice = vi.fn(async () => ({ wav: new Blob(['x'], { type: 'audio/wav' }), duration: 1 }));
+    const no = vi.fn(async () => false);
+    await expect(generateMultilingualSpeech({ text: 'Hola', voice: 'F1', language: 'es' }, { storage: store, confirmDownload: no, runVoice })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(runVoice).not.toHaveBeenCalled();
+    const yes = vi.fn(async () => true);
+    await expect(generateMultilingualSpeech({ text: 'Hola', voice: 'F1', language: 'es', speed: 1 }, { storage: store, confirmDownload: yes, runVoice })).resolves.toBe('blob:local-speech');
+    expect(runVoice).toHaveBeenCalledWith('speak', { text: 'Hola', voice: 'F1', language: 'es', speed: 1 }, expect.anything());
+    // second call: already consented, no prompt
+    await generateMultilingualSpeech({ text: 'Hola', voice: 'F1', language: 'es' }, { storage: store, confirmDownload: yes, runVoice });
+    expect(yes).toHaveBeenCalledTimes(1);
   });
 });

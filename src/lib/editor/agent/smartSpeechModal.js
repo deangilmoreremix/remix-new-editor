@@ -13,13 +13,15 @@
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
 import {
-  SPEECH_PROVIDERS, LIMIT, PERSONAL_LIMIT, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
+  SPEECH_PROVIDERS, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
 } from './smartSpeech.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local' };
+const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', multi: 'Multilingual' };
+/** Providers that run in the browser: no key, no cost. */
+const FREE_PROVIDERS = new Set(['local', 'multi']);
 const KEY_NAME = { minimax: 'MuAPI', openai: 'OpenAI' };
 
 /** Voice name + description from a [id, label] entry ("Marin — natural, warm" or "Calm female"). */
@@ -48,8 +50,8 @@ const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 
  */
 export function openSmartSpeechModal(services = {}, { mount = document.body } = {}) {
   const storage = services.storage ?? globalThis.localStorage;
-  const startProvider = services.initialProvider === 'local' ? 'local' : 'minimax'; // callers that want the free in-browser voice first say so
-  const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
+  const startProvider = ['local', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
+  const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
   const ui = { tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
@@ -60,11 +62,12 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   mount.appendChild(backdrop);
 
   const voices = () => PROVIDER_SETTINGS[d.provider].voices;
-  const keyMissing = () => d.provider !== 'local' && services.hasKey && !services.hasKey(d.provider);
+  const keyMissing = () => !FREE_PROVIDERS.has(d.provider) && services.hasKey && !services.hasKey(d.provider);
 
   function createHtml() {
     const p = PROVIDER_SETTINGS[d.provider];
     const personal = hasTokens(d.text);
+    const { limit: LIMIT, personalLimit: PERSONAL_LIMIT } = limitsFor(d.provider);
     const limit = personal ? PERSONAL_LIMIT : LIMIT;
     const saved = loadSavedVoices(storage);
     const v = voiceInfo(d.provider, d.voice);
@@ -78,6 +81,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           <label class="speech-modal__field"><span>Voice</span>
             <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
+          ${p.languages ? `<label class="speech-modal__field"><span>Language</span>
+            <select data-k="language">${p.languages.map(([c, name]) => `<option value="${esc(c)}"${c === d.language ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>` : ''}
           <div class="speech-modal__sliders">
             <label class="speech-modal__field"><span>Speed <output data-out="speed">${Number(d.speed).toFixed(2)}×</output></span>
               <input type="range" data-k="speed" min="${p.speed[0]}" max="${p.speed[1]}" step="0.05" value="${d.speed}"/></label>
@@ -115,7 +120,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
           <p class="speech-modal__byok">${d.provider === 'local'
-            ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
+            || d.provider === 'multi'
+      ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
             : `Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.`}</p>
         </aside>
       </div>
@@ -281,7 +287,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (k === 'pitch') backdrop.querySelector('[data-out="pitch"]').textContent = `${d.pitch > 0 ? '+' : ''}${d.pitch}`;
     if (k === 'text' && !!backdrop.querySelector('[data-k="fallback"]') !== hasTokens(d.text)) { draw(); return; }
     if (k === 'text' || k === 'fallback') {
-      const limit = k === 'fallback' ? LIMIT : hasTokens(d.text) ? PERSONAL_LIMIT : LIMIT;
+      const L = limitsFor(d.provider);
+      const limit = k === 'fallback' ? L.limit : hasTokens(d.text) ? L.personalLimit : L.limit;
       const out = backdrop.querySelector(`[data-out="${k}"]`);
       out.textContent = `${d[k].length}/${limit}`;
       out.classList.toggle('is-over', d[k].length > limit);
@@ -296,6 +303,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
 
   backdrop.addEventListener('change', (e) => {
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
+    if (e.target.dataset?.k === 'language') { d.language = e.target.value; last = null; draw(); }
     if (e.target.dataset?.contact) {
       const id = e.target.dataset.contact;
       if (e.target.checked) ui.selected.add(id); else ui.selected.delete(id);
@@ -319,6 +327,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (provider && provider !== d.provider) {
       d.provider = provider;
       d.voice = PROVIDER_SETTINGS[provider].defaultVoice;
+      d.language = PROVIDER_SETTINGS[provider].defaultLanguage ?? d.language;
       const [lo, hi] = PROVIDER_SETTINGS[provider].speed;
       d.speed = Math.max(lo, Math.min(hi, d.speed));
       ui.errors = [];

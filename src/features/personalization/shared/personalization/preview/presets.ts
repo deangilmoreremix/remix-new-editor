@@ -10,7 +10,7 @@ import { brandFontStack, layerWidthFactor, normalizeBrandFonts, type BrandFonts 
 import { normalizeLibraryAnimations } from './libraryAnimations'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
-import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
+import { normalizeAudioTracks, normalizeDucking, normalizeVideoVolume } from './audioMix'
 import { normalizeFocusTrack } from './focusTrack'
 import { normalizeKeyframes } from './keyframes'
 import { normalizeLayerEffects, normalizeLook } from './effects'
@@ -1421,6 +1421,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (audioTracks) out.audioTracks = audioTracks
   const libraryAnimations = normalizeLibraryAnimations(raw.libraryAnimations)
   if (libraryAnimations) out.libraryAnimations = libraryAnimations
+  const ducking = normalizeDucking(raw.ducking)
+  if (ducking) out.ducking = ducking
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
