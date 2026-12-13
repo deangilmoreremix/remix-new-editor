@@ -1,0 +1,346 @@
+{
+ "what": "sherpa-onnx WebAssembly (vendored, public/vendor/sherpa) driven through the app client (agent/sherpaSpeech.js -> ml/sherpa.worker.js) in headless Chromium, single thread, crossOriginIsolated=false. Audio: LibriSpeech test wavs shipped with the sherpa model repos (reference transcripts in the repo) and the SenseVoice test wavs (zh, ja, ko, yue, en).",
+ "consentPrompts": [
+  {
+   "sizeMB": 104,
+   "label": "Whisper tiny (99 languages)",
+   "license": "MIT (OpenAI Whisper)",
+   "model": "whisper-tiny"
+  },
+  {
+   "sizeMB": 239,
+   "label": "SenseVoice (Chinese, Cantonese, English, Japanese, Korean)",
+   "license": "FunASR model licence (commercial use allowed with attribution)",
+   "model": "sensevoice"
+  }
+ ],
+ "vad_1.wav": {
+  "segments": [
+   {
+    "start": 0.326,
+    "end": 16.704
+   }
+  ],
+  "ms": 947
+ },
+ "whisperTiny": {
+  "0": {
+   "text": "After early nightfall, the yellow lamps would light up here in there the squalid quarter of the brothels.",
+   "lang": "en",
+   "start": 0.358,
+   "end": 6.624,
+   "ms": 9560,
+   "similarityToReference": 0.977
+  },
+  "1": {
+   "text": "God as a direct consequence of the sin which man thus punished had given her a lovely child whose place was on that same dishonored bosom to connect her parent forever with the race and the scent of mortals and to be finally a blessed soul in heaven.",
+   "lang": "en",
+   "start": 0.326,
+   "end": 16.704,
+   "ms": 5849,
+   "similarityToReference": 0.985
+  },
+  "8k": {
+   "text": "thought-seffected has to print less with hope than apprehension.",
+   "lang": "en",
+   "start": 0.934,
+   "end": 4.8,
+   "ms": 2102,
+   "similarityToReference": 0.766
+  }
+ },
+ "note8k": "8k.wav is 8 kHz audio: the client resampled it to 16 kHz; whisper-tiny dropped \"yet these\" and mis-heard \"affected Hester Prynne\" (similarity shown). Low accuracy is the model, not the plumbing.",
+ "senseVoice": {
+  "zh": {
+   "text": "派饭时间早上9点至下午5点。",
+   "lang": "zh",
+   "tokens": 14,
+   "firstWords": [
+    {
+     "word": "派",
+     "startSec": 0.802,
+     "endSec": 0.982
+    },
+    {
+     "word": "饭",
+     "startSec": 0.982,
+     "endSec": 1.282
+    },
+    {
+     "word": "时间",
+     "startSec": 1.282,
+     "endSec": 1.882
+    },
+    {
+     "word": "早上",
+     "startSec": 1.882,
+     "endSec": 2.542
+    }
+   ],
+   "ms": 8030
+  },
+  "ja": {
+   "text": "うちの中学は弁当制で持っていけない場合は五十円の学校販売のパンを買う。",
+   "lang": "ja",
+   "tokens": 35,
+   "firstWords": [
+    {
+     "word": "うち",
+     "startSec": 0.486,
+     "endSec": 0.726
+    },
+    {
+     "word": "の",
+     "startSec": 0.726,
+     "endSec": 0.906
+    },
+    {
+     "word": "中学",
+     "startSec": 0.906,
+     "endSec": 1.266
+    },
+    {
+     "word": "は",
+     "startSec": 1.266,
+     "endSec": 1.446
+    }
+   ],
+   "ms": 1254
+  },
+  "ko": {
+   "text": "조 금만 생각 을 하 면서 살 면 훨씬 편할 거야.",
+   "lang": "ko",
+   "tokens": 17,
+   "firstWords": [
+    {
+     "word": "조",
+     "startSec": 0.866,
+     "endSec": 0.986
+    },
+    {
+     "word": "금만",
+     "startSec": 0.986,
+     "endSec": 1.346
+    },
+    {
+     "word": "생각",
+     "startSec": 1.346,
+     "endSec": 1.526
+    },
+    {
+     "word": "을",
+     "startSec": 1.586,
+     "endSec": 1.766
+    }
+   ],
+   "ms": 814
+  },
+  "yue": {
+   "text": "呢几个字都表达唔到，我想讲嘅意思。",
+   "lang": "yue",
+   "tokens": 17,
+   "firstWords": [
+    {
+     "word": "呢",
+     "startSec": 0.934,
+     "endSec": 1.114
+    },
+    {
+     "word": "几个",
+     "startSec": 1.114,
+     "endSec": 1.414
+    },
+    {
+     "word": "字",
+     "startSec": 1.414,
+     "endSec": 1.714
+    },
+    {
+     "word": "都",
+     "startSec": 1.714,
+     "endSec": 1.894
+    }
+   ],
+   "ms": 756
+  },
+  "en": {
+   "text": "The tribal chieftain called for the boy and presented him with 50 pieces of gold.",
+   "lang": "en",
+   "tokens": 20,
+   "firstWords": [
+    {
+     "word": "The",
+     "startSec": 1.062,
+     "endSec": 1.302
+    },
+    {
+     "word": "tribal",
+     "startSec": 1.302,
+     "endSec": 1.782
+    },
+    {
+     "word": "chieftain",
+     "startSec": 1.782,
+     "endSec": 2.442
+    },
+    {
+     "word": "called",
+     "startSec": 2.442,
+     "endSec": 2.742
+    }
+   ],
+   "ms": 1178
+  }
+ },
+ "senseVoiceReferenceChecks": {
+  "zh": "reference (sherpa repo) 开放时间早上9点至下午5点; heard 派饭时间早上9点至下午5点: first two characters wrong, rest right",
+  "en": "heard \"The tribal chieftain called for the boy and presented him with 50 pieces of gold.\" (reference spelled-out 50)",
+  "ja/ko/yue": "plausible text, language tag matches; no reference transcript available, so not scored"
+ },
+ "piperToSherpaTiming": [
+  {
+   "lang": "zh",
+   "voice": "zh_CN-huayan-medium",
+   "audioSec": 3.8545124716553287,
+   "script": "欢迎来到我们的店，今天所有的商品都打八折。",
+   "heard": "欢迎来到我们的店今天所有的商品都打8折。",
+   "heardLang": "zh",
+   "source": "transcribed",
+   "confidence": 0.8583333333333334,
+   "matched": 11,
+   "total": 12,
+   "speechStartSec": 0.02,
+   "speechEndSec": 3.654512471655329,
+   "words": [
+    [
+     "欢迎",
+     0.13,
+     0.43
+    ],
+    [
+     "来到",
+     0.43,
+     0.97
+    ],
+    [
+     "我们",
+     0.97,
+     1.27
+    ],
+    [
+     "的",
+     1.27,
+     1.39
+    ],
+    [
+     "店",
+     1.39,
+     1.51
+    ],
+    [
+     "今天",
+     1.63,
+     1.99
+    ],
+    [
+     "所有",
+     1.99,
+     2.29
+    ],
+    [
+     "的",
+     2.29,
+     2.47
+    ],
+    [
+     "商品",
+     2.47,
+     2.77
+    ],
+    [
+     "都",
+     2.77,
+     2.95
+    ],
+    [
+     "打",
+     2.95,
+     3.19
+    ],
+    [
+     "八折",
+     3.19,
+     3.65
+    ]
+   ],
+   "ms": 14904
+  },
+  {
+   "lang": "en",
+   "voice": "en_US-lessac-low",
+   "audioSec": 4.015986394557823,
+   "script": "Welcome to our store. Everything is twenty percent off today.",
+   "heard": "Come to our store Everything is 20% off today.",
+   "heardLang": "en",
+   "source": "transcribed",
+   "confidence": 0.7,
+   "matched": 6,
+   "total": 10,
+   "speechStartSec": 0.06,
+   "speechEndSec": 3.815986394557823,
+   "words": [
+    [
+     "Welcome",
+     0.06,
+     0.53
+    ],
+    [
+     "to",
+     0.53,
+     0.71
+    ],
+    [
+     "our",
+     0.71,
+     1.01
+    ],
+    [
+     "store",
+     1.01,
+     1.61
+    ],
+    [
+     "Everything",
+     1.73,
+     2.27
+    ],
+    [
+     "is",
+     2.27,
+     2.39
+    ],
+    [
+     "twenty",
+     2.39,
+     2.73
+    ],
+    [
+     "percent",
+     2.73,
+     3.11
+    ],
+    [
+     "off",
+     3.11,
+     3.35
+    ],
+    [
+     "today",
+     3.35,
+     3.83
+    ]
+   ],
+   "ms": 7692
+  }
+ ]
+}

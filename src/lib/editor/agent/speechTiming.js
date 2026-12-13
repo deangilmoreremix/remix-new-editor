@@ -56,7 +56,9 @@ export async function buildTtsTiming({ url, script, language = 'en', signal, dec
   if (native) return { ...native, captions: captionCues(native.words), notes: ['Timing came from the voice model itself.'] };
   try {
     const { samples, sampleRate } = await decodeAudio(url);
-    const transcribe = transcriber ?? (await cachedTranscriber(url, signal, confirmDownload).catch(() => undefined));
+    // zh, yue, ja, ko, en: word times from SenseVoice when the person already has it on this device (never downloaded from here)
+    const sherpa = transcriber ? undefined : (await import('./sherpaSpeech.js')).sherpaTranscriberIfReady(language, { signal });
+    const transcribe = transcriber ?? sherpa ?? (await cachedTranscriber(url, signal, confirmDownload).catch(() => undefined));
     const a = await alignNarration({ script, language, samples, sampleRate, transcribe });
     return {
       source: a.source,
