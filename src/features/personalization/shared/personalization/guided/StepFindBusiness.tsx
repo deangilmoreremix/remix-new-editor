@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, Search, Star } from 'lucide-react'
@@ -14,6 +14,7 @@ import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
 import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
+import { FoundBusinessRow } from './FoundBusinessRow'
 import { isExpired } from '../beamProfileContent'
 import { FoundContentTabs } from './FoundContentTabs'
 import { requestFullscreenOnce } from '../modalFullscreen'
@@ -120,6 +121,8 @@ export function StepFindBusiness({
   const [searchRadius, setSearchRadius] = useState(15)
   const [searchFormOpen, setSearchFormOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [showAllResults, setShowAllResults] = useState(false)
+  const searchPanelRef = useRef<HTMLDivElement>(null)
 
   const searchReady = Boolean(searchNiche && searchLocation.trim())
   const isAnonymous = access !== 'authenticated'
@@ -166,6 +169,12 @@ export function StepFindBusiness({
         ]
       : []),
   ]
+  // A search that comes back is brought into view, wherever the page was scrolled.
+  useEffect(() => {
+    if (businessSearchResults.length === 0) return
+    const el = searchPanelRef.current
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [businessSearchResults.length])
   // Going full screen once, the first time results arrive: there is a lot to look at. Never repeated after the person leaves it.
   useEffect(() => {
     if (discoveryStatus === 'reviewing' && discoveredCount > 0) requestFullscreenOnce()
@@ -240,7 +249,9 @@ export function StepFindBusiness({
       )}
 
       {/* ── (a) Search local businesses ─────────────────────────────────── */}
-      <div style={panelStyle}>
+      {/* With a business already found it sits at the bottom, as before; once a search is open or has results it moves up
+          next to the found card so the results are never off-screen. */}
+      <div ref={searchPanelRef} style={{ ...panelStyle, ...(showFoundTabs && (searchFormOpen || businessSearchResults.length > 0) ? { order: -1 } : null) }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <Search size={15} color={C.cyan} />
           <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>
@@ -326,43 +337,29 @@ export function StepFindBusiness({
         )}
 
         {businessSearchResults.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2" data-testid="pz-guided-results" style={{ gap: 6, marginTop: 10 }}>
-            {businessSearchResults.slice(0, 8).map((business) => {
-              const active = selectedBusiness?.id === business.id
-              return (
-                <div key={business.id} style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 12px' }}>
-                  <div style={{ flex: 1, minWidth: 180 }}>
-                    <div style={{ color: C.text, fontSize: 13, fontWeight: 700 }}>{businessLabel(business)}</div>
-                    <div style={{ color: C.muted, fontSize: 11, marginTop: 1 }}>
-                      {[business.category, [business.city, business.region].filter(Boolean).join(', '), business.phone].filter(Boolean).join(' · ')}
-                    </div>
-                    <BusinessEnrichmentDetail business={business} />
-                    {!isOwnedWebsite(business.website) && (business.facebook || business.instagram || business.website) && (
-                      <div style={{ color: C.muted2, fontSize: 11 }}>Social page only — we'll look for its website</div>
-                    )}
-                    {business.ownership && (
-                      <div style={{ marginTop: 3 }}>
-                        <span style={ownershipBadgeStyle(business.ownership)}>
-                          {ownershipLabel(business.ownership)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <button data-help="use this business"
-                    type="button"
-                    onClick={() => selectBusiness(business)}
-                    style={{
-                      ...secondaryButtonStyle,
-                      minHeight: 34,
-                      border: `1px solid ${active ? C.cyanBorder : C.border}`,
-                      color: active ? C.cyan : C.text,
-                    }}
-                  >
-                    {active ? 'Selected' : 'Use this'}
-                  </button>
-                </div>
-              )
-            })}
+          <div data-testid="pz-guided-results">
+            <ul data-testid="business-results" style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
+              {businessSearchResults.slice(0, showAllResults ? undefined : 8).map((business) => (
+                <FoundBusinessRow
+                  key={business.id}
+                  name={businessLabel(business)}
+                  category={business.category}
+                  place={[business.city, business.region].filter(Boolean).join(', ')}
+                  phone={business.phone}
+                  website={isOwnedWebsite(business.website) ? business.website : undefined}
+                  socialOnly={!isOwnedWebsite(business.website) && Boolean(business.facebook || business.instagram || business.website)}
+                  ownership={business.ownership}
+                  active={selectedBusiness?.id === business.id}
+                  onUse={() => selectBusiness(business)}
+                  extra={<BusinessEnrichmentDetail business={business} />}
+                />
+              ))}
+            </ul>
+            {businessSearchResults.length > 8 && (
+              <button type="button" data-testid="results-more" onClick={() => setShowAllResults((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 32, marginTop: 10 }}>
+                {showAllResults ? 'Show fewer' : `Show ${businessSearchResults.length - 8} more`}
+              </button>
+            )}
           </div>
         )}
         {!isAnonymous && businessSearchResults.length > 1 && (
