@@ -15,9 +15,9 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 351 |
-| PARTIAL — Requires additional implementation | 89 |
-| Missing or not verified | 126 |
+| Complete and verified | 356 |
+| PARTIAL — Requires additional implementation | 85 |
+| Missing or not verified | 125 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
 | PRODUCTION VERIFIED | 0 |
@@ -42,7 +42,7 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 13. Part B: video editing and advanced playback | 17 | 5 | 8 | 0 |
 | 14. Part B: recording recovery and local storage | 7 | 1 | 5 | 0 |
 | 15. Part B: local video rendering and export | 14 | 6 | 4 | 0 |
-| 16. Part C: personalized thumbnails | 27 | 7 | 4 | 0 |
+| 16. Part C: personalized thumbnails | 32 | 3 | 3 | 0 |
 | 17. Part D: personalized video landing pages | 22 | 5 | 6 | 0 |
 | 18. Part D: interactive video and lead conversion | 5 | 5 | 11 | 0 |
 | 19. Part D: video outreach analytics | 14 | 3 | 10 | 0 |
@@ -257,11 +257,12 @@ Outreach has one thumbnail design (3 play-button styles) and 4 profile-card look
 
 | Features | Status | Source | Free API / package | Runs | Paid | Notes and evidence |
 |---|---|---|---|---|---|---|
-| Verify all 30 existing personalized thumbnail layouts (1) | Missing or not verified | lib/outreach/thumbnail.js, components/outreach/ThumbnailDesigner.js | - | - | None | No set of 30 layouts exists in Outreach. Counted: 1 design, 3 play styles (solid, outline, glass), 4 profile-card looks. |
+| Verify all 30 existing personalized thumbnail layouts (1) | Complete and verified | lib/outreach/thumbnailLayouts.js (30 layouts), thumbnailGeometry.js, thumbnail.js drawThumbnail/renderThumbnail, components/outreach/ThumbnailDesigner.js (Layouts tab) | Canvas | Browser (free) | None | Outreach had no set of 30, so they were built from the 30 reference designs you supplied, as our own free Canvas layouts that use only real assets (presenter, their logo, website picture, a business picture you chose, the words you type, their QR). Tests: thumbnailLayouts.test.js (all 30 draw, a layout missing an input draws nothing, text never overflows, colour contrast); real Chromium: all 30 drawn and looked at (outreach-layouts.spec.js), and the studio flow (outreach-layouts-studio.spec.js: Layouts tab, refused with a reason, per-prospect pictures). Limits: Chromium only; business-picture layouts were checked with one sample photograph; not compared pixel by pixel with the references. |
 | Static personalized thumbnails; Animated GIF thumbnails; Personalized prospect names; Personalized business names; Personalized website URLs; Personalized business logos; Personalized business headlines; Personalized offer text; Personalized CTA text; Personalized website screenshots; Presenter over website screenshot; Custom play buttons; Missing personalization field fallbacks; Individual thumbnail preview (14) | Complete and verified | lib/outreach/thumbnail.js, ThumbnailDesigner.js | Canvas, gifenc | Browser | None | Tests: gifThumbnail, gifWorker, thumbnailPick; 300 contacts generated in a real browser (stand-ins). |
 | Personalized brand colors; Personalized brand fonts; Personalized product images; Personalized service images; Import Scrapling business profiles; Import approved Scrapling assets (6) | Complete and verified | research/thumbs.js, webFonts.js | Canvas, CSS Font Loading, Google Fonts | Browser | None | Tests: thumbs, webFonts (fake loader). The real Google Fonts endpoint was not reached from here. |
 | Automatic video frame selection; Bulk personalized thumbnail generation; Bulk animated GIF generation; Batch thumbnail downloads; ZIP file export; Copy personalized HTML email thumbnail; Copy personalized video URL (7) | Complete and verified | thumbnailPick.js, qrPack.js, zipStore.js, email.js, ShareModal.js | Canvas, JSZip-free zip writer | Browser | None | Tests: thumbnailPick, sharePack (ZIP checked with unzip -t earlier), email, ShareModal. |
-| Presenter over business images; Personalized QR codes; Animated play buttons; Automatic text contrast; Prevent text overflow; Individual thumbnail editing; Thumbnail click tracking (7) | PARTIAL — Requires additional implementation | qrPack.js, thumbnail.js | - | - | None | QR codes are made as separate files (not drawn on the thumbnail); the play button is static in stills; text is length-capped; the designer edits the whole campaign's design, not one prospect; clicks are counted per link, not per thumbnail. |
+| Presenter over business images; Personalized QR codes; Automatic text contrast; Prevent text overflow (4) | Complete and verified | thumbnailLayouts.js (fitText, readableOn, brandPalette), qrPack.js qrCanvasFor, thumbnail.js layoutInputs | Canvas, qrcode | Browser (free) | None | Business-picture layouts draw the presenter over a picture you chose on the research card; the QR layouts draw a real QR of the prospect's own https link (checked in Chromium: finder corner, ring and middle pixels; not scanned by a phone; none is made for http links); text is fitted to its box and the accent colour is kept readable. Tests: thumbnailLayouts.test.js, outreach-layouts.spec.js. |
+| Animated play buttons; Individual thumbnail editing; Thumbnail click tracking (3) | PARTIAL — Requires additional implementation | thumbnail.js, ThumbnailDesigner.js | - | - | None | The play button is still in stills and layouts; the designer edits the whole campaign (the layout and its words), while a colour, font and business picture can be chosen per prospect on the research card; there is no layout choice per prospect; clicks are counted per link, not per thumbnail. |
 | Automatic thumbnail layout recommendations; Thumbnail text readability analysis; Thumbnail A/B testing (3) | Missing or not verified | - | - | - | None | Not built. A/B exists for the page button text only. |
 
 ## 17. Part D: personalized video landing pages

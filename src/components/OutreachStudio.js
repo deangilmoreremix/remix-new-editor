@@ -3485,11 +3485,13 @@ export function OutreachStudio() {
         const extras = research.thumbExtrasFor(c, settings); // a colour and/or product or service picture you chose for this prospect
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}`;
+        const personalLink = linkOf(links[i]);
+        // A layout shows the prospect's own words and QR, so each prospect has their own picture; the classic design is shared by prospects whose words and pictures match.
+        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}${settings.layout ? `|${c.id}` : ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal });
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, ...(settings.layout ? { contact: c, pictureUrl: extras.image, shotUrl: siteShotFor(c), qrLink: personalLink } : {}) });
           const stamp = `${Date.now()}-${made.size}`;
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;
@@ -3547,6 +3549,9 @@ export function OutreachStudio() {
       save: persist,
       websiteFor: (c) => siteShotFor(c),
       logoFor: (c) => logoFor(c),
+      // A layout can use a picture of their business you chose, and the QR of their own link.
+      pictureFor: (c) => research.thumbExtrasFor(c, {}).image || '',
+      linkFor: (c) => { const l = links.find((x) => x.contactId === c.id); return l ? linkOf(l) || '' : ''; },
       // One logo for everyone: the logo found on a website you name (the same capture as website backgrounds).
       findLogo: async (site) => {
         const url = /^https?:\/\//i.test(site) ? site : `https://${site}`;

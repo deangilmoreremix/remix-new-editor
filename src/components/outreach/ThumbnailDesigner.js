@@ -8,6 +8,7 @@
 // colours, the play button, the duration badge). Settings are saved on the dynamic video (draft.email.thumb / thumbText);
 // "Make thumbnails" renders every prospect's picture (src/lib/outreach/thumbnail.js).
 import * as T from '../../lib/outreach/thumbnail.js';
+import { LAYOUTS, NEED_LABEL } from '../../lib/outreach/thumbnailLayouts.js';
 import { rankFrames, sampleTimes } from '../../lib/outreach/thumbnailPick.js';
 import { PERF_PRESETS, chosenPreset } from '../../lib/outreach/perfPresets.js';
 import { trapFocus } from '../../lib/outreach/focusTrap.js';
@@ -27,9 +28,10 @@ const VARS = [['First name', '{{firstname}}'], ['Company', '{{company}}'], ['Job
 
 /**
  * openThumbnailDesigner({ draft, save(), websiteFor(contact), logoFor(contact), upload(file) -> url,
+ *   pictureFor(contact) (their business picture you chose), linkFor(contact) (their own link, for the QR),
  *   onMake() | null, makeLabel, onClose() }) -> { close }
  */
-export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () => '', logoFor = () => '', findLogo = null, upload = null, onMake = null, makeLabel = 'Make thumbnails', onClose = () => {} } = {}) {
+export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () => '', logoFor = () => '', pictureFor = () => '', linkFor = () => '', findLogo = null, upload = null, onMake = null, makeLabel = 'Make thumbnails', onClose = () => {} } = {}) {
   const t = () => draft.email?.thumb || {};
   const setThumb = (patch) => { draft.email = { ...draft.email, thumb: { ...t(), ...patch } }; save(); };
   const contacts = (draft.contacts || []).length ? draft.contacts : [SAMPLE];
@@ -301,6 +303,38 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   const bannerColor = colour('Banner colour', 'bannerColor');
   const colourRow = row(); colourRow.append(textColor.w, bannerColor.w);
 
+  // Layouts: 30 designs for the picture. A layout is drawn only when the prospect has what it needs (their website picture, a picture of their business, the words you typed, their QR);
+  // otherwise that prospect gets the classic design, and this tab says why.
+  const layoutStatus = el('p', 'text-xs text-white/70');
+  layoutStatus.setAttribute('data-thumb-layout-status', ''); layoutStatus.setAttribute('role', 'status');
+  const layoutBtns = [];
+  const layoutPick = (id) => { setThumb({ layout: id }); paintControls(); draw(); };
+  const classic = el('button', PILL(false), 'Classic design'); classic.type = 'button'; classic.setAttribute('data-thumb-layout', 'classic');
+  classic.addEventListener('click', () => layoutPick(''));
+  layoutBtns.push(['', classic, null]);
+  const layoutGroups = el('div', 'flex flex-col gap-3');
+  const byGroup = new Map();
+  LAYOUTS.forEach((l) => { if (!byGroup.has(l.group)) byGroup.set(l.group, []); byGroup.get(l.group).push(l); });
+  byGroup.forEach((list, group) => {
+    const g = row();
+    list.forEach((l) => {
+      const b = el('button', PILL(false), l.name); b.type = 'button'; b.setAttribute('data-thumb-layout', l.id);
+      b.addEventListener('click', () => layoutPick(l.id));
+      layoutBtns.push([l.id, b, l]); g.appendChild(b);
+    });
+    layoutGroups.append(section(group, g));
+  });
+  const LAYOUT_FIELDS = [
+    ['offer', 'Offer', 'New patient exam, $99', 60], ['quote', 'A quote you may use', 'Only words you have permission to show', 140], ['event', 'Event line', 'Open day this Saturday', 60],
+    ['cta', 'Call to action', 'Book a call', 28], ['city', 'City', 'Portland', 40], ['services', 'Services (up to 4, separated by commas)', 'Cleanings, Implants, Whitening', 140], ['rating', 'Star rating (0 to 5)', '', 3],
+  ];
+  const layoutInputsEls = LAYOUT_FIELDS.map(([key, label, ph, max]) => {
+    const i = el('input', LINE); i.placeholder = ph; i.maxLength = max; i.setAttribute('data-thumb-layout-text', key); i.setAttribute('aria-label', label);
+    if (key === 'rating') { i.type = 'number'; i.min = '0'; i.max = '5'; i.step = '0.5'; }
+    i.addEventListener('input', () => { setThumb({ layoutText: { ...T.thumbSettings(t()).layoutText, [key]: i.value } }); draw(); });
+    return [key, i, field(label, i)];
+  });
+
   // Prospect preview + download.
   const whoSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
   whoSel.setAttribute('aria-label', 'Preview for');
@@ -315,8 +349,8 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   // More thumbnail options: Sendspark's tabs. "Thumbnail" is the main pane above; Edit Preview and Edit Styles hold the rest.
   const tabs = el('div', 'flex gap-1 rounded-full border border-white/10 p-1');
   tabs.setAttribute('role', 'tablist');
-  const panes = { main: el('div', 'flex flex-col gap-5'), preview: el('div', 'flex flex-col gap-5'), styles: el('div', 'flex flex-col gap-5') };
-  const tabButtons = [['main', 'Thumbnail'], ['preview', 'Edit Preview'], ['styles', 'Edit Styles']].map(([key, label]) => {
+  const panes = { main: el('div', 'flex flex-col gap-5'), preview: el('div', 'flex flex-col gap-5'), styles: el('div', 'flex flex-col gap-5'), layouts: el('div', 'flex flex-col gap-5') };
+  const tabButtons = [['main', 'Thumbnail'], ['preview', 'Edit Preview'], ['styles', 'Edit Styles'], ['layouts', 'Layouts']].map(([key, label]) => {
     const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-thumb-tab', key);
     b.addEventListener('click', () => showTab(key));
     tabs.appendChild(b); return [key, b];
@@ -346,9 +380,16 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     section('Play button', playRow),
     section('Timestamp badge', durRow),
   );
+  panes.layouts.append(
+    el('p', 'text-[11px] text-white/55', 'Thirty ready-made designs for the picture. Each one uses only what is real: your presenter, their logo and website picture, a picture of their business you chose, the words you type below and the QR of their own link. A design that is missing something is not drawn; that prospect gets the classic design.'),
+    section('Design', classic),
+    layoutGroups,
+    section('Words the designs can show', ...layoutInputsEls.map((x) => x[2])),
+    layoutStatus,
+  );
   const more = el('div', 'flex flex-col gap-4');
   more.setAttribute('data-thumb-more', '');
-  more.append(el('div', 'text-xs font-bold uppercase tracking-wider text-white/50', 'More thumbnail options'), tabs, panes.main, panes.preview, panes.styles);
+  more.append(el('div', 'text-xs font-bold uppercase tracking-wider text-white/50', 'More thumbnail options'), tabs, panes.main, panes.preview, panes.styles, panes.layouts);
   const foot = el('div', 'flex flex-wrap items-center justify-end gap-2 border-t border-white/10 pt-4');
   if (make) foot.appendChild(make);
   foot.appendChild(done);
@@ -383,19 +424,44 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   }
 
   // ---- The live picture: the video plays behind it (a GIF loops its 3 seconds), redrawn on every frame.
-  let video = null; let siteImg = null; let logoImg = null; let loopStart = 0; let gone = false;
+  let video = null; let siteImg = null; let logoImg = null; let shotImg = null; let pictureImg = null; let qrCanvas = null; let loopStart = 0; let gone = false;
+  const layoutData = (s) => T.layoutInputs({ contact: who, settings: s, picture: pictureImg, site: shotImg, qr: qrCanvas });
+  // Which layout is chosen, and what each one still needs for the prospect shown.
+  function paintLayouts(s) {
+    const data = layoutData(s);
+    layoutBtns.forEach(([id, b, l]) => {
+      const on = (s.layout || '') === id;
+      const needs = l ? T.layoutNeeds(id, data) : [];
+      b.className = `${PILL(on)}${needs.length ? ' opacity-60' : ''}`; b.setAttribute('aria-pressed', String(on));
+      b.title = needs.length ? `Needs ${needs.map((n) => NEED_LABEL[n] || n).join(', ')}` : '';
+    });
+    layoutInputsEls.forEach(([key, i]) => {
+      if (document.activeElement === i) return;
+      const v = s.layoutText[key];
+      i.value = Array.isArray(v) ? v.join(', ') : key === 'rating' ? (v ? String(v) : '') : String(v || '');
+    });
+    const l = LAYOUTS.find((x) => x.id === s.layout);
+    const needs = l ? T.layoutNeeds(l.id, data) : [];
+    const name = [who.firstName, who.lastName].filter(Boolean).join(' ') || 'this prospect';
+    layoutStatus.textContent = !l ? 'The classic design is used.' : needs.length ? `${l.name} needs ${needs.map((n) => NEED_LABEL[n] || n).join(', ')}. Until it has them, ${name} gets the classic design.` : `${l.name} is used for ${name}.`;
+  }
   const draw = () => {
     if (gone) return;
     const s = T.thumbSettings(t());
     removeLogo.hidden = !(s.logo && logoImg);
+    paintLayouts(s);
     const progress = s.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
-    T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0, focal: s.focal });
+    T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0, focal: s.focal, layout: s.layout, layoutData: s.layout ? layoutData(s) : null });
   };
   const loadImg = (src, set) => { if (!src) { set(null); draw(); return; } const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { set(img); draw(); }; img.onerror = () => { set(null); draw(); }; img.src = src; };
   function loadImages() {
     const s = T.thumbSettings(t());
     loadImg(T.thumbBackground(s, websiteFor(who)), (v) => { siteImg = v; });
     loadImg(T.thumbLogo(s, logoFor(who)), (v) => { logoImg = v; });
+    loadImg(websiteFor(who), (v) => { shotImg = v; });
+    loadImg(pictureFor(who), (v) => { pictureImg = v; });
+    const link = linkFor(who);
+    qrCanvas = link ? T.qrCanvasFor(link) : null;
   }
   function seekPreview() {
     if (!video) { draw(); return; }
