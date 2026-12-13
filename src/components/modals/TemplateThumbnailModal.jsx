@@ -2252,12 +2252,10 @@ export class TemplateThumbnailModal extends BaseModal {
     // dynamic `key_source` returned by the most recent edge-function call.
     const keyBadge = document.createElement('div');
     keyBadge.className = 'thumb-key-badge';
-    const hasUserKey = ThumbnailService.hasUserOpenAIKey();
-    keyBadge.innerHTML = hasUserKey
-      ? `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Uses <strong>your OpenAI key</strong> (set in Settings)`
-      : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Uses <strong>server OpenAI key</strong> · <a href="#" class="thumb-key-link">set yours in Settings</a>`;
+    keyBadge.innerHTML = this._keyBadgeHtml();
     this._panel.appendChild(keyBadge);
     this._keyBadge = keyBadge;
+    this._bindKeyBadgeLink();
 
     // Body (scrollable middle region)
     const body = this._renderPanelBody();
@@ -2357,23 +2355,51 @@ export class TemplateThumbnailModal extends BaseModal {
    * Call this from `goGenerate`, `applyRefine`, and `_saveVideoThumbnail`
    * with the `keySource` value returned by the service.
    */
+  /** Which provider the selected image model is billed to: MuAPI or OpenAI. */
+  _keyProvider() {
+    const id = this.model || openaiConfig.defaultConfig.thumbnailModel;
+    return ThumbnailService.isOpenAIImageModel(id)
+      ? { name: 'OpenAI', hasUserKey: ThumbnailService.hasUserOpenAIKey() }
+      : { name: 'MuAPI', hasUserKey: ThumbnailService.hasUserMuapiKey() };
+  }
+
+  /** "Uses your … key" line shown above the brief; follows the selected model. */
+  _keyBadgeHtml() {
+    const { name, hasUserKey } = this._keyProvider();
+    return hasUserKey
+      ? `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Uses <strong>your ${name} key</strong> (set in Settings)`
+      : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Uses <strong>server ${name} key</strong> · <a href="#" class="thumb-key-link">set yours in Settings</a>`;
+  }
+
+  _bindKeyBadgeLink() {
+    this._keyBadge?.querySelector('.thumb-key-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this._openSettingsModal();
+    });
+  }
+
+  /** Re-draw the badge after the model (and so the provider) changed. */
+  _syncKeyBadge() {
+    if (!this._keyBadge) return;
+    this._keyBadge.className = 'thumb-key-badge';
+    this._keyBadge.innerHTML = this._keyBadgeHtml();
+    this._bindKeyBadgeLink();
+  }
+
   _updateKeyBadge(keySource) {
     if (!this._keyBadge) return;
     if (!keySource) return;
-    const hasUserKey = ThumbnailService.hasUserOpenAIKey();
+    const { name, hasUserKey } = this._keyProvider();
     const baseClass = 'thumb-key-badge';
     if (keySource === 'user') {
       this._keyBadge.className = `${baseClass} thumb-key-badge--user`;
-      this._keyBadge.innerHTML = `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Generated with <strong>your OpenAI key</strong> ✓`;
+      this._keyBadge.innerHTML = `<span class="thumb-key-dot thumb-key-dot--user" aria-hidden="true"></span> Generated with <strong>your ${name} key</strong> ✓`;
     } else {
       this._keyBadge.className = `${baseClass} thumb-key-badge--server`;
       this._keyBadge.innerHTML = hasUserKey
         ? `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server key</strong> (fallback) · <a href="#" class="thumb-key-link">use yours</a>`
-        : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server OpenAI key</strong> · <a href="#" class="thumb-key-link">use yours</a>`;
-      this._keyBadge.querySelector('.thumb-key-link')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        this._openSettingsModal();
-      });
+        : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server ${name} key</strong> · <a href="#" class="thumb-key-link">use yours</a>`;
+      this._bindKeyBadgeLink();
     }
   }
 
@@ -2947,7 +2973,13 @@ export class TemplateThumbnailModal extends BaseModal {
     bindSelect('#thumb-background', 'background', 'controls');
     bindSelect('#thumb-moderation', 'moderation', 'controls');
     bindSelect('#thumb-format', 'outputFormat', 'controls');
-    bindSelect('#thumb-n-candidates', 'n', 'this');
+    // The count is a number (the button reads "Generate N Thumbnails") and the
+    // button is drawn from it, so redraw after a change or the label goes stale.
+    container.querySelector('#thumb-n-candidates')?.addEventListener('change', (e) => {
+      const n = parseInt(e.target.value, 10);
+      this.n = Number.isFinite(n) && n > 0 ? n : this.n;
+      this._refreshPanel();
+    });
     bindSelect('#thumb-input-fidelity', 'inputFidelity', 'this');
 
     // Model selection — opens split-pane dropdown.
@@ -2964,6 +2996,7 @@ export class TemplateThumbnailModal extends BaseModal {
           selectedModel: this.model,
           onSelect: (model) => {
             this.model = model.id;
+            this._syncKeyBadge();
             this._refreshPanel();
           },
         });
