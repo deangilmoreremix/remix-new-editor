@@ -1819,9 +1819,11 @@ export class MuapiClient {
         if (apiMethod) body.apiMethod = apiMethod;
 
         try {
+            // The proxy has no server-side key: it forwards the user's own Muapi
+            // key, so the key header has to go out with every social call.
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: this._getMuapiHeaders(),
                 body: JSON.stringify(body),
                 signal,
             });

@@ -42,6 +42,41 @@ export function promoFor(slug) {
   return { name: p.name, seconds: p.seconds, mp4: p.src, poster: p.poster, captions: p.captions };
 }
 
+/**
+ * The Personalization chapter of the platform tour (0:30 to 3:31), for the demo detail views.
+ * The captions file covers the whole tour, so its cue times stay valid for the chapter.
+ */
+export function personalizeTourFor(promos = PROMOS) {
+  const p = promos.platform;
+  const c = p?.chapters?.personalization;
+  // Malformed data hides the walkthrough instead of rendering a dead player.
+  if (!p?.src || !Number.isFinite(c?.start) || !Number.isFinite(c?.end) || c.end <= c.start) return null;
+  return {
+    name: 'How personalizing a demo works',
+    seconds: c.end - c.start,
+    start: c.start,
+    end: c.end,
+    mp4: `${p.src}#t=${c.start},${c.end}`,
+    poster: p.poster,
+    captions: p.captions,
+  };
+}
+
+/**
+ * Keep a video inside a chapter: when playback reaches `end`, pause and go back to `start`.
+ * Media-fragment end times are not honoured everywhere (notably Safari). Returns the cleanup.
+ */
+export function clampToChapter(video, start, end) {
+  const onTime = () => {
+    if (video.currentTime >= end) {
+      video.pause();
+      video.currentTime = start;
+    }
+  };
+  video.addEventListener('timeupdate', onTime);
+  return () => video.removeEventListener('timeupdate', onTime);
+}
+
 const PLAY_ICON ='<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 
 /**
@@ -51,10 +86,12 @@ const PLAY_ICON ='<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 
  * @param {string} [o.fallbackPoster] used if the poster fails to load
  * @param {string} o.src         mp4 URL
  * @param {string} [o.captions]  WebVTT URL (adds a default captions track)
+ * @param {number} [o.start]   with `end`: play only this chapter (seconds); pauses and resets at `end`
+ * @param {number} [o.end]
  * @param {string} [o.className] extra classes for the frame
  * @param {string} [o.onPlay]    called once when the visitor starts the video
  */
-export function createDemoPlayer({ label, poster, fallbackPoster, src, captions, className = '', onPlay }) {
+export function createDemoPlayer({ label, poster, fallbackPoster, src, captions, start: chapterStart, end: chapterEnd, className = '', onPlay }) {
   const frame = document.createElement('div');
   frame.className = `demo-player relative overflow-hidden bg-black aspect-video ${className}`.trim();
   frame.setAttribute('data-demo-player', '');
@@ -104,6 +141,7 @@ export function createDemoPlayer({ label, poster, fallbackPoster, src, captions,
       video.appendChild(track);
     }
     frame.replaceChildren(video);
+    if (Number.isFinite(chapterStart) && Number.isFinite(chapterEnd)) clampToChapter(video, chapterStart, chapterEnd);
     const p = video.play();
     if (p && p.catch) p.catch(() => {});
     if (onPlay) onPlay();

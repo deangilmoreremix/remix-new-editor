@@ -1352,7 +1352,7 @@ Download videos and audio from links, then transcribe them and ask AI about them
 
 ### Library
 
-Route `#/library` · public guide `/studios/library` · 7 features
+Route `#/library` · public guide `/studios/library` · 8 features
 
 Everything you generated and uploaded, in one place.
 
@@ -1367,6 +1367,7 @@ Everything you generated and uploaded, in one place.
 | Uploads and Use in studio | The Uploads filter lists files you uploaded in a studio (stored permanently). Hover for "Use in studio" and "Delete". Use in studio opens a chooser listing Image Studio, Edit Studio, Upscale Suite, Effects Studio, Cinema Studio, Storyboard Studio, Video Tools… |
 | My Video Pages | The "My Video Pages" button (next to the filters) opens a full-screen window titled "My Video Pages". It lists your saved landing pages. A "+ New page" button starts a new one. Each page can be edited, published or unpublished ("Publish" / "Unpublish"), and s… |
 | Create landing page | In the detail view of an image or video (click the item), a "Create landing page" button closes the view and opens the landing page picker with that result attached. If the item has no shareable link it shows "This video has no shareable link yet." instead. T… |
+| Add a thumbnail to a saved result | On an image or video card, hover and press the Thumbnail icon, or open the item and press "Add thumbnail" (it reads "Change thumbnail" once one is set). The Thumbnail drawer opens with the result's prompt and shape. Pressing Apply keeps the thumbnail on that… |
 
 ### Video Render
 

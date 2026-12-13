@@ -62,4 +62,55 @@ def test_product_features_come_only_from_listed_properties():
 def test_service_benefits_come_from_stated_output_and_properties_never_from_prose():
     node = {"@type": "Service", "name": "Drain cleaning", "description": "We are the fastest and cheapest in town.",
             "serviceOutput": [{"name": "Clear drains"}, "Camera report"], "additionalProperty": {"name": "Response", "value": "Same day"}}
-    assert extract_business_profile({URL: page(node)}, URL).services[0].benefits == ["Response: Same day", "Clear drains", "Camera report"]
+    svc = extract_business_profile({URL: page(node)}, URL).services[0]
+    assert svc.features == ["Response: Same day"]                      # a named property is a feature
+    assert svc.benefits == ["Clear drains", "Camera report"]            # what the service states it delivers is a benefit
+
+
+def _page_with(ld, body):
+    return f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body>{body}</body></html>'
+
+
+PRODUCT_URL = "https://shop.example/p/green-tea"
+BENEFITS = "<h1>Green tea</h1><h2>Benefits</h2><ul><li>Soft, grassy flavour</li><li>Low caffeine</li><li>Sourced from one farm</li></ul><h2>Shipping</h2><ul><li>Free over $40</li></ul>"
+
+
+def test_product_page_benefits_come_from_the_list_under_its_own_heading():
+    pr = extract_business_profile({URL: "<html></html>", PRODUCT_URL: _page_with({"@type": "Product", "name": "Green tea"}, BENEFITS)}, URL).products[0]
+    assert pr.benefits == ["Soft, grassy flavour", "Low caffeine", "Sourced from one farm"]
+    assert pr.source_url == PRODUCT_URL  # the page the list was read from
+
+
+def test_a_product_first_met_on_a_listing_page_is_still_enriched_on_its_own_detail_page():
+    listing = _page_with([{"@type": "Product", "name": "Green tea"}, {"@type": "Product", "name": "Black tea"}], "")
+    detail = _page_with({"@type": "Product", "name": "Green tea"}, BENEFITS)
+    prods = {p.name: p for p in extract_business_profile({URL: listing, PRODUCT_URL: detail}, URL).products}
+    assert prods["Green tea"].benefits == ["Soft, grassy flavour", "Low caffeine", "Sourced from one farm"]
+    assert prods["Black tea"].benefits == []  # the listing's other item is not given the detail page's list
+    assert len(prods) == 2  # no duplicate row was created for the detail page
+
+
+def test_only_the_list_right_after_the_heading_is_read():
+    body = "<h2>Why you'll love it</h2><p>Intro text</p><ul><li>Not directly after the heading</li></ul>"
+    pr = extract_business_profile({URL: "<html></html>", PRODUCT_URL: _page_with({"@type": "Product", "name": "Green tea"}, body)}, URL).products[0]
+    assert pr.benefits == []
+
+
+def test_benefits_are_not_attributed_on_the_homepage_or_on_a_page_with_several_items():
+    home = extract_business_profile({URL: _page_with({"@type": "Product", "name": "Green tea"}, BENEFITS)}, URL).products[0]
+    assert home.benefits == []
+    two = extract_business_profile({URL: "<html></html>", PRODUCT_URL: _page_with([{"@type": "Product", "name": "Green tea"}, {"@type": "Product", "name": "Black tea"}], BENEFITS)}, URL).products
+    assert [p.benefits for p in two] == [[], []]
+
+
+def test_json_ld_properties_stay_features_and_never_become_benefits():
+    ld = {"@type": "Product", "name": "Green tea", "additionalProperty": [{"name": "Origin", "value": "Uji"}]}
+    pr = extract_business_profile({URL: "<html></html>", PRODUCT_URL: _page_with(ld, "<p>No list</p>")}, URL).products[0]
+    assert pr.features == ["Origin: Uji"] and pr.benefits == []
+
+
+def test_a_service_page_list_is_read_the_same_way_and_service_output_is_kept():
+    svc = extract_business_profile({URL: "<html></html>", "https://shop.example/services/drains": _page_with({"@type": "Service", "name": "Drain cleaning"}, "<h3>What you get</h3><ul><li>Camera inspection</li><li>Written report</li></ul>")}, URL).services[0]
+    assert svc.benefits == ["Camera inspection", "Written report"]
+    kept = extract_business_profile({URL: "<html></html>", "https://shop.example/services/drains": _page_with({"@type": "Service", "name": "Drain cleaning", "serviceOutput": {"name": "Clear pipes"}}, "<h3>Benefits</h3><ul><li>Ignored: already stated</li></ul>")}, URL).services[0]
+    assert kept.benefits == ["Clear pipes"]

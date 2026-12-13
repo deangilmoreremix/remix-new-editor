@@ -78,6 +78,21 @@ describe('StepFindBusiness: deep discovery in Simple Mode', () => {
     expect(Array.from(quick.querySelectorAll('button')).some((b) => /Cancel/.test(b.textContent || ''))).toBe(false)
   })
 
+  it('explains a shared, partial or saved crawl under Cancel while it runs, and says nothing otherwise', async () => {
+    const flags = { partial: true, checkpoint: true, shared: true }
+    const view = await render({ discoveryDepth: 'deep', discoveryStatus: 'discovering', discoveryPagesCrawled: 3, discoveryJobFlags: flags })
+    const note = view.querySelector('[data-testid="discovery-job-note"]')
+    expect(note?.textContent).toMatch(/already reading this website/i)
+    expect(note?.textContent).toMatch(/read so far/i)
+    expect(note?.textContent).toMatch(/Progress is saved/i)
+    const plain = await render({ discoveryDepth: 'deep', discoveryStatus: 'discovering', discoveryJobFlags: { partial: false, checkpoint: false, shared: false } })
+    expect(plain.querySelector('[data-testid="discovery-job-note"]')).toBeNull()
+    const done = await render({ discoveryDepth: 'deep', discoveryStatus: 'reviewing', discoveryJobFlags: flags })
+    expect(done.querySelector('[data-testid="discovery-job-note"]')).toBeNull()
+    const quick = await render({ discoveryDepth: 'quick', discoveryStatus: 'discovering', discoveryJobFlags: flags })
+    expect(quick.querySelector('[data-testid="discovery-job-note"]')).toBeNull()
+  })
+
   it('shows the sourced profile for review', async () => {
     const view = await render({ discoveredProfile: profile })
     expect(view.querySelector('[data-testid="business-profile-panel"]')?.textContent).toMatch(/10% off/)

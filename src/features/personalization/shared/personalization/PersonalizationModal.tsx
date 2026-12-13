@@ -94,6 +94,7 @@ import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
+import { discoveryJobNote } from './discoveryJobNotes'
 import { rolesOfPreview } from './roleSuggestions'
 import { personalizationRunNotice } from './runNotice'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
@@ -2339,10 +2340,14 @@ function ConfigurationView(props: any) {
     setDiscoveryCategories,
     discoveryMaxPages,
     setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
     setDiscoveryDepth,
     discoveryPagesCrawled,
+    discoveryJobFlags,
     discoveredProfile,
     applyProfileFact,
+    editProfileFact,
     savedProfile,
     updateClient,
     refreshClients,
@@ -3927,7 +3932,7 @@ function ConfigurationView(props: any) {
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
               {access !== 'anonymous' && (
-                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} maxAssets={discoveryMaxAssets} onMaxAssetsChange={setDiscoveryMaxAssets} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               <button data-help="find business assets"
                 type="button"
@@ -3955,6 +3960,9 @@ function ConfigurationView(props: any) {
                   Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
                 </button>
               )}
+              {discoveryStatus === 'discovering' && discoveryJobNote(discoveryJobFlags) && (
+                <p data-testid="discovery-job-note-advanced" className="mt-2 text-[11px]" style={{ color: C.muted }}>{discoveryJobNote(discoveryJobFlags)}</p>
+              )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}
                 {discoveryStatus === 'reviewing' && `Discovery complete. ${discoveredAssets.filter((a) => !a.rejected).length} assets found.`}
@@ -3965,7 +3973,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} onEdit={editProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel
@@ -4931,6 +4939,7 @@ function ConfigurationView(props: any) {
           )}
 
           <DiscoveredAssetGrid
+            filterable
             assets={discoveredAssets}
             onToggle={toggleDiscoveredAssetSelection}
             onRemove={rejectDiscoveredAsset}

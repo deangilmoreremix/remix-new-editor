@@ -105,6 +105,8 @@ import { mergeEnhancement } from './finderEnhancement'
 import { businessAddressLine, usableOpeningHours } from './businessProof'
 import { businessContentFromBeamProfile, clientPatchForFact, type ApplicableFact, type BeamBusinessProfile } from './beamProfileContent'
 import { importedAssetName } from './profileSuggestions'
+import { combineSameSite } from './profileMerge'
+import { jobFlagsFromStatus, NO_JOB_FLAGS, type DiscoveryJobFlags } from './discoveryJobNotes'
 import { assetsFromRefs, hostOf, refsFromAssets, restoreAssetRefs, restoreProfile, snapshotForSave, type RequestScope, type SavedBusinessProfile } from './savedProfile'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
@@ -158,7 +160,8 @@ import { RECAST_MODEL, clampRecastDuration, loadRecastVideos, recastOwnerKey, sa
 import { useRecastJob } from './recast/useRecastJob'
 import { registerGeneratedVideo } from './supabaseGeneratedVideos'
 import { resolveContentSelection, scopeOfSelection } from './discoveryContent'
-import { clampPageLimit } from './DiscoveryDepthControl'
+import { clampAssetLimit, clampPageLimit } from './DiscoveryDepthControl'
+import { applyProfileEdits, profileEditKey, upsertEdit, type ProfileEdit } from './profileEdits'
 import {
   autoFilledKeysOf,
   businessContentFromResearch,
@@ -954,10 +957,16 @@ export type DemoPersonalizeContextValue = {
   /** Advanced mode: the most pages a Deep or Complete crawl may read. Null = the depth's default. */
   discoveryMaxPages: number | null
   setDiscoveryMaxPages: (n: number | null) => void
+  discoveryMaxAssets: number | null
+  setDiscoveryMaxAssets: (n: number | null) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
+  /** What the worker reports about the running deep crawl: first results are in, progress is saved, the crawl is shared. */
+  discoveryJobFlags: DiscoveryJobFlags
   /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
   discoveredProfile: BeamBusinessProfile | null
+  /** Correct one found fact by hand; the correction survives a refresh of the same website and is saved with the business. */
+  editProfileFact: (edit: ProfileEdit) => void
   /** Apply ONE reviewed fact to the client form (explicit user action; may replace that field). */
   applyProfileFact: (item: ApplicableFact) => void
   /** The profile saved on the selected client (item 24), if any. */
@@ -1804,12 +1813,27 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
   const [discoveryCategories, setDiscoveryCategories] = useState<string[]>([])
   const [discoveryMaxPages, setDiscoveryMaxPages] = useState<number | null>(null)
+  const [discoveryMaxAssets, setDiscoveryMaxAssets] = useState<number | null>(null)
   /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
   const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
-  const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
+  const [discoveryJobFlags, setDiscoveryJobFlags] = useState<DiscoveryJobFlags>(NO_JOB_FLAGS)
+  const [rawDiscoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
+  /** Corrections the customer made by hand to found facts. Tied to one website, applied over every fresh crawl of it. */
+  const [profileEditState, setProfileEditState] = useState<{ key: string; list: ProfileEdit[] }>({ key: '', list: [] })
+  const discoveredProfile = useMemo(() => {
+    const key = profileEditKey(rawDiscoveredProfile)
+    return key && profileEditState.key === key ? applyProfileEdits(rawDiscoveredProfile, profileEditState.list) : rawDiscoveredProfile
+  }, [rawDiscoveredProfile, profileEditState])
+  const editProfileFact = useCallback((edit: ProfileEdit) => {
+    const key = profileEditKey(rawDiscoveredProfile)
+    if (!key) return
+    setProfileEditState((prev) => ({ key, list: upsertEdit(prev.key === key ? prev.list : [], edit) }))
+  }, [rawDiscoveredProfile])
   // The profile object last put on screen from a saved business (not from a new discovery).
   const restoredProfileRef = useRef<BeamBusinessProfile | null>(null)
+  const currentProfileRef = useRef<BeamBusinessProfile | null>(null)
+  currentProfileRef.current = rawDiscoveredProfile
   /** What the run that produced `discoveredProfile` was asked to read, so a filtered run is saved as filtered. */
   const discoveredScopeRef = useRef<RequestScope>({})
   /** The depth the run that produced `discoveredProfile` was asked for. The selector can be changed afterwards, and that must not relabel a finished run when it is saved. */
@@ -4759,6 +4783,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     discoveryRequestRef.current += 1
     setDiscoveredProfile(null)
     setDiscoveryPagesCrawled(0)
+    setDiscoveryJobFlags(NO_JOB_FLAGS)
     setDiscoveredAssetsState([])
     setDiscoveryStatus('idle')
     setDiscoveryError(null)
@@ -5335,7 +5360,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}) } : {}) }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}), ...(clampAssetLimit(discoveryMaxAssets) ? { maxAssets: clampAssetLimit(discoveryMaxAssets) } : {}) } : {}) }),
         credentials: 'same-origin',
       })
 
@@ -5410,6 +5435,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
               if (stale()) return
               const jobStatus = typeof statusData?.status === 'string' ? statusData.status : 'unknown'
               if (typeof statusData?.pagesCrawled === 'number') live(setDiscoveryPagesCrawled)(statusData.pagesCrawled)
+              live(setDiscoveryJobFlags)(jobStatus === 'complete' || jobStatus === 'error' ? NO_JOB_FLAGS : jobFlagsFromStatus(statusData))
 
               // Assets found so far arrive while a deep crawl is still running; show them as they come.
               if (jobStatus !== 'complete' && Array.isArray(statusData?.partialAssets) && statusData.partialAssets.length > 0) {
@@ -5425,7 +5451,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
                 live(mergeBeamProfileIntoClientForm)(statusData?.result?.businessProfile)
                 live((scope: RequestScope) => { discoveredScopeRef.current = scope })(askedScope)
                 live((depth: DiscoveryDepth) => { discoveredDepthRef.current = depth })(discoveryDepth)
-                live(setDiscoveredProfile)(statusData?.result?.businessProfile ?? null)
+                live(setDiscoveredProfile)(combineSameSite(currentProfileRef.current, statusData?.result?.businessProfile ?? null))
                 if (finalAssets.length > 0) {
                   setFoundAssets(finalAssets)
                   setStatus('reviewing')
@@ -5504,7 +5530,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages])
+  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages, discoveryMaxAssets])
 
 
   /**
@@ -7312,8 +7338,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setDiscoveryCategories,
     discoveryMaxPages,
     setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
     discoveryPagesCrawled,
+    discoveryJobFlags,
     discoveredProfile,
+    editProfileFact,
     applyProfileFact,
     savedProfile: clients.find((c) => c.id === selectedClientId)?.savedProfile ?? null,
     visionStatus,

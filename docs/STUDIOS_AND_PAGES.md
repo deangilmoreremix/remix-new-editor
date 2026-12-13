@@ -106,7 +106,7 @@ Grouped as in the side menu. "↳" marks a page that lives inside the menu entry
 
 | Studio | App route | Guide | Features | Own screenshots |
 |---|---|---|---|---|
-| Library | #/library | /studios/library | 7 | 5 (rest use the studio thumbnail) |
+| Library | #/library | /studios/library | 8 | 5 (rest use the studio thumbnail) |
 | ↳ Video Render | #/render | /studios/video-render | 14 | 11 (rest use the studio thumbnail) |
 | Content | #/content-library | /studios/content-library | 6 | 5 (rest use the studio thumbnail) |
 <!-- STUDIO-CATALOG:END -->
