@@ -312,7 +312,15 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const [gifFrames, setGifFrames] = useState<string[]>([]);
   // In a narrow host (compact) the picture sits above the panels, so bring it back into view after a change made below it.
   const stageRef = useRef<HTMLDivElement>(null);
+  // In a narrow host an empty design is just a blank rectangle, so the layouts come first and the picture moves up once one is chosen.
+  const templatesFirst = !!compact && project.layers.length === 0;
   const showStage = useCallback(() => { if (compact) stageRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [compact]);
+  // The picture moves above the panels the moment the first layout is chosen: scroll to it after that move, not before.
+  const wasTemplatesFirst = useRef(templatesFirst);
+  useEffect(() => {
+    if (wasTemplatesFirst.current && !templatesFirst) stageRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    wasTemplatesFirst.current = templatesFirst;
+  }, [templatesFirst]);
   const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
     try {
       const img = await loadImage(dataUrl);
@@ -461,12 +469,12 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       <div hidden={editing && canEditRegion}>
       <div className={compact ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'}>
         {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll (side by side only). */}
-        <div ref={stageRef} className={compact ? 'min-w-0 scroll-mt-2 space-y-2' : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
+        <div ref={stageRef} data-testid="designer-stage-wrap" className={compact ? `min-w-0 scroll-mt-2 space-y-2${templatesFirst ? ' order-2' : ''}` : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
           <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} />
           <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Arrow keys nudge, Delete removes. Hold Shift to keep proportions or snap the angle.</p>
         </div>
 
-        <div className="min-w-0 space-y-3 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <div data-testid="designer-panels" className={`min-w-0 space-y-3 rounded-xl p-3${templatesFirst ? ' order-1' : ''}`} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
           <div role="tablist" aria-label="Designer panels" className="flex gap-1">
             {tabs.map((t) => (
               <button key={t.id} type="button" role="tab" id={`designer-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`designer-panel-${t.id}`} onClick={() => setTab(t.id)} className="flex-1 rounded-lg py-1.5 text-[11px] font-medium transition-all" style={chip(tab === t.id)}>{t.label}</button>
