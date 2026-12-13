@@ -85,12 +85,14 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   const t0 = Date.now();
   await modal.locator('[data-act="preview"]').click();
   // Wait for real audio, but surface the window's own error text instead of hanging when generation fails.
+  let lastTick = -1;
   const deadline = Date.now() + Number(process.env.SS_GEN_MIN || 15) * 60 * 1000;
   for (;;) {
     if (await modal.locator('audio.speech-modal__audio').evaluate((el) => !el.hidden && !!el.src).catch(() => false)) break;
     const errs = await modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);
     if (errs.length) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-error.png') }); throw new Error('Smart Speech reported: ' + errs.join(' | ')); }
     if (Date.now() > deadline) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-timeout.png') }); throw new Error('generation did not finish in 15 min'); }
+    if (Math.floor((Date.now() - t0) / 30000) !== lastTick) { lastTick = Math.floor((Date.now() - t0) / 30000); note('waiting', { s: Math.round((Date.now() - t0) / 1000), busy: await modal.locator('.speech-modal__errors').innerText().catch(() => '') }); }
     await page.waitForTimeout(2000);
   }
   note('generated', { provider: PROVIDER, seconds: (Date.now() - t0) / 1000 });
