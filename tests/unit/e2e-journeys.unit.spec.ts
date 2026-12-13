@@ -380,6 +380,10 @@ function findInput(container, type = 'textarea') {
 // TESTS
 // ============================================================
 
+
+// A Cinema template card. Not '.group': the Video Pages button in the header (#445) also uses that class and comes first.
+const TEMPLATE_CARD = '[data-tour="template-card"]';
+
 describe('E2E User Journey Tests', () => {
   let container;
   let localStorageMock;
@@ -414,11 +418,11 @@ describe('E2E User Journey Tests', () => {
       expect(header.textContent).toBe('CINEMATIC TEMPLATES');
 
       // Verify template cards are rendered
-      const cards = container.querySelectorAll('.group');
+      const cards = container.querySelectorAll(TEMPLATE_CARD);
       expect(cards.length).toBeGreaterThan(0);
 
       // Step 2: Select a template (click on the card)
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       expect(card).not.toBeNull();
       card.click();
       await wait(100);
@@ -463,7 +467,7 @@ describe('E2E User Journey Tests', () => {
       await wait(50);
 
       // Select template
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -482,7 +486,7 @@ describe('E2E User Journey Tests', () => {
       container.appendChild(element);
       await wait(50);
 
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -505,7 +509,7 @@ describe('E2E User Journey Tests', () => {
       expect(container.querySelector('h1').textContent).toBe('CINEMATIC TEMPLATES');
 
       // Select a template to go to create view
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -569,7 +573,7 @@ describe('E2E User Journey Tests', () => {
       await wait(50);
 
       // Select template
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -616,7 +620,7 @@ describe('E2E User Journey Tests', () => {
       await wait(50);
 
       // Select template
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -659,7 +663,7 @@ describe('E2E User Journey Tests', () => {
       await wait(50);
 
       // Select template
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -822,7 +826,7 @@ describe('E2E User Journey Tests', () => {
       await wait(50);
 
       // Select template to enter create view
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -898,7 +902,7 @@ describe('E2E User Journey Tests', () => {
       await wait(50);
 
       // Select template
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -1028,7 +1032,7 @@ describe('E2E User Journey Tests', () => {
       await wait(50);
 
       // Select template to enter create view
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 
@@ -1205,7 +1209,7 @@ describe('E2E User Journey Tests', () => {
       expect(container.querySelector('h1').textContent).toBe('CINEMATIC TEMPLATES');
 
       // Click card
-      const card = container.querySelector('.group');
+      const card = container.querySelector(TEMPLATE_CARD);
       card.click();
       await wait(100);
 

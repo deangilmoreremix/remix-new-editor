@@ -22,7 +22,7 @@ export function ProductDemoSection() {
           See the whole platform <span class="text-cyan-400 italic">in under a minute.</span>
         </h2>
         <p class="text-lg text-gray-300 max-w-3xl mx-auto">
-          A fast walk through the real studios: Cinema, Director, Edit, Character, Lip Sync, Effects and Templates, captured from the running app.
+          Take a fast walk through the real studios: Cinema, Director, Edit, Character, Lip Sync, Effects and Templates. Everything is captured from the running app.
         </p>
       </div>
       <div data-demo-slot class="mx-auto"></div>
@@ -48,6 +48,7 @@ export function ProductDemoSection() {
     label: 'SmartVideo full platform tour with narration',
     poster: PROMOS.platform.poster,
     src: PROMOS.platform.src,
+    captions: PROMOS.platform.captions,
     className: 'rounded-2xl border border-cyan-400/20 shadow-2xl shadow-cyan-400/10',
   });
   section.querySelector('[data-tour-slot]').replaceWith(tourPlayer);

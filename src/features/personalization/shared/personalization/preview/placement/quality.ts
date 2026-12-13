@@ -52,7 +52,7 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
   // missing media, but never takes part in box checks: there is nothing to collide.
   const visible = input.layers.filter((l) => l.layer.visible)
   const drawn = visible.filter((l) => !isImageRole(l) || (l.imageUrl ?? '').trim() !== '')
-  const boxes = new Map(drawn.map((l) => [l.layer.id, boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect)]))
+  const boxes = new Map(drawn.map((l) => [l.layer.id, boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect, input.brandFonts)]))
   const window = (l: PlacementLayer) => visibleSeconds(l.layer, input.fps, input.durationInFrames, input.endCardStartFrame)
   const dur = (l: PlacementLayer) => ({ tStart: window(l)[0], tEnd: window(l)[1] })
 
@@ -102,7 +102,7 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
       }
     }
     if (l.text) {
-      const m = layerBoxMetrics(l.layer, width, height, l.text)
+      const m = layerBoxMetrics(l.layer, width, height, l.text, input.brandFonts)
       const lines = Math.round(m.heightPx / Math.max(1, m.fontSizePx * 1.15))
       if (lines > MAX_TEXT_LINES) {
         issues.push({ code: 'text-overflow', severity: 'adjust', layerId: l.layer.id, ...dur(l), fixable: false,

@@ -165,6 +165,9 @@ export async function runRecipe(muapiClient, recipe, options = {}) {
     signal,
     onLog = () => {},
     onStep = () => {},
+    // false when the caller saves every output itself (the Recipe window labels each one with its recipe and run).
+    // History keeps the first entry per URL, so saving here too would win over the caller's labelled entry.
+    saveVideos = true,
   } = options;
 
   // Fail before any paid step runs when the recipe needs a photo and none was given.
@@ -245,7 +248,7 @@ export async function runRecipe(muapiClient, recipe, options = {}) {
       }
       onLog(`Done: ${url ? 'output ready' : 'no output'}`);
       // Every finished video step is saved to the Library, not just the last one.
-      if (url && VIDEO_STEP_TYPES.has(step.type)) {
+      if (saveVideos && url && VIDEO_STEP_TYPES.has(step.type)) {
         registerGeneration('recipe', 'video', url, { prompt, model: step.model || '' }).catch(() => {});
       }
       onStep({ index, total, label: step.label, status: 'done', url });

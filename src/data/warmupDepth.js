@@ -68,7 +68,7 @@ export const DEPTH = {
         lead: 'Use the account you already have.',
         items: [
           { title: 'Google and Microsoft', text: 'Sign in with Gmail, Google Workspace or Microsoft to connect an account.' },
-          { title: 'Any IMAP and SMTP server', text: 'Add other providers with their server details. A server with its own certificate and a local mail relay such as Proton Bridge are both supported.' },
+          { title: 'Any IMAP and SMTP server', text: 'Add other providers with their server details. A server with its own certificate is supported too.' },
           { title: 'Reconnect without losing history', text: 'If a sign-in expires or a password changes, reconnect the account and keep its settings, tags and warmup history.' },
         ],
       },
@@ -378,14 +378,14 @@ export const DEPTH = {
 
   analytics: {
     h1: 'Cold email numbers you can make decisions with',
-    lead: 'Analytics counts people, not machines. Bots, scanners and privacy proxies are recorded but never counted, so opens and replies reflect real readers.',
+    lead: 'Analytics counts people, not machines. Bots, scanners and opens classified as automated are recorded but never counted, so opens and replies are not inflated by machine traffic.',
     sections: [
       {
         h2: 'What counts',
         lead: 'Machines are recorded, never counted.',
         items: [
           { title: 'Bots are filtered', text: 'Crawlers, link previews, prefetches and security gateways that announce themselves are served normally but never counted.' },
-          { title: 'Auto-opens are shown separately', text: 'Opens from privacy proxies are kept as proof of delivery and listed as auto-opens that do not count.' },
+          { title: 'Auto-opens are shown separately', text: 'Opens classified as automated, such as instant opens and many privacy-proxy fetches, are kept as proof of delivery and listed as auto-opens that do not count.' },
           { title: 'Sent, opened, clicked, replied, bounced', text: 'Every rate is explained, with positive replies counted on their own so you can see interested leads, not just activity.' },
         ],
       },
@@ -553,7 +553,7 @@ export const DEPTH = {
         items: [
           { title: 'Scoped keys', text: 'Give each key only the permissions it needs, and use OAuth apps when you act for other people.' },
           { title: 'Errors with a code', text: 'Failures return a stable error code you can branch on, not just a message to read.' },
-          { title: 'Safe retries', text: 'Requests can be repeated without doing the same thing twice.' },
+          { title: 'Safe retries', text: 'Send an Idempotency-Key with a request and repeating it returns the stored response instead of doing the work twice.' },
         ],
       },
     ],
@@ -627,7 +627,7 @@ export const DEPTH = {
       },
       {
         h2: 'One pool, shared on purpose',
-        lead: 'Clients share a sending allowance, with limits that still protect every mailbox.',
+        lead: 'Clients share one sending pool, with limits that still protect every mailbox.',
         items: [
           { title: 'A shared send pool', text: 'Every client workspace sends from one monthly pool, with an optional cap per client.' },
           { title: 'Per-mailbox safety still applies', text: 'One client cannot push a mailbox past its own limits, whatever is left in the pool.' },

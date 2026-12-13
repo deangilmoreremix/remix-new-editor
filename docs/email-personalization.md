@@ -20,9 +20,11 @@ save/lookup), `src/pages/WatchPage.jsx` (reads the query).
 
 ## Providers
 
-`emailProviders.json` has 101 providers: 15 checked against vendor docs, 86 imported from the upstream editor and marked `unverified`
-(shown under "More providers (not checked)" in the picker, ISC attribution in `THIRD_PARTY_NOTICES.md`). Each entry is
-`{ key, label, open, close, fields, tags?, custom, recipientId?, unverified? }`; a token without a built-in field becomes a custom field
+`emailProviders.json` has 99 providers: 15 checked by hand against vendor docs, 24 more verified against the vendor's own documentation
+(`source: "vendor-docs"`, each with a `docUrl`), and 60 imported from the upstream editor and still marked `unverified` because no usable
+public docs were found (shown under "More providers (not checked)" in the picker, ISC attribution in `THIRD_PARTY_NOTICES.md`). Two imported
+providers (Mad Mimi, Leanplum) were dropped because they are discontinued. Each entry is
+`{ key, label, open, close, fields, tags?, custom, recipientId?, unverified?, source?, docUrl? }`; a token without a built-in field becomes a custom field
 named by `custom` ({ case: upper | lower | snake | as-is, prefix, suffix }), and the panel tells the sender to create that field.
 Users can also define their own provider ("Custom"), saved in the browser.
 
@@ -66,15 +68,41 @@ Both are supported; a link with `?p=` never uses the `?c=` lookup.
 the live Supabase project already has an unrelated `public.video_recipients` table (per-recipient link tokens: `token`, `variables`,
 `clerk_user_id`); a same-named `create table if not exists` would be skipped silently and the functions would then fail.
 
-Apply like any migration (`supabase db push`, or paste into the SQL editor). Check first:
+**Status: applied to the production Supabase project on 2026-12-10** as migration `20261210125511 video_recipients` (the file's own
+timestamp sorts before versions already applied there, so it was applied through the Supabase MCP `apply_migration`, not `db push`).
+For any other database, apply it like any migration (`supabase db push`, or paste into the SQL editor), checking first:
 
 ```sql
-select to_regclass('public.video_campaign_recipients');   -- expect NULL before applying
+select to_regclass('public.video_campaign_recipients');   -- expect NULL before applying, the table name after
 ```
 
-Verification done: the asserting tests in `supabase/tests/55_recipients_assertions.sql` pass on a throwaway local Postgres
-(`supabase/tests/run-assertions.sh`); read-only checks against the live project found no clashing table or function names.
-The migration has NOT been applied to the live project from this PR.
+Verification:
+- The asserting tests in `supabase/tests/55_recipients_assertions.sql` pass on a throwaway local Postgres (`supabase/tests/run-assertions.sh`).
+- Production, read-only after applying: row-level security on, two owner policies (read, delete), anon/authenticated hold only SELECT and DELETE
+  on the table (no direct INSERT/UPDATE), the four functions exist, `video_recipient_values` returns null for unknown ids, and the unrelated
+  `public.video_recipients` table is untouched.
+- Production, behaviour test inside one transaction that was rolled back (no rows left behind): the owner saved a list and contact keys
+  (`email`, `phone`, `Mobile`) and nested values were dropped; a row with only contact data and a row with an invalid id were skipped; the public lookup
+  returned only `firstName` and `company`; unknown ids, unpublished videos and malformed video ids returned null; a non-owner or signed-out `save`
+  and a non-owner `clear` raised `not_found`; a direct INSERT as `anon` was denied; the owner's `clear` removed the rows.
+- Supabase's security advisor lists `save_video_recipients`, `clear_video_recipients` and `video_recipient_values` as `anon`-executable
+  `SECURITY DEFINER` functions. That is intended: the lookup must be public for the watch page, and save/clear check the video's owner inside.
+
+Not covered: the browser path (Share panel upload, then opening a `?c=` link) has not been run against production data.
+
+### Rollback
+
+Only needed if the feature must be removed. It touches the new objects only, never `public.video_recipients`:
+
+```sql
+drop function if exists public.video_recipient_values(text, text);
+drop function if exists public.clear_video_recipients(text);
+drop function if exists public.save_video_recipients(text, jsonb, boolean);
+drop function if exists public.sanitize_recipient_details(jsonb);
+drop table if exists public.video_campaign_recipients;
+```
+
+Rolling back loses the saved recipient lists; links that carry their values in the URL keep working.
 
 Only recipient lists / `?c=` lookup need it; campaign links with the values in the link work without it.
 
@@ -87,8 +115,16 @@ For each provider you use:
 3. The name/company render (not the raw tag). Open the same link outside the email: no raw tag shows.
 4. With a recipient list uploaded: the link with only `?c=` shows the right name, and views appear per recipient in the Share panel.
 5. Unchecked (imported) providers: also confirm the tag syntax against the provider's docs.
+6. Vendor-docs providers were verified from documentation only, not by a live send. A real test send is still the final proof.
 
 ## OpenHiggsBolt
 
 OpenHiggsBolt has the Email tab but no public watch page. Point its "Video link" at a video published from this editor (the player here
 reads the token params), or set `NEXT_PUBLIC_PERSONALIZED_VIDEO_BASE_URL` to prefill it.
+
+## Decisions
+
+- **OpenHiggsBolt has no watch page of its own (final).** Its Email links point at a video published from remix-new-editor, or at
+  `NEXT_PUBLIC_PERSONALIZED_VIDEO_BASE_URL`. Revisit only if OpenHiggsBolt gets its own published-video store and player.
+- **No shared package (final).** The provider catalogue and link builder stay as two copies, guarded by
+  `scripts/check-email-providers-sync.mjs`. Revisit only if a separate repo for shared code is created.

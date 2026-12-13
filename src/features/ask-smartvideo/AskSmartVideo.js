@@ -207,6 +207,11 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       const pv = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
       pv.controls = true; pv.preload = 'none'; pv.playsInline = true; pv.poster = g.promo.poster; pv.src = g.promo.src;
       pv.setAttribute('aria-label', `${g.promo.name} promo video`);
+      if (g.promo.captions) {
+        const pt = document.createElement('track');
+        pt.kind = 'captions'; pt.label = 'English'; pt.srclang = 'en'; pt.src = g.promo.captions; pt.default = true;
+        pv.appendChild(pt);
+      }
       pwrap.appendChild(pv);
       box.appendChild(pwrap);
     }

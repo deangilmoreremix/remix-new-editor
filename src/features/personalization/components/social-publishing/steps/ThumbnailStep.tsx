@@ -16,6 +16,7 @@ import ThumbnailVersions from '../thumbnail/ThumbnailVersions';
 import ThumbnailExtras, { type DesignerGraphic } from '../thumbnail/ThumbnailExtras';
 import { describeUsage } from '@ohb/shared/api/imageUsage';
 import ThumbnailDesigner, { type DesignerResult } from '../thumbnail/designer/ThumbnailDesigner';
+import { brandToThumbData } from '../thumbnail/designer/personalized';
 import type { CanvasAdjustments } from '../thumbnail/thumbnailPrompt';
 
 const ASPECT_PRESETS = [
@@ -142,6 +143,9 @@ export default function ThumbnailStep({
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [showConcepts, setShowConcepts] = useState(false)
   const [designing, setDesigning] = useState(false)
+  const stepTopRef = useRef<HTMLDivElement>(null)
+  // The designer opens at the top so its picture and tabs are in view, not wherever the step was scrolled to.
+  useEffect(() => { if (designing) stepTopRef.current?.scrollIntoView?.({ block: 'start' }) }, [designing])
   /** Open the designer straight on its "Edit a region" panel. */
   const [designerEditRegion, setDesignerEditRegion] = useState(false)
   const [canvasAdjustments, setCanvasAdjustments] = useState<CanvasAdjustments | null>(null)
@@ -398,10 +402,11 @@ export default function ThumbnailStep({
   const hasWriteContent = useMemo(() => !!(copy.headline || copy.title || copy.subject || copy.visualIdea), [copy])
 
   return (
-    <div className="space-y-4" role="region" aria-label="Thumbnail creation step">
+    <div ref={stepTopRef} className="space-y-4" role="region" aria-label="Thumbnail creation step">
       {designing && (
         <ThumbnailDesigner
           initialProject={thumbnail.design}
+          personalization={asset.personalization ? brandToThumbData(asset.personalization) : undefined}
           backgroundImageUrl={activeImageUrl}
           aspectRatio={aspectRatio}
           headline={headline || copy.headline || ''}
@@ -667,7 +672,7 @@ export default function ThumbnailStep({
         <button type="button" onClick={() => { setDesignerEditRegion(true); setDesigning(true) }} disabled={generating || !canEditRegion} className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/10 disabled:opacity-50" style={{ border: '1px solid rgba(255,255,255,0.12)' }}>
           <Wand2 size={13} />Edit a region
         </button>
-        <button type="button" onClick={() => { setDesignerEditRegion(false); setDesigning(true) }} disabled={generating || (!activeImageUrl && !thumbnail.design)} className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-semibold transition-all disabled:opacity-50" style={{ background: 'var(--color-primary, #d9ff00)', color: 'black' }}>
+        <button type="button" onClick={() => { setDesignerEditRegion(false); setDesigning(true) }} disabled={generating} className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-semibold transition-all disabled:opacity-50" style={{ background: 'var(--color-primary, #d9ff00)', color: 'black' }}>
           <Paintbrush size={13} />{thumbnail.design ? 'Edit design' : 'Design this thumbnail'}
         </button>
       </div>

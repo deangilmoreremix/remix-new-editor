@@ -29,7 +29,9 @@ export interface RenderOptions {
   selectedId?: string | null
 }
 
-const sizeOf = (img: DrawableImage) => ({ w: img.naturalWidth ?? (img.width as number) ?? 0, h: img.naturalHeight ?? (img.height as number) ?? 0 })
+// An image has naturalWidth, a playing video has videoWidth (its width attribute is 0), a canvas has width.
+const dim = (i: DrawableImage, a: 'Width' | 'Height'): number => { const o = i as unknown as Record<string, number | undefined>; return o[`natural${a}`] ?? o[`video${a}`] ?? o[a.toLowerCase()] ?? 0 }
+const sizeOf = (img: DrawableImage) => ({ w: dim(img, 'Width'), h: dim(img, 'Height') })
 
 function backgroundFilter(p: DesignProject): string {
   const b = p.background
@@ -41,8 +43,41 @@ function backgroundFilter(p: DesignProject): string {
   return parts.join(' ')
 }
 
+/**
+ * Safari (and older browsers) have no ctx.filter, so a blur would silently not happen. A picture drawn small and stretched
+ * back up is a soft blur, which keeps the blur control working there. Only used when the native filter is missing.
+ */
+function softBlur(ctx: CanvasRenderingContext2D, radius: number, createSurface: SurfaceFactory) {
+  const cv = ctx.canvas as HTMLCanvasElement | OffscreenCanvas | undefined
+  if (!cv || !cv.width || !cv.height || radius <= 0) return
+  const k = Math.max(2, Math.min(32, radius * 0.9))
+  const tw = Math.max(1, Math.round(cv.width / k))
+  const th = Math.max(1, Math.round(cv.height / k))
+  // halve step by step: each halving really averages its neighbours, where one big jump would skip pixels and alias
+  let src: CanvasImageSource = cv as CanvasImageSource
+  let sw = cv.width
+  let sh = cv.height
+  while (sw > tw || sh > th) {
+    const nw = Math.max(tw, Math.ceil(sw / 2))
+    const nh = Math.max(th, Math.ceil(sh / 2))
+    const step = createSurface(nw, nh)
+    if (!step) return
+    step.ctx.imageSmoothingEnabled = true
+    step.ctx.drawImage(src, 0, 0, sw, sh, 0, 0, nw, nh)
+    src = step.canvas as CanvasImageSource
+    sw = nw
+    sh = nh
+  }
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.imageSmoothingEnabled = true
+  ctx.clearRect(0, 0, cv.width, cv.height)
+  ctx.drawImage(src, 0, 0, sw, sh, 0, 0, cv.width, cv.height)
+  ctx.restore()
+}
+
 /** Cover-fit an image into the canvas; the blur edge is bled outwards so the filter does not leave a halo. */
-function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets: RenderAssets) {
+function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets: RenderAssets, createSurface: SurfaceFactory) {
   const b = p.background
   ctx.save()
   const filter = backgroundFilter(p)
@@ -73,6 +108,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets:
           }
         }
       }
+      if (b.blur > 0 && !('filter' in ctx)) softBlur(ctx, b.blur, createSurface)
     }
   } else if (b.mode === 'gradient') {
     const a = toRad(b.angle)
@@ -91,9 +127,9 @@ function drawBackground(ctx: CanvasRenderingContext2D, p: DesignProject, assets:
   ctx.restore()
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, begin = true) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2))
-  ctx.beginPath()
+  if (begin) ctx.beginPath()
   ctx.moveTo(x + rr, y)
   ctx.lineTo(x + w - rr, y)
   ctx.arcTo(x + w, y, x + w, y + rr, rr)
@@ -114,12 +150,41 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
   const scale = (l.fit === 'cover' ? Math.max : Math.min)(l.w / w, l.h / h)
   const dw = w * scale
   const dh = h * scale
-  const dx = -dw / 2
-  const dy = -dh / 2
-  if (l.fit === 'cover') {
-    ctx.beginPath()
-    ctx.rect(-l.w / 2, -l.h / 2, l.w, l.h)
-    ctx.clip()
+  // A cropped (cover) picture can keep a chosen part in view (the top of a page, a face) instead of always the centre.
+  const fx = l.fit === 'cover' && l.focus ? Math.max(0, Math.min(1, l.focus.x)) : 0.5
+  const fy = l.fit === 'cover' && l.focus ? Math.max(0, Math.min(1, l.focus.y)) : 0.5
+  const dx = -l.w / 2 - Math.max(0, dw - l.w) * fx + (dw < l.w ? (l.w - dw) / 2 : 0)
+  const dy = -l.h / 2 - Math.max(0, dh - l.h) * fy + (dh < l.h ? (l.h - dh) / 2 : 0)
+  const shapePath = (begin = true) => {
+    if (begin) ctx.beginPath()
+    if (l.mask === 'circle') { ctx.moveTo(l.w / 2, 0); ctx.ellipse(0, 0, l.w / 2, l.h / 2, 0, 0, Math.PI * 2) }
+    else if (l.mask === 'rounded') roundRect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, Math.min(l.w, l.h) * 0.06, begin)
+    else ctx.rect(-l.w / 2, -l.h / 2, l.w, l.h)
+  }
+  const framed = l.mask === 'circle' || l.mask === 'rounded' || l.fit === 'cover'
+  // A drop shadow of a framed picture follows the frame; of a cut-out it follows the cut-out's own outline.
+  if (l.shadow && framed) {
+    // Only the shadow is drawn, never the black shape itself: the shape sits far outside the canvas and its shadow is offset back,
+    // so transparent parts of a picture show the design behind them instead of black.
+    ctx.save()
+    const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null
+    const far = m ? Math.ceil(ctx.canvas.width + l.w + l.h + 200) : 0
+    // The shadow falls outside the frame only; inside it, transparent parts of the picture show the design behind them.
+    const big = (ctx.canvas.width + ctx.canvas.height + far) * 2
+    ctx.beginPath(); ctx.rect(-big, -big, big * 2, big * 2); shapePath(false); ctx.clip('evenodd')
+    if (m) ctx.translate(-far, 0)
+    shapePath()
+    ctx.shadowColor = l.shadow.color; ctx.shadowBlur = l.shadow.blur
+    ctx.shadowOffsetX = l.shadow.offsetX + (m ? m.a * far : 0); ctx.shadowOffsetY = l.shadow.offsetY + (m ? m.b * far : 0)
+    ctx.fillStyle = '#000000'
+    ctx.fill()
+    ctx.restore()
+  }
+  ctx.save()
+  if (framed) { shapePath(); ctx.clip() }
+  if (l.adjust && 'filter' in ctx) {
+    const a = l.adjust
+    ;(ctx as CanvasRenderingContext2D & { filter: string }).filter = `brightness(${a.brightness}%) contrast(${a.contrast}%) saturate(${a.saturation}%) blur(${a.blur}px)`
   }
   if (l.outline === 'white') {
     // the shadow of a cut-out is its silhouette: offset copies make a crisp outline
@@ -137,28 +202,79 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
     ctx.shadowBlur = Math.max(10, Math.round(Math.min(l.w, l.h) * 0.05))
     ctx.drawImage(img, dx, dy, dw, dh)
   }
-  ctx.shadowColor = 'rgba(0,0,0,0)'
-  ctx.shadowBlur = 0
-  ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = 0
+  if (l.shadow && !framed) {
+    ctx.shadowColor = l.shadow.color; ctx.shadowBlur = l.shadow.blur; ctx.shadowOffsetX = l.shadow.offsetX; ctx.shadowOffsetY = l.shadow.offsetY
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0
+  }
   ctx.drawImage(img, dx, dy, dw, dh)
+  ctx.restore()
+  if (l.border && l.border.width > 0) {
+    ctx.save()
+    shapePath()
+    ctx.strokeStyle = l.border.color; ctx.lineWidth = l.border.width
+    ctx.stroke()
+    ctx.restore()
+  }
+}
+
+/** The fill of a shape: its gradient when it has one, otherwise the plain colour. */
+function shapeFill(ctx: CanvasRenderingContext2D, l: ShapeLayer): string | CanvasGradient {
+  const g = l.gradient
+  if (!g) return l.fill
+  const hw = l.w / 2
+  const hh = l.h / 2
+  if (g.radial) {
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(hw, hh))
+    grad.addColorStop(0, g.from); grad.addColorStop(1, g.to)
+    return grad
+  }
+  const a = (g.angle * Math.PI) / 180
+  const dx = Math.cos(a) * hw
+  const dy = Math.sin(a) * hh
+  const grad = ctx.createLinearGradient(-dx, -dy, dx, dy)
+  grad.addColorStop(0, g.from); grad.addColorStop(1, g.to)
+  return grad
 }
 
 function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {
   const hw = l.w / 2
   const hh = l.h / 2
-  ctx.fillStyle = l.fill
+  ctx.fillStyle = shapeFill(ctx, l)
   ctx.strokeStyle = l.stroke
   ctx.lineWidth = l.strokeWidth
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
+  const sh = l.shadow
+  const withShadow = (draw: () => void) => {
+    if (!sh) { draw(); return }
+    ctx.save()
+    ctx.shadowColor = sh.color; ctx.shadowBlur = sh.blur; ctx.shadowOffsetX = sh.offsetX; ctx.shadowOffsetY = sh.offsetY
+    draw()
+    ctx.restore()
+  }
   switch (l.shape) {
     case 'circle':
-      ctx.beginPath()
-      ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2)
-      ctx.fill()
-      if (l.strokeWidth > 0) ctx.stroke()
+      withShadow(() => { ctx.beginPath(); ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2); ctx.fill() })
+      if (l.strokeWidth > 0) { ctx.beginPath(); ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2); ctx.stroke() }
       break
+    case 'burst': {
+      // A starburst for offers and prices: 14 points.
+      const points = 14
+      withShadow(() => {
+        ctx.beginPath()
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? 1 : 0.8
+          const a = (Math.PI * i) / points - Math.PI / 2
+          const x = Math.cos(a) * hw * r
+          const y = Math.sin(a) * hh * r
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
+        }
+        ctx.closePath(); ctx.fill()
+      })
+      if (l.strokeWidth > 0 && l.stroke !== 'rgba(0,0,0,0)') ctx.stroke()
+      break
+    }
     case 'arrow': {
       const head = Math.min(l.h * 0.5, l.w * 0.4)
       ctx.beginPath()
@@ -175,17 +291,23 @@ function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {
       break
     case 'badge':
     case 'rect':
-    default:
-      roundRect(ctx, -hw, -hh, l.w, l.h, l.shape === 'badge' ? l.h / 2 : l.h * 0.12)
-      ctx.fill()
-      if (l.strokeWidth > 0 && l.stroke !== 'rgba(0,0,0,0)') ctx.stroke()
+    default: {
+      const radius = l.shape === 'badge' ? l.h / 2 : Math.min(l.w, l.h) * Math.max(0, Math.min(0.5, l.radius ?? 0.12 * (l.h / Math.min(l.w, l.h))))
+      withShadow(() => { roundRect(ctx, -hw, -hh, l.w, l.h, radius); ctx.fill() })
+      if (l.strokeWidth > 0 && l.stroke !== 'rgba(0,0,0,0)') { roundRect(ctx, -hw, -hh, l.w, l.h, radius); ctx.stroke() }
       if (l.shape === 'badge' && l.label) {
-        ctx.fillStyle = '#ffffff'
-        ctx.font = `800 ${Math.round(l.h * 0.5)}px Inter, system-ui, sans-serif`
+        ctx.fillStyle = l.labelColor ?? '#ffffff'
+        let fs = Math.round(l.h * 0.5)
+        ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`
+        // a label wider than its pill shrinks to fit instead of being cut off at the edges
+        const room = l.w - l.h * 0.5
+        const tw = ctx.measureText(l.label).width
+        if (tw > room && room > 0) { fs = Math.max(6, Math.floor(fs * (room / tw))); ctx.font = `800 ${fs}px Inter, system-ui, sans-serif` }
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillText(l.label, 0, 0)
       }
+    }
   }
 }
 
@@ -271,7 +393,9 @@ function drawLayer(ctx: CanvasRenderingContext2D, l: Layer, assets: RenderAssets
     const hasFill = l.fill !== 'rgba(0,0,0,0)'
     // A badge label, or a fill plus a stroke, overlap each other; compose at full opacity, then apply the opacity once.
     const overlaps = (l.shape === 'badge' && (!!l.label || hasStroke)) || ((l.shape === 'rect' || l.shape === 'circle') && hasFill && hasStroke)
-    const reach = Math.ceil(l.strokeWidth) + 24
+    // Room for the stroke and for the drop shadow (its blur plus how far it is pushed), so lowering the opacity does not clip either.
+    const shadowReach = l.shadow ? Math.ceil(l.shadow.blur + Math.max(Math.abs(l.shadow.offsetX), Math.abs(l.shadow.offsetY))) : 0
+    const reach = Math.ceil(l.strokeWidth) + 24 + shadowReach
     const sw = Math.ceil(l.w + reach * 2)
     const shh = Math.ceil(l.h + reach * 2)
     const surface = alpha < 1 && overlaps ? createSurface(sw, shh) : null
@@ -303,8 +427,8 @@ function drawLayer(ctx: CanvasRenderingContext2D, l: Layer, assets: RenderAssets
 
 export function renderProject(ctx: CanvasRenderingContext2D, p: DesignProject, assets: RenderAssets, opts: RenderOptions = {}) {
   ctx.clearRect(0, 0, p.width, p.height)
-  drawBackground(ctx, p, assets)
   const createSurface = opts.createSurface ?? defaultSurface
+  drawBackground(ctx, p, assets, createSurface)
   for (const l of p.layers) if (!l.hidden) drawLayer(ctx, l, assets, createSurface)
   if (opts.guides) {
     ctx.save()

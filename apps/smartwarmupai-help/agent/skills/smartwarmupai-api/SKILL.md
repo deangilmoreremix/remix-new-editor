@@ -1,11 +1,10 @@
 ---
 name: smartwarmupai-api
-description: Operate a running SmartWarmupAI instance (hosted or self-hosted) as
-  an agent through the warmblyctl API commands - list/create/start campaigns,
-  manage contacts and mailboxes, read and reply in the unified inbox, change
-  settings, read analytics. Use whenever the task is to interact with
-  SmartWarmupAI the product (campaigns, contacts, mailboxes, inbox, warmup,
-  webhooks) rather than to change its source code.
+description: Operate SmartWarmupAI as an agent through the API commands -
+  list/create/start campaigns, manage contacts and mailboxes, read and reply in
+  the unified inbox, change settings, read analytics. Use whenever the task is
+  to interact with SmartWarmupAI the product (campaigns, contacts, mailboxes,
+  inbox, warmup, webhooks) rather than to change its source code.
 ---
 
 # Driving SmartWarmupAI through warmblyctl
@@ -16,11 +15,10 @@ failure, so it is safe to script against.
 
 ## Setup
 
-Two environment variables:
+One environment variable:
 
 ```bash
 export WARMBLY_API_KEY=wmbly_...                       # required
-export WARMBLY_API_URL=https://api.your-instance.com  # omit for the hosted service
 ```
 
 Keys are created in the dashboard under Settings > API keys, or with
@@ -119,9 +117,3 @@ These commands put real mail on the wire: `campaign start`,
   anyway, and resuming that hold sends them a second thread.
 - If deliverability analytics show rising bounces or complaints, stop the
   campaign first and report; do not push volume into a degrading mailbox.
-
-## Recovery and instance administration
-
-Creating accounts, resetting passwords, granting admin, and instance health
-are the operator half of warmblyctl and need database access, not an API key.
-That is the `smartwarmupai-ops` skill.

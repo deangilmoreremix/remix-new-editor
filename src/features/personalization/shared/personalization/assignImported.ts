@@ -6,13 +6,14 @@
  */
 import type { PersonalizationAsset } from './types'
 import type { PersonalizationPreviewSettings } from './preview/types'
+import { isAddedImageLayer } from './preview/presets'
 
 export interface AssignResult { settings: PersonalizationPreviewSettings; assigned: { layerId: string; assetId: string; kind: 'productImage' }[] }
 
 const urlOf = (a: PersonalizationAsset) => (typeof a.uploadedUrl === 'string' && a.uploadedUrl) || a.url || ''
 
 export function assignImportedAssets(settings: PersonalizationPreviewSettings, created: PersonalizationAsset[], quality: Record<string, number> = {}): AssignResult {
-  const layer = settings.layers.find((l) => l.kind === 'productImage')
+  const layer = settings.layers.find((l) => l.kind === 'productImage' && !isAddedImageLayer(l))
   if (!layer || layer.imageUrl || layer.locked || layer.placementSource === 'manual') return { settings, assigned: [] }
   const candidates = created.filter((a) => a.role === 'product_reference' && urlOf(a))
   if (!candidates.length) return { settings, assigned: [] }

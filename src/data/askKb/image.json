@@ -4,7 +4,7 @@
   "route": "#/image",
   "description": "Image Studio is where you create AI images from a text description, or transform photos you upload. One prompt bar handles both text-to-image and image-to-image, with a model picker, aspect ratio, resolution and advanced options.",
   "shortDescription": "Generate images from text or reference photos with 80+ AI models.",
-  "fullDescription": "Image Studio is a single prompt bar with a model button, an aspect-ratio button, an optional resolution (quality) button and a Generate button. With no reference image it works as text-to-image: you type a description and the chosen model draws it. When you add a reference image (upload, stock photo, sketch or an attachment) the studio switches into image-to-image mode and lists the editing models instead, so you can restyle, edit or combine photos. The model list is large: the code bundles 84 text-to-image models and 92 image-to-image models from makers such as Google (Nano Banana), Black Forest Labs (Flux), ByteDance (Seedream), OpenAI (GPT Image), Midjourney, Ideogram, Alibaba (Qwen, Wan), Hunyuan, Kling, Leonardo, Grok and more. Results appear on a canvas with Regenerate, Download, New and Publish to Social buttons, and every result is added to a History strip on the right side. The studio header reads 'Generate images with 20+ AI models', which is older marketing text; the real list is much longer.",
+  "fullDescription": "Image Studio is a single prompt bar. It has a model button, an aspect-ratio button, an optional resolution (quality) button and a Generate button. With no reference image it works as text-to-image. You type a description and the chosen model draws it.\n\nWhen you add a reference image (an upload, stock photo, sketch or attachment), the studio switches into image-to-image mode and lists the editing models instead. You can then restyle, edit or combine photos.\n\nThe model list is large. The code bundles 84 text-to-image models and 92 image-to-image models from makers such as Google (Nano Banana), Black Forest Labs (Flux), ByteDance (Seedream), OpenAI (GPT Image), Midjourney, Ideogram, Alibaba (Qwen, Wan), Hunyuan, Kling, Leonardo, Grok and more.\n\nResults appear on a canvas with Regenerate, Download, New and Publish to Social buttons. Every result is also added to a History strip on the right side. The studio header reads 'Generate images with 20+ AI models'. That is older marketing text, and the real list is much longer.",
   "bestFor": "Beginners and creators who want a fast way to make social posts, product visuals, concept art, thumbnails or illustrations from a sentence, and anyone who wants to try many different image models in one place.",
   "whenToUse": [
     "You want a brand-new image from a written description (text-to-image).",
@@ -59,7 +59,7 @@
       "explanation": "Add a reference image with the picker button at the left of the prompt bar, the Pexels button, the attachment toolbar or the Draw button. The studio switches to image-to-image mode, the placeholder changes to 'Describe how to transform this image (optional)', and the model list switches to image-to-image models.",
       "whyToUse": "Restyle a photo, change a scene, apply an effect, combine several photos, or follow a sketch.",
       "inputRequired": "At least one reference image. The prompt is optional in this mode. Without an image you see 'Please upload a reference image first.'",
-      "restrictions": "Images up to 10MB each (the shared upload limit). The number of images depends on the model; the picker shows 'Add up to N images' when a model takes several. When you add an image the studio keeps your model if it already accepts images, otherwise it switches to the matching editing version (for example Nano Banana becomes Nano Banana Edit) or a general editing model such as Seedream 5.0 Edit. You can always change it with the model button."
+      "restrictions": "Images can be up to 10MB each (the shared upload limit). The number of images depends on the model. The picker shows 'Add up to N images' when a model takes several.\n\nWhen you add an image, the studio keeps your model if it already accepts images. Otherwise it switches to the matching editing version (for example, Nano Banana becomes Nano Banana Edit) or to a general editing model such as Seedream 5.0 Edit. You can always change the model with the model button."
     },
     {
       "feature": "Model picker",
@@ -70,7 +70,7 @@
     },
     {
       "feature": "Aspect Ratio and Resolution",
-      "explanation": "The Aspect Ratio button lists the ratios the current model supports. The Resolution button (labelled with a value such as 1k, 2k, 4k, low, medium, high, basic or high) only appears for models that expose a resolution or quality field.",
+      "explanation": "The Aspect Ratio button lists the ratios the current model supports. The Resolution button (labeled with a value such as 1k, 2k, 4k, low, medium, high, basic or high) only appears for models that expose a resolution or quality field.",
       "whyToUse": "Match the picture to where it will be used (9:16 for stories, 16:9 for banners, 1:1 for posts) and trade quality for speed.",
       "inputRequired": "None.",
       "restrictions": "Available values differ by model. For example GPT Image 1.5 offers 1:1, 2:3, 3:2 and quality low/medium/high; Nano Banana Pro offers resolution 1k/2k/4k."
@@ -112,7 +112,7 @@
     },
     {
       "feature": "Prompt helpers: Prompts, Recipes and GTM Boost",
-      "explanation": "The three-dot button beside the prompt box (tooltip 'More tools') opens a menu with three items. '📚 Prompts' opens the prompt gallery; picking a prompt replaces the text in the prompt box. '📋 Recipes' opens the Recipe Engine, seeded with whatever is in the prompt box; if it cannot open you get the toast 'Could not open Recipes: ...'. '🎯 GTM Boost' opens a marketing prompt helper that starts from your current text; the prompt it returns replaces the text in the prompt box.",
+      "explanation": "The three-dot button beside the prompt box (tooltip 'More tools') opens a menu with three items. '📚 Prompts' opens the prompt gallery. Picking a prompt replaces the text in the prompt box.\n\n'📋 Recipes' opens the Recipe Engine, seeded with whatever is in the prompt box. If it cannot open, you get the toast 'Could not open Recipes: ...'. '🎯 GTM Boost' opens a marketing prompt helper that starts from your current text. The prompt it returns replaces the text in the prompt box.",
       "whyToUse": "Start from a ready prompt or turn a rough idea into a stronger one before you generate.",
       "inputRequired": "None (a draft in the prompt box is used as the starting text for Recipes and GTM Boost).",
       "restrictions": "These only fill the prompt box; they do not change the model, ratio or other settings. Check and edit the text before clicking Generate."
@@ -133,14 +133,14 @@
     },
     {
       "feature": "Reference sources: Pexels and attachment toolbar",
-      "explanation": "Next to the picker button at the left of the prompt box, a compass-style button (tooltip 'Browse stock photos from Pexels') lets you choose a free stock photo as the reference. The attachment toolbar beside the prompt box has an IMAGE button (and start frame / end frame buttons for models that offer them) where you click to browse or drop files. Any image added this way is added to the reference list and switches the studio into image-to-image mode. With several images the prompt box says 'N images selected — describe the transformation (optional)'.",
+      "explanation": "Next to the picker button at the left of the prompt box, a compass-style button (tooltip 'Browse stock photos from Pexels') lets you choose a free stock photo as the reference. The attachment toolbar beside the prompt box has an IMAGE button, where you click to browse or drop files. It also has start frame and end frame buttons for models that offer them.\n\nAny image added this way is added to the reference list and switches the studio into image-to-image mode. With several images, the prompt box says 'N images selected — describe the transformation (optional)'.",
       "whyToUse": "Get a reference image without leaving the studio.",
       "inputRequired": "A picture.",
       "restrictions": "A failed attachment upload shows 'Attachment upload failed: ...'. Only images are accepted here (no video or audio). Pexels photos show an attribution chip."
     },
     {
       "feature": "Input checks and messages",
-      "explanation": "Clicking Generate checks the form first and shows a message: 'Please enter a prompt to generate an image.' (text-to-image with an empty prompt), 'Please upload a reference image first.' (image-to-image with no image) or 'Please upload a swap face image first.' (a face-swap model with no face image). While it works the button reads 'Generating...' with a 'Generating image...' overlay and progress bar. If it fails the button briefly shows 'Error: ...' with the start of the message and then returns to 'Generate ✨'.",
+      "explanation": "Clicking Generate checks the form first and shows a message if something is missing. 'Please enter a prompt to generate an image.' appears for text-to-image with an empty prompt. 'Please upload a reference image first.' appears for image-to-image with no image. 'Please upload a swap face image first.' appears when a face-swap model has no face image.\n\nWhile the studio works, the button reads 'Generating...' and a 'Generating image...' overlay with a progress bar appears. If the request fails, the button briefly shows 'Error: ...' with the start of the message. It then returns to 'Generate ✨'.",
       "whyToUse": "Know what to fix when nothing happens.",
       "inputRequired": "None.",
       "restrictions": "In image-to-image mode the prompt is optional. If you are not signed in or have no API key, the sign-in window opens instead."
@@ -174,7 +174,7 @@
       "restrictions": "The values are only used when the studio opens; a model that the studio does not have is ignored and your last-used model is kept. You still click Generate yourself."
     }
   ],
-  "howToUse": "1. Open Image Studio from the side menu (Image). 2. Click the model button (it shows 'Nano Banana' by default) and choose a model, or keep the default. 3. Type your idea in the prompt box that says 'Describe the image you want to create'. 4. Optional: click the Aspect Ratio button to choose a shape, and the Resolution button if it appears. 5. Optional: click Advanced for Style Preset, Batch Count and model-specific options, or Tools for Quick Starters and the Prompt Enhancer. 6. Optional: add a reference image with the picker button at the left of the prompt bar (the box then says 'Describe how to transform this image (optional)') and pick an image-to-image model. 7. Click Generate. 8. When the picture appears, click Download to save it, Regenerate to try again, + New to start over, or Publish to Social to share it.",
+  "howToUse": "1. Open Image Studio from the side menu (Image). 2. Click the model button (it shows 'Nano Banana' by default) and choose a model, or keep the default. 3. Type your idea in the prompt box that says 'Describe the image you want to create'. 4. Optional: click the Aspect Ratio button to choose a shape, and the Resolution button if it appears.\n\n5. Optional: click Advanced for Style Preset, Batch Count and model-specific options, or Tools for Quick Starters and the Prompt Enhancer. 6. Optional: add a reference image with the picker button at the left of the prompt bar. The box then says 'Describe how to transform this image (optional)'. Pick an image-to-image model. 7. Click Generate. 8. When the picture appears, click Download to save it, Regenerate to try again, + New to start over, or Publish to Social to share it.",
   "howToSteps": [
     "Open Image Studio (#/image).",
     "Pick a model with the model button.",
@@ -216,7 +216,7 @@
     "Style Preset",
     "Batch Count",
     "Reference Strength",
-    "Negative prompt and other model-specific advanced options",
+    "Negative prompt and other model-specific advanced options.",
     "Effect",
     "Custom thumbnail"
   ],
@@ -308,12 +308,12 @@
       "useCase": "Control layout and composition by drawing."
     }
   ],
-  "modelCapabilities": "The studio bundles 84 text-to-image models and 92 image-to-image models (src/lib/models.js; the public catalog lists the same families). Text-to-image families include: Google (Nano Banana, Nano Banana Pro, Nano Banana 2, 2.1 and Lite, Imagen 4, Imagen 4 Fast, Imagen 4 Ultra), Black Forest Labs (Flux Dev, Flux Schnell, Flux Kontext Pro/Max/Dev, Flux 2 Dev/Flex/Pro, Flux 2 Klein 4B/9B and Turbo, Flux Krea Dev, Flux Pulid, Flux Redux), ByteDance (Seedream v3, v4, v4.5, 5.0, 5.0 Pro and Flash), OpenAI (GPT-4o text-to-image, GPT Image 1.5), Midjourney (v7, v8, Niji), Ideogram (v3, v4), Alibaba (Qwen Image, Qwen Image 2.0 and Pro, Qwen 3, Wan 2.1 / 2.5 / 2.6 / 2.7), Tencent Hunyuan Image 2.1 and 3.0, Kling O1 and O3 Image, Leonardo (Phoenix 1.0, Lucid Origin), Reve, Grok Imagine, Vidu Q2, HiDream I1, SDXL, Krea 2 Turbo, Meta Muse Image, and MuAPI models such as AI Anime Generator, Chroma Image, Perfect Pony XL, Neta Lumina and Z Image. Several have LoRA variants. Image-to-image families include editors (Flux Kontext, Flux 2 edit, Nano Banana edit, Seedream edit, GPT-4o/GPT Image edit, Qwen Image Edit, Wan image edit, Kling edit, Grok, Reve, Midjourney v7 image-to-image and reference models) and specialist tools (AI Image Upscaler, AI Image Face Swap, AI Dress Change, AI Background Remover, AI Product Shot, AI Product Photography, AI Skin Enhancer, AI Color Photo, AI Ghibli Style, AI Image Extension, AI Object Eraser, Image Effects, Ideogram Character, Topaz and SeedVR2 upscale, Add Image Watermark). Short catalog descriptions: Nano Banana is 'fast and playful'; Flux Dev is 'high-quality with full parameter control'; Flux Schnell is 'ultra-fast ... for rapid prototyping'; Flux 2 Pro is 'professional-grade ... for production use'; Midjourney v7 is 'stylised'; Ideogram v3 has 'render speed and style controls'; Google Imagen 4 is 'high-fidelity'; Hunyuan Image 2.1 is 'cinematic-quality'; Seedream 5.0 is 'high-fidelity'; SDXL gives 'full width and height control'; Flux Pulid is 'identity-preserving from a reference face'; AI Anime Generator is 'specialised anime and illustration'. The file src/lib/modelComparisonData.js has rough relative figures (price and speed are relative units, quality is 1-5) for a few text-to-image models: Nano Banana price 1, speed 3, quality 4; Flux Schnell 2, 2, 4; Flux Dev 3, 4, 5; SDXL 1, 3, 3; Seedream 5.0 4, 5, 5; Midjourney V7 5, 6, 5; Google Imagen 4 4, 5, 5; Ideogram V3 3, 4, 5. These are relative estimates, not real prices or seconds. No real credit costs are stated in the studio code.",
+  "modelCapabilities": "The studio bundles 84 text-to-image models and 92 image-to-image models (src/lib/models.js). The public catalog lists the same families.\n\nText-to-image families include the following. Google offers Nano Banana, Nano Banana Pro, Nano Banana 2, 2.1 and Lite, Imagen 4, Imagen 4 Fast and Imagen 4 Ultra. Black Forest Labs offers Flux Dev, Flux Schnell, Flux Kontext Pro/Max/Dev, Flux 2 Dev/Flex/Pro, Flux 2 Klein 4B/9B and Turbo, Flux Krea Dev, Flux Pulid and Flux Redux. ByteDance offers Seedream v3, v4, v4.5, 5.0, 5.0 Pro and Flash. OpenAI offers GPT-4o text-to-image and GPT Image 1.5. Midjourney offers v7, v8 and Niji. Ideogram offers v3 and v4. Alibaba offers Qwen Image, Qwen Image 2.0 and Pro, Qwen 3, and Wan 2.1 / 2.5 / 2.6 / 2.7.\n\nThe list continues with Tencent Hunyuan Image 2.1 and 3.0, Kling O1 and O3 Image, and Leonardo (Phoenix 1.0 and Lucid Origin). Other models are Reve, Grok Imagine, Vidu Q2, HiDream I1, SDXL, Krea 2 Turbo and Meta Muse Image. MuAPI models include AI Anime Generator, Chroma Image, Perfect Pony XL, Neta Lumina and Z Image. Several models have LoRA variants.\n\nImage-to-image families include editors and specialist tools. The editors are Flux Kontext, Flux 2 edit, Nano Banana edit, Seedream edit, GPT-4o/GPT Image edit, Qwen Image Edit, Wan image edit, Kling edit, Grok, Reve, and the Midjourney v7 image-to-image and reference models. The specialist tools include AI Image Upscaler, AI Image Face Swap, AI Dress Change, AI Background Remover, AI Product Shot and AI Product Photography. They also include AI Skin Enhancer, AI Color Photo, AI Ghibli Style, AI Image Extension, AI Object Eraser and Image Effects. The last few are Ideogram Character, Topaz and SeedVR2 upscale, and Add Image Watermark.\n\nShort catalog descriptions describe some models. Nano Banana is 'fast and playful'. Flux Dev is 'high-quality with full parameter control'. Flux Schnell is 'ultra-fast ... for rapid prototyping'. Flux 2 Pro is 'professional-grade ... for production use'. Midjourney v7 is 'stylized'. Ideogram v3 has 'render speed and style controls'. Google Imagen 4 is 'high-fidelity'. Hunyuan Image 2.1 is 'cinematic-quality'. Seedream 5.0 is 'high-fidelity'. SDXL gives 'full width and height control'. Flux Pulid is 'identity-preserving from a reference face'. AI Anime Generator is 'specialised anime and illustration'.\n\nThe file src/lib/modelComparisonData.js has rough relative figures for a few text-to-image models. Price and speed are relative units, and quality is on a scale of 1 to 5. The figures are given as price, speed and quality. Nano Banana is 1, 3, 4. Flux Schnell is 2, 2, 4. Flux Dev is 3, 4, 5. SDXL is 1, 3, 3. Seedream 5.0 is 4, 5, 5. Midjourney V7 is 5, 6, 5. Google Imagen 4 is 4, 5, 5. Ideogram V3 is 3, 4, 5. These are relative estimates, not real prices or seconds. No real credit costs are stated in the studio code.",
   "outputs": [
-    "A generated image shown on the result canvas",
+    "A generated image shown on the result canvas.",
     "Download of the image file (named like muapi-<id>.jpg)",
-    "Entries in the History strip and in the Library",
-    "Optional Publish to Social hand-off"
+    "Entries in the History strip and in the Library.",
+    "An optional Publish to Social hand-off."
   ],
   "limitations": [
     "A valid sign-in/plan (entitlement) and an API key are required before generating.",
@@ -331,7 +331,7 @@
       "workaround": "Resize or compress the image to under 10MB and upload again."
     },
     {
-      "limitation": "The model changes when you add a reference image",
+      "limitation": "The model changes when you add a reference image.",
       "impact": "Text-to-image models cannot use a reference, so the studio switches to an image-to-image editing model. The result can look different from what your original model would make.",
       "workaround": "Open the model button after adding the image and pick the image-to-image model you prefer."
     },
@@ -350,7 +350,7 @@
     "Message 'Please enter a prompt to generate an image.': you are in text-to-image mode with an empty prompt. Type a description and click Generate again.",
     "Message 'Please upload a reference image first.': you are in image-to-image mode with no image. Add a reference image, or clear the picker to go back to text-to-image.",
     "Message 'Please upload a swap face image first.': a face-swap model is selected. Upload the face in the 'Swap face image' slot or pick a different model.",
-    "The Generate button briefly shows 'Error: ...' and returns to 'Generate': the request failed; the first 40 characters of the error are shown. Try again, or switch model or reduce options.",
+    "The Generate button briefly shows 'Error: ...' and returns to 'Generate'. This means the request failed. The first 40 characters of the error are shown. Try again, or switch model or reduce options.",
     "An upgrade or plan prompt appears when you click Generate: your account does not have full access yet. Upgrade or sign in, then try again.",
     "A sign-in / API key dialog opens when you click Generate: no API key is stored. Complete the dialog; Generate then runs automatically.",
     "The result does not look like my original model: adding a reference image switches the studio to an editing model. Open the model button and choose the image-to-image model you want.",
@@ -361,7 +361,7 @@
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Generate does nothing or shows an upgrade prompt",
+      "issue": "Generate does nothing or shows an upgrade prompt.",
       "steps": [
         "Make sure you are signed in.",
         "If an upgrade prompt appears, your account does not have full access; follow the prompt.",
@@ -369,7 +369,7 @@
       ]
     },
     {
-      "issue": "Image-to-image gives an unexpected result",
+      "issue": "Image-to-image gives an unexpected result.",
       "steps": [
         "Look at the model button to see which editing model is selected.",
         "Pick a different editing or restyling model from the image-to-image list if needed.",
@@ -378,7 +378,7 @@
       ]
     },
     {
-      "issue": "Image looks wrong shape or too small",
+      "issue": "Image looks the wrong shape or too small.",
       "steps": [
         "Click the Aspect Ratio button and pick the ratio you need.",
         "If the Resolution button is shown, choose a higher value.",
@@ -386,7 +386,7 @@
       ]
     },
     {
-      "issue": "Generation takes very long or fails",
+      "issue": "Generation takes very long or fails.",
       "steps": [
         "Wait for the 'Generating...' state to finish; a progress overlay is shown.",
         "If you see 'Error: ...', try a faster model such as Flux Schnell or Nano Banana.",
@@ -396,22 +396,22 @@
   ],
   "commonProblems": [
     {
-      "problem": "The image does not match the prompt",
+      "problem": "The image does not match the prompt.",
       "whyItHappens": "The prompt is vague or the chosen model interprets it differently.",
       "howToFix": "Add subject, setting, lighting, style and camera angle; try another model; use Quick Starters or the Prompt Enhancer."
     },
     {
-      "problem": "Model button shows a different model than I picked earlier",
+      "problem": "The model button shows a different model than I picked earlier.",
       "whyItHappens": "Adding a reference image switches to an image-to-image model (your model's editing version where one exists), and clearing it switches back to the first text-to-image model (Nano Banana).",
       "howToFix": "Re-select your model after adding or clearing a reference image."
     },
     {
-      "problem": "Text inside the image is garbled",
+      "problem": "Text inside the image is garbled.",
       "whyItHappens": "Not every model renders text well.",
       "howToFix": "Try models described as strong with text such as Ideogram or GPT Image models, and keep the text short and in quotes."
     },
     {
-      "problem": "Cannot find the Resolution option",
+      "problem": "I cannot find the Resolution option.",
       "whyItHappens": "Only some models have it.",
       "howToFix": "Switch to a model with 1k/2k/4k or quality levels."
     }
@@ -462,9 +462,9 @@
       "description": "Create eye-catching posts, banners and story images from a sentence.",
       "steps": [
         "Write the prompt",
-        "Choose the ratio for the platform",
+        "Choose the ratio for the platform.",
         "Generate",
-        "Download or Publish to Social"
+        "Download the image or use Publish to Social."
       ],
       "expectedOutput": "A ready-to-post image in your chosen shape."
     },
@@ -473,8 +473,8 @@
       "description": "Explore characters, scenes and moods quickly across different models.",
       "steps": [
         "Pick an art-focused model",
-        "Set Style Preset in Advanced",
-        "Generate several times with Regenerate"
+        "Set Style Preset in Advanced.",
+        "Generate several times with Regenerate."
       ],
       "expectedOutput": "A set of concept images in History to compare."
     },

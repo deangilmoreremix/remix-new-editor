@@ -4,9 +4,9 @@
 
 ## What this lesson covers
 
-- Analytics: Open Analytics from the side menu
-- Action required queue: Open CRM, then Actions
-- Pipeline board: Open CRM, then Pipeline
-- Follow-up sequences: Open CRM, then Sequences
+- Analytics: Open Analytics from the side menu.
+- Action required queue: Open CRM, then Actions.
+- Pipeline board: Open CRM, then Pipeline.
+- Follow-up sequences: Open CRM, then Sequences.
 - Leads database: Open Leads
 - The studio tour video, screenshots and a first-run checklist.

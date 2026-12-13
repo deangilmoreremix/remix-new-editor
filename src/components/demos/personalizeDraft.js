@@ -8,7 +8,7 @@ import { SAMPLE_INPUTS, sanitizeInputs } from './personalizeLiveRecipes.js';
 
 const KEY = 'sv:personalize-sidebar:v1';
 
-export const EMPTY_BRAND = Object.freeze({ logo: '', accent: '', palette: [] });
+export const EMPTY_BRAND = Object.freeze({ logo: '', accent: '', palette: [], photos: [] });
 
 export function defaultDraft() {
   return { inputs: { ...SAMPLE_INPUTS }, sample: true, brand: { ...EMPTY_BRAND }, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' };
@@ -29,6 +29,9 @@ export function readDraft() {
         logo: typeof raw.brand?.logo === 'string' ? raw.brand.logo : '',
         accent: typeof raw.brand?.accent === 'string' ? raw.brand.accent : '',
         palette: Array.isArray(raw.brand?.palette) ? raw.brand.palette.filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6) : [],
+        photos: Array.isArray(raw.brand?.photos)
+          ? raw.brand.photos.filter((p) => p && typeof p.url === 'string' && /^https:\/\//i.test(p.url) && p.url.length <= 600).slice(0, 12).map((p) => ({ url: p.url, kind: typeof p.kind === 'string' ? p.kind : 'photo' }))
+          : [],
       },
       website: typeof raw.website === 'string' ? raw.website.slice(0, 120) : '',
       enabled: typeof raw.enabled === 'boolean' ? raw.enabled : null,

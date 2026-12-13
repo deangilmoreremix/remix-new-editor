@@ -697,9 +697,9 @@ describe('remembering the published link for the Email tab', () => {
       .toEqual(['Checked against vendor docs', 'More providers (not checked)']);
     expect(box.textContent).not.toContain('Not checked against');
     const sel = box.querySelector('[data-share-provider]');
-    sel.value = 'mailjet';
+    sel.value = 'acton';
     sel.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(box.textContent).toContain('Not checked against MailJet');
+    expect(box.textContent).toContain('Not checked against Act-On');
   });
 });
 

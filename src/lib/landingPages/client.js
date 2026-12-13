@@ -144,6 +144,65 @@ export async function addContacts(client, pageId, contacts, { chunk = 200 } = {}
   return stored;
 }
 
+/**
+ * Give each contact's personal link its own cover picture. A contact row's `image` is what the page's player shows as its
+ * poster for that link (?c=<id>); the address bar can never supply it. Rows are keyed by the contact's own id, so saving
+ * again replaces the picture. Only the picture is stored (no name, no email), and only for the owner's own page.
+ * A row that cannot be saved is skipped and counted, never fatal. An id that already belongs to a DIFFERENT page is never
+ * written (it is skipped), and a row already on this page keeps its other fields; only its image changes.
+ * @param {Array<{id:string, image:string}>} rows
+ * @returns {Promise<{saved:number, skipped:number}>}
+ */
+export async function setContactPosters(client, pageId, rows, { chunk = 100 } = {}) {
+  const clean = [];
+  let skipped = 0;
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const image = safeImageUrl(r?.image);
+    if (!CONTACT_ID_RE.test(String(r?.id || '')) || !image || !/^https:\/\//i.test(image)) { skipped += 1; continue; }
+    const fields = { image };
+    clean.push({ id: r.id, page_id: pageId, fields });
+  }
+  let saved = 0;
+  const T = 'landing_page_contacts';
+  // Inserts that do nothing when the id already exists, and say which rows really went in.
+  const insertNew = async (rows) => {
+    const r = await client.from(T).upsert(rows, { onConflict: 'id', ignoreDuplicates: true }).select('id');
+    return r.error ? null : (Array.isArray(r.data) ? r.data.length : rows.length);
+  };
+  for (let i = 0; i < clean.length; i += chunk) {
+    // An id is unique across ALL pages. Look the ids up first: a row on another page is skipped, and a row already on
+    // this page keeps its other fields. The writes below cannot overwrite a row that appears after the lookup: new rows
+    // are inserted with "do nothing on conflict", and existing rows are updated only where they still belong to this page.
+    const wanted = clean.slice(i, i + chunk);
+    const found = await client.from(T).select('id, page_id, fields').in('id', wanted.map((r) => r.id));
+    if (found.error) { skipped += wanted.length; continue; } // cannot tell whose they are, so write nothing
+    const have = new Map((found.data || []).map((r) => [r.id, r]));
+    const fresh = [];
+    const mine = [];
+    for (const row of wanted) {
+      const old = have.get(row.id);
+      if (!old) fresh.push(row);
+      else if (old.page_id === pageId) mine.push({ ...row, fields: { ...(old.fields && typeof old.fields === 'object' ? old.fields : {}), ...row.fields } });
+      else skipped += 1;
+    }
+    if (fresh.length) {
+      const n = await insertNew(fresh);
+      if (n !== null) { saved += n; skipped += fresh.length - n; }
+      else {
+        for (const row of fresh) {
+          const one = await insertNew([row]);
+          if (one) saved += 1; else skipped += 1;
+        }
+      }
+    }
+    for (const row of mine) {
+      const u = await client.from(T).update({ fields: row.fields }).eq('id', row.id).eq('page_id', pageId).select('id');
+      if (!u.error && Array.isArray(u.data) && u.data.length) saved += 1; else skipped += 1;
+    }
+  }
+  return { saved, skipped };
+}
+
 export async function listContacts(client, pageId) {
   const { data, error } = await client.from('landing_page_contacts')
     .select('id, fields, external, created_at').eq('page_id', pageId).order('created_at', { ascending: true });

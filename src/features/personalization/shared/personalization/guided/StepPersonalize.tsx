@@ -18,8 +18,9 @@ import { LayoutThumbnails } from './LayoutThumbnails'
 import { CaptionsPanel } from './CaptionsPanel'
 import { researchedPalette } from '../researchHelpers'
 import { PersonalizationOptions } from './PersonalizationOptions'
+import { PrepareFromWebsite } from './PrepareFromWebsite'
 import { buildPreviewInput } from './buildPreviewInput'
-import type { ClientProfile } from '../types'
+import type { ClientProfile, DiscoveredAsset } from '../types'
 import type { PreviewLayerKind, PreviewLayoutId } from '../preview/types'
 import { FreeContentPanel } from './SmartTools'
 
@@ -66,6 +67,8 @@ export interface StepPersonalizeProps {
    * survives leaving and returning to step 3 (whose component unmounts).
    */
   layoutChosenByUser?: boolean
+  /** Opens the existing image editor on a discovered photo (hidden when not signed in). */
+  onEditAsset?: (asset: DiscoveredAsset) => void
   /** Called when the visitor picks a layout chip, so the wizard can remember it. */
   onChooseLayout?: () => void
 }
@@ -73,6 +76,7 @@ export interface StepPersonalizeProps {
 export function StepPersonalize({
   layoutChosenByUser: chosenByWizard,
   onChooseLayout,
+  onEditAsset,
 }: StepPersonalizeProps = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
@@ -100,6 +104,7 @@ export function StepPersonalize({
   const layoutChosenByUser = chosenByWizard || localChosenByUser
 
   const layers = previewSettings.layers
+
   const logoAvailable = Boolean(assets?.primaryLogo)
   const productAvailable = (assets?.products?.length || 0) > 0
   const taglineLayer = layers.find((item) => item.kind === 'tagline')
@@ -180,6 +185,7 @@ export function StepPersonalize({
         </p>
       </div>
 
+      <PrepareFromWebsite onEditAsset={onEditAsset} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
       <AssetUsagePanel />
 
       {/* ── Editable content ────────────────────────────────────────────── */}
@@ -220,7 +226,7 @@ export function StepPersonalize({
             <p style={hintStyle}>Optional — leave it empty if you would rather not show one.</p>
             {hasProofFacts && (
               <label data-testid="pz-use-proof" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.text, marginTop: 6 }}>
-                <input
+                <input data-help="use business proof"
                   type="checkbox"
                   checked={proofEnabled(clientForm)}
                   onChange={(event) => updateClientForm({ ...clientForm, useBusinessProof: event.target.checked })}
@@ -488,7 +494,7 @@ export function StepPersonalize({
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.text, fontSize: 12, cursor: 'pointer' }}>
-            <input
+            <input data-help="show end card"
               type="checkbox"
               checked={previewSettings.showEndCard}
               onChange={(event) => updatePreviewComposition({ showEndCard: event.target.checked })}

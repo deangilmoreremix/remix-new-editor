@@ -16,9 +16,13 @@ describe('reel style (parity with the before/after reels)', () => {
     expect(CAPTION_CHOICES.length).toBeGreaterThanOrEqual(18);
   });
 
-  it('every reel in personalizedReels.json has a recipe, and every id it uses is selectable', () => {
+  it('every sample-business reel in personalizedReels.json has a recipe, and every id it uses is selectable', () => {
+    // The 32 sample-business reels are the practice tool's recipes. The "By industry" reels (they carry `niche`, added for the
+    // landing page in 9f50510e9) are shown on the landing page only and have no practice recipe.
+    const samples = reels.filter((r) => !r.niche);
+    expect(samples).toHaveLength(32);
     const missing = [];
-    for (const r of reels) if (!REEL_RECIPES.some((x) => x.id === r.id)) missing.push(`no recipe: ${r.id}`);
+    for (const r of samples) if (!REEL_RECIPES.some((x) => x.id === r.id)) missing.push(`no recipe: ${r.id}`);
     for (const rec of REEL_RECIPES) {
       for (const k of STYLE_KINDS) if (!lookup[k.key].some((d) => d.id === rec[k.key])) missing.push(`${rec.id}: ${k.key}=${rec[k.key]}`);
       if (!IMAGE_STYLE_CHOICES.some((d) => d.id === rec.image)) missing.push(`${rec.id}: image=${rec.image}`);

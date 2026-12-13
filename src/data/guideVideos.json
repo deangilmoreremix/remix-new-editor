@@ -209,14 +209,6 @@
         "seconds": 57
       }
     },
-    "personalizer": {
-      "seconds": 97,
-      "reel": {
-        "src": "/guide-reels/personalizer.mp4",
-        "poster": "/guide-reels/personalizer.poster.webp",
-        "seconds": 54
-      }
-    },
     "photo-studio": {
       "seconds": 124,
       "reel": {

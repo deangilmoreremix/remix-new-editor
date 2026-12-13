@@ -142,6 +142,27 @@ describe('saveGeneration', () => {
     expect(entry.studio).toBe('effects');
   });
 
+  test('keeps the studio id of a studio that has no mapping, so it is not filed as "image"', () => {
+    const entry = saveGeneration({
+      studio: 'LipSync',
+      type: 'video',
+      url: 'https://example.com/lip.mp4',
+      prompt: 'talking photo',
+      model: 'sync',
+    });
+
+    expect(entry.studio).toBe('lipsync');
+    expect(entry.type).toBe('video');
+  });
+
+  test('a missing or unusable studio name is filed as "image"', () => {
+    const bad = saveGeneration({ studio: 'not a studio!', url: 'https://example.com/a.png' });
+    const none = saveGeneration({ url: 'https://example.com/b.png' });
+
+    expect(bad.studio).toBe('image');
+    expect(none.studio).toBe('image');
+  });
+
   test('stores request_id for webhook correlation', () => {
     const entry = saveGeneration({
       studio: 'image',

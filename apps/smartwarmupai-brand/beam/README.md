@@ -43,14 +43,6 @@ The key rules:
 - **Back both keys up outside Beam** (a password manager or the company's secret store) before the first deploy that uses them. A deleted Beam secret or account cannot be recovered, and neither can the data without the keys.
 - If the pod already ran with these two keys, keep the same values: do not create new ones.
 
-## AI features and your users' own OpenAI key
-
-The AI features (drafts, reply classification, the assistant, lead research, automation AI steps run from a request) use the OpenAI key the signed-in person saved in SmartVideo's API keys settings. `apps/smartwarmupai-brand/live-config.js` sends it with every call to this backend as `X-OpenAI-Key`; the backend (`middleware.UserAIKey`, `generation.NewUserKeyProvider`) keeps it only in that request, removes the header before anything else sees it, and sends it only to `api.openai.com`.
-
-- No key from the person and no `AI_API_KEY` secret: the AI feature answers "add your OpenAI key in the API keys settings".
-- `AI_API_KEY` (optional) is the fallback for requests that carry no key, and the only key background work can use: work that runs later with no request (campaign AI variables, automation steps, the inbox agent, the warmup content generator) cannot use a person's key, so it stays off unless you set `AI_API_KEY`.
-- The browser keeps that key (SmartVideo stores it obfuscated, not encrypted), so a script running on smartvid.app can read it.
-
 ## Settings (`env.sh`, no secrets)
 `APP_ENV=prod` (forced by `entrypoint.sh`), `SMARTVIDEO_ENTITLEMENT=required` (forced; `off` is refused outside development), `API_PUBLIC_URL=https://smartvid.app/smartwarmupai-api`, `BLOB_PUBLIC_BASE_URL=https://smartvid.app/smartwarmupai-api/public`, `APP_URL=https://smartvid.app/smartwarmupai-app`, `APP_ORIGIN` and `CORS_ALLOW_ORIGINS=https://smartvid.app`, `SSO_AUTO_PROVISION=true`, `DISABLE_REGISTRATION=true`, `DISABLE_PASSWORD_LOGIN=true`, `AUTH_LOGIN_CODE=off`, `MAIL_TRANSPORT=log` unless `SMTP_HOST` is set (then `smtp`), `UPDATE_CHECK_ENABLED=false`, local tasks, local KMS, filesystem blobs on `/data/blobs`, NATS JetStream on `/data/nats`. `WEBSOCKET_URL`, `FORMS_DOMAIN`, `PORTAL_DOMAIN` and `TRACKING_DOMAIN` are unset, so live updates, hosted forms, the client portal and open/click tracking are off.
 

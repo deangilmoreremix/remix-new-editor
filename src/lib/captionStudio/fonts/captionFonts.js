@@ -1,5 +1,5 @@
 /**
- * The 16 caption fonts of Capite plus the 6 other picker fonts, embedded (Latin subset, woff2) so a caption renders and exports with no font request: the data lives in
+ * The 16 caption fonts of Capite plus the 23 other picker fonts (17 of them added by scripts/build-caption-fonts.mjs, all OFL-1.1), embedded (Latin subset, woff2) so a caption renders and exports with no font request: the data lives in
  * lazily imported modules (./data/*.js, one per family) and is registered through a data-URI @font-face under the alias "Capite <name>",
  * which can never clash with a same-named font on the host page. IBM Plex Sans is the fallback behind each of them.
  */
@@ -26,6 +26,23 @@ export const EMBEDDED_FONTS = Object.freeze([
   { name: 'Oswald', load: () => import('./data/oswald.js') },
   { name: 'Archivo Black', load: () => import('./data/archivo-black.js') },
   { name: 'Sora', load: () => import('./data/sora.js') },
+  { name: 'Lora', load: () => import('./data/lora.js') },
+  { name: 'Manrope', load: () => import('./data/manrope.js') },
+  { name: 'Figtree', load: () => import('./data/figtree.js') },
+  { name: 'Fraunces', load: () => import('./data/fraunces.js') },
+  { name: 'Lexend', load: () => import('./data/lexend.js') },
+  { name: 'Nunito', load: () => import('./data/nunito.js') },
+  { name: 'Onest', load: () => import('./data/onest.js') },
+  { name: 'DM Sans', load: () => import('./data/dm-sans.js') },
+  { name: 'Newsreader', load: () => import('./data/newsreader.js') },
+  { name: 'Work Sans', load: () => import('./data/work-sans.js') },
+  { name: 'Caveat', load: () => import('./data/caveat.js') },
+  { name: 'Fredoka', load: () => import('./data/fredoka.js') },
+  { name: 'Baloo 2', load: () => import('./data/baloo-2.js') },
+  { name: 'Be Vietnam Pro', load: () => import('./data/be-vietnam-pro.js') },
+  { name: 'Cormorant Garamond', load: () => import('./data/cormorant-garamond.js') },
+  { name: 'DM Serif Display', load: () => import('./data/dm-serif-display.js') },
+  { name: 'Patrick Hand', load: () => import('./data/patrick-hand.js') },
 ].map((f) => Object.freeze(f)));
 export const FALLBACK_FONT = Object.freeze({ name: 'IBM Plex Sans', load: () => import('./data/ibm-plex-sans.js') });
 

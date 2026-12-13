@@ -4,6 +4,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { Tip } from './editor/Tip'
 import { loadWaveform, type WaveformData } from './editor/waveform'
 import { AUDIO_ACCEPT_ATTRIBUTE, validateAudioFile } from './audioTrack'
+import { SoundEffectsPicker } from './SoundEffectsPicker'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
 import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind } from '../preview/audioMix'
 
@@ -122,6 +123,7 @@ export function AudioPanel(): React.JSX.Element {
             ))}
             <input ref={fileRef} type="file" hidden data-testid="audio-file" accept={AUDIO_ACCEPT_ATTRIBUTE} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
           </div>
+          <SoundEffectsPicker />
           {error && <div role="alert" data-testid="audio-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p style={{ ...hintStyle, margin: 0 }}>Free, no credits. MP3, M4A, WAV, OGG or AAC, up to 25 MB each. Your original video's sound is never changed.</p>
         </div>

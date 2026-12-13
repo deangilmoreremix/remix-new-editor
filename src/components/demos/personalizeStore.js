@@ -67,13 +67,13 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({ ...state, website: String(website ?? '').slice(0, 120) });
     },
     /** Result of the free website lookup. */
-    applyBrand({ company, logo, accent, palette }) {
+    applyBrand({ company, logo, accent, palette, photos }) {
       commit({
         ...state,
         enabled: true,
         sample: false,
         inputs: { ...(isSample(state) ? BLANK : state.inputs), company: company || (isSample(state) ? '' : state.inputs.company) },
-        brand: { logo: logo || '', accent: accent || '', palette: Array.isArray(palette) ? palette : [] },
+        brand: { logo: logo || '', accent: accent || '', palette: Array.isArray(palette) ? palette : [], photos: Array.isArray(photos) ? photos : [] },
       });
     },
     /** Pick one of the discovered brand colours for the overlays. */

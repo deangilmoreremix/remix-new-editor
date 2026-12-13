@@ -27,7 +27,8 @@ import { mountCaptionLibrarySave } from './lib/captionLibrarySave.js';
 import { mountStudioTooltips } from './components/studio/tooltipLayer.js';
 import { mountLandingPageButtons } from './components/studio/landingPageAttach.js';
 import { mountStaleVersionGuard } from './lib/staleVersion.js';
-import { ensureClerkLoaded } from './lib/clerkInit.js';
+import { ensureClerkLoaded, onClerkSignedIn } from './lib/clerkInit.js';
+import { claimSavedItemsIfSignedIn } from './lib/savedClaim.js';
 import { perfMonitor } from './lib/performance.js';
 import { analytics } from './lib/analytics.js';
 import { showToast } from './lib/loading.js';
@@ -390,6 +391,8 @@ try {
   // The Beam-backed apps (isAppPage) whose pages pick up the sign-in when it arrives open without waiting for Clerk, which loads behind
   // them.
   const openAppAtOnce = isAppPage(initialPage);
+  // Saved items kept on this browser while signed out go to the first account that signs in, whichever way it does.
+  onClerkSignedIn(() => claimSavedItemsIfSignedIn());
   if (!isDevBypass && initialPage !== 'landing' && !['signin','signup','forgot-password','reset-password','account','profile'].includes(initialPage)) {
     try {
       const clerkReady = ensureClerkLoaded();

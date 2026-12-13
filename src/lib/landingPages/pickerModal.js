@@ -195,7 +195,9 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       const b = el('button', BTN, view === 'edit' ? '← All pages' : '← Back');
       b.type = 'button';
       b.disabled = busy;
-      b.addEventListener('click', view === 'edit' ? showGrid : back);
+      // Same rule as Escape and Change video: no leaving the editor while a save is running (it would swap the design under the page being saved).
+      const go = view === 'edit' ? showGrid : back;
+      b.addEventListener('click', () => { if (busy) return; go(); });
       head.appendChild(b);
     }
     head.appendChild(el('h2', 'text-sm font-black uppercase tracking-widest', title));
@@ -562,7 +564,8 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         // Stay locked until publishing settles, so a second save can't swap the page this one is publishing.
         if (publishAfterSave) {
           publishAfterSave = false;
-          const tpl = chosen || getTemplate(saved.page?.config?.template);
+          // The page's own design, not whatever is selected now: going back and picking another design mid-save must not change this check.
+          const tpl = getTemplate(saved.page?.config?.template);
           const samples = tpl ? sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []) : [];
           const go = !samples.length || window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`);
           if (go) {
@@ -613,8 +616,8 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       const b = el('button', BTN_PRIMARY, 'Publish and copy link');
       b.type = 'button';
       b.addEventListener('click', async () => {
-        const tpl = chosen || getTemplate(saved.page?.config?.template);
-        const samples = sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []);
+        const tpl = getTemplate(saved.page?.config?.template);
+        const samples = tpl ? sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return;
         b.disabled = true;
         try {

@@ -2,9 +2,9 @@
   "id": "commercial",
   "name": "Product Shot Studio",
   "route": "#/commercial",
-  "description": "Product Shot Studio turns one product photo into a studio-quality product image in a scene you choose, and also has an Ad video mode that makes a short UGC-style ad from a product image and a script.",
+  "description": "Product Shot Studio turns one product photo into a studio-quality product image in a scene you choose. It also has an Ad video mode that makes a short UGC-style ad from a product image and a script.",
   "shortDescription": "Studio-quality product photos from a single image",
-  "fullDescription": "Product Shot Studio (route #/commercial, Image group of the side menu; the internal studio id is 'commercial') has two modes switched by a toggle at the top of the form: 'Product shot' and 'Ad video'. In Product shot mode you upload a product image or video, pick a Model (Product Shot or Product Photography), choose one of nine Scene Presets and one of four Output Formats, and click Generate Product Shot. In Ad video mode you upload a product image, write an ad script, optionally add an avatar and reference images, pick a video format preset, aspect ratio, resolution and duration, and click Generate Ad Video. Results show Download, Generate Again and Publish to Social. The studio is deliberately focused: it has no template rails or example galleries.",
+  "fullDescription": "Product Shot Studio (route #/commercial, Image group of the side menu) has two modes switched by a toggle at the top of the form. The internal studio id is 'commercial'. The modes are 'Product shot' and 'Ad video'.\n\nIn Product shot mode, you upload a product image or video and pick a Model (Product Shot or Product Photography). You then choose one of nine Scene Presets and one of four Output Formats, and click Generate Product Shot.\n\nIn Ad video mode, you upload a product image and write an ad script. You can optionally add an avatar and reference images. Then pick a video format preset, aspect ratio, resolution and duration, and click Generate Ad Video.\n\nResults show Download, Generate Again and Publish to Social. The studio is deliberately focused. It has no template rails or example galleries.",
   "bestFor": "Online sellers, small brands, agencies and marketers who have a plain product photo and want catalog, social or ad-ready imagery or a short UGC-style ad video without a photo shoot.",
   "whenToUse": [
     "You have a clean photo of a product and want it placed in a studio, marble, outdoor, kitchen, neon, wooden, gradient, beach or office scene.",
@@ -44,7 +44,7 @@
     },
     {
       "feature": "Model (Product Shot / Product Photography)",
-      "explanation": "A dropdown labelled Model with two MuAPI models. 'Product Shot' (id ai-product-shot) is described as 'Quick AI product shot generation for e-commerce catalogs.' 'Product Photography' (id ai-product-photography) is described as 'AI product photography generation with professional lighting.'",
+      "explanation": "A dropdown labeled Model with two MuAPI models. 'Product Shot' (id ai-product-shot) is described as 'Quick AI product shot generation for e-commerce catalogs.' 'Product Photography' (id ai-product-photography) is described as 'AI product photography generation with professional lighting.'",
       "whyToUse": "Product Shot for fast catalog images; Product Photography when you want the format/aspect ratio applied and a lighting-focused result.",
       "inputRequired": "Defaults to Product Shot.",
       "restrictions": "Only these two models."
@@ -93,7 +93,7 @@
     },
     {
       "feature": "Ad video: format, ratio, resolution, duration",
-      "explanation": "Pills for Video Format Presets (UGC default, Tutorial, Unboxing, Hyper Motion, Product Review, TV Spot), Aspect Ratio (9:16 default, 3:4, 4:3, 16:9, 1:1), Resolution (720p, 1080p; default 1080p) and Duration (4s to 15s in 1-second steps; default 5s).",
+      "explanation": "Pills cover four settings. Video Format Presets are UGC (default), Tutorial, Unboxing, Hyper Motion, Product Review and TV Spot. Aspect Ratio offers 9:16 (default), 3:4, 4:3, 16:9 and 1:1. Resolution offers 720p and 1080p, with a default of 1080p. Duration runs from 4s to 15s in 1-second steps, with a default of 5s.",
       "whyToUse": "Choose the ad style and delivery size.",
       "inputRequired": "All have defaults.",
       "restrictions": "Requests go to a Seedance 2 omni-reference route (a 1080p variant when 1080p is chosen)."
@@ -114,7 +114,7 @@
     },
     {
       "feature": "Ad video checks and messages",
-      "explanation": "Before an ad video is made the studio checks the form and shows a red toast: 'Please enter an ad script.' (empty script), 'Please upload a product image.' (no product) or 'Ad video needs a product image, not a video.'. While it works the button reads 'Making your ad...', and on success a toast says 'Ad video generated successfully!'. Product shots show 'Generating...' and 'Product shot generated successfully!'.",
+      "explanation": "Before an ad video is made, the studio checks the form and shows a red toast if something is missing. The toasts are 'Please enter an ad script.' (empty script) and 'Please upload a product image.' (no product). A third toast says 'Ad video needs a product image, not a video.'\n\nWhile it works, the button reads 'Making your ad...'. On success, a toast says 'Ad video generated successfully!'. Product shots show 'Generating...' and 'Product shot generated successfully!'.",
       "whyToUse": "Know why a click did nothing and what to fix.",
       "inputRequired": "None.",
       "restrictions": "Checks run before sign-in and plan checks. If you are not signed in or have no API key, the sign-in window opens instead."
@@ -134,7 +134,7 @@
       "restrictions": "Information only. The cards mention describing a custom scene, lighting and several variations, but this studio has no free-text scene or lighting box; use the Scene Preset chips and the Prompts gallery instead."
     }
   ],
-  "howToUse": "1. Open Product Shot Studio from the side menu or go to #/commercial. 2. Make sure the toggle at the top says Product shot. 3. Under Model choose Product Shot (default) or Product Photography. 4. Under Product Media upload your product image or video (or use the Pexels button). 5. Under Scene Preset click the backdrop you want, for example 'Luxury marble surface'. 6. Under Output Format click Ad Banner (16:9), Social Post (1:1), Story (9:16) or Billboard (21:9). 7. Click Generate Product Shot. The button shows 'Generating...'. 8. When the image appears use Download, Generate Again or Publish to Social. For an ad video: switch the toggle to Ad video, upload a product image, type your script (use @image1 for the product and @image2 for an avatar), optionally pick an avatar and references, choose format, aspect ratio, resolution and duration, then click Generate Ad Video (button shows 'Making your ad...').",
+  "howToUse": "1. Open Product Shot Studio from the side menu or go to #/commercial. 2. Make sure the toggle at the top says Product shot. 3. Under Model choose Product Shot (default) or Product Photography. 4. Under Product Media upload your product image or video (or use the Pexels button). 5. Under Scene Preset click the backdrop you want, for example 'Luxury marble surface'.\n\n6. Under Output Format click Ad Banner (16:9), Social Post (1:1), Story (9:16) or Billboard (21:9). 7. Click Generate Product Shot. The button shows 'Generating...'. 8. When the image appears, use Download, Generate Again or Publish to Social.\n\nFor an ad video, switch the toggle to Ad video and upload a product image. Type your script, using @image1 for the product and @image2 for an avatar. Optionally pick an avatar and references. Choose the format, aspect ratio, resolution and duration, then click Generate Ad Video (the button shows 'Making your ad...').",
   "howToSteps": [
     "Open #/commercial.",
     "Choose Product shot or Ad video with the toggle.",
@@ -238,7 +238,7 @@
       "useCase": "UGC-style, tutorial, unboxing, review or TV-spot ads (4-15 seconds)."
     }
   ],
-  "modelCapabilities": "Product shot mode offers two MuAPI models: 'Product Shot' (id ai-product-shot, 'Quick AI product shot generation for e-commerce catalogs'; takes an image and a scene description, English only without special characters per its input definition) and 'Product Photography' (id ai-product-photography, 'AI product photography generation with professional lighting'; takes an image, a prompt and an aspect ratio). Ad video mode uses the Seedance 2 omni-reference route (catalog ids seedance-2-vip-omni-reference and 1080p variants); in the code 1080p selects a 1080p route and 720p the base route. The files read give no prices, speeds or quality rankings for these models, so none are stated.",
+  "modelCapabilities": "Product shot mode offers two MuAPI models. 'Product Shot' (id ai-product-shot) is described as 'Quick AI product shot generation for e-commerce catalogs'. It takes an image and a scene description. Its input definition says English only, without special characters. 'Product Photography' (id ai-product-photography) is described as 'AI product photography generation with professional lighting'. It takes an image, a prompt and an aspect ratio.\n\nAd video mode uses the Seedance 2 omni-reference route (catalog ids seedance-2-vip-omni-reference and 1080p variants). In the code, 1080p selects a 1080p route and 720p selects the base route. The files read give no prices, speeds or quality rankings for these models, so none are stated.",
   "outputs": [
     "One product image per click (Product shot)",
     "One short video (Ad video)",
@@ -277,7 +277,7 @@
     "Toast 'Please enter an ad script.': type a script in the Ad video box.",
     "Toast 'Please upload a product image.': Ad video mode needs the product image uploaded.",
     "Toast 'Ad video needs a product image, not a video.': replace the video with a still image.",
-    "Toast 'Upload failed: ...' when adding an avatar or references: check size/type and try again.",
+    "Toast 'Upload failed: ...' when adding an avatar or references: check the size and type and try again.",
     "Toast 'No video URL returned by API' or 'Marketing generation failed': the ad service returned nothing; try again, shorten the script or lower the resolution/duration.",
     "Toast 'Error: ...' on a product shot: read the message, then retry or switch the Model.",
     "Output shape is not what I chose: use the Product Photography model, which receives the aspect ratio.",
