@@ -25,6 +25,7 @@ export function checkTranslation(source: string, output: string, to: string, pro
   // the same word 4 or more times in a row, or one word making up most of a longer output
   let run = 1
   for (let i = 1; i < tokens.length; i++) { run = tokens[i] === tokens[i - 1] ? run + 1 : 1; if (run >= 4) { problems.push('A word is repeated over and over.'); break } }
+  if (to in SCRIPTS && tokens.some((t, i) => i > 0 && t.length > 2 && t === tokens[i - 1])) problems.push('A word is doubled.')
   if (tokens.length >= 8) {
     const counts = new Map<string, number>()
     for (const t of tokens) counts.set(t, (counts.get(t) ?? 0) + 1)
@@ -35,7 +36,7 @@ export function checkTranslation(source: string, output: string, to: string, pro
   if (srcLetters.length >= 12 && letters.length < srcLetters.length * 0.2) problems.push('Most of the sentence is missing.')
   const cjk = ['ja', 'zh', 'ko', 'th'].includes(to)
   if (!cjk && srcLetters.length > 0 && letters.length > srcLetters.length * 4) problems.push('The translation is far longer than the original.')
-  if (/[?!]{2,}|[?!.][=;]|\.[a-z]\./.test(out)) problems.push('The translation contains stray punctuation.')
+  if (/[?!]{2,}|[?!.][=;]|\.[a-z]\.|[:;,،]{2,}|:[،,]/.test(out)) problems.push('The translation contains stray punctuation.')
   if (want_nonLatin(to)) {
     const latin = (letters.match(/\p{Script=Latin}/gu) ?? []).length
     if (letters.length && latin > letters.length * 0.25) problems.push('Too much of the translation is still in Latin letters.')

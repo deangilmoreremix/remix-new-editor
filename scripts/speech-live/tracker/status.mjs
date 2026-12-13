@@ -96,11 +96,14 @@ set('REN', 'Output verification by reading the file back', CN, { src: 'localAI/q
 // Translation
 set('TRN', 'Browser Translator API', CN, { src: 'translation/providers.ts', rem: 'Not available in the sandbox browser; unit-tested with a fake.' });
 set('TRN', 'Browser Language Detector API', CN, { src: 'agent/speechTranslate.js', rem: 'Not available in the sandbox browser.' });
-set('TRN', 'TranslationProviderRegistry with automatic selection', CN, { src: 'translation/TranslationProviderRegistry.ts, providers.ts, speechTranslate.js', ui: 'Translate this line', tests: 'speech-translate.test.js', rem: 'Ranking, consent, fallback unit-tested; real models running (see test results).' });
-for (const l of ['Source language selection', 'Target language selection', 'Editable translations', 'Protected brand names', 'Protected URLs', 'Protected personalization tokens', 'Protected prices and offers', 'Cancellation', 'Duplicate download prevention'])
-  set('TRN', l, CN, { src: 'speechTranslate.js, protectedTokens.ts', ui: 'Translate this line', tests: 'speech-translate.test.js', rem: 'Unit-tested; real-model result pending.' });
-set('TRN', 'Real download progress and speed', CN, { src: 'TranslationProviderRegistry.ts statusFromProgress', ui: 'status line under Translate', rem: 'Worker progress is real; not yet seen in a real run.' });
-set('TRN', 'Model state: not downloaded / downloading / ready / translating / complete / failed / cancelled', CN, { src: 'TranslationProviderRegistry.ts', ui: 'status line under Translate' });
+const TREV = 'docs/evidence/smart-speech/translate-real-run.txt: real OPUS-MT (120 MB, downloaded, WASM) in Chromium for en->es/fr/de; text read and tokens, brand and URL intact';
+set('TRN', 'TranslationProviderRegistry with automatic selection', IV, { src: 'translation/TranslationProviderRegistry.ts, providers.ts, speechTranslate.js', ui: 'Translate this line', tests: 'speech-translate.test.js', ev: TREV, rem: 'Browser Translator API path still unverified (not in sandbox).' });
+for (const l of ['Protected brand names', 'Protected URLs', 'Protected personalization tokens', 'Cancellation', 'Duplicate download prevention', 'Target language selection', 'Source language selection', 'Editable translations'])
+  set('TRN', l, IV, { src: 'speechTranslate.js, protectedTokens.ts', ui: 'Translate this line', tests: 'speech-translate.test.js, translationQuality.test.ts', ev: TREV, rem: 'Verified for en->es/fr/de only. ar, zh, ja failed quality (see BLOCKERS).' });
+set('TRN', 'Protected prices and offers', CN, { src: 'protectedTokens.ts', ui: 'Translate this line', rem: 'Price/offer spans are protected in unit tests; no real-run line contained a price.' });
+set('TRN', 'Real download progress and speed', IV, { src: 'TranslationProviderRegistry.ts statusFromProgress', ui: 'status line under Translate', ev: TREV + ' (stages not-downloaded, ask, initializing, downloading, translating, complete came from the worker)' });
+set('TRN', 'Model state: not downloaded / downloading / ready / translating / complete / failed / cancelled', CN, { src: 'TranslationProviderRegistry.ts', ui: 'status line under Translate', rem: 'complete path seen in a real run; failed/cancelled only unit-tested.' });
+set('TRN', 'Translation quality warnings', IV, { src: 'translation/quality.ts', ui: 'note under Translate', tests: 'translationQuality.test.ts', ev: 'Rejected real zh and ja garbage in docs/evidence/smart-speech/translate-real-run.txt', rem: 'Arabic garbage was only caught after a later rule was added; not re-run in a browser yet.' });
 
 // Security
 set('SEC', 'No paid call in the free path', IV, { ev: 'docs/evidence/smart-speech/mp4-external-requests.json: only huggingface.co hosts and a Remotion ping' });

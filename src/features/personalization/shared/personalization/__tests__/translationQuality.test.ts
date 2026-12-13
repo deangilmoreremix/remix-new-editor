@@ -39,3 +39,10 @@ describe('translation quality (real failures)', () => {
     expect(checkTranslation(SRC, 'Hola.e. Sarah, bienvenido a Acme Dental. Programa tu cita hoy.', 'es').ok).toBe(false)
   })
 })
+
+describe('translation quality (real Arabic failure)', () => {
+  it('rejects the real garbled Arabic output but accepts clean target text', () => {
+    expect(checkTranslation(SRC, 'أُجِي في: Acme Dental:: زيارة زيارة جدولي موعد تعيينك اليوم', 'ar', ['Acme Dental']).ok).toBe(false)
+    expect(checkTranslation(SRC, 'مرحبا سارة، أهلا بك في Acme Dental. حدد موعدك اليوم.', 'ar', ['Acme Dental']).ok).toBe(true)
+  })
+})
