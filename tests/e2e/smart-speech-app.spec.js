@@ -47,8 +47,15 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   // 1. the real app, a real studio, the real Personalize button
   await page.goto(`${APP}/?dev#/image`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.btn-personalize', { timeout: 180000 });
-  await page.locator('.btn-personalize').first().click();
-  await page.getByText('STEP 1', { exact: false }).first().waitFor({ timeout: 180000 });
+  // The dev server compiles the app on first load and may reload the page once; retry the click until the modal opens.
+  for (let attempt = 1; ; attempt++) {
+    await page.waitForLoadState('load').catch(() => {});
+    await page.waitForTimeout(3000);
+    await page.locator('.btn-personalize').first().click({ timeout: 60000 }).catch(() => {});
+    const opened = await page.getByText('STEP 1', { exact: false }).first().waitFor({ timeout: 45000 }).then(() => true).catch(() => false);
+    if (opened) break;
+    if (attempt >= 6) throw new Error('the Personalization Modal did not open');
+  }
   note('modal open');
 
   // 2. step 1 → 2 → 3 (the studio passes its own sample video)
