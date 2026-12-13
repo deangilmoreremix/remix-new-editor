@@ -269,7 +269,7 @@ export function getSchemaControls(tool, modelId = tool.id) {
 
 // The banner counts what the gallery really lists (the tools and the apps), so it stays right when either set grows.
 export function editBannerSubtitle() {
-  return `${EDIT_TOOLS.length} AI tools and ${EDIT_APPS.length} one-click apps: remove objects and backgrounds, reframe, restyle, swap faces, make product shots and more`;
+  return `${EDIT_TOOLS.length} AI tools and ${EDIT_APPS.length} one-click apps: remove objects, swap backgrounds, reframe, restyle and more`;
 }
 
 export function getEditToolBySlug(slug) {
