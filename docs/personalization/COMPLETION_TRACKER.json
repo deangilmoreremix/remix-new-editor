@@ -9482,18 +9482,22 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/BulkDiscoveryPanel.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Find business, Research several businesses",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::saves each selected business as a client with its profile, and lists businesses without a site nowhere"
+      ],
+      "entryPoint": [
+        "saveClient"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-02",
@@ -9510,15 +9514,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables"
+      ],
+      "entryPoint": [
+        "plan",
+        "brand"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-03",
@@ -9535,15 +9544,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::counts only what each business published and names what is missing"
+      ],
+      "entryPoint": [
+        "missing",
+        "found",
+        "bulkReadiness"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-04",
@@ -9560,15 +9575,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables"
+      ],
+      "entryPoint": [
+        "brand",
+        "colors"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-05",
@@ -9585,15 +9605,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own logo and photos, each from its own website"
+      ],
+      "entryPoint": [
+        "logo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-06",
@@ -9610,15 +9634,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::gives each product scene the photo shown with THAT product"
+      ],
+      "entryPoint": [
+        "product-1"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-07",
@@ -9635,15 +9663,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::selected service features the first service and needs its photo"
+      ],
+      "entryPoint": [
+        "service"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-08",
@@ -9660,15 +9692,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
+      ],
+      "entryPoint": [
+        "photos",
+        "img"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-09",
@@ -9685,15 +9722,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables",
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses"
+      ],
+      "entryPoint": [
+        "offer",
+        "plan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-10",
@@ -9707,18 +9750,23 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/discoveryContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Find business, campaign review",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::a plumber is offered only general-purpose clips, each labelled as such, because the library has none made for plumbing",
+        "src/shared/personalization/__tests__/bulkVideoSuggestions.test.tsx::each business shows the videos that suit it: a restaurant its niche clips, a plumber only general-purpose ones, labelled"
+      ],
+      "entryPoint": [
+        "videos"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The library has no clip made for trades or professions, so those businesses get only general-purpose suggestions; the customer still picks the source video.",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-11",
@@ -9735,15 +9783,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own name, headline, offer, colours, fonts and spoken variables",
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses"
+      ],
+      "entryPoint": [
+        "a.plan.name",
+        "a.headline"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-12",
@@ -9760,15 +9814,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::features the first service for \"selected service\" and the product for \"best product\""
+      ],
+      "entryPoint": [
+        "service",
+        "product"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-13",
@@ -9785,15 +9844,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::each business gets its own logo and photos, each from its own website"
+      ],
+      "entryPoint": [
+        "logo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-14",
@@ -9810,15 +9873,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::gives each product scene the photo shown with THAT product"
+      ],
+      "entryPoint": [
+        "product-1",
+        "product-2"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-15",
@@ -9835,15 +9903,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::selected service features the first service and needs its photo"
+      ],
+      "entryPoint": [
+        "service"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-16",
@@ -9860,15 +9932,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::prefers a landscape background and never uses one photo twice"
+      ],
+      "entryPoint": [
+        "background"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-17",
@@ -9885,15 +9961,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::lists the site's own colors once, the nearest embedded font and the tone as a guess"
+      ],
+      "entryPoint": [
+        "colors",
+        "brand"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-18",
@@ -9910,15 +9991,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::lists the site's own colors once, the nearest embedded font and the tone as a guess"
+      ],
+      "entryPoint": [
+        "font",
+        "Font"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-19",
@@ -9935,15 +10021,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses"
+      ],
+      "entryPoint": [
+        "headline",
+        "plan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-20",
@@ -9960,15 +10051,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::builds each plan from that business only, so nothing leaks between businesses"
+      ],
+      "entryPoint": [
+        "cta"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-21",
@@ -9985,15 +10080,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::fills the spoken variables from this business only, each with its source"
+      ],
+      "entryPoint": [
+        "speech"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Prepared as text with sources for each business; the audio is made when a business is opened (Category 10).",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-22",
@@ -10010,15 +10109,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::gives each product scene the photo shown with THAT product"
+      ],
+      "entryPoint": [
+        "product-2"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-23",
@@ -10035,15 +10138,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::the opening frame and the closing frame are each prepared from the business's own photos, the closing one only when the video ends on a scene"
+      ],
+      "entryPoint": [
+        "opening"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-24",
@@ -10060,15 +10167,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::the opening frame and the closing frame are each prepared from the business's own photos, the closing one only when the video ends on a scene"
+      ],
+      "entryPoint": [
+        "closing"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-25",
@@ -10085,15 +10196,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::opens the business with the photos chosen for it, by reference id",
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan"
+      ],
+      "entryPoint": [
+        "preferred",
+        "approvedSig"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "A business is opened with its prepared photos and text; the personalized video for each is created when the customer starts it (nothing is generated or charged by the campaign).",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-26",
@@ -10110,15 +10227,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::offers 30, 100, 250 and 500 and can select up to the chosen size"
+      ],
+      "entryPoint": [
+        "30",
+        "100",
+        "250",
+        "500"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-27",
@@ -10131,15 +10255,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::runs a size above 30 in the background through the server, not in this page"
+      ],
+      "entryPoint": [
+        "100",
+        "campaign"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "A live run of this size has not been done: the worker is not redeployed and a real campaign spends compute.",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-28",
@@ -10152,15 +10281,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::offers 30, 100, 250 and 500 and can select up to the chosen size"
+      ],
+      "entryPoint": [
+        "250"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "A live run of this size has not been done: the worker is not redeployed and a real campaign spends compute.",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-29",
@@ -10173,15 +10306,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::offers 30, 100, 250 and 500 and can select up to the chosen size"
+      ],
+      "entryPoint": [
+        "500"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "A live run of this size has not been done: the worker is not redeployed and a real campaign spends compute.",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-30",
@@ -10198,15 +10335,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::each business shows its OWN photos, never another business’s"
+      ],
+      "entryPoint": [
+        "bulk-status"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-31",
@@ -10223,15 +10364,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkCampaignClient.test.ts::counts what is waiting, running and finished"
+      ],
+      "entryPoint": [
+        "campaignSummary",
+        "percent",
+        "queued"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-32",
@@ -10250,15 +10397,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::saves each finished business and isolates one failure from the rest"
+      ],
+      "entryPoint": [
+        "saved",
+        "save"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-33",
@@ -10277,15 +10429,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::cancel stops the running worker jobs and never starts the rest",
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::picks an unfinished campaign back up when the panel opens, and can cancel it"
+      ],
+      "entryPoint": [
+        "cancel"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-34",
@@ -10302,15 +10459,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::picks an unfinished campaign back up when the panel opens, and can cancel it"
+      ],
+      "entryPoint": [
+        "campaign"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Recovery reloads the server campaign and shows its finished and waiting businesses; it needs the redeployed worker to run live.",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-35",
@@ -10327,15 +10488,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::shows a per-business failure and offers Retry failed",
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::retryFailed re-runs only failed/cancelled businesses"
+      ],
+      "entryPoint": [
+        "retry"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-36",
@@ -10352,15 +10518,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::drops duplicates and sites with no address before any worker is used"
+      ],
+      "entryPoint": [
+        "planBulk"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-37",
@@ -10377,15 +10547,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::reuses a fresh saved profile and refreshes a stale one or on request",
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::does not re-read a business that already has a fresh saved profile"
+      ],
+      "entryPoint": [
+        "fresh",
+        "saved"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-38",
@@ -10402,15 +10578,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::counts only what each business published and names what is missing"
+      ],
+      "entryPoint": [
+        "bulkReadiness"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-39",
@@ -10427,15 +10607,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::lists the businesses that need a look first"
+      ],
+      "entryPoint": [
+        "matchesFilter"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-40",
@@ -10452,15 +10636,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::a business with no logo says so, is filtered as missing, and cannot be approved"
+      ],
+      "entryPoint": [
+        "missing",
+        "filter"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-41",
@@ -10477,15 +10666,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::\"Approve selected plans\" approves only the ticked businesses"
+      ],
+      "entryPoint": [
+        "Approve"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-42",
@@ -10502,15 +10695,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::says what is missing instead of filling it in, and lists only the businesses that need attention"
+      ],
+      "entryPoint": [
+        "campaignExceptions"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-43",
@@ -10527,15 +10724,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::a low-confidence pick asks for approval"
+      ],
+      "entryPoint": [
+        "low",
+        "confidence"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-44",
@@ -10552,15 +10754,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::a swapped photo is kept, marked as your choice, and still there after the panel is reopened"
+      ],
+      "entryPoint": [
+        "swap",
+        "choice"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-13-45",
@@ -10577,15 +10784,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPrep.test.ts::a replaced photo stays chosen even when a rerun no longer finds it",
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::a photo the customer chose by hand is kept, and choosing it withdraws an earlier approval"
+      ],
+      "entryPoint": [
+        "chooseForSlot"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8cd359966b1ac18f01513b697ce57efc5ff4e10e"
     },
     {
       "id": "PM-14-01",
@@ -10599,18 +10811,22 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Saved businesses",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the profile is saved with the time, the depth and its website, and restores to the same facts"
+      ],
+      "entryPoint": [
+        "restoreProfile"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-02",
@@ -10627,15 +10843,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page"
+      ],
+      "entryPoint": [
+        "brand"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-03",
@@ -10652,15 +10872,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::photo references keep kind, subtype, size and the page each came from, and never the picture itself"
+      ],
+      "entryPoint": [
+        "refs",
+        "restoreAssetRefs"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-04",
@@ -10677,15 +10902,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a shop's product catalogue keeps its prices, photos and source pages"
+      ],
+      "entryPoint": [
+        "products"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-05",
@@ -10702,15 +10931,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page"
+      ],
+      "entryPoint": [
+        "services"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-06",
@@ -10727,15 +10960,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page"
+      ],
+      "entryPoint": [
+        "phone"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-07",
@@ -10752,15 +10989,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page"
+      ],
+      "entryPoint": [
+        "offers"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-08",
@@ -10777,15 +11018,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page"
+      ],
+      "entryPoint": [
+        "rating_summary"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-09",
@@ -10802,15 +11047,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the business summary is the same before and after saving"
+      ],
+      "entryPoint": [
+        "businessOverview"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-10",
@@ -10827,15 +11076,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan"
+      ],
+      "entryPoint": [
+        "saveReviews",
+        "loadReviews"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-11",
@@ -10852,15 +11106,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::approve, save, reload: the approval is still there for the same plan",
+        "src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::an approval made on device A appears on device B"
+      ],
+      "entryPoint": [
+        "approv"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-12",
@@ -10877,15 +11136,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::an approval made on device A appears on device B",
+        "src/shared/personalization/__tests__/bulkApprovalsPanel.test.tsx::a second device (empty browser) shows the same approvals after signing in"
+      ],
+      "entryPoint": [
+        "device",
+        "approv"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Two devices are simulated against a stand-in for the server that applies the same revision rules; two real signed-in browsers have not been compared.",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-13",
@@ -10902,15 +11167,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkApprovalsPanel.test.tsx::an approval made in one tab appears in the other, through the storage event, without a reload",
+        "src/shared/personalization/__tests__/useBulkApprovals.test.tsx::takes the browser lock around each sync, so two tabs do not push together"
+      ],
+      "entryPoint": [
+        "storage",
+        "lock"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-14",
@@ -10927,15 +11198,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::a stale device cannot overwrite a newer approval: it gets a conflict and nothing is written"
+      ],
+      "entryPoint": [
+        "revision",
+        "conflict"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-15",
@@ -10952,15 +11228,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::a stale device cannot overwrite a newer approval: it gets a conflict and nothing is written",
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::reports a refused (stale) write as a conflict carrying the current approval"
+      ],
+      "entryPoint": [
+        "conflict"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-14-16",
@@ -10977,15 +11257,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/useBulkApprovals.test.tsx::an open conflict is still there after a reload, and is kept in the browser copy"
+      ],
+      "entryPoint": [
+        "conflict",
+        "reload"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-17",
@@ -11002,15 +11287,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::\"keep mine\" is the only way a refused write is sent again, and it then wins deliberately",
+        "src/shared/personalization/__tests__/bulkApprovalsSync.test.ts::\"use theirs\" drops the local change and takes the server copy"
+      ],
+      "entryPoint": [
+        "keep",
+        "theirs",
+        "mine"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-18",
@@ -11027,15 +11319,24 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPhotoPrep.test.tsx::a swapped photo is kept, marked as your choice, and still there after the panel is reopened",
+        "src/shared/personalization/__tests__/bulkReviewStore.test.ts::round-trips through storage and ignores empty reviews"
+      ],
+      "entryPoint": [
+        "replace",
+        "slot",
+        "mount",
+        "saveReviews",
+        "loadReviews"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-19",
@@ -11052,15 +11353,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkReviewStore.test.ts::reads nothing from broken storage instead of throwing"
+      ],
+      "entryPoint": [
+        "loadReviews"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-20",
@@ -11077,15 +11382,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkDiscovery.test.ts::reuses a fresh saved profile and refreshes a stale one or on request"
+      ],
+      "entryPoint": [
+        "planBulk"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-21",
@@ -11102,15 +11411,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a refresh says which sections changed, and nothing when the site did not",
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a correction the customer made is kept in the saved profile and wins after a refresh"
+      ],
+      "entryPoint": [
+        "diffProfiles",
+        "applyProfileEdits"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-22",
@@ -11127,15 +11442,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the profile is saved with the time, the depth and its website, and restores to the same facts",
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a quick run saves nothing, and a copy older than a week is marked stale"
+      ],
+      "entryPoint": [
+        "savedAt",
+        "isProfileStale"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-23",
@@ -11152,15 +11473,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page"
+      ],
+      "entryPoint": [
+        "source_url"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-24",
@@ -11177,15 +11502,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::the profile keeps how it was read, and a hand-edited row is marked as edited by the customer",
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::photo references keep kind, subtype, size and the page each came from, and never the picture itself"
+      ],
+      "entryPoint": [
+        "method"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-25",
@@ -11202,15 +11532,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::contact details, services, offers and the brand keep their value and source page"
+      ],
+      "entryPoint": [
+        "source_url"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-14-26",
@@ -11227,15 +11561,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)"
+      ],
+      "entryPoint": [
+        "user_A",
+        "clerk_user_id"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Row-level isolation in the database is written into the migrations and the route always uses the signed-in account; two real accounts have not been compared against the live database. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-14-27",
@@ -11248,15 +11586,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts::lists the caller’s approvals only (the user id comes from auth, never from the request)",
+        "src/shared/personalization/__tests__/scenarios/bulk.scenario.test.ts::an approval belongs to one business: it does not approve another"
+      ],
+      "entryPoint": [
+        "approv"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Row-level isolation in the database is written into the migrations and the route always uses the signed-in account; two real accounts have not been compared against the live database. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-14-28",
@@ -11273,15 +11615,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::www and the bare address are the same business",
+        "src/shared/personalization/__tests__/scenarios/savedState.scenario.test.ts::a saved business is only restored onto its own website, and not under another schema"
+      ],
+      "entryPoint": [
+        "www",
+        "restoreProfile"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The shared files are identical in both repos for these paths; remix-new-editor runs the same tests but has not been run against its own deployed server.",
+      "lastVerifiedCommit": "3de553e814c7aaf35723bfb975fe1dc4959d7ffa"
     },
     {
       "id": "PM-15-01",

@@ -65,6 +65,8 @@ export interface BeamBusinessProfile {
   category?: Maybe<string>
   address?: Maybe<string>
   website?: Maybe<string>
+  /** How the worker read the profile (static page, rendered page, structured data...). Saved with the business so its origin stays known. */
+  extraction_method?: Maybe<string>
   phone?: Maybe<Sourced>
   email?: Maybe<Sourced>
   social_profiles?: Maybe<Record<string, string>>
