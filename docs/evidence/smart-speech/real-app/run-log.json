@@ -1,0 +1,672 @@
+[
+  {
+    "t": "2026-12-13T19:55:31.301Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-13T19:55:33.322Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-13T19:55:34.322Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-13T19:55:36.323Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-13T19:55:38.811Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-13T19:55:38.812Z",
+    "k": "console.error",
+    "v": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+    "t": "2026-12-13T19:55:38.929Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-13T19:55:38.929Z",
+    "k": "console.error",
+    "v": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+    "t": "2026-12-13T19:55:38.985Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?wo"
+  },
+  {
+    "t": "2026-12-13T19:55:39.034Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-13T19:55:39.279Z",
+    "k": "req",
+    "v": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:39.528Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:39.528Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config."
+  },
+  {
+    "t": "2026-12-13T19:55:39.550Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/preprocessor_config."
+  },
+  {
+    "t": "2026-12-13T19:55:39.560Z",
+    "k": "req",
+    "v": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:39.610Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:39.610Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json?%2Fstudi"
+  },
+  {
+    "t": "2026-12-13T19:55:39.630Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/studioludens/birefnet-lite-512/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/config.json?%2Fstudi"
+  },
+  {
+    "t": "2026-12-13T19:55:39.713Z",
+    "k": "req",
+    "v": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/onnx/model.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:39.769Z",
+    "k": "res 302",
+    "v": "https://huggingface.co/studioludens/birefnet-lite-512/resolve/4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7/onnx/model.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:39.769Z",
+    "k": "req",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/69e255ee35355f8209919bea/9e3e6171080ad8f2b2c8f501fe86889975e1cdf995d8492adaac71925b43bd4d?response-co"
+  },
+  {
+    "t": "2026-12-13T19:55:39.949Z",
+    "k": "smart speech open"
+  },
+  {
+    "t": "2026-12-13T19:55:40.083Z",
+    "k": "res 200",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/69e255ee35355f8209919bea/9e3e6171080ad8f2b2c8f501fe86889975e1cdf995d8492adaac71925b43bd4d?response-co"
+  },
+  {
+    "t": "2026-12-13T19:55:40.324Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-13T19:55:40.418Z",
+    "k": "waiting",
+    "v": {
+      "s": 0,
+      "busy": "Generating voice…"
+    }
+  },
+  {
+    "t": "2026-12-13T19:55:40.435Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-13T19:55:40.469Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-13T19:55:40.479Z",
+    "k": "req",
+    "v": "http://127.0.0.1:3100/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url"
+  },
+  {
+    "t": "2026-12-13T19:55:40.486Z",
+    "k": "res 200",
+    "v": "http://127.0.0.1:3100/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url"
+  },
+  {
+    "t": "2026-12-13T19:55:40.582Z",
+    "k": "req",
+    "v": "https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
+  },
+  {
+    "t": "2026-12-13T19:55:40.647Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
+  },
+  {
+    "t": "2026-12-13T19:55:40.647Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_US%2Flessac%2F"
+  },
+  {
+    "t": "2026-12-13T19:55:40.668Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_US%2Flessac%2F"
+  },
+  {
+    "t": "2026-12-13T19:55:40.683Z",
+    "k": "req",
+    "v": "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data"
+  },
+  {
+    "t": "2026-12-13T19:55:40.685Z",
+    "k": "req",
+    "v": "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm"
+  },
+  {
+    "t": "2026-12-13T19:55:40.937Z",
+    "k": "res 200",
+    "v": "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data"
+  },
+  {
+    "t": "2026-12-13T19:55:40.955Z",
+    "k": "res 200",
+    "v": "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm"
+  },
+  {
+    "t": "2026-12-13T19:55:41.021Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-13T19:55:41.022Z",
+    "k": "console.error",
+    "v": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+    "t": "2026-12-13T19:55:41.325Z",
+    "k": "req",
+    "v": "https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:41.382Z",
+    "k": "res 302",
+    "v": "https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:41.382Z",
+    "k": "req",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/514e1d7ed3038a07eec8f59c3f78739fb15eb7831cd295f44f36f3ba96b26183?xip=RPpXBME"
+  },
+  {
+    "t": "2026-12-13T19:55:41.446Z",
+    "k": "res 200",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/514e1d7ed3038a07eec8f59c3f78739fb15eb7831cd295f44f36f3ba96b26183?xip=RPpXBME"
+  },
+  {
+    "t": "2026-12-13T19:55:43.408Z",
+    "k": "req",
+    "v": "http://127.0.0.1:3100/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"
+  },
+  {
+    "t": "2026-12-13T19:55:43.410Z",
+    "k": "res 200",
+    "v": "http://127.0.0.1:3100/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"
+  },
+  {
+    "t": "2026-12-13T19:55:44.463Z",
+    "k": "req",
+    "v": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs"
+  },
+  {
+    "t": "2026-12-13T19:55:44.497Z",
+    "k": "res 200",
+    "v": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs"
+  },
+  {
+    "t": "2026-12-13T19:55:44.500Z",
+    "k": "req",
+    "v": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+  },
+  {
+    "t": "2026-12-13T19:55:44.534Z",
+    "k": "res 200",
+    "v": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+  },
+  {
+    "t": "2026-12-13T19:55:48.567Z",
+    "k": "generated",
+    "v": {
+      "provider": "piper",
+      "seconds": 8.391
+    }
+  },
+  {
+    "t": "2026-12-13T19:55:49.202Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), a speech recogniser of about 80 MB is downloaded once "
+  },
+  {
+    "t": "2026-12-13T19:55:49.463Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3100/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-13T19:55:49.501Z",
+    "k": "req",
+    "v": "http://127.0.0.1:3100/node_modules/.vite/deps/@huggingface_transformers.js?v=f65c5c46"
+  },
+  {
+    "t": "2026-12-13T19:55:49.559Z",
+    "k": "res 200",
+    "v": "http://127.0.0.1:3100/node_modules/.vite/deps/@huggingface_transformers.js?v=f65c5c46"
+  },
+  {
+    "t": "2026-12-13T19:55:49.804Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:49.855Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:49.856Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:49.894Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:49.902Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:49.963Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:49.964Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer_c"
+  },
+  {
+    "t": "2026-12-13T19:55:50.033Z",
+    "k": "res 206",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer_c"
+  },
+  {
+    "t": "2026-12-13T19:55:50.053Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/preprocessor_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.111Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/preprocessor_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.111Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/preprocesso"
+  },
+  {
+    "t": "2026-12-13T19:55:50.142Z",
+    "k": "res 206",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/preprocesso"
+  },
+  {
+    "t": "2026-12-13T19:55:50.153Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/encoder_model_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.156Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/decoder_model_merged_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.157Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/generation_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.157Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.217Z",
+    "k": "res 302",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/encoder_model_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.217Z",
+    "k": "req",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/8e2faf2a73ad021111a725bc9396a49d08f109c65e540878974c293a239352d2?X-Xet-Cas-U"
+  },
+  {
+    "t": "2026-12-13T19:55:50.221Z",
+    "k": "res 302",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/decoder_model_merged_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.221Z",
+    "k": "req",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/add883dbd670772b37fb1928d66d38c0949e051859fc7b04098b3ae53b8e3366?response-co"
+  },
+  {
+    "t": "2026-12-13T19:55:50.224Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.224Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer.j"
+  },
+  {
+    "t": "2026-12-13T19:55:50.225Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/generation_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.225Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/generation_"
+  },
+  {
+    "t": "2026-12-13T19:55:50.249Z",
+    "k": "res 206",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer.j"
+  },
+  {
+    "t": "2026-12-13T19:55:50.254Z",
+    "k": "res 206",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/generation_"
+  },
+  {
+    "t": "2026-12-13T19:55:50.265Z",
+    "k": "res 206",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/8e2faf2a73ad021111a725bc9396a49d08f109c65e540878974c293a239352d2?X-Xet-Cas-U"
+  },
+  {
+    "t": "2026-12-13T19:55:50.267Z",
+    "k": "res 206",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/add883dbd670772b37fb1928d66d38c0949e051859fc7b04098b3ae53b8e3366?response-co"
+  },
+  {
+    "t": "2026-12-13T19:55:50.297Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/preprocessor_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.298Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.299Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.299Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/encoder_model_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.300Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/decoder_model_merged_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.301Z",
+    "k": "req",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/generation_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.349Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/preprocessor_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.350Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/preprocesso"
+  },
+  {
+    "t": "2026-12-13T19:55:50.353Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.353Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer_c"
+  },
+  {
+    "t": "2026-12-13T19:55:50.353Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/generation_config.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.354Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/generation_"
+  },
+  {
+    "t": "2026-12-13T19:55:50.354Z",
+    "k": "res 307",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/tokenizer.json"
+  },
+  {
+    "t": "2026-12-13T19:55:50.355Z",
+    "k": "req",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer.j"
+  },
+  {
+    "t": "2026-12-13T19:55:50.356Z",
+    "k": "res 302",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/encoder_model_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.356Z",
+    "k": "req",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/8e2faf2a73ad021111a725bc9396a49d08f109c65e540878974c293a239352d2?xip=RPpXBME"
+  },
+  {
+    "t": "2026-12-13T19:55:50.358Z",
+    "k": "res 302",
+    "v": "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/main/onnx/decoder_model_merged_quantized.onnx"
+  },
+  {
+    "t": "2026-12-13T19:55:50.358Z",
+    "k": "req",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/add883dbd670772b37fb1928d66d38c0949e051859fc7b04098b3ae53b8e3366?xip=RPpXBME"
+  },
+  {
+    "t": "2026-12-13T19:55:50.382Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/preprocesso"
+  },
+  {
+    "t": "2026-12-13T19:55:50.391Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer_c"
+  },
+  {
+    "t": "2026-12-13T19:55:50.391Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/generation_"
+  },
+  {
+    "t": "2026-12-13T19:55:50.399Z",
+    "k": "res 200",
+    "v": "https://huggingface.co/api/resolve-cache/models/onnx-community/whisper-base_timestamped/608c49e61301901684bc36cac8f74b95ff6b5a8e/tokenizer.j"
+  },
+  {
+    "t": "2026-12-13T19:55:50.445Z",
+    "k": "res 200",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/8e2faf2a73ad021111a725bc9396a49d08f109c65e540878974c293a239352d2?xip=RPpXBME"
+  },
+  {
+    "t": "2026-12-13T19:55:50.447Z",
+    "k": "res 200",
+    "v": "https://us.aws.cdn.hf.co/xet-bridge-us/6682a41a64c9e26664d3057e/add883dbd670772b37fb1928d66d38c0949e051859fc7b04098b3ae53b8e3366?xip=RPpXBME"
+  },
+  {
+    "t": "2026-12-13T19:55:51.505Z",
+    "k": "req",
+    "v": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm"
+  },
+  {
+    "t": "2026-12-13T19:55:51.505Z",
+    "k": "req",
+    "v": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.mjs"
+  },
+  {
+    "t": "2026-12-13T19:55:51.587Z",
+    "k": "res 200",
+    "v": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.mjs"
+  },
+  {
+    "t": "2026-12-13T19:55:51.587Z",
+    "k": "res 200",
+    "v": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm"
+  },
+  {
+    "t": "2026-12-13T19:56:00.704Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-13T19:56:00.829Z",
+    "k": "added to the audio mix"
+  },
+  {
+    "t": "2026-12-13T19:56:01.437Z",
+    "k": "step 4"
+  },
+  {
+    "t": "2026-12-13T19:56:03.390Z",
+    "k": "render format",
+    "v": {
+      "opts": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5"
+      ],
+      "fps": 24
+    }
+  },
+  {
+    "t": "2026-12-13T19:56:03.686Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-13T19:56:03.687Z",
+    "k": "console.error",
+    "v": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+    "t": "2026-12-13T19:56:03.702Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-13T19:56:04.145Z",
+    "k": "rights confirmed"
+  },
+  {
+    "t": "2026-12-13T19:56:04.708Z",
+    "k": "pre-render check",
+    "v": ""
+  },
+  {
+    "t": "2026-12-13T19:56:05.230Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-13T19:56:05.558Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/59a6ef69-7c77-4e17-87e5-cc59bff1e5dd"
+  },
+  {
+    "t": "2026-12-13T19:56:05.773Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3100/c15464be-a3b0-42d6-83b1-4e351003bdc0"
+  },
+  {
+    "t": "2026-12-13T19:56:07.654Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3100/api/personalization/project"
+  },
+  {
+    "t": "2026-12-13T19:56:07.654Z",
+    "k": "console.error",
+    "v": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+    "t": "2026-12-13T19:56:20.286Z",
+    "k": "rendering",
+    "v": "RENDERING… 54%"
+  },
+  {
+    "t": "2026-12-13T19:56:31.150Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/c15464be-a3b0-42d6-83b1-4e351003bdc0"
+  },
+  {
+    "t": "2026-12-13T19:56:31.194Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3100/59a6ef69-7c77-4e17-87e5-cc59bff1e5dd"
+  },
+  {
+    "t": "2026-12-13T19:56:31.817Z",
+    "k": "downloaded",
+    "v": 579161
+  },
+  {
+    "t": "2026-12-13T19:56:32.132Z",
+    "k": "audio level",
+    "v": {
+      "mean": -25.8,
+      "max": -4.1
+    }
+  },
+  {
+    "t": "2026-12-13T19:56:38.097Z",
+    "k": "whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+          "heard": "Hi Sarah, welcome to Acme Dental, schedule your appointment today."
+        }
+      ]
+    }
+  }
+]

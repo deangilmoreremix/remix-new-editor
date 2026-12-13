@@ -93,7 +93,7 @@ set('REN', 'Speech audio reaches the exported MP4', IV, { src: 'PersonalizationC
 set('REN', 'Render engine resolves the audio source', IV, { ev: 'same render' });
 set('REN', 'Encoder includes the audio stream', IV, { ev: 'ffprobe: aac 48 kHz stereo, 8.0 s' });
 set('REN', 'Render preserves audio timing', IV, { ev: 'speech starts at the planned 1.0 s in the extracted audio' });
-set('REN', 'Downloaded MP4 contains the narration', IV, { ev: 'extracted audio transcribed: "Hi Sarah, welcome to ACM Dental..." (brand misheard; checked by eye in the frame)', rem: 'The file was saved by the harness, not by the app download button.' });
+set('REN', 'Downloaded MP4 contains the narration', IV, { src: 'tests/e2e/smart-speech-app.spec.js', ui: 'Personalize > Smart Speech > Render branded video > download', tests: 'smart-speech-app.spec.js (Playwright, real app)', ev: 'docs/evidence/smart-speech/real-app/README.txt: the file saved from the app\'s own download, h264+aac 12 s, Whisper similarity 1 ("Hi Sarah, welcome to Acme Dental, schedule your appointment today."), mean -25.8 dB' });
 set('REN', 'Add to timeline creates a playable clip', CN, { src: 'useSpokenLine.ts add', rem: 'Not clicked through in a real browser yet.' });
 set('REN', 'Clip becomes a composition audio track', CN, { src: 'DemoPersonalizeProvider.tsx addAudioTrack', rem: 'Harness built the track directly.' });
 for (const l of ['1080p', '16:9', 'H.264', 'AAC', 'MP4']) set('REN', l, IV, { ev: 'ffprobe: h264 1920x1080 + aac in mp4' });
@@ -163,10 +163,10 @@ set('VAR', 'Fallback scripts', CN, { src: 'smartSpeechModal.js' });
 set('VAR', 'Unresolved tokens never spoken or rendered', CN, { src: 'speechQa.ts tokens check', rem: 'Checked in the window; spoken line always resolved first.' });
 
 // Tests
-set('TST', 'Test A: free English narration MP4', IP, { ev: 'MP4 verified through a harness, not the real UI; network log clean', rem: 'Drive it through the real UI.' });
+set('TST', 'Test A: free English narration MP4', IV, { src: 'tests/e2e/smart-speech-app.spec.js', tests: 'smart-speech-app.spec.js', ev: 'docs/evidence/smart-speech/real-app/README.txt: Piper in the browser, real app render, no inference host requested', rem: 'Personalization Modal path only; the timeline editor path is separate.' });
 
 // Real-window run
-set('TST', 'Test R: real browser UI', CN, { src: 'scratchpad harness modalrun.cjs (not in repo)', ev: 'docs/evidence/smart-speech/via-modal-run.txt, modal-real-click-qa.png, via-modal.mp4', rem: 'Real clicks on the real window and a real exported MP4 verified; not yet a committed Playwright spec, and the app page and its Download button are not driven.' });
+set('TST', 'Test R: real browser UI', CN, { src: 'tests/e2e/smart-speech-app.spec.js, playwright.smart-speech.config.js', tests: 'smart-speech-app.spec.js (committed, passes)', ev: 'docs/evidence/smart-speech/real-app/README.txt', rem: 'Passes for the Personalization Modal with the studio sample video. Not yet: an uploaded video, the timeline editor, or the other brief workflows (translation, dubbing, batch through the app page).' });
 
 // HeadTTS
 const HEV = 'docs/evidence/smart-speech/headtts-run.txt, modal-headtts-qa.png, headtts-whisper.json';
