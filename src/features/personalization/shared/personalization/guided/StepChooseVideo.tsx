@@ -45,6 +45,7 @@ import type { VideoDemo } from '@ohb/data/types'
 import type { SharedMediaEntry } from '../types'
 import type { PreviewVideoRef } from '../preview/types'
 import { VideoCheckPanel } from './SmartTools'
+import { VideoAnalyzerPanel } from './VideoAnalyzerPanel'
 import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 
 function isVideoUrl(url: string | null | undefined): boolean {
@@ -923,6 +924,8 @@ export function StepChooseVideo({ hideRecast = false }: { hideRecast?: boolean }
 
       {/* Free on-device checks: scenes, sharpness, loudness, clipping, silence, subject-following crop. */}
       <VideoCheckPanel />
+      {/* Scenes, on-screen text, speech and per-scene narration lines, analysed once per video and remembered. */}
+      <VideoAnalyzerPanel />
       <SubjectTrackingPanel />
     </div>
   )
