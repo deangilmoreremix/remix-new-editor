@@ -2397,7 +2397,7 @@ export class TemplateThumbnailModal extends BaseModal {
     } else {
       this._keyBadge.className = `${baseClass} thumb-key-badge--server`;
       this._keyBadge.innerHTML = hasUserKey
-        ? `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server key</strong> (fallback) · <a href="#" class="thumb-key-link">use yours</a>`
+        ? `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server ${name} key</strong> (fallback) · <a href="#" class="thumb-key-link">use yours</a>`
         : `<span class="thumb-key-dot thumb-key-dot--server" aria-hidden="true"></span> Generated with <strong>server ${name} key</strong> · <a href="#" class="thumb-key-link">use yours</a>`;
       this._bindKeyBadgeLink();
     }

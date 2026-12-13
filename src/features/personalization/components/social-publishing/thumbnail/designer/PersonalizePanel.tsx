@@ -176,7 +176,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       const out = await downloadImagesForImport([url]);
       // A copy from the public (signed-out) route is for the session only: it must not end up inside a saved design.
       const copy = out.results.find((r) => r.ok !== false && r.dataUrl && r.route !== PUBLIC_DOWNLOAD_ROUTE)?.dataUrl;
-      if (!copy) throw new Error(`That picture could not be brought in as the ${label} (the site may not share it, or you need to be signed in). Upload it instead.`);
+      if (!copy) throw new Error(`That picture could not be brought in as the ${label} (the site may not share it, or no copy could be made that is safe to save). Upload it instead.`);
       src = copy;
       img = await loadImage(copy);
     }

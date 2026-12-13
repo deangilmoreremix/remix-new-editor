@@ -279,11 +279,11 @@ export async function verifyClerkToken(req: Request): Promise<ClerkIdentity | nu
     );
     return null;
   }
-  // A token must come from one of the configured issuers. Without an `iss`
-  // claim, fall back to the first issuer and let the signature check decide.
+  // A token must name one of the configured issuers. A token without an
+  // `iss` claim is refused rather than checked against the first issuer.
   const tokenIssuer =
     typeof claims.iss === "string" ? claims.iss.replace(/\/+$/, "") : null;
-  const issuer = tokenIssuer === null ? issuers[0] : issuers.find((i) => i === tokenIssuer);
+  const issuer = tokenIssuer === null ? undefined : issuers.find((i) => i === tokenIssuer);
   if (!issuer) {
     console.error("[clerkAuth] JWT issuer mismatch:", claims.iss);
     return null;

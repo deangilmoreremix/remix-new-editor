@@ -90,6 +90,18 @@ describe('clerkAuth with several issuers', () => {
     expect(await verifyClerkToken(req(await mint('go', 'main')))).toBeNull();
   });
 
+  test('rejects a token with no issuer claim', async () => {
+    process.env.CLERK_ISSUER_URL = `${apps.main.issuer},${apps.go.issuer}`;
+    const { verifyClerkToken } = await import('../../supabase/functions/_shared/clerkAuth.ts');
+    const noIss = await new SignJWT({})
+      .setProtectedHeader({ alg: 'RS256' })
+      .setSubject('user_abc')
+      .setIssuedAt()
+      .setExpirationTime('5m')
+      .sign(apps.main.pair.privateKey);
+    expect(await verifyClerkToken(req(noIss))).toBeNull();
+  });
+
   test('a single issuer behaves as before', async () => {
     process.env.CLERK_ISSUER_URL = apps.main.issuer;
     const { verifyClerkToken } = await import('../../supabase/functions/_shared/clerkAuth.ts');

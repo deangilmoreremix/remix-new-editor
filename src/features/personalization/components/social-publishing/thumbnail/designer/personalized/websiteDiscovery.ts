@@ -102,6 +102,7 @@ function boundedBy<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
 
 /** Cold starts and busy moments answer 429/5xx for a poll or two while the job is fine: those polls are retried. */
 const isTransientStatus = (status: number) => status === 429 || status >= 500;
+const MIN_POLL_MS = 500;
 const MAX_TRANSIENT_POLLS = 6;
 const CLEANUP_MS = 4000;
 
@@ -163,7 +164,8 @@ export async function discoverWebsitePictures(
     const h = await headers();
     if (!h) throw new DiscoveryError(SIGN_IN_MESSAGE);
     // One request may not outlast the search deadline, and a user's cancel still wins.
-    const budget = Math.max(1, deadline - now());
+    const budget = deadline - now();
+    if (budget < MIN_POLL_MS) continue; // too little time left for a real request: the loop top ends the search
     const pollCtl = new AbortController();
     const onAbort = () => pollCtl.abort();
     signal?.addEventListener('abort', onAbort);
