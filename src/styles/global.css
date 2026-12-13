@@ -657,7 +657,7 @@ html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
     color: rgba(255, 255, 255, 0.8);
     cursor: pointer;
     opacity: 0.7;
-    transition: color 0.15s, border-color 0.15s, opacity 0.2s, height 0.15s;
+    transition: color 0.15s, border-color 0.15s, opacity 0.2s, height 0.15s, left 0.15s;
 }
 .studio-focus-bell svg { width: 12px; height: 12px; }
 .studio-focus-bell:hover,
@@ -677,9 +677,11 @@ html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
 .studio-focus-bell[hidden] { display: none !important; }
 /* Only in full screen: with the top bar showing, its own bell is on screen. */
 html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-bell:not([hidden]) { display: inline-flex; }
-/* The Menu tab opens wider on hover; keep the bell out from under it. */
-.studio-focus-toggle:hover ~ .studio-focus-bell,
-.studio-focus-toggle:focus-visible ~ .studio-focus-bell { visibility: hidden; }
+/* The Menu tab opens wider on hover or focus (desktop, full screen). Slide the bell over instead of hiding it: a hidden bell would drop out of the Tab order, so Tab from Menu would skip it. */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:hover ~ .studio-focus-bell,
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:focus-visible ~ .studio-focus-bell { left: 76px; }
+}
 
 /* Phones: the Menu tab keeps the corner (hamburger at the left, Menu tab at left 60px); the bell goes after it. */
 @media (max-width: 767px) {

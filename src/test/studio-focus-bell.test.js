@@ -1,5 +1,7 @@
 // The alerts bell in full-screen studio mode (e.g. the Timeline editor): a mirror of the top bar's bell.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { mountStudioFocusBell } from '../components/studio/StudioFocusBell.js';
 
 // A stand-in for the top bar's real bell (src/lib/notificationsBell.js): same label, hidden class and badge child.
@@ -77,5 +79,19 @@ describe('mountStudioFocusBell', () => {
     real.addEventListener('click', onOpen);
     mountStudioFocusBell(header).click();
     expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('bell styles', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../styles/global.css'), 'utf8');
+
+  // visibility:hidden / display:none drop an element from the Tab order, so Tab from the Menu tab would skip the bell.
+  it('never hides the bell while the Menu tab is hovered or focused (it must stay in the Tab order)', () => {
+    const rules = [...css.matchAll(/([^{}]*\.studio-focus-toggle[^{}]*~\s*\.studio-focus-bell[^{}]*)\{([^}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0); // the overlap rule exists
+    for (const [, selector, body] of rules) {
+      expect(body, selector.trim()).not.toMatch(/visibility\s*:|display\s*:|opacity\s*:\s*0\b|pointer-events\s*:\s*none/);
+      expect(body, selector.trim()).toMatch(/left\s*:/); // it moves aside instead
+    }
   });
 });
