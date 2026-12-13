@@ -41,7 +41,8 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   page.on('console', (m) => { if (m.type() === 'error' && !/Content Security Policy|ERR_ABORTED/.test(m.text())) note('console.error', m.text().slice(0, 200)); });
   page.on('requestfailed', (r) => r.failure()?.errorText !== 'net::ERR_ABORTED' && note('requestfailed', `${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
   page.on('response', (r) => { if (r.status() >= 400 && !/remotion\.pro|\/rest\/v1\//.test(r.url())) note('http ' + r.status(), r.url().slice(0, 160)); });
-  page.on('worker', (w) => { note('worker', w.url().slice(0, 120)); });
+  page.on('worker', (w) => { note('worker', w.url().slice(0, 120)); w.on('close', () => note('worker closed', w.url().slice(0, 80))); });
+  page.on('console', (m) => { if (/piper|ort|onnx|wasm|phonem|worker/i.test(m.text())) note('console.' + m.type(), m.text().slice(0, 200)); });
   page.on('request', (r) => { if (/huggingface|jsdelivr|cdnjs|\.onnx|\.wasm/.test(r.url())) note('req', r.url().slice(0, 140)); });
   page.on('response', (r) => { if (/huggingface|jsdelivr|cdnjs|\.onnx|\.wasm/.test(r.url())) note('res ' + r.status(), r.url().slice(0, 140)); });
   page.on('dialog', (d) => note('dialog', d.message().slice(0, 140)));
