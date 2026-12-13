@@ -24,7 +24,7 @@ import { MINIMAX_MODEL, loadDemoPrompt } from '../../data/minimaxH3Demos.js';
 import { personalizeDemoAsset } from './personalizeDemo.js';
 import { createThisStyle } from '../../lib/minimax/createThisStyle.js';
 import { describeAsset, toMediaDemo, sourceLabel, sourceTone } from './assetShape.js';
-import { personalizeTourFor, formatDuration as formatTourDuration } from '../landing/common/demoPlayer.js';
+import { personalizeTourFor, clampToChapter, formatDuration as formatTourDuration } from '../landing/common/demoPlayer.js';
 
 const FOCUSABLE = [
   'a[href]',
@@ -71,15 +71,23 @@ function MetaCell({ label, value }) {
  * The Personalization chapter of the platform tour, collapsed by default. The video element
  * only exists once the section is opened, and then preloads nothing until it is played.
  */
-function PersonalizeHowTo() {
+export function PersonalizeHowTo() {
   const tour = personalizeTourFor();
   const [open, setOpen] = useState(false);
+  const videoRef = useRef(null);
+  // Fragment end times are not honoured in every browser, so stop at the chapter end ourselves.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!open || !video || !tour) return undefined;
+    return clampToChapter(video, tour.start, tour.end);
+  }, [open, tour?.start, tour?.end]);
   if (!tour) return null;
   return (
     <div className="mt-5 border-t border-white/8 pt-4" data-mmx-howto>
       <button
         type="button"
         aria-expanded={open}
+        aria-controls="mmx-howto-video"
         onClick={() => setOpen((v) => !v)}
         className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55 transition hover:text-white"
       >
@@ -87,6 +95,8 @@ function PersonalizeHowTo() {
       </button>
       {open ? (
         <video
+          ref={videoRef}
+          id="mmx-howto-video"
           className="mt-3 aspect-video w-full rounded-xl bg-black"
           controls
           playsInline

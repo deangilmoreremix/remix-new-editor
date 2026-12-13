@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createViewPromptButton } from '../sections/minimax/ui.js';
 import { pickRelatedDemos } from '../sections/minimax/relatedDemos.js';
-import { personalizeTourFor } from '../common/demoPlayer.js';
+import { personalizeTourFor, clampToChapter } from '../common/demoPlayer.js';
 
 afterEach(() => {
   // Close a view a test left open, so its page lock is released before the next test starts.
@@ -158,5 +158,62 @@ describe('personalizing walkthrough in the detail view', () => {
     const video = card.querySelector('video');
     expect(video.getAttribute('src')).toContain('#t=30,211');
     expect(video.querySelector('track[kind="captions"]')).not.toBeNull();
+  });
+
+  it('hands out the chapter range, and ends the player at the chapter end', async () => {
+    const tour = personalizeTourFor();
+    expect([tour.start, tour.end]).toEqual([30, 211]);
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-howto-card]');
+    card.querySelector('[data-demo-player] button').click();
+    const video = card.querySelector('video');
+    video.pause = vi.fn();
+    video.currentTime = 212;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).toHaveBeenCalled();
+    expect(video.currentTime).toBe(30);
+  });
+
+  it('keeps the walkthrough out of the Related demos landmark and inside the focus trap', async () => {
+    const { frame } = mountCard(demo('serum'));
+    await open(frame.querySelector('.poster'));
+    const card = detail().querySelector('[data-mmx-howto-card]');
+    expect(card.closest('aside')).toBeNull();
+    expect(card.getAttribute('aria-labelledby')).toBe('mmx-detail-howto-title');
+    card.querySelector('[data-demo-player] button').click();
+    const tabbable = [...detail().querySelectorAll('video[controls]')];
+    expect(tabbable.length).toBe(1);
+  });
+});
+
+describe('personalizeTourFor with bad data', () => {
+  const good = { platform: { src: '/t.mp4', poster: '/p.webp', captions: '/c.vtt', chapters: { personalization: { start: 30, end: 211 } } } };
+  it('returns null instead of a broken player when the chapter or source is malformed', () => {
+    expect(personalizeTourFor(good).seconds).toBe(181);
+    expect(personalizeTourFor({ platform: { ...good.platform, src: '' } })).toBeNull();
+    expect(personalizeTourFor({ platform: { ...good.platform, chapters: { personalization: { start: 30 } } } })).toBeNull();
+    expect(personalizeTourFor({ platform: { ...good.platform, chapters: { personalization: { start: 211, end: 30 } } } })).toBeNull();
+    expect(personalizeTourFor({ platform: { ...good.platform, chapters: { personalization: { start: 'a', end: 'b' } } } })).toBeNull();
+    expect(personalizeTourFor({})).toBeNull();
+  });
+});
+
+describe('clampToChapter', () => {
+  it('pauses and resets only once playback reaches the end', () => {
+    const video = document.createElement('video');
+    video.pause = vi.fn();
+    const stop = clampToChapter(video, 10, 20);
+    video.currentTime = 15;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).not.toHaveBeenCalled();
+    video.currentTime = 20;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+    expect(video.currentTime).toBe(10);
+    stop();
+    video.currentTime = 25;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(video.pause).toHaveBeenCalledTimes(1);
   });
 });
