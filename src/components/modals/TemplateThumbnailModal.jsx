@@ -1,5 +1,6 @@
 import { BaseModal } from './BaseModal.jsx';
 import { createUploadPicker } from '../UploadPicker.js';
+import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { supabase } from '../../lib/supabase.js';
 import { ThumbnailService } from '../../lib/thumbnailService.js';
 import { openaiConfig } from '../../lib/config/openaiConfig.js';
@@ -2721,6 +2722,11 @@ export class TemplateThumbnailModal extends BaseModal {
         <div class="form-section">
           <label>Reference images (multi — up to ${opts.maxReferenceImages})</label>
           <div id="thumb-reference-picker-slot"></div>
+          ${apiKeyManager.getMuapiKey() ? '' : `
+          <div style="margin-top:8px;">
+            <label for="thumb-reference-upload" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">Or upload from this device (no MuAPI key needed)</label>
+            <input type="file" id="thumb-reference-upload" accept="image/png,image/jpeg,image/webp" multiple style="font-size:12px;margin-top:4px;" />
+          </div>`}
           ${this._renderReferenceImageList()}
         </div>
       ` : ''}
@@ -3056,6 +3062,12 @@ export class TemplateThumbnailModal extends BaseModal {
       pickerSlot.appendChild(picker.trigger);
       pickerHost.appendChild(picker.panel);
     }
+    // Without a MuAPI key the shared picker cannot store an upload, so keep a device upload that works
+    // with the generator's own credentials (OpenAI file, falling back to base64).
+    const refInput = container.querySelector('#thumb-reference-upload');
+    if (refInput) {
+      refInput.addEventListener('change', (e) => this._handleReferenceUpload(e));
+    }
     // Legacy single-clear button (for the old UI rendering path).
     container.querySelectorAll('.thumb-remove-ref').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -3184,6 +3196,30 @@ export class TemplateThumbnailModal extends BaseModal {
     this.isGenerating = false;
     this.step = dataUrl ? 'saved' : 'free';
     if (!dataUrl) this._error = 'The design could not be exported.';
+    this._refreshPanel();
+  }
+
+  async _handleReferenceUpload(e) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const maxImages = openaiConfig.getThumbnailOutputSettings().maxReferenceImages;
+    for (const file of files) {
+      if (this.referenceImages.length >= maxImages) break;
+      try {
+        // Upload to OpenAI Files API via the edge function so we get a file_id.
+        const { id } = await this.thumbnailService.uploadReferenceFile(file, 'vision');
+        this.referenceImages.push({ source: 'fileId', value: id, name: file.name, purpose: 'content' });
+      } catch {
+        // Fall back to base64 if the file upload fails.
+        const b64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+          reader.readAsDataURL(file);
+        });
+        this.referenceImages.push({ source: 'b64', value: b64, name: file.name, purpose: 'content' });
+      }
+    }
+    this.referenceImage = this.referenceImages[0] || null;
     this._refreshPanel();
   }
 
@@ -3596,6 +3632,9 @@ export class TemplateThumbnailModal extends BaseModal {
       referenceImageB64: this.referenceImages.length > 0
         ? [selected.b64_json, ...this.referenceImages.filter((r) => r.source === 'b64').map((r) => r.value)]
         : [selected.b64_json],
+      referenceImageUrl: this.referenceImages
+        .filter((r) => r.source === 'url')
+        .map((r) => r.value),
       referenceImageFileId: this.referenceImages
         .filter((r) => r.source === 'fileId')
         .map((r) => r.value),

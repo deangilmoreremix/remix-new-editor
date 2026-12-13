@@ -26,6 +26,7 @@ vi.mock('../../UploadPicker.js', () => ({
 }));
 
 import { TemplateThumbnailModal } from '../TemplateThumbnailModal.jsx';
+import { apiKeyManager } from '../../../lib/apiKeyManager.js';
 
 const openAdvanced = (modal) => {
   modal.open();
@@ -36,9 +37,10 @@ const openAdvanced = (modal) => {
 describe('Thumbnail Studio: reference image picker', () => {
   let modal;
   beforeEach(() => { document.body.innerHTML = ''; pickerCalls.length = 0; });
-  afterEach(() => { try { modal?.close(); } catch { /* ignore */ } modal = null; });
+  afterEach(() => { vi.restoreAllMocks(); try { modal?.close(); } catch { /* ignore */ } modal = null; });
 
   it('mounts the shared picker in place of the plain file input', () => {
+    vi.spyOn(apiKeyManager, 'getMuapiKey').mockReturnValue('muapi-key-present');
     modal = new TemplateThumbnailModal({ layout: 'panel', studioId: 'image-studio', studioName: 'Image Studio', aspectRatio: '16:9' });
     openAdvanced(modal);
     const slot = document.querySelector('#thumb-reference-picker-slot');
@@ -74,5 +76,38 @@ describe('Thumbnail Studio: reference image picker', () => {
     pickerCalls.at(-1).onSelect({ assets: many });
     expect(modal.referenceImages.length).toBeLessThanOrEqual(16);
     expect(modal.referenceImages.length).toBeGreaterThan(0);
+  });
+
+  it('keeps a device upload that needs no MuAPI key, and drops it once a key is saved', () => {
+    const spy = vi.spyOn(apiKeyManager, 'getMuapiKey');
+    spy.mockReturnValue('');
+    modal = new TemplateThumbnailModal({ layout: 'panel', studioId: 'image-studio', studioName: 'Image Studio', aspectRatio: '16:9' });
+    openAdvanced(modal);
+    expect(document.querySelector('#thumb-reference-upload')).toBeTruthy();
+    modal.close();
+    document.body.innerHTML = '';
+    spy.mockReturnValue('muapi-key-present');
+    modal = new TemplateThumbnailModal({ layout: 'panel', studioId: 'image-studio', studioName: 'Image Studio', aspectRatio: '16:9' });
+    openAdvanced(modal);
+    expect(document.querySelector('#thumb-reference-upload')).toBeNull();
+    spy.mockRestore();
+  });
+
+  it('refining from the side panel forwards picked URL references', async () => {
+    modal = new TemplateThumbnailModal({ layout: 'panel', studioId: 'image-studio', studioName: 'Image Studio', aspectRatio: '16:9' });
+    openAdvanced(modal);
+    pickerCalls.at(-1).onSelect({ assets: [{ url: 'https://cdn.example.com/logo.png', name: 'logo.png' }] });
+    const seen = [];
+    modal.thumbnailService = { refineLastImage: vi.fn(async (o) => { seen.push(o); return { b64_json: 'x' }; }), refineLastImageStream: vi.fn() };
+    modal.streaming = false;
+    modal.candidates = [{ b64_json: 'AAAA' }];
+    modal.selectedIndex = 0;
+    const box = document.createElement('textarea');
+    box.id = 'thumb-refine';
+    box.value = 'sharper';
+    document.body.appendChild(box);
+    try { await modal._applyRefine(); } catch { /* the rest of the flow is not under test */ }
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen[0].referenceImageUrl).toEqual(['https://cdn.example.com/logo.png']);
   });
 });
