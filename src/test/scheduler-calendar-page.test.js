@@ -549,6 +549,13 @@ describe('SmartVideoScheduler calendar', () => {
       expect(chip('p1')).toBeTruthy();
     });
 
+    test('a published video whose custom thumbnail failed shows the thumbnail warning on its own', async () => {
+      h.listScheduledPosts.mockResolvedValue([post({ status: 'published', error: null, error_code: null, result: { thumbnail: 'failed: 400' }, post_url: 'https://youtu.be/abc' })]);
+      await mount();
+      const panel = await openDetail('p1');
+      expect(panel.textContent).toContain('thumbnail was not applied');
+    });
+
     test('unsafe media links are never used as a source', async () => {
       h.listScheduledPosts.mockResolvedValue([post({ media_url: 'javascript:alert(1)', thumbnail_url: 'data:text/html,<script>' })]);
       await mount();

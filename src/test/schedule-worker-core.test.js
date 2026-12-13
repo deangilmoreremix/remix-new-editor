@@ -268,6 +268,23 @@ describe('processTarget: following an accepted post', () => {
     expect(out).toMatchObject({ kind: 'outcome_unknown', code: 'no_final_result' });
   });
 
+  test('the two-hour cutoff also applies when every lookup keeps failing (429 / 5xx / network)', async () => {
+    for (const failing of [async () => res(429, {}), async () => res(503, {}), async () => { throw new Error('network'); }]) {
+      const { d } = deps({ muapi: vi.fn(failing) });
+      const out = await processTarget(row({ status: 'submitted', request_id: 'r1', submitted_at: new Date(T0 - 3 * 3600_000).toISOString() }), post(), d);
+      expect(out).toMatchObject({ kind: 'outcome_unknown', code: 'no_final_result' });
+    }
+  });
+
+  test('one destination makes a bounded number of lookups per run and is re-leased briefly, not held for the whole run', async () => {
+    const muapi = vi.fn(async () => res(200, { status: 'processing' }));
+    const { d, patches } = deps({ muapi });
+    const out = await processTarget(row({ status: 'submitted', request_id: 'r1', submitted_at: new Date(T0 - 60_000).toISOString() }), post(), d);
+    expect(out).toMatchObject({ kind: 'submitted', final: false });
+    expect(muapi.mock.calls.length).toBeLessThanOrEqual(4);
+    expect(patches.at(-1).locked_until).toBeTruthy();
+  });
+
   test('losing the lease mid-follow stops writing', async () => {
     const muapi = vi.fn(async (p) => (p.startsWith('predictions') ? res(200, { status: 'completed', output: {} }) : res(200, { request_id: 'r1' })));
     const { d } = deps({ muapi, allow: (patch) => !(patch.status === 'published') });

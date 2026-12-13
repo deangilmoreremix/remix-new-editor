@@ -160,7 +160,7 @@ export async function getScheduleAuthorization() {
 }
 
 const TARGET_COLUMNS = [
-  'id', 'post_id', 'platform', 'account_id', 'status', 'run_at', 'attempts', 'max_attempts', 'next_attempt_at',
+  'id', 'post_id', 'platform', 'account_id', 'status', 'run_at', 'attempts', 'max_attempts', 'next_attempt_at', 'payload',
   'error_code', 'last_error', 'post_url', 'result', 'published_at', 'created_at',
   'scheduled_posts(media_url, thumbnail_url, media_path, thumbnail_path, media_type, title, caption, hashtags, time_zone, studio, client_request_id)',
 ].join(', ');

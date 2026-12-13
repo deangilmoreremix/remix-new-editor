@@ -1024,7 +1024,9 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       const saved = preparedMedia.current.media;
       setProgress('Scheduling…');
       // Same inputs -> same id (a retry after a lost response returns the original post); changed inputs -> a new id.
-      const fingerprint = JSON.stringify([mediaUrl, selectedAccount.id, platform, when.getTime(), form.title, form.caption, form.description]);
+      // The choice ('1h', 'tomorrow', or the typed date) is what identifies the intent, not the resolved clock time: a relative preset
+      // resolves to a different instant on every click, which would turn a retry after a lost response into a second post.
+      const fingerprint = JSON.stringify([mediaUrl, selectedAccount.id, platform, scheduleMode, scheduleMode === 'custom' ? customWhen : '', form.title, form.caption, form.description]);
       if (scheduleRequestId.current?.fingerprint !== fingerprint) {
         scheduleRequestId.current = { fingerprint, id: `req_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}` };
       }

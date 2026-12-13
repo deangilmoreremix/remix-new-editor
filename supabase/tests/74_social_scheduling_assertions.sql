@@ -226,10 +226,11 @@ reset role;
 update public.scheduled_post_targets set run_at = now() - interval '1 hour' where clerk_user_id = 'userE' and platform = 'facebook';
 set role service_role;
 select public.save_schedule_key('userE', 'muapi-secret-key-EEEE-2');
-select t.eq('reauthorizing resumes only destinations still in the future', public.resume_after_authorization('userE'), 1);
+select t.eq('reauthorizing resumes the future destination and the recently-due one that never reached muapi', public.resume_after_authorization('userE'), 2);
 reset role;
-select t.ok('YOUTUBE resumed, the past FACEBOOK stays authorization_required for the owner to reschedule', (select status from public.scheduled_post_targets where clerk_user_id = 'userE' and platform = 'youtube') = 'scheduled'
-  and (select status from public.scheduled_post_targets where clerk_user_id = 'userE' and platform = 'facebook') = 'authorization_required');
+select t.ok('YOUTUBE resumed at its time; the already-due FACEBOOK resumes one minute from now (nothing had been sent)', (select status from public.scheduled_post_targets where clerk_user_id = 'userE' and platform = 'youtube') = 'scheduled'
+  and (select status || attempts::text from public.scheduled_post_targets where clerk_user_id = 'userE' and platform = 'facebook') = 'scheduled0'
+  and (select next_attempt_at > now() and next_attempt_at <= now() + interval '2 minutes' from public.scheduled_post_targets where clerk_user_id = 'userE' and platform = 'facebook'));
 
 -- ------------------------------------------------------------------ derived post status matrix
 create temp table sm (post uuid);

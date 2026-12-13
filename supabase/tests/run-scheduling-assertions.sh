@@ -25,6 +25,7 @@ F="schedfresh_$$"; base_db "$F"; for m in $OLD $NEW; do apply "$F" "$m"; done
 run "$F" supabase/tests/74_social_scheduling_assertions.sql
 run "$F" supabase/tests/77_scheduled_media_assertions.sql
 run "$F" supabase/tests/78_scheduler_queue_actions_assertions.sql
+run "$F" supabase/tests/79_scheduler_review_fixes_assertions.sql
 
 echo "=== 2. production-shaped database (old schema + legacy rows -> consolidation -> re-push)"
 P="schedprod_$$"; base_db "$P"; for m in $OLD; do apply "$P" "$m"; done
@@ -34,6 +35,7 @@ run "$P" supabase/tests/76_social_scheduling_legacy_migration_assertions.sql
 echo "--- re-push: old migrations and the new one applied AGAIN, nothing may change or be lost"
 for m in $OLD $NEW $NEW; do apply "$P" "$m"; done
 run "$P" supabase/tests/76_social_scheduling_legacy_migration_assertions.sql
+run "$P" supabase/tests/76b_legacy_import_rerun_assertions.sql
 
 echo "=== 3. concurrency (parallel sessions)"
 C="schedconc_$$"; base_db "$C"; for m in $OLD $NEW; do apply "$C" "$m"; done

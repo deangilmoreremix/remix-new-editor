@@ -126,6 +126,7 @@ export function SmartVideoScheduler() {
       onScheduled: () => {
         selectTab('Calendar');
         load();
+        loadState(); // the first scheduled post stores the key, so authorization may have just changed
       },
     });
   }
@@ -191,6 +192,7 @@ export function SmartVideoScheduler() {
         return 'Queued again. It is sent on the next run, within about a minute.';
       case 'reconnect':
         await authorizeScheduling();
+        await loadState(); // Publish now and Retry appear as soon as the key is stored
         return 'Reconnected. Waiting posts will go out at their time.';
       case 'resolve':
         await resolveUnknownPost(post.id, args.outcome, args.postUrl);
@@ -408,7 +410,7 @@ export function SmartVideoScheduler() {
       const btn = el('button', 'text-xs px-3 py-1.5 rounded-lg bg-orange-400 text-black font-bold hover:bg-orange-300', 'Reconnect');
       btn.type = 'button';
       btn.onclick = async () => {
-        try { await authorizeScheduling(); await load(); say('ok', 'Reconnected. Waiting posts will go out at their time.'); } catch (e) { say('error', e.message || 'Could not reconnect.'); }
+        try { await authorizeScheduling(); await Promise.all([load(), loadState()]); say('ok', 'Reconnected. Waiting posts will go out at their time.'); } catch (e) { say('error', e.message || 'Could not reconnect.'); }
       };
       b.appendChild(btn);
       wrap.appendChild(b);

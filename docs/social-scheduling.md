@@ -117,12 +117,24 @@ Netlify worker keeps working until step 7. Use the scripts in `supabase/cutover/
 5. Verify the worker in non-publishing mode: call it with the secret while paused; it must answer `{"ok":true,"paused":true}`.
 6. Pause (already paused) — run `02_pause_and_freeze_legacy.sql`.
 7. Disable the Netlify `scheduled-publish` timer in Netlify. Confirm the old worker claims nothing.
+   Then wait two minutes for any in-flight legacy run to finish and run `02b_import_legacy.sql`: it imports the legacy posts
+   the first pass skipped because the old worker was still working on them (importing those earlier could publish twice). Its
+   second query must return zero rows.
+   **Credentials:** legacy MuAPI keys are encrypted with `SCHEDULER_KEY_SECRET` and cannot be moved into Vault from SQL, so owners
+   of imported posts must authorize automatic publishing once more. Their waiting destinations show *Authorization required*; once
+   they reconnect, future posts resume and already-due posts go out a minute later. A legacy post already sent to MuAPI cannot be
+   followed without a key and is marked *Outcome unknown* (check the platform).
 8. Run `03_enable_supabase_worker.sql`, then confirm exactly one scheduling cron job is active.
 9. Run `04_resume.sql`.
 10. With explicitly authorized test accounts and approved test content, schedule a post a few minutes out, close the browser,
     and confirm it publishes once.
 
 Rollback: `supabase/cutover/05_rollback.sql`.
+
+Rolling back the consolidation migration itself is optional and harmless to leave in place: it only adds tables and
+service-role-only functions (including `import_legacy_scheduled_posts` and `idle_schedule_key_owners`). To remove them, drop those
+functions after running `05_rollback.sql`; legacy rows are untouched except posts already imported (their destinations stay in
+`scheduled_post_targets`, listed by section C of the rollback script).
 
 ## Cost
 

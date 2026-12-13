@@ -199,6 +199,19 @@ begin
   return true;
 end $$;
 
+-- Owners whose key is no longer needed: nothing pending and nothing touched for a grace period.
+create or replace function public.idle_schedule_key_owners(p_limit integer default 50)
+returns table (clerk_user_id text) language sql security definer set search_path = '' as $$
+  select k.clerk_user_id from public.social_schedule_keys k
+   where k.updated_at < now() - interval '10 minutes'
+     and not exists (
+       select 1 from public.scheduled_post_targets t
+        where t.clerk_user_id = k.clerk_user_id
+          and (t.status in ('scheduled', 'retry_scheduled', 'processing', 'submitted')
+               or t.updated_at >= now() - interval '10 minutes'))
+   limit greatest(1, least(p_limit, 200));
+$$;
+
 -- Does the CALLER (verified Clerk sub) have scheduling authorized? The browser cannot read the key table.
 create or replace function public.has_schedule_key()
 returns boolean language sql stable security definer set search_path = '' as $$
@@ -316,7 +329,11 @@ begin
     select t.id from public.scheduled_post_targets t
      where (t.status in ('scheduled', 'retry_scheduled') and t.next_attempt_at <= now())
         or (t.status = 'submitted' and coalesce(t.locked_until, now()) <= now())
-     order by t.next_attempt_at, t.id
+     -- New submissions go first; follow-ups of already-submitted posts rotate by least recently touched, so a
+     -- few slow-to-finish destinations can never starve the rest of the queue.
+     order by (t.status = 'submitted'),
+              case when t.status = 'submitted' then t.updated_at else t.next_attempt_at end,
+              t.id
      limit greatest(1, least(p_limit, 50))
      for update skip locked
   )
@@ -421,6 +438,19 @@ begin
     returning id, post_id)
   select count(*), coalesce(array_agg(distinct post_id), '{}') into n, ids from c;
   foreach pid in array ids loop perform public.refresh_scheduled_post_status(pid); end loop;
+  -- Already-due destinations that never reached muapi (no request id) go out one minute from now. A rejected key
+  -- (401) means nothing was sent, so its submit marker is cleared; a revoked authorization never wrote one.
+  with c as (
+    update public.scheduled_post_targets
+       set status = 'scheduled', error_code = null, last_error = null, attempts = 0,
+           submit_started_at = case when error_code = 'invalid_key' then null else submit_started_at end,
+           next_attempt_at = now() + interval '1 minute', updated_at = now()
+     where clerk_user_id = p_user and status = 'authorization_required' and error_code in ('authorization_revoked', 'invalid_key')
+       and run_at < now() + interval '1 minute' and run_at >= now() - interval '7 days' and request_id is null
+       and (submit_started_at is null or error_code = 'invalid_key')
+    returning id, post_id)
+  select count(*) + n, coalesce(array_agg(distinct post_id), '{}') into n, ids from c;
+  foreach pid in array ids loop perform public.refresh_scheduled_post_status(pid); end loop;
   return n;
 end $$;
 
@@ -472,19 +502,30 @@ revoke all on function public.claim_due_scheduled_posts(integer, integer) from p
 grant execute on function public.claim_due_scheduled_posts(integer, integer) to service_role;
 
 -- ---------------------------------------------------------------- hand existing legacy jobs to the new scheduler
--- Every legacy automatic job (jobs[] + results[]) becomes one destination row per platform/account, preserving what is already
--- known: published stays published, a post MuAPI already accepted is only CHECKED (never re-sent), a send that was in progress
--- or ambiguous becomes outcome_unknown. The post is then owned by the new scheduler and the legacy worker no longer sees it.
--- Destinations on platforms the app no longer offers (linkedin, pinterest, threads, x) are not carried over.
-do $$
+-- import_legacy_scheduled_posts() turns every legacy automatic job (jobs[] + results[]) into one destination row per
+-- platform/account, preserving what is already known: published stays published, a post MuAPI already accepted is only CHECKED
+-- (never re-sent), a send that was in progress or ambiguous becomes outcome_unknown. It is RE-RUNNABLE: posts the old worker is
+-- still working on (a live lease) are skipped and picked up by the next run, so the cutover runs it again
+-- AFTER the legacy worker is frozen and drained (supabase/cutover/02b_import_legacy.sql). Destinations on platforms the app no
+-- longer offers (linkedin, pinterest, threads, x) are not carried over.
+--
+-- Credentials: legacy keys are AES-encrypted by the Netlify function with SCHEDULER_KEY_SECRET and cannot be read here, so the
+-- new worker has no key for those owners. Their waiting destinations become 'authorization_required' (the owner reconnects once and
+-- resume_after_authorization puts them back); a legacy post already sent to MuAPI cannot be followed without a key, so it
+-- becomes 'outcome_unknown' (confirm on the platform). Nothing is ever published with a key we do not hold.
+create or replace function public.import_legacy_scheduled_posts()
+returns integer language plpgsql security definer set search_path = '' as $$
 declare
-  p record; j jsonb; r jsonb; tstatus text; rid text;
+  p record; j jsonb; r jsonb; tstatus text; rid text; has_key boolean; imported integer := 0;
 begin
   for p in
-    select * from public.scheduled_posts
-     where scheduler = 'legacy' and auto_publish and jobs is not null
-       and not exists (select 1 from public.scheduled_post_targets t where t.post_id = scheduled_posts.id)
+    select * from public.scheduled_posts sp
+     where sp.scheduler = 'legacy' and sp.auto_publish and sp.jobs is not null
+       and coalesce(sp.locked_until, '-infinity'::timestamptz) <= now()
+       and not exists (select 1 from public.scheduled_post_targets t where t.post_id = sp.id)
+     for update skip locked
   loop
+    has_key := exists (select 1 from public.social_schedule_keys k where k.clerk_user_id = p.clerk_user_id and k.revoked_at is null);
     for j in select * from jsonb_array_elements(p.jobs) loop
       continue when (j ->> 'platform') not in ('youtube', 'tiktok', 'instagram', 'facebook');
       select e into r from jsonb_array_elements(coalesce(p.results, '[]'::jsonb)) e
@@ -493,11 +534,11 @@ begin
       tstatus := case
         when p.status = 'cancelled' then 'cancelled'
         when r ->> 'status' = 'published' then 'published'
-        when r ->> 'status' = 'processing' and rid is not null then 'submitted'
+        when r ->> 'status' = 'processing' and rid is not null then case when has_key then 'submitted' else 'outcome_unknown' end
         when r ->> 'status' = 'submitting' or coalesce((r ->> 'ambiguous')::boolean, false) then 'outcome_unknown'
-        when r ->> 'status' = 'failed' and coalesce((r ->> 'retryable')::boolean, false) then 'retry_scheduled'
+        when r ->> 'status' = 'failed' and coalesce((r ->> 'retryable')::boolean, false) then case when has_key then 'retry_scheduled' else 'authorization_required' end
         when r ->> 'status' = 'failed' then 'failed'
-        else 'scheduled' end;
+        else case when has_key then 'scheduled' else 'authorization_required' end end;
       insert into public.scheduled_post_targets (
         post_id, clerk_user_id, platform, account_id, payload, run_at, next_attempt_at, status, attempts,
         request_id, post_url, last_error, error_code, published_at, submitted_at, cancelled_at)
@@ -505,8 +546,14 @@ begin
         p.id, p.clerk_user_id, j ->> 'platform', (j ->> 'account_id')::bigint, coalesce(j -> 'payload', '{}'::jsonb),
         coalesce(p.scheduled_for, now()),
         case when tstatus = 'retry_scheduled' then coalesce(nullif(r ->> 'retry_at', '')::timestamptz, now()) else coalesce(p.scheduled_for, now()) end,
-        tstatus, coalesce((r ->> 'attempts')::int, 0), rid, left(r ->> 'url', 2048), left(r ->> 'error', 500),
-        case when tstatus = 'outcome_unknown' then 'outcome_unknown' end,
+        tstatus, coalesce((r ->> 'attempts')::int, 0), rid, left(r ->> 'url', 2048),
+        case
+          when tstatus = 'authorization_required' then 'Automatic publishing needs to be authorized again after the scheduler upgrade. Reconnect to resume this post.'
+          when tstatus = 'outcome_unknown' and rid is not null then 'This post was sent before the scheduler upgrade and cannot be followed automatically. Check the platform before sending it again.'
+          else left(r ->> 'error', 500) end,
+        case
+          when tstatus = 'authorization_required' then 'authorization_revoked'
+          when tstatus = 'outcome_unknown' then 'outcome_unknown' end,
         case when tstatus = 'published' then coalesce(nullif(r ->> 'published_at', '')::timestamptz, now()) end,
         case when tstatus = 'submitted' then now() end,
         case when tstatus = 'cancelled' then coalesce(p.cancelled_at, now()) end)
@@ -514,8 +561,14 @@ begin
     end loop;
     update public.scheduled_posts set scheduler = 'supabase', auto_publish = false where id = p.id;
     perform public.refresh_scheduled_post_status(p.id);
+    imported := imported + 1;
   end loop;
+  return imported;
 end $$;
+revoke all on function public.import_legacy_scheduled_posts() from public, anon, authenticated;
+grant execute on function public.import_legacy_scheduled_posts() to service_role;
+-- First pass at migration time; the cutover runs it again after the old worker is frozen and drained.
+select public.import_legacy_scheduled_posts();
 
 -- ---------------------------------------------------------------- cron wake-up (installed INACTIVE)
 -- Wakes the one shared worker once a minute, but only when it is not paused, a Vault secret exists and there is work.
@@ -557,10 +610,12 @@ revoke all on function public.resume_after_authorization(text) from public, anon
 revoke all on function public.set_scheduler_paused(boolean, text, text) from public, anon, authenticated;
 revoke all on function public.scheduler_state() from public, anon, authenticated;
 revoke all on function public.run_social_schedule_worker() from public, anon, authenticated;
+revoke all on function public.idle_schedule_key_owners(integer) from public, anon, authenticated;
 revoke all on function public.has_schedule_key() from public;
 grant execute on function public.save_schedule_key(text, text) to service_role;
 grant execute on function public.read_schedule_key(text) to service_role;
 grant execute on function public.delete_schedule_key_if_idle(text) to service_role;
+grant execute on function public.idle_schedule_key_owners(integer) to service_role;
 grant execute on function public.refresh_scheduled_post_status(uuid) to service_role;
 grant execute on function public.create_scheduled_post(text, jsonb) to service_role;
 grant execute on function public.claim_due_scheduler_targets(integer, integer, text) to service_role;

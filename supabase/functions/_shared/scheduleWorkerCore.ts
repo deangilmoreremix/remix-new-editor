@@ -230,14 +230,34 @@ export async function processTarget(row: TargetRow, post: PostInfo, deps: CoreDe
   return await follow({ ...row, request_id: reqId, submitted_at: iso(now()) }, post, deps, /*first*/ false);
 }
 
+// One destination gets only a few lookups per run, so a result that stays pending cannot use up the whole run while other
+// customers' due posts wait. The next check is ~45 seconds later (the next minute's run) and rotates fairly (see the claim order).
+const MAX_LOOKUPS_PER_RUN = 4;
+const RECHECK_AFTER_MS = 45_000;
+
 async function follow(row: TargetRow, post: PostInfo, deps: CoreDeps, first: boolean): Promise<TargetOutcome> {
   const { muapi, persist, now, sleep } = deps;
   const safe = (s: unknown) => redact(clip(s), ...(deps.secrets ?? []));
   const rid = row.request_id as string;
   let firstLookup = first;
-  while (now() < deadlineMinus(deps)) {
+  let lookups = 0;
+
+  // Applies on EVERY path, including lookups that keep failing: after this long without a final result the owner is told to check.
+  const gaveUp = async (): Promise<TargetOutcome | null> => {
+    if (!(row.submitted_at && now() - Date.parse(row.submitted_at) > POLL_GIVE_UP_MS)) return null;
+    const ok = await persist({
+      status: "outcome_unknown", error_code: "no_final_result", locked_until: null,
+      last_error: "MuAPI never reported a final result for this post. Check the platform before posting it again.",
+    });
+    return ok ? { kind: "outcome_unknown", final: true, code: "no_final_result" } : { kind: "lease_lost", final: false };
+  };
+
+  while (now() < deadlineMinus(deps) && lookups < MAX_LOOKUPS_PER_RUN) {
+    const expired = await gaveUp();
+    if (expired) return expired;
     await sleep(firstLookup ? 800 : 2000);
     firstLookup = false;
+    lookups += 1;
     let p: MuapiResponse;
     try {
       p = await muapi(`predictions/${encodeURIComponent(rid)}/result`);
@@ -266,16 +286,11 @@ async function follow(row: TargetRow, post: PostInfo, deps: CoreDeps, first: boo
       const ok = await persist({ status: "failed", error_code: "platform_rejected", last_error: safe(msg), locked_until: null });
       return ok ? { kind: "failed", final: true, code: "platform_rejected", message: msg } : { kind: "lease_lost", final: false };
     }
-    if (row.submitted_at && now() - Date.parse(row.submitted_at) > POLL_GIVE_UP_MS) {
-      const ok = await persist({
-        status: "outcome_unknown", error_code: "no_final_result", locked_until: null,
-        last_error: "MuAPI never reported a final result for this post. Check the platform before posting it again.",
-      });
-      return ok ? { kind: "outcome_unknown", final: true, code: "no_final_result" } : { kind: "lease_lost", final: false };
-    }
   }
-  // Out of time for this run: stays 'submitted'; its lease ends soon and a later run checks it again (never re-sends).
-  const ok = await persist({ locked_until: iso(now() + 15_000) });
+  const expired = await gaveUp();
+  if (expired) return expired;
+  // Out of lookups (or time) for this run: stays 'submitted' and is checked again on a later run. It is never re-sent.
+  const ok = await persist({ locked_until: iso(now() + RECHECK_AFTER_MS) });
   return ok ? { kind: "submitted", final: false } : { kind: "lease_lost", final: false };
 }
 

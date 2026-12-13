@@ -194,13 +194,17 @@ export function renderPostDetail(post, ctx) {
 
   function problemBlock() {
     const problem = describeProblem(post);
-    if (!problem) return null;
-    const box = el('div', 'rounded-lg border border-orange-400/30 bg-orange-500/10 p-3 text-sm');
-    box.appendChild(el('div', 'font-semibold text-orange-200', problem.title));
-    if (problem.hint) box.appendChild(el('div', 'text-white/60 mt-1', problem.hint));
     const thumbNote = post.result?.thumbnail;
-    if (post.status === 'published' && typeof thumbNote === 'string' && thumbNote.startsWith('failed')) {
-      box.appendChild(el('div', 'text-amber-300 mt-1', 'Published, but the thumbnail was not applied. Set it in YouTube Studio.'));
+    // A video can be published and still miss its custom thumbnail: that warning stands on its own, not under a problem.
+    const thumbFailed = post.status === 'published' && typeof thumbNote === 'string' && thumbNote.startsWith('failed');
+    if (!problem && !thumbFailed) return null;
+    const box = el('div', 'rounded-lg border border-orange-400/30 bg-orange-500/10 p-3 text-sm');
+    if (problem) {
+      box.appendChild(el('div', 'font-semibold text-orange-200', problem.title));
+      if (problem.hint) box.appendChild(el('div', 'text-white/60 mt-1', problem.hint));
+    }
+    if (thumbFailed) {
+      box.appendChild(el('div', `text-amber-300${problem ? ' mt-1' : ''}`, 'Published, but the thumbnail was not applied. Set it in YouTube Studio.'));
     }
     return box;
   }

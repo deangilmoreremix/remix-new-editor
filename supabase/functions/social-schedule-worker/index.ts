@@ -112,10 +112,15 @@ function makeDb(client: NonNullable<typeof supabase>): WorkerDb {
       return f.error ? 0 : rows.length;
     },
     sweepKeys: async () => {
-      const r = await client.from("social_schedule_keys").select("clerk_user_id").not("revoked_at", "is", null);
+      // Revoked keys, plus keys whose owner has nothing left pending (idle past a short grace period).
+      const revoked = await client.from("social_schedule_keys").select("clerk_user_id").not("revoked_at", "is", null).limit(50);
+      const idle = await client.rpc("idle_schedule_key_owners", { p_limit: 50 });
+      const owners = new Set<string>();
+      for (const row of revoked.data ?? []) owners.add(row.clerk_user_id);
+      for (const row of (idle.data ?? []) as { clerk_user_id: string }[]) owners.add(row.clerk_user_id);
       let n = 0;
-      for (const row of r.data ?? []) {
-        const d = await client.rpc("delete_schedule_key_if_idle", { p_user: row.clerk_user_id });
+      for (const owner of owners) {
+        const d = await client.rpc("delete_schedule_key_if_idle", { p_user: owner });
         if (d.data === true) n++;
       }
       return n;
