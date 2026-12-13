@@ -17,6 +17,7 @@
 //
 // Env vars read:
 //   CLERK_ISSUER_URL        (preferred) e.g. https://<app>.clerk.accounts.dev
+//                           a comma-separated list is allowed (one per Clerk app)
 //   CLERK_PUBLISHABLE_KEY   (fallback)  pk_test_/pk_live_ ... -> issuer decoded
 //   VITE_CLERK_PUBLISHABLE_KEY (last resort, if deployed to the edge env)
 //   CLERK_SECRET_KEY        required to resolve publicMetadata via the Clerk
@@ -117,13 +118,25 @@ function issuerFromPublishableKey(pk: string): string | null {
  * Order: CLERK_ISSUER_URL -> CLERK_PUBLISHABLE_KEY -> VITE_CLERK_PUBLISHABLE_KEY.
  * Returns null when unconfigured — all callers fail closed in that case.
  */
-export function getClerkIssuer(): string | null {
+export function getClerkIssuers(): string[] {
   const configured = readEnv("CLERK_ISSUER_URL");
-  if (configured) return configured.replace(/\/+$/, "");
+  if (configured) {
+    // Several Clerk apps can share one Supabase project (smartvid.app and
+    // go.smartvid.app), so the value may be a comma-separated list.
+    return configured
+      .split(",")
+      .map((v) => v.trim().replace(/\/+$/, ""))
+      .filter(Boolean);
+  }
   const publishableKey =
     readEnv("CLERK_PUBLISHABLE_KEY") || readEnv("VITE_CLERK_PUBLISHABLE_KEY");
-  if (publishableKey) return issuerFromPublishableKey(publishableKey);
-  return null;
+  const fromKey = publishableKey ? issuerFromPublishableKey(publishableKey) : null;
+  return fromKey ? [fromKey] : [];
+}
+
+/** First configured issuer, kept for callers that expect a single value. */
+export function getClerkIssuer(): string | null {
+  return getClerkIssuers()[0] ?? null;
 }
 
 interface Jwk {
@@ -259,17 +272,19 @@ export async function verifyClerkToken(req: Request): Promise<ClerkIdentity | nu
   if (typeof claims.exp === "number" && claims.exp < nowSec - CLOCK_SKEW_SEC) return null;
   if (typeof claims.nbf === "number" && claims.nbf > nowSec + CLOCK_SKEW_SEC) return null;
 
-  const issuer = getClerkIssuer();
-  if (!issuer) {
+  const issuers = getClerkIssuers();
+  if (issuers.length === 0) {
     console.error(
       "[clerkAuth] No Clerk issuer configured (set CLERK_ISSUER_URL or CLERK_PUBLISHABLE_KEY) — denying."
     );
     return null;
   }
-  if (
-    typeof claims.iss === "string" &&
-    claims.iss.replace(/\/+$/, "") !== issuer
-  ) {
+  // A token must come from one of the configured issuers. Without an `iss`
+  // claim, fall back to the first issuer and let the signature check decide.
+  const tokenIssuer =
+    typeof claims.iss === "string" ? claims.iss.replace(/\/+$/, "") : null;
+  const issuer = tokenIssuer === null ? issuers[0] : issuers.find((i) => i === tokenIssuer);
+  if (!issuer) {
     console.error("[clerkAuth] JWT issuer mismatch:", claims.iss);
     return null;
   }
