@@ -21,13 +21,13 @@ describe('translateLine', () => {
   });
   it('uses the next placeholder style when the first is mangled, and falls back to translating around the names when none survive', async () => {
     const calls = [];
-    const mangle = fake('opus-mt', { avail: 'ready', run: (texts) => { calls.push(texts); return texts.map((t) => t.replace(/\[\[\d+\]\]|ZQX\d+ZQX/g, 'X').replace('welcome to', 'bienvenido a').replace('Hi', 'Hola')); } });
+    const mangle = fake('opus-mt', { avail: 'ready', run: (texts) => { calls.push(texts); return texts.map((t) => t.replace(/\[\[\d+\]\]|ZQX\d+ZQX|Zorvax|Qelmira/g, 'X').replace('welcome to', 'bienvenido a').replace('Hi', 'Hola')); } });
     const r = await translateLine({ text: 'Hi {{firstName}}, welcome to Acme Dental.', from: 'en', to: 'es', terms: ['Acme Dental'], providers: [mangle] });
     expect(r.strategy).toBe('pieces');
     expect(r.text).toContain('{{firstName}}');
     expect(r.text).toContain('Acme Dental');
     expect(r.warnings[0]).toMatch(/less fluent/);
-    expect(calls.length).toBe(3);
+    expect(calls.length).toBe(4);
   });
   it('does not accept a translation that dropped a sentence', async () => {
     const drop = fake('opus-mt', { avail: 'ready', run: (texts) => texts.map((t, i) => (i === texts.length - 1 ? '' : t)) });

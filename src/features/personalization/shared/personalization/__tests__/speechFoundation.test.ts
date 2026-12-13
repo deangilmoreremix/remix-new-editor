@@ -111,3 +111,16 @@ describe('SpeechTimingPlan', () => {
     expect(planIssues({ version: 1, fps: 30, totalFrames: 30, scenes: [s] })[0]).toMatch(/estimated, not verified/)
   })
 })
+
+describe('names placeholder style', () => {
+  it('round-trips, tolerating case and CJK adjacency', async () => {
+    const { protect, restore } = await import('../localAI/speech/protectedTokens')
+    const p = protect('Hi {{firstName}}, visit https://a.example today.', { style: 'names' })
+    expect(p.text).toMatch(/Zorvax/)
+    const r = restore('嗨zorvax,请访问Qelmira今天。', p)
+    expect(r.ok).toBe(true)
+    expect(r.text).toContain('{{firstName}}')
+    expect(r.text).toContain('https://a.example')
+    expect(restore('嗨,请访问今天。', p).ok).toBe(false)
+  })
+})

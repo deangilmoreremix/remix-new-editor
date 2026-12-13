@@ -6,10 +6,12 @@
 const TOKEN_RE = /\{\{[^}]+\}\}/g
 const URL_RE = /\b(?:https?:\/\/|www\.)[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|app|co|ai|dev|us|uk)\b(?:\/[^\s]*)?/gi
 
-export type PlaceholderStyle = 'zqx' | 'brackets'
+export type PlaceholderStyle = 'zqx' | 'brackets' | 'names'
 export interface Protected { text: string; map: Array<{ id: string; original: string }>; style: PlaceholderStyle }
 
-const mk = (n: number, style: PlaceholderStyle) => (style === 'brackets' ? `[[${n}]]` : `ZQX${n}ZQX`)
+// Made-up proper names: translation models copy an unknown name through unchanged (even into Arabic or Chinese), where they mangle brackets.
+const NAMES = ['Zorvax', 'Qelmira', 'Vandrex', 'Tolmeni', 'Brexil', 'Sandoru', 'Kivrano', 'Ulmere']
+const mk = (n: number, style: PlaceholderStyle) => (style === 'brackets' ? `[[${n}]]` : style === 'names' ? `${NAMES[n % NAMES.length]}${n >= NAMES.length ? 'a'.repeat(Math.floor(n / NAMES.length)) : ''}` : `ZQX${n}ZQX`)
 
 export function protect(text: string, opts: { terms?: readonly string[]; style?: PlaceholderStyle } = {}): Protected {
   const style = opts.style ?? 'zqx'
@@ -32,13 +34,13 @@ export function restore(translated: string, p: Protected): RestoreResult {
   let text = translated
   for (const { id, original } of p.map) {
     // MT models sometimes add spaces or change case inside placeholders.
-    const loose = new RegExp(id.replace(/[[\]]/g, '\\$&').split('').join('\\s*').replace(/\\\s\*\[/g, '\\[').replace(/\\\s\*\]/g, '\\]'), 'gi')
+    const loose = p.style === 'names' ? new RegExp(id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : new RegExp(id.replace(/[[\]]/g, '\\$&').split('').join('\\s*').replace(/\\\s\*\[/g, '\\[').replace(/\\\s\*\]/g, '\\]'), 'gi')
     const hits = text.match(loose)?.length ?? 0
     if (hits === 0) problems.push(`Lost "${original}" in translation.`)
     else if (hits > 1) problems.push(`"${original}" appeared ${hits} times.`)
     text = text.replace(loose, () => original)
   }
-  if (/ZQX\d+ZQX|\[\[\d+\]\]/i.test(text)) problems.push('A placeholder was left in the text.')
+  if (/ZQX\d+ZQX|\[\[\d+\]\]/i.test(text) || (p.style === 'names' && p.map.some(({ id }) => text.includes(id)))) problems.push('A placeholder was left in the text.')
   return { text, ok: problems.length === 0, problems }
 }
 

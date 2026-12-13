@@ -326,7 +326,9 @@ const TASKS = {
     });
     const out = [];
     for (let i = 0; i < texts.length; i += 16) {
-      const res = await tr(texts.slice(i, i + 16), GEN);
+      const batch = texts.slice(i, i + 16);
+      // a short line must not run on: allow about twice its length in tokens, plus a little
+      const res = await tr(batch, { ...GEN, max_new_tokens: Math.min(GEN.max_new_tokens, Math.ceil(Math.max(...batch.map((t) => String(t).length)) * 0.8) + 12) });
       (Array.isArray(res) ? res : [res]).forEach((r) => out.push(r.translation_text ?? ''));
       self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + 16) / texts.length) });
     }

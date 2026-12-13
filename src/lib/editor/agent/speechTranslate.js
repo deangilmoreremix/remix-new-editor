@@ -32,7 +32,7 @@ async function runStrategies(provider, src, from, to, { terms, signal, onStatus 
     return r.ok ? { ok: true, text: tidyPunctuation(r.text) } : { ok: false, problems: r.problems };
   };
   const tried = [];
-  for (const style of ['brackets', 'zqx']) {
+  for (const style of ['brackets', 'zqx', 'names']) {
     const r = await wholeSentences(style);
     if (r.ok) return { text: r.text, strategy: 'sentences', warnings: [] };
     tried.push(...r.problems);
