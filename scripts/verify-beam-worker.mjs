@@ -8,6 +8,7 @@
 //
 // Without a secret it still checks /health and /openapi.json (both public) and that /usage refuses a caller with no token.
 // The secret is only sent as the x-internal-service-token header; it is never printed. Exit code 1 if any check fails.
+/* global fetch, AbortSignal */
 import { pathToFileURL } from 'node:url';
 
 /** What the redeployed worker must publish. Names come from services/scrapling-worker/schemas.py. */
