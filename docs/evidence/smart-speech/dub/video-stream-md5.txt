@@ -1,0 +1,4 @@
+video stream md5 (ffmpeg -map 0:v:0 -c copy -f md5), identical = the picture was copied, not re-encoded:
+source-en.mp4 MD5=7e216c6822c9f18905eb0a5310a1bcdc
+dub-es.mp4 MD5=7e216c6822c9f18905eb0a5310a1bcdc
+dub-fr.mp4 MD5=7e216c6822c9f18905eb0a5310a1bcdc

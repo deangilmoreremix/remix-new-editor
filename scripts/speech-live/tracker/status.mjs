@@ -212,3 +212,21 @@ for (const l of ['Scene summaries', 'Narration recommendations', 'Scene classifi
   set('ANA', l, IV, { src: 'analysisRecord.ts, sceneScript.ts, indexCache.ts, VideoAnalyzerView.tsx', ui: 'scene cards in the Analyze video panel', tests: 'videoAnalyzer.test.ts, videoAnalyzerView.test.tsx, e2e/video-analyzer.spec.js', ev: AN, rem: 'Cached per source hash in IndexedDB; a reload and another recipient reused it without reading the video.' });
 set('ANA', 'Template timeline metadata preferred', CN, { src: 'templateMetadata.ts, VideoAnalyzerPanel.tsx', tests: 'videoAnalyzer.test.ts, e2e (harness template)', rem: 'Verified with a template object on the harness; not with a catalog Motion template chosen in the real modal.' });
 set('ANA', 'No invented business claims', IV, { src: 'sceneScript.ts', tests: 'videoAnalyzer.test.ts', ev: AN, rem: 'Lines come only from on-screen text, original speech, or the business details already entered; prices and offers read from the picture are held back until the person adds them.' });
+
+// Dubbing (free, local): real Chromium run of the pipeline, es and fr, MP4 probed, video stream copied, audio transcribed back
+const DUBEV = 'docs/evidence/smart-speech/dub/README.txt: real Whisper + OPUS-MT + Piper + mediabunny in Chromium; es and fr MP4 (h264+aac), Spanish/French speech confirmed by Whisper, onset drift 0-0.05 s';
+const DUBSRC = 'localAI/dubbing/*, guided/DubLocalPanel.tsx';
+for (const [l, o] of Object.entries({
+  'Detect source language': { rem: 'Guessed from the transcript words (en detected in the real run); no acoustic language ID, the person can pick it.' },
+  'Extract original audio': {}, 'Transcribe original narration': {}, 'Detect speech segments': {}, 'Detect silence': {},
+  'Translate narration': { rem: 'es and fr real; other offered pairs carry the unread-pair warning; ar, zh, ja not offered.' },
+  'Generate dubbed speech': {}, 'Align translated speech': { rem: 'Dub start is placed on the speech onset measured from the audio.' },
+  'Adjust duration': { rem: 'Trim, speed up to 1.25x, use the gap after the line; overflow is flagged, never cut.' },
+  'Preserve background audio': { rem: 'Only OUTSIDE the speech windows. Without source separation, music inside a window is muted or lowered with the voice.' },
+  'Translated captions': {}, 'Export dubbed MP4': {}, 'Multiple language versions': { rem: 'es and fr in one run.' },
+  'Described as audio replacement, not lip-sync': { ev: 'dubLocalPanel.test.tsx asserts the on-screen wording', src: DUBSRC },
+})) set('DUB', l, IV, { src: DUBSRC, ui: 'Spoken personalization > Dub into other languages', tests: 'dubbing.test.ts, dubLocalPanel.test.tsx', ev: DUBEV, ...o });
+for (const l of ['Upload video', 'Assign target voices', 'Preview original', 'Preview dubbed', 'Compare audio tracks'])
+  set('DUB', l, CN, { src: DUBSRC, ui: 'Spoken personalization > Dub into other languages', tests: 'dubLocalPanel.test.tsx', rem: 'Unit-tested in jsdom; the panel was not driven in the full app in a real browser (sandbox memory, see BLOCKERS).' });
+set('DUB', 'Separate narration and background', 'NOT STARTED', { rem: 'No source separation exists in the browser stack here; the original voice is muted or lowered in speech windows instead.' });
+set('DUB', 'Identify speaker segments', 'NOT STARTED', { rem: 'Segments are by pause and sentence, not by speaker.' });

@@ -139,7 +139,7 @@ export async function labelImages(frames: FrameImage[], labels: string[], opts: 
 }
 
 /** Speech to text for a video's audio. Cut into word-level captions (milliseconds from the start). */
-export async function transcribeVideo(src: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal; /** ISO code to transcribe in; leave out to detect it. */ language?: string; /** Whisper model id (WHISPER_CHOICES); default is the small, fast one. */ model?: string } = {}): Promise<{ text: string; captions: CaptionLine[] }> {
+export async function transcribeVideo(src: string, opts: { /** Audio you already decoded (16 kHz mono); the video is then not fetched or decoded again. */ audio?: Float32Array; onProgress?: (p: Progress) => void; signal?: AbortSignal; /** ISO code to transcribe in; leave out to detect it. */ language?: string; /** Whisper model id (WHISPER_CHOICES); default is the small, fast one. */ model?: string } = {}): Promise<{ text: string; captions: CaptionLine[] }> {
   const { transcribeInBrowser } = await loadTranscribe()
   const out = await transcribeInBrowser(src, { model: WHISPER_MODEL_ID, ...opts })
   return { text: String(out.text || ''), captions: (out.captions as CaptionLine[]) ?? [] }
