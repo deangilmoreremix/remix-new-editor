@@ -42,12 +42,30 @@ def test_validate_url_rejects_private_hostnames():
         assert is_blocked_hostname(host) is True
 
 
-def test_validate_url_allows_public_https():
+def _resolves_to_a_public_address(monkeypatch):
+    """These two tests are about the rules, not about the network: answer every host name with a public address so they behave the same offline."""
+    import ipaddress
+    import socket
+
+    def fake(host, *a, **k):
+        try:
+            ipaddress.ip_address(host)
+            ip = host  # an address written as a number resolves to itself, exactly as the real resolver does
+        except ValueError:
+            ip = "93.184.216.34"
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake)
+
+
+def test_validate_url_allows_public_https(monkeypatch):
+    _resolves_to_a_public_address(monkeypatch)
     assert validate_url("https://example.com/") == "https://example.com/"
     assert validate_url("http://example.com/page") == "http://example.com/page"
 
 
-def test_validate_redirect_blocks_private_target():
+def test_validate_redirect_blocks_private_target(monkeypatch):
+    _resolves_to_a_public_address(monkeypatch)
     assert validate_redirect("http://127.0.0.1/admin", "https://example.com/") is None
     assert validate_redirect("/about", "https://example.com/") == "https://example.com/about"
 
