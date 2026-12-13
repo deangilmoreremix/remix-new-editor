@@ -5,6 +5,7 @@
  */
 import { protect, restore, splitSegments } from '../../../features/personalization/shared/personalization/localAI/speech/protectedTokens';
 import { splitSentences, normalizeQuotes } from '../../../features/personalization/shared/personalization/localAI/translation/LocalTranslationEngine';
+import { checkTranslation, tidyPunctuation, pairNote } from '../../../features/personalization/shared/personalization/localAI/translation/quality';
 import { rankProviders, opusAttribution } from '../../../features/personalization/shared/personalization/localAI/translation/TranslationProviderRegistry';
 import { TRANSLATION_PROVIDERS } from '../../../features/personalization/shared/personalization/localAI/translation/providers';
 
@@ -24,8 +25,11 @@ async function runStrategies(provider, src, from, to, { terms, signal, onStatus 
     const sentences = splitSentences(normalizeQuotes(p.text));
     const out = await provider.translate(sentences, from, to, { signal, onStatus });
     if (out.length !== sentences.length || out.some((t) => !String(t ?? '').trim())) return { ok: false, problems: ['A sentence came back empty.'] };
-    const r = restore(out.map((t) => String(t).trim()).join(' '), p);
-    return r.ok ? { ok: true, text: r.text } : { ok: false, problems: r.problems };
+    const joined = out.map((t) => String(t).trim()).join(' ');
+    const q = checkTranslation(src, joined, to, []);
+    if (!q.ok) return { ok: false, problems: q.problems };
+    const r = restore(joined, p);
+    return r.ok ? { ok: true, text: tidyPunctuation(r.text) } : { ok: false, problems: r.problems };
   };
   const tried = [];
   for (const style of ['brackets', 'zqx']) {
@@ -47,8 +51,10 @@ async function runStrategies(provider, src, from, to, { terms, signal, onStatus 
     return `${lead}${String(out[k] ?? '').trim()}${trail}`;
   }).join('');
   const spans = segs.filter((sg) => sg.kind === 'span').map((sg) => sg.value);
+  const q = checkTranslation(src, text, to, spans);
+  if (!q.ok) throw new Error(`The translation was rejected so nothing is spoken wrongly: ${q.problems.join(' ')} Edit the line or pick another language.`);
   if (!spans.every((sp) => text.includes(sp))) throw new Error('The translation was rejected so nothing is spoken wrongly: a protected word was lost. Edit the line or try again.');
-  return { text: text.replace(/\s+/g, ' ').trim(), strategy: 'pieces', warnings: ['Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.'] };
+  return { text: tidyPunctuation(text), strategy: 'pieces', warnings: ['Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.'] };
 }
 
 /**
@@ -84,7 +90,8 @@ export async function translateLine({ text, from, to, terms = [], signal, confir
       const done = await runStrategies(provider, src, from, to, { terms, signal, onStatus });
       onStatus?.({ stage: 'complete', provider: provider.id });
       const attribution = provider.id === 'opus-mt' ? opusAttribution(from, to) : undefined;
-      return { text: done.text, engine: provider.id, strategy: done.strategy, ...(done.warnings.length ? { warnings: done.warnings } : {}), ...(attribution ? { attribution } : {}) };
+      const warnings = [...done.warnings, ...(pairNote(from, to) ? [pairNote(from, to)] : [])];
+      return { text: done.text, engine: provider.id, strategy: done.strategy, ...(warnings.length ? { warnings } : {}), ...(attribution ? { attribution } : {}) };
     } catch (err) {
       if (err?.name === 'AbortError' || signal?.aborted) { onStatus?.({ stage: 'cancelled', provider: provider.id }); throw err; }
       // a rejected (token-damaged) translation is shown to the person; only a provider that failed to run falls through to the next

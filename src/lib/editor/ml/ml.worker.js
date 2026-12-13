@@ -58,6 +58,8 @@ function progressFor(id, key) {
 }
 
 const modelId = (key) => LOCAL_MODELS[key].id;
+// Bounds for translation: a short line must not run on. (A repetition penalty was tried and corrupted good output: it fights the placeholders, so it is not used.).
+const GEN = { max_new_tokens: 160 };
 
 // Models that failed on WebGPU in this session run on WASM from then on.
 const forceWasm = new Set();
@@ -324,7 +326,7 @@ const TASKS = {
     });
     const out = [];
     for (let i = 0; i < texts.length; i += 16) {
-      const res = await tr(texts.slice(i, i + 16));
+      const res = await tr(texts.slice(i, i + 16), GEN);
       (Array.isArray(res) ? res : [res]).forEach((r) => out.push(r.translation_text ?? ''));
       self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + 16) / texts.length) });
     }
@@ -337,7 +339,7 @@ const TASKS = {
     const batch = 16;
     for (let i = 0; i < texts.length; i += batch) {
       const part = texts.slice(i, i + batch);
-      const res = await tr(part, { src_lang: src, tgt_lang: tgt });
+      const res = await tr(part, { src_lang: src, tgt_lang: tgt, ...GEN });
       (Array.isArray(res) ? res : [res]).forEach((r) => out.push(r.translation_text ?? ''));
       self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + batch) / texts.length) });
     }
