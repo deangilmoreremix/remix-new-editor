@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { FoundBusinessRow } from '../guided/FoundBusinessRow'
+import { FoundBusinessRow, hoursLabel } from '../guided/FoundBusinessRow'
 
 afterEach(cleanup)
 
@@ -24,5 +24,36 @@ describe('FoundBusinessRow', () => {
     expect(screen.getByRole('button', { name: 'Selected' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByText(/Social page only/)).toBeTruthy()
     expect(screen.getByText('PB')).toBeTruthy()
+  })
+
+  it('shows address, email, hours and profile links when the listing has them, and nothing extra when it does not', () => {
+    const { rerender } = render(
+      <ul>
+        <FoundBusinessRow
+          name="Riverside Tea" address="12 Mill Lane" email="hello@riverside-tea.example" openingHours="Mo-Fr 09:00-17:00; Sa 10:00-14:00"
+          socialLinks={{ instagram: 'https://www.instagram.com/riversidetea', facebook: 'https://www.facebook.com/sharer/sharer.php?u=x' }}
+          active={false} onUse={vi.fn()}
+        />
+      </ul>,
+    )
+    const row = screen.getByTestId('business-result')
+    expect(within(row).getByTestId('business-address').textContent).toBe('12 Mill Lane')
+    expect(within(row).getByText('hello@riverside-tea.example')).toBeTruthy()
+    expect(within(row).getByTestId('business-hours').getAttribute('title')).toBe('Mo-Fr 09:00-17:00; Sa 10:00-14:00')
+    // only a real profile address is drawn: the Instagram page, not the Facebook share link
+    expect(row.querySelectorAll('a[href*="instagram.com"]')).toHaveLength(1)
+    expect(row.querySelectorAll('a[href*="facebook.com"]')).toHaveLength(0)
+    rerender(<ul><FoundBusinessRow name="Plain Co" active={false} onUse={vi.fn()} /></ul>)
+    const plain = screen.getByTestId('business-result')
+    expect(within(plain).queryByTestId('business-address')).toBeNull()
+    expect(within(plain).queryByTestId('business-hours')).toBeNull()
+    expect(plain.querySelectorAll('a')).toHaveLength(0)
+  })
+
+  it('writes hours as listed, with 24/7 in words and long text cut', () => {
+    expect(hoursLabel('24/7')).toBe('Open 24/7')
+    expect(hoursLabel('  Mo-Fr 09:00-17:00 ')).toBe('Mo-Fr 09:00-17:00')
+    expect(hoursLabel('Mo-Fr 09:00-12:00,13:00-17:00; Sa 09:00-12:00; Su off')?.endsWith('…')).toBe(true)
+    expect(hoursLabel('')).toBeUndefined()
   })
 })
