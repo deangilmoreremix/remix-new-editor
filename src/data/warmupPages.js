@@ -24,7 +24,7 @@ const SHORT_PAGES = [
     studioLabel: 'Open Accounts in the studio',
     title: 'Email warmup that builds sender reputation',
     h1: 'Email warmup that builds sender reputation',
-    lead: 'Each mailbox trades small amounts of real email, starts slowly and ramps up day by day, so mailbox providers see a sender that behaves like a person before you send a single campaign.',
+    lead: 'Each mailbox trades small amounts of real email. It starts slowly and ramps up day by day. Mailbox providers then see a sender that behaves like a person before you send a single campaign.',
     shot: SHOT('warmup'),
     description: 'Warm up every mailbox with a gradual ramp, a sending window and sending days. Track warmup reputation and domain authentication in one place.',
     cards: [

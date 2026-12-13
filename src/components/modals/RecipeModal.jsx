@@ -272,6 +272,8 @@ export class RecipeModal extends BaseModal {
         basePrompt: this._basePrompt,
         referenceImage: this.referenceUrl,
         signal: abort.signal,
+        // This window saves every output below, labelled with the recipe and run ("Recent runs" reads them back).
+        saveVideos: false,
         onLog,
         onStep: ({ index, status, label, url }) => {
           this.stepStatus[index] = status;

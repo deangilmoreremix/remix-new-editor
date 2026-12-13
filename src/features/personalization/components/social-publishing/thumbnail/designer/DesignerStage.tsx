@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { clampLayer, hitTest, resizeLayer, rotationFromPointer, updateLayer, type DesignProject, type Handle, type Layer } from './model';
 import { renderProject, type RenderAssets } from './render';
+import { useTemplateFonts } from './personalized/useTemplateFonts';
 
 const HANDLES: { handle: Handle; x: number; y: number; cursor: string }[] = [
   { handle: 'nw', x: 0, y: 0, cursor: 'nwse-resize' },
@@ -39,10 +40,11 @@ export default function DesignerStage({ project, assets, selectedId, onSelect, o
   const projectRef = useRef(project);
   useLayoutEffect(() => { projectRef.current = project; }, [project]);
 
+  const fonts = useTemplateFonts();
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (ctx) renderProject(ctx, project, assets, { guides: true, selectedId });
-  }, [project, assets, selectedId]);
+  }, [project, assets, selectedId, fonts]);
 
   const toCanvas = useCallback((e: { clientX: number; clientY: number }) => {
     const rect = wrapRef.current!.getBoundingClientRect();

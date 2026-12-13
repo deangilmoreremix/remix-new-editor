@@ -39,7 +39,7 @@ export function reelFor(slug) {
 export function promoFor(slug) {
   const p = PROMOS.studios?.[slug];
   if (!p) return null;
-  return { name: p.name, seconds: p.seconds, mp4: p.src, poster: p.poster };
+  return { name: p.name, seconds: p.seconds, mp4: p.src, poster: p.poster, captions: p.captions };
 }
 
 const PLAY_ICON ='<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';

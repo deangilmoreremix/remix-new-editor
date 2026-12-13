@@ -43,6 +43,7 @@
  */
 
 import { TEXT_CHAR_WIDTH_RATIO, isImageLayerKind, toBox } from '../preview/presets'
+import { layerWidthFactor, type BrandFonts } from '../templates/brandFont'
 import { isRotated, rotatedExtent } from '../preview/rotation'
 import type { PreviewLayer, PreviewLayerKind } from '../preview/types'
 import type { AssetLibrary, PersonalizationAsset } from '../types'
@@ -137,12 +138,12 @@ export function stageScaleFactor(stageWidth: number, compW: number): number {
  * rendered box stay consistent. `boxWidthPx` must be the UNROUNDED box width
  * (`min(compW * 0.9, fontSize * chars)`); rounding it first would drop a line.
  */
-export function estimateTextLineCount(text: string, fontSizePx: number, boxWidthPx: number): number {
+export function estimateTextLineCount(text: string, fontSizePx: number, boxWidthPx: number, widthFactor = 1): number {
   const trimmed = typeof text === 'string' ? text.trim() : ''
   if (!trimmed || fontSizePx <= 0 || boxWidthPx <= 0) return 1
   const charsPerLine = Math.max(
     1,
-    Math.floor(boxWidthPx / (fontSizePx * APPROX_CHAR_WIDTH_RATIO) + 1e-9),
+    Math.floor(boxWidthPx / (fontSizePx * APPROX_CHAR_WIDTH_RATIO * widthFactor) + 1e-9),
   )
   return Math.min(MAX_TEXT_LINES, Math.max(1, Math.ceil(trimmed.length / charsPerLine)))
 }
@@ -158,9 +159,10 @@ export function layerBoxMetrics(
   compW: number,
   compH: number,
   resolvedText?: string,
+  brandFonts?: BrandFonts,
 ): LayerBoxMetrics {
   const { width, height } = resolveCompositionSize(compW, compH)
-  const box = toBox(layer, width, height, resolvedText)
+  const box = toBox(layer, width, height, resolvedText, brandFonts)
   if (layer.kind === 'design') {
     // A design owns an explicit box: the video's own shape scaled down, so
     // the design keeps the composition's proportions wherever it sits.
@@ -190,9 +192,10 @@ export function layerBoxMetrics(
   }
   // Same width estimate toBox makes, kept unrounded so the wrap count is exact.
   const drawn = resolvedText ?? layer.text ?? ''
-  const chars = Math.max(4, (drawn.length || 8) * APPROX_CHAR_WIDTH_RATIO)
+  const widthFactor = layerWidthFactor(layer, brandFonts)
+  const chars = Math.max(4, (drawn.length || 8) * APPROX_CHAR_WIDTH_RATIO * widthFactor)
   const unroundedWidthPx = Math.min(width * 0.9, box.fontSizePx * chars)
-  const lines = estimateTextLineCount(drawn, box.fontSizePx, unroundedWidthPx)
+  const lines = estimateTextLineCount(drawn, box.fontSizePx, unroundedWidthPx, widthFactor)
   return {
     leftPx: box.leftPx,
     topPx: box.topPx,
@@ -380,11 +383,12 @@ export function toStageBox(
   compH: number,
   stageWidth: number,
   resolvedText?: string,
+  brandFonts?: BrandFonts,
 ): StageBoxPx {
   const { width, height } = resolveCompositionSize(compW, compH)
   const factor = stageScaleFactor(stageWidth, width)
   const bounded = renderedLayerGeometry(layer, width, height)
-  const box = layerBoxMetrics(bounded, width, height, resolvedText)
+  const box = layerBoxMetrics(bounded, width, height, resolvedText, brandFonts)
   return {
     left: box.leftPx * factor,
     top: box.topPx * factor,

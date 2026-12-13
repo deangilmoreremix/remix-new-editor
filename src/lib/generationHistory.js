@@ -32,9 +32,16 @@ const STUDIO_TYPE_MAP = {
   commercial: 'commercial',
 };
 
-/** @param {string} studio */
+/**
+ * The studio label stored with a result. A mapped studio uses its mapped value; any other studio keeps its own id
+ * (lower case, letters, digits, '-' and '_', at most 40 characters, the table's limit), so Lip Sync, Audio, Zack D and the
+ * rest are not all filed as "image". Only a missing or unusable name becomes 'image'.
+ * @param {string} studio
+ */
 function normalizeStudioType(studio) {
-  return STUDIO_TYPE_MAP[studio] || 'image';
+  if (STUDIO_TYPE_MAP[studio]) return STUDIO_TYPE_MAP[studio];
+  const id = String(studio ?? '').trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9_-]{0,39}$/.test(id) ? id : 'image';
 }
 
 function getStorageKey(type) {

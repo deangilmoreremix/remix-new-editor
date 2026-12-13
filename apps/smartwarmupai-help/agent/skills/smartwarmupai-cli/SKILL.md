@@ -3,10 +3,8 @@ name: smartwarmupai-cli
 description: Use the `warmbly` CLI to drive SmartWarmupAI as a signed-in user -
   sign in with `warmbly auth login`, then work with campaigns, contacts,
   mailboxes, the unified inbox, analytics, webhooks and the live event stream on
-  the hosted service or any self-hosted instance. Use whenever the task is to
-  operate SmartWarmupAI the product from a terminal or a script and a `warmbly`
-  binary is available. For instance recovery and accounts (database-level), use
-  smartwarmupai-ops instead.
+  the hosted service. Use whenever the task is to operate SmartWarmupAI the
+  product from a terminal or a script and a `warmbly` binary is available.
 ---
 
 # Driving SmartWarmupAI through the `warmbly` CLI
@@ -22,13 +20,9 @@ curl -fsSL https://warmbly.com/cli.sh | sh     # macOS, Linux
 irm https://warmbly.com/cli.ps1 | iex          # Windows
 ```
 
-Add `-s -- --dir <path>` to place it somewhere specific. It is also inside the
-backend image on a self-hosted instance (`docker compose -p warmbly exec
-backend warmbly ...`).
+Add `-s -- --dir <path>` to place it somewhere specific.
 
-It is not `warmblyctl`. That one talks to Postgres and exists for recovery and
-accounts (the `smartwarmupai-ops` skill). If both are available and the task is
-product work, use `warmbly`.
+It is not `warmblyctl`. If both are available and the task is product work, use `warmbly`.
 
 ## Getting authenticated
 
@@ -46,9 +40,6 @@ warmbly auth status
   3. `warmbly auth login`, which needs a human at a browser. Print the code and
      the URL it shows and hand back to the user; do not sit in the poll loop
      waiting for something only they can do.
-
-Set `WARMBLY_HOST` (or `--host`) for a self-hosted instance, and
-`WARMBLY_API_URL` only when the API is not at `api.<host>`.
 
 Exit code 4 always means the credential: missing, rejected, or short a scope.
 `warmbly auth status` names which, and where the token came from.
@@ -121,10 +112,7 @@ Everything else is safe to run freely.
 - Run `warmbly campaign preflight CAMPAIGN_ID` before `campaign start` and act
   on what it reports. It costs nothing and catches missing senders, empty
   audiences and broken tracking.
-- When a campaign sends less than expected, `warmbly campaign plan CAMPAIGN_ID`
-  is the answer: today's projected sends and every limit that lowered them
-  (easing out of warmup, the campaign limit, other campaigns on the same
-  mailboxes, the plan's allowance, leads due). Read it before touching a cap.
+- Read it before touching a cap.
 - To send each lead inside their own working day, set the campaign's
   `timezone_mode` to `recipient`, then run `warmbly campaign timezones
   CAMPAIGN_ID`: its leads by timezone and how many have no location (those are
@@ -233,8 +221,4 @@ Streams the live event stream as newline-delimited JSON. Needs a key with
 
 - Connect a mailbox. That needs OAuth consent or a credential form in a
   browser: `warmbly browse mailboxes --no-browser` prints the URL to hand over.
-- Manage members, roles, invitations, workspace exports or billing. Every
-  `/organization/*` and `/subscription/*` route is session-only and refuses an
-  API key, so there is no command for them. `warmbly browse settings --no-browser` prints the URL to hand over.
-- Create accounts, reset passwords, grant platform admin, back up or restore an
-  instance. That is `warmblyctl` and the `smartwarmupai-ops` skill.
+- `warmbly browse settings --no-browser` prints the URL to hand over.

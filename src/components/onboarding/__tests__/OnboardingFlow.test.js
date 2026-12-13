@@ -21,7 +21,8 @@ describe('app onboarding flow', () => {
     expect(onChange.mock.calls.at(-1)[0]).toMatchObject({ goal: 'ai-video', step: 2 });
     $('[data-onb-team="2-5"]').click();
     $('[data-onb-volume="100+"]').click();
-    expect($('[data-onb-skip]')).toBeNull(); // where you work has no Skip
+    expect($('[data-onb-skip]')).not.toBeNull(); // every step can be skipped, and the X leaves
+    expect($('[data-onb-close]')).not.toBeNull();
     const go = $('[data-onb-work] button[type="submit"]');
     expect(go.disabled).toBe(true);
     typeIn('company', 'Acme'); typeIn('website', 'https://acme.com'); typeIn('jobTitle', 'AE');
@@ -87,6 +88,20 @@ describe('app onboarding flow', () => {
     expect(card.getAttribute('aria-pressed')).toBe('true');
     $('[data-onb-open="library"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
     expect($('[data-onb-tool="library"]').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('the X on every step leaves the setup (skipped, not finished); Skip works on where you work too', () => {
+    const onDismiss = vi.fn();
+    mountOnboarding($('#host'), { onDismiss, initial: { step: 4 } });
+    expect($('[data-onb-skip]')).not.toBeNull();
+    $('[data-onb-skip]').click(); // where you work can be skipped
+    expect(document.body.textContent).toContain('Step 5 of 6');
+    $('[data-onb-close]').click();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onDismiss.mock.calls[0][1]).toBe('close');
+    expect(onDismiss.mock.calls[0][0].skippedAt).toBeTruthy();
+    expect(onDismiss.mock.calls[0][0].completedAt).toBeFalsy();
+    expect($('[data-onboarding]')).toBeNull();
   });
 
   it('step 1 is two large cards and the orange Academy button; the Academy button leaves to #/academy', () => {

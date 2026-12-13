@@ -21,7 +21,7 @@ const DEMO_PEOPLE = [
 const BLANK = { firstName: '', company: '', title: '', painPoint: '' };
 
 /** Still the untouched sample data (nothing the visitor typed). */
-const isSample = (inputs) => Object.keys(SAMPLE_INPUTS).every((k) => (inputs?.[k] ?? '') === SAMPLE_INPUTS[k]);
+const isSample = (state) => state.sample === true;
 
 export function createPersonalizeStore({ load = readDraft, save = writeDraft } = {}) {
   let state = load();
@@ -59,20 +59,21 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
     setInput(key, value) {
       // Until the visitor has typed, the fields hold sample data (Alex, Acme Co). Their first real input starts
       // from a blank form, so the video never mixes their name with someone else's company and offer.
-      const base = isSample(state.inputs) ? BLANK : state.inputs;
-      commit({ ...state, enabled: true, inputs: { ...base, [key]: sanitizeField(value) } });
+      const base = isSample(state) ? BLANK : state.inputs;
+      commit({ ...state, enabled: true, sample: false, inputs: { ...base, [key]: sanitizeField(value) } });
     },
     setWebsite(website) {
       if (String(website ?? '').slice(0, 120) !== state.website) epoch += 1;
       commit({ ...state, website: String(website ?? '').slice(0, 120) });
     },
     /** Result of the free website lookup. */
-    applyBrand({ company, logo, accent, palette }) {
+    applyBrand({ company, logo, accent, palette, photos }) {
       commit({
         ...state,
         enabled: true,
-        inputs: { ...(isSample(state.inputs) ? BLANK : state.inputs), company: company || (isSample(state.inputs) ? '' : state.inputs.company) },
-        brand: { logo: logo || '', accent: accent || '', palette: Array.isArray(palette) ? palette : [] },
+        sample: false,
+        inputs: { ...(isSample(state) ? BLANK : state.inputs), company: company || (isSample(state) ? '' : state.inputs.company) },
+        brand: { logo: logo || '', accent: accent || '', palette: Array.isArray(palette) ? palette : [], photos: Array.isArray(photos) ? photos : [] },
       });
     },
     /** Pick one of the discovered brand colours for the overlays. */
@@ -82,12 +83,12 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
     },
     useSample() {
       epoch += 1;
-      commit({ ...state, enabled: true, inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND } });
+      commit({ ...state, enabled: true, sample: true, inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND } });
     },
     /** Empties the fields and removes the overlays. */
     clear() {
       epoch += 1;
-      commit({ ...state, enabled: false, inputs: { ...BLANK }, brand: { ...EMPTY_BRAND }, view: 'after', approved: false, approvedSnapshot: '' });
+      commit({ ...state, enabled: false, sample: false, inputs: { ...BLANK }, brand: { ...EMPTY_BRAND }, view: 'after', approved: false, approvedSnapshot: '' });
     },
     /** Before = the clip as is, After = with the personalization, Split = draggable divider. */
     setView(view) {

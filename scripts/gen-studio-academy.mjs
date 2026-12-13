@@ -169,6 +169,8 @@ function resolveStep(st, n, g) {
   let media = null;
   if (sg?.tour && range) media = { type: 'clip', src: sg.tour.video, captions: sg.tour.captions, poster: f?.hasOwnScreenshot ? f.screenshot : sg.tour.poster, start: range[0], end: range[1], label: f?.name || sg.name };
   else if (f?.hasOwnScreenshot) media = { type: 'image', src: f.screenshot, label: f.name };
+  // A guide whose video is the personalization walkthrough (no studio tour of its own) shows that walkthrough's poster on its first step.
+  else if (n === 1 && !sg?.tour && sg?.walkthrough?.videos?.[0]?.poster) media = { type: 'image', src: sg.walkthrough.videos[0].poster, label: 'The personalization walkthrough' };
   return { n, title: s(st.title), body: s(st.body), ...(st.example ? { example: s(st.example) } : {}), expect: s(st.expect), ...(st.studio ? { studio: st.studio, studioName: nameOf(st.studio) } : {}), ...(media ? { media } : {}) };
 }
 

@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
 import { tourFor } from '../common/demoPlayer.js';
 import { tourVideoFor } from '../../../features/ask-smartvideo/askGuides.js';
@@ -18,6 +20,14 @@ describe('tour video base', () => {
       expect(ask.video).toBe(demo.mp4);
       expect(ask.poster).toBe(demo.poster);
       expect(ask.captions).toBe(demo.captions);
+    }
+  });
+
+  it('every self-hosted tour has its video, poster and captions in public/', () => {
+    for (const [slug, v] of withBase) {
+      for (const f of ['tour.mp4', 'poster.webp', 'captions.vtt']) {
+        expect(existsSync(resolve(process.cwd(), 'public', v.base.replace(/^\//, ''), slug, f)), `${slug}/${f}`).toBe(true);
+      }
     }
   });
 

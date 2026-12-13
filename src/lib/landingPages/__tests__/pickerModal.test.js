@@ -153,6 +153,25 @@ describe('openLandingPagePicker', () => {
       expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
       expect(document.body.textContent).toContain('as a draft');
     });
+
+    it('cannot go back and pick another design while a save is running, so the page keeps its own design and warning', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      let release; const gate = new Promise((r) => { release = r; });
+      let editorOpts;
+      const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy: vi.fn() }; });
+      const createPageFromVideo = vi.fn(async (_c, v, o) => { await gate; return { id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }; });
+      const updatePage = vi.fn(async (_c, id, patch) => ({ id, published: !!patch.published, config: patch.config ?? { editor: {} } }));
+      openLandingPagePicker({ video: VIDEO, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+      grid().querySelector('button').click(); await tick();
+      editorOpts.onPublish(); await tick();                              // saving the first design (held open)
+      [...document.querySelectorAll('button')].find((b) => b.textContent === '← All pages').click(); await tick();
+      expect(grid()).toBeNull();                                         // still in the editor: going back did nothing
+      expect(mountPageEditor).toHaveBeenCalledTimes(1);
+      release();
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+      expect(window.confirm).toHaveBeenCalled();                         // still warned about that design's sample content
+      expect(updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+    });
   });
 
   const btn = (text) => [...document.querySelectorAll('button')].find((b) => b.textContent === text);

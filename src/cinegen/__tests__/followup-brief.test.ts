@@ -18,6 +18,13 @@ const map = [
 ];
 
 describe('rangesForInterest', () => {
+  it('reads the interest label from the { type, label } shape the Retarget mapping saves', () => {
+    const map = [{ start: 1, end: 9.42, interest: { type: 'topic', label: 'Intro' } }, { start: 9.42, end: 15.42, interest: { type: 'pricing', label: 'Pricing' } }, { start: 15.42, end: 25, interest: null }];
+    expect(rangesForInterest(map, 'Pricing', 30)).toEqual([{ start: 9.42, end: 15.42 }]);
+    expect(rangesForInterest(map, 'pricing', 30)).toEqual([{ start: 9.42, end: 15.42 }]);
+    expect(rangesForInterest(map, 'Missing', 30)).toEqual([]);
+  });
+
   it('finds the sections for an interest regardless of case, merged and sorted', () => {
     expect(rangesForInterest(map, ' pricing ', 30)).toEqual([{ start: 10, end: 20 }]);
     expect(rangesForInterest(map, 'Hello', 30)).toEqual([{ start: 0, end: 10 }, { start: 20, end: 30 }]);

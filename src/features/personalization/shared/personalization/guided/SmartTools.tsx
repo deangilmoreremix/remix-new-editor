@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Mic, Share2, XCircle 
 import { useSpokenLine } from './useSpokenLine'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
+import { isAddedImageLayer } from '../preview/presets'
 import { suggestCopy } from '../copy/copyVariants'
 import { analyzePixels, buildAssetReport, type AssetReport } from '../intelligence/imageIntel'
 import { loadPixels } from '../intelligence/pixelLoader'
@@ -200,7 +201,7 @@ export function AssetIntelligencePanel({ advanced = false }: { advanced?: boolea
     const done: string[] = [], kept: string[] = []
     const urlOf = (id?: string) => report.items.find((i) => i.id === id)?.url
     const product = urlOf(report.bestByRole.product)
-    const productLayer = (previewSettings?.layers ?? []).find((l) => l.kind === 'productImage')
+    const productLayer = (previewSettings?.layers ?? []).find((l) => l.kind === 'productImage' && !isAddedImageLayer(l))
     if (product && productLayer) {
       if (productLayer.imageUrl || productLayer.locked) kept.push('product image (already set)')
       else { updatePreviewLayer(productLayer.id, { imageUrl: product, visible: true, imageStyle: undefined }); done.push('product image') }
@@ -531,7 +532,7 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
           {tight?.changed && facts.offer && (
             <div data-testid="fc-offer">
               <div style={{ ...hintStyle, marginBottom: 4 }}>Shorter version of your offer (same numbers, nothing added)</div>
-              <button type="button" onClick={() => pick('offer', tight.text, 'offer')} style={small}>{tight.text}</button>
+              <button type="button" data-help="use shorter offer" onClick={() => pick('offer', tight.text, 'offer')} style={small}>{tight.text}</button>
               {confirmClaim === tight.text && <div data-testid="fc-claim-confirm" style={{ ...hintStyle, color: C.text, marginTop: 4 }}>This states a price or promotion. Only use it if it is accurate and currently valid. <button type="button" data-testid="fc-claim-yes" onClick={() => pick('offer', tight.text, 'offer')} style={{ ...small, minHeight: 24 }}>It’s accurate — use it</button></div>}
             </div>
           )}
@@ -665,7 +666,7 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
         {shareNote && <span data-testid="final-share-note" style={hintStyle}>{shareNote}</span>}
         <button type="button" data-testid="final-publish" disabled={!mediaUrl || !publish || !result.ready}
           title={!mediaUrl ? 'Create the video first' : !publish ? 'Social publishing is not available here' : !result.ready ? 'Fix the items above first' : ''}
-          onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
+          onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', personalization: { ...brand }, title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
           style={{ ...small, opacity: !mediaUrl || !publish || !result.ready ? 0.5 : 1 }}>Send to social publishing</button>
       </div>
       <TokenFixer />

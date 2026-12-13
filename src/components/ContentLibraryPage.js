@@ -274,7 +274,7 @@ export function ContentLibraryPage() {
       deleteBtn.onclick = (e) => {
         e.stopPropagation();
         if (confirm(item.source === 'saved' ? 'Remove this from Content? (It stays in your Library.)' : `Delete "${item.filename}"?`)) {
-          deleteFromContentLibrary(item.id)
+          deleteFromContentLibrary(item.id, item.url)
             .then(() => refreshContent())
             .catch((err) => showToast(`Failed to delete: ${err.message}`, 'error'));
         }

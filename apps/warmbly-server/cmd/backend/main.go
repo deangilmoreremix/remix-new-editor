@@ -843,21 +843,6 @@ func main() {
 		// Reader services (Crawl4AI, Jina Reader, DDGS) fetch pages a site turned
 		// a direct visit away from, for the lead finder and fetch_url.
 		webReader = webread.FromConfig(cfg.Lookup(ctx))
-		// userKeyCfg is what a user's own OpenAI key runs on: the public OpenAI
-		// endpoint, with the operator's model choice only when the operator is on
-		// OpenAI too (another vendor's model id means nothing to OpenAI).
-		userKeyModel := ""
-		if aiProviderName == "" || aiProviderName == "openai" {
-			userKeyModel = cfg.GetStringOptional(ctx, "AI_MODEL", "ai_model", "")
-		}
-		userKeyCfg := generation.ProviderConfig{
-			OpenAIModelTrial: firstNonEmptyStr(cfg.GetStringOptional(ctx, "AI_MODEL_TRIAL", "ai_model_trial", ""), userKeyModel),
-			OpenAIModelPaid:  firstNonEmptyStr(cfg.GetStringOptional(ctx, "AI_MODEL_PAID", "ai_model_paid", ""), userKeyModel),
-			Search:           aiSearch,
-		}
-		if aiProviderName != "" && aiProviderName != "openai" {
-			userKeyCfg.OpenAIModelTrial, userKeyCfg.OpenAIModelPaid = "", ""
-		}
 		if cfgAI, rerr := generation.Resolve(generation.ProviderSettings{
 			Provider:   aiProviderName,
 			APIKey:     aiKey,
@@ -895,14 +880,6 @@ func main() {
 		} else if aiProviderName == "anthropic" && aiKey != "" {
 			writingGenerator = generation.NewAnthropicClient(aiKey)
 		}
-		// Bring-your-own key: a request that carries the user's OpenAI key (the
-		// X-OpenAI-Key header, see middleware.UserAIKey) runs on that key; any
-		// other request keeps using the operator's provider, if there is one.
-		// The wrapper is never nil, so the AI features stay on even with no
-		// operator key, and ask the user for theirs instead.
-		baseAI, baseWriter := aiProvider, writingGenerator
-		aiProvider = generation.NewUserKeyProvider(baseAI, baseWriter, userKeyCfg)
-		writingGenerator = generation.NewUserKeyWriter(baseAI, baseWriter, userKeyCfg)
 		creditRepository = repository.NewCreditRepository(primaryDB)
 		savedCardChargeRepository := repository.NewSavedCardChargeRepository(primaryDB)
 		aiSettingsRepository = repository.NewAISettingsRepository(primaryDB)
@@ -3297,14 +3274,4 @@ func dangerZoneBilling(svc stripe.StripeService) dangerzone.BillingLookup {
 		return nil
 	}
 	return svc
-}
-
-// firstNonEmptyStr returns the first value that is not blank.
-func firstNonEmptyStr(vals ...string) string {
-	for _, v := range vals {
-		if strings.TrimSpace(v) != "" {
-			return v
-		}
-	}
-	return ""
 }

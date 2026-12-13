@@ -189,6 +189,8 @@ export default async function LandingPage() {
     const academyShowcase = createLazySection(() => import('./sections/AcademyVideoShowcase.jsx'), 'academy', {}, 7);
     const repoVideoShowcase = createLazySection(() => import('./sections/ShowcaseRepoVideo.jsx'), 'repo-video', {}, 8);
     // NEW: 32 before/after reels, personalized for sample businesses (placed right after the hook section).
+    // NEW: sourced personalized video stats, one clip per figure.
+    const personalizedStats = createLazySection(() => import('./sections/PersonalizedStatsSection.jsx'), 'personalized-stats', {}, 9);
     const personalizedReels = createLazySection(() => import('./sections/PersonalizedReelsSection.jsx'), 'personalized-reels', {}, 9);
     // "Made free in your browser": counts plus caption looks, scenes and transitions (follows the reels).
     const freeStyles = createLazySection(() => import('./sections/FreeStylesSection.jsx'), 'free-styles', {}, 9);
@@ -201,6 +203,7 @@ export default async function LandingPage() {
     const personalizationTour = createLazySection(() => import('./sections/PersonalizationTourSection.jsx'), 'personalization-tour', {}, 4);
     // NEW: video analytics & Retarget walkthrough (click-to-play, additive).
     const videoAnalytics = createLazySection(() => import('./sections/VideoAnalyticsRetargetSection.jsx'), 'video-analytics', {}, 4);
+    container.appendChild(personalizedStats); // NEW: right under the hero, where personalized video is explained
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
     container.appendChild(personalizedReels); // before/after personalization, high on the page
