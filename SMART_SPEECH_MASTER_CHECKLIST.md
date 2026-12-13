@@ -7,10 +7,10 @@ Only IMPLEMENTED AND VERIFIED and EXISTING AND VERIFIED count as complete. A con
 
 | Status | Count |
 |---|---|
-| NOT STARTED | 661 |
+| NOT STARTED | 660 |
 | IN PROGRESS | 1 |
 | IMPLEMENTED BUT NOT CONNECTED | 33 |
-| CONNECTED BUT NOT VERIFIED | 118 |
+| CONNECTED BUT NOT VERIFIED | 119 |
 | FAILED TESTING | 0 |
 | IMPLEMENTED AND VERIFIED | 55 |
 | EXISTING AND VERIFIED | 10 |
@@ -1012,7 +1012,7 @@ Only IMPLEMENTED AND VERIFIED and EXISTING AND VERIFIED count as complete. A con
 | TST-015 | Test O: hardware fallback | NOT STARTED |  |  |  |  |  |  |  |
 | TST-016 | Test P: provider failure | NOT STARTED |  |  |  |  |  |  |  |
 | TST-017 | Test Q: regression | NOT STARTED |  |  |  |  |  |  |  |
-| TST-018 | Test R: real browser UI | NOT STARTED |  |  |  |  |  |  |  |
+| TST-018 | Test R: real browser UI | CONNECTED BUT NOT VERIFIED | scratchpad harness modalrun.cjs (not in repo) |  |  |  | docs/evidence/smart-speech/via-modal-run.txt, modal-real-click-qa.png, via-modal.mp4 | Real clicks on the real window and a real exported MP4 verified; not yet a committed Playwright spec, and the app page and its Download button are not driven. |  |
 | TST-019 | Test S: connection verification | NOT STARTED |  |  |  |  |  |  |  |
 | TST-020 | Test T: persistence | NOT STARTED |  |  |  |  |  |  |  |
 | TST-021 | Test U: recipient isolation | NOT STARTED |  |  |  |  |  |  |  |
