@@ -123,7 +123,24 @@ set('QA', 'Panel shown in the Smart Speech window', CN, { src: 'smartSpeechModal
 set('QA', 'Panel shown in the Personalization Modal', CN, { src: 'guided/SpeechQaPanel.tsx in AudioPanel', ui: 'Audio mix' });
 set('QA', 'Runs after generation', CN, { src: 'smartSpeechModal.js' });
 set('QA', 'Runs on the rendered file', CN, { src: 'DemoPersonalizeProvider.tsx exportQa', rem: 'Wired after burned-in export; not run on a real export yet.' });
-set('QA', 'Runs before rendering', 'NOT STARTED', { rem: 'No pre-render gate yet.' });
+// Quality checks in the real Personalization Modal, driven in Chromium (break on purpose, see the panel name it, fix, see it clear).
+const QEV = 'docs/evidence/smart-speech/quality-checks/break-fix-run-log.txt + screenshots 01-09'; const QX = 'docs/evidence/smart-speech/quality-checks/export-qa-checks.json, rendered.ffprobe.json, 10-export-qa.png';
+const QSRC = 'localAI/qa/projectQa.ts, guided/ProjectQaPanel.tsx, guided/useProjectQa.ts', QT = 'projectQa.test.ts, exportQa.test.ts, tests/e2e/personalization-qa.spec.js';
+for (const l of ['Tokens resolved', 'No unresolved tokens']) set('QA', l, IV, { src: QSRC, tests: QT, ev: QEV + ' (raw {{firstName}} in the headline = hard error, Approve disabled; fixed text clears it)' });
+set('QA', 'No unintended overlap', IV, { src: QSRC, tests: QT, ev: QEV + ' (two overlapping voiceovers named, button moves one after the other)' });
+set('QA', 'Audio not silent', IV, { src: QSRC, tests: QT, ev: QEV + ' (a silent uploaded file is named from its decoded samples; Remove track clears it)' });
+set('QA', 'No missing audio', IV, { src: QSRC, tests: QT, ev: QEV + ' (an uploaded file whose link was revoked = hard error; the render dialog offers no override)' });
+set('QA', 'No missing images', IV, { src: QSRC, tests: QT, ev: QEV + ' (picture layers with no picture named; "Hide these layers" clears it)' });
+set('QA', 'Actionable corrections', IV, { src: 'guided/qaActions.ts', tests: QT, ev: QEV + ' (every action button used above did its fix)' });
+set('QA', 'Recalculates when the project changes', IV, { src: 'guided/useProjectQa.ts', tests: QT, ev: QEV + ' (each edit re-ran the list without a button)' });
+set('QA', 'Runs after synchronization', IV, { src: 'guided/useProjectQa.ts', ev: QEV, rem: 'Recomputes on every change to the audio mix, so it runs after a sync too; a real Smart Speech sync run was not repeated with the panel open.' });
+set('QA', 'Panel shown in the Personalization Modal', IV, { src: 'guided/ProjectQaPanel.tsx in StepPreviewApprove; audio mix shows it when step 4 is not on screen', ev: QEV });
+set('QA', 'Runs before rendering', IV, { src: 'guided/ProjectQaPanel.tsx useQaRenderGate', tests: QT, ev: QEV + ' (08-gate-hard-error.png, 09-gate-after-fix.png: hard errors cannot be overridden, fixes from the dialog, then Render)' });
+set('QA', 'Runs on the rendered file', IV, { src: 'localAI/qa/probeExport.ts, speechQa.ts exportChecks, guided/ExportQaPanel.tsx', tests: 'exportQa.test.ts', ev: QX, rem: 'Frames could not be decoded in this sandbox Chromium (no H.264 decode), so black frames show as not checked.' });
+for (const l of ['Valid audio stream', 'Valid video stream', 'Correct duration', 'Preview/export consistency', 'Drift within tolerance']) set('QA', l, IV, { src: 'speechQa.ts exportChecks', tests: 'exportQa.test.ts', ev: QX + ' (read back from the real exported MP4; ffprobe agrees)' });
+set('QA', 'No black frames', CN, { src: 'probeExport.ts, mediaStats.ts', tests: 'exportQa.test.ts', rem: 'Unit-tested; the sandbox browser cannot decode H.264 frames, so the real file shows "not checked" here.' });
+set('QA', 'No unintended paid API calls', IV, { src: 'localAI/qa/paidWatch.ts, paidHosts.ts', tests: 'exportQa.test.ts', ev: QEV + ' (resource timing, 5000-entry buffer from public/rt-buffer.js; no paid host seen; dev source files and the MuAPI icon CDN are not counted)' });
+set('QA', 'Panel shown in the timeline editor', CN, { src: 'src/cinegen/components/edit/timeline-qa-dialog.tsx, overlay-lane.tsx', tests: 'timeline-qa.test.ts', rem: 'Reachable from the Overlays lane toolbar and after a Smart Speech add; unit-tested, not driven in a real browser.' });
 
 // Timeline / modal
 set('TLN', 'Smart Speech window opens from the Personalization Modal', CN, { src: 'guided/useSpokenLine.ts', rem: 'Not driven in a real browser.' });

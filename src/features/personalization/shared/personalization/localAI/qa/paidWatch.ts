@@ -5,7 +5,7 @@ let installed = false
 let overflowed = false
 let inspected = 0
 const seen: string[] = []
-const record = (name: string) => { inspected++; if (findPaidCalls([name]).length) seen.push(name.split(/[?#]/)[0]) }
+const record = (name: string) => { inspected++; if (findPaidCalls([name], location.host).length) seen.push(name.split(/[?#]/)[0]) }
 
 /**
  * Starts recording the addresses this page requests (the browser's own resource timing, which lists every fetch, image, media and
@@ -15,10 +15,12 @@ const record = (name: string) => { inspected++; if (findPaidCalls([name]).length
 export function startPaidWatch(): void {
   if (installed || typeof performance === 'undefined') return
   installed = true
-  try { performance.setResourceTimingBufferSize(BUFFER) } catch { /* not allowed here */ }
+  // index.html enlarges the buffer before anything loads (window.__rtBuf); without that the default holds 250 entries
+  const size = (window as unknown as { __rtBuf?: number }).__rtBuf ?? 250
+  if (size < BUFFER) { try { performance.setResourceTimingBufferSize(BUFFER) } catch { /* not allowed here */ } }
   const existing = performance.getEntriesByType('resource') as PerformanceResourceTiming[]
-  // the default buffer holds 250 entries: a page that has made that many may have lost the oldest
-  if (existing.length >= 250) overflowed = true
+  // a page that has made as many requests as the buffer holds may have lost the oldest
+  if (existing.length >= size) overflowed = true
   for (const e of existing) record(e.name)
   try {
     const obs = new PerformanceObserver((list) => { for (const e of list.getEntries()) record(e.name) })
@@ -28,7 +30,7 @@ export function startPaidWatch(): void {
 }
 
 export function paidReport(): PaidReport {
-  return { calls: findPaidCalls(seen), inspected, complete: installed && !overflowed }
+  return { calls: findPaidCalls(seen, location.host), inspected, complete: installed && !overflowed }
 }
 
 /** Test helper: forget what was recorded. */

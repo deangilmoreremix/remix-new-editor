@@ -20,7 +20,7 @@ import { Tip } from './editor/Tip'
 import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
-import { ProjectQaPanel, useQaRenderGate } from './ProjectQaPanel'
+import { ProjectQaPanel, QaShownAbove, useQaRenderGate } from './ProjectQaPanel'
 import { ExportQaPanel } from './ExportQaPanel'
 import { useLayoutQuality } from './useLayoutQuality'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
@@ -53,6 +53,10 @@ const SCENE_TABS: { slot: Exclude<DesignSlot, 'overlay'>; label: string; hint: s
 ]
 
 export function StepPreviewApprove(): React.JSX.Element {
+  return <QaShownAbove.Provider value><StepPreviewApproveInner /></QaShownAbove.Provider>
+}
+
+function StepPreviewApproveInner(): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     source,

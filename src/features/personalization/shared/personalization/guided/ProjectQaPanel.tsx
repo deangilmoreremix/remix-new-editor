@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, ShieldCheck } from 'lucide-react'
 import type { QaCheck } from '../localAI/qa/speechQa'
 import { QaList, summaryText } from './QaList'
@@ -9,6 +9,9 @@ import { C, hintStyle, labelStyle, primaryButtonStyle, secondaryButtonStyle } fr
 
 export { QaList, summaryText }
 
+/** True where the whole-project quality check is already on screen, so the audio mix does not show a second copy of it. */
+export const QaShownAbove = createContext(false)
+
 /**
  * The quality check for the whole project: what the video says and shows, the files it plays, how the speech lines up with the
  * captions and pictures, the language, and whether any paid service was used. It recalculates itself after every change.
@@ -18,6 +21,7 @@ export function ProjectQaPanel({ qa, title = 'Quality check', renderAgain }: { q
   const q = qa ?? own
   const run = useQaActions({ probes: q.probes, refreshTiming: q.refreshTiming, renderAgain })
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [rechecking, setRechecking] = useState(false)
   const [note, setNote] = useState('')
   const onAction = useCallback(async (c: QaCheck) => { setBusyId(c.id); setNote(''); try { setNote(await run(c)) } catch (e) { setNote(`Could not do that: ${e instanceof Error ? e.message : String(e)}`) } finally { setBusyId(null) } }, [run])
   return (
@@ -27,6 +31,7 @@ export function ProjectQaPanel({ qa, title = 'Quality check', renderAgain }: { q
         {title}
         {q.computing ? <Loader2 size={11} aria-label="Checking" className="spin" /> : null}
         <span data-testid="project-qa-summary" style={{ ...hintStyle, margin: 0 }}>{summaryText(q.checks)}</span>
+        <button type="button" data-testid="project-qa-recheck" disabled={rechecking} onClick={() => { setRechecking(true); void q.recheck().finally(() => setRechecking(false)) }} style={{ ...secondaryButtonStyle, minHeight: 22, fontSize: 10, padding: '0 8px', marginLeft: 'auto' }}>{rechecking ? 'Checking…' : 'Check again'}</button>
       </div>
       <QaList checks={q.checks} onAction={onAction} busyId={busyId} />
       {note ? <div data-testid="project-qa-note" role="status" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</div> : null}

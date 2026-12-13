@@ -74,6 +74,12 @@ describe('paid service detection', () => {
     expect(JSON.stringify(calls)).not.toMatch(/Sarah/)
     expect(findPaidCalls(['https://cdn.jsdelivr.net/a.js', 'blob:http://x/1'])).toEqual([])
   })
+  it('does not mistake a source file the app serves for a call (muapi.js on the dev server)', () => {
+    expect(findPaidCalls(['http://127.0.0.1:5811/src/lib/muapi.js', 'http://127.0.0.1:5811/src/data/askKb/muapi-studio.json?import', 'http://127.0.0.1:5811/src/lib/openaiKeyHeader.js'], '127.0.0.1:5811')).toEqual([])
+    expect(findPaidCalls(['http://127.0.0.1:5811/api/agent-audio'], '127.0.0.1:5811')).toHaveLength(1)
+    expect(findPaidCalls(['https://api.muapi.ai/api/v1/x'])[0]?.service).toBe('MuAPI')
+    expect(findPaidCalls(['https://abc.supabase.co/functions/v1/muapi-proxy'])[0]?.service).toBe('MuAPI')
+  })
 })
 
 describe('batch recipient QA', () => {
@@ -95,5 +101,20 @@ describe('batch recipient QA', () => {
     expect(r.checks.find((c) => c.id === 'language')?.status).toBe('warn')
     const f = qaForRecipient({ ...ok, probe: { ...good, hasAudio: false } })
     expect(f.blocked).toBe(true)
+  })
+})
+
+describe('paid detection ignores static pictures on a provider CDN', () => {
+  it('does not count a model icon on the MuAPI image CDN, but counts its API', () => {
+    expect(findPaidCalls(['https://cdn.muapi.ai/models/gemini.png'], 'app.example')).toEqual([])
+    expect(findPaidCalls(['https://api.muapi.ai/api/v1/x?k=1'], 'app.example')[0]?.service).toBe('MuAPI')
+  })
+})
+
+describe('a silent file is only a problem when sound was planned', () => {
+  const silent = { container: 'MP4', durationSec: 5, hasVideo: true, hasAudio: true, videoCodec: 'avc', audioCodec: 'aac', videoDurationSec: 5, audioDurationSec: 5, audioLevels: { rms: 0, peak: 0, clippedFraction: 0, silentFraction: 1, seconds: 5 } } as ProbeResult
+  it('passes when no sound was planned, fails when it was', () => {
+    expect(exportChecks({ probe: silent, planSec: 5, audioExpected: false }).find((c) => c.id === 'exportSilent')?.status).toBe('pass')
+    expect(exportChecks({ probe: silent, planSec: 5, audioExpected: true }).find((c) => c.id === 'exportSilent')?.status).toBe('fail')
   })
 })

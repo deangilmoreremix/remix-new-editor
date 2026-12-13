@@ -23,3 +23,9 @@ Plain whole-sentence text translates well with OPUS-MT en-ar and en-zh ("مرح�
 - NLLB-200 600M q8 (about 900 MB) translates the first segment correctly and keeps the names ("您好,Zorvax,欢迎来到Qelmira.") but then does not stop and appends other-language text. Cutting at the first " - " would give usable text; not built, because 900 MB is a heavy download for a fix not yet checked on more lines.
 Result: for these three the checker rejects the output and nothing wrong is spoken. Piper has ar and zh voices, so a person can type the line in that language.
 Next, in order: NLLB with the cut and a protected-span re-insertion by alignment; the browser Translator API where a browser has it; an optional worker with a larger model.
+
+## Quality checks: what could not be verified here
+- Black-frame sampling of the exported MP4 is unit-tested (`mediaStats.ts`, `exportQa.test.ts`) but not proven on a real file: this sandbox Chromium has no H.264 decoder, so the start, middle and end frames cannot be decoded and the panel says "not checked" (never "passed"). A real browser with WebCodecs H.264 is needed to see the pass or fail.
+- The "Verify timing (downloads Whisper, 80 MB)" button is unit-tested and wired, but a real Smart Speech run followed by the button press (and the 80 MB download) was not repeated with the panel open.
+- The Timeline Studio (CineGen) Quality check dialog is unit-tested (`timeline-qa.test.ts`) but was not driven in a browser. The legacy `TimelineEditorPage.jsx` is not routed in the live app, so it was not wired.
+- Rendering in the sandbox browser tab is memory heavy: the tab was killed by the container's memory limit in several runs while other work shared the machine. The break-and-fix run therefore stops at the render dialog; the post-export list comes from a separate clean render (`docs/evidence/smart-speech/quality-checks/export-qa-checks.json`).

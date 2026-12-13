@@ -4,7 +4,7 @@
  * generates; the free branded render has its own button. Neither needs a sign-in.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 let mockCtx: Record<string, unknown>
 const setApiKey = vi.fn()
@@ -12,6 +12,8 @@ const setApiKey = vi.fn()
 vi.mock('../../DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => mockCtx }))
 vi.mock('../OverlayEditor', () => ({ OverlayEditor: () => null }))
 vi.mock('../../preview/BeforeAfterPreview', () => ({ BeforeAfterPreview: () => null }))
+// Files are not fetched in this test: every file reads as "could not be looked at".
+vi.mock('../../localAI/qa/assetProbe', () => ({ probeImage: async () => ({ state: 'unknown' }), probeAudio: async () => ({ state: 'unknown' }), probeVideo: async () => ({ state: 'unknown' }) }))
 vi.mock('../buildPreviewInput', () => ({ buildPreviewInput: () => ({}) }))
 // Panels that analyse or edit the real composition are not what this test is about.
 vi.mock('../useLayoutQuality', () => ({ useLayoutQuality: () => ({ report: { blocksExport: false, items: [] }, rightsNeedConfirmation: false }) }))
@@ -90,7 +92,8 @@ describe('Generate with AI', () => {
     await act(async () => {
       view.rerender(<StepPreviewApprove />)
     })
-    expect(mockCtx.createFinalVideo).toHaveBeenCalledWith({ path: 'ai-generation' })
+    // the render goes through the quality check first, which looks at the project before it starts
+    await waitFor(() => expect(mockCtx.createFinalVideo).toHaveBeenCalledWith({ path: 'ai-generation' }))
   })
 
   it('generates straight away when a key is already saved', async () => {
@@ -100,7 +103,8 @@ describe('Generate with AI', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Generate with AI/ }))
     })
-    expect(mockCtx.createFinalVideo).toHaveBeenCalledWith({ path: 'ai-generation' })
+    // the render goes through the quality check first, which looks at the project before it starts
+    await waitFor(() => expect(mockCtx.createFinalVideo).toHaveBeenCalledWith({ path: 'ai-generation' }))
   })
 
   it('renders the free branded video with its own button', async () => {
@@ -109,6 +113,7 @@ describe('Generate with AI', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Render branded video/ }))
     })
-    expect(mockCtx.createFinalVideo).toHaveBeenCalledWith({ path: 'branded-render' })
+    // the render goes through the quality check first, which looks at the project before it starts
+    await waitFor(() => expect(mockCtx.createFinalVideo).toHaveBeenCalledWith({ path: 'branded-render' }))
   })
 })

@@ -6775,6 +6775,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       progressMessage: 'Preparing your branded video…',
     })
     setResult(null)
+    setExportQa(null)
     setResultTab('prompt')
     const notice = personalizationRunNotice({ flow: 'final', viewMode: viewModeRef.current, runId: `${frozenSource?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
@@ -6831,6 +6832,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         }))
       }
 
+      // Read the finished file back (container, streams, length, black frames, silent or clipped audio) and show it after the render.
+      const exportedSettings = included.props.settings
+      const fileChecks = exportChecks({
+        probe: exported.probe ?? null,
+        planSec: totalDurationInFrames(exportedSettings) / Math.max(1, exportedSettings?.fps ?? 30),
+        previewSec: totalDurationInFrames(previewSettings) / Math.max(1, previewSettings.fps || 30),
+        audioExpected: Boolean(included.props.audioUrl) || (exportedSettings?.audioTracks ?? []).length > 0,
+      })
+      setExportQa(fileChecks)
+      const fileProblems = fileChecks.filter((c) => c.status === 'fail' || c.status === 'warn').map((c) => c.detail)
+      const fileWarning = fileProblems.length ? `Checked the finished video: ${fileProblems.join(' ')}` : ''
+
       const fileName = `personalized-${Date.now().toString(36)}.${exported.extension}`
       const objectUrl = URL.createObjectURL(exported.blob)
 
@@ -6847,7 +6860,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           container: exported.mimeType,
           extension: exported.extension,
           fileName,
-          ...(exported.warning ? { warning: exported.warning } : {}),
+          ...(exported.warning || fileWarning ? { warning: [exported.warning, fileWarning].filter(Boolean).join(' ') } : {}),
         },
       }
       lastResultRef.current = brandedResult

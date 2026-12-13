@@ -9,6 +9,7 @@ import { paidReport, startPaidWatch } from '../localAI/qa/paidWatch'
 import { TIMING_MODEL_MB, timingModelCached } from '../../../../../lib/editor/agent/speechTiming.js'
 
 const IMAGE_KINDS = new Set(['logo', 'productImage', 'serviceImage'])
+const RECHECK_CAP_MS = 6000
 const DEBOUNCE_MS = 350
 /** Files already read this session, by address. A blob or same-site file is checked again (cheaply) on every recompute in case it was removed. */
 const cache = new Map<string, AssetProbe>()
@@ -53,7 +54,7 @@ export function useProjectQa(): ProjectQa {
   const refreshTiming = useCallback(() => { void Promise.resolve(timingModelCached()).then((v: boolean) => { if (alive.current) setTimingCached(!!v) }).catch(() => undefined) }, [])
   useEffect(() => { refreshTiming() }, [refreshTiming])
 
-  const brand = useMemo(() => buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets }).brand, [source, previewSettings, previewVideo, clientForm, assets])
+  const brand = useMemo(() => { try { return buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets }).brand } catch { return undefined } }, [source, previewSettings, previewVideo, clientForm, assets])
   const input = useMemo(() => {
     const tracks = previewSettings.audioTracks ?? []
     const layers = previewSettings.layers ?? []
@@ -73,6 +74,8 @@ export function useProjectQa(): ProjectQa {
     }
   }, [previewSettings, brand, clientForm, previewVideo, source])
   const debounced = useDebounced(input, DEBOUNCE_MS)
+  const latest = useRef(input)
+  latest.current = input
 
   const readFiles = useCallback(async (images: string[], audio: string[], videos: string[], force: boolean) => {
     const next: Record<string, AssetProbe> = {}
@@ -92,17 +95,25 @@ export function useProjectQa(): ProjectQa {
     return () => { cancelled = true }
   }, [key, readFiles, debounced.layers, debounced.tracks])
 
+  // A file can disappear without the project changing (a removed upload, a revoked link): look again every 20 s and when the tab is shown.
+  useEffect(() => {
+    const again = () => { if (document.visibilityState === 'hidden') return; const i = latest.current; void readFiles(i.imageUrls, i.audioUrls, i.videoUrls, false).then((n) => { if (alive.current) setProbes((p) => (JSON.stringify(p) === JSON.stringify(n) ? p : n)) }) }
+    const id = setInterval(again, 20000)
+    document.addEventListener('visibilitychange', again)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', again) }
+  }, [readFiles])
+
   const compute = useCallback((i: typeof debounced, a: Record<string, AssetProbe>) => runProjectQa({
     fps: i.fps, durationInFrames: i.durationInFrames, layers: i.layers, texts: i.texts, brandImages: i.brandImages, tracks: i.tracks, media: i.media,
     captions: i.captions, assets: a, recipient: i.recipient, paid: paidReport(), timingCached, timingMB: TIMING_MODEL_MB,
   }), [timingCached])
   const checks = useMemo(() => compute(debounced, probes), [compute, debounced, probes])
 
-  const latest = useRef(input)
-  latest.current = input
   const recheck = useCallback(async () => {
     const i = latest.current
-    const next = await readFiles(i.imageUrls, i.audioUrls, i.videoUrls, true)
+    // A slow or unreachable file must not hold the render button: after a few seconds what could not be read stays "not checked".
+    const known = (): Record<string, AssetProbe> => { const r: Record<string, AssetProbe> = {}; for (const u of [...i.imageUrls, ...i.audioUrls, ...i.videoUrls]) { const c = cache.get(u); if (c) r[u] = c } return r }
+    const next = await Promise.race([readFiles(i.imageUrls, i.audioUrls, i.videoUrls, true), new Promise<Record<string, AssetProbe>>((r) => setTimeout(() => r(known()), RECHECK_CAP_MS))])
     if (alive.current) setProbes(next)
     return compute(i, next)
   }, [compute, readFiles])
