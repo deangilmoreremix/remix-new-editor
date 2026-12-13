@@ -686,6 +686,30 @@ const SIMPLE_GROUPS: ReadonlyArray<{ id: string; label: string; categories: read
   { id: 'other', label: 'Other', categories: ['irrelevant'] },
 ]
 
+const SECTION_LABEL: Record<string, string> = { person: 'Person', logo: 'Logo', products: 'Products', brand: 'Brand', firstFrame: 'First frame', lastFrame: 'Last frame', ctaGraphic: 'Call-to-action graphic' }
+
+/**
+ * What the dense tile showed as five separate badges, reduced to ONE pill on the calm tile (a failed cutout beats an
+ * edit, which beats a section, which beats "Auto") and a detail line in the tile's menu with the rest: where it was
+ * found, how sure the image check was, and why a cutout changed nothing.
+ */
+export function simpleTileFacts(asset: DiscoveredAsset, hasCutout: boolean): { pill?: { text: string; tone?: 'green' | 'dark'; retry?: boolean }; detail: string; title: string } {
+  const bg = asset.bgRemoval
+  const detail = [
+    assetSourceLine(asset),
+    asset.sourceType ? `from ${asset.sourceType.replace(/_/g, ' ').toLowerCase()}` : '',
+    asset.visionAnalysis ? `image check ${Math.round(asset.visionAnalysis.confidence)}% sure${asset.visionAnalysis.summary ? `: ${asset.visionAnalysis.summary}` : ''}` : '',
+    bg?.status === 'skipped' && bg.message ? `background removal: ${bg.message}` : '',
+  ].filter(Boolean).join(' · ')
+  let pill: { text: string; tone?: 'green' | 'dark'; retry?: boolean } | undefined
+  if (hasCutout && bg?.status === 'error') pill = { text: 'Retry', retry: true }
+  else if (asset.videoReady) pill = { text: 'Video ready', tone: 'green' }
+  else if (asset.edited && !hasBgCutout(asset)) pill = { text: 'Edited', tone: 'green' }
+  else if (asset.assignedSection) pill = { text: `In: ${SECTION_LABEL[asset.assignedSection] ?? asset.assignedSection}`, tone: 'dark' }
+  else if (asset.autoAssigned) pill = { text: 'Auto', tone: 'green' }
+  return { pill, detail, title: detail }
+}
+
 function SimpleAssetTile({
   asset, onToggle, onRemove, onCategoryChange, onEdit, onRevert, onRemoveFromSection, cutout, draggable, onDragStart, onDragEnd, onOpen,
 }: {
@@ -709,6 +733,7 @@ function SimpleAssetTile({
   const cutDone = hasBgCutout(asset)
   const url = discoveredAssetDisplayUrl(asset)
   const label = assetLabel(asset)
+  const facts = simpleTileFacts(asset, Boolean(cutout))
   const item: CSSProperties = {
     display: 'block', width: '100%', textAlign: 'left', background: 'transparent', border: 0, color: C.text,
     fontSize: 12, fontWeight: 600, padding: '8px 12px', cursor: 'pointer', borderRadius: 8,
@@ -767,6 +792,28 @@ function SimpleAssetTile({
       >
         {asset.selected && <span style={{ fontSize: 12, color: '#041014', fontWeight: 900, lineHeight: 1 }}>✓</span>}
       </button>
+      {facts.pill && (
+        facts.pill.retry ? (
+          <button
+            type="button"
+            data-testid="tile-pill"
+            onClick={(e) => { e.stopPropagation(); cutout?.retry(asset.id) }}
+            aria-label="Retry background removal"
+            title={asset.bgRemoval?.message || 'Background removal failed. Try again.'}
+            style={{ position: 'absolute', top: 10, left: 40, zIndex: 10, maxWidth: 'calc(100% - 80px)', padding: '2px 8px', borderRadius: 999, border: 0, cursor: 'pointer', background: 'rgba(239,91,103,.92)', color: '#fff', fontSize: 10, fontWeight: 800 }}
+          >
+            {facts.pill.text}
+          </button>
+        ) : (
+          <span
+            data-testid="tile-pill"
+            title={facts.title}
+            style={{ position: 'absolute', top: 10, left: 40, zIndex: 10, maxWidth: 'calc(100% - 80px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '2px 8px', borderRadius: 999, background: facts.pill.tone === 'green' ? 'rgba(16,185,129,.92)' : 'rgba(8,11,15,.72)', color: '#fff', fontSize: 10, fontWeight: 800, pointerEvents: 'none' }}
+          >
+            {facts.pill.text}
+          </span>
+        )
+      )}
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); setMenu((v) => !v) }}
@@ -781,6 +828,7 @@ function SimpleAssetTile({
         <>
           <div aria-hidden onClick={() => setMenu(false)} style={{ position: 'fixed', inset: 0, zIndex: 30 }} />
           <div role="menu" style={{ position: 'absolute', top: 40, right: 6, zIndex: 40, minWidth: 190, padding: 6, borderRadius: 12, background: C.modal, border: `1px solid ${C.borderStrong}`, boxShadow: '0 14px 40px rgba(0,0,0,.55)' }}>
+            {facts.detail && <div data-testid="tile-detail" style={{ padding: '4px 12px 8px', color: C.muted2, fontSize: 11, lineHeight: 1.45, overflowWrap: 'anywhere' }}>{facts.detail}</div>}
             <button type="button" role="menuitem" style={item} onClick={run(onOpen)}>View full screen</button>
             {canEdit && <button type="button" role="menuitem" style={item} aria-label="Edit discovered image" onClick={run(onEdit)}>{EDIT_WITH_AI}</button>}
             {cutout && !asset.rejected && !bgBusy && (

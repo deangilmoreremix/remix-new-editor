@@ -4,7 +4,7 @@ import { act } from 'react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { FoundContentTabs } from '../guided/FoundContentTabs'
 import { FoundBusinessCard } from '../guided/FoundBusinessCard'
-import { DiscoveredAssetGrid } from '../DiscoveredAssetGrid'
+import { DiscoveredAssetGrid, simpleTileFacts } from '../DiscoveredAssetGrid'
 import { isAutoEligible, SIMPLE_AUTO_CATEGORIES } from '../backgroundRemoval/useAutoCutout'
 import { requestFullscreenOnce, rememberFullscreenDeclined, resetFullscreenAsk, useFullscreenRequest } from '../modalFullscreen'
 import { resetPlanSelection, getPlanSelection } from '../planUiStore'
@@ -74,7 +74,7 @@ describe('FoundContentTabs', () => {
 
   it('shows brand colors, fonts and tone (as a guess), reviews and questions on their own tabs', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={2} onApply={vi.fn()} />)
-    expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\s*\d+$/, ''))).toEqual(['Photos', 'Services & offers', 'Brand', 'Contact & hours', 'Reviews & questions'])
+    expect(screen.getAllByRole('tab').map((t) => t.textContent?.replace(/\s*\d+$/, ''))).toEqual(['Photos', 'Overview', 'Services & offers', 'Brand', 'Contact & hours', 'Reviews & questions'])
     fireEvent.click(screen.getByRole('tab', { name: /Brand/ }))
     expect(screen.getByTitle('#8B272D')).toBeTruthy()
     expect(screen.getByText('Headings: Playfair Display 700')).toBeTruthy()
@@ -196,5 +196,69 @@ describe('modal full-screen request', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true })
     rememberFullscreenDeclined()
     expect(requestFullscreenOnce()).toBe(false)
+  })
+})
+
+
+describe('what the redesign had dropped, put back', () => {
+  const people = [asset({ id: 'p1', category: 'person', previewUrl: 'https://x/p.jpg' })]
+
+  it('adds an Overview tab for a signed-in visitor, without taking over the opening tab', () => {
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} assets={people} client={{}} onApplyClient={vi.fn()} />)
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toContain('Overview')
+    // Opens on the content it summarizes, as before.
+    expect(screen.getByRole('tabpanel').getAttribute('id')).toBe('found-panel-offers')
+    fireEvent.click(screen.getByRole('tab', { name: 'Overview' }))
+    const panel = screen.getByTestId('business-overview')
+    expect(within(panel).getByText(/Needs your approval/)).toBeTruthy()
+    expect(within(panel).getByText(/a person’s consent/)).toBeTruthy()
+  })
+
+  it('has no Overview for a visitor who is not signed in', () => {
+    render(<FoundContentTabs profile={null} photos={photos} photoCount={3} />)
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Photos 3'])
+  })
+
+  it('applies every detail that replaces nothing with one press, and leaves a replacement alone', () => {
+    const onApplyClient = vi.fn()
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} assets={people} client={{ businessName: 'Old name' }} onApplyClient={onApplyClient} initialTab="overview" />)
+    fireEvent.click(screen.getByTestId('overview-apply'))
+    expect(onApplyClient).toHaveBeenCalledTimes(1)
+    const patch = onApplyClient.mock.calls[0][0] as Record<string, string>
+    expect(patch.phone).toBe('555 0100')
+    expect(patch.businessName).toBeUndefined()
+  })
+
+  it('lists every category we looked for, with its status', () => {
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} assets={people} client={{}} onApplyClient={vi.fn()} initialTab="overview" />)
+    const list = screen.getByTestId('overview-completeness')
+    expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(3)
+  })
+
+  it('gives a tile one pill, a failed cutout first, then an edit, a section, then Auto', () => {
+    const base = asset({ id: 'z' })
+    expect(simpleTileFacts({ ...base, bgRemoval: { status: 'error', message: 'x' } as never, edited: true, assignedSection: 'logo', autoAssigned: true }, true).pill?.text).toBe('Retry')
+    expect(simpleTileFacts({ ...base, edited: true, assignedSection: 'logo', autoAssigned: true }, true).pill?.text).toBe('Edited')
+    expect(simpleTileFacts({ ...base, assignedSection: 'logo', autoAssigned: true }, true).pill?.text).toBe('In: Logo')
+    expect(simpleTileFacts({ ...base, autoAssigned: true }, true).pill?.text).toBe('Auto')
+    expect(simpleTileFacts(base, true).pill).toBeUndefined()
+  })
+
+  it('shows the pill on the tile and the source and image check in its menu', () => {
+    const a = asset({ id: 'v', assignedSection: 'person', visionAnalysis: { confidence: 91.4, summary: 'a smiling person' } as never })
+    render(<DiscoveredAssetGrid variant="simple" assets={[a]} onToggle={vi.fn()} onRemove={vi.fn()} onCategoryChange={vi.fn()} />)
+    expect(screen.getByTestId('tile-pill').textContent).toBe('In: Person')
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(screen.getByTestId('tile-detail').textContent).toMatch(/91% sure/)
+  })
+
+  it('points to Advanced Editing when no logo was found, and puts Cancel inside the card while a deep crawl runs', () => {
+    const add = vi.fn(); const cancel = vi.fn()
+    render(<FoundBusinessCard name="Tea" found discovering ready={[{ label: 'Logos', count: 0, none: 'No logo found yet', action: { label: 'Add one in Advanced Editing', onClick: add } }]} onSave={vi.fn()} onCancel={cancel} pagesScanned={7} />)
+    fireEvent.click(screen.getByTestId('ready-action'))
+    expect(add).toHaveBeenCalled()
+    expect(screen.getByTestId('card-cancel').textContent).toBe('Cancel (7 pages scanned)')
+    fireEvent.click(screen.getByTestId('card-cancel'))
+    expect(cancel).toHaveBeenCalled()
   })
 })
