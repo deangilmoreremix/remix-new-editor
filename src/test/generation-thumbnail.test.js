@@ -88,6 +88,30 @@ describe('setGenerationThumbnail', () => {
     expect(JSON.parse(ls.getItem('video_history'))[0].thumbnail_url).toBe(THUMB);
   });
 
+  test('a result only the server lists is saved with its thumbnail, so it survives a reload', async () => {
+    account.owner = 'user_1';
+    const item = { id: 'srv1', url: VIDEO, type: 'video', prompt: 'beach', model: 'm', timestamp: '2026-01-02T00:00:00Z' };
+    const out = await setGenerationThumbnail(VIDEO, THUMB, item);
+    expect(out).toEqual({ thumbnail_url: THUMB, account: 'saved' });
+    const kept = JSON.parse(ls.getItem('video_history'));
+    expect(kept).toHaveLength(1);
+    expect(kept[0]).toMatchObject({ url: VIDEO, type: 'video', prompt: 'beach', thumbnail_url: THUMB });
+  });
+
+  test('signed out, a result with no stored copy is saved here with its thumbnail', async () => {
+    const item = { id: 'srv2', url: VIDEO, type: 'image', prompt: 'x' };
+    const out = await setGenerationThumbnail(VIDEO, THUMB, item);
+    expect(out.account).toBe('unavailable');
+    expect(JSON.parse(ls.getItem('muapi_history'))[0]).toMatchObject({ url: VIDEO, thumbnail_url: THUMB });
+  });
+
+  test('clearing a thumbnail on a result with no stored copy does not invent one', async () => {
+    account.owner = 'user_1';
+    const out = await setGenerationThumbnail(VIDEO, null, { id: 'srv3', url: VIDEO, type: 'video' });
+    expect(out.account).toBe('missing');
+    expect(ls.getItem('video_history')).toBeNull();
+  });
+
   test('a result the account does not have yet is reported as such', async () => {
     account.owner = 'user_1';
     seedBrowser();

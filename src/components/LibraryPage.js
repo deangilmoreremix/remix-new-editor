@@ -448,11 +448,12 @@ export function LibraryPage() {
       const isVideo = item.type === 'video';
       const keep = async (thumbnailUrl) => {
         try {
-          const saved = await setGenerationThumbnail(item.url, thumbnailUrl);
+          const saved = await setGenerationThumbnail(item.url, thumbnailUrl, item);
           historyCache = (historyCache || []).map((i) => (i.url === item.url ? { ...i, thumbnail_url: saved.thumbnail_url } : i));
           renderGrid();
           if (!thumbnailUrl) showToast('Thumbnail removed', 'success');
           else if (saved.account === 'failed') showToast('Thumbnail saved on this browser. Your account could not be reached.', 'warning', 4000);
+          else if (saved.account === 'queued') showToast('Thumbnail saved on this browser. Your account will catch up when it can be reached.', 'info', 4000);
           else if (saved.account === 'unavailable') showToast('Thumbnail saved on this browser. Sign in to keep it with your account.', 'info', 4000);
           else showToast('Thumbnail added', 'success');
         } catch (err) {

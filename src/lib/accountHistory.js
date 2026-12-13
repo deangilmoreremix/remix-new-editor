@@ -132,26 +132,43 @@ export async function deleteFromAccount(client, ownerId, url) {
 /**
  * Swaps the thumbnail of one saved result in the account's history. The table lets an owner read, insert and delete
  * their rows but not update them, so this deletes the row and writes it back with the new thumbnail (same id and
- * date); if the write-back fails the original row is restored. Returns 'updated', or 'missing' when the account has
- * no row for this result (it is still waiting to upload, or lives only in this browser). `thumbnailUrl` is an https
- * address, or null to go back to the result's own picture.
+ * date). Before the delete the new row is kept in this browser's retry queue, and the delete is not attempted if that
+ * copy can't be kept. So if the connection drops between the delete and the write-back, the result is not lost: it
+ * stays in the queue and goes back up, with the new thumbnail, the next time the account is reachable.
+ * Returns 'updated', 'queued' (the swap was interrupted; the result is safe in the retry queue), or 'missing' when
+ * the account has no row for this result (it is still waiting to upload, or lives only in this browser). Throws,
+ * with the original row restored, if the account refuses the new row. `thumbnailUrl` is an https address, or null
+ * to go back to the result's own picture.
  */
-export async function replaceThumbnailInAccount(client, ownerId, url, thumbnailUrl) {
+export async function replaceThumbnailInAccount(client, ownerId, url, thumbnailUrl, storage = null) {
   if (!ownerId || !url) return 'missing';
   const key = httpsUrl(url) || url;
   const { data, error } = await client.from(TABLE).select('*').eq('clerk_user_id', ownerId).eq('url', key).maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return 'missing';
   const next = { ...data, thumbnail_url: httpsUrl(thumbnailUrl) };
+  // A copy that survives a dropped connection: never delete the account's only copy without one.
+  if (!queueUnsent(storage, ownerId, [fromRow(next)])) {
+    throw new Error('The thumbnail could not be saved safely on this browser, so nothing was changed.');
+  }
   const removed = await client.from(TABLE).delete().eq('clerk_user_id', ownerId).eq('url', key);
-  if (removed.error) throw new Error(removed.error.message);
-  const written = await client.from(TABLE).insert(next);
-  if (written.error) {
-    // Put the original back so a failed swap never costs the person their saved result.
-    await client.from(TABLE).insert(data);
+  if (removed.error) {
+    dropUnsent(storage, ownerId, fromRow(next).url);
+    throw new Error(removed.error.message);
+  }
+  const written = await client.from(TABLE).insert(next).then((r) => r, (e) => ({ error: e instanceof Error ? e : new Error(String(e)) }));
+  if (!written.error) {
+    dropUnsent(storage, ownerId, fromRow(next).url);
+    return 'updated';
+  }
+  // The new row was refused. Put the original back; if even that can't be sent the new row stays queued, so the
+  // result still comes back (with the new thumbnail) once the account can be reached.
+  const restored = await client.from(TABLE).insert(data).then((r) => r, (e) => ({ error: e instanceof Error ? e : new Error(String(e)) }));
+  if (!restored.error) {
+    dropUnsent(storage, ownerId, fromRow(next).url);
     throw new Error(written.error.message);
   }
-  return 'updated';
+  return 'queued';
 }
 
 const readList = (storage, key) => { try { const v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };

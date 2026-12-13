@@ -62,7 +62,7 @@ describe('Library: add a thumbnail to a saved result', () => {
     await settle();
     await modals.made[0].onApply({ imageUrl: THUMB });
     await settle();
-    expect(history.setGenerationThumbnail).toHaveBeenCalledWith(VIDEO, THUMB);
+    expect(history.setGenerationThumbnail).toHaveBeenCalledWith(VIDEO, THUMB, expect.objectContaining({ url: VIDEO }));
     expect(page.querySelector('video').poster).toBe(THUMB);
     expect(vi.mocked(showToast)).toHaveBeenCalledWith('Thumbnail added', 'success');
   });
@@ -91,7 +91,7 @@ describe('Library: add a thumbnail to a saved result', () => {
     history.setGenerationThumbnail.mockResolvedValue({ thumbnail_url: VIDEO, account: 'updated' });
     await modals.made[0].onClear();
     await settle();
-    expect(history.setGenerationThumbnail).toHaveBeenCalledWith(VIDEO, null);
+    expect(history.setGenerationThumbnail).toHaveBeenCalledWith(VIDEO, null, expect.objectContaining({ url: VIDEO }));
     expect(vi.mocked(showToast)).toHaveBeenCalledWith('Thumbnail removed', 'success');
   });
 });
