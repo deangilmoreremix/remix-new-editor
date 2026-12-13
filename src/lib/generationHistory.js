@@ -10,7 +10,7 @@
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
 import { saveToAccount, listAccount, deleteFromAccount, ensureBrowserOwner, releaseBrowser, queueUnsent, readUnsent, dropUnsent,
-  sendPending, readBrowserHistory, toRow, HISTORY_OWNER_KEY } from './accountHistory.js';
+  sendPending, readBrowserHistory, toRow, HISTORY_OWNER_KEY, httpsUrl, replaceThumbnailInAccount, setThumbnailInBrowser } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -239,6 +239,35 @@ export function deleteGeneration(url, type) {
   if (ownerId) {
     dropUnsent(localStore(), ownerId, url);
     withAccount((client) => deleteFromAccount(client, ownerId, url)).catch(() => {});
+  }
+}
+
+/**
+ * Puts a thumbnail on a result that already exists: in this browser's copy and, signed in, in the account's history,
+ * so the Library, the Video Pages picker and every other browser show it. `thumbnailUrl` must be a hosted https image
+ * (a local data: picture cannot be kept for the account); pass null to go back to the result's own picture.
+ *
+ * @param {string} url            The result's output URL (its identity in the history)
+ * @param {string|null} thumbnailUrl
+ * @returns {Promise<{ thumbnail_url: string, account: 'updated'|'missing'|'unavailable'|'failed' }>}
+ *   `account` says where it was kept beyond this browser: 'updated' (in the account), 'missing' (the account has no
+ *   row yet, so it goes up with the result), 'unavailable' (signed out), 'failed' (the account could not be reached;
+ *   the browser copy is changed).
+ */
+export async function setGenerationThumbnail(url, thumbnailUrl) {
+  if (!url) throw new Error('Choose a saved result first.');
+  const hosted = thumbnailUrl == null ? null : httpsUrl(thumbnailUrl);
+  if (thumbnailUrl != null && !hosted) throw new Error('Only a hosted (https) image can be saved as a thumbnail.');
+  const ownerId = accountId();
+  const store = localStore();
+  if (store) setThumbnailInBrowser(store, ownerId, url, hosted);
+  const shown = hosted || url;
+  if (!ownerId) return { thumbnail_url: shown, account: 'unavailable' };
+  try {
+    const outcome = await withAccount((client) => replaceThumbnailInAccount(client, ownerId, url, hosted));
+    return { thumbnail_url: shown, account: outcome };
+  } catch {
+    return { thumbnail_url: shown, account: 'failed' };
   }
 }
 

@@ -129,6 +129,31 @@ export async function deleteFromAccount(client, ownerId, url) {
   return !error;
 }
 
+/**
+ * Swaps the thumbnail of one saved result in the account's history. The table lets an owner read, insert and delete
+ * their rows but not update them, so this deletes the row and writes it back with the new thumbnail (same id and
+ * date); if the write-back fails the original row is restored. Returns 'updated', or 'missing' when the account has
+ * no row for this result (it is still waiting to upload, or lives only in this browser). `thumbnailUrl` is an https
+ * address, or null to go back to the result's own picture.
+ */
+export async function replaceThumbnailInAccount(client, ownerId, url, thumbnailUrl) {
+  if (!ownerId || !url) return 'missing';
+  const key = httpsUrl(url) || url;
+  const { data, error } = await client.from(TABLE).select('*').eq('clerk_user_id', ownerId).eq('url', key).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return 'missing';
+  const next = { ...data, thumbnail_url: httpsUrl(thumbnailUrl) };
+  const removed = await client.from(TABLE).delete().eq('clerk_user_id', ownerId).eq('url', key);
+  if (removed.error) throw new Error(removed.error.message);
+  const written = await client.from(TABLE).insert(next);
+  if (written.error) {
+    // Put the original back so a failed swap never costs the person their saved result.
+    await client.from(TABLE).insert(data);
+    throw new Error(written.error.message);
+  }
+  return 'updated';
+}
+
 const readList = (storage, key) => { try { const v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeList = (storage, key, list) => { try { if (list.length) storage.setItem(key, JSON.stringify(list)); else storage.removeItem(key); return true; } catch { return false; } };
 // Some studios rewrite their list without `type` (Video Studio): the list an entry is in says what it is.
@@ -185,6 +210,29 @@ export function queueUnsent(storage, ownerId, entries) {
 }
 
 export const readUnsent = (storage, ownerId) => (storage && ownerId ? readList(storage, HISTORY_UNSENT_PREFIX + ownerId) : []);
+
+/**
+ * Sets the thumbnail of a saved result in this browser's copy and, for `ownerId`, in the retry queue (so a result still
+ * waiting to upload goes up with the new thumbnail). `thumbnailUrl` null goes back to the result's own address.
+ * Returns how many entries changed.
+ */
+export function setThumbnailInBrowser(storage, ownerId, url, thumbnailUrl) {
+  if (!storage || !url) return 0;
+  let changed = 0;
+  const apply = (key) => {
+    const list = readList(storage, key);
+    let hit = false;
+    const next = list.map((e) => {
+      if (!e || e.url !== url) return e;
+      hit = true;
+      return { ...e, thumbnail_url: thumbnailUrl || e.url };
+    });
+    if (hit && writeList(storage, key, next)) changed += next.filter((e) => e && e.url === url).length;
+  };
+  LOCAL_HISTORY_KEYS.forEach(apply);
+  if (ownerId) apply(HISTORY_UNSENT_PREFIX + ownerId);
+  return changed;
+}
 
 /** Drops a result from the retry queue (it was deleted before it could be sent). */
 export function dropUnsent(storage, ownerId, url) {
