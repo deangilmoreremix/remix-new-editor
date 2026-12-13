@@ -179,6 +179,7 @@
     "@higgsfield/transitions": "file:packages/transitions",
     "@higgsfield/video-compiler": "file:packages/video-compiler",
     "@huggingface/transformers": "4.3.1",
+    "@mediabunny/aac-encoder": "1.64.0",
     "@mediapipe/tasks-vision": "1.2.0",
     "@met4citizen/headtts": "1.4.0",
     "@page-editor/core": "npm:@puckeditor/core@^0.24.0",
