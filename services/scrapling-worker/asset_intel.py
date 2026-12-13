@@ -85,6 +85,9 @@ def subtype_for(category: str, toks: set[str], orientation: str | None) -> str |
         if toks & {"gallery", "slide", "thumb", "alt", "angle"}: return "gallery"
         return "main"
     if category == "storefront":
+        # A picture filed with the storefront whose own name says it is the inside, or a plant, is not an exterior shot.
+        if toks & {"interior", "inside", "lobby", "dining", "showroom"}: return "interior"
+        if toks & {"facility", "plant", "warehouse", "factory"}: return "facility"
         return "exterior"
     if category == "office":
         if toks & {"interior", "inside", "lobby", "dining", "showroom"}: return "interior"
@@ -113,11 +116,19 @@ def subtype_for(category: str, toks: set[str], orientation: str | None) -> str |
     return None
 
 
-def describe_asset(url: str, alt: str | None, context: str | None, category: str, width: object = None, height: object = None) -> dict:
+_GALLERY_PAGE = re.compile(r"/(gallery|galleries|portfolio|photos?|projects?|our-work|work|showcase)(/|$|\.|\?)", re.I)
+# Subtypes that only say "an ordinary picture of this kind". On a gallery page they become "gallery"; a specific one (interior, owner, packaging...) stays.
+_GENERIC_SUBTYPES = {None, "main", "office", "service"}
+
+
+def describe_asset(url: str, alt: str | None, context: str | None, category: str, width: object = None, height: object = None, source_page: str | None = None) -> dict:
     """The extra detail kept on every discovered asset."""
     w, h, ratio, orient = size_of(width, height)
     toks = _tokens(urlsplit(url).path, alt, context)
     sub = subtype_for(category, toks, orient)
+    from_gallery = bool(source_page and _GALLERY_PAGE.search(urlsplit(source_page).path or "")) and category != "logo"
+    if from_gallery and sub in _GENERIC_SUBTYPES:
+        sub = "gallery"
     trans = transparency_hint(url, alt, context)
     why: list[str] = []
     matched = sorted(toks & {
@@ -130,6 +141,8 @@ def describe_asset(url: str, alt: str | None, context: str | None, category: str
         why.append(f"declared size {w}×{h}")
     if sub:
         why.append(f"kind: {sub.replace('_', ' ')}")
+    if from_gallery:
+        why.append("found on a gallery or portfolio page")
     return {
         "subtype": sub, "width": w, "height": h, "aspect_ratio": ratio, "orientation": orient,
         "transparency_hint": trans, "reason": "; ".join(why) or "no strong evidence; kept as a general brand image",

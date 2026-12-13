@@ -999,7 +999,7 @@ class ScraplingCrawler:
                     alt_text=alt,
                     context_text=context,
                     extraction_method="scrapling_static",
-                    **describe_asset(absolute, alt, context, category, width, height),
+                    **describe_asset(absolute, alt, context, category, width, height, source_page),
                 )
             )
 
