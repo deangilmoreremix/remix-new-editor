@@ -1124,7 +1124,15 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     if profile.about_text is None and pages:
         first = next(iter(pages.values()))
         try:
-            profile.about_text = _about_text(Selector(first, url=website_url))
+            sel = Selector(first, url=website_url)
+            # The page's own one-line summary says what the business is better than whichever paragraph happens to come first.
+            summary = ""
+            for q in ('meta[name="description"]', 'meta[property="og:description"]'):
+                found = sel.css(q)
+                summary = re.sub(r"\s+", " ", (found[0].attrib.get("content") or "").strip()) if len(found) else ""
+                if summary:
+                    break
+            profile.about_text = summary if 30 <= len(summary) <= 300 else _about_text(sel)
             profile.about_source_url = website_url if profile.about_text else None
         except Exception:
             pass

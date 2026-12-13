@@ -4813,23 +4813,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The business name the site published is set on the video.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "businessName"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-02",
@@ -4838,23 +4846,32 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The best logo is placed in the logo slot.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "imported",
+        "logo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-03",
@@ -4863,23 +4880,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/bulkApprovalsSync.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/bulkApprovalsSync.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The primary and accent colours the site states are set; a video that has colours asks first.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "colors"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-04",
@@ -4888,23 +4913,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/bulkApprovalsSync.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/bulkApprovalsSync.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems, fontFaces",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The site's heading and body fonts are matched to embedded fonts and set, with the weight the site states.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "fonts"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the preview settings; the encoded-video check of the font path is in docs/personalization/evidence/font-export-check.txt, the full composition export is not compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-05",
@@ -4913,23 +4946,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The chosen product, its name and its own photo are set.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::choosing one product puts that product, its name and its photo on the video, and no other product"
+      ],
+      "entryPoint": [
+        "productService"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-06",
@@ -4938,23 +4979,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The chosen services and only their photos are set.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "productService"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-07",
@@ -4963,23 +5012,29 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/beamProfileContent.ts",
+        "src/shared/personalization/businessOverview.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/beamProfileContent.ts",
+        "src/features/personalization/shared/personalization/businessOverview.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Found content, Contact & hours (Use)",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "clientPatchForFact",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A published address fills the location field with its source page.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::the facts a customer can choose to use fill the contact, address and description fields, each with its source page"
+      ],
+      "entryPoint": [
+        "location"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-08",
@@ -4988,23 +5043,35 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx",
+        "src/shared/personalization/businessOverview.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx",
+        "src/features/personalization/shared/personalization/businessOverview.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Found content, Contact & hours (Use); Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "applicableInfo, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Published phone, email and address fill the contact fields with their source page.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::the facts a customer can choose to use fill the contact, address and description fields, each with its source page",
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "phone",
+        "email"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-09",
@@ -5013,23 +5080,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The live published offer is set; an expired one is not.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "offer"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-10",
@@ -5038,23 +5113,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A headline built from the chosen item reaches the headline layer.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "headline"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-11",
@@ -5063,23 +5146,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/webExport.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/webExport.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The video's own text layers follow the form text.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "layers"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-12",
@@ -5088,23 +5179,32 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/personalizationPlan.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/personalizationPlan.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The site's own call to action is set; a typed one is kept.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame",
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::what the customer already chose is kept: a typed offer and call to action are not replaced by default"
+      ],
+      "entryPoint": [
+        "callToAction"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-13",
@@ -5113,23 +5213,33 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/bulkApprovalsSync.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/bulkApprovalsSync.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Each chosen product gets its own photo in its own scene.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::choosing one product puts that product, its name and its photo on the video, and no other product",
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo"
+      ],
+      "entryPoint": [
+        "imported",
+        "products"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-14",
@@ -5138,23 +5248,32 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/bulkApprovalsSync.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/bulkApprovalsSync.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Each chosen service gets its own photo.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "imported",
+        "products"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-15",
@@ -5163,23 +5282,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/StockMediaPicker.tsx"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/StockMediaPicker.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A place photo is proposed as the background.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "brand"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-16",
@@ -5188,23 +5315,27 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/supabaseProjectPersistence.ts"
+        "src/shared/personalization/personalizationPlan.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Spokesperson",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "spokespersonCandidates",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Owner, spokesperson and team photos are offered as candidates and never chosen automatically.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::offers the owner, the spokesperson and the team as people, never choosing one for the video"
+      ],
+      "entryPoint": [
+        "spokespersonCandidates"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-17",
@@ -5284,23 +5415,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/webExport.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/webExport.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A place photo is proposed as the opening frame.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "firstFrame"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-21",
@@ -5309,23 +5448,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/roleSuggestions.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/roleSuggestions.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The logo is proposed as the closing frame.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "lastFrame"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-22",
@@ -5384,23 +5531,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/bulkApprovalsSync.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/bulkApprovalsSync.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The end screen is switched on with the business facts.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "endCard"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-25",
@@ -5409,23 +5564,27 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/roleSuggestions.ts"
+        "src/shared/personalization/profileSuggestions.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/roleSuggestions.ts"
+        "src/features/personalization/shared/personalization/profileSuggestions.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Spoken personalization",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "discoveredVariables",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Service, location, discount and booking link reach the spoken variables.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::the spoken variables carry the discount, the booking link and the business facts into the speech tools"
+      ],
+      "entryPoint": [
+        "discoveredVariables"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-26",
@@ -5559,23 +5718,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/videoIdeas.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/videoIdeas.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Products fill the photo slots in the order chosen.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo"
+      ],
+      "entryPoint": [
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-32",
@@ -5584,23 +5751,31 @@
       "category": "Automatic Video Personalization",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/videoIdeas.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/videoIdeas.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan, applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Services fill the photo slots.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-07-33",
@@ -5684,23 +5859,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The best logo is assigned to the logo role.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "logo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-02",
@@ -5709,23 +5892,32 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Each product is assigned its own photo.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::choosing one product puts that product, its name and its photo on the video, and no other product",
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo"
+      ],
+      "entryPoint": [
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-03",
@@ -5734,23 +5926,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Each service is assigned its own photo.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-04",
@@ -5759,23 +5959,27 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/supabaseProjectPersistence.ts"
+        "src/shared/personalization/personalizationPlan.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Spokesperson",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "spokespersonCandidates",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A presenter photo is offered, never assigned without the customer choosing.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::offers the owner, the spokesperson and the team as people, never choosing one for the video"
+      ],
+      "entryPoint": [
+        "spokespersonCandidates"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-05",
@@ -5784,23 +5988,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/StockMediaPicker.tsx"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/StockMediaPicker.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A place photo is assigned to the background role.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "brand"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-06",
@@ -5834,23 +6046,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/webExport.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/webExport.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A place photo is assigned to the opening frame.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "firstFrame"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-08",
@@ -5859,23 +6079,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/roleSuggestions.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/roleSuggestions.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The logo is assigned to the closing frame.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "lastFrame"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-09",
@@ -5909,23 +6137,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/roleSuggestions.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/roleSuggestions.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Scene 1 and scene 2 get their own product photos.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo"
+      ],
+      "entryPoint": [
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-11",
@@ -5984,23 +6220,27 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/shared/personalization/personalizationPlan.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "rankLogos",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A transparent logo ranks first.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default"
+      ],
+      "entryPoint": [
+        "rankLogos"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-14",
@@ -6034,23 +6274,32 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A product with no photo of its own gets none, never another product's.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::a product with no photo of its own gets none, rather than another product's photo"
+      ],
+      "entryPoint": [
+        "relatedName",
+        "nothing-found"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-16",
@@ -6059,23 +6308,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Only the chosen services' photos are used.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-17",
@@ -6109,23 +6366,27 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationPlanPanel.tsx"
+        "src/shared/personalization/personalizationPlan.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationPlanPanel.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The product's other photos are offered as alternatives.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product\u2019s other photos as alternatives"
+      ],
+      "entryPoint": [
+        "alternatives"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-19",
@@ -6136,23 +6397,32 @@
         "recommended-asset-selection"
       ],
       "ohbSources": [
-        "src/shared/personalization/bulkApprovalsSync.ts"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/bulkApprovalsSync.ts"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Recommendations are ticked by default only when they have a source.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "selectedByDefault",
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-20",
@@ -6161,23 +6431,31 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Compatible fields are filled from approved facts.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "form"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-21",
@@ -6186,23 +6464,32 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/StockMediaPicker.tsx"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/StockMediaPicker.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "One action applies every ticked recommendation.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "applyDefaults",
+        "imported"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-08-22",
@@ -6211,23 +6498,33 @@
       "category": "Intelligent Asset Assignment",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/guided/PrepareFromWebsite.tsx"
       ],
-      "uiLocation": null,
-      "scraplingContribution": null,
+      "uiLocation": "Personalize, Prepare from the website",
+      "scraplingContribution": "Scrapling worker supplies the facts and photos",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "applyPlanItems",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "What the customer typed is not replaced by default, and undo restores everything.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::what the customer already chose is kept: a typed offer and call to action are not replaced by default",
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::undo puts every control back as it was, and removes the photos it added"
+      ],
+      "entryPoint": [
+        "callToAction",
+        "undo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the video's controls and unit-tested against a recording stand-in for them; the rendered preview and exported video of these states have not been compared yet.",
+      "lastVerifiedCommit": "4502950e"
     },
     {
       "id": "PM-09-01",

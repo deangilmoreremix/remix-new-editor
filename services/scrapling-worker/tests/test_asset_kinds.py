@@ -146,3 +146,12 @@ def test_when_there_are_more_pictures_than_the_limit_the_best_ones_are_kept_in_p
     best_dropped = max((a.quality_score + a.relevance_score for f, a in full.items() if f not in kept), default=0)
     assert worst_kept >= best_dropped - 1e-9
     assert kept == [f for f in full if f in kept]               # the order the page showed them in
+
+
+def test_a_specific_kind_in_the_file_name_beats_a_generic_word_in_the_caption():
+    c = ScraplingCrawler(CrawlConfig(per_domain_delay_ms=0, checkpoint_dir="/tmp/_t_kinds"))
+    assert c._classify_by_url(BASE + "/assets/storefront.jpg", "Our shop on River Rd", "") == "storefront"
+    assert c._classify_by_url(BASE + "/assets/owner.jpg", "Our shop owner at the catalog desk", "") == "team"
+    # A generic file name still takes its category from the caption, as before.
+    assert c._classify_by_url(BASE + "/assets/pic1.jpg", "Our shop on River Rd", "") == "product"
+    assert c._classify_by_url(BASE + "/assets/gallery-3.jpg", "Owner John", "") == "team"

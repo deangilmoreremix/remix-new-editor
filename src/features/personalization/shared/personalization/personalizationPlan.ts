@@ -164,9 +164,14 @@ export function rankLogos(assets: readonly DiscoveredAsset[]): DiscoveredAsset[]
     .map((x) => x.a)
 }
 
+/** The chosen items in the order the customer chose them (scene 1 is the first one picked), each once. */
 const pickByName = (list: readonly ProfileProduct[] | null | undefined, names: readonly string[]): ProfileProduct[] => {
-  const want = names.map(norm).filter(Boolean)
-  return (list ?? []).filter((p) => want.includes(norm(p.name)))
+  const out: ProfileProduct[] = []
+  for (const n of names.map(norm).filter(Boolean)) {
+    const hit = (list ?? []).find((p) => norm(p.name) === n)
+    if (hit && !out.includes(hit)) out.push(hit)
+  }
+  return out
 }
 
 function priceLine(p: ProfileProduct): string | undefined {
@@ -277,7 +282,7 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
       })
     }
   }
-  if (!clean(ctx.client.businessName) && clean(profile?.name)) fieldItem('brand.name', 'brand', 'Business name', 'businessName', profile?.name ?? '', profile?.about_source_url ?? undefined, 'Name published on the website.')
+  if (!clean(ctx.client.businessName) && clean(profile?.name)) fieldItem('brand.name', 'brand', 'Business name', 'businessName', profile?.name ?? '', profile?.about_source_url ?? (website || undefined), 'Name published on the website.')
   const fonts = clean(profile?.brand?.typography)
   const headingFont = clean(profile?.brand?.heading_font)
   const bodyFont = clean(profile?.brand?.body_font)

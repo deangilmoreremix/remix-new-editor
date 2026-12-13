@@ -103,3 +103,16 @@ def test_a_trade_type_with_only_a_name_is_still_read_as_the_business():
     p = extract_business_profile({URL: html}, URL)
     assert (p.name, p.category) == ("Acme Plumbing", "Plumber")
     assert p.brand.slogan == "We fix it right"
+
+
+def test_the_pages_own_summary_is_the_description_before_whatever_paragraph_comes_first():
+    html = ('<html><head><meta name="description" content="Family plumbers serving Tampa since 1998."></head><body>'
+            '<p>Spring special: 20% off drain cleaning with code SPRING20, new customers only. Limited time offer today.</p></body></html>')
+    p = extract_business_profile({"https://x.test/": html}, "https://x.test/")
+    assert p.about_text == "Family plumbers serving Tampa since 1998." and p.about_source_url == "https://x.test/"
+
+
+def test_without_a_summary_the_first_paragraphs_are_the_description_as_before():
+    html = "<html><body><p>We are a family run plumbing company serving the whole of the city and the surrounding towns.</p></body></html>"
+    p = extract_business_profile({"https://x.test/": html}, "https://x.test/")
+    assert p.about_text.startswith("We are a family run plumbing company")

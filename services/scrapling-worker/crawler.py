@@ -1057,10 +1057,17 @@ class ScraplingCrawler:
             (("project", "gallery", "portfolio", "completed", "before", "after"), "completed_work"),
             (("person", "headshot", "portrait", "face", "avatar"), "person"),
         ]
-        for keywords, category in rules:
-            if any(k in text for k in keywords):
-                return category
-        return "brand"
+        found = next((category for keywords, category in rules if any(k in text for k in keywords)), "brand")
+        if found in ("product", "service", "completed_work"):
+            # A generic word in the caption ("shop", "item", "gallery") must not outrank a specific kind the file's own name states:
+            # storefront.jpg captioned "Our shop on River Rd" is the storefront.
+            name = url.rsplit("/", 1)[-1].lower()
+            own = set(re.findall(r"[a-z0-9\u00e7]+", name))
+            own |= {w[:-1] for w in own if w.endswith("s") and len(w) > 3}
+            for keywords, category in rules:
+                if category in ("storefront", "office", "team", "person", "branded_vehicle", "logo") and any(k in own for k in keywords):
+                    return category
+        return found
 
     # ── Business profile (combined research) ───────────────────────────────
 

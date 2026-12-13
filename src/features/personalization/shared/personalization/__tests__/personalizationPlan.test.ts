@@ -452,3 +452,16 @@ describe('buildPlan: published events and questions', () => {
     expect(plan.some((i) => i.id.startsWith('event.') || i.id === 'script.faq')).toBe(false)
   })
 })
+
+describe('buildPlan: the order the customer chose', () => {
+  it('puts the product picked first in scene 1, even when the site lists it later', () => {
+    const plan = buildPlan(ctx({ selection: { products: ['Black tea', 'Green tea'], services: [] } }))
+    expect(byId(plan, 'products.scene1')).toMatchObject({ proposed: 'Black tea', assetId: 'b1' })
+    expect(byId(plan, 'products.scene2')).toMatchObject({ proposed: 'Green tea', assetId: 'g1' })
+    expect(byId(plan, 'products.names')).toMatchObject({ proposed: 'Black tea, Green tea' })
+  })
+  it('counts a name picked twice once', () => {
+    const plan = buildPlan(ctx({ selection: { products: ['Green tea', 'green tea'], services: [] } }))
+    expect(byId(plan, 'products.scene2')).toBeUndefined()
+  })
+})
