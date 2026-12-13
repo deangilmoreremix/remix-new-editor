@@ -9,6 +9,7 @@
  *  - Every item keeps its own source_url and method. Nothing is rewritten, so nothing can be fabricated here.
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
+import { hostOf } from './savedProfile'
 
 type Obj = Record<string, unknown>
 const norm = (v: unknown): string => String(v ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
@@ -79,4 +80,21 @@ export function mergeProfiles(
     out.brand = b
   }
   return out as BeamBusinessProfile
+}
+
+/**
+ * What a finished discovery run becomes when this website was already researched in this session (an earlier run, another
+ * category choice, or the saved profile that was opened). The new run wins on any value it has; whatever it did not reach
+ * is kept from before, so running again with a different choice of categories adds to the profile instead of replacing it.
+ * A different website never mixes: the new profile is used as is.
+ */
+export function combineSameSite(
+  previous: BeamBusinessProfile | null | undefined,
+  fresh: BeamBusinessProfile | null | undefined,
+): BeamBusinessProfile | null {
+  if (!fresh) return null // a run that found no profile clears it, as before: it cannot be known which site the earlier one was for
+  if (!previous) return fresh
+  const a = hostOf(previous.website)
+  const b = hostOf(fresh.website)
+  return a && a === b ? mergeProfiles(fresh, previous) : fresh
 }
