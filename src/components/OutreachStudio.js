@@ -3974,8 +3974,7 @@ export function OutreachStudio() {
     pushCardHandle?.destroy?.(); pushCardHandle = null;
     syncHostLine();
     renderStepper();
-    // Like Sendspark, the editor and the videos page have no hero banner: the page itself is the header.
-    banner.hidden = true;
+    // The studio banner stays visible like every other studio's; full screen hides it (global.css) with the top bar and side menu.
     stepper.classList.add('pt-4');
     inner.replaceChildren();
     const elsewhere = !guard.active();

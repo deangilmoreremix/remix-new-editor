@@ -151,6 +151,11 @@ describe('studio banner width and coverage', () => {
     }
   });
 
+  it('Video Outreach never hides its banner (full screen hides it, like the other studios)', () => {
+    const src = fs.readFileSync('src/components/OutreachStudio.js', 'utf-8');
+    expect(src).not.toMatch(/banner\.hidden\s*=\s*true/);
+  });
+
   it('Photo Studio, Find My Brand, Lead Finder, Motion Director and Outreach have a banner', () => {
     const expected = { PhotoStudioPage: "createStudioHeader('photo-studio'", FindMyBrandPage: "createStudioHeader('find-my-brand'", LeadFinderStudio: "createStudioHeader('leadfinder'", MotionDirectorPage: "createEditorBanner('motion-director'", OutreachStudio: "createEditorBanner('outreach'" };
     for (const [f, call] of Object.entries(expected)) {
