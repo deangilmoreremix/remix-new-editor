@@ -1,5 +1,6 @@
 'use client'
 
+import { useMixLimiter } from './useMixLimiter'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Player, Thumbnail } from '@remotion/player'
 import type { PlayerRef } from '@remotion/player'
@@ -554,7 +555,8 @@ export function PersonalizationPlayer(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hideTransport, mirror?.publish, pictureCss, viewKey])
   const shownOverride = viewerOverride ?? mirroredOverride
-  const playerInputProps = (shownOverride ? { ...inputProps, viewerOverride: shownOverride } : inputProps) as unknown as Record<string, unknown>
+  const mixedInputProps = useMixLimiter(inputProps)
+  const playerInputProps = (shownOverride ? { ...mixedInputProps, viewerOverride: shownOverride } : mixedInputProps) as unknown as Record<string, unknown>
 
   const errorBanner = mediaFailure ? (
     <div

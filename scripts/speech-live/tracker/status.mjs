@@ -77,6 +77,12 @@ set('AUD', 'Automatic music restoration', IV, { ev: 'music band -27.3 dB before,
 set('AUD', 'Ducking in the exported audio', IV, { ev: 'same file' });
 for (const l of ['Ducking attack', 'Ducking release', 'Ducking depth', 'Ducking UI controls'])
   set('AUD', l, CN, { src: 'guided/AudioPanel.tsx', ui: 'Audio mix > ducking', tests: 'audioPanel.test.tsx', rem: 'Controls write the settings (unit-tested); exported only with default values.' });
+const AM = 'docs/evidence/smart-speech/audio-mix/';
+set('AUD', 'Loudness normalization', IV, { src: 'localAI/audio/loudness.ts, guided/TrackLevel.tsx', ui: 'Audio mix > Normalize to -16 LUFS (speech)', tests: 'loudness.test.ts (vs ffmpeg ebur128), trackLevel.test.tsx', ev: AM + 'measurements.json: real Supertonic narration -21.3 LUFS / -6.9 dBTP -> -16.2 LUFS / -1.7 dBTP in the exported MP4 (ffmpeg ebur128)', rem: 'The panel button itself was not clicked in a browser; the harness ran the same measure and plan functions.' });
+set('AUD', 'Limiting', IV, { src: 'localAI/audio/mixLimiter.ts, mixPlan.ts, webExport.ts, preview/useMixLimiter.ts', tests: 'mixLimiter.test.ts', ev: AM + 'README.txt: unlimited sum +4.23 dBFS (ffmpeg amix) -> exported MP4 peak -1.4 dBTP, 0 full-scale samples', rem: 'Per-frame (33 ms) gain, not sample-accurate.' });
+set('AUD', 'Ducking attack', IV, { ev: AM + 'ducking-music-bands.txt: attack 0.1 s, release 0.4 s (not the defaults) exported and measured', rem: 'Values set in code; the panel fields were not typed into in a browser.' });
+set('AUD', 'Ducking release', IV, { ev: AM + 'ducking-music-bands.txt: music -10.5 dB during speech, restored in the pause and after' });
+set('AUD', 'Ducking depth', CN, { src: 'guided/AudioPanel.tsx', tests: 'audioPanel.test.tsx', rem: 'Exported and measured only at the default depth 0.7 (-10.5 dB).' });
 for (const l of ['Trimming', 'Clip movement', 'Fade-in', 'Fade-out', 'Volume', 'Solo', 'Mute', 'Multiple tracks'])
   set('AUD', l, EX, { src: 'guided/AudioPanel.tsx', tests: 'audioPanel.test.tsx', ev: 'existing panel tests pass' });
 for (const l of ['Silence detection', 'Clipping detection', 'Peak detection'])

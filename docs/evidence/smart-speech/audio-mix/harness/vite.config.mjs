@@ -1,0 +1,1 @@
+export default { root: '/tmp/claude-0/s/371114032132/scratchpad/ms', server: { port: 5701, strictPort: true, fs: { strict: false } }, worker: { format: 'es' }, optimizeDeps: { exclude: ['onnxruntime-web'] }, esbuild: { jsx: 'automatic' }, resolve: { preserveSymlinks: false } }

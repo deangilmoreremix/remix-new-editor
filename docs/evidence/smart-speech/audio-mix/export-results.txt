@@ -1,0 +1,8 @@
+before: before {"ms":24864,"size":5078418,"mixLimiter":{"peakBeforeDb":-6.440018690307532,"peakAfterDb":-6.440018690307532,"maxReductionDb":0,"limitedFrames":0,}}
+after: after {"ms":22301,"size":5079325,"mixLimiter":{"peakBeforeDb":-1.7547650465313558,"peakAfterDb":-1.7547650465313558,"maxReductionDb":0,"limitedFrames":0,}}
+afterNoDuck: afterNoDuck {"ms":24075,"size":5076474,"mixLimiter":{"peakBeforeDb":-1.700515310077084,"peakAfterDb":-1.700515310077084,"maxReductionDb":0,"limitedFrames":0,}}
+narrBefore: narrBefore {"ms":29707,"size":5015837,"mixLimiter":{"peakBeforeDb":-6.850481552832308,"peakAfterDb":-6.850481552832308,"maxReductionDb":0,"limitedFrames":0,}}
+narrAfter: narrAfter {"ms":27257,"size":5011199,"mixLimiter":{"peakBeforeDb":-1.6204815528323073,"peakAfterDb":-1.6204815528323073,"maxReductionDb":0,"limitedFrames":0,}}
+musicOnly: musicOnly {"ms":34029,"size":5083711,"mixLimiter":{"peakBeforeDb":-16.11203346369345,"peakAfterDb":-16.11203346369345,"maxReductionDb":0,"limitedFrames":0,}}
+musicDuckOnly: musicDuckOnly {"ms":28697,"size":5078387,"mixLimiter":{"peakBeforeDb":-16.15245159487033,"peakAfterDb":-16.15245159487033,"maxReductionDb":0,"limitedFrames":0,}}
+hot: hot {"ms":32708,"size":5080007,"mixLimiter":{"peakBeforeDb":4.240074164296596,"peakAfterDb":-1.4999999999999987,"maxReductionDb":5.740074164296596,"limitedFrames":70,}}
