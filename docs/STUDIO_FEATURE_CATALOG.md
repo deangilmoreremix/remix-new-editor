@@ -985,7 +985,7 @@ Multi-track timeline for editing and rendering your videos, with built-in AI too
 | Narration level, loudness readouts and the mix limiter (Audio mix panel) | In the Audio mix panel of the personalized video editor every track has a Narration level (Track level for music) slider from -24 to +24 dB on top of its volume, with a Reset button. 'Normalize to -16 LUFS (speech)' appears for voiceovers: it measures the cli… |
 | Smart Speech: Worker voices (Chatterbox and Qwen3-TTS, paid, off by default) | Chatterbox and Qwen3-TTS cannot run in a browser, so they run on a GPU worker you deploy to your own Beam account (steps in backend/beam/speech_worker/README.md). In the Smart Speech window press Worker voices (off), paste the worker URL for each engine and t… |
 | Analyze video (scenes, on-screen text, speech, narration lines) | In the Personalize window, on the step where you choose the video, the Analyze video panel reads the chosen video on your device in a background worker: the scenes (start, length, a picture and how sure the cut is), and the sound level. Three readers are opti… |
-| Free local video dubbing (Personalization Modal, Spoken personalization) | In the Personalization Modal, open Spoken personalization and then Dub into other languages (free, in your browser). It uses the video chosen in the project or a video file you pick. Tick the box that lists the one-time downloads and their sizes (Whisper spee… |
+| Quality check | The tick button in the Overlays lane toolbar (next to Smart Speech) opens the Quality check. It does not assume anything: it loads each audio, picture and video file the timeline uses, decodes the narration to measure its level, and compares the narration cli… |
 
 ### Video Analytics & Retarget
 
