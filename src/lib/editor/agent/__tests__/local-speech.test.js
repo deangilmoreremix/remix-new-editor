@@ -243,6 +243,17 @@ describe('Smart Speech quality check in the window', () => {
     expect(qa.querySelector('[data-qa-id="silent"]')?.className).toMatch(/is-fail/);
     expect(qa.querySelector('[data-qa-id="say-firstName"]')?.textContent).toMatch(/Sarah/);
   });
+  it('keeps the player visible after Preview finishes (the redraw must not hide it again)', async () => {
+    const m = open(async () => ({ samples: Float32Array.from({ length: 16000 }, (_, i) => 0.3 * Math.sin(i / 9)), sampleRate: 16000 }), [], 'Hi Sarah, welcome');
+    m.el.querySelector('[data-act="preview"]').click();
+    await wait(() => m.el.querySelector('[data-qa]'));
+    const el = m.el.querySelector('audio.speech-modal__audio');
+    expect(el.hidden).toBe(false);
+    expect(el.getAttribute('src')).toBe('blob:q');
+    const ta = m.el.querySelector('[data-k="text"]'); ta.value = 'Something else'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    m.el.querySelector('[data-provider="head"]').click();
+    expect(m.el.querySelector('audio.speech-modal__audio').hidden).toBe(true); // a changed setting hides the stale clip
+  });
   it('holds a line with a failed check until Add is pressed again, and adds good audio straight away', async () => {
     const bad = []; const m = open(async () => ({ samples: new Float32Array(16000), sampleRate: 16000 }), bad, 'Hi Sarah, welcome');
     m.el.querySelector('[data-act="add"]').click();

@@ -123,7 +123,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${services.getTarget?.()?.canExtend ? `<label class="speech-modal__field"><span>If the line is longer than the video</span>
             <select data-k="allowExtend">${[[0, 'Speed it up a little, never extend the video'], [2, 'Allow the video to run up to 2 s longer'], [5, 'Allow the video to run up to 5 s longer'], [10, 'Allow the video to run up to 10 s longer']].map(([v, t]) => `<option value="${v}"${Number(ui.allowExtend) === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
           ${keyMissing() ? `<p class="speech-modal__key">Add your ${KEY_NAME[d.provider]} key in <strong>Settings → API keys</strong> to use ${PROVIDER_LABEL[d.provider]} voices.</p>` : ''}
-          <audio class="speech-modal__audio" controls hidden></audio>
+          <audio class="speech-modal__audio" controls ${ui.previewUrl && last?.url === ui.previewUrl && last.key === previewKey() ? `src="${esc(ui.previewUrl)}"` : 'hidden'}></audio>
         </div>
         <aside class="speech-modal__voice" aria-label="Voice">
           <div class="speech-modal__carousel">
@@ -303,6 +303,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
 
   const setErrors = (list) => { ui.errors = list; const ul = backdrop.querySelector('.speech-modal__errors'); if (ul) ul.innerHTML = list.map((e) => `<li>${esc(e)}</li>`).join(''); };
 
+  // The request the Preview player was made from; once a setting changes the old clip is no longer shown.
+  function previewKey() { try { return JSON.stringify(speechRequest(d, previewLine(d, services.resolveTokens))); } catch { return null; } }
   async function ensureAudio(forTimeline) {
     const errors = validateSpeech(d);
     if (errors.length) { setErrors(errors); return null; }
@@ -493,6 +495,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       if (!audio || closed) return; // closed mid-generation: don't touch the timeline
       if (act === 'preview') {
         const el = backdrop.querySelector('.speech-modal__audio');
+        ui.previewUrl = audio.url; // kept in the markup so the player survives the redraw below
         if (el) { el.hidden = false; el.src = audio.url; Promise.resolve(el.play?.()).catch(() => {}); }
         // A voice that times itself (HeadTTS) has real timing already; others are measured only when the clip is added.
         const own = nativeTimingFor(audio.url) ? await buildTtsTiming({ url: audio.url, script: previewLine(d, services.resolveTokens) }) : null;
