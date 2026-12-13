@@ -475,7 +475,7 @@
         "name": "Library",
         "route": "library",
         "shortDescription": "Everything you generated and uploaded, in one place.",
-        "features": 7,
+        "features": 8,
         "thumbnail": "/guides/library/overview.webp"
       },
       {

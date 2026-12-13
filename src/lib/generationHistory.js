@@ -9,8 +9,8 @@
  */
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
-import { saveToAccount, listAccount, deleteFromAccount, ensureBrowserOwner, releaseBrowser, queueUnsent, readUnsent, dropUnsent,
-  sendPending, readBrowserHistory, toRow, HISTORY_OWNER_KEY } from './accountHistory.js';
+import { saveToAccount, listAccount, deleteFromAccount, ensureBrowserOwner, releaseBrowser, queueUnsent, readUnsent, dropUnsent, queueThumbSwap, dropThumbSwap, readThumbSwaps,
+  sendPending, readBrowserHistory, toRow, HISTORY_OWNER_KEY, httpsUrl, replaceThumbnailInAccount, setThumbnailInBrowser } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -243,6 +243,51 @@ export function deleteGeneration(url, type) {
 }
 
 /**
+ * Puts a thumbnail on a result that already exists: in this browser's copy and, signed in, in the account's history,
+ * so the Library, the Video Pages picker and every other browser show it. `thumbnailUrl` must be a hosted https image
+ * (a local data: picture cannot be kept for the account); pass null to go back to the result's own picture.
+ *
+ * @param {string} url            The result's output URL (its identity in the history)
+ * @param {string|null} thumbnailUrl
+ * @param {object|null} [item]    The result as the Library lists it. A result only the server lists has no stored copy
+ *   to change, so it is saved with the thumbnail (browser and, signed in, account) instead of the change being lost.
+ * @returns {Promise<{ thumbnail_url: string, account: 'updated'|'saved'|'queued'|'missing'|'unavailable'|'failed' }>}
+ *   `account` says where it was kept beyond this browser: 'updated' (in the account), 'saved' (a result with no stored
+ *   copy was saved with it), 'queued' (the account swap was interrupted; the result waits in the retry queue and goes
+ *   back up with the thumbnail), 'missing' (the account has no row yet, so it goes up with the result), 'unavailable'
+ *   (signed out), 'failed' (the account could not be reached; the browser copy is changed).
+ */
+export async function setGenerationThumbnail(url, thumbnailUrl, item = null) {
+  if (!url) throw new Error('Choose a saved result first.');
+  const hosted = thumbnailUrl == null ? null : httpsUrl(thumbnailUrl);
+  if (thumbnailUrl != null && !hosted) throw new Error('Only a hosted (https) image can be saved as a thumbnail.');
+  const ownerId = accountId();
+  const store = localStore();
+  const changed = store ? setThumbnailInBrowser(store, ownerId, url, hosted) : 0;
+  const shown = hosted || url;
+  // A result that only the server lists has no stored copy here yet: save it with its thumbnail, so the thumbnail
+  // survives a reload instead of living only in the open page.
+  const keepCopy = () => {
+    if (!hosted || changed > 0 || !item || item.url !== url) return false;
+    const type = item.type === 'video' || item.type === 'audio' ? item.type : 'image';
+    return !!saveGeneration({ ...item, type, studio: item.studio || (type === 'video' ? 'video' : 'image'), thumbnail_url: hosted });
+  };
+  if (!ownerId) { keepCopy(); return { thumbnail_url: shown, account: 'unavailable' }; }
+  try {
+    const outcome = await withAccount((client) => replaceThumbnailInAccount(client, ownerId, url, hosted, store));
+    dropThumbSwap(store, ownerId, url);
+    if (outcome === 'missing' && keepCopy()) return { thumbnail_url: shown, account: 'saved' };
+    return { thumbnail_url: shown, account: outcome };
+  } catch {
+    keepCopy();
+    // The account did not take it. Remember the change, so the next load tries again instead of showing the
+    // account's unchanged row and losing it.
+    queueThumbSwap(store, ownerId, url, hosted);
+    return { thumbnail_url: shown, account: 'failed' };
+  }
+}
+
+/**
  * Asks the user to confirm, then deletes a generation everywhere it is stored.
  * Returns true when the caller should drop the entry from its own list.
  */
@@ -289,7 +334,10 @@ export async function loadGenerationHistory() {
     // first-sign-in upload of this browser's copy hasn't gone through yet, show that whole copy.
     const browser = browserCopy();
     const extra = allSent ? browser.filter((h) => !toRow(h)) : browser;
-    return newestFirst([...listed, ...waiting, ...extra]);
+    // A thumbnail change the account has not taken yet still shows (and is retried by sendPending above).
+    const swaps = new Map(readThumbSwaps(store, ownerId).map((w) => [w.url, w.thumbnail_url]));
+    const shown = swaps.size ? listed.map((h) => (swaps.has(h.url) ? { ...h, thumbnail_url: swaps.get(h.url) || h.url } : h)) : listed;
+    return newestFirst([...shown, ...waiting, ...extra]);
   } catch {
     // Offline: this browser's copy plus results still waiting to upload (they may be all that's left after a switch).
     return accountId() === ownerId
