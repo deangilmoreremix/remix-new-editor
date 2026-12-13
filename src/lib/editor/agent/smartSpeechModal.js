@@ -12,6 +12,7 @@
  * Runs on the user's own MuAPI / OpenAI keys (BYOK); the logic lives in
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
+import { buildTtsTiming } from './speechTiming.js';
 import {
   SPEECH_PROVIDERS, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
@@ -82,7 +83,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           <label class="speech-modal__field"><span>Voice</span>
             <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
           ${p.languages ? `<label class="speech-modal__field"><span>Language</span>
-            <select data-k="language">${p.languages.map(([c, name]) => `<option value="${esc(c)}"${c === d.language ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>` : ''}
+            <select data-k="language">${p.languages.map(([c, name]) => `<option value="${esc(c)}"${c === d.language ? ' selected' : ''}>${esc(c.toUpperCase())} · ${esc(name)}</option>`).join('')}</select></label>` : ''}
           <div class="speech-modal__sliders">
             <label class="speech-modal__field"><span>Speed <output data-out="speed">${Number(d.speed).toFixed(2)}×</output></span>
               <input type="range" data-k="speed" min="${p.speed[0]}" max="${p.speed[1]}" step="0.05" value="${d.speed}"/></label>
@@ -111,7 +112,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           <div class="speech-modal__carousel">
             <button type="button" class="speech-modal__arrow" data-step="-1" aria-label="Previous voice">◀</button>
             <div class="speech-modal__card">
-              <span class="speech-modal__avatar" style="--h:${hue(v.id)}">${esc(initials(v.name))}</span>
+              <span class="speech-modal__avatar" style="--h:${hue(v.id)}">${esc(initials(v.name))}${p.languages ? `<span class="speech-modal__lang-badge" title="Spoken language">${esc(String(d.language).toUpperCase())}</span>` : ''}</span>
               <strong class="speech-modal__voice-name">${esc(v.name)}</strong>
               <span class="speech-modal__voice-desc">${esc(v.desc)}</span>
               <span class="speech-modal__voice-meta">${esc(PROVIDER_LABEL[d.provider])} · ${idx + 1} of ${voices().length}</span>
@@ -405,6 +406,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       } else {
         const tts = ttsMeta(d);
         const label = tts.personalized ? tts.fallback : tts.text;
+        const timing = await buildTtsTiming({ url: audio.url, script: label, language: tts.language || 'en' });
+        if (closed) return;
+        if (timing) tts.timing = timing;
         services.add?.({ url: audio.url, duration: audio.duration, tts, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
         close();
       }

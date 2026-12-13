@@ -152,6 +152,8 @@ describe('Multilingual voice provider (Smart Speech)', () => {
     sel.value = 'es';
     sel.dispatchEvent(new Event('change', { bubbles: true }));
     expect(m.draft.language).toBe('es');
+    expect(m.el.querySelector('.speech-modal__lang-badge').textContent).toBe('ES');
+    expect(m.el.querySelector('[data-k="language"] option[value="ja"]').textContent).toBe('JA · Japanese');
     m.close();
   });
 
