@@ -7,6 +7,8 @@ import { renderProject, type DrawableImage } from './render';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
 import { ensureTemplateFonts, templateFontsLoaded } from './personalized/templateFonts';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
+import { downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
+import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
 import {
   CATEGORIES, SAMPLE_DATA, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
@@ -18,6 +20,9 @@ const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
   { key: 'photo', label: 'Business photo', tip: 'photo' }, { key: 'contactPhotoUrl', label: 'Contact photo', tip: 'contactPhoto' },
 ];
+
+/** Which kind of found picture usually belongs in each slot, so the likely choice is highlighted. */
+const SLOT_SUGGEST: Record<PicKey, PictureSlot['suggestFor']> = { screenshotUrl: ['reference', 'other'], logoUrl: ['logo'], photo: ['product'], presenterUrl: [], contactPhotoUrl: [] };
 
 export interface PersonalizePanelProps {
   width: number;
@@ -149,6 +154,28 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
   };
 
+  /**
+   * Brings a found picture (a website image or one from the asset library) into a slot. It must be safe to export: a picture
+   * the browser can read is used as it is; one the site will not share with the browser comes through the app's own
+   * download route (the same one the Personalization Modal uses, which refuses private addresses) as a copy.
+   */
+  const useFoundPicture = async (url: string, key: PicKey) => {
+    const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? 'picture';
+    let src = url;
+    let img: Awaited<ReturnType<typeof loadImage>>;
+    try {
+      img = await loadImage(url);
+    } catch {
+      const out = await downloadImagesForImport([url]);
+      const copy = out.results.find((r) => r.ok !== false && r.dataUrl)?.dataUrl;
+      if (!copy) throw new Error(`That picture could not be brought in as the ${label} (the site may not share it). Upload it instead.`);
+      src = copy;
+      img = await loadImage(copy);
+    }
+    const s = naturalSize(img);
+    setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
+  };
+
   /** Text is fitted with the template's own fonts, so wait for them if they are still loading. */
   const applyId = useRef(0);
   const pendingApply = useRef(false);
@@ -236,6 +263,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         </label><span className="absolute right-0 top-0"><Hint tip={TIPS.brandColor} /></span></div>
         {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
       </div>
+      <WebsitePictures website={form.website} slots={PIC_FIELDS.map((f) => ({ key: f.key, label: f.label, filled: !!pics[f.key], suggestFor: SLOT_SUGGEST[f.key] }))} onUse={(url, key) => useFoundPicture(url, key as PicKey)} />
       <div className="flex flex-wrap gap-1.5">
         <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${fontFamily ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
           <Upload size={11} />{fontFamily ? 'Brand font ✓' : 'Brand font'}

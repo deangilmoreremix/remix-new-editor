@@ -1,0 +1,165 @@
+/**
+ * Finds a business's own pictures on its website, for the designer's "Find pictures" section.
+ *
+ * It uses the discovery function the Personalization Hub already uses (`personalization-discovery`): same endpoint, same
+ * statuses, signed-in only. The server does the fetching (it is the part that guards against requests to private
+ * addresses); this file only starts the job, polls it and tidies the answer. Nothing here spends credits.
+ *
+ * A fresh session token is read for every request: a discovery job can outlive a short-lived token, so one token
+ * reused for the whole job would be refused part-way through.
+ */
+
+export const DISCOVERY_ENDPOINT = '/.netlify/functions/personalization-discovery';
+export const SIGN_IN_MESSAGE = 'Sign in to find pictures from a website.';
+export const EXPIRED_MESSAGE = 'Your session expired. Sign in again, then search again.';
+
+export type PictureKind = 'logo' | 'product' | 'reference' | 'other';
+export interface FoundPicture { url: string; kind: PictureKind }
+
+/** The most pictures kept from one search, so the grid stays usable. */
+export const MAX_PICTURES = 60;
+
+const BUCKETS: ReadonlyArray<readonly [string, PictureKind]> = [['logos', 'logo'], ['products', 'product'], ['brandReferences', 'reference'], ['urls', 'other']];
+const TERMINAL = new Set(['done', 'completed', 'complete', 'failed', 'cancelled', 'unknown']);
+
+export class DiscoveryError extends Error {
+  constructor(message: string) { super(message); this.name = 'DiscoveryError'; }
+}
+
+export interface DiscoveryDeps {
+  fetchImpl?: typeof fetch;
+  /** The signed-in session token, or null when nobody is signed in. */
+  getToken?: () => Promise<string | null>;
+  sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
+  pollMs?: number;
+  timeoutMs?: number;
+}
+
+/** A website address typed by a person: add https:// when missing and refuse anything that is not a web address. */
+export function normalizeSiteUrl(raw: string): string | null {
+  const text = (raw || '').trim();
+  if (!text || /\s/.test(text)) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`;
+  try {
+    const url = new URL(withScheme);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    if (url.username || url.password) return null;
+    if (!url.hostname.includes('.')) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+async function defaultToken(): Promise<string | null> {
+  // @ts-expect-error plain JS module
+  const m = await import('../../../../../../../lib/personalizationAuth.js');
+  return (await m.getPersonalizationAccessToken()) || null;
+}
+
+/** Flattens the job's `found` buckets into one list of pictures: each address once, a logo staying a logo. */
+export function picturesFromFound(found: unknown): FoundPicture[] {
+  const source = found && typeof found === 'object' ? (found as Record<string, unknown>) : {};
+  const seen = new Set<string>();
+  const out: FoundPicture[] = [];
+  for (const [key, kind] of BUCKETS) {
+    const list = Array.isArray(source[key]) ? (source[key] as unknown[]) : [];
+    for (const item of list) {
+      if (typeof item !== 'string') continue;
+      const url = item.trim();
+      if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+      seen.add(url);
+      out.push({ url, kind });
+      if (out.length >= MAX_PICTURES) return out;
+    }
+  }
+  return out;
+}
+
+function messageFrom(body: unknown, fallback: string): string {
+  const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  const text = typeof b.error === 'string' ? b.error : typeof b.message === 'string' ? b.message : '';
+  return text ? text.slice(0, 200) : fallback;
+}
+
+/**
+ * Starts a discovery job for `siteUrl` and waits for it. Resolves with the pictures found (possibly none).
+ * Rejects with a DiscoveryError whose message is fit to show. Aborting cancels the job on the server, best effort.
+ */
+export async function discoverWebsitePictures(
+  siteUrl: string,
+  options: { signal?: AbortSignal; onStatus?: (message: string) => void } & DiscoveryDeps = {},
+): Promise<FoundPicture[]> {
+  const doFetch = options.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  const getToken = options.getToken ?? defaultToken;
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const now = options.now ?? Date.now;
+  const pollMs = options.pollMs ?? 1200;
+  const deadline = now() + (options.timeoutMs ?? 150_000);
+  const { signal, onStatus } = options;
+
+  const url = normalizeSiteUrl(siteUrl);
+  if (!url) throw new DiscoveryError('Enter the business website, like nairdental.com.');
+
+  const headers = async (): Promise<Record<string, string> | null> => {
+    let token: string | null = null;
+    try { token = await getToken(); } catch { token = null; }
+    return token ? { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` } : null;
+  };
+
+  const first = await headers();
+  if (!first) throw new DiscoveryError(SIGN_IN_MESSAGE);
+
+  onStatus?.(`Looking at ${new URL(url).hostname}…`);
+  let start: Response;
+  try {
+    start = await doFetch(DISCOVERY_ENDPOINT, { method: 'POST', headers: first, body: JSON.stringify({ url }), signal });
+  } catch (e) {
+    if (signal?.aborted) throw new DiscoveryError('Search cancelled.');
+    throw new DiscoveryError('The search service could not be reached. Try again in a moment.');
+  }
+  const started = await start.json().catch(() => null) as { jobId?: string } | null;
+  if (start.status === 401) throw new DiscoveryError(EXPIRED_MESSAGE);
+  if (!start.ok || !started?.jobId) throw new DiscoveryError(messageFrom(started, 'That website could not be searched.'));
+  const jobId = started.jobId;
+  const jobUrl = `${DISCOVERY_ENDPOINT}?jobId=${encodeURIComponent(jobId)}`;
+
+  const cancel = async () => {
+    const h = await headers();
+    if (!h) return;
+    try { await doFetch(jobUrl, { method: 'DELETE', headers: h }); } catch { /* the engine clears abandoned jobs itself */ }
+  };
+
+  let polls = 0;
+  for (;;) {
+    if (signal?.aborted) { await cancel(); throw new DiscoveryError('Search cancelled.'); }
+    if (now() > deadline) { await cancel(); throw new DiscoveryError('The search took too long. The site may be slow: try again.'); }
+    await sleep(polls === 0 ? 400 : pollMs);
+    polls += 1;
+    const h = await headers();
+    if (!h) throw new DiscoveryError(SIGN_IN_MESSAGE);
+    let res: Response;
+    try {
+      res = await doFetch(jobUrl, { headers: h, signal });
+    } catch {
+      if (signal?.aborted) { await cancel(); throw new DiscoveryError('Search cancelled.'); }
+      continue; // a passing network hiccup: keep polling until the deadline
+    }
+    if (res.status === 401) throw new DiscoveryError(EXPIRED_MESSAGE);
+    const body = await res.json().catch(() => null) as { status?: string; found?: unknown; errors?: unknown } | null;
+    if (!res.ok || !body) throw new DiscoveryError(messageFrom(body, 'The search stopped unexpectedly.'));
+    const status = String(body.status || '');
+    if (!TERMINAL.has(status)) { onStatus?.(`Searching… ${polls}`); continue; }
+    const pictures = picturesFromFound(body.found);
+    // The engine can report `failed` after collecting some pictures (one sitemap not loading, for example): keep what it found.
+    if (pictures.length) return pictures;
+    if (status === 'cancelled') throw new DiscoveryError('Search cancelled.');
+    if (status === 'unknown') throw new DiscoveryError('The search was interrupted. Try again.');
+    if (status === 'failed') {
+      const first = Array.isArray(body.errors) && typeof body.errors[0] === 'string' ? body.errors[0] : '';
+      throw new DiscoveryError(first ? `Nothing could be found: ${first.slice(0, 140)}` : 'Nothing could be found on that website.');
+    }
+    return [];
+  }
+}
