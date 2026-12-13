@@ -1,0 +1,21 @@
+Sherpa-ONNX workstream: what was run (headless Chromium 1243, no WebGPU, not cross-origin isolated), 2026-12-13
+
+Runtime: k2-fsa Space web-assembly-vad-asr-sherpa-onnx-zh-zipformer-ctc @9d5fc71d (Apache-2.0), vendored in public/vendor/sherpa (12 MB; hashes in NOTICE.md).
+  Loads and runs with crossOriginIsolated=false and no SharedArrayBuffer (single thread): no COOP/COEP headers needed.
+  Also built the app's own bundler output (vite build of a small entry importing sherpaSpeech.js): the bundled classic worker ran VAD + whisper-tiny and returned the same text/segment times as dev.
+
+Findings that changed the code:
+  1. VAD segment starts are only right when audio is fed one 512-sample window at a time (feeding 10 s chunks gave start 9.67 s for speech that begins at 0.33 s; 2 s chunks 1.67 s; 512 samples 0.326 s). The worker feeds 512 samples per call.
+  2. The newer SenseVoice export (sense-voice-zh-en-ja-ko-yue-int8-2025-09-09) is a Cantonese-finetuned model: it tagged every language "yue" and turned Japanese into Chinese characters. Not used. The 2024-07-17 export is used and recognises zh, ja, ko, yue, en correctly (sherpa-asr-vad-lid-run.json).
+  3. Whisper in this build returns text and a language tag per VAD segment but no token times (enableTokenTimestamps=1 returned none). Word times therefore come from SenseVoice only (zh, yue, en, ja, ko).
+
+Real outputs: see sherpa-asr-vad-lid-run.json (VAD segments, whisper-tiny transcripts with similarity to the reference, SenseVoice 5-language transcripts with language tags and token times).
+  whisper-tiny 0.wav "After early nightfall, the yellow lamps would light up here in there the squalid quarter of the brothels." lang en
+  SenseVoice ja  "うちの中学は弁当制で持っていけない場合は五十円の学校販売のパンを買う。" lang ja, 35 token times
+  SenseVoice yue "呢几个字都表达唔到，我想讲嘅意思。" lang yue
+  Second-call speed once the recogniser is loaded: SenseVoice 0.8-1.3 s for 3-6 s clips (includes VAD); first call includes the 104/240 MB download.
+
+Piper -> sherpa timing (real app code path): Piper zh_CN-huayan-medium said "欢迎来到我们的店，今天所有的商品都打八折。" (3.85 s). SenseVoice heard "欢迎来到我们的店今天所有的商品都打8折。" (zh). alignNarration with sherpaWordTranscriber: source transcribed, 11/12 words matched (the number 八 vs 8 did not match and was interpolated), confidence 0.86.
+  Piper en_US-lessac-low "Welcome to our store. Everything is twenty percent off today." -> heard "Come to our store Everything is 20% off today.", transcribed, 6/10 matched, confidence 0.70 (numerals and "Welcome" not matched; their times are interpolated).
+
+Speech enhancement (k2-fsa/wasm-speech-enhancement-gtcrn, GTCRN 0.5 MB model, 13 MB separate wasm): RUNS in Chromium (6.6 s of audio in 0.85 s, 16 kHz in/out). Quick check: 1.wav + white noise at amplitude 0.05: SNR against the clean file 0.49 dB -> 8.32 dB after denoising. Synthetic noise only. NOT vendored or wired (needs its own 13 MB wasm and a place in the UI that decides when to clean audio).
