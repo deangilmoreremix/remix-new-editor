@@ -76,13 +76,41 @@ browser, in the function and in the database).
 No customer key is ever configured here: each customer's key is saved through the `social-schedule` function with their
 explicit consent, and removed when they revoke and nothing is left in flight.
 
+## Calendar and queue (Smart Video Scheduler)
+
+The page (`src/components/SmartVideoScheduler.js`, with `src/components/scheduler/` and `src/lib/schedulerCalendar.js`) shows one
+item per **destination** in Month, Week, Day and Queue views, with platform / account / status filters, search, a time-zone
+picker and a detail panel. Every change goes through the `social-schedule` Edge Function and a database function that locks the
+row and re-checks its status, so the worker and the owner can never both act on the same destination (tested with 100
+destinations claimed while being rescheduled).
+
+| Action | Allowed from | Effect |
+| --- | --- | --- |
+| Drag / Reschedule | draft, scheduled, retry scheduled, authorization required | New time (>= 55 s, <= 91 days). Draft and authorization-required need an active key and count toward the 100-pending cap. |
+| Edit | same | Merges the platform's own fields into the stored payload (allow-listed, size-limited). |
+| Publish now | scheduled, retry scheduled, draft | Due immediately; the worker sends it on its next run. |
+| Copy to draft | any | New draft that shares the stored media by reference (200-draft cap). Never sent until scheduled. |
+| Cancel / delete | pending statuses and drafts | Releases the file once nothing else references it. |
+| Retry | failed with `rate_limited`, `provider_unavailable` or `insufficient_credits` and no request id | Due in one minute. Everything else is refused. |
+| Resolve unknown | outcome unknown | Owner confirms `published` (optional link) or `not_published`, which makes a draft with a new idempotency key. Never automatic. |
+
+Processing, submitted and published destinations cannot be changed. Stored files are previewed through 1-hour signed links
+issued per request to the owner only; the storage path is never sent to the browser.
+
+**Rollback of this migration** (only after moving or deleting any `draft` destinations):
+`drop function` the functions it creates (`reschedule_scheduled_target`, `update_scheduled_target`, `publish_scheduled_target_now`,
+`duplicate_scheduled_post`, `retry_failed_target`, `resolve_unknown_target`, `scheduled_media_in_use_elsewhere`,
+`scheduled_preview_paths`, `scheduler_target_projection`, `refresh_scheduled_post_time`), restore the previous
+`cancel_scheduled_targets`, `refresh_scheduled_post_status`, `claim_scheduled_media_to_sweep` and `scheduled_media_sweep_due` from
+`20261211130000`, and restore the targets status check without `draft`.
+
 ## Deploying and cutting over (production)
 
 The migration is safe to apply first: the new scheduler starts **paused**, the cron job is created **inactive**, and the old
 Netlify worker keeps working until step 7. Use the scripts in `supabase/cutover/`.
 
-1. Apply `20261211120000_social_scheduling_consolidation.sql` and `20261211130000_scheduled_media_durable.sql`
-   (the second creates the private `scheduled-media` bucket). Record `01_precheck.sql` output before and after.
+1. Apply `20261211120000_social_scheduling_consolidation.sql`, `20261211130000_scheduled_media_durable.sql` (creates the private
+   `scheduled-media` bucket) and `20261211140000_scheduler_queue_actions.sql` (queue actions and the `draft` status). Record `01_precheck.sql` output before and after.
 2. Recheck pending and in-flight posts (precheck sections 1–3). Take a backup / point-in-time-recovery marker.
 3. Deploy the Edge Functions `social-schedule` and `social-schedule-worker`.
 4. Set `SOCIAL_SCHEDULE_CRON_SECRET` (functions) and `social_schedule_cron_secret` (Vault), same value.

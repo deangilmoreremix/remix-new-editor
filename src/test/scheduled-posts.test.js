@@ -11,6 +11,8 @@ import {
   pollResultState,
   redact,
   validateCreateRequest,
+  validateRunAt,
+  validateEditPatch,
   isOwnedMediaPath,
   SCHEDULE_PLATFORMS,
   PUBLISH_ENDPOINTS,
@@ -237,5 +239,37 @@ describe('publish body: Instagram cover', () => {
     for (const platform of ['facebook', 'tiktok', 'youtube']) {
       expect(buildPublishBody({ platform, account_id: 3, media_url: 'https://x.example/v.mp4', payload: {}, thumbnail_url: 'https://x.example/t.jpg' })).not.toHaveProperty('cover_url');
     }
+  });
+});
+
+describe('validateRunAt', () => {
+  test('accepts a time inside the window and refuses the edges', () => {
+    expect(validateRunAt(inMinutes(30), NOW).ok).toBe(true);
+    expect(validateRunAt(inMinutes(0.2), NOW).ok).toBe(false);
+    expect(validateRunAt(new Date(NOW.getTime() + 91 * 86400_000).toISOString(), NOW).ok).toBe(false);
+    expect(validateRunAt('soon', NOW).ok).toBe(false);
+    expect(validateRunAt(12345, NOW).ok).toBe(false);
+  });
+});
+
+describe('validateEditPatch', () => {
+  test('keeps only the platform\'s own fields, trims text and merges booleans', () => {
+    const r = validateEditPatch('tiktok', { title: '  Hi  ', disable_comment: true, privacy: 'x', bogus: 1 });
+    expect(r).toEqual({ ok: true, value: { title: 'Hi', disable_comment: true } });
+  });
+  test('YouTube and TikTok must keep a title; a null elsewhere removes the field', () => {
+    expect(validateEditPatch('youtube', { title: '' }).ok).toBe(false);
+    expect(validateEditPatch('youtube', { title: null }).ok).toBe(false);
+    expect(validateEditPatch('instagram', { caption: null })).toEqual({ ok: true, value: { caption: null } });
+  });
+  test('rejects wrong types, too many tags and non-https covers', () => {
+    expect(validateEditPatch('youtube', { title: 5 }).ok).toBe(false);
+    expect(validateEditPatch('youtube', { tags: Array(31).fill('a') }).ok).toBe(false);
+    expect(validateEditPatch('youtube', { made_for_kids: 'yes' }).ok).toBe(false);
+    expect(validateEditPatch('instagram', { cover_url: 'http://x.example/c.jpg' }).ok).toBe(false);
+    expect(validateEditPatch('instagram', { cover_url: 'https://x.example/c.jpg' }).ok).toBe(true);
+  });
+  test('refuses anything that is not an object', () => {
+    for (const bad of [null, [], 'x', 3]) expect(validateEditPatch('youtube', bad).ok).toBe(false);
   });
 });

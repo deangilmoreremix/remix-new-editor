@@ -16,6 +16,8 @@ vi.mock('../lib/apiKeyManager.js', () => ({ apiKeyManager: { getMuapiKey: h.getM
 const {
   resolveScheduleTime, validateScheduleTime, SCHEDULE_PRESETS,
   createScheduledPost, cancelScheduledPost, listScheduledPosts, mapTargetRow, STATUS_LABELS, authorizeScheduling,
+  rescheduleScheduledPost, updateScheduledPost, publishScheduledPostNow, retryFailedPost, duplicateScheduledPost, resolveUnknownPost,
+  getPreviewUrls, getScheduleState, RETRYABLE_FAILURE_CODES, CANCELLABLE_STATUSES,
 } = await import('../lib/socialSchedule.js');
 const { extractYoutubeVideoId } = await import('../lib/socialPublishing.js');
 
@@ -144,6 +146,60 @@ describe('server calls', () => {
     fetchMock.mockClear();
     await cancelScheduledPost({ postId: 'p1' });
     expect(sentBody()).toMatchObject({ action: 'cancel', post_id: 'p1' });
+  });
+
+  test('reschedule sends an absolute UTC time and refuses a time that is too close before calling', async () => {
+    fetchMock.mockResolvedValue(reply(200, { rescheduled: true }));
+    await rescheduleScheduledPost('t1', new Date(Date.now() + 3600_000));
+    expect(sentBody()).toMatchObject({ action: 'reschedule', target_id: 't1' });
+    expect(sentBody().run_at).toMatch(/Z$/);
+    fetchMock.mockClear();
+    await expect(rescheduleScheduledPost('t1', new Date(Date.now() + 5_000))).rejects.toThrow();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('edit, publish now, retry and duplicate send their own action and never the API key', async () => {
+    fetchMock.mockResolvedValue(reply(200, { ok: true }));
+    await updateScheduledPost('t1', { title: 'New' });
+    expect(sentBody()).toEqual({ action: 'update', target_id: 't1', changes: { title: 'New' } });
+    fetchMock.mockClear(); await publishScheduledPostNow('t1');
+    expect(sentBody()).toEqual({ action: 'publish_now', target_id: 't1' });
+    fetchMock.mockClear(); await retryFailedPost('t1');
+    expect(sentBody()).toEqual({ action: 'retry_failed', target_id: 't1' });
+    fetchMock.mockClear(); await duplicateScheduledPost('t1', 'req_abcdefgh');
+    expect(sentBody()).toEqual({ action: 'duplicate', target_id: 't1', client_request_id: 'req_abcdefgh' });
+    fetchMock.mockClear(); await duplicateScheduledPost('t1');
+    expect(sentBody().client_request_id).toMatch(/^req_/);
+    for (const call of fetchMock.mock.calls) expect(call[1].body).not.toContain('muapi_api_key');
+  });
+
+  test('resolving an unknown outcome always carries the confirmation', async () => {
+    fetchMock.mockResolvedValue(reply(200, { resolved: true }));
+    await resolveUnknownPost('t1', 'not_published');
+    expect(sentBody()).toMatchObject({ action: 'resolve_unknown', target_id: 't1', outcome: 'not_published', confirmed: true });
+    fetchMock.mockClear(); await resolveUnknownPost('t1', 'published', 'https://youtube.com/watch?v=abc');
+    expect(sentBody()).toMatchObject({ outcome: 'published', post_url: 'https://youtube.com/watch?v=abc' });
+  });
+
+  test('preview links: nothing to ask means no request; at most 100 ids are sent', async () => {
+    expect(await getPreviewUrls([])).toEqual({});
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValue(reply(200, { previews: { t1: { media_url: 'https://signed.example.com/v' } } }));
+    const out = await getPreviewUrls(Array.from({ length: 150 }, (_, i) => `t${i}`));
+    expect(sentBody().target_ids).toHaveLength(100);
+    expect(out.t1.media_url).toBe('https://signed.example.com/v');
+  });
+
+  test('state reports authorization and the pause switch', async () => {
+    fetchMock.mockResolvedValue(reply(200, { authorized: 1, paused: 0 }));
+    expect(await getScheduleState()).toEqual({ authorized: true, paused: false });
+  });
+
+  test('only definite "no" failures are retryable and drafts can be cancelled', () => {
+    expect(RETRYABLE_FAILURE_CODES).toEqual(['rate_limited', 'provider_unavailable', 'insufficient_credits']);
+    expect(RETRYABLE_FAILURE_CODES).not.toContain('outcome_unknown');
+    expect(CANCELLABLE_STATUSES).toContain('draft');
+    expect(CANCELLABLE_STATUSES).not.toContain('processing');
   });
 
   test('authorize sends the key only with consent', async () => {

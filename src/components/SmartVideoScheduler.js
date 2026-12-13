@@ -1,41 +1,48 @@
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createHeroSection } from '../lib/thumbnails.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
-import { cancelScheduledPost, listScheduledPosts, STATUS_LABELS } from '../lib/socialSchedule.js';
-import { groupPostsByDay, postLink, postTitle, summarizePosts } from '../lib/scheduledPostsView.js';
+import {
+  authorizeScheduling, browserTimeZone, cancelScheduledPost, duplicateScheduledPost, getPreviewUrls, getScheduleState, listScheduledPosts,
+  publishScheduledPostNow, rescheduleScheduledPost, resolveUnknownPost, retryFailedPost, updateScheduledPost,
+} from '../lib/socialSchedule.js';
+import { summarizePosts } from '../lib/scheduledPostsView.js';
+import {
+  accountsIn, dayOf, filterPosts, formatDateTime, formatDayHeading, formatMonthTitle, isValidTimeZone, PLATFORM_META, shiftAnchor,
+  STATUS_FILTERS, weekDays,
+} from '../lib/schedulerCalendar.js';
+import { el, renderDay, renderMonth, renderQueue, renderWeek } from './scheduler/calendarViews.js';
+import { renderPostDetail } from './scheduler/postDetail.js';
 
 const CALENDAR_TABS = ['Calendar', 'Schedule', 'Analytics'];
 const REFRESH_MS = 30_000;
+const PREVIEW_TTL_MS = 50 * 60 * 1000; // signed preview links last an hour
+const PREFS_KEY = 'smartvideo.scheduler.prefs';
 
 const TAB_ON = 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-black shadow transition-all';
 const TAB_OFF = 'px-4 py-2 rounded-lg text-xs font-bold text-gray-500 hover:text-white hover:bg-white/10 transition-all';
+const SEG_ON = 'px-3 py-1.5 text-xs font-bold bg-white text-black';
+const SEG_OFF = 'px-3 py-1.5 text-xs font-bold text-white/60 hover:text-white hover:bg-white/10';
+const CTRL = 'rounded-lg bg-white/5 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400/60';
 
-const STATUS_STYLES = {
-  scheduled: 'bg-sky-500/15 text-sky-300',
-  publishing: 'bg-amber-500/15 text-amber-300',
-  processing: 'bg-amber-500/15 text-amber-300',
-  published: 'bg-emerald-500/15 text-emerald-300',
-  failed: 'bg-red-500/15 text-red-300',
-  cancelled: 'bg-white/10 text-white/50',
-  retry_scheduled: 'bg-amber-500/15 text-amber-300',
-  submitted: 'bg-amber-500/15 text-amber-300',
-  authorization_required: 'bg-orange-500/15 text-orange-300',
-  outcome_unknown: 'bg-orange-500/15 text-orange-300',
-  draft: 'bg-white/10 text-white/70',
-};
+const VIEWS = [['month', 'Month'], ['week', 'Week'], ['day', 'Day'], ['list', 'Queue']];
+const PLATFORMS = Object.keys(PLATFORM_META);
 
-// Mirrors the server rule (cancel_scheduled_targets): only destinations that have not started publishing can be cancelled.
-const CANCELLABLE = new Set(['scheduled', 'retry_scheduled', 'authorization_required']);
+function readPrefs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+function writePrefs(prefs) {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private mode / blocked storage */ }
+}
 
-const PLATFORM_LABELS = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
-
-// Post titles and errors are user- or platform-supplied, so every node below is
-// built with textContent, never innerHTML.
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
+function timeZoneChoices(current) {
+  let all = [];
+  try { all = Intl.supportedValuesOf('timeZone'); } catch { /* older browsers */ }
+  return [...new Set([current, browserTimeZone(), 'UTC', ...all])].filter(isValidTimeZone);
 }
 
 export function SmartVideoScheduler() {
@@ -43,11 +50,39 @@ export function SmartVideoScheduler() {
   container.className = 'studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-hidden relative';
   mountStudioChrome(container, { currentRoute: 'smart-video-scheduler', title: 'Smart Video Scheduler' });
 
+  const prefs = readPrefs();
   let activeTab = 'Calendar';
   let posts = [];
   let loading = true;
   let loadError = null;
-  let cancellingId = null;
+  let notice = null; // { kind: 'ok' | 'error', text }
+  let noticeTimer = null;
+  let scheduleState = { authorized: true, paused: false };
+  let selectedId = null;
+  let detailSig = '';
+  let previews = {};
+  let previewsAt = 0;
+  const previewAsked = new Set();
+  let resultsSlot = null;
+  let drawer = null;
+
+  const startZone = isValidTimeZone(prefs.tz) ? prefs.tz : browserTimeZone();
+  const filters = { platforms: new Set(), account: '', status: 'all', query: '' };
+  const view = {
+    mode: VIEWS.some(([id]) => id === prefs.view) ? prefs.view : 'month',
+    tz: startZone,
+    weekStart: prefs.weekStart === 1 ? 1 : 0,
+    anchor: dayOf(new Date(), startZone),
+  };
+
+  // The one object the views read; refreshed in place before every render.
+  const ctx = {
+    tz: view.tz, locale: undefined, weekStart: view.weekStart, anchor: view.anchor, posts: [], allPosts: [], previews, selectedId: null,
+    authorized: true, dragId: null,
+    onSelect: (post, startMode) => showDetail(post, { startMode: ['edit', 'resolve', 'confirm-publish'].includes(startMode) ? startMode : 'view' }),
+    onMove: (post, date) => moveTo(post, date),
+    onOpenDay: (day) => { view.anchor = day; setView('day'); },
+  };
 
   const wrapper = el('div', 'flex flex-col flex-1 overflow-hidden');
   const topBar = el('div', 'px-4 md:px-8 pt-6 pb-4 shrink-0');
@@ -57,7 +92,7 @@ export function SmartVideoScheduler() {
     const heroText = el('div', 'absolute bottom-0 left-0 right-0 p-5 z-10 flex items-end justify-between');
     const heroCopy = el('div');
     heroCopy.appendChild(el('h1', 'text-2xl md:text-4xl font-black text-white tracking-tight mb-1', 'Smart Video Scheduler'));
-    heroCopy.appendChild(el('p', 'text-white/60 text-sm max-w-md', 'Schedule posts to YouTube, TikTok and Instagram'));
+    heroCopy.appendChild(el('p', 'text-white/60 text-sm max-w-md', 'Schedule posts to YouTube, TikTok, Instagram and Facebook'));
     heroText.appendChild(heroCopy);
     hero.appendChild(heroText);
     topBar.appendChild(hero);
@@ -110,86 +145,328 @@ export function SmartVideoScheduler() {
     return box;
   }
 
-  async function onCancel(post) {
-    cancellingId = post.id;
+  function say(kind, text) {
+    notice = { kind, text };
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice = null; if (container.isConnected) renderTabContent(); }, 7000);
     renderTabContent();
-    try {
-      await cancelScheduledPost(post.id);
-      loadError = null;
-    } catch (e) {
-      loadError = e.message || 'Could not cancel the post.';
-    }
-    cancellingId = null;
-    await load();
   }
 
-  function postRow(post) {
-    const row = el('div', 'flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10');
-    row.dataset.postId = post.id;
+  // ------------------------------------------------------------------ actions (every one is saved on the server, never only in the page)
 
-    const time = new Date(post.run_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    row.appendChild(el('div', 'w-16 shrink-0 text-xs font-bold text-white/70 pt-0.5', time));
+  async function moveTo(post, date) {
+    try {
+      await rescheduleScheduledPost(post.id, date);
+      await load();
+      say('ok', `Moved to ${formatDateTime(date, view.tz)}.`);
+    } catch (e) {
+      await load();
+      say('error', e.message || 'Could not move the post.');
+    }
+  }
 
-    const body = el('div', 'flex-1 min-w-0');
-    body.appendChild(el('div', 'text-sm font-semibold text-white truncate', postTitle(post)));
-    const meta = el('div', 'flex items-center gap-2 mt-1 flex-wrap');
-    meta.appendChild(el('span', 'text-[11px] text-white/50', PLATFORM_LABELS[post.platform] || post.platform));
-    meta.appendChild(el('span', `text-[11px] px-2 py-0.5 rounded-full ${STATUS_STYLES[post.status] || STATUS_STYLES.cancelled}`, STATUS_LABELS[post.status] || post.status));
-    body.appendChild(meta);
+  async function perform(name, post, args) {
+    switch (name) {
+      case 'reschedule':
+        await rescheduleScheduledPost(post.id, args);
+        return post.status === 'draft' ? `Scheduled for ${formatDateTime(args, view.tz)}.` : `Moved to ${formatDateTime(args, view.tz)}.`;
+      case 'update':
+        await updateScheduledPost(post.id, args);
+        return 'Changes saved.';
+      case 'publish_now':
+        await publishScheduledPostNow(post.id);
+        return scheduleState.paused
+          ? 'Queued. Scheduled publishing is paused right now, so it goes out as soon as it resumes.'
+          : 'Queued. It is sent on the next run, within about a minute.';
+      case 'cancel':
+        await cancelScheduledPost(post.id);
+        return post.status === 'draft' ? 'Draft deleted.' : 'Post cancelled.';
+      case 'duplicate': {
+        const copy = await duplicateScheduledPost(post.id);
+        if (copy?.target_id) selectedId = copy.target_id;
+        return 'Copied to a draft. Set a time to schedule it.';
+      }
+      case 'retry':
+        await retryFailedPost(post.id);
+        return 'Queued again. It is sent on the next run, within about a minute.';
+      case 'reconnect':
+        await authorizeScheduling();
+        return 'Reconnected. Waiting posts will go out at their time.';
+      case 'resolve':
+        await resolveUnknownPost(post.id, args.outcome, args.postUrl);
+        return args.outcome === 'published' ? 'Marked as published.' : 'Copied back to a draft. Nothing is sent until you schedule it again.';
+      default:
+        throw new Error('That action is not available.');
+    }
+  }
 
-    if ((post.status === 'failed' || post.status === 'authorization_required' || post.status === 'outcome_unknown' || post.status === 'retry_scheduled') && post.error) {
-      body.appendChild(el('div', 'text-xs text-red-300 mt-1', post.error));
+  async function onAction(name, post, args) {
+    let note;
+    try {
+      note = await perform(name, post, args);
+    } catch (e) {
+      await load();
+      const fresh = posts.find((p) => p.id === post.id);
+      if (fresh && selectedId === post.id) showDetail(fresh, { error: e.message });
+      throw e;
     }
-    const thumbNote = post.result?.thumbnail;
-    if (post.status === 'published' && typeof thumbNote === 'string' && thumbNote.startsWith('failed')) {
-      body.appendChild(el('div', 'text-xs text-amber-300 mt-1', 'Published, but the thumbnail was not applied. Set it in YouTube Studio.'));
-    }
-    const link = post.status === 'published' ? postLink(post) : null;
-    if (link) {
-      const a = el('a', 'text-xs text-sky-300 underline mt-1 inline-block', 'View post');
-      a.href = link;
-      a.target = '_blank';
-      a.rel = 'noreferrer noopener';
-      body.appendChild(a);
-    }
-    row.appendChild(body);
+    await load();
+    const fresh = posts.find((p) => p.id === selectedId);
+    if (fresh) showDetail(fresh, { notice: note });
+    else closeDetail();
+    return note;
+  }
 
-    if (CANCELLABLE.has(post.status)) {
-      const busy = cancellingId === post.id;
-      const cancel = el('button', 'text-xs px-3 py-1.5 rounded-lg border border-white/15 text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-50', busy ? 'Cancelling…' : 'Cancel');
-      cancel.type = 'button';
-      cancel.disabled = busy;
-      cancel.onclick = () => onCancel(post);
-      row.appendChild(cancel);
+  // ------------------------------------------------------------------ detail panel
+
+  const signature = (p) => `${p.id}|${p.status}|${p.run_at}|${p.attempts}|${p.error_code || ''}|${JSON.stringify(p.payload || {})}`;
+
+  function closeDetail() {
+    selectedId = null;
+    detailSig = '';
+    drawer?.remove();
+    drawer = null;
+    if (container.isConnected) renderTabContent();
+  }
+
+  function showDetail(post, extra = {}) {
+    selectedId = post.id;
+    detailSig = signature(post);
+    drawer?.remove();
+    ctx.tz = view.tz;
+    ctx.previews = previews;
+    ctx.allPosts = posts;
+    drawer = renderPostDetail(post, {
+      ...ctx,
+      ...extra,
+      posts,
+      onClose: closeDetail,
+      onAction,
+      authorized: scheduleState.authorized || post.status === 'authorization_required',
+    });
+    container.appendChild(drawer);
+    renderTabContent();
+    ensurePreviews();
+  }
+
+  // A refresh only rebuilds the panel when the post really changed and nobody is in the middle of editing it.
+  function refreshDetail() {
+    if (!selectedId || !drawer) return;
+    const fresh = posts.find((p) => p.id === selectedId);
+    if (!fresh) { closeDetail(); return; }
+    if (signature(fresh) !== detailSig && drawer.dataset.mode === 'view') showDetail(fresh);
+  }
+
+  // ------------------------------------------------------------------ previews of uploaded files (they live in a private bucket)
+
+  async function ensurePreviews() {
+    if (previewsAt && Date.now() - previewsAt > PREVIEW_TTL_MS) { previewAsked.clear(); previews = {}; ctx.previews = previews; }
+    const want = posts.filter((p) => p.has_stored_media && !previewAsked.has(p.id)).slice(0, 100).map((p) => p.id);
+    if (want.length === 0) return;
+    want.forEach((id) => previewAsked.add(id));
+    try {
+      const got = await getPreviewUrls(want);
+      previews = { ...previews, ...got };
+      ctx.previews = previews;
+      previewsAt = Date.now();
+      if (container.isConnected && !ctx.dragId) renderTabContent();
+    } catch { /* previews are a nicety: the calendar works without them */ }
+  }
+
+  // ------------------------------------------------------------------ calendar tab
+
+  function setView(mode) {
+    view.mode = mode;
+    writePrefs({ ...readPrefs(), view: mode });
+    renderTabContent();
+  }
+
+  function heading() {
+    if (view.mode === 'month') return formatMonthTitle(view.anchor, undefined);
+    if (view.mode === 'week') {
+      const d = weekDays(view.anchor, view.weekStart);
+      return `${formatDayHeading(d[0], view.tz, undefined, { month: 'short', day: 'numeric' })} – ${formatDayHeading(d[6], view.tz, undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
     }
-    return row;
+    if (view.mode === 'day') return formatDayHeading(view.anchor, view.tz, undefined);
+    return 'Queue';
+  }
+
+  function navButton(label, nav, aria, onClick, wide) {
+    const b = el('button', wide ? 'px-3 py-1.5 rounded-lg border border-white/15 text-xs font-bold text-white hover:bg-white/10' : 'w-8 h-8 rounded-lg border border-white/15 text-white hover:bg-white/10', label);
+    b.type = 'button';
+    b.dataset.nav = nav;
+    b.setAttribute('aria-label', aria);
+    b.onclick = onClick;
+    return b;
+  }
+
+  function toolbar() {
+    const bar = el('div', 'flex flex-col gap-3 pt-2 pb-3');
+    const row1 = el('div', 'flex items-center gap-2 flex-wrap');
+
+    if (view.mode !== 'list') {
+      row1.append(
+        navButton('Today', 'today', 'Go to today', () => { view.anchor = dayOf(new Date(), view.tz); renderTabContent(); }, true),
+        navButton('‹', 'prev', 'Previous', () => { view.anchor = shiftAnchor(view.mode, view.anchor, -1); renderTabContent(); }),
+        navButton('›', 'next', 'Next', () => { view.anchor = shiftAnchor(view.mode, view.anchor, 1); renderTabContent(); }),
+      );
+    }
+    const title = el('h2', 'text-base font-bold text-white mr-auto', heading());
+    title.dataset.role = 'calendar-title';
+    row1.appendChild(title);
+
+    const seg = el('div', 'inline-flex rounded-lg overflow-hidden border border-white/15');
+    VIEWS.forEach(([id, label]) => {
+      const b = el('button', id === view.mode ? SEG_ON : SEG_OFF, label);
+      b.type = 'button';
+      b.dataset.view = id;
+      b.onclick = () => setView(id);
+      seg.appendChild(b);
+    });
+    row1.appendChild(seg);
+    const add = el('button', 'px-3 py-1.5 rounded-lg text-xs font-bold bg-lime-400 text-black hover:bg-lime-300', '+ New post');
+    add.type = 'button';
+    add.dataset.action = 'new-post';
+    add.onclick = openScheduler;
+    row1.appendChild(add);
+    bar.appendChild(row1);
+
+    const row2 = el('div', 'flex items-center gap-2 flex-wrap');
+    PLATFORMS.forEach((p) => {
+      const on = filters.platforms.has(p);
+      const chip = el('button', `px-2.5 py-1.5 rounded-lg text-xs font-bold border ${on ? 'border-lime-400/60 bg-lime-400/10 text-white' : 'border-white/15 text-white/60 hover:text-white'}`, PLATFORM_META[p].label);
+      chip.type = 'button';
+      chip.dataset.platform = p;
+      chip.setAttribute('aria-pressed', String(on));
+      chip.onclick = () => { if (on) filters.platforms.delete(p); else filters.platforms.add(p); renderTabContent(); };
+      row2.appendChild(chip);
+    });
+
+    const acct = el('select', CTRL);
+    acct.dataset.filter = 'account';
+    acct.setAttribute('aria-label', 'Filter by connected account');
+    const all = el('option', '', 'All accounts');
+    all.value = '';
+    acct.appendChild(all);
+    accountsIn(posts).forEach((a) => {
+      const o = el('option', '', `${PLATFORM_META[a.platform]?.label || a.platform} · account ${a.id} (${a.count})`);
+      o.value = a.id;
+      acct.appendChild(o);
+    });
+    acct.value = filters.account;
+    acct.onchange = () => { filters.account = acct.value; renderTabContent(); };
+    row2.appendChild(acct);
+
+    const status = el('select', CTRL);
+    status.dataset.filter = 'status';
+    status.setAttribute('aria-label', 'Filter by status');
+    STATUS_FILTERS.forEach((f) => { const o = el('option', '', f.label); o.value = f.id; status.appendChild(o); });
+    status.value = filters.status;
+    status.onchange = () => { filters.status = status.value; renderTabContent(); };
+    row2.appendChild(status);
+
+    const search = el('input', `${CTRL} w-44`);
+    search.type = 'search';
+    search.placeholder = 'Search title, caption, video';
+    search.value = filters.query;
+    search.dataset.filter = 'query';
+    search.setAttribute('aria-label', 'Search posts');
+    // only the results are redrawn, so the box keeps focus while typing
+    search.oninput = () => { filters.query = search.value; renderResults(); };
+    row2.appendChild(search);
+
+    const zone = el('select', `${CTRL} max-w-[190px]`);
+    zone.dataset.filter = 'tz';
+    zone.setAttribute('aria-label', 'Time zone');
+    timeZoneChoices(view.tz).forEach((z) => { const o = el('option', '', z.replace(/_/g, ' ')); o.value = z; zone.appendChild(o); });
+    zone.value = view.tz;
+    zone.onchange = () => {
+      if (!isValidTimeZone(zone.value)) return;
+      writePrefs({ ...readPrefs(), tz: zone.value });
+      view.tz = zone.value;
+      view.anchor = dayOf(new Date(), zone.value);
+      if (drawer && selectedId) { const p = posts.find((x) => x.id === selectedId); if (p) showDetail(p); } else renderTabContent();
+    };
+    row2.appendChild(zone);
+    bar.appendChild(row2);
+    return bar;
+  }
+
+  function banners() {
+    const wrap = el('div', 'flex flex-col gap-2');
+    if (scheduleState.paused) {
+      const b = el('div', 'rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200', 'Scheduled publishing is paused for maintenance. Your posts are safe and go out when it resumes.');
+      b.setAttribute('role', 'status');
+      b.dataset.banner = 'paused';
+      wrap.appendChild(b);
+    }
+    const needAuth = posts.filter((p) => p.status === 'authorization_required');
+    if (needAuth.length > 0) {
+      const b = el('div', 'rounded-lg border border-orange-400/30 bg-orange-500/10 px-3 py-2 text-sm text-orange-200 flex items-center gap-3 flex-wrap');
+      b.dataset.banner = 'authorization';
+      b.appendChild(el('span', 'flex-1', `${needAuth.length} post${needAuth.length === 1 ? ' needs' : 's need'} you to reconnect before ${needAuth.length === 1 ? 'it' : 'they'} can publish.`));
+      const btn = el('button', 'text-xs px-3 py-1.5 rounded-lg bg-orange-400 text-black font-bold hover:bg-orange-300', 'Reconnect');
+      btn.type = 'button';
+      btn.onclick = async () => {
+        try { await authorizeScheduling(); await load(); say('ok', 'Reconnected. Waiting posts will go out at their time.'); } catch (e) { say('error', e.message || 'Could not reconnect.'); }
+      };
+      b.appendChild(btn);
+      wrap.appendChild(b);
+    }
+    if (notice) {
+      const n = el('div', `rounded-lg border px-3 py-2 text-sm ${notice.kind === 'error' ? 'border-red-400/30 bg-red-500/10 text-red-300' : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'}`, notice.text);
+      n.setAttribute('role', notice.kind === 'error' ? 'alert' : 'status');
+      n.dataset.banner = 'notice';
+      wrap.appendChild(n);
+    }
+    if (loadError) wrap.appendChild(el('div', 'text-sm text-red-300', loadError));
+    return wrap;
+  }
+
+  function renderResults() {
+    if (!resultsSlot) return;
+    const visible = filterPosts(posts, filters);
+    ctx.allPosts = posts;
+    ctx.posts = visible;
+    ctx.tz = view.tz;
+    ctx.anchor = view.anchor;
+    ctx.weekStart = view.weekStart;
+    ctx.selectedId = selectedId;
+    ctx.previews = previews;
+    ctx.authorized = scheduleState.authorized;
+    resultsSlot.replaceChildren();
+    if (view.mode === 'list' && visible.length === 0) {
+      resultsSlot.appendChild(message(
+        posts.length === 0 ? 'Nothing scheduled yet' : 'No posts match your filters',
+        posts.length === 0 ? 'Posts you schedule appear here and on the calendar.' : 'Clear a filter or the search box to see more.',
+        posts.length === 0,
+      ));
+      return;
+    }
+    const draw = { month: renderMonth, week: renderWeek, day: renderDay, list: renderQueue }[view.mode];
+    resultsSlot.appendChild(draw(ctx));
+    if (posts.length === 0) resultsSlot.appendChild(el('p', 'text-xs text-white/40 pt-3', 'Nothing scheduled yet. Use "New post" to schedule one.'));
+    ensurePreviews();
   }
 
   function renderCalendar() {
     if (loading && posts.length === 0) return message('Loading your schedule…');
     if (loadError && posts.length === 0) return message('Could not load your schedule', loadError);
-    const visible = posts.filter((p) => p.status !== 'cancelled');
-    if (visible.length === 0) {
-      return message('Nothing scheduled yet', 'Posts you schedule will appear here, grouped by day.', true);
-    }
-    const list = el('div', 'flex flex-col gap-6 pt-2');
-    if (loadError) list.appendChild(el('div', 'text-sm text-red-300', loadError));
-    groupPostsByDay(visible).forEach((day) => {
-      const section = el('section', 'flex flex-col gap-2');
-      section.appendChild(el('h3', 'text-xs font-bold uppercase tracking-wider text-white/50', day.label));
-      day.posts.forEach((post) => section.appendChild(postRow(post)));
-      list.appendChild(section);
-    });
-    return list;
+    const wrap = el('div', 'flex flex-col');
+    wrap.appendChild(banners());
+    wrap.appendChild(toolbar());
+    resultsSlot = el('div', 'pb-6');
+    wrap.appendChild(resultsSlot);
+    renderResults();
+    return wrap;
   }
 
   function renderSchedule() {
-    const box = message(
+    return message(
       'Schedule a post',
       'Pick a video or image, write the copy, choose an account and a time. Your Muapi key is stored encrypted only until the post has published.',
       true,
     );
-    return box;
   }
 
   function renderAnalytics() {
@@ -207,8 +484,7 @@ export function SmartVideoScheduler() {
     wrap.appendChild(grid);
     const platforms = Object.entries(s.byPlatform);
     if (platforms.length) {
-      const line = el('div', 'text-sm text-white/60', platforms.map(([p, n]) => `${PLATFORM_LABELS[p] || p}: ${n}`).join('  ·  '));
-      wrap.appendChild(line);
+      wrap.appendChild(el('div', 'text-sm text-white/60', platforms.map(([p, n]) => `${PLATFORM_META[p]?.label || p}: ${n}`).join('  ·  ')));
     }
     wrap.appendChild(el('p', 'text-xs text-white/40', 'These are your own scheduling counts. Views and engagement from the platforms are not available yet.'));
     return wrap;
@@ -216,8 +492,8 @@ export function SmartVideoScheduler() {
 
   function renderTabContent() {
     contentArea.replaceChildren();
-    const view = activeTab === 'Calendar' ? renderCalendar() : activeTab === 'Schedule' ? renderSchedule() : renderAnalytics();
-    contentArea.appendChild(view);
+    const node = activeTab === 'Calendar' ? renderCalendar() : activeTab === 'Schedule' ? renderSchedule() : renderAnalytics();
+    contentArea.appendChild(node);
   }
 
   async function load() {
@@ -228,7 +504,14 @@ export function SmartVideoScheduler() {
       loadError = e.message || 'Could not load your schedule.';
     }
     loading = false;
+    if (ctx.dragId) return; // never rebuild the page under a drag in progress
     renderTabContent();
+    refreshDetail();
+  }
+
+  async function loadState() {
+    try { scheduleState = await getScheduleState(); } catch { /* unknown: the server still enforces every rule */ }
+    if (container.isConnected && !ctx.dragId) renderTabContent();
   }
 
   // Keep statuses fresh while the page is open; stops once it leaves the DOM.
@@ -240,5 +523,6 @@ export function SmartVideoScheduler() {
 
   renderTabContent();
   load();
+  loadState();
   return container;
 }
