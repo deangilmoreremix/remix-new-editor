@@ -1,0 +1,26 @@
+{
+ "measured": {
+  "lufs": -21.23,
+  "truePeakDb": -6.84,
+  "samplePeakDb": -6.85,
+  "clippedSamples": 0,
+  "silenceRatio": 0.325,
+  "activity": [
+   {
+    "startSec": 0.4,
+    "endSec": 4.25
+   },
+   {
+    "startSec": 6.75,
+    "endSec": 10.05
+   }
+  ]
+ },
+ "plan": {
+  "gainDb": 5.23,
+  "expectedLufs": -16,
+  "expectedTruePeakDb": -1.6099999999999994,
+  "limitedByPeak": false,
+  "limiterDb": 0
+ }
+}

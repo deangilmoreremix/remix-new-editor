@@ -89,6 +89,8 @@ export interface WebExportSuccess {
   warning: string | null
   /** What the finished file really contains (streams, codecs, lengths), read back after rendering; null when it could not be read. */
   probe?: import('./localAI/qa/speechQa').ProbeResult | null
+  /** What the final-mix limiter did (null when no audio could be read): how far the unlimited mix would have peaked and the largest reduction. */
+  mixLimiter?: { peakBeforeDb: number; peakAfterDb: number; maxReductionDb: number; limitedFrames: number; notes: string[] } | null
 }
 
 export interface WebExportFailure {
@@ -365,7 +367,12 @@ export async function exportPersonalizedVideo(
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
   // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
-  const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
+  const rasterized = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
+  // Final-mix safety limiter: the summed narration + music + video sound is measured from the real decoded audio and, where it
+  // would pass the ceiling, every channel is lowered by the same per-frame gain (the preview applies the same plan).
+  const { withMixLimiter } = await import('./localAI/audio/mixPlan')
+  const mixed = await withMixLimiter(rasterized.settings, rasterized.isImageSource ? null : rasterized.videoUrl, rasterized.audioUrl)
+  const inputProps = mixed.settings === rasterized.settings ? rasterized : { ...rasterized, settings: mixed.settings }
   const settings = inputProps.settings
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
@@ -523,7 +530,7 @@ export async function exportPersonalizedVideo(
       if (!second.ok) {
         return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
       }
-      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning, probe: await probeExport(second.blob) }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning, probe: await probeExport(second.blob), mixLimiter: mixed.result && { peakBeforeDb: mixed.result.peakBeforeDb, peakAfterDb: mixed.result.peakAfterDb, maxReductionDb: mixed.result.maxReductionDb, limitedFrames: mixed.result.limitedFrames, notes: mixed.result.notes } }
     }
     return {
       ok: true,
@@ -532,6 +539,7 @@ export async function exportPersonalizedVideo(
       extension: WEB_RENDER_EXTENSION[plan.profile.container],
       warning: plan.warning,
       probe: await probeExport(blob),
+      mixLimiter: mixed.result && { peakBeforeDb: mixed.result.peakBeforeDb, peakAfterDb: mixed.result.peakAfterDb, maxReductionDb: mixed.result.maxReductionDb, limitedFrames: mixed.result.limitedFrames, notes: mixed.result.notes },
     }
   } catch (error) {
     if (controller.signal.aborted) {

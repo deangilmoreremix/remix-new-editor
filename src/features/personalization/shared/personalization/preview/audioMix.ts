@@ -26,8 +26,28 @@ export interface AudioTrack {
   /** Seconds to play; undefined = until the file or the video ends. */
   length?: number
   muted: boolean
+  /**
+   * Track level in dB on top of `volume`, -24..+24 (default 0). "Narration level" in the panel; the normalizer sets it so the
+   * clip lands on -16 LUFS. `volume` stays 0..1 (a fader), this one can lift a quiet recording above 1.0 gain.
+   */
+  gainDb?: number
+  /** What the last measurement of this clip found (see localAI/audio/loudness.ts). Measured on the whole file, before `gainDb`. */
+  loudness?: TrackLoudness
   /** For a Smart Speech voiceover: the script and word timing it was voiced from, so captions and visual cues can follow the speech. */
   speech?: SpeechTrackInfo
+}
+
+export interface TrackLoudness {
+  /** Integrated loudness (LUFS) of the file before any gain; -120 for silence. */
+  lufs: number
+  /** Highest inter-sample peak (dBTP) of the file before any gain. */
+  truePeakDb: number
+  samplePeakDb: number
+  clippedSamples: number
+  /** 0..1 */
+  silenceRatio: number
+  /** Where sound is present, seconds from the start of the FILE. */
+  activity: Array<{ startSec: number; endSec: number }>
 }
 
 export type SpeechTimingSource = 'native' | 'forced' | 'transcribed' | 'estimated'
@@ -45,6 +65,9 @@ export interface SpeechTrackInfo {
 }
 
 export const MAX_AUDIO_TRACKS = 6
+export const MIN_TRACK_GAIN_DB = -24
+export const MAX_TRACK_GAIN_DB = 24
+export const dbToLinear = (db: number) => Math.pow(10, db / 20)
 /** `solo` value that isolates the video's own sound. */
 export const SOLO_VIDEO = 'video'
 
@@ -65,7 +88,19 @@ export interface DuckingSettings {
   includeVideoSound?: boolean
 }
 
+/**
+ * Runtime plan of the final-mix safety limiter: a gain (0..1) per composition frame, applied to every channel so the sum of
+ * narration, music and the video's own sound stays under the ceiling. Computed from the decoded audio just before preview or
+ * export (localAI/audio/mixLimiter.ts); never saved with the project.
+ */
+export interface MixLimiterPlan {
+  fps: number
+  gains: number[]
+  ceilingDb: number
+}
+
 export interface AudioMixSettings {
+  mixLimiter?: MixLimiterPlan
   ducking?: DuckingSettings
   audioTracks?: AudioTrack[]
   /** The video's own sound, 0..1 (default 1). */
@@ -97,6 +132,8 @@ export function newAudioTrack(patch: Pick<AudioTrack, 'url' | 'name' | 'kind'> &
     trimStart: patch.trimStart ?? 0,
     length: patch.length,
     muted: patch.muted ?? false,
+    ...(patch.gainDb ? { gainDb: clamp(patch.gainDb, MIN_TRACK_GAIN_DB, MAX_TRACK_GAIN_DB) } : {}),
+    ...(patch.loudness ? { loudness: patch.loudness } : {}),
     ...(patch.speech ? { speech: patch.speech } : {}),
   }
 }
@@ -113,6 +150,19 @@ export function normalizeSpeechInfo(raw: unknown): SpeechTrackInfo | undefined {
   const fit = isRecord(raw.fit) && finite(raw.fit.rate) && finite(raw.fit.extendSec)
     ? { rate: clamp(raw.fit.rate, 0.25, 4), extendSec: clamp(raw.fit.extendSec, 0, 600), ...(text(raw.fit.note) ? { note: text(raw.fit.note)!.slice(0, 300) } : {}) } : undefined
   return { language: text(raw.language)?.slice(0, 12) ?? 'en', script: String(raw.script ?? '').slice(0, 2000), source, verified: source !== 'estimated' && raw.verified === true, confidence: finite(raw.confidence) ? clamp(raw.confidence, 0, 1) : 0, words, ...(fit ? { fit } : {}) }
+}
+
+export function normalizeTrackLoudness(raw: unknown): TrackLoudness | undefined {
+  if (!isRecord(raw) || !finite(raw.lufs) || !finite(raw.truePeakDb)) return undefined
+  const activity = Array.isArray(raw.activity)
+    ? raw.activity.filter(isRecord).map((a) => ({ startSec: a.startSec, endSec: a.endSec }))
+      .filter((a): a is { startSec: number; endSec: number } => finite(a.startSec) && finite(a.endSec) && a.endSec > a.startSec && a.startSec >= 0).slice(0, 400)
+    : []
+  return {
+    lufs: clamp(raw.lufs, -120, 20), truePeakDb: clamp(raw.truePeakDb, -120, 20), samplePeakDb: finite(raw.samplePeakDb) ? clamp(raw.samplePeakDb, -120, 20) : clamp(raw.truePeakDb, -120, 20),
+    clippedSamples: finite(raw.clippedSamples) ? Math.max(0, Math.round(raw.clippedSamples)) : 0,
+    silenceRatio: finite(raw.silenceRatio) ? clamp(raw.silenceRatio, 0, 1) : 0, activity,
+  }
 }
 
 /** Reads one saved track defensively. Session-only (blob:/data:) URLs are dropped because they die on reload. */
@@ -134,6 +184,9 @@ export function normalizeAudioTrack(raw: unknown): AudioTrack | null {
     muted: raw.muted === true,
   }
   if (finite(raw.length) && raw.length > 0) track.length = clamp(raw.length, 0.1, 3600)
+  if (finite(raw.gainDb) && raw.gainDb !== 0) track.gainDb = clamp(raw.gainDb, MIN_TRACK_GAIN_DB, MAX_TRACK_GAIN_DB)
+  const loudness = normalizeTrackLoudness(raw.loudness)
+  if (loudness) track.loudness = loudness
   const speech = normalizeSpeechInfo(raw.speech)
   if (speech) track.speech = speech
   return track
@@ -168,6 +221,14 @@ export function isAudible(channel: { id: string; muted: boolean }, solo?: string
   return !channel.muted
 }
 
+/** The final-mix limiter's gain at a composition frame (1 when no plan is attached). */
+export function masterGainAt(settings: AudioMixSettings, frame: number): number {
+  const p = settings.mixLimiter
+  if (!p?.gains.length) return 1
+  const g = p.gains[Math.min(p.gains.length - 1, Math.max(0, Math.round(frame)))]
+  return typeof g === 'number' && g > 0 && g <= 1 ? g : 1
+}
+
 /** Gain of the video's own sound (0..1). */
 export function videoGain(settings: AudioMixSettings): number {
   const volume = settings.videoVolume ?? 1
@@ -183,7 +244,7 @@ export function videoGainAt(settings: AudioMixSettings & { fps: number; duration
   if (fi > 0 && frame < fi) g = Math.min(g, Math.max(0, frame / fi))
   if (fo > 0 && frame > settings.durationInFrames - fo) g = Math.min(g, Math.max(0, (settings.durationInFrames - frame) / fo))
   const ducked = settings.ducking?.enabled && settings.ducking.includeVideoSound ? duckGainAt(settings, frame) : 1
-  return base * g * ducked
+  return base * g * ducked * masterGainAt(settings, frame)
 }
 
 export interface TrackWindow {
@@ -218,7 +279,7 @@ export function trackGainAt(track: AudioTrack, frame: number, fps: number, durat
   if (fadeInFrames > 0) g = Math.min(g, clamp((frame - w.startFrame) / fadeInFrames, 0, 1))
   if (fadeOutFrames > 0) g = Math.min(g, clamp((end - frame) / fadeOutFrames, 0, 1))
   const ducked = duck?.ducking?.enabled && track.kind === 'music' ? duckGainAt({ ...duck, fps: f, durationInFrames }, frame) : 1
-  return clamp(track.volume, 0, 1) * g * ducked
+  return clamp(track.volume, 0, 1) * dbToLinear(clamp(track.gainDb ?? 0, MIN_TRACK_GAIN_DB, MAX_TRACK_GAIN_DB)) * g * ducked * (duck ? masterGainAt(duck, frame) : 1)
 }
 
 /** Spoken ranges (seconds) that duck the music: the plan's windows, else the audible voiceover tracks that have a known length. */
@@ -229,7 +290,15 @@ export function duckWindows(settings: AudioMixSettings & { fps: number; duration
   for (const t of settings.audioTracks ?? []) {
     if (t.kind !== 'voiceover' || !isAudible(t, settings.audioSolo)) continue
     const w = trackWindow(t, settings.fps, settings.durationInFrames)
-    if (w.endFrame !== undefined) out.push({ startSec: w.startFrame / settings.fps, endSec: w.endFrame / settings.fps })
+    const startSec = w.startFrame / settings.fps
+    const endSec = (w.endFrame ?? settings.durationInFrames) / settings.fps
+    if (t.loudness?.activity.length) {
+      // Measured speech: the music comes back up in the pauses between sentences, not only after the whole clip.
+      for (const a of t.loudness.activity) {
+        const s0 = startSec + a.startSec - t.trimStart, e0 = startSec + a.endSec - t.trimStart
+        if (e0 > startSec && s0 < endSec) out.push({ startSec: Math.max(startSec, s0), endSec: Math.min(endSec, e0) })
+      }
+    } else if (w.endFrame !== undefined) out.push({ startSec, endSec })
   }
   return out
 }

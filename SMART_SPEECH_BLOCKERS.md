@@ -23,3 +23,11 @@ Plain whole-sentence text translates well with OPUS-MT en-ar and en-zh ("مرح�
 - NLLB-200 600M q8 (about 900 MB) translates the first segment correctly and keeps the names ("您好,Zorvax,欢迎来到Qelmira.") but then does not stop and appends other-language text. Cutting at the first " - " would give usable text; not built, because 900 MB is a heavy download for a fix not yet checked on more lines.
 Result: for these three the checker rejects the output and nothing wrong is spoken. Piper has ar and zh voices, so a person can type the line in that language.
 Next, in order: NLLB with the cut and a protected-span re-insertion by alignment; the browser Translator API where a browser has it; an optional worker with a larger model.
+
+## Audio loudness and mix (2026-12-13)
+- **Pitch-preserving speed for narration: not built.** `soundtouchjs` is LGPL-2.1 (licence decision pending, above). Remotion's web renderer ships its own `toneFrequency` pitch shifter that could be paired with `playbackRate`; it was not evaluated for quality or licence terms here.
+- **Limiter is per video frame (about 33 ms at 30 fps), not sample-accurate.** It lowers a whole frame (plus 3 frames ahead and 6 to release) where the sum would pass -1.5 dBFS. Measured: it keeps the export at -1.4 dBTP with no full-scale samples, but a big reduction (5.7 dB in the stress render) is a short audible dip. A sample-accurate limiter needs a hook in the renderer's mixer, which Remotion's web renderer does not expose.
+- **Loudness is measured on the whole file, not on the trimmed part**, and on the stereo down-mix as delivered (a mono clip counts twice, +3 LU, as in the export).
+- **Panel not clicked in a real browser:** the harness ran the same measurement and gain functions and the real export; the Audio panel buttons are covered by jsdom tests only.
+- **Narration was not regenerated for this run:** the real Supertonic F1 clip from an earlier run was reused (the model crashed the tab under memory pressure from parallel builds).
+- Evidence: `docs/evidence/smart-speech/audio-mix/`.

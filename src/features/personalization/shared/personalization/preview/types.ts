@@ -205,6 +205,8 @@ export interface PersonalizationPreviewSettings {
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
   /** Lowers music while narration plays (see audioMix.duckGainAt). */
   ducking?: import('./audioMix').DuckingSettings
+  /** Runtime only (never saved): the final-mix safety limiter's gain per frame. */
+  mixLimiter?: import('./audioMix').MixLimiterPlan
   videoVolume?: number
   /**
    * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).

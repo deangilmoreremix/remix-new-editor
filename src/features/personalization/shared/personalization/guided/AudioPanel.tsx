@@ -6,6 +6,7 @@ import { loadWaveform, type WaveformData } from './editor/waveform'
 import { AUDIO_ACCEPT_ATTRIBUTE, validateAudioFile } from './audioTrack'
 import { SoundEffectsPicker } from './SoundEffectsPicker'
 import { SpeechQaPanel } from './SpeechQaPanel'
+import { TrackLevel } from './TrackLevel'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
 import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind, type DuckingSettings } from '../preview/audioMix'
 
@@ -92,6 +93,7 @@ export function AudioPanel(): React.JSX.Element {
                   <option value="voiceover">Voiceover</option>
                 </select>
               </div>
+              <TrackLevel track={t} onChange={(patch) => setTrack(t.id, patch)} />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
                 <label htmlFor={`audio-length-${t.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 9, color: C.muted2 }}>
                   Play for (s)
