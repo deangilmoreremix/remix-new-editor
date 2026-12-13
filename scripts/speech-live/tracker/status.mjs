@@ -184,3 +184,15 @@ set('ENG', 'Sherpa-ONNX: model downloading and caching', CN, { src: 'ml/sherpa.w
 set('ENG', 'Sherpa-ONNX: speech enhancement', IP, { ev: 'docs/evidence/smart-speech/sherpa-run.txt', rem: 'The GTCRN wasm runs in Chromium (SNR 0.5 -> 8.3 dB on synthetic white noise) but is not vendored or wired: needs its own 13 MB wasm and a UI decision.' });
 set('ALN', 'Silero VAD', IV, { src: SH, ev: SHEV, rem: 'Through sherpa-onnx (Silero model inside the runtime).' });
 set('ALN', 'Sherpa alignment', IV, { src: 'agent/sherpaSpeech.js sherpaWordTranscriber, agent/speechTiming.js', tests: 'sherpa-speech.test.js, sherpa-timing.test.js', ev: SHEV, rem: 'Real Piper zh and en speech aligned to its script from SenseVoice token times (11/12 and 6/10 words matched, rest interpolated). Only used when SenseVoice was already agreed to.' });
+
+// Chatterbox / Qwen3-TTS / Beam worker (client + deployment spec written; the worker has NOT been deployed or run: needs owner approval of GPU cost)
+const WK = 'agent/workerSpeech.js, agent/smartSpeechWorkerPanel.js, backend/beam/speech_worker';
+const WR = 'Not deployed to Beam, so no real Chatterbox or Qwen3-TTS audio has been produced. Client unit-tested against a stub worker; worker service tested with a stub synthesiser.';
+for (const l of ['Chatterbox: multilingual speech', 'Chatterbox: exaggeration controls', 'Chatterbox: optional worker execution', 'Qwen3-TTS: multilingual speech', 'Qwen3-TTS: instruction-controlled styles', 'Qwen3-TTS: multiple speakers', 'Qwen3-TTS: optional worker execution']) {
+  set('ENG', l, CN, { src: WK, ui: 'Smart Speech > Worker voices', tests: 'worker-speech.test.js, backend/beam/speech_worker/test_worker.py', rem: WR });
+}
+for (const l of ['Beam: on-demand execution', 'Beam: capability detection', 'Beam: progress', 'Beam: cancellation', 'Beam: temporary media cleanup', 'Beam: explicit cost shown', 'Beam: never silent']) {
+  set('SEC', l, CN, { src: WK, tests: 'worker-speech.test.js, backend/beam/speech_worker/test_worker.py', rem: WR });
+}
+set('SEC', 'Beam: shared backend', 'NOT STARTED', { rem: 'The repo has no Beam backend or open-model TTS function to share; the worker is a new, user-deployed Beam app.' });
+set('SEC', 'Beam: job recovery', 'NOT STARTED', { rem: 'Leftover jobs are deleted on the next job and by the worker TTL; a finished job is not re-fetched after the window closes.' });

@@ -4,7 +4,7 @@
 - **github.com root returned 400:** engines distributed only through GitHub releases need another source (npm/HF).
 - **kokoro-js is English only:** multilingual Kokoro needs a separate phonemizer.
 - **HeadTTS is English only.**
-- **Chatterbox, Qwen3-TTS:** no browser build; need a worker. Voice cloning out of scope.
+- **Chatterbox, Qwen3-TTS:** no browser build; need a worker. Voice cloning out of scope. Client and worker spec are written (see Beam worker below); nothing has run on a GPU.
 - **Supertonic licence:** OpenRAIL-M has use restrictions; the owner must confirm they are acceptable.
 - **soundtouchjs is LGPL-2.1:** needs a licence decision before bundling.
 
@@ -43,3 +43,12 @@ Runs and verified in Chromium: VAD, offline ASR (Whisper tiny/base, SenseVoice),
 - **Not done: speech enhancement** is proven to run (GTCRN 0.5 MB; SNR 0.5 -> 8.3 dB on synthetic noise) but needs its own 13 MB wasm and a UI home; not vendored. Diarization (pyannote 6 MB), punctuation (294 MB), audio tagging, source separation: not tried (the app already has pyannote and CLAP through Transformers.js).
 - **No UI control yet:** nothing in the windows lets a person pick a sherpa model. Integration point today: `buildTtsTiming` uses SenseVoice word times for zh/yue/en/ja/ko once the person has agreed to that model (it never asks or downloads there); AutoSync/dubbing callers use `transcribeOnDevice`, `detectSpeechSegments` and `sherpaWordTranscriber` from `agent/sherpaSpeech.js`.
 - **Not measured:** comparison with the existing Whisper-base timestamped path on the same audio (the browser ran out of memory when both models were loaded in one run).
+
+## Beam worker for Chatterbox and Qwen3-TTS (2026-12-13)
+- **No existing backend to reuse:** the repo has no Beam integration and no function that serves open TTS models, so the worker is a new Beam app (`backend/beam/speech_worker`), deployed by the owner to their own workspace. The app never deploys or calls it unless the person turns it on and approves each job.
+- **Beam is not authenticated in this sandbox:** `api.beam.cloud/v2/*` answered 401 "Authentication credentials were not provided", so nothing about the Beam account could be inspected, and nothing was deployed or run.
+- **Not verified, needs the owner:** deployment (`beam deploy`, a GPU such as A10G billed per second, first job downloads several GB of weights), the Beam secret `SPEECH_WORKER_TOKEN`, and one real job per engine to hear and Whisper-check the output. Cost: estimate only, roughly a few cents per short line plus up to the keep-warm tail; the owner sets `USD_PER_HOUR` from their Beam price.
+- **CORS and auth unverified:** the app calls the worker straight from the browser. Beam's own token auth (`authorized=True`) may reject the CORS preflight, so the deployment uses `authorized=False` with its own bearer check; anyone who learns the URL can still wake the container (cost). Needs one real browser call to confirm.
+- **Model API calls unverified on a GPU:** `ChatterboxMultilingualTTS.generate(text, language_id, exaggeration, cfg_weight)` and `Qwen3TTSModel.generate_custom_voice(text, language, speaker, instruct)` were checked against the published packages (chatterbox-tts 0.1.7, qwen-tts 0.1.1) and model cards, not executed. Chatterbox V3 weights need a release that accepts `t3_model` (set `CHATTERBOX_T3_MODEL`).
+- **Cancel:** a queued job never starts; a job already on the GPU cannot be interrupted, so it finishes and is billed, and the audio is discarded.
+- **Dependency conflict:** chatterbox-tts pins transformers 5.2.0 and qwen-tts pins 4.57.3, so they are two deployments, not one.

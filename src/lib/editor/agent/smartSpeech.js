@@ -12,6 +12,8 @@
 import { VOICES, OPENAI_VOICES, TTS_PROVIDERS } from './audioGen.js';
 import { LOCAL_VOICES, MULTI_VOICES, MULTI_LANGUAGES, HEAD_VOICES } from './localVoices.js';
 import { PIPER_VOICES, PIPER_LANGUAGES, piperLanguageOf } from './piperVoices.js';
+import { CHATTERBOX_LANGUAGES, CHATTERBOX_VOICES, CHATTERBOX_EXTRAS, QWEN3_LANGUAGES, QWEN3_VOICES } from './workerVoices.js';
+import { workerEngineReady } from './workerSpeech.js';
 
 export const LIMIT = 150;
 export const PERSONAL_LIMIT = 70;
@@ -28,6 +30,9 @@ export const PROVIDER_SETTINGS = {
   head: { voices: HEAD_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
   // Free, in the browser (Piper): 124 voices in 34 languages; the language picks the voices. Speed changes the voice's own pace (pitch is kept); no pitch or delivery controls.
   piper: { voices: PIPER_VOICES, defaultVoice: 'en_US-lessac-medium', languages: PIPER_LANGUAGES, defaultLanguage: 'en', voiceLanguage: piperLanguageOf, speed: [0.6, 1.6], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
+  // On-demand GPU worker on the person's own Beam account (paid compute, off until turned on, asked for every job). Built-in voices only.
+  chatterbox: { worker: true, voices: CHATTERBOX_VOICES, defaultVoice: 'default', languages: CHATTERBOX_LANGUAGES, defaultLanguage: 'en', extras: CHATTERBOX_EXTRAS, speed: [1, 1], pitch: false, instructions: false, pronunciation: false, limit: 300, personalLimit: 200 },
+  qwen3: { worker: true, voices: QWEN3_VOICES, defaultVoice: 'Ryan', languages: QWEN3_LANGUAGES, defaultLanguage: 'en', speed: [1, 1], pitch: false, instructions: true, pronunciation: false, limit: 300, personalLimit: 200 },
   multi: { voices: MULTI_VOICES, defaultVoice: 'F1', languages: MULTI_LANGUAGES, defaultLanguage: 'en', speed: [0.5, 2], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
 };
 
@@ -39,6 +44,10 @@ export const limitsFor = (provider) => {
 
 /** Providers Smart Speech offers: the two cloud ones from audioGen (BYOK) plus the free local voice. */
 export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)'], ['head', 'Timed voice (free, in your browser)'], ['piper', 'Piper voices (free, in your browser)'], ['multi', 'Multilingual voice (free, in your browser)']];
+
+/** Worker voices appear only once the person turned the worker on and gave its URL and token. */
+export const WORKER_PROVIDERS = [['chatterbox', 'Chatterbox (your GPU worker, paid)'], ['qwen3', 'Qwen3-TTS (your GPU worker, paid)']];
+export const speechProviders = (storage) => [...SPEECH_PROVIDERS, ...WORKER_PROVIDERS.filter(([id]) => workerEngineReady(id, storage))];
 
 // Same rule as agent-audio's CLONE_VOICE_ID.
 export const CLONE_VOICE_ID = /^[A-Za-z][A-Za-z0-9_-]{7,63}$/;
@@ -79,6 +88,8 @@ export function speechRequest(d, spokenText) {
   if (p.instructions && String(d.instructions || '').trim()) req.instructions = String(d.instructions).trim().slice(0, 500);
   // Multilingual voice: the language the text is written in (a code from the provider's list; anything else falls back to English).
   if (p.languages) req.language = p.languages.some(([c]) => c === d.language) ? d.language : p.defaultLanguage;
+  // Worker voices: their extra sliders (clamped to range).
+  for (const x of p.extras || []) req[x.key] = Math.max(x.min, Math.min(x.max, Number(d[x.key] ?? x.def) || x.def));
   // Local voice only: "Name = how to say it" lines, applied to the spoken text.
   if (p.pronunciation && String(d.pronunciation || '').trim()) req.pronunciation = String(d.pronunciation).trim().slice(0, 1000);
   // A voice the user cloned (Video Outreach studio) is not in the stock list: keep it, MiniMax only (never the local voice).
@@ -108,6 +119,7 @@ export function ttsMeta(d) {
     ...(req.instructions ? { instructions: req.instructions } : {}),
     ...(req.pronunciation ? { pronunciation: req.pronunciation } : {}),
     ...(req.language ? { language: req.language } : {}),
+    ...Object.fromEntries((PROVIDER_SETTINGS[req.provider]?.extras || []).map((x) => [x.key, req[x.key]])),
     text: String(d.text || '').trim(),
     fallback: hasTokens(d.text) ? String(d.fallback || '').trim() : '',
     personalized: hasTokens(d.text),

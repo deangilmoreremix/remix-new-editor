@@ -982,7 +982,7 @@ Multi-track timeline for editing and rendering your videos, with built-in AI too
 | Overlays and interactive add-ons | Besides lower thirds, lead forms and list builders, the Add to timeline window offers several more items. These are a call-to-action button (click to call), Smart Text, Text Mask, Image, Personalized Image, Stickers, a Wrapper (background) and Studio Design.… |
 | Library | The Library tab on the left holds Animations (titles, lower thirds and call-outs), Effects, Transitions, Looks (color LUTs), Overlays and forms, Template videos, Sounds and Stock and AI media. Clicking a category opens the Add to timeline window on it: hover… |
 | Smart Speech: Multilingual voice (free, in your browser) | In the Smart Speech window, the provider buttons are MiniMax, OpenAI, Local and Multilingual. Multilingual runs the Supertonic 3 model on your device: pick a Language (31 are listed), one of 10 preset voices (F1 to F5 and M1 to M5) and a Speed from 0.5x to 2x… |
-| Narration level, loudness readouts and the mix limiter (Audio mix panel) | In the Audio mix panel of the personalized video editor every track has a Narration level (Track level for music) slider from -24 to +24 dB on top of its volume, with a Reset button. 'Normalize to -16 LUFS (speech)' appears for voiceovers: it measures the cli… |
+| Smart Speech: Worker voices (Chatterbox and Qwen3-TTS, paid, off by default) | Chatterbox and Qwen3-TTS cannot run in a browser, so they run on a GPU worker you deploy to your own Beam account (steps in backend/beam/speech_worker/README.md). In the Smart Speech window press Worker voices (off), paste the worker URL for each engine and t… |
 
 ### Video Analytics & Retarget
 
