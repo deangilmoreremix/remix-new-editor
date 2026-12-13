@@ -2171,7 +2171,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "Available, missing and needs-approval are listed.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person\u2019s approval"
+        "src/shared/personalization/__tests__/businessOverview.test.ts::says what is available, what is missing and what still needs a person’s approval"
       ],
       "entryPoint": [
         "businessOverview",
@@ -2914,7 +2914,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A service gets its own photo, alternatives, and nothing from another service.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service\u2019s photo"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo"
       ],
       "entryPoint": [
         "buildPlan",
@@ -3802,7 +3802,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "A tone is read from the business's own words and the words used are shown; nothing is guessed from nothing.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business\u2019s own words and shows the words it used"
+        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business’s own words and shows the words it used"
       ],
       "entryPoint": [
         "classifyTone"
@@ -6379,7 +6379,7 @@
       "verification": "behavior_tested",
       "acceptanceCriteria": "The product's other photos are offered as alternatives.",
       "behaviorTest": [
-        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product\u2019s other photos as alternatives"
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::offers the product’s other photos as alternatives"
       ],
       "entryPoint": [
         "alternatives"
@@ -6533,23 +6533,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/beamProfileContent.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/beamProfileContent.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a real estate agency gets exactly the two real estate clips in the library"
+      ],
+      "entryPoint": [
+        "offered"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-02",
@@ -6558,23 +6567,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them"
+      ],
+      "entryPoint": [
+        "niche",
+        "levels"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-03",
@@ -6583,23 +6601,33 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/businessIndustries.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/businessIndustries.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::restaurants, dealerships and online stores get clips made for them",
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work"
+      ],
+      "entryPoint": [
+        "related",
+        "level"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-04",
@@ -6608,23 +6636,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a trade with no clip of its own gets a sibling trade clip, labelled as the same kind of work"
+      ],
+      "entryPoint": [
+        "parent",
+        "level"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-05",
@@ -6633,23 +6670,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so"
+      ],
+      "entryPoint": [
+        "general",
+        "levels"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented.",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-06",
@@ -6658,23 +6704,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::uses the business’s own product names as a reason"
+      ],
+      "entryPoint": [
+        "productNames",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-07",
@@ -6683,23 +6738,33 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/discoveryContent.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/discoveryContent.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a service promotion clip is offered to a business that lists services",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so"
+      ],
+      "entryPoint": [
+        "Service promotion spot",
+        "withOffer"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-08",
@@ -6708,23 +6773,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/businessIndustries.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/businessIndustries.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::prefers promotional clips only for a live offer, not an expired one"
+      ],
+      "entryPoint": [
+        "offer",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-09",
@@ -6733,23 +6807,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::lets a chosen tone nudge the order and says so"
+      ],
+      "entryPoint": [
+        "tone",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-10",
@@ -6758,23 +6841,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::says what is missing instead of promising photos the business does not have"
+      ],
+      "entryPoint": [
+        "missing",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-11",
@@ -6783,23 +6875,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::never offers a presenter: a clip with a person says it is chosen by the user"
+      ],
+      "entryPoint": [
+        "recommendTemplates",
+        "supports"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Roles are judged from the clip description and counts of what was found, not from the clip layers.",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-12",
@@ -6808,23 +6909,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/PersonalizationModal.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::ranks the asked-for shape first and says so, and says when a clip is shaped differently"
+      ],
+      "entryPoint": [
+        "wantedAspect",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Shape is only used when a person asks for one, by design.",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-13",
@@ -6833,23 +6943,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/templateMatch.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/templateMatch.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::is deterministic and respects the limit"
+      ],
+      "entryPoint": [
+        "recommendTemplates",
+        "score"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-14",
@@ -6858,23 +6977,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/templateMatch.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/templateMatch.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::every suggestion explains itself and says what the business still lacks",
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::every trade with no clip of its own still gets the general-purpose clips, honestly labelled"
+      ],
+      "entryPoint": [
+        "reasons"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-15",
@@ -6883,23 +7011,33 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/supabaseProjectPersistence.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::every suggestion explains itself and says what the business still lacks",
+        "src/shared/personalization/guided/__tests__/templateMatch.test.ts::says what is missing instead of promising photos the business does not have"
+      ],
+      "entryPoint": [
+        "missing",
+        "recommendTemplates"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-16",
@@ -6908,23 +7046,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/templateMatch.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/templateMatch.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::trades and professions: the library has no clip made for them, and says so",
+        "src/shared/personalization/guided/__tests__/realLibraryNiches.test.ts::a plumber whose service is drain cleaning is still a plumber, not a cleaning company"
+      ],
+      "entryPoint": [
+        "reasons"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The demo library has no clip made for trades or professions (plumber, electrician, roofing, cleaning, dentist, accountant): those get none, or only general-purpose clips labelled as not made for them. This is library content, nothing is invented.",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-17",
@@ -6933,23 +7080,32 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/supabaseProjectPersistence.ts"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::lists matching videos for a known business, each with a reason, and does not pick any by itself",
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::says there is no close match for a business nothing in the library fits"
+      ],
+      "entryPoint": [
+        "recommended"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-09-18",
@@ -6958,23 +7114,31 @@
       "category": "Intelligent Video Template Recommendations",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/DiscoveryDepthControl.tsx"
+        "src/shared/personalization/guided/templateMatch.ts",
+        "src/shared/personalization/guided/businessIndustries.ts",
+        "src/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/DiscoveryDepthControl.tsx"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts",
+        "src/features/personalization/shared/personalization/guided/businessIndustries.ts",
+        "src/features/personalization/shared/personalization/guided/RecommendedForBusiness.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Your Video, Recommended for this business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "recommendTemplates over the existing demo library",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::picking a recommendation sets that demo as the preview video"
+      ],
+      "entryPoint": [
+        "setPreviewVideo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Advanced Mode mounts the same StepChooseVideo (PersonalizationModal), so it shows the same list; a browser check of Advanced Mode is still open.",
+      "lastVerifiedCommit": "80d537501a3497159c80d376d0c3394cc1ced7eb"
     },
     {
       "id": "PM-10-01",
@@ -6982,20 +7146,36 @@
       "description": "Connects the existing dubbing tools to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "dub"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-02",
@@ -7003,20 +7183,36 @@
       "description": "Connects the existing lip-sync tools to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "lip"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-03",
@@ -7024,19 +7220,35 @@
       "description": "Transfers personalized scripts into existing dubbing workflows.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+      ],
+      "entryPoint": [
+        "video"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The dubbing model (video translate) takes a video and a language, not a script, so a personalized script cannot feed it. The script is spoken by the local voice (Scenario D) and the spoken audio goes to lip-sync; this row stays partial for that reason.",
       "lastVerifiedCommit": null
     },
     {
@@ -7045,20 +7257,36 @@
       "description": "Transfers approved personalized audio into existing lip-sync workflows.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "audio"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-05",
@@ -7066,20 +7294,36 @@
       "description": "Transfers the selected source video and language settings into the existing tools.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::sends the translate model the video and the language, and returns the dubbed address"
+      ],
+      "entryPoint": [
+        "language"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-06",
@@ -7087,20 +7331,36 @@
       "description": "Returns completed dubbed videos to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "setPreviewVideo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-07",
@@ -7108,20 +7368,36 @@
       "description": "Returns completed lip-synced videos to the Personalization Modal.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "setPreviewVideo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Provider calls are checked against contract stand-ins only: no live dubbing or lip-sync job has been run (it spends credits and needs approval).",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-08",
@@ -7129,20 +7405,37 @@
       "description": "Supports preview and approval of completed dubbed and lip-synced videos.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back",
+        "src/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx::on Start, uploads, lip syncs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "undo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The result replaces the preview video and the original can be put back; there is no separate approve button beyond keeping it.",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-09",
@@ -7150,20 +7443,38 @@
       "description": "Shows the applicable AI credit requirement before any generation.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::starts nothing until the box is ticked and Start is pressed, and shows the provider estimate",
+        "src/shared/personalization/__tests__/lipSyncJob.test.ts::names credits, the upload, cancel limits and that nothing auto-starts, without inventing a price"
+      ],
+      "entryPoint": [
+        "dub-cost",
+        "credits"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-10",
@@ -7171,20 +7482,37 @@
       "description": "Replaces informational notes with functional integrations.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::says what this uses: no credits for the local voice, and that dubbing and lip-sync are separate",
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::on Start, dubs, puts the result in the preview and offers the original back"
+      ],
+      "entryPoint": [
+        "spoken-cost",
+        "dub-done"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-10-11",
@@ -7192,20 +7520,38 @@
       "description": "Shows generation progress and supports cancellation where the provider allows it.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/lipSyncJob.test.ts::cancel while the provider is working rejects without waiting for it",
+        "src/shared/personalization/guided/__tests__/dubPanel.test.tsx::stopping rejects at once with DubCancelled"
+      ],
+      "entryPoint": [
+        "cancel",
+        "Cancelled"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Progress is two stages (uploading, generating); the provider reports no percentage.",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-12",
@@ -7213,20 +7559,35 @@
       "description": "Aligns replacement audio with the video's timing.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::warns when the speech is longer than the video, offers the speed that fits, and asks before adding it anyway"
+      ],
+      "entryPoint": [
+        "video"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Timing is matched by fitting the whole line to the video length (speed). Word-level timing for replaced words comes from the transcript editor. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-10-13",
@@ -7234,20 +7595,35 @@
       "description": "Reuses the existing local Kokoro speech generation.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::speaks the line with this business details, shows what was said, and adds it to the audio mix as a voiceover"
+      ],
+      "entryPoint": [
+        "voiceover"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-10-14",
@@ -7255,20 +7631,35 @@
       "description": "Reuses the existing Whisper transcription.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::transcribes the source video URL with the chosen model, and makes a selected word a variable"
+      ],
+      "entryPoint": [
+        "transcribe"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-10-15",
@@ -7276,20 +7667,36 @@
       "description": "Reuses the existing supported translation.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/translatePanel.test.tsx::translates with this business as the profile and shows an editable result"
+      ],
+      "entryPoint": [
+        "business"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Translation covers only the verified language pairs; unsupported pairs are not offered.",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-16",
@@ -7297,20 +7704,36 @@
       "description": "Connects discovered product names to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a tea shop: the product name and its price are available to the line, not the plumber's words"
+      ],
+      "entryPoint": [
+        "productName"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-17",
@@ -7318,20 +7741,36 @@
       "description": "Connects discovered service names to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a service the website lists is spoken by its own name: serviceName"
+      ],
+      "entryPoint": [
+        "serviceName"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-18",
@@ -7339,20 +7778,36 @@
       "description": "Connects published offers to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::a published offer is spoken as the website worded it: offer"
+      ],
+      "entryPoint": [
+        "offer"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-19",
@@ -7360,20 +7815,36 @@
       "description": "Connects business locations to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::the place the website gives is spoken as the location: location"
+      ],
+      "entryPoint": [
+        "location"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-20",
@@ -7381,20 +7852,36 @@
       "description": "Connects approved calls to action to the existing spoken variables.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/speech.scenario.test.ts::what the customer typed beats what the website published"
+      ],
+      "entryPoint": [
+        "callToAction"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "2445e1c9528dc02fdac654919a1518482217f18e"
     },
     {
       "id": "PM-10-21",
@@ -7402,20 +7889,35 @@
       "description": "Fills the existing transcript personalization controls from the business profile.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::transcribes the source video URL with the chosen model, and makes a selected word a variable"
+      ],
+      "entryPoint": [
+        "variable"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Facts reach the same {{variables}} the transcript editor uses; a word is still made a variable by the customer selecting it. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-10-22",
@@ -7423,20 +7925,35 @@
       "description": "Fills the existing personalized speech controls from the business profile.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::offers lines from the business details to edit, and replaces its own default but not what the person wrote"
+      ],
+      "entryPoint": [
+        "business"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-10-23",
@@ -7444,19 +7961,35 @@
       "description": "Connects business profiles to the existing batch speech processing.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/bulkPlans.test.ts::a business with nothing published gets no invented brand or speech details"
+      ],
+      "entryPoint": [
+        "speech"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Each business gets its own prepared spoken variables with sources; generating audio for every business in one batch is not built (each is spoken when its plan is opened).",
       "lastVerifiedCommit": null
     },
     {
@@ -7465,20 +7998,37 @@
       "description": "Keeps the existing pronunciation controls and speech comparison working.",
       "category": "Speech, Dubbing and Lip Sync",
       "featureIds": [],
-      "ohbSources": [],
-      "rneSources": [],
-      "uiLocation": null,
+      "ohbSources": [
+        "src/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/shared/personalization/guided/DubPanel.tsx",
+        "src/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/shared/personalization/dubJob.ts",
+        "src/shared/personalization/lipSyncJob.ts"
+      ],
+      "rneSources": [
+        "src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/DubPanel.tsx",
+        "src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx",
+        "src/features/personalization/shared/personalization/dubJob.ts",
+        "src/features/personalization/shared/personalization/lipSyncJob.ts"
+      ],
+      "uiLocation": "Personalize, Spoken personalization / Dub / Lip sync",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Kokoro local voice, Whisper, OPUS-MT translate, existing dub and lip-sync jobs",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx::passes pronunciation overrides, voice and speed to the engine",
+        "src/shared/personalization/guided/__tests__/speechCompare.test.tsx::starts on A (original) and shows both choices"
+      ],
+      "entryPoint": [
+        "spoken-pron",
+        "compare-a"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-11-01",
