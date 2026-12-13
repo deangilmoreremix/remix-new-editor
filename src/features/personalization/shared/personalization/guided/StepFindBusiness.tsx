@@ -352,6 +352,10 @@ export function StepFindBusiness({
                   place={[business.city, business.region].filter(Boolean).join(', ')}
                   phone={business.phone}
                   website={isOwnedWebsite(business.website) ? business.website : undefined}
+                  address={business.address}
+                  email={business.email}
+                  openingHours={business.openingHours}
+                  socialLinks={{ facebook: business.facebook, instagram: business.instagram, linkedin: business.linkedin, youtube: business.youtube, tiktok: business.tiktok }}
                   socialOnly={!isOwnedWebsite(business.website) && Boolean(business.facebook || business.instagram || business.website)}
                   ownership={business.ownership}
                   active={selectedBusiness?.id === business.id}
