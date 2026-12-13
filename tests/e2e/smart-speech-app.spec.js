@@ -1,0 +1,120 @@
+// tests/e2e/smart-speech-app.spec.js
+//
+// Smart Speech through the REAL app: studio → Personalize button → guided modal → Smart Speech window → real local
+// voice → add to the audio mix → approve → in-browser render → the real downloaded MP4 → ffprobe → ffmpeg audio →
+// Whisper transcript. Nothing is mocked; any paid inference host seen on the network fails the test.
+//
+//   node scripts/dev-ui-check.mjs &            # serves the app on 127.0.0.1:3100 (no sign-in)
+//   NODE_USE_ENV_PROXY=1 npx playwright test --config=playwright.smart-speech.config.js
+// Env: APP, SPEECH_PROVIDER (piper default, head, multi, local), SPEECH_LINE, SS_OUT (evidence directory).
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const APP = process.env.APP || 'http://127.0.0.1:3100';
+const PROVIDER = process.env.SPEECH_PROVIDER || 'piper';
+const LINE = process.env.SPEECH_LINE || 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.';
+const OUT = process.env.SS_OUT || path.join(process.cwd(), 'test-results/smart-speech-app-evidence');
+const PAID = /api\.openai\.com|api\.minimax|minimax\.io|minimaxi|\/api\/agent-audio|elevenlabs|muapi|\/api\/api\/v1\/|openai-enhance|\/api\/v1\/upload_file|personalization\/(image-edit|image-smart-edit|image-analyze|recast)/i;
+
+test.setTimeout(35 * 60 * 1000);
+
+const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+
+test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP4 whose audio says the line`, async ({ browser }) => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const log = [];
+  const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log(`[ss] ${k}`, v ?? ''); };
+  const context = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
+  await context.addInitScript(() => {
+    const v = JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } });
+    for (const u of ['guest', 'dev']) localStorage.setItem('smartvideo-tours-v1:' + u, v);
+    document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.driver-overlay,.driver-popover{display:none!important}'; document.head.appendChild(s); });
+  });
+  const seen = new Set();
+  const paid = [];
+  context.on('request', (r) => { try { seen.add(new URL(r.url()).host); } catch { /* ignore */ } if (PAID.test(r.url())) paid.push(r.url()); });
+  const page = await context.newPage();
+  page.on('dialog', (d) => d.accept()); // the one-time model download confirmations (size shown first)
+  page.on('pageerror', (e) => note('pageerror', String(e).slice(0, 160)));
+  const root = page.locator('#remix-personalization-root');
+  const btn = (re) => root.getByRole('button', { name: re }).first();
+
+  // 1. the real app, a real studio, the real Personalize button
+  await page.goto(`${APP}/?dev#/image`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.btn-personalize', { timeout: 180000 });
+  await page.locator('.btn-personalize').first().click();
+  await page.getByText('STEP 1', { exact: false }).first().waitFor({ timeout: 180000 });
+  note('modal open');
+
+  // 2. step 1 → 2 → 3 (the studio passes its own sample video)
+  await btn(/^continue/i).click();
+  await btn(/^continue/i).waitFor({ timeout: 30000 });
+  await btn(/^continue/i).click();
+  await root.locator('[data-testid="free-content-toggle"]').waitFor({ timeout: 60000 });
+
+  // 3. Smart Speech from the script tool
+  await root.locator('[data-testid="free-content-toggle"]').click();
+  const script = root.locator('[data-testid="fc-script"]');
+  await script.waitFor({ timeout: 20000 });
+  await script.fill(LINE);
+  await root.locator('[data-testid="fc-speak-script"]').click();
+  const modal = page.locator('.speech-modal');
+  await modal.waitFor({ timeout: 30000 });
+  note('smart speech open');
+
+  // 4. pick the free engine, generate real audio, add it
+  await modal.locator(`[data-provider="${PROVIDER}"]`).click();
+  await modal.locator('[data-k="text"]').fill(LINE);
+  const t0 = Date.now();
+  await modal.locator('[data-act="preview"]').click();
+  await expect(modal.locator('audio.speech-modal__audio')).toHaveJSProperty('hidden', false, { timeout: 15 * 60 * 1000 });
+  note('generated', { provider: PROVIDER, seconds: (Date.now() - t0) / 1000 });
+  await page.screenshot({ path: path.join(OUT, 'app-smart-speech.png') });
+  await modal.locator('[data-act="add"]').click();
+  await modal.waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+  note('added to the audio mix');
+
+  // 5. step 3 → 4, approve, confirm rights, render, download
+  await btn(/^continue/i).click();
+  await btn(/approve this personalization/i).waitFor({ timeout: 120000 });
+  await btn(/approve this personalization/i).click();
+  await root.locator('[data-testid="guided-rights-confirm"] input').click();
+  const dl = page.waitForEvent('download', { timeout: 15 * 60 * 1000 });
+  await btn(/render branded video/i).click();
+  const file = path.join(OUT, 'app-smart-speech.mp4');
+  await (await dl).saveAs(file);
+  note('downloaded', fs.statSync(file).size);
+
+  // 6. inspect the real file
+  const probe = JSON.parse(run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file]));
+  fs.writeFileSync(path.join(OUT, 'app-smart-speech-ffprobe.json'), JSON.stringify(probe, null, 2));
+  const v = probe.streams.find((s) => s.codec_type === 'video');
+  const a = probe.streams.find((s) => s.codec_type === 'audio');
+  expect(v?.codec_name).toBe('h264');
+  expect(a?.codec_name).toBe('aac');
+  expect(Number(probe.format.duration)).toBeGreaterThan(1);
+  const wav = path.join(OUT, 'app-en.wav');
+  run('ffmpeg', ['-y', '-v', 'error', '-i', file, '-vn', '-ac', '1', '-ar', '16000', wav]);
+  const stderr = (() => { try { return execFileSync('sh', ['-c', `ffmpeg -i ${JSON.stringify(wav)} -af volumedetect -f null - 2>&1`], { encoding: 'utf8' }); } catch (e) { return String(e.stdout || ''); } })();
+  const mean = Number((/mean_volume: (-?[\d.]+) dB/.exec(stderr) || [])[1]);
+  const max = Number((/max_volume: (-?[\d.]+) dB/.exec(stderr) || [])[1]);
+  note('audio level', { mean, max });
+  expect(mean, 'the audio is not silent').toBeGreaterThan(-50);
+  expect(max, 'the audio does not clip').toBeLessThan(-0.05);
+
+  // 7. what is actually said (Whisper, CPU, local): agreement shows intelligibility, not pronunciation
+  const samples = path.join(OUT, 'app-samples.json');
+  fs.writeFileSync(samples, JSON.stringify({ en: LINE }));
+  run('node', ['scripts/speech-live/whisper-verify.mjs', OUT, 'app', samples]);
+  const w = JSON.parse(fs.readFileSync(path.join(OUT, 'app-whisper.json'), 'utf8'));
+  note('whisper', w);
+  const said = JSON.stringify(w).toLowerCase();
+  for (const word of ['sarah', 'acme', 'dental', 'appointment']) expect(said, `transcript contains "${word}"`).toContain(word);
+
+  // 8. free path: no paid inference host was contacted
+  fs.writeFileSync(path.join(OUT, 'app-network-hosts.json'), JSON.stringify([...seen].sort(), null, 2));
+  fs.writeFileSync(path.join(OUT, 'app-run-log.json'), JSON.stringify(log, null, 2));
+  expect(paid, `paid hosts contacted: ${paid.join(', ')}`).toEqual([]);
+});
