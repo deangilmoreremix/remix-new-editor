@@ -10,7 +10,7 @@ vi.mock('../designerAssets', async (orig) => {
 const discover = vi.fn()
 vi.mock('../personalized/websiteDiscovery', async (orig) => ({ ...(await orig<typeof import('../personalized/websiteDiscovery')>()), discoverWebsitePictures: (...a: unknown[]) => discover(...a) }))
 const download = vi.fn()
-vi.mock('@ohb/shared/personalization/importDownload', () => ({ downloadImagesForImport: (...a: unknown[]) => download(...a) }))
+vi.mock('@ohb/shared/personalization/importDownload', () => ({ PUBLIC_DOWNLOAD_ROUTE: '/api/demo/download-image', downloadImagesForImport: (...a: unknown[]) => download(...a) }))
 
 import PersonalizePanel from '../PersonalizePanel'
 import { DiscoveryError } from '../personalized/websiteDiscovery'
@@ -105,5 +105,38 @@ describe('Find pictures in the designer', () => {
       fireEvent.click(within(box).getByRole('button', { name: 'Business logo' }))
       await waitFor(() => expect(screen.getByTestId('website-picture-done').textContent).toBe('Added as business logo.'))
     } finally { lib.assetLibraryStore.removeAsset(asset.id) }
+  })
+
+  it('refuses a copy that came from the public, signed-out download route', async () => {
+    discover.mockResolvedValue(FOUND)
+    download.mockResolvedValue({ ok: true, results: [{ ok: true, url: 'https://nair.example/blocked.png', dataUrl: 'data:image/png;base64,ok', route: '/api/demo/download-image' }] })
+    const box = await open()
+    await find(box)
+    fireEvent.click(within(box).getByRole('button', { name: /Picture blocked\.png/ }))
+    fireEvent.click(within(box).getByRole('button', { name: 'Business logo' }))
+    await waitFor(() => expect(within(box).getByRole('alert').textContent).toMatch(/could not be brought in/))
+    expect(within(box).queryByRole('button', { name: 'Business logo ✓' })).toBeNull()
+  })
+
+  it('does not show Cancel as an error', async () => {
+    let reject: (e: Error) => void = () => {}
+    discover.mockImplementation((_a: string, o: { signal: AbortSignal }) => new Promise((_res, rej) => { reject = rej; o.signal.addEventListener('abort', () => rej(new DiscoveryError('Search cancelled.'))) }))
+    const box = await open()
+    fireEvent.click(within(box).getByRole('button', { name: 'Find' }))
+    await waitFor(() => expect(within(box).getByRole('button', { name: 'Cancel' })).toBeTruthy())
+    fireEvent.click(within(box).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(within(box).queryByRole('button', { name: 'Cancel' })).toBeNull())
+    expect(within(box).queryByRole('alert')).toBeNull()
+    reject(new Error('late'))
+  })
+
+  it('drops the selection when the selected picture turns out to be broken', async () => {
+    discover.mockResolvedValue(FOUND)
+    const box = await open()
+    await find(box)
+    fireEvent.click(within(box).getByRole('button', { name: /Picture logo-ok\.png/ }))
+    expect(within(box).getByTestId('website-picture-slots')).toBeTruthy()
+    fireEvent.error(within(box).getByRole('button', { name: /Picture logo-ok\.png/ }).querySelector('img') as HTMLImageElement)
+    await waitFor(() => expect(within(box).queryByTestId('website-picture-slots')).toBeNull())
   })
 })

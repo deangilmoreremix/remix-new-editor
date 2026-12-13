@@ -7,7 +7,7 @@ import { renderProject, type DrawableImage } from './render';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
 import { ensureTemplateFonts, templateFontsLoaded } from './personalized/templateFonts';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
-import { downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
+import { PUBLIC_DOWNLOAD_ROUTE, downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
 import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
 import {
@@ -143,13 +143,19 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const list = useMemo(() => searchTemplates(query, { category }), [query, category]);
   const suggestions = useMemo(() => recommendTemplates(previewData, { aspect: width / height > 1.2 ? 'wide' : width / height < 0.8 ? 'tall' : 'square', channel: 'email' }, 4), [previewData, width, height]);
 
+  // The latest choice for each slot wins: a slow import must not land on top of a picture chosen after it started.
+  const slotOps = useRef<Record<string, number>>({});
+  const beginSlotOp = (key: PicKey) => { slotOps.current[key] = (slotOps.current[key] ?? 0) + 1; return slotOps.current[key]; };
+
   const upload = async (key: PicKey, file: File) => {
     setError(null);
+    const mine = beginSlotOp(key);
     try {
       if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) throw new Error('Use a PNG, JPEG or WebP picture.');
       const src = await fileToDataUrl(file);
       const img = await loadImage(src);
       const s = naturalSize(img);
+      if (slotOps.current[key] !== mine) return;
       setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
   };
@@ -161,17 +167,20 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
    */
   const useFoundPicture = async (url: string, key: PicKey) => {
     const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? 'picture';
+    const mine = beginSlotOp(key);
     let src = url;
     let img: Awaited<ReturnType<typeof loadImage>>;
     try {
       img = await loadImage(url);
     } catch {
       const out = await downloadImagesForImport([url]);
-      const copy = out.results.find((r) => r.ok !== false && r.dataUrl)?.dataUrl;
-      if (!copy) throw new Error(`That picture could not be brought in as the ${label} (the site may not share it). Upload it instead.`);
+      // A copy from the public (signed-out) route is for the session only: it must not end up inside a saved design.
+      const copy = out.results.find((r) => r.ok !== false && r.dataUrl && r.route !== PUBLIC_DOWNLOAD_ROUTE)?.dataUrl;
+      if (!copy) throw new Error(`That picture could not be brought in as the ${label} (the site may not share it, or you need to be signed in). Upload it instead.`);
       src = copy;
       img = await loadImage(copy);
     }
+    if (slotOps.current[key] !== mine) throw new Error(`A newer picture was chosen for the ${label}, so this one was not used.`);
     const s = naturalSize(img);
     setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
   };

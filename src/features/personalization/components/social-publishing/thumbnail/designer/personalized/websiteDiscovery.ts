@@ -16,6 +16,9 @@ export const EXPIRED_MESSAGE = 'Your session expired. Sign in again, then search
 export type PictureKind = 'logo' | 'product' | 'reference' | 'other';
 export interface FoundPicture { url: string; kind: PictureKind }
 
+/** The longest website address accepted (the Hub caps it too). */
+export const MAX_URL_LENGTH = 2048;
+
 /** The most pictures kept from one search, so the grid stays usable. */
 export const MAX_PICTURES = 60;
 
@@ -39,13 +42,15 @@ export interface DiscoveryDeps {
 /** A website address typed by a person: add https:// when missing and refuse anything that is not a web address. */
 export function normalizeSiteUrl(raw: string): string | null {
   const text = (raw || '').trim();
-  if (!text || /\s/.test(text)) return null;
+  if (!text || text.length > MAX_URL_LENGTH || /\s/.test(text)) return null;
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`;
   try {
     const url = new URL(withScheme);
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
     if (url.username || url.password) return null;
     if (!url.hostname.includes('.')) return null;
+    // A person types a business's domain name. Numeric and bracketed addresses are never that (the server is the real guard).
+    if (/^\[/.test(url.hostname) || /^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname)) return null;
     return url.toString();
   } catch {
     return null;
@@ -77,11 +82,28 @@ export function picturesFromFound(found: unknown): FoundPicture[] {
   return out;
 }
 
-function messageFrom(body: unknown, fallback: string): string {
+function messageFrom(body: unknown, fallback: string, status?: number): string {
   const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-  const text = typeof b.error === 'string' ? b.error : typeof b.message === 'string' ? b.message : '';
-  return text ? text.slice(0, 200) : fallback;
+  // `reason` carries the server's refusals (a blocked address, for example), so it comes first.
+  const text = [b.reason, b.error, b.message].find((v) => typeof v === 'string' && v.trim()) as string | undefined;
+  if (text) return text.slice(0, 200);
+  if (status === 429) return 'The search service is busy. Try again in a moment.';
+  if (status === 502 || status === 503 || status === 504) return 'The search service is starting up. Try again in a moment.';
+  return fallback;
 }
+
+/** Waits for `work`, but gives up after `ms` so cleanup can never keep the screen on "Searching". */
+function boundedBy<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(undefined), ms);
+    work.then((v) => { clearTimeout(timer); resolve(v); }, () => { clearTimeout(timer); resolve(undefined); });
+  });
+}
+
+/** Cold starts and busy moments answer 429/5xx for a poll or two while the job is fine: those polls are retried. */
+const isTransientStatus = (status: number) => status === 429 || status >= 500;
+const MAX_TRANSIENT_POLLS = 6;
+const CLEANUP_MS = 4000;
 
 /**
  * Starts a discovery job for `siteUrl` and waits for it. Resolves with the pictures found (possibly none).
@@ -121,17 +143,18 @@ export async function discoverWebsitePictures(
   }
   const started = await start.json().catch(() => null) as { jobId?: string } | null;
   if (start.status === 401) throw new DiscoveryError(EXPIRED_MESSAGE);
-  if (!start.ok || !started?.jobId) throw new DiscoveryError(messageFrom(started, 'That website could not be searched.'));
+  if (!start.ok || !started?.jobId) throw new DiscoveryError(messageFrom(started, 'That website could not be searched.', start.status));
   const jobId = started.jobId;
   const jobUrl = `${DISCOVERY_ENDPOINT}?jobId=${encodeURIComponent(jobId)}`;
 
-  const cancel = async () => {
+  const cancel = () => boundedBy((async () => {
     const h = await headers();
     if (!h) return;
     try { await doFetch(jobUrl, { method: 'DELETE', headers: h }); } catch { /* the engine clears abandoned jobs itself */ }
-  };
+  })(), CLEANUP_MS);
 
   let polls = 0;
+  let transient = 0;
   for (;;) {
     if (signal?.aborted) { await cancel(); throw new DiscoveryError('Search cancelled.'); }
     if (now() > deadline) { await cancel(); throw new DiscoveryError('The search took too long. The site may be slow: try again.'); }
@@ -139,16 +162,30 @@ export async function discoverWebsitePictures(
     polls += 1;
     const h = await headers();
     if (!h) throw new DiscoveryError(SIGN_IN_MESSAGE);
+    // One request may not outlast the search deadline, and a user's cancel still wins.
+    const budget = Math.max(1, deadline - now());
+    const pollCtl = new AbortController();
+    const onAbort = () => pollCtl.abort();
+    signal?.addEventListener('abort', onAbort);
+    const timer = setTimeout(() => pollCtl.abort(), budget);
     let res: Response;
+    let body: { status?: string; found?: unknown; errors?: unknown; reason?: unknown } | null = null;
     try {
-      res = await doFetch(jobUrl, { headers: h, signal });
+      res = await doFetch(jobUrl, { headers: h, signal: pollCtl.signal });
+      body = await res.json().catch(() => null);
     } catch {
       if (signal?.aborted) { await cancel(); throw new DiscoveryError('Search cancelled.'); }
-      continue; // a passing network hiccup: keep polling until the deadline
+      continue; // a passing network hiccup (or this poll hitting the deadline): the loop top decides
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
     }
     if (res.status === 401) throw new DiscoveryError(EXPIRED_MESSAGE);
-    const body = await res.json().catch(() => null) as { status?: string; found?: unknown; errors?: unknown } | null;
-    if (!res.ok || !body) throw new DiscoveryError(messageFrom(body, 'The search stopped unexpectedly.'));
+    if (!res.ok || !body) {
+      if (isTransientStatus(res.status) && transient < MAX_TRANSIENT_POLLS) { transient += 1; continue; }
+      throw new DiscoveryError(messageFrom(body, 'The search stopped unexpectedly.', res.status));
+    }
+    transient = 0;
     const status = String(body.status || '');
     if (!TERMINAL.has(status)) { onStatus?.(`Searching… ${polls}`); continue; }
     const pictures = picturesFromFound(body.found);

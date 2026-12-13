@@ -44,18 +44,26 @@ function nameFromUrl(url: string): string {
   } catch { return url.slice(0, 40); }
 }
 
+/** The most library pictures shown at once (the website search is capped the same way). */
+const MAX_LIBRARY = 60;
+/** The library is re-read this often, so a sign-out or a switch of account hides the previous account's pictures at once. */
+const LIBRARY_REFRESH_MS = 2500;
+
 /** Pictures already saved in the user's asset library (Personalization Hub / Asset Finder), read as they stand now. */
-function useLibraryPictures(): LibraryItem[] {
+function useLibraryPictures(): { items: LibraryItem[]; refresh: () => LibraryItem[] } {
   const [items, setItems] = useState<LibraryItem[]>([]);
+  const readRef = useRef<() => LibraryItem[]>(() => []);
   useEffect(() => {
     let live = true;
     let off: (() => void) | undefined;
+    let timer: ReturnType<typeof setInterval> | undefined;
     // @ts-expect-error plain JS module
     void import('../../../../../../components/personalize/assetLibraryStore.js').then((m) => {
       if (!live) return;
       const store = m.assetLibraryStore;
-      const read = () => {
-        // getAssets() hides pictures owned by another signed-in user; the raw state does not.
+      let lastKey = '';
+      const read = (): LibraryItem[] => {
+        // getAssets() hides pictures owned by another signed-in user (or by nobody once signed out); the raw state does not.
         const list = (store.getAssets() || []) as Array<{ role: string; name?: string; url?: string; uploadedUrl?: string }>;
         const next: LibraryItem[] = [];
         const seen = new Set<string>();
@@ -64,15 +72,20 @@ function useLibraryPictures(): LibraryItem[] {
           if (!/^(https?:|data:image\/|blob:)/i.test(url) || seen.has(url)) continue;
           seen.add(url);
           next.push({ url, kind: ROLE_KIND[a.role] ?? 'other', name: a.name || nameFromUrl(url) });
+          if (next.length >= MAX_LIBRARY) break;
         }
-        if (live) setItems(next);
+        const key = next.map((i) => i.url).join('\n');
+        if (live && key !== lastKey) { lastKey = key; setItems(next); }
+        return next;
       };
+      readRef.current = read;
       read();
       off = store.subscribe(read);
+      timer = setInterval(read, LIBRARY_REFRESH_MS);
     }).catch(() => { /* the library could not be read: the website search still works */ });
-    return () => { live = false; if (typeof off === 'function') off(); };
+    return () => { live = false; if (typeof off === 'function') off(); if (timer) clearInterval(timer); };
   }, []);
-  return items;
+  return { items, refresh: () => readRef.current() };
 }
 
 export default function WebsitePictures({ website, slots, onUse }: Props) {
@@ -87,7 +100,7 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
   const [done, setDone] = useState<string | null>(null);
   const [broken, setBroken] = useState<Set<string>>(new Set());
   const abort = useRef<AbortController | null>(null);
-  const library = useLibraryPictures();
+  const { items: library, refresh: refreshLibrary } = useLibraryPictures();
   const uid = useId().replace(/:/g, '');
 
   useEffect(() => () => { abort.current?.abort(); }, []);
@@ -103,14 +116,25 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
       setFound(list);
     } catch (e) {
       if (abort.current !== ctl) return;
+      if (ctl.signal.aborted) return; // the person pressed Cancel: that is not a failure
       setError(e instanceof DiscoveryError || e instanceof Error ? e.message : 'That website could not be searched.');
     } finally {
       if (abort.current === ctl) { setSearching(false); setStatus(''); }
     }
   };
 
+  // A picture that can no longer be seen (its image failed, or the library no longer holds it) is not selected any more.
+  const visible = (list: FoundPicture[]) => list.filter((p) => !broken.has(p.url));
+  const choosable = [...visible(found ?? []), ...visible(library)];
+  const activeSelected = selected && choosable.some((p) => p.url === selected) ? selected : null;
+
   const use = async (slot: PictureSlot) => {
-    if (!selected || busySlot) return;
+    if (!activeSelected || busySlot) return;
+    // Re-check at the moment of use: a library picture only counts while the current account still owns it.
+    const stillOwned = refreshLibrary();
+    const fromSearch = (found ?? []).some((p) => p.url === activeSelected);
+    if (!fromSearch && !stillOwned.some((p) => p.url === activeSelected)) { setSelected(null); setError('That picture is no longer in your library.'); return; }
+    const selected = activeSelected;
     setBusySlot(slot.key); setError(null); setDone(null);
     try {
       await onUse(selected, slot.key);
@@ -120,16 +144,15 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
     } finally { setBusySlot(null); }
   };
 
-  const selectedKind: PictureKind | undefined = [...(found ?? []), ...library].find((p) => p.url === selected)?.kind;
+  const selectedKind: PictureKind | undefined = choosable.find((p) => p.url === activeSelected)?.kind;
 
   const tile = (p: FoundPicture & { name?: string }) => (
-    <button key={p.url} type="button" aria-pressed={selected === p.url} aria-label={`Picture ${p.name || nameFromUrl(p.url)}`} onClick={() => { setSelected(p.url); setDone(null); }}
+    <button key={p.url} type="button" aria-pressed={activeSelected === p.url} aria-label={`Picture ${p.name || nameFromUrl(p.url)}`} onClick={() => { setSelected(p.url); setDone(null); }}
       className="relative overflow-hidden rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9ff00]"
-      style={{ background: 'rgba(0,0,0,0.35)', border: `2px solid ${selected === p.url ? '#d9ff00' : 'rgba(255,255,255,0.08)'}`, aspectRatio: '4 / 3' }}>
-      <img src={p.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken((b) => new Set(b).add(p.url))} className="h-full w-full object-contain" />
+      style={{ background: 'rgba(0,0,0,0.35)', border: `2px solid ${activeSelected === p.url ? '#d9ff00' : 'rgba(255,255,255,0.08)'}`, aspectRatio: '4 / 3' }}>
+      <img src={p.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { setBroken((b) => new Set(b).add(p.url)); setSelected((cur) => (cur === p.url ? null : cur)); }} className="h-full w-full object-contain" />
     </button>
   );
-  const visible = (list: FoundPicture[]) => list.filter((p) => !broken.has(p.url));
   const grid = (label: string, list: FoundPicture[]) => {
     const shown = visible(list);
     if (!shown.length) return null;
@@ -152,7 +175,7 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
         <button type="submit" disabled={searching || !address.trim()} className="shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-medium disabled:opacity-50" style={chip(true)}>
           {searching ? <span className="inline-flex items-center gap-1"><Loader2 size={11} className="animate-spin" />Searching</span> : 'Find'}
         </button>
-        {searching && <button type="button" onClick={() => abort.current?.abort()} className="shrink-0 rounded-lg px-2 py-1.5 text-[11px] text-white/70 hover:bg-white/10">Cancel</button>}
+        {searching && <button type="button" onClick={() => { abort.current?.abort(); setSearching(false); setStatus(''); }} className="shrink-0 rounded-lg px-2 py-1.5 text-[11px] text-white/70 hover:bg-white/10">Cancel</button>}
       </form>
       <p role="status" aria-live="polite" className="min-h-[1em] text-[10px] text-white/50">{searching ? status : ''}</p>
       {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
@@ -161,11 +184,11 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
       {hasAnything && (
         <div className="max-h-56 space-y-2 overflow-y-auto pr-1" data-testid="website-picture-list">
           {found && GROUPS.map((g) => grid(`${g.label}`, found.filter((p) => p.kind === g.kind)))}
-          {library.length > 0 && grid('From your asset library', library)}
+          {library.length > 0 && grid(library.length >= MAX_LIBRARY ? `From your asset library (latest ${MAX_LIBRARY})` : 'From your asset library', library)}
         </div>
       )}
 
-      {selected && (
+      {activeSelected && (
         <div className="space-y-1" data-testid="website-picture-slots">
           <p className="text-[10px] text-white/60" id={`${uid}-use`}>Use the selected picture as:</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby={`${uid}-use`}>

@@ -12,6 +12,10 @@ describe('normalizeSiteUrl', () => {
   it('refuses anything that is not a plain web address', () => {
     for (const bad of ['', '   ', 'javascript:alert(1)', 'file:///etc/passwd', 'ftp://a.com', 'localhost', 'two words.com', 'https://u:p@a.com']) expect(normalizeSiteUrl(bad)).toBeNull()
   })
+  it('refuses numeric and bracketed addresses and over-long input', () => {
+    for (const bad of ['http://127.0.0.1', '192.168.1.1', 'https://10.0.0.5/x', 'http://[::1]/', `https://a.com/${'x'.repeat(2100)}`]) expect(normalizeSiteUrl(bad)).toBeNull()
+    expect(normalizeSiteUrl('nairdental.com/about')).toBe('https://nairdental.com/about')
+  })
 })
 
 describe('picturesFromFound', () => {
@@ -108,5 +112,48 @@ describe('discoverWebsitePictures', () => {
   it('shows the server\'s reason when the job is refused', async () => {
     const fetchImpl = vi.fn(async () => json(400, { error: 'URL is not allowed' })) as unknown as typeof fetch
     await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })).rejects.toThrow('URL is not allowed')
+  })
+
+  it('keeps polling through a cold-start 502 and still returns the pictures', async () => {
+    let polls = 0
+    const fetchImpl = vi.fn(async (_u: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'POST') return json(200, { jobId: 'j' })
+      polls += 1
+      if (polls <= 2) return json(502, { error: 'bad gateway' })
+      return json(200, { status: 'done', found: { logos: ['https://a.com/l.png'] } })
+    }) as unknown as typeof fetch
+    const out = await discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })
+    expect(out).toEqual([{ url: 'https://a.com/l.png', kind: 'logo' }])
+  })
+
+  it('gives up after repeated 5xx polls with a start-up message', async () => {
+    const fetchImpl = vi.fn(async (_u: RequestInfo | URL, init?: RequestInit) => (init?.method === 'POST' ? json(200, { jobId: 'j' }) : json(503, null))) as unknown as typeof fetch
+    await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })).rejects.toThrow(/starting up/)
+  })
+
+  it('shows the server reason for a refused address, ahead of the generic error', async () => {
+    const fetchImpl = vi.fn(async () => json(400, { error: 'Invalid request', reason: 'That address is not allowed.' })) as unknown as typeof fetch
+    await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })).rejects.toThrow('That address is not allowed.')
+  })
+
+  it('says busy for a 429 on start', async () => {
+    const fetchImpl = vi.fn(async () => json(429, null)) as unknown as typeof fetch
+    await expect(discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', ...fast })).rejects.toThrow(/busy/)
+  })
+
+  it('does not hang on a cancel when the cleanup request never answers', async () => {
+    vi.useFakeTimers()
+    try {
+      const ctl = new AbortController()
+      const fetchImpl = vi.fn((_u: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === 'POST') return Promise.resolve(json(200, { jobId: 'j' }))
+        if (init?.method === 'DELETE') return new Promise<Response>(() => {}) // never answers
+        return Promise.resolve(json(200, { status: 'running' }))
+      }) as unknown as typeof fetch
+      const run = discoverWebsitePictures('a.com', { fetchImpl, getToken: async () => 't', signal: ctl.signal, sleep: async () => { ctl.abort() }, pollMs: 0 })
+      const assertion = expect(run).rejects.toThrow('Search cancelled.')
+      await vi.advanceTimersByTimeAsync(5000)
+      await assertion
+    } finally { vi.useRealTimers() }
   })
 })
