@@ -1,4 +1,5 @@
 import { BaseModal } from './BaseModal.jsx';
+import { createUploadPicker } from '../UploadPicker.js';
 import { supabase } from '../../lib/supabase.js';
 import { ThumbnailService } from '../../lib/thumbnailService.js';
 import { openaiConfig } from '../../lib/config/openaiConfig.js';
@@ -2718,15 +2719,8 @@ export class TemplateThumbnailModal extends BaseModal {
           </div>
         </div>
         <div class="form-section">
-          <label for="thumb-reference-upload">Reference images (multi — up to ${opts.maxReferenceImages})</label>
-          <input type="file" id="thumb-reference-upload" accept="image/png,image/jpeg,image/webp" multiple style="font-size:12px;" />
-          <div style="display:flex; gap:8px; margin-top:8px; align-items:flex-end;">
-            <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
-              <label for="thumb-reference-url" style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-secondary);">Or paste URL</label>
-              <input type="text" id="thumb-reference-url" placeholder="https://..." style="width:100%; min-height:36px; padding:8px 12px; background:var(--bg-panel); border:1px solid var(--border-color); border-radius:var(--border-radius-md); color:var(--text-primary); font-size:13px; font-family:inherit; outline:none; box-sizing:border-box;" />
-            </div>
-            <button type="button" class="thumb-action-btn thumb-action-secondary" id="thumb-reference-url-add">Add URL</button>
-          </div>
+          <label>Reference images (multi — up to ${opts.maxReferenceImages})</label>
+          <div id="thumb-reference-picker-slot"></div>
           ${this._renderReferenceImageList()}
         </div>
       ` : ''}
@@ -3032,34 +3026,35 @@ export class TemplateThumbnailModal extends BaseModal {
       storeSelect.addEventListener('change', (e) => { this.storeResponses = e.target.value === 'true'; });
     }
 
-    // Reference image upload
-    const refInput = container.querySelector('#thumb-reference-upload');
-    if (refInput) {
-      refInput.addEventListener('change', (e) => this._handleReferenceUpload(e));
-    }
-    // URL reference input
-    const refUrlInput = container.querySelector('#thumb-reference-url');
-    const refUrlAddBtn = container.querySelector('#thumb-reference-url-add');
-    const addUrlRef = () => {
-      const url = refUrlInput?.value?.trim() || '';
-      if (!url) return;
-      const opts = openaiConfig.getThumbnailOutputSettings();
-      if (this.referenceImages.length >= opts.maxReferenceImages) return;
-      this.referenceImages.push({ source: 'url', value: url, name: url, purpose: 'content' });
-      this.referenceImage = this.referenceImages[0] || null;
-      if (refUrlInput) refUrlInput.value = '';
-      this._refreshPanel();
-    };
-    if (refUrlAddBtn) {
-      refUrlAddBtn.addEventListener('click', addUrlRef);
-    }
-    if (refUrlInput) {
-      refUrlInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          addUrlRef();
-        }
+    // Reference images use the same picker as the other studios (upload,
+    // recent uploads, Asset Library and pasted links). A pick is added to the
+    // list below, which keeps the remove button and purpose tag per image.
+    const pickerSlot = container.querySelector('#thumb-reference-picker-slot');
+    if (pickerSlot) {
+      const refOpts = openaiConfig.getThumbnailOutputSettings();
+      const room = Math.max(1, refOpts.maxReferenceImages - this.referenceImages.length);
+      // The picker positions its popover against this element, so it must not scroll (or clip) with the
+      // drawer body: use the drawer itself when there is one.
+      const pickerHost = container.closest('.studio-thumb-panel') || container;
+      const picker = createUploadPicker({
+        anchorContainer: pickerHost,
+        maxImages: room,
+        acceptVideo: false,
+        acceptDocuments: false,
+        singleLabel: 'Reference image',
+        multiLabel: 'Reference images',
+        onSelect: ({ assets = [] }) => {
+          for (const a of assets) {
+            if (this.referenceImages.length >= refOpts.maxReferenceImages) break;
+            if (!a.url || this.referenceImages.some((r) => r.source === 'url' && r.value === a.url)) continue;
+            this.referenceImages.push({ source: 'url', value: a.url, name: a.name || a.url, purpose: 'content' });
+          }
+          this.referenceImage = this.referenceImages[0] || null;
+          this._refreshPanel();
+        },
       });
+      pickerSlot.appendChild(picker.trigger);
+      pickerHost.appendChild(picker.panel);
     }
     // Legacy single-clear button (for the old UI rendering path).
     container.querySelectorAll('.thumb-remove-ref').forEach((btn) => {
@@ -3189,36 +3184,6 @@ export class TemplateThumbnailModal extends BaseModal {
     this.isGenerating = false;
     this.step = dataUrl ? 'saved' : 'free';
     if (!dataUrl) this._error = 'The design could not be exported.';
-    this._refreshPanel();
-  }
-
-  async _handleReferenceUpload(e) {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const opts = openaiConfig.getThumbnailOutputSettings();
-    const maxImages = opts.maxReferenceImages;
-    for (const file of files) {
-      if (this.referenceImages.length >= maxImages) break;
-      try {
-        // Upload to OpenAI Files API via the edge function so we get a file_id.
-        const { id } = await this.thumbnailService.uploadReferenceFile(file, 'vision');
-        this.referenceImages.push({ source: 'fileId', value: id, name: file.name, purpose: 'content' });
-      } catch (err) {
-        // Fallback to base64 if the file upload fails.
-        const b64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const dataUrl = String(reader.result || '');
-            resolve(dataUrl.split(',')[1] || '');
-          };
-          reader.readAsDataURL(file);
-        });
-        this.referenceImages.push({ source: 'b64', value: b64, name: file.name, purpose: 'content' });
-      }
-    }
-    // Keep `referenceImage` as a legacy alias pointing at the first one for
-    // the refine flow, so existing code that expects a single reference still works.
-    this.referenceImage = this.referenceImages[0] || null;
     this._refreshPanel();
   }
 
