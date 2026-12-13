@@ -6,7 +6,8 @@ import { idbBlobStore, speechProcessor, type SpeechJobResult } from '../localAI/
 import { KOKORO_VOICES } from '../localAI/voice/LocalVoiceEngine'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { validateTemplates } from '../registry/variableRegistry'
-import { suggestBatchLines } from '../localAI/batch/clientRecords'
+import { batchRecordsFromClients, suggestBatchLines } from '../localAI/batch/clientRecords'
+import { loadClients } from '../clientProfile'
 // Saved contacts (Lead Finder + Personalizer): the existing localStorage store, imported directly so the heavy overlay module is not pulled in.
 // @ts-ignore -- untyped JS module
 import { listProfiles } from '../../../../../lib/contactStore.js'
@@ -38,9 +39,13 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
 
   const records: BatchRecord[] = useMemo(() => {
     if (!open) return []
-    return (listProfiles() as Array<{ id: string; name?: string; variables?: Record<string, unknown> }>)
+    const contacts = (listProfiles() as Array<{ id: string; name?: string; variables?: Record<string, unknown> }>)
       .filter((p) => p && p.id)
       .map((p) => ({ id: String(p.id), profile: p as never, label: String(p.name || p.variables?.businessName || p.id) }))
+    // Businesses saved from the Find your business step carry their own website facts (product, service, offer, location, call to action), exactly as in
+    // OpenHiggsBolt. They are spoken to in the same batch; the queue skips one that repeats a contact (same business and website).
+    const businesses = batchRecordsFromClients(loadClients()).map((r) => ({ ...r, id: `business:${r.id}` }))
+    return [...contacts, ...businesses]
   }, [open])
   const lines = useMemo(() => suggestBatchLines(records), [records])
   const missing = useMemo(() => records.filter((r) => validateTemplates([script], r.profile).some((i) => i.severity === 'missing')).length, [records, script])
@@ -138,7 +143,7 @@ export function BatchSpeechPanel({ defaultOpen = false }: { defaultOpen?: boolea
               </div>
               {!consent && <button type="button" data-testid="batch-download" onClick={() => void download()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Download the voice model (93 MB, once)</button>}
               <button type="button" data-testid="batch-start" disabled={!records.length || !consent} onClick={() => void start()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 12 }}>Speak for {records.length} contact{records.length === 1 ? '' : 's'}</button>
-              {!records.length && <div style={hintStyle}>No saved contacts yet. Add them with Lead Finder or the Personalizer.</div>}
+              {!records.length && <div style={hintStyle}>No saved contacts or businesses yet. Add contacts with Lead Finder or the Personalizer, or find a business in step 1.</div>}
             </>
           )}
           {q && counts && (

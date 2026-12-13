@@ -11,7 +11,13 @@ const contacts = [
   { id: 'a', name: 'Zoe Zed', variables: { firstName: 'Zoe', businessName: 'Zed Plumbing', offer: '10% off first visit' } },
   { id: 'b', name: 'Pat Pine', variables: { firstName: 'Pat', businessName: 'Pine Dental' } },
 ]
+const Z = 'https://zedplumbing.example/'
+const businesses = [
+  { id: 'b1', businessName: 'Pine Dental', name: 'Pat Pine', website: 'https://pinedental.example',
+    savedProfile: { schemaVersion: 1, host: 'pinedental.example', savedAt: '2026-12-10T00:00:00Z', profile: { offers: [{ text: 'Free whitening', source_url: Z }], services: [{ name: 'Whitening', source_url: Z }], locations: [{ city: 'Denver', source_url: Z }] } } },
+]
 vi.mock('../../../../../../lib/contactStore.js', () => ({ listProfiles: () => contacts }))
+vi.mock('../../clientProfile', () => ({ loadClients: () => businesses }))
 vi.mock('../../localAI/voice/useLocalVoice', () => ({ useLocalVoice: () => ({ engine: null, state: { consent: true }, ensure: vi.fn() }) }))
 
 import { BatchSpeechPanel } from '../BatchSpeechPanel'
@@ -29,11 +35,11 @@ async function render() {
 describe('BatchSpeechPanel lines from saved contacts', () => {
   it('lists the lines the saved businesses can speak with how many can, and fills the script when one is chosen', async () => {
     const view = await render()
-    expect(view.querySelector('[data-testid="batch-count"]')?.textContent).toMatch(/2 saved contacts/)
+    expect(view.querySelector('[data-testid="batch-count"]')?.textContent).toMatch(/3 saved contacts/)
     const offer = view.querySelector('[data-testid="batch-line-offer"]') as HTMLButtonElement
-    expect(offer.textContent).toMatch(/Offer · 1 of 2/)
-    expect(view.querySelector('[data-testid="batch-line-intro"]')?.textContent).toMatch(/Introduction · 2 of 2/)
-    expect(view.querySelector('[data-testid="batch-line-service"]')).toBeNull()
+    expect(offer.textContent).toMatch(/Offer · 2 of 3/)
+    expect(view.querySelector('[data-testid="batch-line-intro"]')?.textContent).toMatch(/Introduction · 3 of 3/)
+    expect(view.querySelector('[data-testid="batch-line-service"]')?.textContent).toMatch(/Service · 1 of 3/)
     await act(async () => { offer.click() })
     expect((view.querySelector('[data-testid="batch-script"]') as HTMLTextAreaElement).value).toBe('{{business_name}} is offering {{offer}}.')
     expect(view.querySelector('[data-testid="batch-count"]')?.textContent).toMatch(/1 lack a value this line uses and will fail/)
