@@ -8,4 +8,4 @@
 | Pass 1 | Chromium WASM worker, en/es/ja/ar | generated and transcribed back |
 | Pre-existing | stepFindBusiness*, useAllCutouts | 14 failures present before these changes |
 
-Not run: Playwright full modal-to-MP4, ffprobe on an exported file, batch of 10/100, WebGPU, codec fallback.
+Pass 3: real Chromium MP4 export with Supertonic speech: ffprobe H.264+AAC, Whisper 0.98; ducking measured in the exported file. Not run: the real modal buttons, batch of 10/100, WebGPU, codec fallback.

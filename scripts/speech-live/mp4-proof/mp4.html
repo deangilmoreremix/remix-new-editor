@@ -1,0 +1,24 @@
+<!doctype html><html><body><script type="module">
+import { runSupertonicTask } from '/@fs/home/user/remix-new-editor/src/lib/editor/ml/mlClient.js';
+import { exportPersonalizedVideo } from '/@fs/home/user/remix-new-editor/src/features/personalization/shared/personalization/webExport.ts';
+import { createDefaultPreviewSettings } from '/@fs/home/user/remix-new-editor/src/features/personalization/shared/personalization/preview/presets.ts';
+import { newAudioTrack } from '/@fs/home/user/remix-new-editor/src/features/personalization/shared/personalization/preview/audioMix.ts';
+const b64 = async (blob) => { const buf = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
+window.speak = async (text, voice, language) => {
+  const out = await runSupertonicTask('speak', { text, voice, language, speed: 1 }, {});
+  window.__wav = URL.createObjectURL(out.wav); window.__dur = out.duration;
+  return { duration: out.duration, b64: await b64(out.wav) };
+};
+window.render = async ({ withMusic, ducking }) => {
+  const tracks = [newAudioTrack({ url: window.__wav, name: 'Speech', kind: 'voiceover', start: 0.5, length: window.__dur })];
+  if (withMusic) tracks.push(newAudioTrack({ url: location.origin + '/@fs/tmp/claude-0/s/371114032132/scratchpad/h/music.wav', name: 'Music', kind: 'music', volume: 0.5 }));
+  const settings = createDefaultPreviewSettings({ durationInFrames: 240, showEndCard: false, audioTracks: tracks, videoMuted: true, ...(ducking ? { ducking } : {}) });
+  const inputProps = { videoUrl: location.origin + '/@fs/tmp/claude-0/s/371114032132/scratchpad/h/src8.mp4', posterUrl: null, isImageSource: false, audioUrl: null, settings,
+    brand: { businessName: 'Acme Dental', headline: 'Hi Sarah', offer: '', cta: 'Schedule your appointment today', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null } };
+  const t0 = performance.now();
+  const r = await exportPersonalizedVideo({ inputProps, onProgress: (p) => { window.__rp = p; } });
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason };
+  return { ok: true, ms: Math.round(performance.now() - t0), mime: r.mimeType, ext: r.extension, warning: r.warning, size: r.blob.size, b64: await b64(r.blob) };
+};
+window.ready = true;
+</script></body></html>
