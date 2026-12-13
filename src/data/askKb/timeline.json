@@ -61,9 +61,7 @@
     "Social window Plan tab: schedule, drafts, calendar and Automatic publishing (with a custom YouTube thumbnail when it has a public link).",
     "Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published.",
     "Smart Speech voices: MiniMax and OpenAI (your own keys), a free English Local voice with 28 voices, and a free Multilingual voice in 31 languages that runs in your browser",
-    "Audio mix panel (personalized video editor): a Narration level in dB per voiceover, a Normalize to -16 LUFS (speech) button, loudness / peak / clipping / silence readouts per track, music ducking (amount, fade down, fade back) and a final-mix safety limiter that keeps narration plus music from clipping in the preview and the exported MP4"
-    },
-    {
+    "Audio mix panel (personalized video editor): a Narration level in dB per voiceover, a Normalize to -16 LUFS (speech) button, loudness / peak / clipping / silence readouts per track, music ducking (amount, fade down, fade back) and a final-mix safety limiter that keeps narration plus music from clipping in the preview and the exported MP4",
     "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video"
   ],
   "featureExplanations": [
