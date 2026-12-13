@@ -126,10 +126,19 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   page.on('crash', () => note('PAGE CRASHED'));
   const dl = page.waitForEvent('download', { timeout: RENDER_MIN * 60 * 1000 });
   await btn(/render branded video/i).click({ timeout: 60000 });
+  // The app's pre-render check ("Look at these before rendering") can stop on sample-project warnings such as a layer with no
+  // picture; a customer reads them and chooses Render anyway. Do exactly that, and record what the warning said.
+  const gate = page.getByText('Look at these before rendering');
+  if (await gate.waitFor({ timeout: 15000 }).then(() => true).catch(() => false)) {
+    const warning = await page.locator('div:has(> h2:has-text("Look at these before rendering")), [role="dialog"]').first().innerText().catch(() => '');
+    note('pre-render check', warning.replace(/\s+/g, ' ').slice(0, 300));
+    await page.getByLabel(/I have read these and want to render anyway/i).check({ timeout: 10000 });
+    await page.getByRole('button', { name: /render anyway/i }).click({ timeout: 10000 });
+  }
   note('render started');
   let lastPct = ''; let sameFor = 0; let dumped = false;
   const tick = setInterval(async () => {
-    const line = (await root.innerText().catch(() => '')).split('\n').filter((l) => /Rendering…|\d+%/i.test(l)).slice(0, 1).join(' | ').slice(0, 80);
+    const line = (await root.innerText().catch(() => '')).split('\n').filter((l) => /Rendering your branded video|Rendering…/i.test(l)).slice(0, 1).join(' | ').slice(0, 80);
     note('rendering', line);
     sameFor = line === lastPct ? sameFor + 15 : 0; lastPct = line;
     if (sameFor >= 90 && !dumped) {
