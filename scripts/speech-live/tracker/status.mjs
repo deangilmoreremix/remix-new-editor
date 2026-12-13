@@ -154,3 +154,15 @@ for (const l of ['HeadTTS: phoneme timestamps', 'HeadTTS: viseme timestamps'])
   set('ENG', l, CN, { src: 'agent/headSpeech.js nativeTimingFromHead', tests: 'head-speech.test.js', rem: 'Collected and stored on the clip (timing.visemes / timing.phonemes); nothing consumes them yet (no avatar).' });
 set('ENG', 'HeadTTS: synchronized captions', CN, { src: 'speechTiming.js captionCues', ui: 'clip.tts.timing.captions', rem: 'Captions are built from native words; not yet rendered in an export.' });
 set('ENG', 'HeadTTS: preferred when precise timing is needed', CN, { src: 'agent/smartSpeechModal.js', rem: 'Offered as its own provider; no automatic selection yet.' });
+
+// Piper
+const PEV = 'docs/evidence/smart-speech/piper-run.txt, piper-whisper-4lang.json, piper-ar-mp4-whisper.json';
+set('ENG', 'Piper: execution runtime', IV, { src: 'ml/piper.worker.js, ml/vendor/piper, agent/piperSpeech.js', ui: 'Smart Speech > Piper', tests: 'piper-speech.test.js', ev: PEV, rem: 'No checksum check on voice files; WebGPU not used.' });
+set('ENG', 'Piper: available languages', IV, { src: 'agent/piperVoices.js', ui: 'Language list for Piper', tests: 'piper-speech.test.js', ev: PEV, rem: '34 listed; en, es, ar, zh generated and heard; the rest not individually tested.' });
+set('ENG', 'Piper: available voices', CN, { src: 'agent/piperVoices.js', ui: 'voice card', tests: 'piper-speech.test.js', ev: PEV, rem: '124 listed, 6 generated. Every voice must be generated before this counts.' });
+set('ENG', 'Piper: dynamic voice downloads', IV, { src: 'agent/piperSpeech.js', ui: 'confirm with size before each voice', tests: 'piper-speech.test.js', ev: PEV });
+set('ENG', 'Piper: speed controls', CN, { src: 'ml/vendor/piper/vits-web.js (length_scale / speed)', ui: 'Speed slider', rem: 'Wired; not yet heard at another speed.' });
+set('ENG', 'Piper: personalized speech', CN, { src: 'agent/smartSpeech.js', rem: 'Same token path as other voices; not run with Piper.' });
+set('ENG', 'Piper: previews', CN, { src: 'smartSpeechModal.js preview', ui: 'Preview button', ev: PEV, rem: 'Preview exercised with Arabic.' });
+set('ENG', 'Piper: regional accents', CN, { src: 'agent/piperVoices.js', rem: 'Locales (en-GB, es-MX, pt-BR...) are listed in voice labels; not offered as a separate accent filter.' });
+set('LANG', 'Arabic', CN, { src: 'Piper ar_JO voices', ev: PEV, rem: 'Speech generated and an MP4 exported (Whisper 0.86). Translation en->ar fails quality; captions/RTL not verified in an export.' });

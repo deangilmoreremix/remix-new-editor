@@ -1,0 +1,29 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+      "heard": "Hi Sarah, welcome to Acme Dental, schedule your appointment today."
+    },
+    {
+      "lang": "es",
+      "similarity": 0.96,
+      "expected": "Hola Sarah, bienvenida a Acme Dental. Programa tu cita hoy.",
+      "heard": "O la Sara, bienvenida a Acmedental, programa tu cita hoy."
+    },
+    {
+      "lang": "ar",
+      "similarity": 0.91,
+      "expected": "مرحبا سارة، أهلا بك في عيادة الأسنان. احجز موعدك اليوم.",
+      "heard": "محباسرت أهلابك في عياد الإسنان أحجز موعدك اليوم"
+    },
+    {
+      "lang": "zh",
+      "similarity": 0.65,
+      "expected": "你好,欢迎来到牙科诊所。今天就预约吧。",
+      "heard": "你好欢迎来到牙、客镇所,今天9月1日吧。"
+    }
+  ]
+}

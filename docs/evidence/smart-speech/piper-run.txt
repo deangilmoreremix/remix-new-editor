@@ -1,0 +1,8 @@
+Piper voices (MIT runtime vendored from @diffusionstudio/vits-web 1.0.3, voices from huggingface.co/diffusionstudio/piper-voices), Chromium WASM, own worker (piper.worker.js).
+Catalogue: 124 voices, 34 languages (generated from voices.json into agent/piperVoices.js).
+Direct generation + Whisper-small agreement with the spoken text: en 1.00, es 0.96, ar 0.91, zh 0.65 (Chinese: low; may be the voice or Whisper; not claimed as good).
+Real Smart Speech window clicks (provider Piper, language Arabic, voice ar_JO-kareem-low, 63 MB download asked first) -> Add to timeline -> exported MP4:
+  h264 + aac, 8 s / 8 s. Clip timing: source=transcribed (Whisper, user approved 80 MB), verified, confidence 0.5, 10 words.
+  Whisper-small on the exported audio vs spoken Arabic text: 0.86. Mean level -25.7 dB, max -7.4 dB.
+Hosts: huggingface.co, cdn.jsdelivr.net (phonemiser wasm), us.aws.cdn.hf.co. No paid host.
+Not verified: voices other than the six generated; Arabic captions rendered in an export (RTL); WebGPU; model integrity (the runtime does not check checksums).

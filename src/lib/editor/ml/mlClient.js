@@ -79,6 +79,7 @@ export function createWorkerClient(factory) {
 
 const mlWorker = createWorkerClient(() => new Worker(new URL('./ml.worker.js', import.meta.url), { type: 'module' }));
 const kokoroWorker = createWorkerClient(() => new Worker(new URL('./kokoro.worker.js', import.meta.url), { type: 'module' }));
+const piperWorker = createWorkerClient(() => new Worker(new URL('./piper.worker.js', import.meta.url), { type: 'module' }));
 const supertonicWorker = createWorkerClient(() => new Worker(new URL('./supertonic.worker.js', import.meta.url), { type: 'module' }));
 
 /** Run one task in ml.worker.js. */
@@ -88,6 +89,9 @@ export const runVoiceTask = (task, input, opts) => kokoroWorker.run(task, input,
 
 /** Run one task in supertonic.worker.js (free multilingual voice). */
 export const runSupertonicTask = (task, input, opts) => supertonicWorker.run(task, input, opts);
+
+/** Run one task in piper.worker.js (free Piper voices, 34 languages). */
+export const runPiperTask = (task, input, opts) => piperWorker.run(task, input, opts);
 
 /** Test hooks. */
 export const mlWorkerClient = mlWorker;
@@ -99,6 +103,7 @@ export function terminateLocalAI() {
   mlWorker.terminate();
   kokoroWorker.terminate();
   supertonicWorker.terminate();
+  piperWorker.terminate();
 }
 
 /** Download a model ahead of use (shows progress), without running it. */

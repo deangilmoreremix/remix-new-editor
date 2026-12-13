@@ -11,6 +11,7 @@
  */
 import { VOICES, OPENAI_VOICES, TTS_PROVIDERS } from './audioGen.js';
 import { LOCAL_VOICES, MULTI_VOICES, MULTI_LANGUAGES, HEAD_VOICES } from './localVoices.js';
+import { PIPER_VOICES, PIPER_LANGUAGES, piperLanguageOf } from './piperVoices.js';
 
 export const LIMIT = 150;
 export const PERSONAL_LIMIT = 70;
@@ -25,6 +26,8 @@ export const PROVIDER_SETTINGS = {
   // (the model reads text in the chosen language; respelling rules are English-specific). Longer lines are fine: it is not a per-use API.
   // Free, in the browser (HeadTTS = Kokoro with timing from the model): American English voices, exact word, phoneme and viseme times.
   head: { voices: HEAD_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
+  // Free, in the browser (Piper): 124 voices in 34 languages; the language picks the voices. Speed changes the voice's own pace (pitch is kept); no pitch or delivery controls.
+  piper: { voices: PIPER_VOICES, defaultVoice: 'en_US-lessac-medium', languages: PIPER_LANGUAGES, defaultLanguage: 'en', voiceLanguage: piperLanguageOf, speed: [0.6, 1.6], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
   multi: { voices: MULTI_VOICES, defaultVoice: 'F1', languages: MULTI_LANGUAGES, defaultLanguage: 'en', speed: [0.5, 2], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
 };
 
@@ -35,7 +38,7 @@ export const limitsFor = (provider) => {
 };
 
 /** Providers Smart Speech offers: the two cloud ones from audioGen (BYOK) plus the free local voice. */
-export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)'], ['head', 'Timed voice (free, in your browser)'], ['multi', 'Multilingual voice (free, in your browser)']];
+export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)'], ['head', 'Timed voice (free, in your browser)'], ['piper', 'Piper voices (free, in your browser)'], ['multi', 'Multilingual voice (free, in your browser)']];
 
 // Same rule as agent-audio's CLONE_VOICE_ID.
 export const CLONE_VOICE_ID = /^[A-Za-z][A-Za-z0-9_-]{7,63}$/;
@@ -69,7 +72,7 @@ export function speechRequest(d, spokenText) {
   const req = {
     provider: d.provider,
     text: spokenText,
-    voice: p.voices.some(([v]) => v === d.voice) ? d.voice : p.defaultVoice,
+    voice: p.voices.some(([v]) => v === d.voice && (!p.voiceLanguage || p.voiceLanguage(v) === d.language)) ? d.voice : (p.voiceLanguage ? (p.voices.find(([v]) => p.voiceLanguage(v) === d.language) || [p.defaultVoice])[0] : p.defaultVoice),
     speed: Math.max(lo, Math.min(hi, Number(d.speed) || 1)),
   };
   if (p.pitch) req.pitch = Math.max(-12, Math.min(12, Math.round(Number(d.pitch) || 0)));

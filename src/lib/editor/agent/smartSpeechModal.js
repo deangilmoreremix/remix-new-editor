@@ -24,9 +24,9 @@ import {
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', head: 'Timed', multi: 'Multilingual' };
+const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', head: 'Timed', piper: 'Piper', multi: 'Multilingual' };
 /** Providers that run in the browser: no key, no cost. */
-const FREE_PROVIDERS = new Set(['local', 'head', 'multi']);
+const FREE_PROVIDERS = new Set(['local', 'head', 'piper', 'multi']);
 const KEY_NAME = { minimax: 'MuAPI', openai: 'OpenAI' };
 
 /** Voice name + description from a [id, label] entry ("Marin — natural, warm" or "Calm female"). */
@@ -56,7 +56,7 @@ const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 
 export function openSmartSpeechModal(services = {}, { mount = document.body } = {}) {
   const p0 = () => PROVIDER_SETTINGS[d.provider];
   const storage = services.storage ?? globalThis.localStorage;
-  const startProvider = ['local', 'head', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
+  const startProvider = ['local', 'head', 'piper', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
   const ui = { xlang: 'es', undo: null, translating: false, allowExtend: 0, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
@@ -67,7 +67,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   backdrop.className = 'speech-modal';
   mount.appendChild(backdrop);
 
-  const voices = () => PROVIDER_SETTINGS[d.provider].voices;
+  const voices = () => { const q = PROVIDER_SETTINGS[d.provider]; return q.voiceLanguage ? q.voices.filter(([id]) => q.voiceLanguage(id) === d.language) : q.voices; };
   const keyMissing = () => !FREE_PROVIDERS.has(d.provider) && services.hasKey && !services.hasKey(d.provider);
 
   function createHtml() {
@@ -96,8 +96,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             ${trStatusHtml()}${trNoteHtml()}
             <small>Names, {{tokens}}, links and your protected terms are kept exactly. Runs on this device (free).</small></div>` : ''}
           <div class="speech-modal__sliders">
-            <label class="speech-modal__field"><span>Speed <output data-out="speed">${Number(d.speed).toFixed(2)}×</output></span>
-              <input type="range" data-k="speed" min="${p.speed[0]}" max="${p.speed[1]}" step="0.05" value="${d.speed}"/></label>
+            ${p.speed[0] < p.speed[1] ? `<label class="speech-modal__field"><span>Speed <output data-out="speed">${Number(d.speed).toFixed(2)}×</output></span>
+              <input type="range" data-k="speed" min="${p.speed[0]}" max="${p.speed[1]}" step="0.05" value="${d.speed}"/></label>` : '<p class="speech-modal__hint">This voice speaks at its own pace (no speed control).</p>'}
             ${p.pitch ? `<label class="speech-modal__field"><span>Pitch <output data-out="pitch">${d.pitch > 0 ? '+' : ''}${d.pitch}</output></span>
               <input type="range" data-k="pitch" min="-12" max="12" step="1" value="${d.pitch}"/></label>` : ''}
           </div>
@@ -135,7 +135,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
           <p class="speech-modal__byok">${d.provider === 'local'
-            || d.provider === 'multi' || d.provider === 'head'
+            || d.provider === 'multi' || d.provider === 'head' || d.provider === 'piper'
       ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
             : `Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.`}</p>
         </aside>
@@ -358,7 +358,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
     if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; return; }
     if (e.target.dataset?.k === 'allowExtend') { ui.allowExtend = Number(e.target.value) || 0; ui.fitAckKey = null; return; }
-    if (e.target.dataset?.k === 'language') { d.language = e.target.value; last = null; draw(); }
+    if (e.target.dataset?.k === 'language') { d.language = e.target.value; last = null; const q = p0(); if (q.voiceLanguage && !voices().some(([id]) => id === d.voice)) d.voice = voices()[0]?.[0] ?? d.voice; draw(); }
     if (e.target.dataset?.contact) {
       const id = e.target.dataset.contact;
       if (e.target.checked) ui.selected.add(id); else ui.selected.delete(id);
