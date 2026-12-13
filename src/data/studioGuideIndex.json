@@ -332,7 +332,7 @@
         "slug": "smart-video-scheduler",
         "name": "Smart Video Scheduler",
         "route": "smart-video-scheduler",
-        "shortDescription": "Schedule posts to YouTube, TikTok and Instagram and see them on a calendar.",
+        "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
         "features": 4,
         "thumbnail": "/guides/smart-video-scheduler/overview.webp"
       },
