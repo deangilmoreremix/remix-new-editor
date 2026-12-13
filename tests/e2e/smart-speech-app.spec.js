@@ -38,6 +38,9 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   const page = await context.newPage();
   page.on('dialog', (d) => d.accept()); // the one-time model download confirmations (size shown first)
   page.on('pageerror', (e) => note('pageerror', String(e).slice(0, 160)));
+  page.on('console', (m) => { if (m.type() === 'error') note('console.error', m.text().slice(0, 200)); });
+  page.on('requestfailed', (r) => note('requestfailed', `${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
+  page.on('dialog', (d) => note('dialog', d.message().slice(0, 140)));
   const root = page.locator('#remix-personalization-root');
   const btn = (re) => root.getByRole('button', { name: re }).first();
 
@@ -69,7 +72,15 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   await modal.locator('[data-k="text"]').fill(LINE);
   const t0 = Date.now();
   await modal.locator('[data-act="preview"]').click();
-  await expect(modal.locator('audio.speech-modal__audio')).toHaveJSProperty('hidden', false, { timeout: 15 * 60 * 1000 });
+  // Wait for real audio, but surface the window's own error text instead of hanging when generation fails.
+  const deadline = Date.now() + 15 * 60 * 1000;
+  for (;;) {
+    if (await modal.locator('audio.speech-modal__audio').evaluate((el) => !el.hidden && !!el.src).catch(() => false)) break;
+    const errs = await modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);
+    if (errs.length) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-error.png') }); throw new Error('Smart Speech reported: ' + errs.join(' | ')); }
+    if (Date.now() > deadline) { await page.screenshot({ path: path.join(OUT, 'app-smart-speech-timeout.png') }); throw new Error('generation did not finish in 15 min'); }
+    await page.waitForTimeout(2000);
+  }
   note('generated', { provider: PROVIDER, seconds: (Date.now() - t0) / 1000 });
   await page.screenshot({ path: path.join(OUT, 'app-smart-speech.png') });
   await modal.locator('[data-act="add"]').click();
