@@ -186,7 +186,12 @@ def catalog_detail(node: dict, page_url: str) -> dict:
     price = offer.get("price") if offer.get("price") is not None else offer.get("lowPrice")
     amount = str(price).strip() if price is not None and str(price).strip() else None
     cur = _s(offer.get("priceCurrency"))
+    offers_all = [o for o in _as_list(node.get("offers")) if isinstance(o, dict)]
     avail_raw = str(offer.get("availability") or "").rsplit("/", 1)[-1].lower()
+    if len(offers_all) > 1:
+        # Several offers on one item are its options (sizes, lengths, colours). It is in stock when any option is.
+        states = [str(o.get("availability") or "").rsplit("/", 1)[-1].lower() for o in offers_all]
+        avail_raw = "instock" if "instock" in states else avail_raw
     cat = node.get("category")
     cat = _s(cat if not isinstance(cat, list) else (cat[0] if cat else None))
     variants: list[str] = []
@@ -194,6 +199,20 @@ def catalog_detail(node: dict, page_url: str) -> dict:
         name = _s(v.get("name")) if isinstance(v, dict) else _s(v)
         if name and name not in variants:
             variants.append(name)
+    if len(offers_all) > 1:
+        for o in offers_all:
+            label = _s(o.get("name")) or _s(o.get("sku"))
+            if not label:
+                continue
+            bits = [label]
+            if o.get("price") is not None and str(o.get("price")).strip():
+                bits.append(f"{(_s(o.get('priceCurrency')) or '').upper()} {str(o.get('price')).strip()}".strip())
+            st = _AVAILABILITY.get(str(o.get("availability") or "").rsplit("/", 1)[-1].lower())
+            if st:
+                bits.append(st.replace("_", " "))
+            text = " · ".join(bits)
+            if text not in variants:
+                variants.append(text)
     item_url = _s(node.get("url"))
     imgs: list[str] = []
     for i in _as_list(node.get("image")):
@@ -205,6 +224,8 @@ def catalog_detail(node: dict, page_url: str) -> dict:
     # Features and benefits the page itself lists as structured data: named properties (Product / Service additionalProperty)
     # and a service's stated output. Nothing is read from prose and nothing is written.
     highlights: list[str] = []
+    props: list[str] = []
+    outputs: list[str] = []
     for prop in _as_list(node.get("additionalProperty")):
         if not isinstance(prop, dict):
             continue
@@ -212,12 +233,19 @@ def catalog_detail(node: dict, page_url: str) -> dict:
         text = f"{pname}: {pval}" if pname and pval else (pname or pval)
         if text and 2 <= len(text) <= 80 and text not in highlights:
             highlights.append(text)
+            props.append(text)
     for out in _as_list(node.get("serviceOutput")):
         oname = _s(out.get("name")) if isinstance(out, dict) else _s(out)
         if oname and 2 <= len(oname) <= 80 and oname not in highlights:
             highlights.append(oname)
+            outputs.append(oname)
+    # Where the page lets someone buy or book: the offer's own address, or a reserve/order action's target. Never guessed.
+    action = node.get("potentialAction")
+    targets = [_s(a.get("target") if not isinstance(a.get("target"), dict) else a["target"].get("urlTemplate")) for a in _as_list(action) if isinstance(a, dict)]
+    offer_url = (_s(offer.get("url")) if len(offers_all) <= 1 else None) or next((t for t in targets if t), None)
     return {
-        "highlights": highlights[:6],
+        "highlights": highlights[:6], "props": props[:6], "outputs": outputs[:6],
+        "action_url": urljoin(page_url, offer_url) if offer_url else None,
         "amount": amount, "currency": cur.upper() if cur else None, "availability": _AVAILABILITY.get(avail_raw),
         "category": cat, "variants": variants[:12], "item_url": urljoin(page_url, item_url) if item_url else None,
         "image_urls": imgs[1:6], "area_served": area,
@@ -427,6 +455,55 @@ def _cards_from_page(page: Selector, url: str) -> list[dict]:
         if len(out) >= 2:
             return out
     return []
+
+
+_GENERIC_TYPES = {"localbusiness", "organization", "corporation", "thing", "place", "store", "professionalservice", "homeandconstructionbusiness", "organization", "website", "webpage"}
+
+
+def _business_category(node: dict, kinds: set[str]) -> str | None:
+    """The kind of business the page's structured data states: an explicit category, else its most specific type ("Plumber" from a Plumber node)."""
+    for key in ("category", "additionalType"):
+        value = _s(node.get(key))
+        if value and not value.startswith("http"):
+            return value[:60]
+    raw = node.get("@type")
+    for t in (raw if isinstance(raw, list) else [raw]):
+        t = _s(t)
+        if t and t.lower().replace(" ", "") not in _GENERIC_TYPES:
+            return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", t.split("/")[-1].split(":")[-1]).strip()[:60] or None
+    return None
+
+
+def _specialties(node: dict, url: str, into: list, seen: set) -> None:
+    """What the business says it knows about and where it works, word for word, as selling points of kind specialty and service_area."""
+    for key, kind in (("knowsAbout", "specialty"), ("areaServed", "service_area")):
+        values = [v if isinstance(v, str) else (v.get("name") if isinstance(v, dict) else None) for v in _as_list(node.get(key))]
+        names = [_s(v) for v in values if _s(v)]
+        if not names or len(into) >= 24:
+            continue
+        text = ("Serves " + ", ".join(names[:6])) if kind == "service_area" else ", ".join(names[:8])
+        if text.lower() not in seen:
+            seen.add(text.lower())
+            into.append(SellingPoint(text=text[:180], kind=kind, source_url=url, method="json-ld", confidence=0.8))
+
+
+_FEATURED_RE = re.compile(r"\b(featured|best[\s-]?seller|most popular|customer favou?rite|our favou?rite)\b", re.I)
+
+
+def _mark_featured(page: Selector, items: list) -> None:
+    """A product or service is featured only when the page puts the word next to it: a small block that names the item and says
+    "featured", "best seller" or "most popular". Nothing is ranked or inferred."""
+    pending = {it.name.lower(): it for it in items if getattr(it, "featured", None) is None and len(it.name) >= 3}
+    if not pending:
+        return
+    for el in page.css("li, article, section, div, a, p"):
+        text = el.get_all_text(strip=True)
+        if not (8 <= len(text) <= 160) or not _FEATURED_RE.search(text):
+            continue
+        low = text.lower()
+        hits = [n for n in pending if n in low]
+        if len(hits) == 1:                       # a block naming two items says nothing about either
+            pending.pop(hits[0]).featured = True
 
 
 def _selling_points(page: Selector, url: str, seen: set[str], into: list[SellingPoint]) -> None:
@@ -718,6 +795,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     brand = BrandProfile(source_url=website_url, confidence=0.6)
     seen_sell: set[str] = set()
     seen_faq: set[str] = set()
+    special_seen: set[str] = set()
+    json_ld_about: tuple[str, str] | None = None
     seen_hist: set[str] = set()
     seen_people: set[str] = set()
     brand_touched = False
@@ -740,6 +819,12 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                 addr, city = _address(node.get("address"))
                 tel, mail = _s(node.get("telephone")), _s(node.get("email"))
                 profile.name = profile.name or _s(node.get("name"))
+                if not profile.category:
+                    profile.category = _business_category(node, kinds)
+                _specialties(node, url, profile.selling_points, special_seen)
+                desc = _s(node.get("description"))
+                if desc and len(desc) >= 30 and not json_ld_about:
+                    json_ld_about = (desc[:600], url)
                 if addr and not profile.address:
                     profile.address, profile.city = addr, city
                 if tel and not profile.phone:
@@ -781,7 +866,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
                         image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
                         amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"] or vertical,
-                        variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"], features=det["highlights"]))
+                        variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"], features=det["highlights"],
+                        purchase_url=det["action_url"] if det["action_url"] and det["action_url"] != det["item_url"] else None))
             if "service" in kinds:
                 name = _s(node.get("name"))
                 if name and name.lower() not in seen_svc and len(profile.services) < _MAX_ITEMS:
@@ -791,7 +877,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
                         image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
                         amount=det["amount"], currency=det["currency"], category=det["category"] or _s(node.get("serviceType")),
-                        area_served=det["area_served"], item_url=det["item_url"], image_urls=det["image_urls"], benefits=det["highlights"]))
+                        area_served=det["area_served"], item_url=det["item_url"], image_urls=det["image_urls"], features=det["props"], benefits=det["outputs"],
+                        booking_url=det["action_url"] if det["action_url"] and det["action_url"] != det["item_url"] else None))
             if "review" in kinds:
                 body = _s(node.get("reviewBody"))
                 author = node.get("author")
@@ -826,6 +913,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         # A page about exactly one product or service (not the homepage) may list its benefits. A list on a page that shows several
         # items, or on the homepage, cannot be told apart from the business's own and is left unattributed.
         new_products, new_services = profile.products[prod_before:], profile.services[svc_before:]
+        _mark_featured(page, [*new_products, *new_services])
         if len(new_products) + len(new_services) == 1 and urlparse(url).path.strip("/"):
             item = (new_products or new_services)[0]
             if not getattr(item, "benefits", None):
@@ -834,6 +922,14 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     item.benefits = found
             if not item.video_urls:
                 item.video_urls = _page_video_urls(page, url)
+            # The page's own buy / book link, for the one item it is about.
+            link_field, wanted = ("purchase_url", "purchase") if new_products else ("booking_url", "booking")
+            if not getattr(item, link_field, None):
+                for a in page.css("a[href]"):
+                    href = urljoin(url, a.attrib.get("href", ""))
+                    if urlparse(href).scheme in ("http", "https") and _cta_intent(a.get_all_text(strip=True), href) == wanted:
+                        setattr(item, link_field, href)
+                        break
         for card in _cards_from_page(page, url):
             if card["name"].lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                 seen_prod.add(card["name"].lower())
@@ -926,6 +1022,9 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     for offer in profile.offers:
         if offer.season is None:
             offer.season = _season_of(offer.text)
+    if profile.about_text is None and json_ld_about:
+        # What the business wrote about itself in its structured data beats the first paragraph of a page that happens to be first.
+        profile.about_text, profile.about_source_url = json_ld_about
     if profile.about_text is None and pages:
         first = next(iter(pages.values()))
         try:

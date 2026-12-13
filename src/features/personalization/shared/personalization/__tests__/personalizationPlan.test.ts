@@ -81,6 +81,26 @@ describe('buildPlan: services', () => {
   })
 })
 
+describe('buildPlan: a service gets its own photo', () => {
+  const svcAssets = [
+    asset({ id: 'taste1', category: 'service', relatedName: 'Tea tasting', subtype: 'service', width: 900, height: 600, orientation: 'landscape' }),
+    asset({ id: 'taste2', category: 'service', relatedName: 'Tea tasting', subtype: 'gallery' }),
+    asset({ id: 'other', category: 'service', relatedName: 'Gift wrapping' }),
+  ]
+  it('proposes the photo the site shows with that service, offers its other photos as alternatives, and never another service’s photo', () => {
+    const plan = buildPlan(ctx({ assets: svcAssets, selection: { products: [], services: ['Tea tasting'] } }))
+    expect(byId(plan, 'services.scene1')).toMatchObject({ assetId: 'taste1', scene: 1, status: 'ready', action: { type: 'asset', assetId: 'taste1' } })
+    expect(byId(plan, 'services.scene1')!.alternatives.map((a) => a.assetId)).toEqual(['taste2'])
+    expect(plan.some((i) => i.assetId === 'other')).toBe(false)
+  })
+  it('says so when a service has no photo of its own', () => {
+    const plan = buildPlan(ctx({ assets: svcAssets, selection: { products: [], services: ['Tea tasting', 'Gift wrapping'].slice(0, 1) }, profile: { ...profile, services: [{ name: 'Tea tasting', source_url: S }, { name: 'Loose leaf club', source_url: S }] } }))
+    expect(byId(plan, 'services.scene1')).toMatchObject({ assetId: 'taste1' })
+    const none = buildPlan(ctx({ assets: svcAssets, selection: { products: [], services: ['Loose leaf club'] }, profile: { ...profile, services: [{ name: 'Loose leaf club', source_url: S }] } }))
+    expect(byId(none, 'services.scene1')).toMatchObject({ status: 'nothing-found', selectedByDefault: false })
+  })
+})
+
 describe('buildPlan: text, offers and calls to action', () => {
   it('builds a headline from the chosen product and offers the business’s own words as an alternative', () => {
     const h = byId(buildPlan(ctx()), 'text.headline')!

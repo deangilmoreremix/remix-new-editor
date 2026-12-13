@@ -69,7 +69,13 @@ export function businessOverview({ profile, assets, client = {}, now = new Date(
   if (clean(profile.category)) identity.push({ label: 'Kind of business', value: clean(profile.category) })
   if (clean(profile.about_text)) identity.push({ label: 'Description', value: clean(profile.about_text).slice(0, 200), sourceUrl: src })
   if (clean(client.website)) identity.push({ label: 'Website', value: clean(client.website) })
-  for (const p of (profile.selling_points ?? []).slice(0, 3)) identity.push({ label: p.kind === 'guarantee' ? 'Guarantee they publish' : 'Selling point', value: clean(p.text), sourceUrl: p.source_url })
+  // Where they work and what they say they specialise in are shown as their own lines; the rest are selling points.
+  const points = profile.selling_points ?? []
+  const areas = points.find((p) => p.kind === 'service_area')
+  const specialties = points.find((p) => p.kind === 'specialty')
+  if (areas) identity.push({ label: 'Where they work', value: clean(areas.text).replace(/^Serves\s+/i, ''), sourceUrl: areas.source_url })
+  if (specialties) identity.push({ label: 'Specialties', value: clean(specialties.text), sourceUrl: specialties.source_url })
+  for (const p of points.filter((x) => x.kind !== 'service_area' && x.kind !== 'specialty').slice(0, 3)) identity.push({ label: p.kind === 'guarantee' ? 'Guarantee they publish' : 'Selling point', value: clean(p.text), sourceUrl: p.source_url })
   for (const d of (profile.brand?.differentiators ?? []).slice(0, 2)) identity.push({ label: 'What sets them apart', value: clean(d), sourceUrl: src })
   for (const h of (profile.history ?? []).slice(0, 3)) identity.push({ label: 'History (their words)', value: clean(h.text), sourceUrl: h.source_url })
   const people = (profile.people ?? []).filter((x) => clean(x.name))

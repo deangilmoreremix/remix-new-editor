@@ -122,6 +122,7 @@ class ProductCatalogItem(BaseModel):
     features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
     video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one product (a demonstration), never guessed
     benefits: list[str] = Field(default_factory=list)  # the product page's own "Benefits" / "Why you'll love it" list, read only on a page about this one product
+    purchase_url: Optional[str] = None  # where the page lets a shopper buy it (an offer's own address, or an add-to-cart / buy link on its page), never guessed
 
 
 class ServiceCatalogItem(BaseModel):
@@ -137,7 +138,10 @@ class ServiceCatalogItem(BaseModel):
     area_served: Optional[str] = None
     item_url: Optional[str] = None  # the service's own page
     image_urls: list[str] = Field(default_factory=list)
-    benefits: list[str] = Field(default_factory=list)  # named properties or stated outputs the page lists as structured data
+    features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
+    benefits: list[str] = Field(default_factory=list)  # what the service states it delivers (serviceOutput), or its page's own "Benefits" list
+    featured: Optional[bool] = None
+    booking_url: Optional[str] = None  # where the page lets a customer book it (a reserve action, an offer address, or a booking link on its page), never guessed
     video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one service (a demonstration), never guessed
 
 
@@ -175,7 +179,7 @@ class Offer(BaseModel):
 
 class SellingPoint(BaseModel):
     text: str
-    kind: str  # guarantee | credential | experience | ownership | award | other
+    kind: str  # guarantee | credential | experience | ownership | award | specialty | service_area | other
     source_url: str
     method: str  # page-text
     confidence: float

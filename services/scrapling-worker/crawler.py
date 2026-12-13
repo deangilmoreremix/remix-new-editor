@@ -46,7 +46,7 @@ from security import (
 )
 from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
-from asset_intel import describe_asset
+from asset_intel import describe_asset, score_asset
 from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
 from robots import RobotsRules, robots_from_response
@@ -130,6 +130,14 @@ class CrawlResult:
     cache_hit: bool = False
     error: Optional[str] = None
     checkpoint_id: Optional[str] = None
+
+
+def _best_in_order(assets: list[DiscoveredAsset], limit: int) -> list[DiscoveredAsset]:
+    """At most `limit` pictures: the best by quality and relevance, kept in the order they were found (not just the first ones met)."""
+    if len(assets) <= limit:
+        return assets
+    best = sorted(range(len(assets)), key=lambda i: (-((assets[i].quality_score or 0) + (assets[i].relevance_score or 0)), i))[:limit]
+    return [assets[i] for i in sorted(best)]
 
 
 class ScraplingCrawler:
@@ -547,7 +555,7 @@ class ScraplingCrawler:
                 continue
             seen.add(asset.source_url)
             deduped.append(asset)
-        result.assets = deduped[: self.config.max_assets]
+        result.assets = _best_in_order(deduped, self.config.max_assets)
         result.raw_candidates = len(deduped)
 
         # Complete Business Profile: built from the pages already fetched
@@ -987,19 +995,19 @@ class ScraplingCrawler:
             if self.config.categories and category not in self.config.categories:
                 return
 
+            detail = describe_asset(absolute, alt, context, category, width, height, source_page)
             assets.append(
                 DiscoveredAsset(
                     source_url=absolute,
                     preview_url=absolute,
                     category=category,
                     confidence=0.7,
-                    quality_score=0.7,
-                    relevance_score=0.7,
                     source_page=source_page,
                     alt_text=alt,
                     context_text=context,
                     extraction_method="scrapling_static",
-                    **describe_asset(absolute, alt, context, category, width, height, source_page),
+                    **detail,
+                    **score_asset(absolute, alt, context, category, detail, source_page, first_on_page=not assets, from_meta=(context == "opengraph")),
                 )
             )
 
@@ -1026,7 +1034,7 @@ class ScraplingCrawler:
             if prop in ("og:image", "og:image:url", "twitter:image", "twitter:image:src") and meta.attrib.get("content"):
                 add_image(meta.attrib["content"], context="opengraph")
 
-        return assets[: self.config.max_assets]
+        return _best_in_order(assets, self.config.max_assets)
 
     def _classify_by_url(self, url: str, alt: str, context: str) -> str:
         """Heuristic URL-based category classification (deterministic, credit-free)."""
@@ -1038,11 +1046,12 @@ class ScraplingCrawler:
             (("logo", "wordmark", "brandmark", "favicon", "apple-touch-icon", "site-icon"), "logo"),
             # A van or truck is a vehicle even when it is "our service van"; this must come before the service and product words.
             (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
-            (("team", "staff", "people", "crew"), "team"),
+            # Owners, founders and spokespeople are people of the business; they say so in the file name or the caption.
+            (("team", "staff", "people", "crew", "owner", "founder", "ceo", "president", "principal", "spokesperson", "ambassador", "presenter", "employee"), "team"),
             (("product", "products", "shop", "menu", "catalog", "item"), "product"),
             (("service", "services", "what-we-do"), "service"),
-            (("storefront", "exterior", "front", "facade", "fa\u00e7ade"), "storefront"),
-            (("office", "interior", "showroom"), "office"),
+            (("storefront", "exterior", "front", "facade", "fa\u00e7ade", "location", "branch"), "storefront"),
+            (("office", "interior", "showroom", "facility", "warehouse", "factory", "workshop", "lobby"), "office"),
             (("project", "gallery", "portfolio", "completed", "before", "after"), "completed_work"),
             (("person", "headshot", "portrait", "face", "avatar"), "person"),
         ]

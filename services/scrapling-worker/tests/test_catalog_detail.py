@@ -62,7 +62,9 @@ def test_product_features_come_only_from_listed_properties():
 def test_service_benefits_come_from_stated_output_and_properties_never_from_prose():
     node = {"@type": "Service", "name": "Drain cleaning", "description": "We are the fastest and cheapest in town.",
             "serviceOutput": [{"name": "Clear drains"}, "Camera report"], "additionalProperty": {"name": "Response", "value": "Same day"}}
-    assert extract_business_profile({URL: page(node)}, URL).services[0].benefits == ["Response: Same day", "Clear drains", "Camera report"]
+    svc = extract_business_profile({URL: page(node)}, URL).services[0]
+    assert svc.features == ["Response: Same day"]                      # a named property is a feature
+    assert svc.benefits == ["Clear drains", "Camera report"]            # what the service states it delivers is a benefit
 
 
 def _page_with(ld, body):

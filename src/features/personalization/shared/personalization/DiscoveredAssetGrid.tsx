@@ -679,10 +679,12 @@ export function BackgroundRemovalBar({ assets, cutout }: { assets: DiscoveredAss
  * menu instead of five overlays. Advanced Editing keeps the dense tile above. */
 
 const SIMPLE_GROUPS: ReadonlyArray<{ id: string; label: string; categories: readonly DiscoveredAssetCategory[] }> = [
-  { id: 'logos', label: 'Logos', categories: ['logo', 'brand'] },
+  { id: 'logos', label: 'Logos', categories: ['logo'] },
   { id: 'people', label: 'People', categories: ['person', 'team'] },
   { id: 'products', label: 'Products & services', categories: ['product', 'service', 'completed_work'] },
   { id: 'places', label: 'Places', categories: ['storefront', 'office', 'branded_vehicle'] },
+  // Promotional graphics, lifestyle pictures and background images are brand pictures, not logos: they used to be listed under Logos.
+  { id: 'brand', label: 'Brand & promotions', categories: ['brand'] },
   { id: 'other', label: 'Other', categories: ['irrelevant'] },
 ]
 

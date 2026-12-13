@@ -147,3 +147,53 @@ def describe_asset(url: str, alt: str | None, context: str | None, category: str
         "subtype": sub, "width": w, "height": h, "aspect_ratio": ratio, "orientation": orient,
         "transparency_hint": trans, "reason": "; ".join(why) or "no strong evidence; kept as a general brand image",
     }
+
+
+# ── Ranking: how good a picture looks to use, and how well it fits what it was classified as ──────────────────
+# Both are 0-1 and deterministic: declared size, file type, the words in the file name, and where on the site it was found.
+# Nothing is judged from pixels, so a picture whose HTML gives no size is neither rewarded nor punished for its size.
+
+_PAGE_FITS = (
+    ({"product", "completed_work"}, re.compile(r"/(products?|shop|store|menu|catalog|collections?|gallery|portfolio|projects?|our-work)(/|$|\.|\?)", re.I), 0.1),
+    ({"service"}, re.compile(r"/(services?|what-we-do|solutions|treatments?)(/|$|\.|\?)", re.I), 0.1),
+    ({"team", "person"}, re.compile(r"/(about|team|our-team|staff|meet|people|leadership)(/|$|\.|\?|-)", re.I), 0.1),
+    ({"storefront", "office"}, re.compile(r"/(about|contact|locations?|visit|find-us|showroom)(/|$|\.|\?)", re.I), 0.05),
+)
+_GENERIC_ALT = {"image", "photo", "picture", "img", "banner", "graphic", ""}
+
+
+def score_asset(
+    url: str, alt: str | None, context: str | None, category: str, detail: dict, source_page: str | None,
+    first_on_page: bool = False, from_meta: bool = False,
+) -> dict:
+    path = urlsplit(url).path.lower()
+    toks = _tokens(path, alt)
+    longest = max(detail.get("width") or 0, detail.get("height") or 0)
+
+    quality = 0.5
+    if longest >= 1200: quality += 0.3
+    elif longest >= 600: quality += 0.2
+    elif longest >= 300: quality += 0.1
+    elif 0 < longest <= 64: quality -= 0.35
+    elif 0 < longest < 150: quality -= 0.25
+    if path.endswith(".svg") and category == "logo": quality += 0.2          # resolution independent
+    elif path.endswith(".gif"): quality -= 0.1
+    elif path.endswith(".ico"): quality -= 0.2
+    if toks & {"thumb", "thumbnail", "sprite", "placeholder", "blur", "small", "tiny"}: quality -= 0.2
+    if toks & {"large", "full", "original", "hires", "highres", "2x", "retina"}: quality += 0.1
+
+    relevance = {"person": 0.55, "brand": 0.4}.get(category, 0.6)
+    alt_clean = (alt or "").strip().lower()
+    if alt_clean not in _GENERIC_ALT: relevance += 0.1
+    if toks & {category, category + "s"} or (category == "completed_work" and toks & {"project", "gallery", "portfolio"}): relevance += 0.1
+    page_path = urlsplit(source_page or "").path or ""
+    for cats, pattern, bonus in _PAGE_FITS:
+        if category in cats and pattern.search(page_path):
+            relevance += bonus
+            break
+    if detail.get("subtype") in {"background", "promo_graphic"}: relevance -= 0.05
+    if from_meta: relevance += 0.1                                               # the picture the site itself chose to share
+    if first_on_page: relevance += 0.05
+
+    clamp = lambda v: round(min(1.0, max(0.05, v)), 2)
+    return {"quality_score": clamp(quality), "relevance_score": clamp(relevance)}

@@ -91,6 +91,12 @@ def test_a_single_item_page_keeps_the_videos_it_publishes():
     assert pr.video_urls == ["https://shop.example/media/demo.mp4", "https://www.youtube.com/embed/abc123"]
 
 
+def test_a_single_service_page_keeps_the_videos_it_publishes_as_that_services_demonstration():
+    html = page({"@type": "Service", "name": "Drain cleaning"}, VIDEO)
+    svc = extract_business_profile({URL: "<html></html>", ITEM_URL: html}, URL).services[0]
+    assert svc.video_urls == ["https://shop.example/media/demo.mp4", "https://www.youtube.com/embed/abc123"]
+
+
 def test_videos_are_not_attributed_on_the_homepage_or_on_a_page_with_several_items():
     home = extract_business_profile({URL: page({"@type": "Product", "name": "Green tea"}, VIDEO)}, URL).products[0]
     assert home.video_urls == []

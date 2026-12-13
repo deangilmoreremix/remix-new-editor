@@ -265,3 +265,16 @@ describe('modal full-screen request', () => {
     expect(requestFullscreenOnce()).toBe(false)
   })
 })
+
+describe('product and service rows say what the page published about each', () => {
+  it('shows stock, options, featured, features, buy and booking links and demo videos as plain notes', () => {
+    const rich: BeamBusinessProfile = {
+      name: 'Acme', products: [{ name: 'Copper pipe', price: 'USD 24.50', availability: 'in_stock', variants: ['3 m · USD 24.50', '5 m · USD 39.00'], featured: true, features: ['Material: Copper'], benefits: ['Lasts for decades'], purchase_url: 'https://shop.example/buy', video_urls: ['https://shop.example/v.mp4'], source_url: S }],
+      services: [{ name: 'Drain cleaning', category: 'Plumbing', price: 'USD 99', featured: true, features: ['Response: Same day'], benefits: ['Clear drains'], booking_url: 'https://shop.example/book', source_url: S }],
+    }
+    render(<FoundContentTabs profile={rich} photos={photos} photoCount={1} onApply={vi.fn()} />)
+    fireEvent.click(screen.getByRole('tab', { name: /Services & offers/ }))
+    expect(screen.getByText(/in stock · 2 options · featured on their site · Material: Copper · Lasts for decades · buy link found · demo video on its page/)).toBeTruthy()
+    expect(screen.getByText(/Plumbing · price as published · featured on their site · Response: Same day · Clear drains · booking link found/)).toBeTruthy()
+  })
+})

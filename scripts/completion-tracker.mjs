@@ -85,7 +85,10 @@ const ASSERTION = /\bexpect\s*\(|\bassert\b|\.toBe|\.toEqual|\.toThrow|\.toMatch
 function checkRef(ref, entryPoints, problems, id) {
   const sep = ref.indexOf('::');
   if (sep < 0) return problems.push(`${id}: test ref "${ref}" must look like path::test title`);
-  const file = path.join(root, ref.slice(0, sep));
+  // Test paths are written for the canonical repository; the other repository keeps the same files under its own modal folder.
+  let rel = ref.slice(0, sep);
+  if (!fs.existsSync(path.join(root, rel)) && rel.startsWith('src/shared/personalization/')) rel = rel.replace('src/shared/personalization/', 'src/features/personalization/shared/personalization/');
+  const file = path.join(root, rel);
   const title = ref.slice(sep + 2);
   const body = findTestBody(file, title);
   if (body == null) return problems.push(`${id}: test not found: ${ref}`);
@@ -98,7 +101,8 @@ function checkRef(ref, entryPoints, problems, id) {
 export function check({ release = false } = {}) {
   const reqs = readJson(REQS).requirements;
   const tracker = readJson(TRACKER).entries;
-  const manifestIds = new Set((readJson(MANIFEST).features ?? []).map((f) => f.id));
+  // The feature manifest lives in one of the two repos; where it is absent the feature-id cross-check is skipped.
+  const manifestIds = fs.existsSync(MANIFEST) ? new Set((readJson(MANIFEST).features ?? []).map((f) => f.id)) : null;
   const problems = [];
   const byId = new Map();
   for (const e of tracker) {
@@ -113,7 +117,7 @@ export function check({ release = false } = {}) {
     const id = e.id;
     if (!IMPLEMENTATION.includes(e.implementation)) problems.push(`${id}: bad implementation status "${e.implementation}"`);
     if (!VERIFICATION.includes(e.verification)) problems.push(`${id}: bad verification status "${e.verification}"`);
-    for (const f of e.featureIds ?? []) if (!manifestIds.has(f)) problems.push(`${id}: feature id not in the manifest: ${f}`);
+    for (const f of e.featureIds ?? []) if (manifestIds && !manifestIds.has(f)) problems.push(`${id}: feature id not in the manifest: ${f}`);
     if (e.implementation === 'not_applicable' && !e.blocker) problems.push(`${id}: not_applicable needs a justification in "blocker"`);
     if (e.implementation === 'blocked' && !e.blocker) problems.push(`${id}: blocked needs the blocker named`);
     if (e.verification !== 'unverified') {
@@ -123,8 +127,11 @@ export function check({ release = false } = {}) {
       for (const ref of e.behaviorTest ?? []) checkRef(ref, e.entryPoint, problems, id);
       if (!e.lastVerifiedCommit) problems.push(`${id}: ${e.verification} needs lastVerifiedCommit`);
       else {
-        try { execFileSync('git', ['cat-file', '-e', `${e.lastVerifiedCommit}^{commit}`], { cwd: root, stdio: 'ignore' }); }
-        catch { problems.push(`${id}: lastVerifiedCommit ${e.lastVerifiedCommit} is not a commit in this repository`); }
+        // The commit that last verified a row is in the canonical repository (OpenHiggsBolt); the other repository cannot see it.
+        if (fs.existsSync(path.join(root, 'src/shared/personalization'))) {
+          try { execFileSync('git', ['cat-file', '-e', `${e.lastVerifiedCommit}^{commit}`], { cwd: root, stdio: 'ignore' }); }
+          catch { problems.push(`${id}: lastVerifiedCommit ${e.lastVerifiedCommit} is not a commit in this repository`); }
+        }
       }
     }
     if (NEEDS_EVIDENCE_FILE.has(e.verification)) {

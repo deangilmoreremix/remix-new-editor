@@ -23,6 +23,8 @@ export interface ProfileProduct extends NamedItem, Sourcing {
   features?: Maybe<string[]>; benefits?: Maybe<string[]>
   /** Demonstration videos the item's own page publishes (never searched for). */
   video_urls?: Maybe<string[]>
+  /** Where the item's page lets a shopper buy it / a customer book it. Only what the page published. */
+  purchase_url?: Maybe<string>; booking_url?: Maybe<string>
 }
 /** `season`: the season or holiday the offer's own words name ("black friday", "winter"); absent when it names none. */
 export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string>; season?: Maybe<string> }

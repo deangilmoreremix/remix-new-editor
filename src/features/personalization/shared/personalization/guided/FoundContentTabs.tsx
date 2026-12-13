@@ -59,6 +59,11 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+const AVAILABILITY_NOTE: Record<string, string> = { in_stock: 'in stock', out_of_stock: 'out of stock', preorder: 'pre-order', limited: 'limited stock' }
+
+// What each selling-point kind means, in plain words.
+const KIND_NOTE: Record<string, string> = { specialty: 'specialty', service_area: 'area they serve', ownership: 'ownership', credential: 'credential', experience: 'experience', award: 'award', guarantee: 'guarantee' }
+
 export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
   const [picked, setPicked] = usePlanSelection()
   const [used, setUsed] = useState<Set<string>>(new Set())
@@ -153,7 +158,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             {(profile.products ?? []).length > 0 && (
               <FoundGroup title="Products" count={(profile.products ?? []).length}>
                 {(profile.products ?? []).slice(0, 12).map((p, i) => (
-                  <FoundRow key={`p${i}`} edit={editFor('product', p, p.name ?? '', 'product name')} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3), ...(p.benefits ?? []).slice(0, 3), (p.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
+                  <FoundRow key={`p${i}`} edit={editFor('product', p, p.name ?? '', 'product name')} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', p.availability ? AVAILABILITY_NOTE[p.availability] : '', (p.variants ?? []).length > 1 ? `${(p.variants ?? []).length} options` : '', p.featured ? 'featured on their site' : '', ...(p.features ?? []).slice(0, 3), ...(p.benefits ?? []).slice(0, 3), p.purchase_url ? 'buy link found' : '', (p.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
                     actions={[featureAction('products', (p.name ?? '').trim()), use(`p${i}`, p.name ?? 'product', { kind: 'product', fact: p })]} />
                 ))}
               </FoundGroup>
@@ -161,7 +166,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             {(profile.services ?? []).length > 0 && (
               <FoundGroup title="Services" count={(profile.services ?? []).length}>
                 {(profile.services ?? []).slice(0, 12).map((s, i) => (
-                  <FoundRow key={`s${i}`} edit={editFor('service', s, s.name ?? '', 'service name')} value={s.name ?? ''} note={[...(s.benefits ?? []).slice(0, 3), (s.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={s.source_url}
+                  <FoundRow key={`s${i}`} edit={editFor('service', s, s.name ?? '', 'service name')} value={s.name ?? ''} note={[s.category ?? '', s.price ? 'price as published' : '', s.featured ? 'featured on their site' : '', ...(s.features ?? []).slice(0, 2), ...(s.benefits ?? []).slice(0, 3), s.booking_url ? 'booking link found' : '', (s.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={s.source_url}
                     actions={[featureAction('services', (s.name ?? '').trim()), use(`s${i}`, s.name ?? 'service', { kind: 'product', fact: s })]} />
                 ))}
               </FoundGroup>
@@ -185,7 +190,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             {(profile.selling_points ?? []).length > 0 && (
               <FoundGroup title="Why choose them" count={(profile.selling_points ?? []).length}>
                 {(profile.selling_points ?? []).slice(0, 8).map((w, i) => (
-                  <FoundRow key={`w${i}`} edit={editFor('selling_point', w, w.text, 'selling point')} value={w.text} note={`${w.kind}; stated by the business`} sourceUrl={w.source_url} actions={[use(`w${i}`, w.text, { kind: 'selling_point', fact: w })]} />
+                  <FoundRow key={`w${i}`} edit={editFor('selling_point', w, w.text, 'selling point')} value={w.text} note={`${KIND_NOTE[w.kind] ?? w.kind}; stated by the business`} sourceUrl={w.source_url} actions={[use(`w${i}`, w.text, { kind: 'selling_point', fact: w })]} />
                 ))}
               </FoundGroup>
             )}
