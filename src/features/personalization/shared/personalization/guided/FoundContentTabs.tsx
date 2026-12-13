@@ -9,7 +9,7 @@ import { C, badgeStyle } from './tokens'
 import { FoundEmpty, FoundGroup, FoundRow } from './FoundRows'
 import { displayHost } from '../displayUrl'
 import { applicableInfo, type InfoChoice } from '../businessOverview'
-import { describeProfileHours, fontLook, isExpired, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
+import { describeProfileHours, fontLook, isExpired, offerTerms, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
 import { isSeasonalOffer, videoIdeas } from '../videoIdeas'
 import type { IdentityCheck } from '../businessIdentity'
 import { readBrandStyle } from '../brandStyle'
@@ -152,7 +152,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
           <>
             {videoIdeas(profile).length > 0 && (
               <FoundGroup title="Video ideas (suggestions)">
-                {videoIdeas(profile).map((v) => <FoundRow key={v.id} value={v.title} note={v.because} />)}
+                {videoIdeas(profile).map((v) => <FoundRow key={v.id} value={v.title} note={v.needs ? `${v.because} ${v.needs}.` : v.because} sourceUrl={v.sourceUrl} />)}
               </FoundGroup>
             )}
             {(profile.products ?? []).length > 0 && (
@@ -175,7 +175,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
               <FoundGroup title="Offers" count={offers.length}>
                 {offers.slice(0, 8).map((o, i) => (
                   <FoundRow key={`o${i}`} edit={editFor('offer', o, o.text, 'offer')} value={o.text} sourceUrl={o.source_url}
-                    note={`${o.season ? `${o.season}; ` : isSeasonalOffer(o.text) ? 'seasonal; ' : ''}${o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'}`}
+                    note={`${offerTerms(o) ? `${offerTerms(o)}; ` : ''}${o.season ? `${o.season}; ` : isSeasonalOffer(o.text) ? 'seasonal; ' : ''}${o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'}`}
                     actions={[use(`o${i}`, o.text, { kind: 'offer', fact: o })]} />
                 ))}
                 {hiddenOffers > 0 && (
@@ -197,7 +197,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             {(profile.ctas ?? []).length > 0 && (
               <FoundGroup title="Calls to action" count={(profile.ctas ?? []).length}>
                 {(profile.ctas ?? []).slice(0, 8).map((c, i) => (
-                  <FoundRow key={`c${i}`} edit={editFor('cta', c, c.text, 'call to action')} value={`${c.text} → ${displayHost(c.url)}`} note={c.intent} sourceUrl={c.source_url} actions={[use(`c${i}`, c.text, { kind: 'cta', fact: c })]} />
+                  <FoundRow key={`c${i}`} edit={editFor('cta', c, c.text, 'call to action')} value={`${c.text} → ${displayHost(c.url)}`} note={c.detail && c.detail !== c.intent ? `${c.detail} link` : c.intent} sourceUrl={c.source_url} actions={[use(`c${i}`, c.text, { kind: 'cta', fact: c })]} />
                 ))}
               </FoundGroup>
             )}

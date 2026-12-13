@@ -25,7 +25,8 @@ from schemas import (
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 _OFFER_RE = re.compile(
     r"(\b\d{1,2}\s?% off\b|\$\s?\d+(?:\.\d\d)? off\b|\bfree (?:estimate|quote|consultation|shipping|delivery)\b"
-    r"|\bspecial offer\b|\blimited[- ]time\b|\bbuy one,? get one\b)", re.I)
+    r"|\bspecial offer\b|\blimited[- ]time\b|\bbuy one,? get one\b"
+    r"|\b\d{1,2}\s?% discount\b|\bsave (?:up to )?(?:\$\s?\d+|\d{1,2}\s?%)|\b(?:promo|coupon) code\b|\bwhile supplies last\b)", re.I)
 _CTA_INTENTS = (
     ("booking", re.compile(r"\b(book|reserve|reservation|schedule|appointment)\b", re.I)),
     ("purchase", re.compile(r"\b(shop now|buy|order|add to cart|checkout)\b", re.I)),
@@ -393,6 +394,62 @@ def _cta_intent(text: str, href: str) -> str | None:
     return None
 
 
+_RESERVE_RE = re.compile(r"\b(reserve|reservation|table|opentable|resy)\b", re.I)
+_APPOINT_RE = re.compile(r"\b(appointment|schedule|calendly|acuity|setmore|consultation)\b", re.I)
+
+
+def _cta_detail(intent: str, text: str, href: str) -> str:
+    """Which kind of link a call to action is, from its own words and address: a reservation, an appointment or a booking; shopping for a
+    purchase link. The intent stays as it was, so nothing that already reads it changes."""
+    hay = f"{text} {urlparse(href).netloc} {urlparse(href).path}"
+    if intent == "booking":
+        if _RESERVE_RE.search(hay):
+            return "reservation"
+        if _APPOINT_RE.search(hay):
+            return "appointment"
+        return "booking"
+    if intent == "purchase":
+        return "shopping"
+    return intent
+
+
+_DISCOUNT_RES = (
+    re.compile(r"\b\d{1,2}\s?%\s?(?:off|discount)\b", re.I), re.compile(r"\$\s?\d+(?:\.\d\d)?\s?off\b", re.I),
+    re.compile(r"\bsave (?:up to )?(?:\$\s?\d+(?:\.\d\d)?|\d{1,2}\s?%)", re.I),
+    re.compile(r"\bfree (?:estimate|quote|consultation|shipping|delivery)\b", re.I), re.compile(r"\bbuy one,? get one(?: free)?\b", re.I),
+)
+_CODE_RE = re.compile(r"\b(?:use |with |enter )?(?:promo |coupon |discount )?code[:\s]+\"?([A-Z0-9][A-Z0-9_-]{2,15})\b")
+_CONDITION_RES = (
+    re.compile(r"\bon (?:orders?|purchases?) (?:of |over )\$?\d[\d,.]*\+?", re.I), re.compile(r"\bminimum (?:purchase|order|spend) of \$?\d[\d,.]*", re.I),
+    re.compile(r"\b(?:new|first[- ]time) (?:customers?|clients?|patients?|members?)(?: only)?\b", re.I), re.compile(r"\bwhile supplies last\b", re.I),
+    re.compile(r"\bvalid (?:through|until|thru|on)\s+[A-Za-z0-9 ,/.-]{3,24}", re.I), re.compile(r"\bnot valid with [a-z ]{3,40}", re.I),
+)
+_LIMITED_RE = re.compile(r"\b(limited[- ]time|while supplies last|today only|this (?:week|weekend) only|last chance|ends (?:soon|today|tonight|this \w+|\w+ \d{1,2}))\b", re.I)
+
+
+def _offer_detail(text: str) -> dict:
+    """What an offer's own words state, word for word: the discount, a promo code, the conditions and whether it says it is limited.
+    Nothing is calculated, and a part the text does not state stays empty."""
+    out: dict = {}
+    for rx in _DISCOUNT_RES:
+        m = rx.search(text)
+        if m:
+            out["discount"] = m.group(0).strip()
+            break
+    m = _CODE_RE.search(text)
+    if m:
+        out["promo_code"] = m.group(1)
+    conds = []
+    for rx in _CONDITION_RES:
+        m = rx.search(text)
+        if m and m.group(0).strip() not in conds:
+            conds.append(m.group(0).strip())
+    if conds:
+        out["conditions"] = "; ".join(conds)[:160]
+    out["limited"] = True if _LIMITED_RE.search(text) else None
+    return out
+
+
 _NON_BUSINESS = {"product", "service", "review", "offer", "videoobject", "person", "website", "webpage",
                  "breadcrumblist", "imageobject", "postaladdress", "listitem", "itemlist", "aggregaterating"}
 
@@ -529,6 +586,23 @@ def _selling_points(page: Selector, url: str, seen: set[str], into: list[Selling
                     seen.add(sentence)
                     into.append(SellingPoint(text=sentence, kind=kind, source_url=url, method="page-text", confidence=0.5))
                     break
+
+
+_REASON_HEADING_RE = re.compile(r"\b(why (?:choose|pick|hire|work with|trust|us)|what sets us apart|what makes us different|our difference|the \w+ difference)\b", re.I)
+
+
+def _reasons(page: Selector, url: str, seen: set[str], into: list[SellingPoint]) -> None:
+    """The list under a heading such as "Why choose us" or "What sets us apart": the reasons the business itself gives, word for word,
+    as selling points of kind reason. Only the list directly after the heading is read."""
+    for h in page.css("h2, h3, h4"):
+        text = h.get_all_text(strip=True)
+        if not text or len(text) > 60 or not _REASON_HEADING_RE.search(text):
+            continue
+        for li in h.xpath("following-sibling::*[1][self::ul or self::ol]/li"):
+            t = re.sub(r"\s+", " ", li.get_all_text(strip=True))
+            if 8 <= len(t) <= 160 and t not in seen and len(into) < 20:
+                seen.add(t)
+                into.append(SellingPoint(text=t, kind="reason", source_url=url, method="page-text", confidence=0.6))
 
 
 _BENEFIT_HEADING_RE = re.compile(r"\b(benefits?|advantages?|why (?:you(?:'|’)?ll )?(?:love|choose)|what you(?:'|’)?ll get|what you get|what(?:'|’)?s included)\b", re.I)
@@ -951,6 +1025,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     source_url=url, confidence=0.6, amount=num.group(0).replace(",", "") if num else None,
                     item_url=card.get("link"), featured=card.get("featured")))
         _selling_points(page, url, seen_sell, profile.selling_points)
+        _reasons(page, url, seen_sell, profile.selling_points)
         if url == next(iter(pages)) or re.search(r"about|history|story|who-we-are|team|company", urlparse(url).path, re.I):
             _history_facts(page, nodes, url, profile.history, seen_hist)
         _people(page, nodes, url, profile.people, seen_people)
@@ -1009,7 +1084,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             intent = _cta_intent(text, href)
             if intent and text and len(profile.ctas) < 30:
                 seen_cta.add(href)
-                profile.ctas.append(CallToAction(url=href, text=text, intent=intent, source_url=url,
+                profile.ctas.append(CallToAction(url=href, text=text, intent=intent, detail=_cta_detail(intent, text, href), source_url=url,
                                                  confidence=0.7 if (urlparse(href).hostname or "").lower() == host else 0.5))
 
         if _tracked_facts(page, url, adaptive_store, profile, brand, location_keys, seen_offer, url == next(iter(pages))):
@@ -1040,6 +1115,9 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     for offer in profile.offers:
         if offer.season is None:
             offer.season = _season_of(offer.text)
+        for key, value in _offer_detail(offer.text).items():
+            if getattr(offer, key, None) is None:
+                setattr(offer, key, value)
     if profile.about_text is None and json_ld_about:
         # What the business wrote about itself in its structured data beats the first paragraph of a page that happens to be first.
         profile.about_text, profile.about_source_url = json_ld_about

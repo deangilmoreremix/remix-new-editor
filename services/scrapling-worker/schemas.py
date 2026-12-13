@@ -172,6 +172,11 @@ class Offer(BaseModel):
     text: str
     valid_until: Optional[str] = None  # ISO date when the page states one; None = unknown
     season: Optional[str] = None  # a named season or holiday the offer text itself mentions (e.g. "black friday"); None = not stated
+    # What the offer's own words state, kept as written; a part the text does not state is left empty.
+    discount: Optional[str] = None  # "20% off", "$50 off", "free shipping"
+    promo_code: Optional[str] = None
+    conditions: Optional[str] = None  # "on orders over $50; new customers only"
+    limited: Optional[bool] = None  # True only when the text itself says it is limited ("limited time", "while supplies last")
     source_url: str
     method: str  # json-ld | page-text
     confidence: float
@@ -179,7 +184,7 @@ class Offer(BaseModel):
 
 class SellingPoint(BaseModel):
     text: str
-    kind: str  # guarantee | credential | experience | ownership | award | specialty | service_area | other
+    kind: str  # guarantee | credential | experience | ownership | award | specialty | service_area | reason | other
     source_url: str
     method: str  # page-text
     confidence: float
@@ -208,6 +213,7 @@ class CallToAction(BaseModel):
     url: str
     text: str
     intent: str  # booking | purchase | contact | quote | other
+    detail: Optional[str] = None  # reservation | appointment | booking | shopping | quote | contact: the kind of link, from its own words
     source_url: str
     confidence: float
 

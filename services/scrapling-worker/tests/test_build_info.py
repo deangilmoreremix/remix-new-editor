@@ -11,7 +11,7 @@ def test_health_reports_version_and_features():
     assert r.status_code == 200
     body = r.json()
     assert body["version"] == worker.WORKER_VERSION
-    for f in ("usage", "faqs", "events", "rating_summary", "concurrency_gate", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", 'faq_markup', 'business_category', 'catalog_options', 'buy_book_links', 'asset_ranking', 'secondary_color', 'tagline'):
+    for f in ("usage", "faqs", "events", "rating_summary", "concurrency_gate", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", 'faq_markup', 'business_category', 'catalog_options', 'buy_book_links', 'asset_ranking', 'secondary_color', 'tagline', 'offer_terms', 'cta_detail', 'selling_reasons'):
         assert f in body["features"]
 
 

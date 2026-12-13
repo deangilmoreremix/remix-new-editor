@@ -206,6 +206,9 @@ export function discoveredVariables(
   if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
   put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
   put('slogan', profile.brand?.slogan)
+  const liveOffer = (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))
+  put('discount', liveOffer?.discount)
+  put('price', profile.products?.[0]?.price ?? profile.services?.[0]?.price)
   if (!(client.industry ?? '').trim()) put('industry', profile.category)
   if (!(client.brandDescription ?? '').trim()) put('brandDescription', profile.about_text)
   if (tone) {

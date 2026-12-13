@@ -3612,8 +3612,10 @@
         "brandFont",
         "setBrandFonts"
       ],
-      "runtimeEvidence": [],
-      "blocker": "Applied to the preview settings and unit-tested; a real exported video frame has not been compared yet.",
+      "runtimeEvidence": [
+        "docs/personalization/evidence/font-export-check.txt"
+      ],
+      "blocker": "The font-to-video path is checked in real Chromium (canvas, then a VP8 WebM file, then a frame decoded with ffmpeg: weights and italics change the frame, widths match the font, a one-weight font is not faked bold). The full composition export through the app's export button has not been compared yet.",
       "lastVerifiedCommit": "e96a66f9"
     },
     {
@@ -3970,23 +3972,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Offers, Calls to action, Video ideas)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A published offer is read with its source page.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit"
+      ],
+      "entryPoint": [
+        "offers"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-02",
@@ -3995,23 +4007,36 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/brandTone.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/brandTone.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Offers, Calls to action, Video ideas)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_offer_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The discount, code and conditions are the offer's own words; a part not stated stays empty.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit",
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_a_free_estimate_is_a_discount_of_its_own_and_states_nothing_it_does_not_say",
+        "src/shared/personalization/__tests__/marketingIntelligence.test.ts::an offer shows the discount, code, conditions and limit it states, and nothing it does not"
+      ],
+      "entryPoint": [
+        "discount",
+        "offerTerms"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-03",
@@ -4020,23 +4045,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Offers, Calls to action, Video ideas)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_offer_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "An offer is limited only when its own text says so.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit"
+      ],
+      "entryPoint": [
+        "limited"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-04",
@@ -4045,23 +4080,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Offers, Calls to action, Video ideas)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_season_of",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A season is named only when the offer text names it.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_an_offer_keeps_its_own_discount_code_conditions_and_limit"
+      ],
+      "entryPoint": [
+        "season"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-05",
@@ -4070,23 +4115,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Reviews & questions",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "An event is read with its date as published and never guessed.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source"
+      ],
+      "entryPoint": [
+        "events"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-06",
@@ -4095,23 +4150,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Reviews & questions",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A testimonial keeps its author and source and needs the customer's permission before use.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source"
+      ],
+      "entryPoint": [
+        "testimonials"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-07",
@@ -4120,23 +4185,34 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Reviews & questions",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A structured review keeps its rating and author.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source"
+      ],
+      "entryPoint": [
+        "testimonials",
+        "review"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-08",
@@ -4145,23 +4221,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Reviews & questions",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A published average is copied with its source, never computed.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source"
+      ],
+      "entryPoint": [
+        "rating_summary"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-09",
@@ -4170,23 +4256,35 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts",
+        "src/shared/personalization/videoIdeas.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts",
+        "src/features/personalization/shared/personalization/videoIdeas.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Reviews & questions; Video ideas",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A customer story is kept with its own heading and asks for permission.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_a_case_study_block_is_a_success_story_with_its_own_heading"
+      ],
+      "entryPoint": [
+        "success_story"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-10",
@@ -4195,23 +4293,36 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts",
+        "src/shared/personalization/videoIdeas.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts",
+        "src/features/personalization/shared/personalization/videoIdeas.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Reviews & questions; Video ideas",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A case-study block is read as a success story.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_a_case_study_block_is_a_success_story_with_its_own_heading"
+      ],
+      "entryPoint": [
+        "success_story",
+        "case-study"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-11",
@@ -4220,23 +4331,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Why choose them)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_selling_points",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A published guarantee is kept word for word.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source"
+      ],
+      "entryPoint": [
+        "guarantee"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-12",
@@ -4245,23 +4366,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Why choose them)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_reasons",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The list under \"Why choose us\" is kept word for word and not repeated as a credential.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_the_reasons_a_page_gives_for_choosing_it_are_kept_word_for_word"
+      ],
+      "entryPoint": [
+        "reason"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-13",
@@ -4270,23 +4401,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Reviews & questions",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "FAQs are read with their question, answer and source.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_the_guarantee_the_rating_the_review_the_faq_and_the_event_are_each_read_with_their_source"
+      ],
+      "entryPoint": [
+        "faqs"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-14",
@@ -4295,23 +4436,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/businessOverview.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/businessOverview.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Brand",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The prominent headline is read from the page.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them"
+      ],
+      "entryPoint": [
+        "headline"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-15",
@@ -4320,23 +4471,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/businessOverview.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/businessOverview.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Brand",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The business's own message is read.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them"
+      ],
+      "entryPoint": [
+        "messaging"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-16",
@@ -4345,23 +4506,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Calls to action)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_cta_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Calls to action are read with their kind and source.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts"
+      ],
+      "entryPoint": [
+        "ctas"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-17",
@@ -4370,23 +4541,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Calls to action)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_cta_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A booking link is told apart.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts"
+      ],
+      "entryPoint": [
+        "booking"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-18",
@@ -4395,23 +4576,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Calls to action)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_cta_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A reservation link is told apart.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts"
+      ],
+      "entryPoint": [
+        "reservation"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-19",
@@ -4420,23 +4611,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Calls to action)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_cta_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "An appointment link is told apart.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts"
+      ],
+      "entryPoint": [
+        "appointment"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-20",
@@ -4445,23 +4646,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/guided/TemplateBrowser.tsx"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/guided/TemplateBrowser.tsx"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Calls to action)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_cta_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A shopping link is told apart.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts"
+      ],
+      "entryPoint": [
+        "shopping"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-21",
@@ -4470,23 +4681,33 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/business_extractor.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Services & offers (Calls to action)",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "_cta_detail",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A contact link is told apart.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_marketing_intel.py::test_each_link_says_whether_it_books_reserves_schedules_shops_or_contacts"
+      ],
+      "entryPoint": [
+        "contact"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.20 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-22",
@@ -4495,23 +4716,32 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/types.ts"
+        "src/shared/personalization/videoIdeas.ts",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/beamProfileContent.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/types.ts"
+        "src/features/personalization/shared/personalization/videoIdeas.ts",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/beamProfileContent.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Services & offers (Video ideas)",
+      "scraplingContribution": "Scrapling supplies the facts",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "videoIdeas",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Ideas name the fact they rest on and its source, and ask for confirmation where a customer must agree.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/marketingIntelligence.test.ts::the video ideas follow the published facts and each names its source",
+        "src/shared/personalization/__tests__/marketingIntelligence.test.ts::a success story and an offer with no end date say what must be confirmed first"
+      ],
+      "entryPoint": [
+        "videoIdeas"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-23",
@@ -4520,23 +4750,31 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/types.ts"
+        "src/shared/personalization/brandTone.ts",
+        "src/shared/personalization/profileSuggestions.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/types.ts"
+        "src/features/personalization/shared/personalization/brandTone.ts",
+        "src/features/personalization/shared/personalization/profileSuggestions.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Apply brand; Spoken personalization",
+      "scraplingContribution": "Scrapling supplies the facts",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "toneContent, discoveredVariables",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Copy changes with the tone and uses only published facts; discount, price and booking link reach the spoken variables.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/brandTone.test.ts::changes the lines with the tone (a label alone would not)",
+        "src/shared/personalization/__tests__/marketingIntelligence.test.ts::the live offer's discount and the first price reach the spoken variables, and a typed value is not replaced"
+      ],
+      "entryPoint": [
+        "toneContent",
+        "discoveredVariables"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-06-24",
@@ -4545,23 +4783,28 @@
       "category": "Marketing and Sales Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "src/shared/personalization/guided/templateMatch.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "src/features/personalization/shared/personalization/guided/templateMatch.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Your Video",
+      "scraplingContribution": "Scrapling supplies the facts",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "recommendTemplates",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A promotion video is recommended when the site publishes a live offer or services.",
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/templateHierarchy.test.ts::a service promotion clip is offered to a business that lists services"
+      ],
+      "entryPoint": [
+        "recommendTemplates",
+        "rec"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "c6dcdc95"
     },
     {
       "id": "PM-07-01",
