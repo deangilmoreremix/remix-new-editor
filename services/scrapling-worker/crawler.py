@@ -697,6 +697,8 @@ class ScraplingCrawler:
             brand.background_color = page_bg
         if cols["accent"] and not brand.accent_color:
             brand.accent_color = cols["accent"]
+        if cols.get("secondary") and not brand.secondary_color:
+            brand.secondary_color = cols["secondary"]
         for c in cols["palette"]:
             if c not in brand.palette:
                 brand.palette.append(c)

@@ -3108,23 +3108,37 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/businessOverview.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/businessOverview.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The brand profile carries colours, fonts, wording and tone and the Brand tab and overview show them.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_crawl_puts_every_brand_fact_from_the_stylesheet_on_the_profile",
+        "src/shared/personalization/__tests__/brandIntelligence.test.ts::the overview lists the secondary colour with the others and shows a tagline that differs from the slogan"
+      ],
+      "entryPoint": [
+        "brand",
+        "businessOverview"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-02",
@@ -3133,23 +3147,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style.colors",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The primary colour is the one the stylesheet names for it.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_colours_are_given_by_role_and_a_palette_is_kept_without_inventing_any"
+      ],
+      "entryPoint": [
+        "primary"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-03",
@@ -3158,23 +3180,37 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/businessOverview.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/businessOverview.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style.colors",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A named secondary colour is used, else the next most used one, and it reaches the palette and overview.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_a_secondary_colour_is_the_next_most_used_when_the_css_names_none",
+        "src/shared/personalization/__tests__/brandIntelligence.test.ts::a saved profile keeps the new brand fields"
+      ],
+      "entryPoint": [
+        "secondary",
+        "secondary_color"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-04",
@@ -3183,23 +3219,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style.colors",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The accent colour is reported separately from the primary.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_colours_are_given_by_role_and_a_palette_is_kept_without_inventing_any"
+      ],
+      "entryPoint": [
+        "accent"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-05",
@@ -3208,23 +3252,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/brand_style.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/brand_style.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style.colors",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The background colour is the one the body rule gives.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_page_background_is_the_colour_the_body_rule_gives"
+      ],
+      "entryPoint": [
+        "background"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-06",
@@ -3233,23 +3285,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style.colors",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A palette is kept and no colour is invented.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_colours_are_given_by_role_and_a_palette_is_kept_without_inventing_any"
+      ],
+      "entryPoint": [
+        "palette"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-07",
@@ -3258,23 +3318,32 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style fonts",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Heading and body fonts come from their own rules.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_heading_and_body_fonts_come_from_their_own_rules_with_weight_and_style"
+      ],
+      "entryPoint": [
+        "heading",
+        "body"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-08",
@@ -3283,23 +3352,35 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
-      "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker with the existing browser render",
+      "freeApis": [
+        "Playwright"
+      ],
+      "engineReused": "Playwright via the existing browser stage",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The rendered page style fills the brand and never overwrites what the CSS stated.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_roles.py::test_computed_style_reads_first_named_family_weight_and_style",
+        "services/scrapling-worker/tests/test_brand_roles.py::test_rendered_style_fills_the_brand_and_keeps_existing_values"
+      ],
+      "entryPoint": [
+        "computed",
+        "rendered"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Only a fixture check; real rendering needs the redeployed worker. Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-09",
@@ -3308,23 +3389,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style fonts",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The heading font is the one the heading rules name.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_roles.py::test_heading_and_body_come_from_the_rules_that_name_them"
+      ],
+      "entryPoint": [
+        "heading"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-10",
@@ -3333,23 +3422,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style fonts",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The body font is the one the body rules name.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_roles.py::test_heading_and_body_come_from_the_rules_that_name_them"
+      ],
+      "entryPoint": [
+        "body"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-11",
@@ -3358,23 +3455,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style fonts",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A weight is reported only when a rule states it.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_roles.py::test_weight_and_style_come_from_the_rules_that_state_them"
+      ],
+      "entryPoint": [
+        "weight"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-12",
@@ -3383,23 +3488,31 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "services/scrapling-worker/brand_style.py",
+        "services/scrapling-worker/crawler.py",
+        "services/scrapling-worker/schemas.py"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
+      "scraplingContribution": "Scrapling worker (CSS and rendered style)",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "brand_style fonts",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "An italic style is reported only when a rule states it.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_roles.py::test_weight_and_style_come_from_the_rules_that_state_them"
+      ],
+      "entryPoint": [
+        "style"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so these fields are not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-13",
@@ -3408,23 +3521,29 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/shared/personalization/fontRecommend.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/DemoPersonalizeProvider.tsx"
+        "src/features/personalization/shared/personalization/fontRecommend.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
-      "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "uiLocation": "Your look; Apply brand",
+      "scraplingContribution": "Scrapling supplies the font names",
+      "freeApis": [
+        "Fontsource"
+      ],
+      "engineReused": "Embedded Fontsource fonts",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A site font the editor does not ship is matched to the nearest embedded font by character.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/fontRecommend.test.ts::picks the nearest embedded character for a font the editor does not include"
+      ],
+      "entryPoint": [
+        "recommendFont"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-14",
@@ -3433,23 +3552,32 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "src/shared/personalization/personalizationPlan.ts",
+        "src/shared/personalization/fontRecommend.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "src/features/personalization/shared/personalization/personalizationPlan.ts",
+        "src/features/personalization/shared/personalization/fontRecommend.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
-      "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "uiLocation": "Apply brand plan row",
+      "scraplingContribution": "Scrapling supplies the font names",
+      "freeApis": [
+        "Fontsource"
+      ],
+      "engineReused": "buildPlan",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The plan proposes a heading and body font from the site fonts and says why.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/personalizationPlan.test.ts::matches each website font to the nearest embedded font and proposes applying both"
+      ],
+      "entryPoint": [
+        "buildPlan",
+        "brandFont"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-15",
@@ -3458,23 +3586,35 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "src/shared/personalization/planApply.ts",
+        "src/shared/personalization/templates/brandFont.ts",
+        "src/shared/personalization/templates/fontFaces.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "src/features/personalization/shared/personalization/planApply.ts",
+        "src/features/personalization/shared/personalization/templates/brandFont.ts",
+        "src/features/personalization/shared/personalization/templates/fontFaces.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
-      "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "uiLocation": "Apply brand plan row; text layers",
+      "scraplingContribution": "Scrapling supplies the font names",
+      "freeApis": [
+        "Fontsource",
+        "Remotion"
+      ],
+      "engineReused": "Embedded fonts, Remotion",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Approved fonts, weight and style reach the preview settings and can be undone; manual fonts are kept.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/planApply.test.ts::applies the weight and style with the font, and undo restores the previous fonts whole"
+      ],
+      "entryPoint": [
+        "brandFont",
+        "setBrandFonts"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Applied to the preview settings and unit-tested; a real exported video frame has not been compared yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-16",
@@ -3485,23 +3625,30 @@
         "brand-logo-variations"
       ],
       "ohbSources": [
-        "services/scrapling-worker/schemas.py"
+        "services/scrapling-worker/asset_intel.py",
+        "src/shared/personalization/DiscoveredAssetGrid.tsx"
       ],
       "rneSources": [
-        "services/scrapling-worker/schemas.py"
+        "services/scrapling-worker/asset_intel.py",
+        "src/features/personalization/shared/personalization/DiscoveredAssetGrid.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Photos, Logos",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "describe_asset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Wide, tall, transparent and vector logos are told apart.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_declared_size_gives_orientation_so_wide_and_tall_logos_are_told_apart",
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_transparent_and_vector_logos_are_marked_likely_and_a_photo_is_not"
+      ],
+      "entryPoint": [
+        "logo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-17",
@@ -3512,23 +3659,29 @@
         "brand-messaging-discovery"
       ],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The site's own descriptive message is read.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them"
+      ],
+      "entryPoint": [
+        "messaging"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-18",
@@ -3537,23 +3690,29 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The slogan is read from where the site puts it.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them"
+      ],
+      "entryPoint": [
+        "slogan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-19",
@@ -3562,23 +3721,33 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/roleSuggestions.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/shared/personalization/businessOverview.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/roleSuggestions.ts"
+        "services/scrapling-worker/business_extractor.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx",
+        "src/features/personalization/shared/personalization/businessOverview.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A tagline is read only when the site marks one, and is not repeated when it equals the slogan.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them",
+        "services/scrapling-worker/tests/test_brand_intel.py::test_no_tagline_is_made_up_when_the_site_marks_none",
+        "src/shared/personalization/__tests__/brandIntelligence.test.ts::does not repeat a tagline that is the same words as the slogan"
+      ],
+      "entryPoint": [
+        "tagline"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-20",
@@ -3587,23 +3756,29 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/shared/personalization/guided/FoundContentTabs.tsx"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "services/scrapling-worker/business_extractor.py",
+        "src/features/personalization/shared/personalization/guided/FoundContentTabs.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Brand tab; Business overview, Brand",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "extract_business_profile",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "The brand headline is read from the page.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_brand_intel.py::test_the_slogan_the_tagline_the_headline_and_the_message_are_each_read_from_where_the_site_puts_them"
+      ],
+      "entryPoint": [
+        "headline"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-21",
@@ -3612,23 +3787,27 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "src/shared/personalization/brandTone.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/business_extractor.py"
+        "src/features/personalization/shared/personalization/brandTone.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Apply brand; copy suggestions",
+      "scraplingContribution": "Scrapling supplies the business wording",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "classifyTone",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A tone is read from the business's own words and the words used are shown; nothing is guessed from nothing.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/brandTone.test.ts::reads a luxury tone from the business\u2019s own words and shows the words it used"
+      ],
+      "entryPoint": [
+        "classifyTone"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-22",
@@ -3637,23 +3816,27 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "services/scrapling-worker/crawler.py"
+        "src/shared/personalization/brandStyle.ts"
       ],
       "rneSources": [
-        "services/scrapling-worker/crawler.py"
+        "src/features/personalization/shared/personalization/brandStyle.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand, Their look",
+      "scraplingContribution": "Scrapling supplies colours and fonts",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "readBrandStyle",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A personality is read from the site colours and fonts and labelled as our reading.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/brandStyle.test.ts::reads a dark page with a vivid warm colour and a serif"
+      ],
+      "entryPoint": [
+        "readBrandStyle"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-23",
@@ -3662,23 +3845,30 @@
       "category": "Automatic Brand Intelligence",
       "featureIds": [],
       "ohbSources": [
-        "src/shared/personalization/DemoPersonalizeProvider.tsx"
+        "services/scrapling-worker/crawler.py",
+        "src/shared/personalization/DiscoveredAssetGrid.tsx"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/DemoPersonalizeProvider.tsx"
+        "services/scrapling-worker/crawler.py",
+        "src/features/personalization/shared/personalization/DiscoveredAssetGrid.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Found content, Photos, Brand and promotions",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "describe_asset",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Promotional, lifestyle and background pictures are classified into the brand group.",
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_asset_kinds.py::test_every_kind_of_picture_is_found_and_called_what_it_is"
+      ],
+      "entryPoint": [
+        "category",
+        "subtype"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Worker 2026.12.19 is not yet deployed to Beam, so this is not seen on a real site yet.",
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-24",
@@ -3692,18 +3882,22 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/brandStyle.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Found content, Brand, Their look",
+      "scraplingContribution": "Scrapling supplies colours and fonts",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "readBrandStyle",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "Visual style suggestions come from the colours and fonts the site stated, and are labelled suggestions.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/brandStyle.test.ts::reads a light page with a cool, muted colour and a sans"
+      ],
+      "entryPoint": [
+        "readBrandStyle"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-25",
@@ -3717,18 +3911,23 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/brand/brandKit.ts"
       ],
-      "uiLocation": null,
-      "scraplingContribution": "Scrapling worker",
+      "uiLocation": "Apply brand",
+      "scraplingContribution": "Scrapling supplies colours",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "buildBrandKit",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A brand kit built from the profile sets the colours and recolours only layers that had an explicit colour.",
+      "behaviorTest": [
+        "src/shared/personalization/brand/__tests__/brandKit.test.ts::sets the three brand colours and recolours only layers that had an explicit colour"
+      ],
+      "entryPoint": [
+        "buildBrandKit",
+        "applyBrandKit"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-05-26",
@@ -3739,23 +3938,30 @@
         "brand-profile-refresh"
       ],
       "ohbSources": [
-        "src/shared/personalization/bulkApprovalsSync.ts"
+        "src/shared/personalization/profileMerge.ts",
+        "src/shared/personalization/profileEdits.ts"
       ],
       "rneSources": [
-        "src/features/personalization/shared/personalization/bulkApprovalsSync.ts"
+        "src/features/personalization/shared/personalization/profileMerge.ts",
+        "src/features/personalization/shared/personalization/profileEdits.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Refresh from the website",
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
-      "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "engineReused": "combineSameSite",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
+      "acceptanceCriteria": "A refresh adds to the profile, keeps customer corrections and never mixes another site.",
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/discoveryMerge.scenario.test.ts::a correction the customer made survives the re-run, and rows from the re-run are still added",
+        "src/shared/personalization/__tests__/brandIntelligence.test.ts::a second run for the same site keeps the secondary colour and tagline the first run found"
+      ],
+      "entryPoint": [
+        "combineSameSite"
+      ],
       "runtimeEvidence": [],
       "blocker": null,
-      "lastVerifiedCommit": null
+      "lastVerifiedCommit": "e96a66f9"
     },
     {
       "id": "PM-06-01",

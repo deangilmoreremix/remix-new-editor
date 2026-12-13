@@ -73,7 +73,7 @@ export function mergeProfiles(
   if (Object.keys(social).length) out.social_profiles = social
   if (base.brand || extra.brand) {
     const b = fillGaps((base.brand ?? {}) as Obj, (extra.brand ?? {}) as Obj)
-    for (const k of ['palette', 'logo_variants', 'differentiators']) {
+    for (const k of ['palette', 'logo_variants']) {
       const u = unique((base.brand as Obj | null | undefined)?.[k], (extra.brand as Obj | null | undefined)?.[k])
       if (u) b[k] = u
     }

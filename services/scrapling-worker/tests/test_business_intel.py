@@ -95,3 +95,11 @@ def test_a_page_with_no_such_facts_gives_blanks_and_never_invented_values():
     p = extract_business_profile({URL: "<html><body><p>Hello.</p></body></html>"}, URL)
     assert (p.category, p.phone, p.email, p.address, p.people, p.history) == (None, None, None, None, [], [])
     assert p.opening_hours == [] and p.social_profiles == {}
+
+
+def test_a_trade_type_with_only_a_name_is_still_read_as_the_business():
+    ld = {"@type": "Plumber", "name": "Acme Plumbing", "slogan": "We fix it right"}
+    html = f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body></body></html>'
+    p = extract_business_profile({URL: html}, URL)
+    assert (p.name, p.category) == ("Acme Plumbing", "Plumber")
+    assert p.brand.slogan == "We fix it right"

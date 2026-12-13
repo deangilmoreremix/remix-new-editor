@@ -216,6 +216,7 @@ class BrandProfile(BaseModel):
     primary_color: Optional[str] = None
     background_color: Optional[str] = None  # the colour the site's own CSS gives the page (body / html); greys and white included
     accent_color: Optional[str] = None
+    secondary_color: Optional[str] = None  # a colour the CSS names secondary, else the next-most-used colour after the primary and accent
     palette: list[str] = Field(default_factory=list)
     typography: Optional[str] = None
     heading_font: Optional[str] = None
@@ -227,15 +228,11 @@ class BrandProfile(BaseModel):
     body_style: Optional[str] = None
     logo_variants: list[str] = Field(default_factory=list)
     slogan: Optional[str] = None
+    tagline: Optional[str] = None  # a short line the site marks as its tagline (class or id "tagline" / "strapline"); a slogan comes from structured data
     headline: Optional[str] = None
     messaging: Optional[str] = None
     personality: Optional[str] = None
     tone_of_voice: Optional[str] = None
-    differentiators: list[str] = Field(default_factory=list)
-    selling_points: list[str] = Field(default_factory=list)
-    offers: list[str] = Field(default_factory=list)
-    cta_links: list[str] = Field(default_factory=list)
-    booking_links: list[str] = Field(default_factory=list)
     source_url: str
     confidence: float
 

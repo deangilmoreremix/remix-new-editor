@@ -75,7 +75,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
   const info = useMemo<InfoChoice[]>(() => applicableInfo({ profile, client }), [profile, client])
   const hours = describeProfileHours(profile?.opening_hours)
   const brand = profile?.brand ?? null
-  const palette = [brand?.primary_color, brand?.accent_color, ...(brand?.palette ?? []), brand?.background_color].filter(isHex)
+  const palette = [brand?.primary_color, brand?.secondary_color, brand?.accent_color, ...(brand?.palette ?? []), brand?.background_color].filter(isHex)
   const styleReading = useMemo(() => readBrandStyle(profile), [profile])
   const colorsUnique = palette.filter((c, i) => palette.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i)
 
@@ -84,7 +84,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
     offers: facts && profile
       ? (profile.products ?? []).length + (profile.services ?? []).length + (profile.offers ?? []).length + (profile.selling_points ?? []).length + (profile.ctas ?? []).length
       : 0,
-    brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
+    brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.tagline, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
     contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.people ?? []).length + (profile.history ?? []).length + (profile.about_text ? 1 : 0) : 0,
     reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
   }
@@ -220,10 +220,11 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
                 {brand.body_font && <FoundRow value={`Text: ${[brand.body_font, fontLook(brand.body_weight, brand.body_style)].filter(Boolean).join(' ')}`} note="the video uses the closest bundled font" />}
               </FoundGroup>
             )}
-            {(brand.headline || brand.slogan || brand.messaging) && (
+            {(brand.headline || brand.slogan || brand.tagline || brand.messaging) && (
               <FoundGroup title="Wording">
                 {brand.headline && <FoundRow edit={editFor('headline', {}, brand.headline, 'headline')} value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} />}
                 {brand.slogan && <FoundRow edit={editFor('slogan', {}, brand.slogan, 'slogan')} value={brand.slogan} note="slogan" sourceUrl={profile.about_source_url ?? undefined} actions={[use('slogan', brand.slogan, { kind: 'slogan', text: brand.slogan })]} />}
+                {brand.tagline && brand.tagline !== brand.slogan && <FoundRow value={brand.tagline} note="tagline" sourceUrl={profile.about_source_url ?? undefined} />}
                 {brand.messaging && <FoundRow value={brand.messaging} note="how the site describes itself" sourceUrl={profile.about_source_url ?? undefined} />}
               </FoundGroup>
             )}

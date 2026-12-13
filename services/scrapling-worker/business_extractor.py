@@ -397,11 +397,23 @@ _NON_BUSINESS = {"product", "service", "review", "offer", "videoobject", "person
                  "breadcrumblist", "imageobject", "postaladdress", "listitem", "itemlist", "aggregaterating"}
 
 
+# schema.org types that are kinds of local business without "business", "store" or "restaurant" in their name.
+_LOCAL_BUSINESS_TYPES = {
+    "plumber", "electrician", "roofingcontractor", "housepainter", "generalcontractor", "locksmith", "movingcompany", "dentist", "physician",
+    "medicalclinic", "medicalbusiness", "veterinarycare", "hairsalon", "beautysalon", "nailsalon", "daycare", "gym", "healthclub", "gymnasium",
+    "autorepair", "autodealer", "autobodyshop", "autowash", "carwash", "gasstation", "realestateagent", "attorney", "legalservice", "notary",
+    "accountingservice", "financialservice", "insuranceagency", "travelagency", "bakery", "barorpub", "cafeorcoffeeshop", "icecreamshop",
+    "winery", "brewery", "distillery", "hotel", "motel", "bedandbreakfast", "hostel", "resort", "dryCleaningorLaundry".lower(), "emergencyservice",
+    "tattooparlor", "selfstorage", "professionalservice", "spa", "dayspa", "photographer", "florist", "pharmacy", "optician", "chiropractor",
+    "physiotherapy", "funeralhome", "cemetery", "airline", "employmentagency", "internetcafe", "library", "stadiumorarena", "skiresort", "golfcourse",
+}
+
+
 def _is_business(node: dict, kinds: set[str]) -> bool:
     """Any schema.org business/organization-like node: by type, or by having contact/location fields."""
     if kinds & _NON_BUSINESS:
         return False
-    if kinds & {"organization", "localbusiness"} or any(k.endswith(("business", "store", "restaurant")) for k in kinds):
+    if kinds & {"organization", "localbusiness"} or kinds & _LOCAL_BUSINESS_TYPES or any(k.endswith(("business", "store", "restaurant")) for k in kinds):
         return True
     return bool(node.get("name")) and any(node.get(f) for f in ("address", "telephone", "openingHoursSpecification"))
 
@@ -1012,6 +1024,12 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             desc = meta('meta[name="description"]') or meta('meta[property="og:description"]')
             if desc:
                 brand.messaging, brand_touched = desc, True
+            if not brand.tagline:
+                for el in page.css('[class*="tagline" i], [id*="tagline" i], [class*="strapline" i]'):
+                    line = re.sub(r"\s+", " ", el.get_all_text(strip=True))
+                    if 8 <= len(line) <= 100:
+                        brand.tagline, brand_touched = line, True
+                        break
             h1 = page.css("h1")
             if len(h1):
                 brand.headline = _s(h1[0].get_all_text(strip=True)); brand_touched = brand_touched or bool(brand.headline)
@@ -1091,12 +1109,10 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
         kept.locations, kept.multi_location = profile.locations, profile.multi_location
     if profile.brand is not None and wanted & {"brand", "messaging"}:
         brand = profile.brand.model_copy(deep=True)
-        # Offers, links and selling points have their own sections (and are only ever sent when asked for).
-        brand.offers, brand.cta_links, brand.booking_links, brand.selling_points, brand.differentiators = [], [], [], [], []
         if "messaging" not in wanted:
-            brand.headline = brand.messaging = brand.slogan = brand.personality = brand.tone_of_voice = None
+            brand.headline = brand.messaging = brand.slogan = brand.tagline = brand.personality = brand.tone_of_voice = None
         if "brand" not in wanted:
-            brand.primary_color = brand.accent_color = brand.background_color = brand.typography = brand.heading_font = brand.body_font = None
+            brand.primary_color = brand.secondary_color = brand.accent_color = brand.background_color = brand.typography = brand.heading_font = brand.body_font = None
             brand.heading_weight = brand.body_weight = brand.heading_style = brand.body_style = None
             brand.palette, brand.logo_variants = [], []
         kept.brand = brand

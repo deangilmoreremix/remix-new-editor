@@ -52,7 +52,7 @@ const SCRIPT = /script|caveat|pacifico|dancing|permanent marker|patrick hand|bru
 export function readBrandStyle(profile: BeamBusinessProfile | null | undefined): BrandStyleReading | null {
   const brand = profile?.brand
   if (!brand) return null
-  const colours = [brand.primary_color, brand.accent_color, ...(brand.palette ?? [])].filter((c): c is string => typeof c === 'string' && HEX.test(c.trim()))
+  const colours = [brand.primary_color, brand.secondary_color, brand.accent_color, ...(brand.palette ?? [])].filter((c): c is string => typeof c === 'string' && HEX.test(c.trim()))
   const bg = typeof brand.background_color === 'string' && HEX.test(brand.background_color.trim()) ? brand.background_color : null
   const fonts = [brand.heading_font, brand.body_font].filter((f): f is string => Boolean(f))
   if (!colours.length && !bg && !fonts.length) return null

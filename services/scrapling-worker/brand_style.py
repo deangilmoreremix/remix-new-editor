@@ -107,7 +107,7 @@ def _is_neutral(h: str) -> bool:
 
 
 def colors(css: str, limit: int = 5) -> dict:
-    """{'primary', 'accent', 'palette'}. Named brand variables (--primary, --brand, --accent) win; otherwise the
+    """{'primary', 'secondary', 'accent', 'palette'}. Named brand variables (--primary, --brand, --accent) win; otherwise the
     most-used non-grey colours. Never invents a colour the CSS does not contain."""
     named: dict[str, str] = {}
     for m in _VAR.finditer(css or ""):
@@ -126,7 +126,10 @@ def colors(css: str, limit: int = 5) -> dict:
             palette.append(h)
     primary = named.get("primary") or named.get("brand") or (palette[0] if palette else None)
     accent = named.get("accent") or named.get("secondary") or next((h for h in palette if h != primary), None)
-    return {"primary": primary, "accent": accent, "palette": palette[:limit]}
+    # A secondary colour is one the CSS names secondary, else the next-most-used colour that is neither the primary nor the accent.
+    secondary = named.get("secondary") if named.get("secondary") not in (primary, accent) else None
+    secondary = secondary or next((h for h in palette if h not in (primary, accent)), None)
+    return {"primary": primary, "secondary": secondary, "accent": accent, "palette": palette[:limit]}
 
 
 _BG_DECL = re.compile(r"(?<![\w-])background(?:-color)?\s*:\s*([^;}{!]+)", re.I)
