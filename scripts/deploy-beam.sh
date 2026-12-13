@@ -9,6 +9,7 @@
 #   director-backend          apps/director/beam/app.py:pod
 #   smartwarmupai-backend     apps/smartwarmupai-brand/beam/app.py:pod
 #   agentsdr                  apps/agentsdr/beam/app.py:pod
+#   smartvideo-personalization-discovery  services/scrapling-worker/beam_app.py:pod
 #
 # Idempotent: safe to re-run. Creates a new deployment version each time
 # (Beam does not update in place). Old versions remain until explicitly
@@ -31,6 +32,7 @@ if [[ -z "$SERVICE_NAME" ]]; then
   echo "  director-backend"
   echo "  smartwarmupai-backend"
   echo "  agentsdr"
+  echo "  smartvideo-personalization-discovery"
   exit 1
 fi
 
@@ -56,9 +58,13 @@ case "$SERVICE_NAME" in
     DEPLOY_PATH="apps/agentsdr/beam/app.py:pod"
     DEPLOY_CWD="$REPO_ROOT"
     ;;
+  smartvideo-personalization-discovery)
+    DEPLOY_PATH="services/scrapling-worker/beam_app.py:pod"
+    DEPLOY_CWD="$REPO_ROOT"
+    ;;
   *)
     echo "Unknown service: $SERVICE_NAME" >&2
-    echo "Supported: smartvid-vidbee-gate, smartvid-downloader, director-backend, smartwarmupai-backend, agentsdr" >&2
+    echo "Supported: smartvid-vidbee-gate, smartvid-downloader, director-backend, smartwarmupai-backend, agentsdr, smartvideo-personalization-discovery" >&2
     exit 1
     ;;
 esac
