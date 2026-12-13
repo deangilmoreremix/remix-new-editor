@@ -50,6 +50,7 @@ import type { Asset } from '@cinegen/types/project';
 import type { WorkflowNodeData } from '@cinegen/types/workflow';
 import { useHostTimelineActions, libraryDropHandlers } from './timeline-host-actions';
 import { AddToTimelineModal } from './add-to-timeline-modal';
+import { TimelineQaDialog, QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
 import { OPEN_ADD_MODAL_EVENT } from './add-to-timeline-registry';
 import { OPEN_GENERATOR_EVENT } from './start-events';
 // [hyperframes] flag-gated library for verified HyperFrames animations
@@ -126,6 +127,8 @@ export function TimelineEditor({
   const editorRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const trackHeight = trackHeightProp;
+  const [qaOpen, setQaOpen] = useState(false); // the quality check of the whole timeline (Overlays lane toolbar, and after a Smart Speech line is added)
+  const [qaAfterAdd, setQaAfterAdd] = useState(false);
   const [addOpen, setAddOpen] = useState(false); // the unified "Add to timeline" modal
   useEffect(() => { const open = (e: Event) => { e.preventDefault(); setAddOpen(true); }; window.addEventListener(OPEN_ADD_MODAL_EVENT, open); return () => window.removeEventListener(OPEN_ADD_MODAL_EVENT, open); }, []); // the Library sidebar's "Browse everything" button
   const [bladeX, setBladeX] = useState<number | null>(null);
@@ -532,6 +535,11 @@ export function TimelineEditor({
   );
 
   // [remix] host-only handlers (desktop drop, rate stretch, Smart Speech, generator, personalization) live in timeline-host-actions.ts
+  useEffect(() => {
+    const on = () => { setQaAfterAdd(true); setQaOpen(true); };
+    window.addEventListener(QA_AFTER_ADD_EVENT, on);
+    return () => window.removeEventListener(QA_AFTER_ADD_EVENT, on);
+  }, []);
   const { handleDesktopFilesDrop, handleRateStretch, handleOpenSpeech, handleOpenGenerator, handleOpenPersonalization } = useHostTimelineActions({ dispatch, setTimeline, timelineRef, assetsRef, pxPerSecondRef, currentTimeRef, currentTime, assets, handleDropAsset });
 
   // Throttled move to avoid re-rendering on every pointer pixel
@@ -3237,10 +3245,16 @@ export function TimelineEditor({
         onOpenAdd={() => setAddOpen(true)}
         onRemove={(id) => { dispatch({ type: 'REMOVE_OVERLAY', overlayId: id }); if (getSelectedOverlay() === id) selectOverlay(null); }}
         onOpenSpeech={handleOpenSpeech}
+        onOpenQa={() => { setQaAfterAdd(false); setQaOpen(true); }}
         onOpenGenerator={() => { void handleOpenGenerator(); }}
         onOpenPersonalization={() => { void handleOpenPersonalization(); }}
         onUpdate={(id, updates) => dispatch({ type: 'UPDATE_OVERLAY', overlayId: id, updates })}
       />
+
+      {qaOpen && (
+        <TimelineQaDialog timeline={timeline} assets={assets} overlays={state.overlays} setTimeline={setTimeline} afterAdd={qaAfterAdd}
+          onOpenSpeech={(text) => handleOpenSpeech(text)} onClose={() => { setQaOpen(false); setQaAfterAdd(false); }} />
+      )}
 
       {addOpen && (
         <AddToTimelineModal

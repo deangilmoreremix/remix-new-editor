@@ -661,7 +661,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: 14, marginTop: 12 }} className="guided-overlay-grid">
         {/* ── Stage column: stage + anything pinned directly under it ───── */}
-        <div style={{ minWidth: 0, position: 'sticky', top: 8, alignSelf: 'start', display: 'flex', flexDirection: 'column', gap: 10 }} data-testid="overlay-stage-column">
+        <div style={{ minWidth: 0, position: 'sticky', top: 8, alignSelf: 'start', display: 'flex', flexDirection: 'column', gap: 10 }} data-testid="overlay-stage-column" data-qa-target="overlay">
         <div
           ref={stageRef}
           role="group"

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { QA_OPEN_EVENT } from './qaActions'
 import { Music, Mic, Trash2, Volume2 } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { Tip } from './editor/Tip'
@@ -21,6 +22,12 @@ export function AudioPanel(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
   const [pickKind, setPickKind] = useState<AudioTrackKind>('music')
   const fileRef = useRef<HTMLInputElement>(null)
+  // "Open audio mix" in the quality check expands this panel
+  useEffect(() => {
+    const h = (e: Event) => { if ((e as CustomEvent).detail?.target === 'audio') setOpen(true) }
+    window.addEventListener(QA_OPEN_EVENT, h)
+    return () => window.removeEventListener(QA_OPEN_EVENT, h)
+  }, [])
   const tracks = previewSettings.audioTracks ?? []
   const videoVolume = previewSettings.videoVolume ?? 1
   const solo = previewSettings.audioSolo
@@ -46,7 +53,7 @@ export function AudioPanel(): React.JSX.Element {
   )
 
   return (
-    <div data-testid="audio-panel" style={{ ...panelStyle, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div data-testid="audio-panel" data-qa-target="audio" style={{ ...panelStyle, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Volume2 size={14} color={C.cyan} aria-hidden />
         <button type="button" data-testid="audio-toggle-panel" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>

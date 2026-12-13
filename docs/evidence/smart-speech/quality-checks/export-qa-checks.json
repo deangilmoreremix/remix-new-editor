@@ -1,0 +1,47 @@
+[
+  {
+    "id": "export-qa-blackFrames",
+    "status": "not-checked",
+    "text": "–No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+  },
+  {
+    "id": "export-qa-pass-container",
+    "status": "pass",
+    "text": "File can be opened. MP4 read back, 5.01 s."
+  },
+  {
+    "id": "export-qa-pass-videoStream",
+    "status": "pass",
+    "text": "Video stream present. avc, 5.00 s."
+  },
+  {
+    "id": "export-qa-pass-audioStream",
+    "status": "pass",
+    "text": "Audio stream present. aac, 5.01 s."
+  },
+  {
+    "id": "export-qa-pass-duration",
+    "status": "pass",
+    "text": "Length matches the plan. 5.01 s vs 5.00 s."
+  },
+  {
+    "id": "export-qa-pass-previewDuration",
+    "status": "pass",
+    "text": "Same length as the preview. Preview 5.00 s, file 5.01 s."
+  },
+  {
+    "id": "export-qa-pass-drift",
+    "status": "pass",
+    "text": "Audio and video stay in step. 0.013 s apart."
+  },
+  {
+    "id": "export-qa-pass-exportSilent",
+    "status": "pass",
+    "text": "Audio is not silent. No sound was planned for this video, and the file is silent as planned."
+  },
+  {
+    "id": "export-qa-pass-exportClip",
+    "status": "pass",
+    "text": "Audio is not clipped. Peak 0.00."
+  }
+]

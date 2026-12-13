@@ -9,6 +9,7 @@ import { addClipToTrack, addTrack } from '@cinegen/lib/editor/timeline-operation
 import { decodeLibraryDrag, hasLibraryDrag, LIBRARY_DND, type LibraryDrag, type LibraryDropCtx } from '@cinegen/lib/occ/library-dnd';
 import { applyComposition, type Composition } from '@cinegen/lib/occ/template-composition';
 import { openSmartSpeech, OPEN_SPEECH_EVENT } from '@cinegen/lib/occ/smart-speech';
+import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
 
 type Dispatch = (action: any) => void; // the workspace reducer's dispatch (actions are checked at the call sites' reducer)
 
@@ -105,6 +106,8 @@ export function useHostTimelineActions(d: HostActionDeps) {
         const next = addClipToTrack(tl, track.id, asset, currentTime);
         const added = next.clips.find((c) => c.assetId === asset.id);
         setTimeline({ ...next, clips: next.clips.map((c) => (c === added ? { ...c, tts } : c)) });
+        // the quality check runs on what was just added; it opens only when something needs attention (see timeline-qa-dialog.tsx)
+        window.dispatchEvent(new CustomEvent(QA_AFTER_ADD_EVENT));
       },
     }, typeof text === 'string' ? text : '');
   }, [dispatch, setTimeline, timelineRef, currentTime]);

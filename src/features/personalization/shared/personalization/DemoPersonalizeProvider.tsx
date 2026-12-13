@@ -6,7 +6,7 @@
 
 'use client'
 
-import { runSpeechQa, type QaCheck } from './localAI/qa/speechQa'
+import { exportChecks, type QaCheck } from './localAI/qa/speechQa'
 import { retargetFocusTrack } from './preview/focusTrack'
 import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrack, type AudioTrackKind } from './preview/audioMix'
@@ -5996,15 +5996,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
             // e.g. no audio codec this browser can encode: the video is silent.
             exportWarning = exported.warning || null
             // Read the finished file back: a video that renders but has no audio or video stream, or the wrong length, is reported here.
-            const exportChecks = runSpeechQa({
-              script: '',
-              probe: exported.probe ?? { hasVideo: false, hasAudio: false, durationSec: 0 },
-              planSec: totalDurationInFrames(built.settings) / Math.max(1, built.settings?.fps ?? 30),
-            }).filter((c) => c.status === 'fail' || c.status === 'warn')
+            const planSec = totalDurationInFrames(built.settings) / Math.max(1, built.settings?.fps ?? 30)
             const audioWanted = Boolean(soundExpected || (built.settings?.audioTracks ?? []).length)
-            const problems = exportChecks.filter((c) => audioWanted || c.id !== 'audioStream').map((c) => c.detail)
+            const fileChecks = exportChecks({ probe: exported.probe ?? null, planSec, previewSec: totalDurationInFrames(previewSettings) / Math.max(1, previewSettings.fps || 30), audioExpected: audioWanted })
+            const problems = fileChecks.filter((c) => c.status === 'fail' || c.status === 'warn').map((c) => c.detail)
             if (problems.length) exportWarning = [exportWarning, `Checked the finished video: ${problems.join(' ')}`].filter(Boolean).join(' ')
-            setExportQa(runSpeechQa({ script: '', probe: exported.probe ?? undefined, planSec: totalDurationInFrames(built.settings) / Math.max(1, built.settings?.fps ?? 30) }).filter((c) => c.id !== 'tokens'))
+            setExportQa(fileChecks)
             const fileName = `personalized-${Date.now().toString(36)}.${exported.extension}`
             downloadWebExportBlob(exported.blob, fileName)
             // The previous layered video (if any) is no longer shown.
@@ -6778,6 +6775,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       progressMessage: 'Preparing your branded video…',
     })
     setResult(null)
+    setExportQa(null)
     setResultTab('prompt')
     const notice = personalizationRunNotice({ flow: 'final', viewMode: viewModeRef.current, runId: `${frozenSource?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
@@ -6834,6 +6832,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         }))
       }
 
+      // Read the finished file back (container, streams, length, black frames, silent or clipped audio) and show it after the render.
+      const exportedSettings = included.props.settings
+      const fileChecks = exportChecks({
+        probe: exported.probe ?? null,
+        planSec: totalDurationInFrames(exportedSettings) / Math.max(1, exportedSettings?.fps ?? 30),
+        previewSec: totalDurationInFrames(previewSettings) / Math.max(1, previewSettings.fps || 30),
+        audioExpected: Boolean(included.props.audioUrl) || (exportedSettings?.audioTracks ?? []).length > 0,
+      })
+      setExportQa(fileChecks)
+      const fileProblems = fileChecks.filter((c) => c.status === 'fail' || c.status === 'warn').map((c) => c.detail)
+      const fileWarning = fileProblems.length ? `Checked the finished video: ${fileProblems.join(' ')}` : ''
+
       const fileName = `personalized-${Date.now().toString(36)}.${exported.extension}`
       const objectUrl = URL.createObjectURL(exported.blob)
 
@@ -6850,7 +6860,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           container: exported.mimeType,
           extension: exported.extension,
           fileName,
-          ...(exported.warning ? { warning: exported.warning } : {}),
+          ...(exported.warning || fileWarning ? { warning: [exported.warning, fileWarning].filter(Boolean).join(' ') } : {}),
         },
       }
       lastResultRef.current = brandedResult

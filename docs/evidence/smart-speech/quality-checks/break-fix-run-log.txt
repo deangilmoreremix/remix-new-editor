@@ -1,0 +1,60 @@
+--- 0. the modal as it opens (nothing broken on purpose yet)
+summary 3 PASSED · 1 TO FIX · 1 NOT CHECKED
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+layer rows ["Select Tagline","Select Headline","Select Service image","Select Logo"]
+layer text before 
+--- A. BROKEN: overlay text has a raw {{firstName}}
+summary 2 PASSED · 2 TO FIX · 1 NOT CHECKED
+  fail(hard) tokens: ✕Personalization filled in. Unresolved {{firstName}} in the headline text.Fill in these values for the recipient, or replace them with a fallback line
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+token check is hard error true
+approve button disabled while the token is raw true
+--- A. FIXED: overlay text resolved
+summary 3 PASSED · 1 TO FIX · 1 NOT CHECKED
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+token check now passes (not listed as a problem)
+tracks ["audio_mxlx3zg9_kdix1","audio_mxlx43n5_iggnb"]
+--- B. BROKEN: two voiceovers overlap (0-3 s and 1-4 s)
+summary 4 PASSED · 1 TO FIX · 1 TO LOOK AT · 1 NOT CHECKED
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  warn overlap: !No overlapping narration. Voiceover 1 and 2 overlap by 2.00 s.Play them one after the other.Play them one after the other
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+overlap listed warn
+--- B. FIXED with the button: "Play them one after the other"
+summary 5 PASSED · 2 TO FIX · 1 NOT CHECKED
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  fail window-audio_mxlx43n5_iggnb: ✕Voiceover 2: inside the video. It runs to 6.10 s but the video ends at 5.00 s.Let the video run longer, or shorten the line.Extend the video to 6.30 
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+start of second voiceover after fix 3.1
+--- C. BROKEN: a voiceover that is silent
+summary 4 PASSED · 4 TO FIX · 1 TO LOOK AT · 1 NOT CHECKED
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  fail silent-audio_mxlx4d5n_hhy85: ✕Voiceover 3: not silent. The audio is silent (level 0.0000).Replace the file.Remove the track
+  fail window-audio_mxlx43n5_iggnb: ✕Voiceover 2: inside the video. It runs to 6.10 s but the video ends at 5.00 s.Let the video run longer, or shorten the line.Extend the video to 6.30 
+  fail window-audio_mxlx4d5n_hhy85: ✕Voiceover 3: inside the video. It runs to 7.90 s but the video ends at 5.00 s.Let the video run longer, or shorten the line.Extend the video to 8.10 
+  warn overlap: !No overlapping narration. Voiceover 2 and 3 overlap by 1.20 s.Play them one after the other.Play them one after the other
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+silent listed fail
+--- C. FIXED: the silent track was removed with the button
+summary 5 PASSED · 2 TO FIX · 1 NOT CHECKED
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  fail window-audio_mxlx43n5_iggnb: ✕Voiceover 2: inside the video. It runs to 6.10 s but the video ends at 5.00 s.Let the video run longer, or shorten the line.Extend the video to 6.30 
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+revoked the uploaded music file (removed asset) blob:http://127.0.0.1:5811/a6f1dd5a-9dba-4fd5-89b9-3b530e3ebdcc
+--- D. BROKEN: an audio file was removed (its link no longer works)
+summary 5 PASSED · 3 TO FIX · 1 NOT CHECKED
+  fail images: ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hide these layers
+  fail(hard) file-audio_mxlx4lzg_cg1ys: ✕Music "tone2.wav": file present. The audio file was removed or can no longer be read.Add the audio again, or remove the track.Remove the track
+  fail window-audio_mxlx43n5_iggnb: ✕Voiceover 2: inside the video. It runs to 6.10 s but the video ends at 5.00 s.Let the video run longer, or shorten the line.Extend the video to 6.30 
+  not-checked recipient: –Recipient named correctly. Not checked. No recipient or business name was given, so the video text could not be compared with it.
+hard errors ["qa-file-audio_mxlx4lzg_cg1ys"]
+GATE opened by Render. Hard-error dialog items ["fail(hard) ✕Music \"tone2.wav\": file present. The audio file was removed or can no longer be read.Add the audio again, or ","fail ✕Pictures are present. logo, serviceImage are shown but have no picture.Choose a picture or hide the layer.Hid","fail ✕Voiceover 2: inside the video. It runs to 6.10 s but the video ends at 5.00 s.Let the video run longer, or sh"]
+override offered with a hard error false
+gate fix click qa-gate-action-images
+gate fix click qa-gate-action-window-audio_mxlx43n5_iggnb
+after fixing in the dialog, items []
+dialog headline Everything is fixed
+render started after the gate
