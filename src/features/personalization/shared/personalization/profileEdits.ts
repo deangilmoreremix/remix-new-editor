@@ -36,15 +36,16 @@ export function applyProfileEdits(profile: BeamBusinessProfile | null, edits: re
   const get = (kind: EditKind, original: string | null | undefined) => (original ? by.get(`${kind}:${norm(original)}`) : undefined)
   const next: BeamBusinessProfile = { ...profile }
   const edited: string[] = []
+  const originals: { about?: string; slogan?: string; headline?: string } = {}
 
   const about = get('about', profile.about_text)
-  if (about) { next.about_text = about.value; edited.push('about_text') }
+  if (about) { next.about_text = about.value; edited.push('about_text'); originals.about = about.original }
   if (profile.brand) {
     const slogan = get('slogan', profile.brand.slogan), headline = get('headline', profile.brand.headline)
     if (slogan || headline) {
       next.brand = { ...profile.brand, ...(slogan ? { slogan: slogan.value } : {}), ...(headline ? { headline: headline.value } : {}) }
-      if (slogan) edited.push('slogan')
-      if (headline) edited.push('headline')
+      if (slogan) { edited.push('slogan'); originals.slogan = slogan.original }
+      if (headline) { edited.push('headline'); originals.headline = headline.original }
     }
   }
   const items = <T extends { source_url: string }>(list: readonly T[] | null | undefined, kind: EditKind, text: (t: T) => string | null | undefined, put: (t: T, v: string) => Partial<T>): T[] | null | undefined =>
@@ -55,7 +56,7 @@ export function applyProfileEdits(profile: BeamBusinessProfile | null, edits: re
   next.selling_points = items(profile.selling_points, 'selling_point', (s) => s.text, (_s, v) => ({ text: v })) ?? profile.selling_points
   next.ctas = items(profile.ctas, 'cta', (c) => c.text, (_c, v) => ({ text: v })) ?? profile.ctas
   next.faqs = items(profile.faqs, 'faq_answer', (f) => f.question, (_f, v) => ({ answer: v })) ?? profile.faqs
-  return edited.length ? { ...next, edited_fields: edited } : next
+  return edited.length ? { ...next, edited_fields: edited, edited_originals: originals } : next
 }
 
 /** The website's own wording for a row that may already be edited: edit against that, never against an earlier edit. */

@@ -81,4 +81,20 @@ describe('profile edits', () => {
     expect(kept.about_text).toBe('We sell loose-leaf tea.')
     expect(kept.edited_fields).toEqual(['about_text'])
   })
+
+  it('remembers the website wording of an edited description, slogan and headline so a second edit targets it', () => {
+    const p = { name: 'Bella', about_text: 'We bake.', brand: { slogan: 'Fresh daily', headline: 'Pizza time' } } as never
+    const once = applyProfileEdits(p, [
+      { kind: 'about', original: 'We bake.', value: 'We bake bread.' },
+      { kind: 'slogan', original: 'Fresh daily', value: 'Fresh every day' },
+      { kind: 'headline', original: 'Pizza time', value: 'Pizza o clock' },
+    ])!
+    expect(once.about_text).toBe('We bake bread.')
+    expect(once.edited_originals).toEqual({ about: 'We bake.', slogan: 'Fresh daily', headline: 'Pizza time' })
+    // editing the second time keeps the SAME key, so it replaces the first edit instead of adding one that never matches
+    const edits = upsertEdit([{ kind: 'slogan', original: 'Fresh daily', value: 'Fresh every day' }], { kind: 'slogan', original: once.edited_originals!.slogan!, value: 'Baked fresh' })
+    expect(edits).toEqual([{ kind: 'slogan', original: 'Fresh daily', value: 'Baked fresh' }])
+    expect(applyProfileEdits(p, edits)!.brand?.slogan).toBe('Baked fresh')
+    expect(applyProfileEdits(p, [])!.edited_originals).toBeUndefined()
+  })
 })

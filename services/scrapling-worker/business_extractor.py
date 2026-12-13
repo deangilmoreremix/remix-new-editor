@@ -897,6 +897,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
 
         nodes = json_ld_nodes(page)
         prod_before, svc_before = len(profile.products), len(profile.services)
+        page_items: set[tuple[str, str]] = set()  # the products / services this page's own data describes, new or already seen on an earlier page
         _faq_items(page, nodes, url, profile.faqs, seen_faq)
         _event_items(nodes, url, profile.events)
         for node in nodes:
@@ -945,6 +946,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             vertical = _vertical(kinds) if "product" not in kinds else None
             if "product" in kinds or vertical:
                 name = _vertical_name(node, vertical) if vertical else _s(node.get("name"))
+                if name:
+                    page_items.add(("p", name.lower()))
                 if name and name.lower() not in seen_prod and len(profile.products) < _MAX_ITEMS:
                     seen_prod.add(name.lower())
                     det = catalog_detail(node, url)
@@ -956,6 +959,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                         purchase_url=det["action_url"] if det["action_url"] and det["action_url"] != det["item_url"] else None))
             if "service" in kinds:
                 name = _s(node.get("name"))
+                if name:
+                    page_items.add(("s", name.lower()))
                 if name and name.lower() not in seen_svc and len(profile.services) < _MAX_ITEMS:
                     seen_svc.add(name.lower())
                     det = catalog_detail(node, url)
@@ -1000,8 +1005,13 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         # items, or on the homepage, cannot be told apart from the business's own and is left unattributed.
         new_products, new_services = profile.products[prod_before:], profile.services[svc_before:]
         _mark_featured(page, [*new_products, *new_services])
-        if len(new_products) + len(new_services) == 1 and urlparse(url).path.strip("/"):
-            item = (new_products or new_services)[0]
+        # A product first met on a listing page is enriched here too, when this detail page is about exactly that one item.
+        own = next(iter(page_items)) if len(page_items) == 1 else None
+        item = None
+        if own and urlparse(url).path.strip("/"):
+            pool = profile.products if own[0] == "p" else profile.services
+            item = next((it for it in pool if (it.name or "").lower() == own[1]), None)
+        if item is not None:
             if not getattr(item, "benefits", None):
                 found = _page_benefits(page)
                 if found:
@@ -1009,7 +1019,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             if not item.video_urls:
                 item.video_urls = _page_video_urls(page, url)
             # The page's own buy / book link, for the one item it is about.
-            link_field, wanted = ("purchase_url", "purchase") if new_products else ("booking_url", "booking")
+            link_field, wanted = ("purchase_url", "purchase") if own and own[0] == "p" else ("booking_url", "booking")
             if not getattr(item, link_field, None):
                 for a in page.css("a[href]"):
                     href = urljoin(url, a.attrib.get("href", ""))

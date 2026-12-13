@@ -84,6 +84,8 @@ export interface BeamBusinessProfile {
   people?: Maybe<ProfilePerson[]>
   /** Which top-level facts the customer corrected by hand (about_text, slogan, headline). */
   edited_fields?: Maybe<string[]>
+  /** The website's own wording for the description, slogan and headline when the customer corrected them, so a second edit still targets the right wording. */
+  edited_originals?: Maybe<{ about?: string; slogan?: string; headline?: string }>
   locations?: Maybe<ProfileLocation[]>
   videos?: Maybe<string[]>
   about_text?: Maybe<string>

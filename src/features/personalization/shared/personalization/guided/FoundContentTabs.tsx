@@ -106,6 +106,8 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
   const editFor = (kind: EditKind, row: { edited?: boolean; edited_from?: string }, text: string, label: string) => (onEdit && text
     ? { value: text, label, edited: Boolean(row.edited), onSave: (v: string) => onEdit({ kind, original: originalOf(row, text), value: v }) }
     : undefined)
+  /** A description, slogan or headline the customer already corrected: keep pointing the next edit at the website's wording. */
+  const fromOriginal = (original: string | undefined) => (original ? { edited: true, edited_from: original } : {})
   const feature = (kind: 'products' | 'services', name: string) => {
     const cur = picked[kind]
     setPicked({ ...picked, [kind]: cur.includes(name) ? cur.filter((n) => n !== name) : [...cur, name] })
@@ -222,8 +224,8 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             )}
             {(brand.headline || brand.slogan || brand.tagline || brand.messaging) && (
               <FoundGroup title="Wording">
-                {brand.headline && <FoundRow edit={editFor('headline', {}, brand.headline, 'headline')} value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} />}
-                {brand.slogan && <FoundRow edit={editFor('slogan', {}, brand.slogan, 'slogan')} value={brand.slogan} note="slogan" sourceUrl={profile.about_source_url ?? undefined} actions={[use('slogan', brand.slogan, { kind: 'slogan', text: brand.slogan })]} />}
+                {brand.headline && <FoundRow edit={editFor('headline', fromOriginal(profile.edited_originals?.headline), brand.headline, 'headline')} value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} />}
+                {brand.slogan && <FoundRow edit={editFor('slogan', fromOriginal(profile.edited_originals?.slogan), brand.slogan, 'slogan')} value={brand.slogan} note="slogan" sourceUrl={profile.about_source_url ?? undefined} actions={[use('slogan', brand.slogan, { kind: 'slogan', text: brand.slogan })]} />}
                 {brand.tagline && brand.tagline !== brand.slogan && <FoundRow value={brand.tagline} note="tagline" sourceUrl={profile.about_source_url ?? undefined} />}
                 {brand.messaging && <FoundRow value={brand.messaging} note="how the site describes itself" sourceUrl={profile.about_source_url ?? undefined} />}
               </FoundGroup>
@@ -281,7 +283,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             )}
             {profile.about_text && profile.about_source_url && (
               <FoundGroup title="About">
-                <FoundRow edit={editFor('about', {}, profile.about_text ?? '', 'description')} value={profile.about_text} sourceUrl={profile.about_source_url} actions={[{ label: 'Use as description', doneLabel: 'Used as description', done: used.has('about'), ariaLabel: 'Use as description', onClick: () => useFact('about', { kind: 'about', text: profile.about_text ?? '' }) }]} />
+                <FoundRow edit={editFor('about', fromOriginal(profile.edited_originals?.about), profile.about_text ?? '', 'description')} value={profile.about_text} sourceUrl={profile.about_source_url} actions={[{ label: 'Use as description', doneLabel: 'Used as description', done: used.has('about'), ariaLabel: 'Use as description', onClick: () => useFact('about', { kind: 'about', text: profile.about_text ?? '' }) }]} />
               </FoundGroup>
             )}
           </>

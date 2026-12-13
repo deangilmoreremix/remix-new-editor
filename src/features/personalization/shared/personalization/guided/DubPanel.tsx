@@ -14,6 +14,11 @@ type Props = {
   audio?: Blob | null; sampleAudio?: boolean; stale?: boolean; speechSec?: number | null
   /** Tests inject these; the app loads the real ones only when Start is pressed. */
   personalizedDeps?: Partial<Pick<DubPersonalizedDeps, 'fetchVideo' | 'muxAudio' | 'uploadFile'>>
+  /**
+   * Called once a personalized dub replaced the preview video. The speech is now part of that video, so a caller whose speech also sits in the audio mix
+   * uses this to silence the mix copy; the function it returns undoes that and runs when the person goes back to the original video.
+   */
+  onPersonalizedApplied?: () => (() => void) | void
 }
 
 const STAGE_TEXT: Record<DubPersonalizedStage, string> = {
@@ -48,7 +53,7 @@ async function loadLanguages(): Promise<readonly string[]> {
  * Dub the chosen video into another language with the existing premium translate model. Uses the person's MuAPI credits, so it only starts from the
  * Start button, after the cost note is on screen and the confirmation is ticked. The result returns to the preview with an undo.
  */
-export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverride, audio = null, sampleAudio = false, stale = false, speechSec, personalizedDeps }: Props): React.JSX.Element {
+export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverride, audio = null, sampleAudio = false, stale = false, speechSec, personalizedDeps, onPersonalizedApplied }: Props): React.JSX.Element {
   const { previewVideo, setPreviewVideo } = useDemoPersonalize()
   const { apiKey: storedKey } = useAuthConfig()
   const apiKey = apiKeyOverride ?? storedKey ?? ''
@@ -63,6 +68,7 @@ export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverr
   const [mode, setMode] = useState<'as_is' | 'personalized'>('as_is')
   const [stage, setStage] = useState<DubPersonalizedStage | null>(null)
   const original = useRef<typeof previewVideo>(null)
+  const restoreMix = useRef<(() => void) | null>(null)
   const abort = useRef<AbortController | null>(null)
   // A result for a video that has since been replaced, or one that arrives after this step was left, must never overwrite the newer choice.
   const currentUrl = useRef<string | undefined>(previewVideo?.url)
@@ -107,13 +113,14 @@ export function DubPanel({ videoSec, deps, languages: languagesProp, apiKeyOverr
       original.current = before
       setPreviewVideo?.({ url: r.url, poster: null, title: `${language} dub${personalized ? ' (personalized)' : ''}: ${before.title}`, kind: 'uploaded' })
       setDone({ url: r.url, personalized })
+      if (personalized) { restoreMix.current?.(); restoreMix.current = onPersonalizedApplied?.() ?? null }
     } catch (e) {
       if (!mounted.current) return
       if (e instanceof DubCancelled) setError('Stopped waiting. The provider may still finish a job it already accepted.')
       else setError(e instanceof Error ? e.message : String(e))
     } finally { if (mounted.current) { setRunning(false); setStage(null) } abort.current = null }
   }
-  const undo = () => { if (original.current) { setPreviewVideo?.(original.current); original.current = null; setDone(null) } }
+  const undo = () => { if (original.current) { setPreviewVideo?.(original.current); original.current = null; setDone(null); restoreMix.current?.(); restoreMix.current = null } }
 
   return (
     <div data-testid="dub-panel" style={{ ...panelStyle, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>

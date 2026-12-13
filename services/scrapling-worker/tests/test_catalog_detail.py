@@ -81,6 +81,15 @@ def test_product_page_benefits_come_from_the_list_under_its_own_heading():
     assert pr.source_url == PRODUCT_URL  # the page the list was read from
 
 
+def test_a_product_first_met_on_a_listing_page_is_still_enriched_on_its_own_detail_page():
+    listing = _page_with([{"@type": "Product", "name": "Green tea"}, {"@type": "Product", "name": "Black tea"}], "")
+    detail = _page_with({"@type": "Product", "name": "Green tea"}, BENEFITS)
+    prods = {p.name: p for p in extract_business_profile({URL: listing, PRODUCT_URL: detail}, URL).products}
+    assert prods["Green tea"].benefits == ["Soft, grassy flavour", "Low caffeine", "Sourced from one farm"]
+    assert prods["Black tea"].benefits == []  # the listing's other item is not given the detail page's list
+    assert len(prods) == 2  # no duplicate row was created for the detail page
+
+
 def test_only_the_list_right_after_the_heading_is_read():
     body = "<h2>Why you'll love it</h2><p>Intro text</p><ul><li>Not directly after the heading</li></ul>"
     pr = extract_business_profile({URL: "<html></html>", PRODUCT_URL: _page_with({"@type": "Product", "name": "Green tea"}, body)}, URL).products[0]
