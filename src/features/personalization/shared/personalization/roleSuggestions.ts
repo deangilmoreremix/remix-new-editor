@@ -113,6 +113,8 @@ export interface RoleSuggestion {
   sourceUrl?: string
   reasons?: string[]
   note?: string
+  /** Other photos that suit this part, best first, including the one suggested. A person can pick any of them instead. */
+  alternatives?: Array<{ assetId: string; label: string }>
   action: RoleAction
 }
 
@@ -137,7 +139,8 @@ export function suggestForRoles(roles: readonly VideoRole[], ctx: SuggestContext
   const byId = new Map(ctx.assets.map((a) => [a.id, a]))
 
   const imageRow = (role: VideoRole, pool: readonly DiscoveredAsset[], section: SuggestedSection): RoleSuggestion => {
-    const rec = recommendAssets(pool, { productService: ctx.client.productService, sections: [section], perSection: 1 })[0]
+    const recs = recommendAssets(pool, { productService: ctx.client.productService, sections: [section], perSection: 4 })
+    const rec = recs[0]
     const base = { role: role.id, label: role.label, why: role.why }
     if (!rec) return { ...base, status: 'nothing-found', note: 'No suitable photo was found on the website.', action: { type: 'none' } }
     const a = byId.get(rec.assetId)
@@ -145,6 +148,7 @@ export function suggestForRoles(roles: readonly VideoRole[], ctx: SuggestContext
       ...base, status: ctx.placed?.[section] ? 'set' : 'suggested', assetId: rec.assetId,
       suggestion: a?.relatedName || a?.altText || 'Photo from the website', reasons: rec.reasons.slice(0, 2),
       origin: 'website', sourceUrl: a?.sourcePage || a?.sourceUrl, action: { type: 'asset', assetId: rec.assetId, section },
+      ...(recs.length > 1 ? { alternatives: recs.map((r) => { const x = byId.get(r.assetId); return { assetId: r.assetId, label: x?.relatedName || x?.altText || 'Photo from the website' } }) } : {}),
     }
   }
 

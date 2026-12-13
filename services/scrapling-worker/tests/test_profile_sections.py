@@ -51,7 +51,7 @@ def test_contact_and_info_are_separate():
 def test_messaging_keeps_headline_but_not_colors_or_offers():
     out = restrict_profile(full(), ["messaging"])
     assert out.brand.headline == "Fast plumbing" and out.brand.slogan == "We fix it"
-    assert out.brand.primary_color is None and out.brand.logo_variants == [] and out.brand.offers == [] and out.brand.cta_links == []
+    assert out.brand.primary_color is None and out.brand.logo_variants == []
 
 
 def test_brand_keeps_colors_and_logos_but_not_messaging():

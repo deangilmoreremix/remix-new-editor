@@ -33,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
-from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit, parse_qsl, urlencode
 
 from security import (
     SSRFError,
@@ -46,7 +46,7 @@ from security import (
 )
 from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
-from asset_intel import describe_asset
+from asset_intel import describe_asset, score_asset
 from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
 from robots import RobotsRules, robots_from_response
@@ -66,6 +66,37 @@ def _site_key(host: str | None) -> str:
     (or back) still publishes links on the other name, and those are the same site."""
     h = (host or "").lower()
     return h[4:] if h.startswith("www.") else h
+
+
+# Query parameters that only say where a visitor came from. They never change the page, so they are not part of its identity.
+_TRACKING_PARAMS = ("utm_", "gclid", "gad_", "fbclid", "msclkid", "mc_", "_hs", "ref", "referrer", "source", "sessionid", "sid", "phpsessid")
+_INDEX_FILES = ("index.html", "index.htm", "index.php", "default.html", "default.aspx")
+
+
+def canonical_page_url(url: str) -> str:
+    """One name for one page, used to tell whether a page was already read.
+
+    http and https, a leading www, letter case in the host, a fragment, tracking parameters, the order of the remaining
+    parameters, a trailing slash and an index file name all point at the same page, so they map to the same string.
+    The page that is actually fetched stays the first address that was found; this is only the comparison key."""
+    try:
+        u = urlparse(url.strip())
+    except Exception:
+        return url
+    host = _site_key(u.hostname)
+    port = u.port
+    netloc = host if port in (None, 80, 443) else f"{host}:{port}"
+    path = u.path or "/"
+    low = path.lower()
+    for name in _INDEX_FILES:
+        if low.endswith("/" + name):
+            path = path[: -len(name)]
+            break
+    if len(path) > 1:
+        path = path.rstrip("/") or "/"
+    pairs = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=False) if not k.lower().startswith(_TRACKING_PARAMS)]
+    query = urlencode(sorted(pairs))
+    return f"{netloc}{path}" + (f"?{query}" if query else "")
 
 
 @dataclass
@@ -101,6 +132,14 @@ class CrawlResult:
     checkpoint_id: Optional[str] = None
 
 
+def _best_in_order(assets: list[DiscoveredAsset], limit: int) -> list[DiscoveredAsset]:
+    """At most `limit` pictures: the best by quality and relevance, kept in the order they were found (not just the first ones met)."""
+    if len(assets) <= limit:
+        return assets
+    best = sorted(range(len(assets)), key=lambda i: (-((assets[i].quality_score or 0) + (assets[i].relevance_score or 0)), i))[:limit]
+    return [assets[i] for i in sorted(best)]
+
+
 class ScraplingCrawler:
     """
     Wraps Scrapling's CoreEngine for native HTTP fetching and crawling,
@@ -112,6 +151,7 @@ class ScraplingCrawler:
         self._visited: set[str] = set()
         self._packed_pages: dict[str, str] = {}  # url -> compressed page, kept so a checkpoint can carry the pages
         self._fingerprints: set[str] = set()
+        self._content_hashes: set[str] = set()  # pages already read, by what they say, so one page under two addresses is read once
         self._cancelled = False
         self._checkpoint_path: Optional[str] = None
         self._start_time = 0.0
@@ -147,7 +187,15 @@ class ScraplingCrawler:
 
     @staticmethod
     def _fingerprint(url: str) -> str:
-        return hashlib.sha256(url.encode("utf-8")).hexdigest()
+        return hashlib.sha256(canonical_page_url(url).encode("utf-8")).hexdigest()
+
+    def _seen_content(self, html: str) -> bool:
+        """True when a page with this very text was already read. Whitespace is ignored, so a reformatted copy is the same page."""
+        digest = hashlib.sha256(" ".join(html.split()).encode("utf-8", "ignore")).hexdigest()
+        if digest in self._content_hashes:
+            return True
+        self._content_hashes.add(digest)
+        return False
 
     # ── Checkpoint persistence ─────────────────────────────────────────────
 
@@ -398,6 +446,7 @@ class ScraplingCrawler:
             result.pages_crawled += 1
         self._visited.add(website_url)
         # A resumed crawl keeps the pages its checkpoint carried; a fresh one starts from the homepage alone.
+        self._seen_content(homepage_html)  # a later address that returns this same page is not read again
         self._pages = {**self._pages, website_url: homepage_html} if base is not None else {website_url: homepage_html}
         self._pack_page(website_url, homepage_html)
 
@@ -449,7 +498,7 @@ class ScraplingCrawler:
             if restored_links:
                 priority_links = self._score_links(list(dict.fromkeys(priority_links + restored_links)))
         priority_links = [l for l in priority_links if self._section_allowed(l)]
-        pages_to_crawl = [l for l in priority_links if l not in self._visited][: max_pages - 1]
+        pages_to_crawl = self._unique_pages(priority_links, self._visited)[: max_pages - 1]
         self._notify(result, len(pages_to_crawl) + 1)
 
         # Concurrent crawl with per-domain throttling.
@@ -468,6 +517,9 @@ class ScraplingCrawler:
                     return
                 if is_captcha_or_block(html):
                     return
+                if self._seen_content(html):
+                    self._visited.add(url)  # not fetched again, and not counted as another page
+                    return
                 self._visited.add(url)
                 result.pages_crawled += 1
                 if len(self._pages) < self.MAX_RETAINED_PAGES:
@@ -478,8 +530,8 @@ class ScraplingCrawler:
                 result.raw_candidates += len(assets)
                 # Deeper links only for deep/complete profiles.
                 if self.config.depth in ("deep", "complete_profile"):
-                    for link in self._extract_links(url, html):
-                        if link not in self._visited and link not in pages_to_crawl and self._section_allowed(link):
+                    for link in self._unique_pages(self._extract_links(url, html), self._visited | set(pages_to_crawl)):
+                        if self._section_allowed(link):
                             pages_to_crawl.append(link)
                 self._save_checkpoint(result)
                 self._notify(result, len(pages_to_crawl) + 1)
@@ -503,7 +555,7 @@ class ScraplingCrawler:
                 continue
             seen.add(asset.source_url)
             deduped.append(asset)
-        result.assets = deduped[: self.config.max_assets]
+        result.assets = _best_in_order(deduped, self.config.max_assets)
         result.raw_candidates = len(deduped)
 
         # Complete Business Profile: built from the pages already fetched
@@ -626,7 +678,8 @@ class ScraplingCrawler:
         role_fonts = brand_style.roles(css)
         role_styles = brand_style.role_styles(css)
         cols = brand_style.colors(css)
-        if not fonts and not cols["palette"] and not any(role_fonts.values()) and not any(v is not None for v in role_styles.values()):
+        page_bg = brand_style.background(css)
+        if not fonts and not page_bg and not cols["palette"] and not any(role_fonts.values()) and not any(v is not None for v in role_styles.values()):
             return
         brand = profile.brand or BrandProfile(source_url=website_url, confidence=0.6)
         if fonts and not brand.typography:
@@ -640,8 +693,12 @@ class ScraplingCrawler:
                 setattr(brand, key, value)
         if cols["primary"] and not brand.primary_color:
             brand.primary_color = cols["primary"]
+        if page_bg and not brand.background_color:
+            brand.background_color = page_bg
         if cols["accent"] and not brand.accent_color:
             brand.accent_color = cols["accent"]
+        if cols.get("secondary") and not brand.secondary_color:
+            brand.secondary_color = cols["secondary"]
         for c in cols["palette"]:
             if c not in brand.palette:
                 brand.palette.append(c)
@@ -880,7 +937,20 @@ class ScraplingCrawler:
             if any(parsed.path.lower().endswith(ext) for ext in (".pdf", ".zip", ".mp4", ".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".css", ".js")):
                 continue
             links.append(absolute)
-        return links
+        return self._unique_pages(links)
+
+    @staticmethod
+    def _unique_pages(links: list[str], exclude: "set[str] | None" = None) -> list[str]:
+        """The links with each page once (the first address found for it), skipping pages named in `exclude` (URLs already read or queued)."""
+        taken = {canonical_page_url(u) for u in (exclude or ())}
+        out: list[str] = []
+        for link in links:
+            key = canonical_page_url(link)
+            if key in taken:
+                continue
+            taken.add(key)
+            out.append(link)
+        return out
 
     def _score_links(self, links: list[str]) -> list[str]:
         """Priority-scoring for which pages to crawl first (About, Services, Products, Contact, ...)."""
@@ -927,19 +997,19 @@ class ScraplingCrawler:
             if self.config.categories and category not in self.config.categories:
                 return
 
+            detail = describe_asset(absolute, alt, context, category, width, height, source_page)
             assets.append(
                 DiscoveredAsset(
                     source_url=absolute,
                     preview_url=absolute,
                     category=category,
                     confidence=0.7,
-                    quality_score=0.7,
-                    relevance_score=0.7,
                     source_page=source_page,
                     alt_text=alt,
                     context_text=context,
                     extraction_method="scrapling_static",
-                    **describe_asset(absolute, alt, context, category, width, height),
+                    **detail,
+                    **score_asset(absolute, alt, context, category, detail, source_page, first_on_page=not assets, from_meta=(context == "opengraph")),
                 )
             )
 
@@ -966,7 +1036,7 @@ class ScraplingCrawler:
             if prop in ("og:image", "og:image:url", "twitter:image", "twitter:image:src") and meta.attrib.get("content"):
                 add_image(meta.attrib["content"], context="opengraph")
 
-        return assets[: self.config.max_assets]
+        return _best_in_order(assets, self.config.max_assets)
 
     def _classify_by_url(self, url: str, alt: str, context: str) -> str:
         """Heuristic URL-based category classification (deterministic, credit-free)."""
@@ -974,20 +1044,30 @@ class ScraplingCrawler:
         words = re.findall(r"[a-z0-9\u00e7]+", f"{url} {alt} {context}".lower())
         text = set(words) | {w[:-1] for w in words if w.endswith("s") and len(w) > 3}
         rules = [
-            (("logo", "brand", "icon"), "logo"),
-            (("team", "staff", "people", "crew"), "team"),
+            # "brand" alone is not a logo (brand-story.jpg is a story picture); a logo says logo, or is a favicon / icon file for the site.
+            (("logo", "wordmark", "brandmark", "favicon", "apple-touch-icon", "site-icon"), "logo"),
+            # A van or truck is a vehicle even when it is "our service van"; this must come before the service and product words.
+            (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
+            # Owners, founders and spokespeople are people of the business; they say so in the file name or the caption.
+            (("team", "staff", "people", "crew", "owner", "founder", "ceo", "president", "principal", "spokesperson", "ambassador", "presenter", "employee"), "team"),
             (("product", "products", "shop", "menu", "catalog", "item"), "product"),
             (("service", "services", "what-we-do"), "service"),
-            (("storefront", "exterior", "front", "facade", "fa\u00e7ade"), "storefront"),
-            (("office", "interior", "showroom"), "office"),
-            (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
+            (("storefront", "exterior", "front", "facade", "fa\u00e7ade", "location", "branch"), "storefront"),
+            (("office", "interior", "showroom", "facility", "warehouse", "factory", "workshop", "lobby"), "office"),
             (("project", "gallery", "portfolio", "completed", "before", "after"), "completed_work"),
             (("person", "headshot", "portrait", "face", "avatar"), "person"),
         ]
-        for keywords, category in rules:
-            if any(k in text for k in keywords):
-                return category
-        return "brand"
+        found = next((category for keywords, category in rules if any(k in text for k in keywords)), "brand")
+        if found in ("product", "service", "completed_work"):
+            # A generic word in the caption ("shop", "item", "gallery") must not outrank a specific kind the file's own name states:
+            # storefront.jpg captioned "Our shop on River Rd" is the storefront.
+            name = url.rsplit("/", 1)[-1].lower()
+            own = set(re.findall(r"[a-z0-9\u00e7]+", name))
+            own |= {w[:-1] for w in own if w.endswith("s") and len(w) > 3}
+            for keywords, category in rules:
+                if category in ("storefront", "office", "team", "person", "branded_vehicle", "logo") and any(k in own for k in keywords):
+                    return category
+        return found
 
     # ── Business profile (combined research) ───────────────────────────────
 

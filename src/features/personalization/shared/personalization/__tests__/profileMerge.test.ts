@@ -46,3 +46,25 @@ describe('mergeProfiles', () => {
     expect(JSON.stringify(quick)).toBe(before)
   })
 })
+
+import { combineSameSite } from '../profileMerge'
+
+describe('combineSameSite', () => {
+  const earlier = { name: 'Acme', website: 'https://www.acme.example/', products: [{ name: 'Faucet', price: '49', source_url: 'https://acme.example/p', method: 'json-ld', confidence: 0.9 }] } as never
+  const rerun = { name: 'Acme Plumbing', website: 'https://acme.example', services: [{ name: 'Drain cleaning', source_url: 'https://acme.example/s', method: 'html', confidence: 0.7 }] } as never
+
+  it('adds the new run to what was found before on the same site (www or not), new values winning', () => {
+    const out = combineSameSite(earlier, rerun) as unknown as Record<string, unknown[] | string>
+    expect(out.name).toBe('Acme Plumbing')
+    expect((out.products as { name: string }[]).map((p) => p.name)).toEqual(['Faucet'])
+    expect((out.services as { name: string }[]).map((p) => p.name)).toEqual(['Drain cleaning'])
+  })
+  it('never mixes two different websites', () => {
+    const other = { name: 'Other', website: 'https://other.example', services: [] } as never
+    expect(combineSameSite(earlier, other)).toBe(other)
+  })
+  it('uses the new profile when nothing was held, and clears when the run found none', () => {
+    expect(combineSameSite(null, rerun)).toBe(rerun)
+    expect(combineSameSite(earlier, null)).toBeNull()
+  })
+})
