@@ -1,0 +1,852 @@
+{
+ "analysis": {
+  "durationSec": 14.24,
+  "sampleRate": 44100,
+  "channels": 2,
+  "vad": [
+   {
+    "start": 1,
+    "end": 2.43
+   },
+   {
+    "start": 2.59,
+    "end": 4.23
+   },
+   {
+    "start": 5.710000000000001,
+    "end": 9.059999999999999
+   },
+   {
+    "start": 10.49,
+    "end": 12.149999999999999
+   }
+  ],
+  "sourceLanguage": {
+   "lang": "en",
+   "confidence": 1,
+   "how": "detected-from-transcript"
+  },
+  "notes": [
+   "1 loud stretch had no spoken words (music or effects) and is left exactly as they were."
+  ],
+  "segments": [
+   {
+    "id": "s1",
+    "start": 0.8619501133786849,
+    "end": 4.409977324263039,
+    "text": "Welcome to AcmeDental, we are happy to see you today.",
+    "origin": "vad"
+   },
+   {
+    "id": "s2",
+    "start": 5.477392290249433,
+    "end": 9.080544217687075,
+    "text": "Our friendly team offers free checkups for new patients this month.",
+    "origin": "vad"
+   },
+   {
+    "id": "s3",
+    "start": 10.338390022675737,
+    "end": 12.262743764172336,
+    "text": "Call us now to book your appointment.",
+    "origin": "vad"
+   }
+  ]
+ },
+ "dubs": {
+  "es": {
+   "voice": {
+    "engine": "piper",
+    "voice": "es_ES-davefx-medium",
+    "label": "Piper davefx (es-ES, medium quality)",
+    "sizeMB": 63,
+    "language": "es"
+   },
+   "translator": "opus-mt",
+   "warnings": [],
+   "mix": {
+    "mode": "mute",
+    "loweredSec": 10.526802721088435,
+    "loweredPct": 73.92417641213788,
+    "originalDropDb": -60,
+    "untouchedPct": 25.507497006293153,
+    "dubGain": 0.71,
+    "safetyScale": 1,
+    "bedLoweredWithVoice": true
+   },
+   "timing": {
+    "segments": 3,
+    "dubbed": 3,
+    "keptOriginal": 0,
+    "meanStartDriftSec": 0,
+    "maxStartDriftSec": 0,
+    "maxOverflowSec": 0.633,
+    "overflowCount": 1
+   },
+   "summary": "Spanish dub: the original sound was muted inside 3 speech windows (74% of the video). Music and effects outside those windows are the original, unchanged; music inside them dips with the voice because the voice cannot be separated from it.",
+   "segments": [
+    {
+     "id": "s1",
+     "sourceText": "Welcome to AcmeDental, we are happy to see you today.",
+     "windowStart": 0.8619501133786849,
+     "windowEnd": 4.409977324263039,
+     "text": "Bienvenidos a AcmeDental, estamos encantados de verte hoy.",
+     "placedStart": 1.06,
+     "placedEnd": 4.126893424036281,
+     "clipSec": 3.066893424036281,
+     "speed": 1,
+     "status": "fits",
+     "steps": [],
+     "overflowSec": 0,
+     "startDriftSec": 0,
+     "warnings": []
+    },
+    {
+     "id": "s2",
+     "sourceText": "Our friendly team offers free checkups for new patients this month.",
+     "windowStart": 5.477392290249433,
+     "windowEnd": 9.080544217687075,
+     "text": "Nuestro equipo amigable ofrece chequeos gratuitos para nuevos pacientes este mes.",
+     "placedStart": 5.7700000000000005,
+     "placedEnd": 9.713854875283447,
+     "clipSec": 3.9438548752834466,
+     "speed": 1.14,
+     "status": "overflow",
+     "steps": [
+      {
+       "strategy": "trim-silence",
+       "detail": "Removed 0.20s of silence."
+      },
+      {
+       "strategy": "speed-up",
+       "detail": "Speed 1.14x (limit 1.25x)."
+      }
+     ],
+     "overflowSec": 0.633,
+     "startDriftSec": 0,
+     "warnings": [
+      "The dub is 0.63 s longer than the original window even at 1.14x. Nothing was cut; it runs past the window and pushes the next line later. Shorten the translation or allow a higher speed."
+     ]
+    },
+    {
+     "id": "s3",
+     "sourceText": "Call us now to book your appointment.",
+     "windowStart": 10.338390022675737,
+     "windowEnd": 12.262743764172336,
+     "text": "Llámanos ahora para reservar tu cita.",
+     "placedStart": 10.55,
+     "placedEnd": 12.43920634920635,
+     "clipSec": 1.8892063492063491,
+     "speed": 1,
+     "status": "extended",
+     "steps": [
+      {
+       "strategy": "trim-silence",
+       "detail": "Removed 0.12s of silence."
+      }
+     ],
+     "overflowSec": 0.176,
+     "startDriftSec": 0,
+     "warnings": []
+    }
+   ],
+   "srt": "1\n00:00:01,060 --> 00:00:04,127\nBienvenidos a AcmeDental, estamos\nencantados de verte hoy.\n\n2\n00:00:05,770 --> 00:00:09,714\nNuestro equipo amigable ofrece chequeos\ngratuitos para nuevos pacientes este mes.\n\n3\n00:00:10,550 --> 00:00:12,439\nLlámanos ahora para reservar tu cita.\n",
+   "vtt": "WEBVTT\n\n00:00:01.060 --> 00:00:04.127\nBienvenidos a AcmeDental, estamos\nencantados de verte hoy.\n\n00:00:05.770 --> 00:00:09.714\nNuestro equipo amigable ofrece chequeos\ngratuitos para nuevos pacientes este mes.\n\n00:00:10.550 --> 00:00:12.439\nLlámanos ahora para reservar tu cita.\n",
+   "export": {
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "audioCodec": "aac",
+    "videoCodec": "avc",
+    "ms": 1223,
+    "probe": {
+     "hasVideo": true,
+     "hasAudio": true,
+     "durationSec": 14.257052154195012,
+     "videoDurationSec": 14.233333333333333,
+     "audioDurationSec": 14.257052154195012,
+     "videoCodec": "avc",
+     "audioCodec": "aac"
+    }
+   }
+  },
+  "fr": {
+   "voice": {
+    "engine": "piper",
+    "voice": "fr_FR-siwis-medium",
+    "label": "Piper siwis (fr-FR, medium quality)",
+    "sizeMB": 63,
+    "language": "fr"
+   },
+   "translator": "opus-mt",
+   "warnings": [],
+   "mix": {
+    "mode": "mute",
+    "loweredSec": 10.468140589569161,
+    "loweredPct": 73.51222324135647,
+    "originalDropDb": -60,
+    "untouchedPct": 25.921520293510664,
+    "dubGain": 1.3,
+    "safetyScale": 1,
+    "bedLoweredWithVoice": true
+   },
+   "timing": {
+    "segments": 3,
+    "dubbed": 3,
+    "keptOriginal": 0,
+    "meanStartDriftSec": 0,
+    "maxStartDriftSec": 0,
+    "maxOverflowSec": 0.553,
+    "overflowCount": 1
+   },
+   "summary": "French dub: the original sound was muted inside 3 speech windows (74% of the video). Music and effects outside those windows are the original, unchanged; music inside them dips with the voice because the voice cannot be separated from it.",
+   "segments": [
+    {
+     "id": "s1",
+     "sourceText": "Welcome to AcmeDental, we are happy to see you today.",
+     "windowStart": 0.8619501133786849,
+     "windowEnd": 4.409977324263039,
+     "text": "Bienvenue à AcmeDental, nous sommes heureux de vous voir aujourd'hui.",
+     "placedStart": 1.06,
+     "placedEnd": 4.6079591836734695,
+     "clipSec": 3.5479591836734694,
+     "speed": 1,
+     "status": "extended",
+     "steps": [
+      {
+       "strategy": "trim-silence",
+       "detail": "Removed 0.21s of silence."
+      }
+     ],
+     "overflowSec": 0.198,
+     "startDriftSec": 0,
+     "warnings": []
+    },
+    {
+     "id": "s2",
+     "sourceText": "Our friendly team offers free checkups for new patients this month.",
+     "windowStart": 5.477392290249433,
+     "windowEnd": 9.080544217687075,
+     "text": "Notre équipe amicale offre des check-ups gratuits pour les nouveaux patients ce mois-ci.",
+     "placedStart": 5.7700000000000005,
+     "placedEnd": 9.633673469387755,
+     "clipSec": 3.8636734693877552,
+     "speed": 1.2,
+     "status": "overflow",
+     "steps": [
+      {
+       "strategy": "trim-silence",
+       "detail": "Removed 0.18s of silence."
+      },
+      {
+       "strategy": "speed-up",
+       "detail": "Speed 1.20x (limit 1.25x)."
+      }
+     ],
+     "overflowSec": 0.553,
+     "startDriftSec": 0,
+     "warnings": [
+      "The dub is 0.55 s longer than the original window even at 1.20x. Nothing was cut; it runs past the window and pushes the next line later. Shorten the translation or allow a higher speed."
+     ]
+    },
+    {
+     "id": "s3",
+     "sourceText": "Call us now to book your appointment.",
+     "windowStart": 10.338390022675737,
+     "windowEnd": 12.262743764172336,
+     "text": "Appelez-nous pour prendre rendez-vous.",
+     "placedStart": 10.55,
+     "placedEnd": 12.073378684807256,
+     "clipSec": 1.5233786848072561,
+     "speed": 1,
+     "status": "fits",
+     "steps": [],
+     "overflowSec": 0,
+     "startDriftSec": 0,
+     "warnings": []
+    }
+   ],
+   "srt": "1\n00:00:01,060 --> 00:00:04,608\nBienvenue à AcmeDental, nous sommes\nheureux de vous voir aujourd'hui.\n\n2\n00:00:05,770 --> 00:00:09,634\nNotre équipe amicale offre des check-ups\ngratuits pour les nouveaux patients ce\nmois-ci.\n\n3\n00:00:10,550 --> 00:00:12,073\nAppelez-nous pour prendre rendez-vous.\n",
+   "vtt": "WEBVTT\n\n00:00:01.060 --> 00:00:04.608\nBienvenue à AcmeDental, nous sommes\nheureux de vous voir aujourd'hui.\n\n00:00:05.770 --> 00:00:09.634\nNotre équipe amicale offre des check-ups\ngratuits pour les nouveaux patients ce\nmois-ci.\n\n00:00:10.550 --> 00:00:12.073\nAppelez-nous pour prendre rendez-vous.\n",
+   "export": {
+    "ok": true,
+    "ext": "mp4",
+    "mime": "video/mp4",
+    "audioCodec": "aac",
+    "videoCodec": "avc",
+    "ms": 924,
+    "probe": {
+     "hasVideo": true,
+     "hasAudio": true,
+     "durationSec": 14.257052154195012,
+     "videoDurationSec": 14.233333333333333,
+     "audioDurationSec": 14.257052154195012,
+     "videoCodec": "avc",
+     "audioCodec": "aac"
+    }
+   }
+  }
+ },
+ "stageLog": [
+  {
+   "t": 435,
+   "stage": "decode"
+  },
+  {
+   "t": 563,
+   "stage": "detect"
+  },
+  {
+   "t": 571,
+   "stage": "transcribe",
+   "progress": 0
+  },
+  {
+   "t": 629,
+   "stage": "transcribe",
+   "progress": 0
+  },
+  {
+   "t": 824,
+   "stage": "transcribe",
+   "progress": 1
+  },
+  {
+   "t": 834,
+   "stage": "transcribe",
+   "progress": 1
+  },
+  {
+   "t": 842,
+   "stage": "transcribe",
+   "progress": 0.09065524369511128
+  },
+  {
+   "t": 843,
+   "stage": "transcribe",
+   "progress": 0.11895017081827457
+  },
+  {
+   "t": 844,
+   "stage": "transcribe",
+   "progress": 0.15573357607838684
+  },
+  {
+   "t": 844,
+   "stage": "transcribe",
+   "progress": 0.18119901048923379
+  },
+  {
+   "t": 845,
+   "stage": "transcribe",
+   "progress": 0.21232343032471337
+  },
+  {
+   "t": 847,
+   "stage": "transcribe",
+   "progress": 0.25193632829714196
+  },
+  {
+   "t": 847,
+   "stage": "transcribe",
+   "progress": 0.2717427772833563
+  },
+  {
+   "t": 849,
+   "stage": "transcribe",
+   "progress": 0.33116212424199915
+  },
+  {
+   "t": 850,
+   "stage": "transcribe",
+   "progress": 0.3622865440774788
+  },
+  {
+   "t": 852,
+   "stage": "transcribe",
+   "progress": 0.42170589103612166
+  },
+  {
+   "t": 853,
+   "stage": "transcribe",
+   "progress": 0.45283031087160125
+  },
+  {
+   "t": 854,
+   "stage": "transcribe",
+   "progress": 0.5122496578302441
+  },
+  {
+   "t": 855,
+   "stage": "transcribe",
+   "progress": 0.5433740776657238
+  },
+  {
+   "t": 857,
+   "stage": "transcribe",
+   "progress": 0.5858164683504687
+  },
+  {
+   "t": 858,
+   "stage": "transcribe",
+   "progress": 0.6339178444598462
+  },
+  {
+   "t": 861,
+   "stage": "transcribe",
+   "progress": 0.6933371914184892
+  },
+  {
+   "t": 862,
+   "stage": "transcribe",
+   "progress": 0.7244616112539688
+  },
+  {
+   "t": 864,
+   "stage": "transcribe",
+   "progress": 0.778221972787979
+  },
+  {
+   "t": 865,
+   "stage": "transcribe",
+   "progress": 0.8150053780480913
+  },
+  {
+   "t": 867,
+   "stage": "transcribe",
+   "progress": 0.8772542177190505
+  },
+  {
+   "t": 867,
+   "stage": "transcribe",
+   "progress": 0.9055491448422138
+  },
+  {
+   "t": 869,
+   "stage": "transcribe",
+   "progress": 0.959309506376224
+  },
+  {
+   "t": 870,
+   "stage": "transcribe",
+   "progress": 0.9960929116363363
+  },
+  {
+   "t": 870,
+   "stage": "transcribe",
+   "progress": 1
+  },
+  {
+   "t": 871,
+   "stage": "transcribe",
+   "progress": 1
+  },
+  {
+   "t": 873,
+   "stage": "transcribe",
+   "progress": 0.9852144446321234
+  },
+  {
+   "t": 874,
+   "stage": "transcribe",
+   "progress": 1
+  },
+  {
+   "t": 876,
+   "stage": "transcribe",
+   "progress": 1
+  },
+  {
+   "t": 879,
+   "stage": "transcribe",
+   "progress": 0.35190074483462674
+  },
+  {
+   "t": 1079,
+   "stage": "transcribe",
+   "progress": 0.37823316774156146
+  },
+  {
+   "t": 1081,
+   "stage": "transcribe",
+   "progress": 0.38481627346829517
+  },
+  {
+   "t": 1085,
+   "stage": "transcribe",
+   "progress": 0.4004511495692877
+  },
+  {
+   "t": 1085,
+   "stage": "transcribe",
+   "progress": 0.40456559064849623
+  },
+  {
+   "t": 1088,
+   "stage": "transcribe",
+   "progress": 0.43089801355543095
+  },
+  {
+   "t": 1088,
+   "stage": "transcribe",
+   "progress": 0.43994978392968975
+  },
+  {
+   "t": 1089,
+   "stage": "transcribe",
+   "progress": 0.44488711322474
+  },
+  {
+   "t": 1091,
+   "stage": "transcribe",
+   "progress": 0.45723043646236566
+  },
+  {
+   "t": 1092,
+   "stage": "transcribe",
+   "progress": 0.4596991011098908
+  },
+  {
+   "t": 1093,
+   "stage": "transcribe",
+   "progress": 0.4662822068366245
+  },
+  {
+   "t": 1094,
+   "stage": "transcribe",
+   "progress": 0.4794484182900919
+  },
+  {
+   "t": 1095,
+   "stage": "transcribe",
+   "progress": 0.48356285936930044
+  },
+  {
+   "t": 1096,
+   "stage": "transcribe",
+   "progress": 0.4942604061752427
+  },
+  {
+   "t": 1096,
+   "stage": "transcribe",
+   "progress": 0.5024892883336598
+  },
+  {
+   "t": 1097,
+   "stage": "transcribe",
+   "progress": 0.5098952822762352
+  },
+  {
+   "t": 1097,
+   "stage": "transcribe",
+   "progress": 0.5115410587079186
+  },
+  {
+   "t": 1098,
+   "stage": "transcribe",
+   "progress": 0.5164783880029689
+  },
+  {
+   "t": 1099,
+   "stage": "transcribe",
+   "progress": 0.5288217112405945
+  },
+  {
+   "t": 1100,
+   "stage": "transcribe",
+   "progress": 0.5362277051831699
+  },
+  {
+   "t": 1103,
+   "stage": "transcribe",
+   "progress": 0.5576227987950544
+  },
+  {
+   "t": 1103,
+   "stage": "transcribe",
+   "progress": 0.5625601280901047
+  },
+  {
+   "t": 1106,
+   "stage": "transcribe",
+   "progress": 0.5831323334861475
+  },
+  {
+   "t": 1106,
+   "stage": "transcribe",
+   "progress": 0.5888925509970394
+  },
+  {
+   "t": 1108,
+   "stage": "transcribe",
+   "progress": 0.6028816506663485
+  },
+  {
+   "t": 1109,
+   "stage": "transcribe",
+   "progress": 0.6152249739039741
+  },
+  {
+   "t": 1112,
+   "stage": "transcribe",
+   "progress": 0.6357971793000169
+  },
+  {
+   "t": 1113,
+   "stage": "transcribe",
+   "progress": 0.6415573968109088
+  },
+  {
+   "t": 1115,
+   "stage": "transcribe",
+   "progress": 0.6637753786386351
+  },
+  {
+   "t": 1115,
+   "stage": "transcribe",
+   "progress": 0.6678898197178437
+  },
+  {
+   "t": 1118,
+   "stage": "transcribe",
+   "progress": 0.6851704722505195
+  },
+  {
+   "t": 1118,
+   "stage": "transcribe",
+   "progress": 0.6942222426247784
+  },
+  {
+   "t": 1120,
+   "stage": "transcribe",
+   "progress": 0.7115028951574542
+  },
+  {
+   "t": 1121,
+   "stage": "transcribe",
+   "progress": 0.7205546655317131
+  },
+  {
+   "t": 1136,
+   "stage": "transcribe",
+   "progress": 0.7468870884386478
+  },
+  {
+   "t": 1138,
+   "stage": "transcribe",
+   "progress": 0.7608761881079569
+  },
+  {
+   "t": 1139,
+   "stage": "transcribe",
+   "progress": 0.7723966231297409
+  },
+  {
+   "t": 1139,
+   "stage": "transcribe",
+   "progress": 0.7732195113455825
+  },
+  {
+   "t": 1140,
+   "stage": "transcribe",
+   "progress": 0.7855628345832082
+  },
+  {
+   "t": 1141,
+   "stage": "transcribe",
+   "progress": 0.7970832696049922
+  },
+  {
+   "t": 1141,
+   "stage": "transcribe",
+   "progress": 0.7995519342525174
+  },
+  {
+   "t": 1143,
+   "stage": "transcribe",
+   "progress": 0.8151868103535098
+  },
+  {
+   "t": 1144,
+   "stage": "transcribe",
+   "progress": 0.8258843571594521
+  },
+  {
+   "t": 1147,
+   "stage": "transcribe",
+   "progress": 0.8464565625554948
+  },
+  {
+   "t": 1147,
+   "stage": "transcribe",
+   "progress": 0.8522167800663868
+  },
+  {
+   "t": 1149,
+   "stage": "transcribe",
+   "progress": 0.8727889854624296
+  },
+  {
+   "t": 1149,
+   "stage": "transcribe",
+   "progress": 0.8785492029733215
+  },
+  {
+   "t": 1151,
+   "stage": "transcribe",
+   "progress": 0.8950069672901557
+  },
+  {
+   "t": 1152,
+   "stage": "transcribe",
+   "progress": 0.9048816258802562
+  },
+  {
+   "t": 1152,
+   "stage": "transcribe",
+   "progress": 0.9147562844703568
+  },
+  {
+   "t": 1156,
+   "stage": "transcribe",
+   "progress": 0.931214048787191
+  },
+  {
+   "t": 1158,
+   "stage": "transcribe",
+   "progress": 0.9476718131040253
+  },
+  {
+   "t": 1159,
+   "stage": "transcribe",
+   "progress": 0.9575464716941258
+  },
+  {
+   "t": 1162,
+   "stage": "transcribe",
+   "progress": 0.9748271242268017
+  },
+  {
+   "t": 1163,
+   "stage": "transcribe",
+   "progress": 0.9838788946010605
+  },
+  {
+   "t": 1164,
+   "stage": "transcribe",
+   "progress": 1
+  },
+  {
+   "t": 4040,
+   "stage": "transcribe",
+   "progress": 0
+  },
+  {
+   "t": 10842,
+   "stage": "translate",
+   "target": "es",
+   "index": 1,
+   "count": 3
+  },
+  {
+   "t": 13417,
+   "stage": "translate",
+   "target": "es",
+   "index": 2,
+   "count": 3
+  },
+  {
+   "t": 14280,
+   "stage": "translate",
+   "target": "es",
+   "index": 3,
+   "count": 3
+  },
+  {
+   "t": 14827,
+   "stage": "speak",
+   "target": "es",
+   "index": 1,
+   "count": 3
+  },
+  {
+   "t": 18804,
+   "stage": "speak",
+   "target": "es",
+   "index": 2,
+   "count": 3
+  },
+  {
+   "t": 24619,
+   "stage": "speak",
+   "target": "es",
+   "index": 3,
+   "count": 3
+  },
+  {
+   "t": 26842,
+   "stage": "mix",
+   "target": "es"
+  },
+  {
+   "t": 26894,
+   "stage": "done",
+   "target": "es"
+  },
+  {
+   "t": 28426,
+   "stage": "translate",
+   "target": "fr",
+   "index": 1,
+   "count": 3
+  },
+  {
+   "t": 30262,
+   "stage": "translate",
+   "target": "fr",
+   "index": 2,
+   "count": 3
+  },
+  {
+   "t": 31144,
+   "stage": "translate",
+   "target": "fr",
+   "index": 3,
+   "count": 3
+  },
+  {
+   "t": 31543,
+   "stage": "speak",
+   "target": "fr",
+   "index": 1,
+   "count": 3
+  },
+  {
+   "t": 34079,
+   "stage": "speak",
+   "target": "fr",
+   "index": 2,
+   "count": 3
+  },
+  {
+   "t": 39363,
+   "stage": "speak",
+   "target": "fr",
+   "index": 3,
+   "count": 3
+  },
+  {
+   "t": 41382,
+   "stage": "mix",
+   "target": "fr"
+  },
+  {
+   "t": 41424,
+   "stage": "done",
+   "target": "fr"
+  }
+ ],
+ "externalHosts": [
+  "cdn.jsdelivr.net"
+ ]
+}

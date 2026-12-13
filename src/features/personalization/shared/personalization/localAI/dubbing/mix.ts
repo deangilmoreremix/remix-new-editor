@@ -110,7 +110,7 @@ export function renderDubMix(original: readonly Float32Array[], sampleRate: numb
   return {
     channels: out, sampleRate, placed,
     report: {
-      mode, loweredSec: lowered / sampleRate, loweredPct: n ? (100 * lowered) / n : 0, originalDropDb: Number(drop.toFixed(1)),
+      mode, loweredSec: lowered / sampleRate, loweredPct: n ? (100 * lowered) / n : 0, originalDropDb: Number(Math.max(-60, drop).toFixed(1)),
       untouchedPct: n ? (100 * untouched) / n : 100, dubGain: Number(dubGain.toFixed(2)), safetyScale: Number(safetyScale.toFixed(3)), bedLoweredWithVoice: spans.length > 0,
     },
   }

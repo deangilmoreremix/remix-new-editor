@@ -23,3 +23,11 @@ Plain whole-sentence text translates well with OPUS-MT en-ar and en-zh ("مرح�
 - NLLB-200 600M q8 (about 900 MB) translates the first segment correctly and keeps the names ("您好,Zorvax,欢迎来到Qelmira.") but then does not stop and appends other-language text. Cutting at the first " - " would give usable text; not built, because 900 MB is a heavy download for a fix not yet checked on more lines.
 Result: for these three the checker rejects the output and nothing wrong is spoken. Piper has ar and zh voices, so a person can type the line in that language.
 Next, in order: NLLB with the cut and a protected-span re-insertion by alignment; the browser Translator API where a browser has it; an optional worker with a larger model.
+
+## Dubbing (free, local): what is not done (2026-12-13)
+- **No voice/music separation.** The original voice cannot be removed from a mixed track. The dub mutes or lowers (about 16 dB) the original inside each detected speech window, so music in those windows dips too (about 70% of the 14 s test clip, because narration fills most of it). A source-separation model (for example Demucs/MDX in a worker) is the next step; none was added.
+- **Panel not driven in the full app.** The Spoken personalization > Dub panel is covered by jsdom tests, and the pipeline was run for real in Chromium, but the full app (dev server + Personalize modal) crashed the sandbox browser under memory pressure from other processes, so `tests/e2e/dub-local-app.spec.js` was written but not run to a pass.
+- **Source language** is guessed from the transcript words (en, es, fr, de, it, ja, zh, ar, hi, ru); there is no acoustic language detection. The person can pick it.
+- **Translation quality** is not judged by the checks: the French run mangled one word and dropped "now". Only en to es/fr/de (and back) are marked as read; every other offered pair carries the unread-pair warning. ar, zh, ja output is not offered.
+- **Speakers** are not told apart; very long videos are limited to 10 minutes (whole-file decode).
+- **MP4 copy path** needs a video codec the MP4/WebM container can carry as is (H.264, HEVC, VP9, AV1 in MP4); otherwise the panel says so and the dub is added to the project video for the app's own export.

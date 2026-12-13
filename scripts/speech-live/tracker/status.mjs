@@ -166,3 +166,21 @@ set('ENG', 'Piper: personalized speech', CN, { src: 'agent/smartSpeech.js', rem:
 set('ENG', 'Piper: previews', CN, { src: 'smartSpeechModal.js preview', ui: 'Preview button', ev: PEV, rem: 'Preview exercised with Arabic.' });
 set('ENG', 'Piper: regional accents', CN, { src: 'agent/piperVoices.js', rem: 'Locales (en-GB, es-MX, pt-BR...) are listed in voice labels; not offered as a separate accent filter.' });
 set('LANG', 'Arabic', CN, { src: 'Piper ar_JO voices', ev: PEV, rem: 'Speech generated and an MP4 exported (Whisper 0.86). Translation en->ar fails quality; captions/RTL not verified in an export.' });
+
+// Dubbing (free, local): real Chromium run of the pipeline, es and fr, MP4 probed, video stream copied, audio transcribed back
+const DUBEV = 'docs/evidence/smart-speech/dub/README.txt: real Whisper + OPUS-MT + Piper + mediabunny in Chromium; es and fr MP4 (h264+aac), Spanish/French speech confirmed by Whisper, onset drift 0-0.05 s';
+const DUBSRC = 'localAI/dubbing/*, guided/DubLocalPanel.tsx';
+for (const [l, o] of Object.entries({
+  'Detect source language': { rem: 'Guessed from the transcript words (en detected in the real run); no acoustic language ID, the person can pick it.' },
+  'Extract original audio': {}, 'Transcribe original narration': {}, 'Detect speech segments': {}, 'Detect silence': {},
+  'Translate narration': { rem: 'es and fr real; other offered pairs carry the unread-pair warning; ar, zh, ja not offered.' },
+  'Generate dubbed speech': {}, 'Align translated speech': { rem: 'Dub start is placed on the speech onset measured from the audio.' },
+  'Adjust duration': { rem: 'Trim, speed up to 1.25x, use the gap after the line; overflow is flagged, never cut.' },
+  'Preserve background audio': { rem: 'Only OUTSIDE the speech windows. Without source separation, music inside a window is muted or lowered with the voice.' },
+  'Translated captions': {}, 'Export dubbed MP4': {}, 'Multiple language versions': { rem: 'es and fr in one run.' },
+  'Described as audio replacement, not lip-sync': { ev: 'dubLocalPanel.test.tsx asserts the on-screen wording', src: DUBSRC },
+})) set('DUB', l, IV, { src: DUBSRC, ui: 'Spoken personalization > Dub into other languages', tests: 'dubbing.test.ts, dubLocalPanel.test.tsx', ev: DUBEV, ...o });
+for (const l of ['Upload video', 'Assign target voices', 'Preview original', 'Preview dubbed', 'Compare audio tracks'])
+  set('DUB', l, CN, { src: DUBSRC, ui: 'Spoken personalization > Dub into other languages', tests: 'dubLocalPanel.test.tsx', rem: 'Unit-tested in jsdom; the panel was not driven in the full app in a real browser (sandbox memory, see BLOCKERS).' });
+set('DUB', 'Separate narration and background', 'NOT STARTED', { rem: 'No source separation exists in the browser stack here; the original voice is muted or lowered in speech windows instead.' });
+set('DUB', 'Identify speaker segments', 'NOT STARTED', { rem: 'Segments are by pause and sentence, not by speaker.' });

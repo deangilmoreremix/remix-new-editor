@@ -59,6 +59,16 @@ describe('segments from words', () => {
     expect(segs).toHaveLength(2)
     expect(segs[0].end).toBeLessThanOrEqual(segs[1].start)
   })
+  it('joins a sentence the detector cut at a breath, but not two sentences', () => {
+    const w = wordsFromCaptions([{ text: 'Welcome', startMs: 1000, endMs: 1400 }, { text: ' to', startMs: 1450, endMs: 1600 }, { text: ' Acme,', startMs: 1650, endMs: 2300 }, { text: ' we', startMs: 2700, endMs: 2900 }, { text: ' are', startMs: 2950, endMs: 3100 }, { text: ' glad.', startMs: 3150, endMs: 3600 }, { text: 'Call', startMs: 4000, endMs: 4300 }, { text: ' us.', startMs: 4350, endMs: 4700 }])
+    const segs = buildSegments([{ start: 0.9, end: 2.5 }, { start: 2.6, end: 3.8 }, { start: 3.9, end: 4.9 }], w, { totalSec: 8 })
+    expect(segs.map((s) => s.text)).toEqual(['Welcome to Acme, we are glad.', 'Call us.'])
+  })
+  it('takes the first sound from the energy detector (Whisper starts run late), so the dub starts where the speech really starts', () => {
+    const segs = buildSegments([{ start: 0.9, end: 2 }], wordsFromCaptions([{ text: 'Hello', startMs: 1250, endMs: 1500 }, { text: ' there.', startMs: 1550, endMs: 1900 }]), { totalSec: 10 })
+    expect(segs[0].onset).toBeCloseTo(0.96, 2)
+    expect(segs[0].start).toBeLessThanOrEqual(segs[0].onset!)
+  })
   it('keeps every word of every segment exactly once and the segments in order and apart', () => {
     const segs = buildSegments([{ start: 0.9, end: 6.1 }], words, { totalSec: 10 })
     expect(segs.flatMap((s) => s.words.map((w) => w.text)).join(' ')).toBe(words.map((w) => w.text).join(' '))

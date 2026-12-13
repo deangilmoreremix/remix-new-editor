@@ -179,11 +179,12 @@ export async function dubInto(deps: DubDeps, a: Pick<Analysis, 'channels' | 'sam
     let speed = 1
     if (plan.playbackRate > 1.02) { speed = Number(plan.playbackRate.toFixed(2)); said = await say(speed) }
     const clipSec = said.trimmed.length / said.rate
-    const start = Math.max(seg.start, cursor + MIN_GAP)
+    const onset = seg.onset ?? seg.start
+    const start = Math.max(onset, cursor + MIN_GAP)
     const end = start + clipSec
     cursor = end
     const overflow = Math.max(0, end - seg.end)
-    const startDrift = Math.max(0, start - seg.start)
+    const startDrift = Math.max(0, start - onset)
     const st: SegmentStatus = overflow <= 0.02 ? (speed > 1 ? 'sped-up' : 'fits') : overflow <= gapAfter + 0.02 ? 'extended' : 'overflow'
     const wr: string[] = []
     if (st === 'overflow') wr.push(`The dub is ${overflow.toFixed(2)} s longer than the original window even at ${speed.toFixed(2)}x. Nothing was cut; it runs past the window and pushes the next line later. Shorten the translation or allow a higher speed.`)
