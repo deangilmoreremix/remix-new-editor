@@ -6,9 +6,9 @@ A row is only "Behavior-tested" when the test it names exists, contains an asser
 
 **431 requirements.**
 
-Implementation: Partially implemented 2 · Implemented and connected 230 · Needs review (not yet classified) 199
+Implementation: Partially implemented 4 · Implemented and connected 276 · Needs review (not yet classified) 151
 
-Verification: Unverified 208 · Behavior-tested 223
+Verification: Unverified 163 · Behavior-tested 268
 
 
 ## 1. Advanced Website Discovery
@@ -316,59 +316,59 @@ Verification: Unverified 208 · Behavior-tested 223
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-11-01 | Find Your Business | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-02 | Your Video | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-03 | Personalize | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-04 | Preview and Approve | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-05 | Automatic Business Profile Preparation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-06 | Automatic Product Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-07 | Automatic Service Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-08 | Automatic Logo Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-09 | Automatic Brand Application | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-10 | Automatic Video Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-11 | Automatic Asset Recommendations | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-12 | One-Click Personalization | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-13 | Simplified Personalization Review | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-14 | Missing Information Warnings | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-15 | Manual Override Controls | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-11-16 | Preview Preparation | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-11-01 | Find Your Business | Implemented and connected | Behavior-tested | business-profile-panel, tabs | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::shows the sourced profile for review; src/shared/personalization/__tests__/foundContent.test.tsx::shows only the tabs that have content, with counts, and opens on Photos | — |
+| PM-11-02 | Your Video | Implemented and connected | Behavior-tested | recommended | src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::lists matching videos for a known business, each with a reason, and does not pick any by itself | — |
+| PM-11-03 | Personalize | Implemented and connected | Behavior-tested | applyDefaults | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame | — |
+| PM-11-04 | Preview and Approve | Implemented and connected | Behavior-tested | disabled, missing | src/shared/personalization/__tests__/readinessChecklist.test.tsx::shows what is missing, flags the tab, and explains the disabled button | The step lists what is missing and blocks approval; the rendered personalized preview of an applied plan has not been compared in a browser. |
+| PM-11-05 | Automatic Business Profile Preparation | Implemented and connected | Behavior-tested | services | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::reads the business from the crawl: its services, offer, guarantee, rating, brand and photos, each with where it came from; src/shared/personalization/__tests__/scenarios/discoveryMerge.scenario.test.ts::products first, then services for the same site (www and bare): both are kept | — |
+| PM-11-06 | Automatic Product Recommendations | Implemented and connected | Behavior-tested | products | src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::offers the products to choose from, in the order the site lists them; src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::choosing one product puts that product, its name and its photo on the video, and no other product | — |
+| PM-11-07 | Automatic Service Recommendations | Implemented and connected | Behavior-tested | services | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame | — |
+| PM-11-08 | Automatic Logo Recommendations | Implemented and connected | Behavior-tested | rankLogos | src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default | — |
+| PM-11-09 | Automatic Brand Application | Implemented and connected | Behavior-tested | fonts, colors | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame | — |
+| PM-11-10 | Automatic Video Recommendations | Implemented and connected | Behavior-tested | recommended | src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::lists matching videos for a known business, each with a reason, and does not pick any by itself | — |
+| PM-11-11 | Automatic Asset Recommendations | Implemented and connected | Behavior-tested | imported, photo | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame; src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo | — |
+| PM-11-12 | One-Click Personalization | Implemented and connected | Behavior-tested | onApply, applyDefaults | src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::applies exactly the ticked rows, with a chosen alternative in place of the suggestion; src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame | — |
+| PM-11-13 | Simplified Personalization Review | Implemented and connected | Behavior-tested | checked, plan | src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::ticks only ready, sourced rows by default; conflicts, info and not-found rows cannot be applied by accident | — |
+| PM-11-14 | Missing Information Warnings | Implemented and connected | Behavior-tested | client.businessName, discovery-completeness | src/shared/personalization/__tests__/readinessChecklist.test.tsx::blocks on a missing business name and on missing likeness consent; src/shared/personalization/__tests__/foundContent.test.tsx::says plainly what was not published, and offers the export | — |
+| PM-11-15 | Manual Override Controls | Implemented and connected | Behavior-tested | offer | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::what the customer already chose is kept: a typed offer and call to action are not replaced by default; src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::applies exactly the ticked rows, with a chosen alternative in place of the suggestion | — |
+| PM-11-16 | Preview Preparation | Implemented and connected | Behavior-tested | clientFormForBusiness, slot | src/shared/personalization/__tests__/businessPreview.test.ts::uses only this business's own photos, in slot order; src/shared/personalization/__tests__/businessPreview.test.ts::takes text only from the plan, falling back to the name | Photos and text are prepared per business from its own plan; the rendered preview itself has not been compared in a browser. |
 
 ## 12. Advanced Mode Enhancements
 
 | ID | Requirement | Implementation | Verification | Entry point | Behavior test | Blocker |
 |---|---|---|---|---|---|---|
-| PM-12-01 | Advanced Discovery Settings | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-02 | Quick Discovery Selection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-03 | Deep Discovery Selection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-04 | Complete Discovery Selection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-05 | Custom Category Selection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-06 | Custom Crawl Depth | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-07 | Custom Page Limits | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-08 | Custom Asset Limits | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-09 | Product-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-10 | Service-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-11 | People-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-12 | Logo-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-13 | Location-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-14 | Video-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-15 | Offer-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-16 | Testimonial-Specific Discovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-17 | Advanced Asset Filters | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-18 | Source URL Inspection | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-19 | Confidence Review | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-20 | Manual Business Profile Editing | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-21 | Individual Asset Application | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-22 | Advanced Scene Assignments | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-23 | Discovery Refresh | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-24 | Live Discovery Progress | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-25 | Partial Result Review | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-26 | Discovery Cancellation | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-27 | Discovery Recovery | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-28 | Discovery Retry | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-29 | Advanced Demo Video Picker | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-30 | Video Template Search | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-31 | Video Category Filtering | Needs review (not yet classified) | Unverified | — | — | — |
-| PM-12-32 | Shared Video Selection | Needs review (not yet classified) | Unverified | — | — | — |
+| PM-12-01 | Advanced Discovery Settings | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | — |
+| PM-12-02 | Quick Discovery Selection | Implemented and connected | Behavior-tested | quick | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::states limits for deep and complete, and no number for quick | — |
+| PM-12-03 | Deep Discovery Selection | Implemented and connected | Behavior-tested | deep | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::lets a signed-in user pick Deep and choose it through the shared provider setter | — |
+| PM-12-04 | Complete Discovery Selection | Implemented and connected | Behavior-tested | hint | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::renders the hint for the selected depth | — |
+| PM-12-05 | Custom Category Selection | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-selection-summary | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them; src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::says everything is searched when nothing is chosen | — |
+| PM-12-06 | Custom Crawl Depth | Implemented and connected | Behavior-tested | limit, depth | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::states limits for deep and complete, and no number for quick | Depth is the three levels; there is no free numeric link-depth control by design. |
+| PM-12-07 | Custom Page Limits | Implemented and connected | Behavior-tested | clampPageLimit | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::keeps a typed limit inside what the depth allows, and treats empty or unusable input as the default | — |
+| PM-12-08 | Custom Asset Limits | Implemented and connected | Behavior-tested | 6, 200, onChange, discovery-max-assets | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::keeps the typed number inside 6-200 and treats empty or unusable input as the default; src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::shows the field only for deep or complete, and reports what was typed | The count is a ceiling the server clamps to 6 to 200; it is applied by the worker, which is not live yet. |
+| PM-12-09 | Product-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-10 | Service-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-11 | People-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-12 | Logo-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-13 | Location-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-14 | Video-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-15 | Offer-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-16 | Testimonial-Specific Discovery | Implemented and connected | Behavior-tested | onCategoriesChange, discovery-categories | src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them | Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done. |
+| PM-12-17 | Advanced Asset Filters | Implemented and connected | Behavior-tested | categories, asset-filter | src/shared/personalization/__tests__/assetFilters.test.tsx::a kind keeps only that kind, and several kinds add up; src/shared/personalization/__tests__/assetFilters.test.tsx::choosing a kind lists only that kind, says how many of the total are shown, and Clear brings everything back | — |
+| PM-12-18 | Source URL Inspection | Implemented and connected | Behavior-tested | Found on | src/shared/personalization/__tests__/foundContent.test.tsx::offers each fact with its source and a Use button that applies exactly that fact | — |
+| PM-12-19 | Confidence Review | Implemented and connected | Behavior-tested | different, permission, confirm | src/shared/personalization/__tests__/foundContent.test.tsx::tells the person when the website may be a different business, and stays quiet when it cannot tell; src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer’s words can be applied, and reports the confirmation | Review is by source, a different-business warning and permission prompts; there is no numeric confidence score shown. |
+| PM-12-20 | Manual Business Profile Editing | Implemented and connected | Behavior-tested | edit, correct | src/shared/personalization/__tests__/foundContent.test.tsx::lets the customer correct a found fact by hand and saves it against the website\u2019s own wording; src/shared/personalization/__tests__/scenarios/discoveryMerge.scenario.test.ts::a correction the customer made survives the re-run, and rows from the re-run are still added | — |
+| PM-12-21 | Individual Asset Application | Implemented and connected | Behavior-tested | import | src/shared/personalization/__tests__/DiscoveredAssets.test.tsx::imports selected logo assets into logos; src/shared/personalization/__tests__/DiscoveredAssets.test.tsx::imports selected person assets into identities | — |
+| PM-12-22 | Advanced Scene Assignments | Partially implemented | Unverified | applyDefaults | src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame | Scenes are set through the layer and slot placement the plan fills; there is no per-scene assignment editor beyond the existing layer controls. |
+| PM-12-23 | Discovery Refresh | Implemented and connected | Behavior-tested | again, refresh | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::reads a saved business again when asked, in this page | Refresh is tested for saved businesses; the single-business Refresh button is covered by the found-card render test only. |
+| PM-12-24 | Live Discovery Progress | Implemented and connected | Behavior-tested | pages scanned, discoveryPagesCrawled | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::offers Cancel with the pages scanned only while a non-quick run is going | — |
+| PM-12-25 | Partial Result Review | Partially implemented | Unverified | profile | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::shows the sourced profile for review | The worker returns partial results and checkpoint flags with the job status; the modal does not yet show them while a run is in progress. |
+| PM-12-26 | Discovery Cancellation | Implemented and connected | Behavior-tested | cancelDiscovery, Cancel | src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::offers Cancel with the pages scanned only while a non-quick run is going | — |
+| PM-12-27 | Discovery Recovery | Implemented and connected | Unverified | restart, resume | src/shared/personalization/../../server/__tests__/discoveryStatusResume.test.ts::ends the job with an error once the allowed restarts are used up, instead of reporting it as running | Recovery is the status route restarting an interrupted job (twice at most); it needs the redeployed worker to run live. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only. |
+| PM-12-28 | Discovery Retry | Implemented and connected | Behavior-tested | bulk-retry | src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::shows a per-business failure and offers Retry failed | Retry is built for the bulk list; a single failed discovery is re-run by searching again. |
+| PM-12-29 | Advanced Demo Video Picker | Implemented and connected | Behavior-tested | previewVideo, setViewMode | src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::a video chosen in Simple Mode is still the chosen video in Advanced Mode, and back | — |
+| PM-12-30 | Video Template Search | Implemented and connected | Behavior-tested | Search demos | src/shared/personalization/guided/__tests__/stepChooseVideoDemos.test.tsx::narrows the set with the search box | — |
+| PM-12-31 | Video Category Filtering | Implemented and connected | Behavior-tested | categor, niche | src/shared/personalization/guided/__tests__/stepChooseVideoDemos.test.tsx::renders the niche categories that hold demos, with accurate counts | — |
+| PM-12-32 | Shared Video Selection | Implemented and connected | Behavior-tested | previewVideo, clientForm | src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::a video chosen in Simple Mode is still the chosen video in Advanced Mode, and back; src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::choosing another video in Advanced Mode is what Simple Mode shows afterwards; src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::what the customer typed survives changing mode and changing the video | — |
 
 ## 13. Bulk Personalization and Campaign Automation
 

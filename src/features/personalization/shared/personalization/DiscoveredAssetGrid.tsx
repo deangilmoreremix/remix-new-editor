@@ -16,6 +16,8 @@ import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { C } from './guided/tokens'
 import { BeforeAfterSlider, CHECKERBOARD } from './BeforeAfterSlider'
 import type { AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
+import { AssetFilterBar } from './guided/AssetFilterBar'
+import { NO_ASSET_FILTER, filterAssets, type AssetFilter } from './assetFilters'
 
 const EDIT_WITH_AI = 'Edit with AI'
 const REMOVE_BG = 'Remove BG'
@@ -888,6 +890,7 @@ export function DiscoveredAssetGrid({
   cropLabel,
   pageSize,
   variant = 'default',
+  filterable = false,
 }: {
   assets: DiscoveredAsset[]
   onToggle: (id: string) => void
@@ -915,6 +918,8 @@ export function DiscoveredAssetGrid({
   pageSize?: number
   /** 'simple' is the guided card's calmer presentation; 'default' (Advanced Editing) is unchanged. */
   variant?: 'default' | 'simple'
+  /** Advanced Mode: show the filter bar (kind, quality, shape, size, recommended, see-through) above the pictures. Off by default, so no other mount changes. */
+  filterable?: boolean
 }) {
   const simple = variant === 'simple'
   const [shownPerCategory, setShownPerCategory] = useState<Record<string, number>>({})
@@ -927,7 +932,10 @@ export function DiscoveredAssetGrid({
   const removedCount = assets.filter((a) => a.rejected).length
   // The viewer steps through the assets in the order the grid shows them.
   const orderedCategories: readonly DiscoveredAssetCategory[] = simple ? SIMPLE_GROUPS.flatMap((g) => g.categories) : DISCOVERED_ASSET_CATEGORIES
-  const visible = orderedCategories.flatMap((cat) => assets.filter((a) => a.category === cat && !a.rejected))
+  const [filter, setFilter] = useState<AssetFilter>(NO_ASSET_FILTER)
+  // The filter only hides pictures from the list; the bulk actions and the removed count still see every picture.
+  const listed = filterable && !simple ? filterAssets(assets, filter) : assets
+  const visible = orderedCategories.flatMap((cat) => listed.filter((a) => a.category === cat && !a.rejected))
 
   const startDrag = (asset: DiscoveredAsset, e: DragEvent) => {
     // The grid's own zones read the asset id; a caller's handler adds its payload.
@@ -1026,6 +1034,8 @@ export function DiscoveredAssetGrid({
       )}
       {cutout && assets.length > 0 && (simple ? <SimpleBackgroundTools assets={assets} cutout={cutout} /> : <BackgroundRemovalBar assets={assets} cutout={cutout} />)}
 
+      {filterable && !simple && <AssetFilterBar assets={assets} order={DISCOVERED_ASSET_CATEGORIES} value={filter} onChange={setFilter} shown={visible.length} />}
+
       {simple
         ? SIMPLE_GROUPS.map((group) => {
             const items = group.categories.flatMap((cat) => assets.filter((a) => a.category === cat && !a.rejected))
@@ -1043,7 +1053,7 @@ export function DiscoveredAssetGrid({
             )
           })
         : DISCOVERED_ASSET_CATEGORIES.map((cat) => {
-            const items = assets.filter((a) => a.category === cat && !a.rejected)
+            const items = listed.filter((a) => a.category === cat && !a.rejected)
             if (items.length === 0) return null
             const catLabel = cat.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
             return (

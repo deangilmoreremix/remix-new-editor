@@ -8042,18 +8042,24 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/StockMediaPicker.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple Mode step 1, Find your business",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::shows the sourced profile for review",
+        "src/shared/personalization/__tests__/foundContent.test.tsx::shows only the tabs that have content, with counts, and opens on Photos"
+      ],
+      "entryPoint": [
+        "business-profile-panel",
+        "tabs"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-02",
@@ -8067,18 +8073,22 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/StockMediaPicker.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple Mode step 2, Your video",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::lists matching videos for a known business, each with a reason, and does not pick any by itself"
+      ],
+      "entryPoint": [
+        "recommended"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-03",
@@ -8092,18 +8102,22 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/discoveryContent.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple Mode step 3, Personalize",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "applyDefaults"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-04",
@@ -8117,18 +8131,23 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/supabaseProjectPersistence.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Simple Mode step 4, Preview and approve",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/readinessChecklist.test.tsx::shows what is missing, flags the tab, and explains the disabled button"
+      ],
+      "entryPoint": [
+        "disabled",
+        "missing"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The step lists what is missing and blocks approval; the rendered personalized preview of an applied plan has not been compared in a browser.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-05",
@@ -8145,15 +8164,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::reads the business from the crawl: its services, offer, guarantee, rating, brand and photos, each with where it came from",
+        "src/shared/personalization/__tests__/scenarios/discoveryMerge.scenario.test.ts::products first, then services for the same site (www and bare): both are kept"
+      ],
+      "entryPoint": [
+        "services"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-06",
@@ -8170,15 +8194,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::offers the products to choose from, in the order the site lists them",
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::choosing one product puts that product, its name and its photo on the video, and no other product"
+      ],
+      "entryPoint": [
+        "products"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-07",
@@ -8195,15 +8224,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "services"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-08",
@@ -8220,15 +8253,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/assetKinds.scenario.test.tsx::proposes the large transparent logo first and keeps a white-on-dark logo as an alternative, not the default"
+      ],
+      "entryPoint": [
+        "rankLogos"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-09",
@@ -8245,15 +8282,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "fonts",
+        "colors"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-10",
@@ -8270,15 +8312,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoRecommended.test.tsx::lists matching videos for a known business, each with a reason, and does not pick any by itself"
+      ],
+      "entryPoint": [
+        "recommended"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-11",
@@ -8295,15 +8341,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame",
+        "src/shared/personalization/__tests__/scenarios/ecommerce.scenario.test.ts::two products fill two photo slots in the order chosen, each with its own photo"
+      ],
+      "entryPoint": [
+        "imported",
+        "photo"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-12",
@@ -8320,15 +8372,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::applies exactly the ticked rows, with a chosen alternative in place of the suggestion",
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "onApply",
+        "applyDefaults"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-13",
@@ -8345,15 +8403,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::ticks only ready, sourced rows by default; conflicts, info and not-found rows cannot be applied by accident"
+      ],
+      "entryPoint": [
+        "checked",
+        "plan"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-14",
@@ -8370,15 +8433,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/readinessChecklist.test.tsx::blocks on a missing business name and on missing likeness consent",
+        "src/shared/personalization/__tests__/foundContent.test.tsx::says plainly what was not published, and offers the export"
+      ],
+      "entryPoint": [
+        "client.businessName",
+        "discovery-completeness"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-15",
@@ -8395,15 +8464,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::what the customer already chose is kept: a typed offer and call to action are not replaced by default",
+        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::applies exactly the ticked rows, with a chosen alternative in place of the suggestion"
+      ],
+      "entryPoint": [
+        "offer"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-11-16",
@@ -8420,15 +8494,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/businessPreview.test.ts::uses only this business's own photos, in slot order",
+        "src/shared/personalization/__tests__/businessPreview.test.ts::takes text only from the plan, falling back to the name"
+      ],
+      "entryPoint": [
+        "clientFormForBusiness",
+        "slot"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Photos and text are prepared per business from its own plan; the rendered preview itself has not been compared in a browser.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-01",
@@ -8442,18 +8522,23 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/roleSuggestions.ts"
       ],
-      "uiLocation": null,
+      "uiLocation": "Advanced Editing, Find business assets",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-02",
@@ -8470,15 +8555,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::states limits for deep and complete, and no number for quick"
+      ],
+      "entryPoint": [
+        "quick"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-03",
@@ -8495,15 +8584,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::lets a signed-in user pick Deep and choose it through the shared provider setter"
+      ],
+      "entryPoint": [
+        "deep"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-04",
@@ -8520,15 +8613,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::renders the hint for the selected depth"
+      ],
+      "entryPoint": [
+        "hint"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-05",
@@ -8545,15 +8642,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them",
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::says everything is searched when nothing is chosen"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-selection-summary"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-06",
@@ -8570,15 +8673,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::states limits for deep and complete, and no number for quick"
+      ],
+      "entryPoint": [
+        "limit",
+        "depth"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Depth is the three levels; there is no free numeric link-depth control by design.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-07",
@@ -8595,15 +8703,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::keeps a typed limit inside what the depth allows, and treats empty or unusable input as the default"
+      ],
+      "entryPoint": [
+        "clampPageLimit"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-08",
@@ -8620,15 +8732,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::keeps the typed number inside 6-200 and treats empty or unusable input as the default",
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::shows the field only for deep or complete, and reports what was typed"
+      ],
+      "entryPoint": [
+        "6",
+        "200",
+        "onChange",
+        "discovery-max-assets"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The count is a ceiling the server clamps to 6 to 200; it is applied by the worker, which is not live yet.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-09",
@@ -8645,15 +8765,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-10",
@@ -8670,15 +8795,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-11",
@@ -8695,15 +8825,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-12",
@@ -8720,15 +8855,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-13",
@@ -8745,15 +8885,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-14",
@@ -8770,15 +8915,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-15",
@@ -8795,15 +8945,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-16",
@@ -8820,15 +8975,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/discoveryDepthControl.test.tsx::lists the twelve content types, only for deep/complete, and toggles them"
+      ],
+      "entryPoint": [
+        "onCategoriesChange",
+        "discovery-categories"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Chosen kinds narrow what the worker reads (worker tests cover the selection); a live run on a real site has not been done.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-17",
@@ -8842,18 +9002,24 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/BusinessProfilePanel.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Advanced Editing, discovered pictures",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/assetFilters.test.tsx::a kind keeps only that kind, and several kinds add up",
+        "src/shared/personalization/__tests__/assetFilters.test.tsx::choosing a kind lists only that kind, says how many of the total are shown, and Clear brings everything back"
+      ],
+      "entryPoint": [
+        "categories",
+        "asset-filter"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-18",
@@ -8870,15 +9036,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/foundContent.test.tsx::offers each fact with its source and a Use button that applies exactly that fact"
+      ],
+      "entryPoint": [
+        "Found on"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-19",
@@ -8895,15 +9065,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/foundContent.test.tsx::tells the person when the website may be a different business, and stays quiet when it cannot tell",
+        "src/shared/personalization/__tests__/PersonalizationPlanPanel.test.tsx::asks for permission before a customer’s words can be applied, and reports the confirmation"
+      ],
+      "entryPoint": [
+        "different",
+        "permission",
+        "confirm"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Review is by source, a different-business warning and permission prompts; there is no numeric confidence score shown.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-20",
@@ -8920,15 +9097,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/foundContent.test.tsx::lets the customer correct a found fact by hand and saves it against the website\\u2019s own wording",
+        "src/shared/personalization/__tests__/scenarios/discoveryMerge.scenario.test.ts::a correction the customer made survives the re-run, and rows from the re-run are still added"
+      ],
+      "entryPoint": [
+        "edit",
+        "correct"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-21",
@@ -8945,15 +9128,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/DiscoveredAssets.test.tsx::imports selected logo assets into logos",
+        "src/shared/personalization/__tests__/DiscoveredAssets.test.tsx::imports selected person assets into identities"
+      ],
+      "entryPoint": [
+        "import"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-22",
@@ -8970,14 +9158,18 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/localService.scenario.test.ts::applying the ticked suggestions fills the business, text, links, colours, fonts, logo, service photos and opening frame"
+      ],
+      "entryPoint": [
+        "applyDefaults"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "Scenes are set through the layer and slot placement the plan fills; there is no per-scene assignment editor beyond the existing layer controls.",
       "lastVerifiedCommit": null
     },
     {
@@ -8995,15 +9187,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::reads a saved business again when asked, in this page"
+      ],
+      "entryPoint": [
+        "again",
+        "refresh"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Refresh is tested for saved businesses; the single-business Refresh button is covered by the found-card render test only.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-24",
@@ -9020,15 +9217,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::offers Cancel with the pages scanned only while a non-quick run is going"
+      ],
+      "entryPoint": [
+        "pages scanned",
+        "discoveryPagesCrawled"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-25",
@@ -9045,14 +9247,18 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::shows the sourced profile for review"
+      ],
+      "entryPoint": [
+        "profile"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The worker returns partial results and checkpoint flags with the job status; the modal does not yet show them while a run is in progress.",
       "lastVerifiedCommit": null
     },
     {
@@ -9070,15 +9276,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepFindBusinessDeep.test.tsx::offers Cancel with the pages scanned only while a non-quick run is going"
+      ],
+      "entryPoint": [
+        "cancelDiscovery",
+        "Cancel"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-27",
@@ -9095,15 +9306,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/../../server/__tests__/discoveryStatusResume.test.ts::ends the job with an error once the allowed restarts are used up, instead of reporting it as running"
+      ],
+      "entryPoint": [
+        "restart",
+        "resume"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Recovery is the status route restarting an interrupted job (twice at most); it needs the redeployed worker to run live. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-12-28",
@@ -9120,15 +9335,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/BulkDiscoveryPanel.test.tsx::shows a per-business failure and offers Retry failed"
+      ],
+      "entryPoint": [
+        "bulk-retry"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Retry is built for the bulk list; a single failed discovery is re-run by searching again.",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-29",
@@ -9142,18 +9361,23 @@
       "rneSources": [
         "src/features/personalization/shared/personalization/PersonalizationModal.tsx"
       ],
-      "uiLocation": null,
+      "uiLocation": "Advanced Editing, Source video",
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::a video chosen in Simple Mode is still the chosen video in Advanced Mode, and back"
+      ],
+      "entryPoint": [
+        "previewVideo",
+        "setViewMode"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-30",
@@ -9170,15 +9394,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoDemos.test.tsx::narrows the set with the search box"
+      ],
+      "entryPoint": [
+        "Search demos"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-31",
@@ -9195,15 +9423,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/guided/__tests__/stepChooseVideoDemos.test.tsx::renders the niche categories that hold demos, with accurate counts"
+      ],
+      "entryPoint": [
+        "categor",
+        "niche"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-12-32",
@@ -9220,15 +9453,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::a video chosen in Simple Mode is still the chosen video in Advanced Mode, and back",
+        "src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::choosing another video in Advanced Mode is what Simple Mode shows afterwards",
+        "src/shared/personalization/__tests__/scenarios/modeSwitch.scenario.test.tsx::what the customer typed survives changing mode and changing the video"
+      ],
+      "entryPoint": [
+        "previewVideo",
+        "clientForm"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "23d0d1f06cc34565a6f5202d5085f54376409f60"
     },
     {
       "id": "PM-13-01",

@@ -72,7 +72,7 @@ describe('Scenario D: the business\'s own words reach the spoken line', () => {
 
   it('the suggested spoken lines are made only of published facts', () => {
     const { found } = spoken(plumber)
-    const { scripts } = suggestSpeechScripts({ business: found.profile.name!, item: found.profile.services![0].name, offer: found.profile.offers![0].text, location: found.profile.locations![0].city ?? undefined })
+    const { scripts } = suggestSpeechScripts({ business: found.profile.name!, item: found.profile.services![0].name ?? undefined, offer: found.profile.offers![0].text ?? undefined, location: found.profile.locations![0].city ?? undefined })
     expect(scripts.length).toBeGreaterThan(0)
     expect(scripts.map((x) => x.text).join(' ')).toContain('Riverside Plumbing')
     for (const x of scripts) expect(x.text).not.toContain('{{')

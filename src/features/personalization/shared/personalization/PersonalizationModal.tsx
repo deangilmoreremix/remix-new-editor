@@ -4934,6 +4934,7 @@ function ConfigurationView(props: any) {
           )}
 
           <DiscoveredAssetGrid
+            filterable
             assets={discoveredAssets}
             onToggle={toggleDiscoveredAssetSelection}
             onRemove={rejectDiscoveredAsset}
