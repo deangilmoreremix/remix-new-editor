@@ -76,6 +76,7 @@
     "audit:timeline-help": "node scripts/audit-timeline-help.mjs --write --check",
     "check:docs": "node scripts/generate-studio-docs.mjs --check",
     "check:font-export": "node scripts/check-font-export.mjs",
+    "check:image-prep": "node scripts/check-image-prep.mjs",
     "capture:videos": "playwright test --config=playwright.guide-videos.config.js --trace off --output=node_modules/.cache/guide-video-capture",
     "capture:timeline-demo": "playwright test --config=playwright.timeline-demo.config.js",
     "cut:timeline-demo": "node scripts/timeline-demo/cut-clips.mjs",

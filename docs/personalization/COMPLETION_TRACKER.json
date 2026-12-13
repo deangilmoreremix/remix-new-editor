@@ -11646,15 +11646,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/backgroundRemoval.test.tsx::removes the background of every found asset, best first, one at a time, keeping the original"
+      ],
+      "entryPoint": [
+        "remove_background",
+        "bg0",
+        "bgRemoval"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The BG0 model itself is a ~192 MB download the visitor accepts first; the tests drive the queue with a stand-in model, so the real cut-out quality has not been measured here.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-02",
@@ -11673,15 +11679,24 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/backgroundRemoval.test.tsx::leaves an already-transparent image alone",
+        "src/shared/personalization/__tests__/imagePrep.test.ts::keeps see-through pixels only in a format that can hold them, and refuses an output that lost them"
+      ],
+      "entryPoint": [
+        "hasTransparency",
+        "bgRemoval",
+        "assertAlphaPreserved"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-03",
@@ -11698,15 +11713,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/cropAsset.test.ts::keeps the transparent edges of a cutout by saving it as PNG",
+        "src/shared/personalization/__tests__/imageFit.test.ts::crops a wide photo to a square, centred"
+      ],
+      "entryPoint": [
+        "cropAssetToAspect",
+        "planCrop"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-04",
@@ -11723,15 +11746,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/normalizeImage.test.ts::scales a large photo down to the maximum dimension"
+      ],
+      "entryPoint": [
+        "normalizeImageDataUrl"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-05",
@@ -11748,15 +11777,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imagePrep.test.ts::plans compression from the best quality at full size down to smaller sizes, never above the cap"
+      ],
+      "entryPoint": [
+        "compressionSteps"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal. compressImage is available to the app; the Simple-mode screens do not call it yet, only the crop path saves smaller JPEGs.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-06",
@@ -11773,15 +11808,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/normalizeImage.test.ts::re-encodes an SVG logo as PNG",
+        "src/shared/personalization/__tests__/imagePrep.test.ts::reads a data URL’s format and file size without decoding it"
+      ],
+      "entryPoint": [
+        "normalizeImageDataUrl",
+        "dataUrlMime"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-07",
@@ -11798,15 +11841,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imagePrep.test.ts::keeps see-through pixels only in a format that can hold them, and refuses an output that lost them"
+      ],
+      "entryPoint": [
+        "assertAlphaPreserved",
+        "getAlphaPreservingMimeType"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-08",
@@ -11823,15 +11873,23 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imageFit.test.ts::reads ratios in the usual spellings",
+        "src/shared/personalization/__tests__/imagePrep.test.ts::names the shape of a photo, treating almost-square as square"
+      ],
+      "entryPoint": [
+        "parseAspect",
+        "shapeOf"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-09",
@@ -11848,15 +11906,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imagePrep.test.ts::rates a photo for video by its smaller side"
+      ],
+      "entryPoint": [
+        "qualityTier"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-10",
@@ -11873,15 +11937,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imageSimilarity.test.ts::marks an exact copy and points it at the first photo"
+      ],
+      "entryPoint": [
+        "findSimilar"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-11",
@@ -11898,15 +11968,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/imageSimilarity.test.ts::marks a resized or recompressed copy as similar, not exact"
+      ],
+      "entryPoint": [
+        "findSimilar"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/image-prep.json"
+      ],
+      "blocker": "Run in headless Chromium by scripts/check-image-prep.mjs on pixels the script draws; not the live modal.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-12",
@@ -11923,15 +11999,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/fontWidth.test.ts::widens the box by the font’s factor, keeping the same size and anchor",
+        "src/shared/personalization/__tests__/fontWidth.test.ts::keeps one line where the bundled face keeps one line (the bug: one extra wrapped line)"
+      ],
+      "entryPoint": [
+        "layerBoxMetrics",
+        "toBox"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Checked on measured box widths and in the font render check; the app's own export button has not been run here.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-13",
@@ -11948,15 +12030,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "export_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/fontWidth.test.ts::resolves a layer’s font the way it is drawn: own font, else heading for titles, body for the tagline"
+      ],
+      "entryPoint": [
+        "font"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/font-export-check.txt"
+      ],
+      "blocker": "Proved on a canvas drawn with the app's brand-font code, encoded to WebM and decoded with ffmpeg; the full personalization composition and the app's export button have not been run.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-14",
@@ -11973,14 +12061,18 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "partial",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/faceTracking.test.ts::orders faces largest first and picks the largest by default"
+      ],
+      "entryPoint": [
+        "FaceTrackingEngine"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
+      "blocker": "The worker classifies photos from page context with fixed rules, and that is what feeds the Asset Finder. An optional on-device image model that reads the picture itself has NOT been built: no image model is bundled in the repo, and downloading and running one cannot be tested from this sandbox.",
       "lastVerifiedCommit": null
     },
     {
@@ -11998,15 +12090,20 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/faceTracking.test.ts::orders faces largest first and picks the largest by default",
+        "src/shared/personalization/__tests__/faceTracking.test.ts::flags a face that is too small, cut off or turned away, instead of animating it badly"
+      ],
+      "entryPoint": [
+        "FaceTrackingEngine"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "MediaPipe is replaced by a stand-in detector in these tests, so real-face detection has not been run here.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-16",
@@ -12023,15 +12120,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/audioReplacement.test.ts::fit: pads a shorter replacement with silence and truncates a longer one",
+        "src/shared/personalization/__tests__/personalizeSoundtrack.test.ts::replaces both words and leaves every other part of the audio identical"
+      ],
+      "entryPoint": [
+        "renderReplacements",
+        "buildPersonalizedSoundtrack"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Run on generated audio arrays; playing the result in a browser has not been checked here.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-17",
@@ -12048,15 +12151,19 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/webExport.test.ts::classifies codec and container problems as unsupported-codec"
+      ],
+      "entryPoint": [
+        "webExportFailureReason"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "Only the error handling is unit-tested; real encoding is covered for fonts by the export check, not for the whole composition.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-18",
@@ -12073,15 +12180,21 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/backgroundRemovalWorker.test.ts::runs the job in the worker, relays progress and returns its PNG",
+        "src/shared/personalization/__tests__/backgroundRemovalWorker.test.ts::falls back to the main thread when the worker cannot start, and stops using it"
+      ],
+      "entryPoint": [
+        "worker",
+        "Worker"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-15-19",
@@ -12098,15 +12211,22 @@
       "uiLocation": null,
       "scraplingContribution": null,
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "export_verified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
-      "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "behaviorTest": [
+        "src/shared/personalization/__tests__/fontWidth.test.ts::placement boxes match the drawn box"
+      ],
+      "entryPoint": [
+        "placement",
+        "box"
+      ],
+      "runtimeEvidence": [
+        "docs/personalization/evidence/font-export-check.txt"
+      ],
+      "blocker": "Proved for brand fonts on a canvas encoded to WebM, not for the full composition through the app's own export.",
+      "lastVerifiedCommit": "3b4a7d18a0b0d472ab923911f0db9e27ed997467"
     },
     {
       "id": "PM-16-01",
@@ -12119,15 +12239,19 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_adaptive_elements.py::test_found_again_after_redesign_only_with_memory"
+      ],
+      "entryPoint": [
+        "extract_business_profile"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-02",
@@ -12144,15 +12268,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/__tests__/paidFallbackGate.test.ts::calls it only when the caller opts in, the free stages found too little, and a key exists",
+        "src/server/__tests__/discoveryProviders.test.ts::uses static first when API key is provided"
+      ],
+      "entryPoint": [
+        "discoverBusinessAssetsFreeFirst",
+        "providerAttempts",
+        "static"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-03",
@@ -12169,15 +12299,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_website_discovery.py::test_business_details_come_from_json_ld_with_the_method_recorded"
+      ],
+      "entryPoint": [
+        "extract",
+        "json_ld",
+        "crawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-04",
@@ -12194,15 +12330,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_resume_progress_render.py::test_js_shell_is_rendered_only_when_enabled"
+      ],
+      "entryPoint": [
+        "render",
+        "crawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-05",
@@ -12219,15 +12360,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_adaptive_store.py::test_hours_remembered_then_found_after_redesign",
+        "services/scrapling-worker/tests/test_adaptive_store.py::test_a_wrong_relocation_is_never_accepted"
+      ],
+      "entryPoint": [
+        "Selector",
+        "store"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-06",
@@ -12244,15 +12391,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_website_discovery.py::test_pages_that_describe_the_business_are_read_before_the_rest"
+      ],
+      "entryPoint": [
+        "score",
+        "link",
+        "crawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-07",
@@ -12269,15 +12422,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_website_discovery.py::test_json_ld_is_read_from_graphs_lists_and_nested_nodes_and_bad_blocks_are_skipped"
+      ],
+      "entryPoint": [
+        "json_ld",
+        "extract"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-08",
@@ -12294,15 +12452,19 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_security.py::test_crawler_fingerprint_dedup"
+      ],
+      "entryPoint": [
+        "fingerprint"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-09",
@@ -12319,15 +12481,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_resume_progress_render.py::test_durable_save_upserts_a_row_keyed_by_job_id",
+        "src/server/__tests__/../../shared/personalization/__tests__/bulkDiscovery.test.ts::reuses a fresh saved profile and refreshes a stale one or on request"
+      ],
+      "entryPoint": [
+        "durable_checkpoint",
+        "_write",
+        "planBulk"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The worker keeps its checkpoint rows in Supabase and the browser keeps saved profiles; the Supabase table was applied but a real write from the deployed worker has not been observed. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-10",
@@ -12344,15 +12512,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_shared_crawl.py::test_a_second_request_for_the_same_site_shares_the_running_crawl"
+      ],
+      "entryPoint": [
+        "share",
+        "crawl",
+        "job"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-11",
@@ -12369,15 +12543,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_shared_crawl.py::test_concurrent_requests_cannot_exceed_the_cap_or_duplicate_a_crawl",
+        "services/scrapling-worker/tests/test_website_discovery.py::test_two_addresses_that_return_the_same_page_are_read_once"
+      ],
+      "entryPoint": [
+        "crawl",
+        "job",
+        "page"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-12",
@@ -12394,15 +12575,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_crawl_integration.py::test_429_backs_off_once_and_slows_the_rest"
+      ],
+      "entryPoint": [
+        "429",
+        "sleep",
+        "crawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-13",
@@ -12419,15 +12606,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_robots.py::test_star_group_longest_match_allow_wins_ties_wildcards_and_delay",
+        "services/scrapling-worker/tests/test_crawl_integration.py::test_429_backs_off_once_and_slows_the_rest"
+      ],
+      "entryPoint": [
+        "delay",
+        "sleep",
+        "429"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-14",
@@ -12444,15 +12638,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_concurrency_gate.py::test_a_fourth_job_is_refused_with_retry_after"
+      ],
+      "entryPoint": [
+        "503",
+        "job"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-15",
@@ -12469,15 +12668,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_shared_crawl.py::test_status_through_the_shared_id_shows_the_real_progress_and_result"
+      ],
+      "entryPoint": [
+        "status",
+        "job",
+        "crawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-16",
@@ -12494,15 +12699,19 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_resume_progress_render.py::test_progress_is_reported_while_crawling"
+      ],
+      "entryPoint": [
+        "progress"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-17",
@@ -12519,15 +12728,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_job_limits.py::test_timeout_stops_the_crawl_and_keeps_partial"
+      ],
+      "entryPoint": [
+        "partial",
+        "timeout",
+        "crawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-18",
@@ -12544,15 +12759,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_checkpoint_pages.py::test_checkpoint_carries_the_pages_and_resume_keeps_them"
+      ],
+      "entryPoint": [
+        "checkpoint",
+        "resume"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-19",
@@ -12569,15 +12789,23 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_resume_progress_render.py::test_resume_skips_visited_pages_and_keeps_counts_and_assets",
+        "services/scrapling-worker/tests/test_shared_crawl.py::test_after_a_restart_the_shared_request_is_interrupted_not_missing_and_resumes_the_owners_checkpoint"
+      ],
+      "entryPoint": [
+        "_continue_crawl",
+        "_visited",
+        "resume",
+        "checkpoint"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-20",
@@ -12594,15 +12822,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_review_fixes.py::test_cancel_before_start_is_not_overwritten",
+        "services/scrapling-worker/tests/test_shared_crawl.py::test_cancelling_a_shared_request_does_not_stop_the_crawl_doing_the_work"
+      ],
+      "entryPoint": [
+        "cancel"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-21",
@@ -12619,15 +12852,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_job_limits.py::test_timeout_stops_the_crawl_and_keeps_partial",
+        "services/scrapling-worker/tests/test_job_limits.py::test_max_job_seconds_reads_env_with_a_floor"
+      ],
+      "entryPoint": [
+        "timeout",
+        "max_job_seconds"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-22",
@@ -12644,15 +12883,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/__tests__/../../shared/personalization/__tests__/bulkDiscovery.test.ts::retryFailed re-runs only failed/cancelled businesses",
+        "services/scrapling-worker/tests/test_checkpoint_pages.py::test_a_visited_page_whose_content_was_not_kept_is_fetched_again"
+      ],
+      "entryPoint": [
+        "retryFailed",
+        "_restore_pages",
+        "_visited"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-23",
@@ -12669,15 +12914,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_security.py::test_block_check_still_catches_challenge_and_error_pages"
+      ],
+      "entryPoint": [
+        "block",
+        "captcha"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-24",
@@ -12694,15 +12944,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_robots.py::test_status_semantics_fail_closed",
+        "services/scrapling-worker/tests/test_robots.py::test_specific_agent_group_wins_over_star"
+      ],
+      "entryPoint": [
+        "robots",
+        "allowed",
+        "parse"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-25",
@@ -12719,15 +12976,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_security.py::test_is_captcha_or_block"
+      ],
+      "entryPoint": [
+        "captcha",
+        "block"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-26",
@@ -12744,15 +13006,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_security.py::test_validate_url_rejects_private_ip",
+        "services/scrapling-worker/tests/test_review_fixes.py::test_request_rejects_unknown_depth_and_categories"
+      ],
+      "entryPoint": [
+        "validate_url",
+        "DiscoverAssetsRequest",
+        "ValidationError"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-27",
@@ -12769,15 +13038,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_pinned_connection.py::test_the_request_goes_to_the_checked_address_even_if_dns_changes_afterwards",
+        "services/scrapling-worker/tests/test_security.py::test_ipv6_unspecified_and_discard_are_rejected"
+      ],
+      "entryPoint": [
+        "getaddrinfo",
+        "validate",
+        "private"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-28",
@@ -12794,15 +13070,23 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_fetch_redirects.py::test_redirect_to_metadata_address_is_never_requested",
+        "services/scrapling-worker/tests/test_pinned_connection.py::test_each_redirect_hop_is_looked_up_and_pinned_on_its_own"
+      ],
+      "entryPoint": [
+        "redirect",
+        "getaddrinfo",
+        "validate_url_pinned",
+        "_fetch_sync"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-29",
@@ -12819,15 +13103,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_render_guard.py::test_every_request_is_checked_again_and_connects_to_the_address_it_was_checked_for"
+      ],
+      "entryPoint": [
+        "guard",
+        "private"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-30",
@@ -12844,15 +13133,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/__tests__/discoveryProviders.test.ts::falls back to browser/Firecrawl when static fails and fallbacks enabled",
+        "src/server/__tests__/discoverAssets.test.ts::invokes browser fallback when static discovery is insufficient"
+      ],
+      "entryPoint": [
+        "discover",
+        "fallback",
+        "static"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-31",
@@ -12869,15 +13164,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/__tests__/paidFallbackGate.test.ts::does not call the paid scraper by default, even with a key in the environment and a site that gave nothing",
+        "src/server/__tests__/paidFallbackGate.test.ts::does not call it for a truthy value that is not exactly true"
+      ],
+      "entryPoint": [
+        "allowPaidFallback",
+        "discoverBusinessAssetsFreeFirst",
+        "firecrawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-32",
@@ -12894,15 +13195,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_build_info.py::test_openapi_lists_the_current_routes",
+        "src/server/__tests__/discoveryStatusResume.test.ts::forwards the path restrictions it was first asked for"
+      ],
+      "entryPoint": [
+        "openapi",
+        "routes",
+        "Beam",
+        "beam"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service. remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-33",
@@ -12919,14 +13227,19 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_build_info.py::test_health_reports_version_and_features"
+      ],
+      "entryPoint": [
+        "health",
+        "version"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
+      "blocker": "beam_app.py sets keep_warm_seconds=10 so the worker stops soon after its last request, but that only shows on the live deployment; nothing here measures idle cost.",
       "lastVerifiedCommit": null
     },
     {
@@ -12944,15 +13257,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/__tests__/discoverAssetsAuth.test.ts::refuses the 11th discovery in a minute from one account with 429 and Retry-After, and leaves other accounts alone",
+        "services/scrapling-worker/tests/test_concurrency_gate.py::test_a_fourth_job_is_refused_with_retry_after"
+      ],
+      "entryPoint": [
+        "429",
+        "Retry-After",
+        "503"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-35",
@@ -12969,15 +13288,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_compute_budget.py::test_new_crawls_are_refused_once_the_budget_is_used"
+      ],
+      "entryPoint": [
+        "budget",
+        "refuse",
+        "crawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-36",
@@ -12994,15 +13319,20 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_compute_budget.py::test_usage_needs_the_token_and_reports_the_budget"
+      ],
+      "entryPoint": [
+        "usage",
+        "budget"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-37",
@@ -13019,15 +13349,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
-      "verification": "unverified",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
+      "verification": "behavior_tested",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_build_info.py::test_health_reports_version_and_features",
+        "services/scrapling-worker/tests/test_build_info.py::test_build_sha_comes_from_the_deploy"
+      ],
+      "entryPoint": [
+        "version",
+        "health",
+        "sha"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
-      "lastVerifiedCommit": null
+      "blocker": "The live Beam worker is still the old build, so this is proven against the code and its tests, not against the live service.",
+      "lastVerifiedCommit": "8873147c2be89a30bedc5a98ef5ce4763f70bcef"
     },
     {
       "id": "PM-16-38",
@@ -13040,14 +13377,19 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "services/scrapling-worker/tests/test_build_info.py::test_openapi_lists_the_current_routes"
+      ],
+      "entryPoint": [
+        "openapi",
+        "routes"
+      ],
       "runtimeEvidence": [],
-      "blocker": "Needs the redeployed worker and live runs; not verifiable in this sandbox.",
+      "blocker": "Both repos hold identical worker folders (compared file by file) and call one Beam address, but no automated test compares the two folders, and the live worker is still the old build.",
       "lastVerifiedCommit": null
     },
     {
@@ -13065,15 +13407,21 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/__tests__/discoverAssets.test.ts::discovers assets without requiring OpenAI key",
+        "src/server/__tests__/paidFallbackGate.test.ts::does not call the paid scraper by default, even with a key in the environment and a site that gave nothing"
+      ],
+      "entryPoint": [
+        "discover",
+        "OpenAI",
+        "firecrawl"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     },
     {
       "id": "PM-16-40",
@@ -13090,15 +13438,22 @@
       "uiLocation": null,
       "scraplingContribution": "Scrapling worker",
       "freeApis": [],
-      "engineReused": null,
-      "implementation": "needs_review",
+      "engineReused": "Existing Personalization Modal",
+      "implementation": "implemented_connected",
       "verification": "unverified",
       "acceptanceCriteria": null,
-      "behaviorTest": [],
-      "entryPoint": [],
+      "behaviorTest": [
+        "src/server/__tests__/discoverAssets.test.ts::discovers assets without requiring OpenAI key",
+        "src/server/__tests__/discoverAssets.test.ts::classifyImage uses heuristicFallback when no explicit API key is provided"
+      ],
+      "entryPoint": [
+        "discover",
+        "OpenAI",
+        "classifyImage",
+        "heuristic"
+      ],
       "runtimeEvidence": [],
-      "blocker": null,
-      "lastVerifiedCommit": null
+      "blocker": "remix-new-editor has a different version of this panel, so the OpenHiggsBolt test that proves this row does not run here; verified in OpenHiggsBolt only."
     }
   ]
 }
