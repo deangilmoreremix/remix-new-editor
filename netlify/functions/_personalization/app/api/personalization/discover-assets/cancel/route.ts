@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from '../../../../../shims/next-server'
 import { auth } from '../../../../../shims/clerk-server'
-import { updateDiscoveryJob } from '../../../../../src/server/discoveryJobs'
-import { loadJobForCaller } from '../../../../../src/server/discoveryJobAccess'
+import { getDiscoveryJobForUser, updateDiscoveryJob } from '../../../../../src/server/discoveryJobs'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '../../../../../src/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '../../../../../src/server/discoveryJobResponse'
 import { cancelBeamJob } from '../../../../../src/server/discoveryBeamClient'
@@ -30,9 +29,9 @@ export async function POST(req: NextRequest) {
   const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || undefined
   const jobOwnerId = userId || (clientIp ? `anon-${clientIp}` : 'anon')
 
-  let job: Awaited<ReturnType<typeof loadJobForCaller>>
+  let job: Awaited<ReturnType<typeof getDiscoveryJobForUser>>
   try {
-    job = await withDbTimeout(loadJobForCaller(jobId, jobOwnerId))
+    job = await withDbTimeout(getDiscoveryJobForUser(jobId, jobOwnerId))
   } catch (err) {
     if (err instanceof DiscoveryDbTimeoutError) {
       return NextResponse.json({ error: DISCOVERY_BUSY_MESSAGE }, { status: 503, headers: { 'Retry-After': '60' } })
@@ -59,6 +58,6 @@ export async function POST(req: NextRequest) {
     errorMessage: 'Cancelled by the user',
     expectedStatus: job.status as 'queued' | 'running',
   })
-  const current = updated ?? (await loadJobForCaller(job.id, jobOwnerId))
+  const current = updated ?? (await getDiscoveryJobForUser(job.id, jobOwnerId))
   return NextResponse.json(current ? buildDiscoveryJobResponse(current) : { status: 'error', errorCode: 'CANCELLED' })
 }

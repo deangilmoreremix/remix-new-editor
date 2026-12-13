@@ -313,6 +313,8 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   let layoutScope = 'all';
   const effectiveLayout = (s) => T.layoutFor(s, draft.email, who.id);
   const layoutPick = (id) => {
+    // A template look is drawn first, so choosing a layout turns the template look off (one design at a time).
+    if (id && T.thumbSettings(t()).template) { setThumb({ template: '' }); lookSel.value = ''; lockStyles(); }
     if (layoutScope === 'one') draft.email = { ...draft.email, thumbLayouts: { ...(draft.email?.thumbLayouts || {}), [who.id]: id || 'classic' } };
     else setThumb({ layout: id });
     save(); paintControls(); draw();
@@ -328,9 +330,9 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     const next = { ...(draft.email?.thumbLayouts || {}) }; delete next[who.id];
     draft.email = { ...draft.email, thumbLayouts: next }; save(); paintControls(); draw();
   });
-  const classic = el('button', PILL(false), 'Classic design'); classic.type = 'button'; classic.setAttribute('data-thumb-layout', 'classic');
-  classic.addEventListener('click', () => layoutPick(''));
-  layoutBtns.push(['', classic, null]);
+  const classicBtn = el('button', PILL(false), 'Classic design'); classicBtn.type = 'button'; classicBtn.setAttribute('data-thumb-layout', 'classic');
+  classicBtn.addEventListener('click', () => layoutPick(''));
+  layoutBtns.push(['', classicBtn, null]);
   const layoutGroups = el('div', 'flex flex-col gap-3');
   const byGroup = new Map();
   LAYOUTS.forEach((l) => { if (!byGroup.has(l.group)) byGroup.set(l.group, []); byGroup.get(l.group).push(l); });
@@ -484,7 +486,33 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     tabButtons.forEach(([k, b]) => { const on = k === key; b.className = `flex-1 rounded-full px-2 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-primary/[0.12] text-white ring-1 ring-primary/40' : 'text-white/60 hover:text-white'}`; b.setAttribute('aria-selected', String(on)); });
     Object.entries(panes).forEach(([k, pane]) => { pane.hidden = k !== key; });
   }
+  // The look: the classic picture, or one of the 29 templates that need no QR link (src/features/personalization/.../personalized).
+  const lookSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
+  lookSel.setAttribute('aria-label', 'Thumbnail look'); lookSel.setAttribute('data-thumb-look', '');
+  const classic = el('option', 'bg-neutral-900', 'Classic (your video, bubble and banner)'); classic.value = ''; lookSel.appendChild(classic);
+  T.templateBridge().then((B) => {
+    bridge = B;
+    if (gone) return;
+    // the display fonts load once; repaint when they arrive so the preview matches the export
+    if (B.whenTemplateFontsReady) fontsOff = B.whenTemplateFontsReady(() => { if (!gone) draw(); }) || null;
+    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; lookSel.appendChild(o); });
+    lookSel.value = T.thumbSettings(t()).template;
+    draw();
+  }).catch(() => { lookSel.disabled = true; });
+  lookSel.addEventListener('change', () => { setThumb({ template: lookSel.value }); lockStyles(); draw(); });
+  // A/B: a second look; half of the prospects (chosen by a fixed rule from their id) get it, and the Generated videos list compares the two.
+  const abSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
+  abSel.setAttribute('aria-label', 'Compare against another look'); abSel.setAttribute('data-thumb-ab', '');
+  const noAb = el('option', 'bg-neutral-900', 'No comparison'); noAb.value = ''; abSel.appendChild(noAb);
+  T.templateBridge().then((B) => {
+    if (gone) return;
+    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; abSel.appendChild(o); });
+    abSel.value = T.thumbSettings(t()).abTemplate;
+  }).catch(() => { abSel.disabled = true; });
+  abSel.addEventListener('change', () => setThumb({ abTemplate: abSel.value }));
   panes.main.append(
+    section('Look', lookSel, el('p', 'text-[11px] text-white/45', 'Free: drawn in your browser. A template uses your caption, their website, their logo and your video.')),
+    section('Compare two looks (optional)', abSel, el('p', 'text-[11px] text-white/45', 'Each prospect gets one of the two looks. Afterwards the list shows how many opened their page for each, with the sample size. It does not predict results.')),
     durLbl,
     field('Caption', text),
     chips,
@@ -500,7 +528,16 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     section('Thumbnail type', typeRow, el('p', 'text-[11px] text-white/45', 'An animated GIF plays 3 seconds from the moment you picked.')),
     section('Behind your camera bubble', bgRow, changeImg, imageNote, bgHelp, file),
   );
+  // A template look draws its own colours, play button and badge, so these controls are switched off while one is chosen.
+  const styleNote = el('p', 'rounded-lg border border-amber-300/20 bg-amber-300/5 p-2 text-[11px] text-amber-200/90', 'This template look sets its own colours, play-button style and badge colour. Choose the Classic look to edit them. Showing or hiding the play button and timestamp still works.');
+  styleNote.hidden = true;
+  const lockStyles = () => {
+    const on = !!T.thumbSettings(t()).template;
+    [textColor.i, bannerColor.i, playStyle, playColor, playOpacity, durColor, durOpacity].forEach((i) => { i.disabled = on; });
+    styleNote.hidden = !on;
+  };
   panes.styles.append(
+    styleNote,
     section('Text and banner colours', colourRow),
     section('Play button', playRow),
     section('Timestamp badge', durRow),
@@ -508,7 +545,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   panes.layouts.append(
     el('p', 'text-[11px] text-white/55', 'Thirty ready-made designs for the picture. Each one uses only what is real: your presenter, their logo and website picture, a picture of their business you chose, the words you type below and the QR of their own link. A design that is missing something is not drawn; that prospect gets the classic design.'),
     section('A pick applies to', scopeRow, ownReset),
-    section('Design', classic),
+    section('Design', classicBtn),
     layoutGroups,
     section('Words the designs can show', ...layoutInputsEls.map((x) => x[2])),
     layoutStatus,
@@ -545,6 +582,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     const p = s.play;
     playOn.checked = p.show; playStyle.value = p.style; playColor.value = p.color; playOpacity.value = String(p.opacity);
     paintLogo(s.logoMode);
+    lockStyles();
     oneBox.hidden = s.logoMode !== 'one';
     result.hidden = !s.logoUrl;
     if (s.logoUrl) { resultImg.src = s.logoUrl; resultName.textContent = prettyName(foundDomain || domain.value.trim() || 'your logo'); resultDomain.textContent = foundDomain || ''; }
@@ -554,7 +592,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   }
 
   // ---- The live picture: the video plays behind it (a GIF loops its 3 seconds), redrawn on every frame.
-  let video = null; let siteImg = null; let logoImg = null; let shotImg = null; let pictureImg = null; let qrCanvas = null; let loopStart = 0; let gone = false;
+  let bridge = null; let fontsOff = null; let video = null; let siteImg = null; let logoImg = null; let shotImg = null; let pictureImg = null; let qrCanvas = null; let loopStart = 0; let gone = false;
   const layoutData = (s) => T.layoutInputs({ contact: who, settings: s, picture: pictureImg, site: shotImg, qr: qrCanvas });
   // Which layout is chosen, and what each one still needs for the prospect shown.
   function paintLayouts(s) {
@@ -582,6 +620,11 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     removeLogo.hidden = !(s.logo && logoImg);
     paintLayouts(s);
     const progress = s.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
+    if (s.template) {
+      if (bridge) {
+        try { bridge.drawOutreachTemplate(canvas.getContext('2d'), { templateId: s.template, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, width: canvas.width, height: canvas.height, durationSeconds: s.duration.show ? (draft.video?.duration || 0) : 0, showPlay: s.play.show }, progress); return; } catch { /* fall back to the classic look */ }
+      } else { T.templateBridge().then((b) => { bridge = b; draw(); }).catch(() => {}); }
+    }
     T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0, focal: s.focal, layout: effectiveLayout(s), layoutData: effectiveLayout(s) ? layoutData(s) : null, overlay: s.overlay, overlayImages: { logo: logoImg, picture: pictureImg, site: shotImg || siteImg }, resolveText: (x) => T.thumbnailText(x, who, draft.fallbacks || {}) });
   };
   const loadImg = (src, set) => { if (!src) { set(null); draw(); return; } const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { set(img); draw(); }; img.onerror = () => { set(null); draw(); }; img.src = src; };
@@ -619,7 +662,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
       const s = T.thumbSettings(t());
       const still = s.type === 'static';
       const frames = await T.grabFrames(draft.video.url, T.frameTimes(s, draft.video.duration || Infinity), still ? { width: T.THUMB_W, height: T.THUMB_H } : {});
-      const blob = await T.renderThumbnail({ frames, siteUrl: T.thumbBackground(s, websiteFor(who)), logoUrl: T.thumbLogo(s, logoFor(who)), text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), settings: s, seconds: draft.video?.duration || 0 });
+      const blob = await T.renderThumbnail({ frames, siteUrl: T.thumbBackground(s, websiteFor(who)), logoUrl: T.thumbLogo(s, logoFor(who)), text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), settings: s, seconds: draft.video?.duration || 0, contact: who });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `thumbnail-${String(who.firstName || 'prospect').replace(/[^\w-]+/g, '_')}.${still ? 'jpg' : 'gif'}`;
@@ -635,6 +678,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     if (gone) return;
     gone = true;
     editor?.destroy(); editor = null;
+    try { fontsOff?.(); } catch { /* already released */ }
     if (suggestRun) suggestRun.aborted = true;
     document.removeEventListener('keydown', onKey, true);
     releaseFocus?.();

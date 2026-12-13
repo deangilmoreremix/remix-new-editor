@@ -102,14 +102,14 @@ export function MediaHealth({ assets, isPlaying, proxyMode, setProxyMode, update
 
       <div style={S.h}>Preview quality</div>
       <div style={S.row}>
-        <label style={{ fontSize: 11 }}><input type="checkbox" data-testid="adaptive-quality" checked={adaptive} onChange={(e) => setAdaptive(e.target.checked)} /> Adaptive: use proxies when playback drops frames</label>
+        <label style={{ fontSize: 11 }}><input data-help="edit health adaptive" type="checkbox" data-testid="adaptive-quality" checked={adaptive} onChange={(e) => setAdaptive(e.target.checked)} /> Adaptive: use proxies when playback drops frames</label>
         <span style={S.small}>mode: {proxyMode === 'off' ? 'original' : proxyMode === 'on' ? 'proxy' : 'auto'}</span>
       </div>
 
       <div style={S.h}>Media and proxies</div>
       <div style={S.row}>
-        <button data-testid="check-media" style={S.btn} onClick={check}>Check media</button>
-        <button data-testid="relink-missing" style={S.btn} onClick={() => relink()}>Relink missing…</button>
+        <button data-help="edit health check" data-testid="check-media" style={S.btn} onClick={check}>Check media</button>
+        <button data-help="edit health relink all" data-testid="relink-missing" style={S.btn} onClick={() => relink()}>Relink missing…</button>
       </div>
       {assets.filter((a) => a.type !== 'image').map((a) => {
         const st = status[a.id]; const proxying = running.find((j) => j.key === `proxy:${a.id}`);
@@ -117,9 +117,9 @@ export function MediaHealth({ assets, isPlaying, proxyMode, setProxyMode, update
           <div key={a.id} data-testid="media-row" style={{ ...S.row, marginTop: 4, fontSize: 11 }}>
             <span style={{ width: 8, height: 8, borderRadius: 4, background: st === undefined ? '#777' : st ? '#7ed321' : '#ef4444', flex: 'none' }} />
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.name}</span>
-            {st === false && <button style={S.btn} onClick={() => relink(a)}>Relink…</button>}
+            {st === false && <button data-help="edit health relink one" style={S.btn} onClick={() => relink(a)}>Relink…</button>}
             {a.type === 'video' && !proxying && <button style={S.btn} disabled={!!a.proxyRef} onClick={() => makeProxy(a)}>{a.proxyRef ? 'Has proxy' : 'Make proxy'}</button>}
-            {proxying && <button style={S.btn} onClick={() => void window.electronAPI.media.cancelProcessing?.({ assetId: a.id })}>Cancel proxy {Math.round(proxying.progress * 100)}%</button>}
+            {proxying && <button data-help="edit health cancel proxy" style={S.btn} onClick={() => void window.electronAPI.media.cancelProcessing?.({ assetId: a.id })}>Cancel proxy {Math.round(proxying.progress * 100)}%</button>}
           </div>
         );
       })}
@@ -132,7 +132,7 @@ export function MediaHealth({ assets, isPlaying, proxyMode, setProxyMode, update
         </div>
       ))}
       <div style={S.h}>Thumbnail cache</div>
-      <div style={S.row}><span style={S.small}>{cache}</span><button style={S.btn} onClick={() => { void sharedThumbCache().clear().then(() => setMsg('Thumbnail cache cleared.')); }}>Clear</button></div>
+      <div style={S.row}><span style={S.small}>{cache}</span><button data-help="edit health clear cache" style={S.btn} onClick={() => { void sharedThumbCache().clear().then(() => setMsg('Thumbnail cache cleared.')); }}>Clear</button></div>
       {msg && <div data-testid="health-msg" style={{ ...S.small, marginTop: 6 }}>{msg}</div>}
     </div>
   );

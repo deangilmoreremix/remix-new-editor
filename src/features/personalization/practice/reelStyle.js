@@ -89,7 +89,10 @@ export function applyReelStyle(settings, style, ctx) {
   let out = settings;
 
   if (ctx.logoUrl && (style.logo || style.scene || style.transition)) {
-    out = { ...out, layers: [...out.layers, createLayer('logo', { x: 0.08, y: 0.08, scale: 0.13, imageUrl: ctx.logoUrl, ...win(WINDOWS.cornerLogo) })] };
+    // The layout may already carry a logo layer: reuse it for the corner window instead of drawing a second copy.
+    const corner = { x: 0.08, y: 0.08, scale: 0.13, imageUrl: ctx.logoUrl, ...win(WINDOWS.cornerLogo) };
+    const hasLogo = out.layers.some((l) => l.kind === 'logo');
+    out = { ...out, layers: hasLogo ? out.layers.map((l) => (l.kind === 'logo' ? { ...l, ...corner } : l)) : [...out.layers, createLayer('logo', corner)] };
   }
   if (style.image && ctx.photoUrl) {
     const onLeft = !PROMO_ON_LEFT.has(style.promo);

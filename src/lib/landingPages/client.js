@@ -11,6 +11,7 @@ import { safeLeadKind } from './leadPipeline.js';
 import { makeSlug } from '../editor/publish/publishClient.js';
 import { mirrorPublished, refreshPageVideo } from './retargetLink.js';
 import { sanitizeConfig, safeImageUrl } from './templates.js';
+import { notify } from '../notifications/index.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
@@ -70,6 +71,15 @@ export async function updatePage(client, id, patch = {}) {
   // Done here, not in the callers, so the editor's own Save / Publish buttons are covered too.
   if ('published' in patch) await mirrorPublished(client, data, data.published);
   if (row.video_url) await refreshPageVideo(client, data);
+  // Going live is a result the person wants confirmed (and may have started from a button that shows nothing): record it. Only a
+  // publish counts, never a save or an unpublish. The key includes the save time, so publishing again later is a new record.
+  if (patch.published === true && data?.published === true) {
+    try {
+      notify({ type: 'landing.published', category: 'personalization', title: 'Page published', message: 'Your page is live.', awayOnly: true, // the editor (a modal, no route of its own) already shows it
+          // not the page title: it is usually a business name, and push text can appear on a lock screen
+         url: pageUrl(data.id, ''), resourceType: 'landing_page', resourceId: String(data.id), dedupe: `landing.published:${data.id}:${Date.parse(data.updated_at || '') || Date.now()}` });
+    } catch { /* a notification problem never fails a publish */ }
+  }
   return data;
 }
 
@@ -132,6 +142,65 @@ export async function addContacts(client, pageId, contacts, { chunk = 200 } = {}
     stored.push(...(data || []));
   }
   return stored;
+}
+
+/**
+ * Give each contact's personal link its own cover picture. A contact row's `image` is what the page's player shows as its
+ * poster for that link (?c=<id>); the address bar can never supply it. Rows are keyed by the contact's own id, so saving
+ * again replaces the picture. Only the picture is stored (no name, no email), and only for the owner's own page.
+ * A row that cannot be saved is skipped and counted, never fatal. An id that already belongs to a DIFFERENT page is never
+ * written (it is skipped), and a row already on this page keeps its other fields; only its image changes.
+ * @param {Array<{id:string, image:string}>} rows
+ * @returns {Promise<{saved:number, skipped:number}>}
+ */
+export async function setContactPosters(client, pageId, rows, { chunk = 100 } = {}) {
+  const clean = [];
+  let skipped = 0;
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const image = safeImageUrl(r?.image);
+    if (!CONTACT_ID_RE.test(String(r?.id || '')) || !image || !/^https:\/\//i.test(image)) { skipped += 1; continue; }
+    const fields = { image };
+    clean.push({ id: r.id, page_id: pageId, fields });
+  }
+  let saved = 0;
+  const T = 'landing_page_contacts';
+  // Inserts that do nothing when the id already exists, and say which rows really went in.
+  const insertNew = async (rows) => {
+    const r = await client.from(T).upsert(rows, { onConflict: 'id', ignoreDuplicates: true }).select('id');
+    return r.error ? null : (Array.isArray(r.data) ? r.data.length : rows.length);
+  };
+  for (let i = 0; i < clean.length; i += chunk) {
+    // An id is unique across ALL pages. Look the ids up first: a row on another page is skipped, and a row already on
+    // this page keeps its other fields. The writes below cannot overwrite a row that appears after the lookup: new rows
+    // are inserted with "do nothing on conflict", and existing rows are updated only where they still belong to this page.
+    const wanted = clean.slice(i, i + chunk);
+    const found = await client.from(T).select('id, page_id, fields').in('id', wanted.map((r) => r.id));
+    if (found.error) { skipped += wanted.length; continue; } // cannot tell whose they are, so write nothing
+    const have = new Map((found.data || []).map((r) => [r.id, r]));
+    const fresh = [];
+    const mine = [];
+    for (const row of wanted) {
+      const old = have.get(row.id);
+      if (!old) fresh.push(row);
+      else if (old.page_id === pageId) mine.push({ ...row, fields: { ...(old.fields && typeof old.fields === 'object' ? old.fields : {}), ...row.fields } });
+      else skipped += 1;
+    }
+    if (fresh.length) {
+      const n = await insertNew(fresh);
+      if (n !== null) { saved += n; skipped += fresh.length - n; }
+      else {
+        for (const row of fresh) {
+          const one = await insertNew([row]);
+          if (one) saved += 1; else skipped += 1;
+        }
+      }
+    }
+    for (const row of mine) {
+      const u = await client.from(T).update({ fields: row.fields }).eq('id', row.id).eq('page_id', pageId).select('id');
+      if (!u.error && Array.isArray(u.data) && u.data.length) saved += 1; else skipped += 1;
+    }
+  }
+  return { saved, skipped };
 }
 
 export async function listContacts(client, pageId) {

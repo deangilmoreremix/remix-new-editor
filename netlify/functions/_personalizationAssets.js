@@ -650,6 +650,9 @@ export async function discoverBusinessAssetsFreeFirst({
   websiteUrl,
   maxPages = DEFAULT_MAX_PAGES,
   maxImages = DEFAULT_MAX_IMAGES,
+  // Paid scraping is never used unless a caller passes this explicitly. No
+  // caller in this repo does, so discovery here is free-only.
+  allowPaidFallback = false,
 } = {}) {
   const startedAt = Date.now();
   const rootUrl = await sanitizePublicHttpUrl(websiteUrl);
@@ -760,9 +763,10 @@ export async function discoverBusinessAssetsFreeFirst({
     }
   }
 
-  // Paid fallback is deliberately last and opt-in by environment key. Static,
-  // sitemap and rendered-browser discovery always get the first opportunity.
-  if (discoveredAssets.length < 3 && process.env.FIRECRAWL_API_KEY) {
+  // Paid fallback: off unless a caller opts in with allowPaidFallback. Having a
+  // key in the environment is not enough. Static, sitemap and rendered-browser
+  // discovery always run first.
+  if (allowPaidFallback === true && discoveredAssets.length < 3 && process.env.FIRECRAWL_API_KEY) {
     providerAttempts.push('FIRECRAWL');
     const firecrawl = await discoverWithFirecrawlLastFallback(
       rootUrl,

@@ -199,7 +199,7 @@ export function LibraryPanel(actions: LibraryActions & { initialCategory?: Libra
   const counts: Record<LibraryCategory, number> = { animations: animItems.length, effects: fxIds.length, transitions: trIds.length, looks: lutIds.length, overlays: OVERLAY_KINDS.length + FORM_DESIGNS.length * 2 + overlayTemplates().length, videos: ALL_VIDEOS.length, sounds: sounds.length, stock: 3 };
 
   const head = (label: string, n: number, c: LibraryCategory) => (
-    <div className="library-panel__group-head"><span>{label}</span><span style={{ opacity: 0.6 }}>{n}</span>{n > SEARCH_CAP && <button type="button" onClick={() => { setCat(c); setPinned(true); }}>See all {n}</button>}</div>
+    <div className="library-panel__group-head"><span>{label}</span><span style={{ opacity: 0.6 }}>{n}</span>{n > SEARCH_CAP && <button data-help="edit library see all" type="button" onClick={() => { setCat(c); setPinned(true); }}>See all {n}</button>}</div>
   );
 
   // One search for everything: a few picture results from each category, each with "See all".
@@ -242,7 +242,7 @@ export function LibraryPanel(actions: LibraryActions & { initialCategory?: Libra
   const stockBody = () => (
     <div className="library-panel__stack" data-testid="library-stock">
       <div className="library-panel__hint">Search free Pexels and Pixabay photos and videos, or make a clip with AI. Anything you pick lands on the timeline with its real pictures.</div>
-      <button type="button" className="library-panel__chip library-panel__chip--on" data-testid="library-open-stock" disabled={!actions.onOpenStock} onClick={() => actions.onOpenStock?.()} style={{ alignSelf: 'flex-start' }}>Open Stock &amp; AI media</button>
+      <button data-help="edit library open stock" type="button" className="library-panel__chip library-panel__chip--on" data-testid="library-open-stock" disabled={!actions.onOpenStock} onClick={() => actions.onOpenStock?.()} style={{ alignSelf: 'flex-start' }}>Open Stock &amp; AI media</button>
     </div>
   );
   const bodyOf = () => {
@@ -284,8 +284,8 @@ export function LibraryPanel(actions: LibraryActions & { initialCategory?: Libra
         <div className="library-panel__stack">
           <div className="library-panel__cards">{videoMatches.slice(0, videosShown).map(videoCard)}</div>
           {!videoMatches.length && <span className="library-panel__empty">No template videos match.</span>}
-          {videosShown < videoMatches.length && <button type="button" className="library-panel__chip" style={{ alignSelf: 'center' }} data-testid="library-videos-more" onClick={() => setVideosShown((n) => n + PAGE)}>Show more ({videoMatches.length - videosShown} left)</button>}
-          <button type="button" className="library-panel__chip" data-testid="library-open-template-videos" onClick={() => openModal('videos', q.trim())} style={{ alignSelf: 'flex-start' }}>Open the full template video browser</button>
+          {videosShown < videoMatches.length && <button data-help="edit library show more" type="button" className="library-panel__chip" style={{ alignSelf: 'center' }} data-testid="library-videos-more" onClick={() => setVideosShown((n) => n + PAGE)}>Show more ({videoMatches.length - videosShown} left)</button>}
+          <button data-help="edit library template videos" type="button" className="library-panel__chip" data-testid="library-open-template-videos" onClick={() => openModal('videos', q.trim())} style={{ alignSelf: 'flex-start' }}>Open the full template video browser</button>
         </div>
       );
     }
@@ -313,7 +313,7 @@ export function LibraryPanel(actions: LibraryActions & { initialCategory?: Libra
           <label style={{ fontSize: 12 }}>Phone number for “{phoneFor.name}” (with area code)
             <input autoFocus type="tel" inputMode="tel" aria-label="Phone number to call" data-testid="library-phone-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="212 555 0147" style={{ display: 'block', width: '100%', marginTop: 4 }} />
           </label>
-          <span style={{ display: 'flex', gap: 6 }}><button type="submit" className="library-panel__chip library-panel__chip--on" data-testid="library-phone-add">Add</button><button type="button" className="library-panel__chip" onClick={() => setPhoneFor(null)}>Cancel</button></span>
+          <span style={{ display: 'flex', gap: 6 }}><button data-help="edit add phone confirm" type="submit" className="library-panel__chip library-panel__chip--on" data-testid="library-phone-add">Add</button><button type="button" className="library-panel__chip" onClick={() => setPhoneFor(null)}>Cancel</button></span>
         </form>
       )}
       {note && <div className="library-panel__note" role="status">{note}</div>}

@@ -6,7 +6,7 @@ PIP = $(RUN_PYTHON) -m pip
 
 .DEFAULT_GOAL := setup
 
-.PHONY: setup install install-dev install-gpu test test-contracts lint clean preflight demo demo-list hyperframes-doctor hyperframes-warm venv ensure-venv
+.PHONY: setup install install-dev install-gpu test test-contracts lint clean preflight demo demo-list hyperframes-doctor hyperframes-warm beam-cli beam-doctor venv ensure-venv
 
 # ---- Virtual environment ----
 
@@ -72,6 +72,7 @@ setup: ensure-venv
 	@echo "Done! Open this project in your AI coding assistant and start creating."
 	@echo "  Optional: add API keys to .env to unlock cloud providers."
 	@echo "  Optional: run 'make install-gpu' if you have an NVIDIA GPU."
+	@echo "  Optional: run 'make beam-cli' to install the Beam CLI (serverless GPU/VMs)."
 	@echo "  Optional: run 'make hyperframes-doctor' to fully validate the HyperFrames runtime."
 	@echo "  Optional: run 'make hyperframes-warm' anytime to refresh the npx cache to the latest hyperframes version."
 
@@ -99,6 +100,21 @@ test-contracts: ensure-venv
 
 preflight: ensure-venv
 	$(RUN_PYTHON) -c "from tools.tool_registry import registry; import json; registry.discover(); print(json.dumps(registry.provider_menu(), indent=2))"
+
+beam-cli:
+	@echo "==> Installing Beam CLI (https://docs.beam.cloud/v2/reference/cli)..."
+	@if command -v beam >/dev/null 2>&1; then \
+		echo "    Beam CLI already installed: $$(beam --version)"; \
+	elif command -v uv >/dev/null 2>&1; then \
+		uv tool install beam-client --with 'bcrypt<5' --with 'cryptography<45'; \
+	else \
+		curl -fsSL https://www.beam.cloud/install | sh; \
+	fi
+	@command -v beam >/dev/null 2>&1 || { echo "ERROR: beam not on PATH (expected $$HOME/.local/bin)."; exit 1; }
+
+beam-doctor:
+	@echo "==> Checking Beam CLI configuration..."
+	beam doctor
 
 hyperframes-doctor: ensure-venv
 	@echo "==> Probing HyperFrames runtime (node/ffmpeg/npx + hyperframes doctor)..."

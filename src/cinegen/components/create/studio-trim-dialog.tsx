@@ -124,7 +124,7 @@ export function StudioTrimDialog({ sourceUrl, name, projectId, onCancel, onApply
         <div className="trim-node__fields">
           <label>
             <span>Start</span>
-            <input
+            <input data-help="spaces trim start"
               value={startText}
               onChange={(event) => setStartText(event.target.value)}
               onBlur={() => {
@@ -137,7 +137,7 @@ export function StudioTrimDialog({ sourceUrl, name, projectId, onCancel, onApply
           </label>
           <label>
             <span>End</span>
-            <input
+            <input data-help="spaces trim end"
               value={endText}
               onChange={(event) => setEndText(event.target.value)}
               onBlur={() => {

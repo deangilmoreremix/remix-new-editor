@@ -28,3 +28,9 @@ export function maxOutputSeconds(sourceSeconds: number, trimStart: number, rate:
   const left = Math.max(0, sourceSeconds - Math.max(0, trimStart))
   return left / Math.min(MAX_VIDEO_RATE, Math.max(MIN_VIDEO_RATE, rate || 1))
 }
+
+/** Whether the preview plays the source video from a later point or at another speed. Lip sync is made from the whole original video, so it would not line up. */
+export function hasVideoRetiming(settings: Pick<PersonalizationPreviewSettings, 'videoTrimStart' | 'videoRate'>): boolean {
+  const trim = settings.videoTrimStart
+  return (typeof trim === 'number' && Number.isFinite(trim) && trim > 0) || videoPlaybackRate(settings) !== 1
+}

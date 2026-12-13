@@ -62,12 +62,12 @@ export function LiveCaptionStrip({ recording, lang = 'en-US' }: { recording: boo
       )}
       {noLocal && (
         <span>This browser cannot caption on this device.
-          <button type="button" style={btn} data-testid="live-caption-browser" onClick={() => { write(true); setMode('browser'); }}>Use the browser's online service</button>
+          <button data-help="edit live caption browser" type="button" style={btn} data-testid="live-caption-browser" onClick={() => { write(true); setMode('browser'); }}>Use the browser's online service</button>
           <span style={{ display: 'block', fontSize: 11, opacity: 0.65, marginTop: 4 }}>In Chrome that service sends the audio to the browser's provider.</span>
         </span>
       )}
       {note && <div role="alert" style={{ fontSize: 12, color: '#fbbf24', marginTop: 4 }}>{note}</div>}
-      <button type="button" style={{ ...btn, position: 'absolute', top: 6, right: 8, marginLeft: 0 }} data-testid="live-caption-off" onClick={() => { setOff(true); }}>Hide</button>
+      <button data-help="edit live caption hide" type="button" style={{ ...btn, position: 'absolute', top: 6, right: 8, marginLeft: 0 }} data-testid="live-caption-off" onClick={() => { setOff(true); }}>Hide</button>
     </div>
   );
 }

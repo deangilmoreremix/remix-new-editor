@@ -14,7 +14,7 @@ export function ExportFormatSelect({ value, onChange }: { value: ExportContainer
   return (
     <div className="export-settings__section">
       <div className="export-settings__label">Format</div>
-      <select className="export-settings__fps-select" data-testid="export-format" aria-label="Output format" value={value} onChange={(e) => onChange(e.target.value as ExportContainer)}>
+      <select className="export-settings__fps-select" data-help="output format" data-testid="export-format" aria-label="Output format" value={value} onChange={(e) => onChange(e.target.value as ExportContainer)}>
         <optgroup label="Video">
           {EXPORT_CONTAINERS.filter((c) => !c.audioOnly).map((c) => <option key={c.id} value={c.id} disabled={!avail(c.id)}>{c.label}{avail(c.id) ? '' : ' (not supported by this browser)'}</option>)}
         </optgroup>

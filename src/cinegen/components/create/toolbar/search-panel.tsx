@@ -36,7 +36,7 @@ export function SearchPanel() {
   return (
     <div className="toolbar-panel">
       <div className="toolbar-panel__header">Search</div>
-      <input
+      <input data-help="spaces panel find nodes"
         ref={inputRef}
         type="text"
         className="toolbar-panel__search"
@@ -46,7 +46,7 @@ export function SearchPanel() {
       />
       <div className="toolbar-panel__list">
         {matches.map((node) => (
-          <button
+          <button data-help="spaces panel node result"
             key={node.id}
             className="toolbar-panel__list-item"
             onClick={() => handleSelect(node.id)}

@@ -1,0 +1,778 @@
+[
+  {
+    "id": "lib-lt-clean-bar",
+    "category": "lower-third",
+    "name": "Clean Bar Lower Third",
+    "description": "A white name bar that wipes in with an accent tab.",
+    "video": "/landing/design-clips/lib-lt-clean-bar.mp4",
+    "poster": "/landing/design-clips/lib-lt-clean-bar.jpg"
+  },
+  {
+    "id": "animated-headline",
+    "category": "animated-headline",
+    "name": "Animated Headline",
+    "description": "A headline that bounces into place over your video.",
+    "video": "/landing/design-clips/animated-headline.mp4",
+    "poster": "/landing/design-clips/animated-headline.jpg"
+  },
+  {
+    "id": "logo-reveal",
+    "category": "logo-reveal",
+    "name": "Logo Reveal",
+    "description": "Your logo draws itself into a branded badge.",
+    "video": "/landing/design-clips/logo-reveal.mp4",
+    "poster": "/landing/design-clips/logo-reveal.jpg"
+  },
+  {
+    "id": "lower-third",
+    "category": "lower-third",
+    "name": "Lower Third",
+    "description": "A glass name card for your presenter or offer.",
+    "video": "/landing/design-clips/lower-third.mp4",
+    "poster": "/landing/design-clips/lower-third.jpg"
+  },
+  {
+    "id": "promo-cta",
+    "category": "promo-cta",
+    "name": "Promo CTA",
+    "description": "A branded end card with a call to action.",
+    "video": "/landing/design-clips/promo-cta.mp4",
+    "poster": "/landing/design-clips/promo-cta.jpg"
+  },
+  {
+    "id": "visual-effect",
+    "category": "visual-effect",
+    "name": "Bokeh Particles",
+    "description": "Soft bokeh particles drifting over your video.",
+    "video": "/landing/design-clips/visual-effect.mp4",
+    "poster": "/landing/design-clips/visual-effect.jpg"
+  },
+  {
+    "id": "starfield-warp",
+    "category": "visual-effect",
+    "name": "Starfield Warp",
+    "description": "Stars streaming outward from the centre of your video.",
+    "video": "/landing/design-clips/starfield-warp.mp4",
+    "poster": "/landing/design-clips/starfield-warp.jpg"
+  },
+  {
+    "id": "logo-bounce-drop",
+    "category": "logo-reveal",
+    "name": "Logo Bounce Drop",
+    "description": "Your name drops in and bounces on landing.",
+    "video": "/landing/design-clips/logo-bounce-drop.mp4",
+    "poster": "/landing/design-clips/logo-bounce-drop.jpg"
+  },
+  {
+    "id": "logo-mask-wipe",
+    "category": "logo-reveal",
+    "name": "Logo Mask Wipe",
+    "description": "A diagonal wipe reveals your name in a badge.",
+    "video": "/landing/design-clips/logo-mask-wipe.mp4",
+    "poster": "/landing/design-clips/logo-mask-wipe.jpg"
+  },
+  {
+    "id": "logo-split-reveal",
+    "category": "logo-reveal",
+    "name": "Logo Split Reveal",
+    "description": "Your name splits in half and slides together.",
+    "video": "/landing/design-clips/logo-split-reveal.mp4",
+    "poster": "/landing/design-clips/logo-split-reveal.jpg"
+  },
+  {
+    "id": "brush-stroke-reveal",
+    "category": "animated-headline",
+    "name": "Brush Stroke Headline",
+    "description": "Your headline painted on stroke by stroke.",
+    "video": "/landing/design-clips/brush-stroke-reveal.mp4",
+    "poster": "/landing/design-clips/brush-stroke-reveal.jpg"
+  },
+  {
+    "id": "text-mask-reveal",
+    "category": "animated-headline",
+    "name": "Text Mask Reveal",
+    "description": "Your headline uncovered line by line.",
+    "video": "/landing/design-clips/text-mask-reveal.mp4",
+    "poster": "/landing/design-clips/text-mask-reveal.jpg"
+  },
+  {
+    "id": "glitch-text",
+    "category": "animated-headline",
+    "name": "Glitch Headline",
+    "description": "Your headline tears apart in RGB glitch.",
+    "video": "/landing/design-clips/glitch-text.mp4",
+    "poster": "/landing/design-clips/glitch-text.jpg"
+  },
+  {
+    "id": "logo-blur-reveal",
+    "category": "logo-reveal",
+    "name": "Logo Focus Reveal",
+    "description": "Your name focuses out of a blur.",
+    "video": "/landing/design-clips/logo-blur-reveal.mp4",
+    "poster": "/landing/design-clips/logo-blur-reveal.jpg"
+  },
+  {
+    "id": "chapter-title",
+    "category": "other",
+    "name": "Chapter Title",
+    "description": "A chapter card with a label, a title and a subtitle.",
+    "video": "/landing/design-clips/chapter-title.mp4",
+    "poster": "/landing/design-clips/chapter-title.jpg"
+  },
+  {
+    "id": "bar-chart-anim",
+    "category": "other",
+    "name": "Animated Bar Chart",
+    "description": "A growing bar chart card over your video.",
+    "video": "/landing/design-clips/bar-chart-anim.mp4",
+    "poster": "/landing/design-clips/bar-chart-anim.jpg"
+  },
+  {
+    "id": "rve-circular-progress",
+    "category": "other",
+    "name": "Progress Ring",
+    "description": "A branded ring that pulses and fills over your video.",
+    "video": "/landing/design-clips/rve-circular-progress.mp4",
+    "poster": "/landing/design-clips/rve-circular-progress.jpg"
+  },
+  {
+    "id": "rve-animated-text",
+    "category": "animated-headline",
+    "name": "Animated Text",
+    "description": "Your headline springs in, one character at a time.",
+    "video": "/landing/design-clips/rve-animated-text.mp4",
+    "poster": "/landing/design-clips/rve-animated-text.jpg"
+  },
+  {
+    "id": "rve-popping-text",
+    "category": "animated-headline",
+    "name": "Popping Text",
+    "description": "Big block letters that pop in, one by one.",
+    "video": "/landing/design-clips/rve-popping-text.mp4",
+    "poster": "/landing/design-clips/rve-popping-text.jpg"
+  },
+  {
+    "id": "rve-slide-text",
+    "category": "animated-headline",
+    "name": "Sliding Text",
+    "description": "A heading that slides in from the right.",
+    "video": "/landing/design-clips/rve-slide-text.mp4",
+    "poster": "/landing/design-clips/rve-slide-text.jpg"
+  },
+  {
+    "id": "neon-sign",
+    "category": "animated-headline",
+    "name": "Neon Sign",
+    "description": "Your business name flickers on like a glowing neon sign.",
+    "video": "/landing/design-clips/neon-sign.mp4",
+    "poster": "/landing/design-clips/neon-sign.jpg"
+  },
+  {
+    "id": "gradient-text-sweep",
+    "category": "animated-headline",
+    "name": "Gradient Sweep Headline",
+    "description": "A bold headline with a shimmering colour sweep and underline.",
+    "video": "/landing/design-clips/gradient-text-sweep.mp4",
+    "poster": "/landing/design-clips/gradient-text-sweep.jpg"
+  },
+  {
+    "id": "kinetic-word-stack",
+    "category": "animated-headline",
+    "name": "Kinetic Word Stack",
+    "description": "Your headline drops in word by word into a punchy stack.",
+    "video": "/landing/design-clips/kinetic-word-stack.mp4",
+    "poster": "/landing/design-clips/kinetic-word-stack.jpg"
+  },
+  {
+    "id": "scramble-text",
+    "category": "animated-headline",
+    "name": "Decrypt Headline",
+    "description": "Your headline unscrambles letter by letter, hacker style.",
+    "video": "/landing/design-clips/scramble-text.mp4",
+    "poster": "/landing/design-clips/scramble-text.jpg"
+  },
+  {
+    "id": "wave-text",
+    "category": "animated-headline",
+    "name": "Wave Headline",
+    "description": "Each letter of your headline rides a smooth wave.",
+    "video": "/landing/design-clips/wave-text.mp4",
+    "poster": "/landing/design-clips/wave-text.jpg"
+  },
+  {
+    "id": "pourover-drip-fill-gauge",
+    "category": "data-visualization",
+    "name": "Pour-Over Fill Gauge",
+    "description": "A retro pixel pour-over fills up to 100% in your brand colours.",
+    "video": "/landing/design-clips/pourover-drip-fill-gauge.mp4",
+    "poster": "/landing/design-clips/pourover-drip-fill-gauge.jpg"
+  },
+  {
+    "id": "pixel-candlestick-ohlc",
+    "category": "data-visualization",
+    "name": "Pixel Candlestick Chart",
+    "description": "An 8-bit market chart builds candle by candle under your name.",
+    "video": "/landing/design-clips/pixel-candlestick-ohlc.mp4",
+    "poster": "/landing/design-clips/pixel-candlestick-ohlc.jpg"
+  },
+  {
+    "id": "line-chart-anim",
+    "category": "data-visualization",
+    "name": "Animated Line Chart",
+    "description": "A trend line draws itself across a branded chart card.",
+    "video": "/landing/design-clips/line-chart-anim.mp4",
+    "poster": "/landing/design-clips/line-chart-anim.jpg"
+  },
+  {
+    "id": "kpi-counter",
+    "category": "data-visualization",
+    "name": "KPI Counter Cards",
+    "description": "Your own figures (type up to four in the editor) slide in and count up on rolling digits.",
+    "video": "/landing/design-clips/kpi-counter.mp4",
+    "poster": "/landing/design-clips/kpi-counter.jpg"
+  },
+  {
+    "id": "racing-chart",
+    "category": "data-visualization",
+    "name": "Racing Bar Chart",
+    "description": "Bars race and swap places on a branded chart card.",
+    "video": "/landing/design-clips/racing-chart.mp4",
+    "poster": "/landing/design-clips/racing-chart.jpg"
+  },
+  {
+    "id": "fireworks-burst",
+    "category": "visual-effect",
+    "name": "Fireworks Burst",
+    "description": "Brand-coloured fireworks burst over your video, then your headline pops in.",
+    "video": "/landing/design-clips/fireworks-burst.mp4",
+    "poster": "/landing/design-clips/fireworks-burst.jpg"
+  },
+  {
+    "id": "loop-grid-wave",
+    "category": "visual-effect",
+    "name": "Dot Grid Wave",
+    "description": "A grid of dots ripples over your video in a seamless loop.",
+    "video": "/landing/design-clips/loop-grid-wave.mp4",
+    "poster": "/landing/design-clips/loop-grid-wave.jpg"
+  },
+  {
+    "id": "particle-snow",
+    "category": "visual-effect",
+    "name": "Falling Snow",
+    "description": "Gentle snow drifts over your video with your headline below.",
+    "video": "/landing/design-clips/particle-snow.mp4",
+    "poster": "/landing/design-clips/particle-snow.jpg"
+  },
+  {
+    "id": "brito-logo-intro",
+    "category": "logo-reveal",
+    "name": "Particle Logo Pop",
+    "description": "Your logo pops in with a burst of brand-coloured particles.",
+    "video": "/landing/design-clips/brito-logo-intro.mp4",
+    "poster": "/landing/design-clips/brito-logo-intro.jpg"
+  },
+  {
+    "id": "brito-lower-thirds",
+    "category": "lower-third",
+    "name": "Name Tag Trio",
+    "description": "Your name and offer appear in three clean lower-third styles.",
+    "video": "/landing/design-clips/brito-lower-thirds.mp4",
+    "poster": "/landing/design-clips/brito-lower-thirds.jpg"
+  },
+  {
+    "id": "brito-kinetic-text",
+    "category": "animated-headline",
+    "name": "Kinetic Words",
+    "description": "Your headline, offer and call to action punch in word by word.",
+    "video": "/landing/design-clips/brito-kinetic-text.mp4",
+    "poster": "/landing/design-clips/brito-kinetic-text.jpg"
+  },
+  {
+    "id": "brito-bar-chart-race",
+    "category": "data-visualization",
+    "name": "Bar Chart Race",
+    "description": "An animated bar race card in your brand colours that opens your video.",
+    "video": "/landing/design-clips/brito-bar-chart-race.mp4",
+    "poster": "/landing/design-clips/brito-bar-chart-race.jpg"
+  },
+  {
+    "id": "brito-line-chart",
+    "category": "data-visualization",
+    "name": "Line Chart Draw",
+    "description": "Lines draw themselves across a brand-coloured chart card.",
+    "video": "/landing/design-clips/brito-line-chart.mp4",
+    "poster": "/landing/design-clips/brito-line-chart.jpg"
+  },
+  {
+    "id": "brito-captioned-short",
+    "category": "animated-headline",
+    "name": "Karaoke Captions",
+    "description": "Social-style captions that highlight your message word by word.",
+    "video": "/landing/design-clips/brito-captioned-short.mp4",
+    "poster": "/landing/design-clips/brito-captioned-short.jpg"
+  },
+  {
+    "id": "rve-logo-fade-reveal",
+    "category": "logo-reveal",
+    "name": "Logo Fade Reveal",
+    "description": "Your logo fades up, then your name and tagline rise in.",
+    "video": "/landing/design-clips/rve-logo-fade-reveal.mp4",
+    "poster": "/landing/design-clips/rve-logo-fade-reveal.jpg"
+  },
+  {
+    "id": "rve-logo-glitch-reveal",
+    "category": "logo-reveal",
+    "name": "Logo Glitch Reveal",
+    "description": "An RGB glitch snaps together into your logo and name.",
+    "video": "/landing/design-clips/rve-logo-glitch-reveal.mp4",
+    "poster": "/landing/design-clips/rve-logo-glitch-reveal.jpg"
+  },
+  {
+    "id": "rve-logo-scale-rotate",
+    "category": "logo-reveal",
+    "name": "Logo Spin Zoom",
+    "description": "Your logo zooms in with a full spin, then your name slides up.",
+    "video": "/landing/design-clips/rve-logo-scale-rotate.mp4",
+    "poster": "/landing/design-clips/rve-logo-scale-rotate.jpg"
+  },
+  {
+    "id": "rve-logo-spin-reveal",
+    "category": "logo-reveal",
+    "name": "Logo 3D Flip",
+    "description": "Your logo swings into view in 3D, followed by your name and tagline.",
+    "video": "/landing/design-clips/rve-logo-spin-reveal.mp4",
+    "poster": "/landing/design-clips/rve-logo-spin-reveal.jpg"
+  },
+  {
+    "id": "rve-logo-typewriter",
+    "category": "logo-reveal",
+    "name": "Logo Typewriter",
+    "description": "Your business name types itself out next to your logo.",
+    "video": "/landing/design-clips/rve-logo-typewriter.mp4",
+    "poster": "/landing/design-clips/rve-logo-typewriter.jpg"
+  },
+  {
+    "id": "rve-bounce-text",
+    "category": "animated-headline",
+    "name": "Bounce Card",
+    "description": "Your headline slides across a bold brand-colour card that pops into view.",
+    "video": "/landing/design-clips/rve-bounce-text.mp4",
+    "poster": "/landing/design-clips/rve-bounce-text.jpg"
+  },
+  {
+    "id": "rve-bubble-pop-text",
+    "category": "animated-headline",
+    "name": "Bubble Letters",
+    "description": "Your business name pops in letter by letter, each in its own brand bubble.",
+    "video": "/landing/design-clips/rve-bubble-pop-text.mp4",
+    "poster": "/landing/design-clips/rve-bubble-pop-text.jpg"
+  },
+  {
+    "id": "rve-floating-bubble-text",
+    "category": "animated-headline",
+    "name": "Floating Pill",
+    "description": "Your headline in a glowing brand pill that gently floats over your video.",
+    "video": "/landing/design-clips/rve-floating-bubble-text.mp4",
+    "poster": "/landing/design-clips/rve-floating-bubble-text.jpg"
+  },
+  {
+    "id": "rve-pulsing-text",
+    "category": "animated-headline",
+    "name": "Pulsing Letters",
+    "description": "Your headline breathes in a rolling pulse, letter by letter, with a soft brand glow.",
+    "video": "/landing/design-clips/rve-pulsing-text.mp4",
+    "poster": "/landing/design-clips/rve-pulsing-text.jpg"
+  },
+  {
+    "id": "rve-title-split",
+    "category": "animated-headline",
+    "name": "Split Title",
+    "description": "Two bold lines meet in the middle — your headline in outline, your name in solid.",
+    "video": "/landing/design-clips/rve-title-split.mp4",
+    "poster": "/landing/design-clips/rve-title-split.jpg"
+  },
+  {
+    "id": "rve-typewriter-subtitle",
+    "category": "animated-headline",
+    "name": "Typewriter Line",
+    "description": "Your headline types itself out behind a blinking brand-colour cursor.",
+    "video": "/landing/design-clips/rve-typewriter-subtitle.mp4",
+    "poster": "/landing/design-clips/rve-typewriter-subtitle.jpg"
+  },
+  {
+    "id": "rve-text-highlight",
+    "category": "animated-headline",
+    "name": "Marker Highlight",
+    "description": "A brand-colour marker sweeps behind each word of your headline in turn.",
+    "video": "/landing/design-clips/rve-text-highlight.mp4",
+    "poster": "/landing/design-clips/rve-text-highlight.jpg"
+  },
+  {
+    "id": "rve-notification-pop",
+    "category": "promo-cta",
+    "name": "Notification Pop",
+    "description": "Phone-style notifications slide in with your offer, call to action and contact details.",
+    "video": "/landing/design-clips/rve-notification-pop.mp4",
+    "poster": "/landing/design-clips/rve-notification-pop.jpg"
+  },
+  {
+    "id": "rve-subscribe-reminder",
+    "category": "promo-cta",
+    "name": "Corner Reminder",
+    "description": "A pill with a ringing bell slides into the corner with your call to action.",
+    "video": "/landing/design-clips/rve-subscribe-reminder.mp4",
+    "poster": "/landing/design-clips/rve-subscribe-reminder.jpg"
+  },
+  {
+    "id": "rve-lower-third",
+    "category": "lower-third",
+    "name": "Broadcast Lower Third",
+    "description": "A sleek news-style name bar with your business name and offer.",
+    "video": "/landing/design-clips/rve-lower-third.mp4",
+    "poster": "/landing/design-clips/rve-lower-third.jpg"
+  },
+  {
+    "id": "rve-animated-list",
+    "category": "promo-cta",
+    "name": "Animated Bullets",
+    "description": "Your offer, phone and website spring in as a clean bullet list.",
+    "video": "/landing/design-clips/rve-animated-list.mp4",
+    "poster": "/landing/design-clips/rve-animated-list.jpg"
+  },
+  {
+    "id": "rve-area-chart",
+    "category": "data-visualization",
+    "name": "Area Chart",
+    "description": "A rising area chart in your brand colors, titled with your headline.",
+    "video": "/landing/design-clips/rve-area-chart.mp4",
+    "poster": "/landing/design-clips/rve-area-chart.jpg"
+  },
+  {
+    "id": "rve-chart-animation",
+    "category": "data-visualization",
+    "name": "Growing Bar Chart",
+    "description": "Bars grow one by one under your headline and offer.",
+    "video": "/landing/design-clips/rve-chart-animation.mp4",
+    "poster": "/landing/design-clips/rve-chart-animation.jpg"
+  },
+  {
+    "id": "rve-comparison-chart",
+    "category": "data-visualization",
+    "name": "Before & After Chart",
+    "description": "Two bars count up to show the before-and-after difference.",
+    "video": "/landing/design-clips/rve-comparison-chart.mp4",
+    "poster": "/landing/design-clips/rve-comparison-chart.jpg"
+  },
+  {
+    "id": "rve-donut-chart",
+    "category": "data-visualization",
+    "name": "Donut Chart",
+    "description": "A donut ring sweeps in around your business name.",
+    "video": "/landing/design-clips/rve-donut-chart.mp4",
+    "poster": "/landing/design-clips/rve-donut-chart.jpg"
+  },
+  {
+    "id": "rve-line-chart",
+    "category": "data-visualization",
+    "name": "Line Chart",
+    "description": "A growth line draws itself across the screen under your headline.",
+    "video": "/landing/design-clips/rve-line-chart.mp4",
+    "poster": "/landing/design-clips/rve-line-chart.jpg"
+  },
+  {
+    "id": "rve-pie-chart",
+    "category": "data-visualization",
+    "name": "Pie Chart",
+    "description": "A pie chart in your brand colors sweeps in slice by slice.",
+    "video": "/landing/design-clips/rve-pie-chart.mp4",
+    "poster": "/landing/design-clips/rve-pie-chart.jpg"
+  },
+  {
+    "id": "rve-progress-bars",
+    "category": "data-visualization",
+    "name": "Progress Bars",
+    "description": "Five bars fill up one after another with counting percentages.",
+    "video": "/landing/design-clips/rve-progress-bars.mp4",
+    "poster": "/landing/design-clips/rve-progress-bars.jpg"
+  },
+  {
+    "id": "rve-progress-steps",
+    "category": "data-visualization",
+    "name": "Step Timeline",
+    "description": "A four-step journey lights up step by step under your headline.",
+    "video": "/landing/design-clips/rve-progress-steps.mp4",
+    "poster": "/landing/design-clips/rve-progress-steps.jpg"
+  },
+  {
+    "id": "rve-stat-counter",
+    "category": "other",
+    "name": "Stat Counter",
+    "description": "A big number counts up on a card over your video, with your offer and CTA.",
+    "video": "/landing/design-clips/rve-stat-counter.mp4",
+    "poster": "/landing/design-clips/rve-stat-counter.jpg"
+  },
+  {
+    "id": "rve-countdown-timer",
+    "category": "promo-cta",
+    "name": "Countdown to CTA",
+    "description": "Counts down 5 to 1 over your video, then lands on your call to action.",
+    "video": "/landing/design-clips/rve-countdown-timer.mp4",
+    "poster": "/landing/design-clips/rve-countdown-timer.jpg"
+  },
+  {
+    "id": "rve-sound-wave",
+    "category": "visual-effect",
+    "name": "Sound Wave",
+    "description": "A bouncing audio-style wave in your brand colors over your video.",
+    "video": "/landing/design-clips/rve-sound-wave.mp4",
+    "poster": "/landing/design-clips/rve-sound-wave.jpg"
+  },
+  {
+    "id": "rve-grid-pulse",
+    "category": "visual-effect",
+    "name": "Pulsing Dot Grid",
+    "description": "A grid of brand-colored dots ripples outward over your video.",
+    "video": "/landing/design-clips/rve-grid-pulse.mp4",
+    "poster": "/landing/design-clips/rve-grid-pulse.jpg"
+  },
+  {
+    "id": "rve-gradient-shift",
+    "category": "visual-effect",
+    "name": "Brand Color Wash",
+    "description": "A slowly turning brand-color gradient tints your whole video.",
+    "video": "/landing/design-clips/rve-gradient-shift.mp4",
+    "poster": "/landing/design-clips/rve-gradient-shift.jpg"
+  },
+  {
+    "id": "rve-noise-grain",
+    "category": "visual-effect",
+    "name": "Film Grain",
+    "description": "A subtle, flickering film-grain texture over your whole video.",
+    "video": "/landing/design-clips/rve-noise-grain.mp4",
+    "poster": "/landing/design-clips/rve-noise-grain.jpg"
+  },
+  {
+    "id": "rve-vignette-pulse",
+    "category": "visual-effect",
+    "name": "Vignette Pulse",
+    "description": "A softly breathing dark vignette that frames your video.",
+    "video": "/landing/design-clips/rve-vignette-pulse.mp4",
+    "poster": "/landing/design-clips/rve-vignette-pulse.jpg"
+  },
+  {
+    "id": "rve-spotlight-reveal",
+    "category": "visual-effect",
+    "name": "Spotlight Reveal",
+    "description": "A glowing spotlight opens from the centre to reveal your video.",
+    "video": "/landing/design-clips/rve-spotlight-reveal.mp4",
+    "poster": "/landing/design-clips/rve-spotlight-reveal.jpg"
+  },
+  {
+    "id": "rve-picture-in-picture",
+    "category": "other",
+    "name": "Picture in Picture",
+    "description": "A branded photo inset pops into the corner of your video.",
+    "video": "/landing/design-clips/rve-picture-in-picture.mp4",
+    "poster": "/landing/design-clips/rve-picture-in-picture.jpg"
+  },
+  {
+    "id": "rve-polaroid-frame",
+    "category": "other",
+    "name": "Polaroid Drop",
+    "description": "An instant photo of your product drops onto your video.",
+    "video": "/landing/design-clips/rve-polaroid-frame.mp4",
+    "poster": "/landing/design-clips/rve-polaroid-frame.jpg"
+  },
+  {
+    "id": "rve-liquid-wave",
+    "category": "visual-effect",
+    "name": "Liquid Wave",
+    "description": "A soft wave in your brand colours rolls along the bottom of your video.",
+    "video": "/landing/design-clips/rve-liquid-wave.mp4",
+    "poster": "/landing/design-clips/rve-liquid-wave.jpg"
+  },
+  {
+    "id": "rve-matrix-rain",
+    "category": "visual-effect",
+    "name": "Matrix Rain",
+    "description": "Glowing code rains down over your video in your brand colours.",
+    "video": "/landing/design-clips/rve-matrix-rain.mp4",
+    "poster": "/landing/design-clips/rve-matrix-rain.jpg"
+  },
+  {
+    "id": "rve-particle-explosion",
+    "category": "visual-effect",
+    "name": "Particle Burst",
+    "description": "Your offer pops in as a ring of brand-colour particles bursts out.",
+    "video": "/landing/design-clips/rve-particle-explosion.mp4",
+    "poster": "/landing/design-clips/rve-particle-explosion.jpg"
+  },
+  {
+    "id": "scene-logo-intro",
+    "category": "logo-reveal",
+    "name": "Logo Burst",
+    "description": "Your logo pops in with a burst of brand-colored particles.",
+    "video": "/landing/design-clips/scene-logo-intro.mp4",
+    "poster": "/landing/design-clips/scene-logo-intro.jpg"
+  },
+  {
+    "id": "scene-kinetic-text",
+    "category": "animated-headline",
+    "name": "Kinetic Story",
+    "description": "Your headline plays out line by line, ending on your business name.",
+    "video": "/landing/design-clips/scene-kinetic-text.mp4",
+    "poster": "/landing/design-clips/scene-kinetic-text.jpg"
+  },
+  {
+    "id": "scene-gradient-text-sweep",
+    "category": "animated-headline",
+    "name": "Gradient Sweep",
+    "description": "Your headline in huge letters with a light sweep across it.",
+    "video": "/landing/design-clips/scene-gradient-text-sweep.mp4",
+    "poster": "/landing/design-clips/scene-gradient-text-sweep.jpg"
+  },
+  {
+    "id": "scene-kinetic-word-stack",
+    "category": "animated-headline",
+    "name": "Kinetic Words",
+    "description": "Your headline stacks up word by word.",
+    "video": "/landing/design-clips/scene-kinetic-word-stack.mp4",
+    "poster": "/landing/design-clips/scene-kinetic-word-stack.jpg"
+  },
+  {
+    "id": "scene-neon-sign",
+    "category": "logo-reveal",
+    "name": "Neon Sign",
+    "description": "Your business name flickers on as a glowing neon sign.",
+    "video": "/landing/design-clips/scene-neon-sign.mp4",
+    "poster": "/landing/design-clips/scene-neon-sign.jpg"
+  },
+  {
+    "id": "scene-shatter-reveal",
+    "category": "logo-reveal",
+    "name": "Shatter Reveal",
+    "description": "Pieces fly together to reveal your business name.",
+    "video": "/landing/design-clips/scene-shatter-reveal.mp4",
+    "poster": "/landing/design-clips/scene-shatter-reveal.jpg"
+  },
+  {
+    "id": "scene-fireworks-burst",
+    "category": "promo-cta",
+    "name": "Fireworks Finale",
+    "description": "Fireworks in your brand colors behind your call to action.",
+    "video": "/landing/design-clips/scene-fireworks-burst.mp4",
+    "poster": "/landing/design-clips/scene-fireworks-burst.jpg"
+  },
+  {
+    "id": "scene-typewriter",
+    "category": "animated-headline",
+    "name": "Typewriter",
+    "description": "A typewriter types out your headline.",
+    "video": "/landing/design-clips/scene-typewriter.mp4",
+    "poster": "/landing/design-clips/scene-typewriter.jpg"
+  },
+  {
+    "id": "scene-rve-cinematic-title",
+    "category": "animated-headline",
+    "name": "Cinematic Title",
+    "description": "Your headline rises in like a film title, with a brand-colored underline.",
+    "video": "/landing/design-clips/scene-rve-cinematic-title.mp4",
+    "poster": "/landing/design-clips/scene-rve-cinematic-title.jpg"
+  },
+  {
+    "id": "scene-rve-logo-typewriter",
+    "category": "logo-reveal",
+    "name": "Logo Typewriter",
+    "description": "Your logo pops in and your business name types out beside it.",
+    "video": "/landing/design-clips/scene-rve-logo-typewriter.mp4",
+    "poster": "/landing/design-clips/scene-rve-logo-typewriter.jpg"
+  },
+  {
+    "id": "scene-rve-text-highlight",
+    "category": "animated-headline",
+    "name": "Highlight Words",
+    "description": "Each word of your headline gets a brand-colored highlight in turn.",
+    "video": "/landing/design-clips/scene-rve-text-highlight.mp4",
+    "poster": "/landing/design-clips/scene-rve-text-highlight.jpg"
+  },
+  {
+    "id": "scene-rve-quote-card",
+    "category": "promo-cta",
+    "name": "Quote Card",
+    "description": "Your headline as a big quote, signed with your business name.",
+    "video": "/landing/design-clips/scene-rve-quote-card.mp4",
+    "poster": "/landing/design-clips/scene-rve-quote-card.jpg"
+  },
+  {
+    "id": "rvt-slide-in-bar",
+    "category": "lower-third",
+    "name": "Name Card",
+    "description": "A clean white name card with an accent bar slides in at the bottom.",
+    "video": "/landing/design-clips/rvt-slide-in-bar.mp4",
+    "poster": "/landing/design-clips/rvt-slide-in-bar.jpg"
+  },
+  {
+    "id": "lib-lt-accent-underline",
+    "category": "lower-third",
+    "name": "Accent Underline Lower Third",
+    "description": "A bold name with a growing accent underline.",
+    "video": "/landing/design-clips/lib-lt-accent-underline.mp4",
+    "poster": "/landing/design-clips/lib-lt-accent-underline.jpg"
+  },
+  {
+    "id": "lib-lt-bold-block",
+    "category": "lower-third",
+    "name": "Bold Block Lower Third",
+    "description": "A dark block with a bouncing tag line.",
+    "video": "/landing/design-clips/lib-lt-bold-block.mp4",
+    "poster": "/landing/design-clips/lib-lt-bold-block.jpg"
+  },
+  {
+    "id": "lib-lt-color-block",
+    "category": "lower-third",
+    "name": "Colour Block Lower Third",
+    "description": "A solid brand-colour block that slides in.",
+    "video": "/landing/design-clips/lib-lt-color-block.mp4",
+    "poster": "/landing/design-clips/lib-lt-color-block.jpg"
+  },
+  {
+    "id": "lib-lt-dark-card",
+    "category": "lower-third",
+    "name": "Dark Card Lower Third",
+    "description": "A dark card that rises with an accent underline.",
+    "video": "/landing/design-clips/lib-lt-dark-card.mp4",
+    "poster": "/landing/design-clips/lib-lt-dark-card.jpg"
+  },
+  {
+    "id": "lib-lt-kicker-name",
+    "category": "lower-third",
+    "name": "Kicker and Name Lower Third",
+    "description": "A small label drops in above a big name.",
+    "video": "/landing/design-clips/lib-lt-kicker-name.mp4",
+    "poster": "/landing/design-clips/lib-lt-kicker-name.jpg"
+  },
+  {
+    "id": "lib-lt-side-rule",
+    "category": "lower-third",
+    "name": "Side Rule Lower Third",
+    "description": "A tall name with an accent rule at its side.",
+    "video": "/landing/design-clips/lib-lt-side-rule.mp4",
+    "poster": "/landing/design-clips/lib-lt-side-rule.jpg"
+  },
+  {
+    "id": "lib-lt-soft-pill",
+    "category": "lower-third",
+    "name": "Soft Pill Lower Third",
+    "description": "A rounded white pill that pops in with a dot.",
+    "video": "/landing/design-clips/lib-lt-soft-pill.mp4",
+    "poster": "/landing/design-clips/lib-lt-soft-pill.jpg"
+  },
+  {
+    "id": "lib-lt-stack-bars",
+    "category": "lower-third",
+    "name": "Stacked Bars Lower Third",
+    "description": "Two bars wipe in from opposite sides.",
+    "video": "/landing/design-clips/lib-lt-stack-bars.mp4",
+    "poster": "/landing/design-clips/lib-lt-stack-bars.jpg"
+  }
+]

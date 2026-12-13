@@ -1,11 +1,5 @@
 # Scrapling Beam Discovery Worker
 
-> **Where this lives.** This is the single copy of the worker that remix-new-editor deploys (the discovery routes in `netlify/functions/_personalization`
-> call it through `src/server/discoveryBeamClient.ts` when `BEAM_DISCOVERY_URL` and its secret are set; with them unset, every scan uses the existing
-> free quick discovery and nothing is sent to Beam). OpenHiggsBolt must call this deployment rather than deploy its own. Deploying needs Beam credentials
-> and is done by the owner; nothing here deploys itself.
-
-
 On-demand Python service for SmartVideo GO AI personalization discovery. Runs on
 Beam Cloud (CPU-only, scales to zero). Integrates with the existing Next.js /
 Netlify personalization APIs as an optional **Deep Discovery** provider.
@@ -80,3 +74,6 @@ The worker is called from the Next.js `/api/personalization/discover-assets`
 route (and its Netlify mirror) when the client requests `depth: "deep"` or
 `depth: "complete_profile"`. Quick discovery continues to use the existing
 TypeScript engine unchanged.
+
+## One crawl per site at a time
+If a request arrives for a site (www ignored) that is already being read with the same settings (depth, page and asset limits, categories, sections), the worker does not start a second crawl. The new request gets its own job id, `shared_crawl: true`, and reads the running crawl's progress and result. It uses no concurrency slot and makes no extra requests to the site. Cancelling a shared request only detaches it; the crawl keeps running for the request that started it. A finished or cancelled crawl is never shared. This is in the worker code on the PR branch; the worker deployed today does not have it until it is redeployed.

@@ -20,3 +20,5 @@ export * from './registry'
 
 // The concrete design catalog registers itself on import.
 import './catalog'
+// Designs redrawn from the Timeline Editor's Animations library (registered after the catalog).
+import './libraryEntries'

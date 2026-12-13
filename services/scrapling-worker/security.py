@@ -73,7 +73,9 @@ _PUBLIC_CDN_EXCEPTIONS = [
 # ── IPv6 private / reserved ranges ───────────────────────────────────────────
 
 _PRIVATE_IPV6_NETS = [
+    ipaddress.ip_network("::/128"),           # unspecified (connects to this host)
     ipaddress.ip_network("::1/128"),          # loopback
+    ipaddress.ip_network("100::/64"),         # discard-only
     ipaddress.ip_network("fe80::/10"),        # link-local
     ipaddress.ip_network("fc00::/7"),         # unique-local
     ipaddress.ip_network("ff00::/8"),         # multicast
@@ -145,8 +147,8 @@ def is_blocked_address(address: str) -> bool:
     return _is_blocked_ipv4(address) or _is_blocked_ipv6(address)
 
 
-def validate_url(url: str) -> str:
-    """Validate and normalize a URL for scraping. Raises SSRFError on unsafe targets."""
+def _validate(url: str) -> tuple[str, str, list[str]]:
+    """Validate a URL once. Returns (url, hostname, the public addresses the host name resolved to). Raises SSRFError on unsafe targets."""
     if not url or not isinstance(url, str):
         raise SSRFError("A URL is required")
     url = url.strip()
@@ -187,12 +189,17 @@ def validate_url(url: str) -> str:
     try:
         import socket
         addr_info = socket.getaddrinfo(hostname, None)
+        addresses: list[str] = []
         for family, _, _, _, sockaddr in addr_info:
             ip = sockaddr[0]
             if is_blocked_address(ip):
                 raise SSRFError(
                     f"Destination rejected: resolved IP '{ip}' is not a public destination"
                 )
+            if ip not in addresses:
+                addresses.append(ip)
+        if not addresses:
+            raise SSRFError(f"Destination rejected: could not resolve host '{hostname}'")
     except socket.gaierror:
         raise SSRFError(f"Destination rejected: could not resolve host '{hostname}'")
     except SSRFError:
@@ -201,7 +208,19 @@ def validate_url(url: str) -> str:
         # Non-DNS errors: fail closed.
         raise SSRFError(f"Destination rejected: could not validate host '{hostname}'")
 
-    return url
+    return url, hostname, addresses
+
+
+def validate_url(url: str) -> str:
+    """Validate and normalize a URL for scraping. Raises SSRFError on unsafe targets."""
+    return _validate(url)[0]
+
+
+def validate_url_pinned(url: str) -> tuple[str, str, str]:
+    """Validate a URL and return (url, hostname, address) from ONE name lookup. The caller connects to that address, so the
+    connection cannot land somewhere the check did not see (a second lookup could return a different, private address)."""
+    checked, hostname, addresses = _validate(url)
+    return checked, hostname, addresses[0]
 
 
 def validate_redirect(location: str, current_url: str) -> Optional[str]:
@@ -219,22 +238,42 @@ def validate_redirect(location: str, current_url: str) -> Optional[str]:
     return absolute
 
 
+_SCRIPT_STYLE_RE = re.compile(r"<(script|style|noscript)\b.*?</\1>", re.I | re.S)
+_TAG_RE = re.compile(r"<[^>]+>")
+_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+
+# A page that says one of these in its title is a block or challenge page.
+_BLOCK_TITLES = (
+    "just a moment", "attention required", "access denied", "403 forbidden", "429 too many requests",
+    "are you a robot", "security check", "captcha", "verify you are human", "checking your browser",
+)
+# Phrases that mean a block when the page has almost no real content (a challenge or error page).
+_BLOCK_PHRASES = (
+    "captcha", "access denied", "unauthorized", "authentication required", "sign in to continue", "login to view",
+    "rate limit", "too many requests", "bot detection", "verify you are human", "checking your browser",
+    "enable javascript and cookies", "403 forbidden", "error 403", "error 429", "429 too many",
+    "you have been blocked", "request blocked", "access blocked", "cloudflare ray id", "attention required",
+)
+# Markup that a challenge page carries. A normal page can include some of these too (a contact form with a
+# CAPTCHA), so they only count on a page with almost no content.
+_BLOCK_MARKERS = ("cf-chl", "challenge-platform", "cf-browser-verification", "g-recaptcha", "h-captcha", "px-captcha")
+# A page with this much visible text is a real page, whatever it mentions in passing.
+_REAL_PAGE_MIN_CHARS = 1500
+
+
 def is_captcha_or_block(page_text: str) -> bool:
-    """Heuristic: stop on CAPTCHA, auth walls, explicit blocks."""
-    text = (page_text or "").lower()
-    signals = [
-        "captcha",
-        "access denied",
-        "blocked",
-        "unauthorized",
-        "authentication required",
-        "sign in to continue",
-        "login to view",
-        "403",
-        "429",
-        "rate limit",
-        "bot detection",
-        "cloudflare",
-        "please verify you are human",
-    ]
-    return any(s in text for s in signals)
+    """Heuristic: stop on CAPTCHA, auth walls and explicit blocks.
+
+    Looks at what a visitor would read, not at every substring of the raw HTML: "cloudflare" in a script URL,
+    "blocked drain" in a plumber's copy or "$429" in a price list must not count as a block. A title that names a
+    block always counts; phrases and challenge markup count only on a page with almost no visible content."""
+    raw = page_text or ""
+    low = raw.lower()
+    title = _TITLE_RE.search(low)
+    title_text = title.group(1).strip() if title else ""
+    if any(t in title_text for t in _BLOCK_TITLES):
+        return True
+    visible = re.sub(r"\s+", " ", _TAG_RE.sub(" ", _SCRIPT_STYLE_RE.sub(" ", low))).strip()
+    if len(visible) >= _REAL_PAGE_MIN_CHARS:
+        return False
+    return any(p in visible for p in _BLOCK_PHRASES) or any(m in low for m in _BLOCK_MARKERS)

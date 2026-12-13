@@ -4,7 +4,7 @@
   "route": "#/text-to-video",
   "description": "Text to Video is an overview page: browse 28 video models and example prompts, then open Video Studio with your pick filled in.",
   "shortDescription": "Pick a video model or example prompt, then create the clip in Video Studio.",
-  "fullDescription": "Text to Video (#/text-to-video) is a starting page, not a generator. It has four 'Video Generation Reimagined' highlight cards, a 'Ready to Create Videos?' section with 'Get Started Free' and '🎯 GTM Boost', an 'Available Models' grid of 28 featured model cards ('28 featured models out of 115 text-to-video models in Video Studio'), five 'Example Prompts' with 'Try this →', and a 'Start Creating Now' section with 'Start Creating Videos'. There is no prompt box, duration, ratio or Generate button here: everything opens Video Studio (#/video). A model card opens Video Studio with that model selected when Video Studio has a text-to-video model with the same name; an example also puts its prompt into Video Studio's prompt box.",
+  "fullDescription": "Text to Video (#/text-to-video) is a starting page, not a generator. It has four 'Video Generation Reimagined' highlight cards and a 'Ready to Create Videos?' section with 'Get Started Free' and '🎯 GTM Boost'. It also has an 'Available Models' grid of 28 featured model cards ('28 featured models out of 115 text-to-video models in Video Studio'). Five 'Example Prompts' have 'Try this →', and a 'Start Creating Now' section has 'Start Creating Videos'.\n\nThere is no prompt box, duration, ratio or Generate button here. Everything opens Video Studio (#/video). A model card opens Video Studio with that model selected, when Video Studio has a text-to-video model with the same name. An example also puts its prompt into Video Studio's prompt box.",
   "bestFor": "New users who want to see the video models and start from an example prompt before opening Video Studio.",
   "whenToUse": [
     "You want to browse video models (Kling, Sora, Veo, Seedance, Wan, Hailuo, Runway, Pixverse...) by name.",
@@ -42,7 +42,7 @@
       "feature": "GTM Boost",
       "explanation": "The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Text to Video'). You write your idea, pick an angle, audience and goal, and click the Boost button to get a conversion-focused prompt. 'Apply' closes the window and opens Video Studio with that prompt already in the prompt box.",
       "whyToUse": "Turn a rough marketing idea into a ready-to-use prompt before you start.",
-      "inputRequired": "An idea in step 1 (otherwise the window says 'Add your ... idea first.').",
+      "inputRequired": "An idea in step 1. Otherwise the window says 'Add your ... idea first.'",
       "restrictions": "Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.'"
     },
     {
@@ -118,7 +118,7 @@
       "useCase": "Pick a starting point, then generate in Video Studio."
     }
   ],
-  "modelCapabilities": "The page lists 28 names: Kling v2.1/v2.5/v2.6/v3.0, Sora, Sora 2, Veo 3, Veo 3.1, Seedance Lite/Pro/v1.5/v2.0, Seedance 2.0 Extend, Wan 2.1/2.2/2.5/2.6, Hunyuan, Hailuo 02/2.3, Runway Gen-3, Pixverse v4.5/v5/v5.5, Vidu v2.0, LTX 2 Pro, OVI and Grok Imagine. 20 of them match a model in Video Studio's text-to-video list (115 models).",
+  "modelCapabilities": "The page lists 28 names. They are Kling v2.1/v2.5/v2.6/v3.0, Sora, Sora 2, Veo 3, Veo 3.1 and Seedance Lite/Pro/v1.5/v2.0. They also include Seedance 2.0 Extend, Wan 2.1/2.2/2.5/2.6, Hunyuan and Hailuo 02/2.3. The rest are Runway Gen-3, Pixverse v4.5/v5/v5.5, Vidu v2.0, LTX 2 Pro, OVI and Grok Imagine.\n\nTwenty of them match a model in Video Studio's text-to-video list (115 models).",
   "outputs": [
     "No output on this page; it opens Video Studio, optionally with model and prompt filled in."
   ],

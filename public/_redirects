@@ -15,8 +15,8 @@
 # netlify/edge-functions/vidbee-guard.js runs first and answers requests without credentials (401) or with DOWNLOADER_DISABLED=1 (503).
 # The browser only ever talks to smartvid.app, so the session cookie stays first-party. After a new `beam deploy` of the gate
 # (`beam deployment list --format json`: its stub_id, then https://<stub_id>-8080.app.beam.cloud) update both lines.
-/api/vidbee/*  https://b1bf5055-444e-4bdc-aa2d-d71de5969101-8080.app.beam.cloud/api/vidbee/:splat  200
-/vidbee/*  https://b1bf5055-444e-4bdc-aa2d-d71de5969101-8080.app.beam.cloud/vidbee/:splat  200
+/api/vidbee/*  https://84aaab03-aff8-4ab6-9015-40ed72c88a40-8080.app.beam.cloud/api/vidbee/:splat  200
+/vidbee/*  https://84aaab03-aff8-4ab6-9015-40ed72c88a40-8080.app.beam.cloud/vidbee/:splat  200
 
 # SmartWarmupAI studio (embedded dashboard): client-side routes fall back to its index.html. Real files win (non-forced).
 /smartwarmupai-app/*  /smartwarmupai-app/index.html  200

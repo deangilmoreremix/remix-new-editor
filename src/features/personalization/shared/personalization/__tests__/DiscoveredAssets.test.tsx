@@ -1121,6 +1121,33 @@ describe('Discovered Assets Integration', () => {
     expect(c.discoveryStatus).toBe('idle')
     expect(c.assets.logos).toHaveLength(0)
   })
+  it('Cancel on a running Deep job tells the server to stop it, not only the screen', async () => {
+    await renderProvider()
+    await openSource()
+    const calls: Array<{ url: string; body: string }> = []
+    const baseFetch = (globalThis as any).fetch
+    ;(globalThis as any).fetch = vi.fn(async (url: string, options?: any) => {
+      if (typeof url === 'string' && url.endsWith('/api/personalization/discover-assets/cancel')) {
+        calls.push({ url, body: String(options?.body) })
+        return { ok: true, status: 200, json: async () => ({}) } as any
+      }
+      if (typeof url === 'string' && url.includes('/api/personalization/discover-assets')) {
+        return { ok: true, status: 202, json: async () => ({ jobId: 'job-77', status: 'processing', discoveredAssets: [] }) } as any
+      }
+      return baseFetch(url, options)
+    })
+    try {
+      await act(async () => { (window as any).__personalizationCtx.setDiscoveryDepth('deep') })
+      await act(async () => { void (window as any).__personalizationCtx.discoverAssets('https://acme.example') })
+      expect((window as any).__personalizationCtx.discoveryStatus).toBe('discovering')
+      await act(async () => { (window as any).__personalizationCtx.cancelDiscovery() })
+      expect(calls).toHaveLength(1)
+      expect(JSON.parse(calls[0].body)).toEqual({ jobId: 'job-77' })
+      expect((window as any).__personalizationCtx.discoveryStatus).toBe('idle')
+    } finally {
+      ;(globalThis as any).fetch = baseFetch
+    }
+  })
   it('picking a saved client clears the previous business selection', async () => {
     await renderProvider()
     await openSource()
@@ -1142,11 +1169,14 @@ describe('Discovered Assets Integration', () => {
     await renderProvider()
     await openSource()
 
-    const finishers: Array<(name: string) => void> = []
+    // Keyed by the website each request is for: an unrelated request to the same route (a status poll, a cancel, a stray auto-discovery under load) must not shift the order.
+    const finishers: Record<string, (name: string) => void> = {}
     const baseFetch = (globalThis as any).fetch
     ;(globalThis as any).fetch = vi.fn(async (url: string, options?: any) => {
-      if (typeof url === 'string' && url.includes('/api/personalization/discover-assets')) {
-        const name = await new Promise<string>((resolve) => { finishers.push(resolve) })
+      const site = url === '/api/personalization/discover-assets' ? String(JSON.parse(String(options?.body ?? '{}')).websiteUrl ?? '') : ''
+      if (site.includes('older.com') || site.includes('newer.com')) {
+        const key = site.includes('older.com') ? 'older' : 'newer'
+        const name = await new Promise<string>((resolve) => { finishers[key] = resolve })
         return {
           ok: true,
           status: 200,
@@ -1164,12 +1194,12 @@ describe('Discovered Assets Integration', () => {
     let second: Promise<void> = Promise.resolve()
     await act(async () => { first = ctx().discoverAssets('https://older.com') })
     await act(async () => { second = ctx().discoverAssets('https://newer.com') })
-    expect(finishers).toHaveLength(2)
+    await vi.waitFor(() => expect(Object.keys(finishers).sort()).toEqual(['newer', 'older']))
 
-    await act(async () => { finishers[1]('newer'); await second })
+    await act(async () => { finishers.newer('newer'); await second })
     expect(ctx().discoveredAssets.map((a: any) => a.id)).toEqual(['newer'])
 
-    await act(async () => { finishers[0]('older'); await first })
+    await act(async () => { finishers.older('older'); await first })
     expect(ctx().discoveredAssets.map((a: any) => a.id)).toEqual(['newer'])
   })
 

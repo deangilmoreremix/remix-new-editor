@@ -42,12 +42,30 @@ def test_validate_url_rejects_private_hostnames():
         assert is_blocked_hostname(host) is True
 
 
-def test_validate_url_allows_public_https():
+def _resolves_to_a_public_address(monkeypatch):
+    """These two tests are about the rules, not about the network: answer every host name with a public address so they behave the same offline."""
+    import ipaddress
+    import socket
+
+    def fake(host, *a, **k):
+        try:
+            ipaddress.ip_address(host)
+            ip = host  # an address written as a number resolves to itself, exactly as the real resolver does
+        except ValueError:
+            ip = "93.184.216.34"
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake)
+
+
+def test_validate_url_allows_public_https(monkeypatch):
+    _resolves_to_a_public_address(monkeypatch)
     assert validate_url("https://example.com/") == "https://example.com/"
     assert validate_url("http://example.com/page") == "http://example.com/page"
 
 
-def test_validate_redirect_blocks_private_target():
+def test_validate_redirect_blocks_private_target(monkeypatch):
+    _resolves_to_a_public_address(monkeypatch)
     assert validate_redirect("http://127.0.0.1/admin", "https://example.com/") is None
     assert validate_redirect("/about", "https://example.com/") == "https://example.com/about"
 
@@ -86,3 +104,28 @@ def test_classify_by_url():
     assert crawler._classify_by_url("/services/plumbing.jpg", "", "") == "service"
     assert crawler._classify_by_url("/storefront/front.jpg", "", "") == "storefront"
     assert crawler._classify_by_url("/about/team.jpg", "", "") == "team"
+
+
+def test_block_check_looks_at_visible_content_not_every_substring():
+    body = "We fix every kind of blocked drain across the county. " * 40
+    legit = f'<html><head><script src="https://cdnjs.cloudflare.com/x.js"></script><title>Smith Plumbing</title></head><body><p>{body}</p><p>Boiler service from $429.</p></body></html>'
+    assert is_captcha_or_block(legit) is False
+    form = f'<html><head><title>Contact</title></head><body><div class="g-recaptcha"></div><p>{body}</p></body></html>'
+    assert is_captcha_or_block(form) is False  # a contact form with a CAPTCHA is still a real page
+
+
+def test_block_check_still_catches_challenge_and_error_pages():
+    cf = '<html><head><title>Just a moment...</title></head><body><div id="cf-chl-widget"></div></body></html>'
+    assert is_captcha_or_block(cf) is True
+    short = "<html><body><h1>Error 403</h1><p>You have been blocked.</p></body></html>"
+    assert is_captcha_or_block(short) is True
+    assert is_captcha_or_block('<html><head><title>Access Denied</title></head><body>' + 'x ' * 3000 + '</body></html>') is True
+    assert is_captcha_or_block("<html><body>Please verify you are human</body></html>") is True
+
+
+def test_ipv6_unspecified_and_discard_are_rejected():
+    import pytest
+    import security
+    for url in ("http://[::]:80/", "http://[::]/", "http://[100::1]/"):
+        with pytest.raises(security.SSRFError):
+            security.validate_url_pinned(url)

@@ -121,14 +121,14 @@ export function ClipAnalyzeSection({ clip, asset, onTimelineEdit, onUpdateClip, 
         })}>{busy === 'captions' ? 'Working…' : 'Translate captions (.srt)'}</button>
       </div>
       {scenes.length > 0 && (
-        <button className="clip-properties-panel__toggle-btn" style={{ marginTop: 6 }} onClick={() => {
+        <button data-help="edit clip split scenes" className="clip-properties-panel__toggle-btn" style={{ marginTop: 6 }} onClick={() => {
           const times = scenes.map((s) => A.sourceToTimeline(clip, s.timeMs / 1000)).filter((t): t is number => t != null).sort((a, b) => b - a);
           onTimelineEdit((tl) => { let out = tl; let id = clip.id; for (const t of times) { out = splitClip(out, id, t); } return out; });
           setScenes([]);
         }}>Split clip at {scenes.length} scene change{scenes.length === 1 ? '' : 's'}</button>
       )}
       {grade && (
-        <button className="clip-properties-panel__toggle-btn" style={{ marginTop: 6 }} onClick={() => {
+        <button data-help="edit clip auto levels" className="clip-properties-panel__toggle-btn" style={{ marginTop: 6 }} onClick={() => {
           onUpdateClip({ fx: [...(clip.fx ?? []), { id: 'builtin:fx-levels', props: { inBlack: Math.min(0.5, grade.black), inWhite: Math.max(0.5, grade.white) } }] });
           setGrade(null);
         }}>Apply auto levels</button>

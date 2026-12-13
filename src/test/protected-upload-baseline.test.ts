@@ -662,7 +662,7 @@ describe('protected application files — byte-for-byte integrity baseline', () 
     // merge-tag / recipient-list options and the "remember the published link" step through the pure
     // src/lib/editor/publish/shareEmailBridge.js. No upload call site, provider key or fetch was added. Semantic coverage in section 5.
     // (Hash recorded for the file as merged with the approved Retarget-link-on-publish work already on develop.)
-        ['src/components/TimelineEditorPage.jsx', '25e5f3d935a29e5842c52e2c5fd1bb72ec38362f94d779c8603b178f639fcbe5'], // re-recorded for the approved email-campaign links work (Email entry opens the Share panel; see shareEmailBridge.js), merged with the Retarget link on publish
+        ['src/components/TimelineEditorPage.jsx', 'd65b8c74fd6c25de73ef328a23eca4b3a3c869dcb0873c036a8b73214d97075c'], // re-recorded for the approved, merged #332 (save every video-producing path to the Library) and #340 (Video Studio personalization modal from Timeline)
     ['src/components/ChatStudio.js', 'eaa16413b85735695edc1205677a1d4155d769e8f358bc93e719acefc246354a'],
     ['src/components/chat/ChatStudio.jsx', '596d60a5d1b78b38c4041af4c4606ff2e13ce667ef232218dc984b3e6943f909'],
     ['src/components/chat/ChatInput.jsx', '5401123b227dab3fe16b9e6124995b34edb96d0dcd2d54a149e8165a57a18693'],
@@ -993,6 +993,26 @@ describe('protected files — semantic integrity assertions', () => {
     // Opening a project must never silently replace an unsaved timeline.
     expect(source).toContain('is not saved as a project and will be replaced');
     // No browser-exposed provider key or direct provider fetch was introduced.
+    expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
+  });
+
+  it('TimelineEditorPage.jsx saves videos to the Library and opens personalization without a new upload or provider path (#332, #340)', () => {
+    // Re-recorded for #332 and #340: the byte hash no longer protects this wiring, so these assertions do.
+    const source = readSource('src/components/TimelineEditorPage.jsx');
+    // #332: a finished video is saved to the Library by URL through the shared history module, not uploaded again.
+    expect(source).toContain("import { registerGeneration } from '../lib/generationHistory.js';");
+    expect(source).toMatch(/registerGeneration\('timeline', 'video', url, \{[^}]*\}\)\.catch\(/);
+    // #340: the Timeline opens the same personalization modal Video Studio opens, loaded on demand.
+    expect(source).toContain('function openVideoPersonalizationHubModal(state, showToast)');
+    expect(source).toContain("import('../features/personalization/mount.jsx').then((m) => m.openPersonalization({");
+    expect(source).toContain("studioId: 'timeline',");
+    // A video kept only in this browser (blob:/data:) is never handed to personalization.
+    expect(source).toContain("mediaUrl: /^(blob:|data:)/i.test(mediaUrl) ? '' : mediaUrl,");
+    expect(source).not.toContain("from './modals/VideoPersonalizationHub.jsx'");
+    // The shared upload entry points are unchanged, and nothing reaches a provider directly.
+    expect(source).toContain("import { supabase, uploadFileToStorage } from '../lib/hybrid-supabase.js';");
+    expect(source).toContain("import { processFileUpload } from '../lib/editor/uploadPipeline.js';");
+    expect(source).not.toMatch(/from ['"][^'"]*(?:muapiStudioMedia|ingestStudioUpload)[^'"]*['"]/);
     expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
   });
 

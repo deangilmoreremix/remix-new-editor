@@ -1,0 +1,9 @@
+Fonts used by the personalized thumbnail templates. They are served from this folder and drawn on a canvas in the visitor's browser.
+Each is free to redistribute under the licence named here. The licence texts ship with the Fontsource packages they came from.
+
+Anton                 SIL Open Font License 1.1   Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+DM Serif Display      SIL Open Font License 1.1   Copyright 2014-2017 Adobe Systems Incorporated, 2019 Google LLC
+Caveat (Bold)         SIL Open Font License 1.1   Copyright 2015 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+Permanent Marker      Apache License 2.0          Copyright 2010 The Permanent Marker Project Authors (https://github.com/googlefonts/permanent-marker)
+
+SIL OFL 1.1: https://openfontlicense.org      Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0

@@ -18,6 +18,7 @@ import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
 import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
 import { trapFocus } from '../../../lib/outreach/focusTrap.js'
+import { MAX_FIELD_LENGTH } from '../../../components/demos/personalizeLiveRecipes.js'
 
 const live = new WeakMap() // frame -> { root, host }
 const pending = new WeakSet() // frames whose studio is still opening (metadata is awaited)
@@ -56,6 +57,7 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
     try {
       const m = await import('../shared/personalization/webExport')
       const result = await m.exportPersonalizedVideo({ inputProps, signal: ctl.signal, onProgress: (p) => setStatus((s) => ({ ...s, pct: Math.round((p || 0) * 100) })) })
+      if (ctl.signal.aborted) { setStatus({ phase: 'idle', pct: 0, message: '' }); return }
       if (!result.ok) {
         setStatus({ phase: result.reason === 'cancelled' ? 'idle' : 'error', pct: 0, message: result.reason === 'cancelled' ? '' : result.error })
         return
@@ -116,7 +118,7 @@ const NONE = { id: null, label: 'None' }
 const reelName = (id) => id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
 /** One picker per feature kind the before/after reels showcase, plus photo style and captions. */
-function ScenesTab({ opts, set, photoUrl, onPhoto }) {
+function ScenesTab({ opts, set, photoUrl, onPhoto, sitePhotos = [], onSitePhoto, photo = {}, onCutout }) {
   const kinds = useMemo(() => STYLE_KINDS.map((k) => ({ ...k, items: [NONE, ...designChoices(k.key)] })), [])
   const setStyle = (key, id) => set({ style: { ...opts.style, [key]: id } })
   const fileRef = useRef(null)
@@ -126,13 +128,13 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
     for (const k of kinds) next[k.key] = pick(k.items.slice(1)).id
     next.image = pick(IMAGE_STYLE_CHOICES).id
     next.captions = pick(CAPTION_CHOICES).id
-    set({ style: next })
+    set({ style: next, captionsOff: false })
   }
   const fromReel = (id) => {
     const rec = REEL_RECIPES.find((r) => r.id === id)
     if (!rec) return
     const { style, look } = styleFromRecipe(rec)
-    set({ style, look })
+    set({ style, look, captionsOff: false })
   }
   return (
     <div>
@@ -157,8 +159,40 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
       <button type="button" onClick={() => fileRef.current?.click()} className={BTN} style={{ marginTop: 4 }}>{photoUrl ? 'Change my photo' : 'Add my photo'}</button>
       <input ref={fileRef} type="file" accept="image/*" aria-label="Business photo" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(URL.createObjectURL(f)) }} />
       {opts.style.image && !photoUrl && <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Add a photo to see this style.</div>}
+      {sitePhotos.length > 0 && (
+        <div data-pz-site-photos>
+          <div style={label}>Photos from your website</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))', gap: 6 }}>
+            {sitePhotos.map((p, i) => (
+              <button key={p.url} type="button" onClick={() => onSitePhoto(p.url)} disabled={photo.busy === 'loading'} aria-label={`Use website photo ${i + 1}`}
+                style={{ padding: 0, border: '1px solid rgba(255,255,255,.25)', borderRadius: 6, overflow: 'hidden', background: '#111', cursor: 'pointer', aspectRatio: '1 / 1' }}>
+                <img src={p.url} alt="" referrerPolicy="no-referrer" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {photoUrl && (
+        <div style={{ marginTop: 8 }}>
+          {photo.ask ? (
+            <div role="group" aria-label="Remove background" style={{ font: '12px system-ui', color: 'rgba(255,255,255,.8)' }}>
+              Removing the background runs on your device and is free. It downloads a {photo.mb ? `${photo.mb} MB` : 'large'} model once.
+              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <button type="button" className={BTN} onClick={() => onCutout('go')}>Download and remove</button>
+                <button type="button" className={BTN} onClick={() => onCutout('cancel')}>Cancel</button>
+              </div>
+            </div>
+          ) : photo.busy === 'cutting' ? (
+            <div role="status" style={{ font: '12px system-ui', color: 'rgba(255,255,255,.8)' }}>{photo.message || 'Removing the background…'} <button type="button" className={BTN} onClick={() => onCutout('cancel')}>Cancel</button></div>
+          ) : (
+            <button type="button" className={BTN} onClick={() => onCutout('ask')} disabled={photo.busy === 'loading'}>Remove background</button>
+          )}
+        </div>
+      )}
+      {photo.busy === 'loading' && <div role="status" style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Loading photo…</div>}
+      {photo.note && <div role="alert" style={{ marginTop: 6, font: '12px system-ui', color: '#ff8a8a' }}>{photo.note}</div>}
       <div style={label}>Captions</div>
-      <Chips name="Captions" items={[NONE, ...CAPTION_CHOICES]} value={opts.style.captions ?? null} onPick={(id) => setStyle('captions', id)} />
+      <Chips name="Captions" items={[NONE, ...CAPTION_CHOICES]} value={opts.style.captions ?? null} onPick={(id) => set({ style: { ...opts.style, captions: id }, captionsOff: id == null })} />
     </div>
   )
 }
@@ -185,7 +219,7 @@ function SoundTab({ opts, set, clip, state }) {
     try {
       const words = await makeCaptionCues(clip.videoUrl, { signal: ctl.signal })
       if (ctl.signal.aborted) return
-      set({ captionWords: words })
+      set({ captionWords: words, captionsOff: false })
       setCapNote(words.length ? `${words.length} words found in the demo.` : 'No speech was found in this demo, so there are no captions.')
     } catch (e) {
       setCapNote(e?.name === 'AbortError' ? 'Cancelled. Nothing was downloaded.' : `Could not make captions: ${e?.message || 'unknown error'}`)
@@ -301,13 +335,51 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // The card is too small for the advanced viewer's chrome, so the practice view opens the full-size studio.
   const studio = true
   const [tab, setTab] = useState('style')
-  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, voice: null, captionWords: null, style: { ...EMPTY_STYLE } })
+  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, voice: null, captionWords: null, captionsOff: false, style: { ...EMPTY_STYLE } })
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
   // Object URLs outlive the React root, so the studio releases the music, voice and photo it created when it closes.
   const owned = useRef({})
   useEffect(() => { owned.current = { music: opts.music?.url, voice: opts.voice?.url, photo: photoUrl } })
   useEffect(() => () => { for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
-  const choosePhoto = (url) => { setPhotoUrl((old) => { if (old) URL.revokeObjectURL(old); return url }) }
+  const choosePhoto = (url) => { if (photoUrl) URL.revokeObjectURL(photoUrl); setPhotoUrl(url) }
+  // Photos found on the visitor's website, and the free on-device background removal. Only one job runs at a time.
+  const [photo, setPhoto] = useState({ busy: '', note: '', ask: false, message: '' })
+  const jobRef = useRef(null)
+  useEffect(() => () => jobRef.current?.abort(), [])
+  const startJob = () => { jobRef.current?.abort(); const ctl = new AbortController(); jobRef.current = ctl; return ctl }
+  const pickSitePhoto = async (url) => {
+    const ctl = startJob()
+    setPhoto({ busy: 'loading', note: '', ask: false, message: '' })
+    try {
+      const { loadImageBlob } = await import('../shared/personalization/backgroundRemoval/loadImageBlob')
+      const blob = await loadImageBlob(url, { anonymous: true, signal: ctl.signal })
+      if (ctl.signal.aborted) return
+      choosePhoto(URL.createObjectURL(blob))
+      setPhoto({ busy: '', note: '', ask: false, message: '' })
+    } catch {
+      if (!ctl.signal.aborted) setPhoto({ busy: '', note: 'Could not load that photo. Try another, or add your own.', ask: false, message: '' })
+    }
+  }
+  const cutout = async (step) => {
+    if (step === 'ask') {
+      setPhoto((p) => ({ ...p, ask: true, note: '' }))
+      import('../shared/personalization/backgroundRemoval/backgroundRemovalClient').then((m) => setPhoto((p) => ({ ...p, mb: m.BACKGROUND_REMOVAL_MODEL_MB }))).catch(() => {})
+      return
+    }
+    if (step === 'cancel') { jobRef.current?.abort(); setPhoto({ busy: '', note: '', ask: false, message: '' }); return }
+    const ctl = startJob()
+    setPhoto({ busy: 'cutting', note: '', ask: false, message: 'Getting ready…' })
+    try {
+      const { removeAssetBackground } = await import('../shared/personalization/backgroundRemoval/backgroundRemovalClient')
+      const source = await (await fetch(photoUrl)).blob()
+      const out = await removeAssetBackground(source, { signal: ctl.signal, onProgress: (p) => { if (!ctl.signal.aborted) setPhoto((s) => (s.busy === 'cutting' ? { ...s, message: p.message } : s)) } })
+      if (ctl.signal.aborted) return
+      choosePhoto(URL.createObjectURL(out.blob))
+      setPhoto({ busy: '', note: '', ask: false, message: '' })
+    } catch (err) {
+      if (!ctl.signal.aborted) setPhoto({ busy: '', note: err?.message || 'Could not remove the background from this photo.', ask: false, message: '' })
+    }
+  }
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
   useEffect(() => {
@@ -349,6 +421,11 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           </div>
           {tab === 'style' && (
             <div>
+              <div style={label}>Your details</div>
+              {[['firstName', 'First name', 'Alex'], ['company', 'Company', 'Acme Co'], ['painPoint', 'Offer or message', 'Cut your editing time in half']].map(([key, name, ph]) => (
+                <input key={key} aria-label={name} value={state.inputs?.[key] || ''} maxLength={MAX_FIELD_LENGTH} placeholder={name + ' (e.g. ' + ph + ')'} onChange={(e) => store.setInput(key, e.target.value)}
+                  style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', marginBottom: 6, borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', background: 'rgba(255,255,255,.06)', color: '#fff', font: '13px system-ui' }} />
+              ))}
               <div style={label}>Layout</div>
               <Chips name="Layout" items={LAYOUT_ITEMS} value={opts.layout} onPick={(id) => set({ layout: id })} />
               <div style={label}>Look</div>
@@ -367,7 +444,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
               </label>
             </div>
           )}
-          {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={choosePhoto} />}
+          {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={choosePhoto} sitePhotos={state.brand?.photos || []} onSitePhoto={pickSitePhoto} photo={photo} onCutout={cutout} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} state={state} />}
           {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}

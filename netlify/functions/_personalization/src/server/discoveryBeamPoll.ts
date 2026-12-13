@@ -37,6 +37,12 @@ export function normalizeBeamAsset(a: BeamAsset): DiscoveredAsset | null {
     extractedAt: a.extracted_at,
     relatedName: a.related_name,
     relatedKind: a.related_kind === 'product' || a.related_kind === 'service' || a.related_kind === 'team' ? a.related_kind : undefined,
+    ...(typeof a.subtype === 'string' && a.subtype ? { subtype: a.subtype.slice(0, 40) } : {}),
+    ...(Number.isFinite(a.width) && Number.isFinite(a.height) && (a.width as number) > 0 && (a.height as number) > 0 ? { width: a.width as number, height: a.height as number } : {}),
+    ...(Number.isFinite(a.aspect_ratio) ? { aspectRatio: a.aspect_ratio as number } : {}),
+    ...(a.orientation === 'landscape' || a.orientation === 'portrait' || a.orientation === 'square' ? { orientation: a.orientation } : {}),
+    ...(a.transparency_hint === 'likely' || a.transparency_hint === 'possible' || a.transparency_hint === 'unlikely' ? { transparencyHint: a.transparency_hint } : {}),
+    ...(typeof a.reason === 'string' && a.reason ? { reason: a.reason.slice(0, 240) } : {}),
   }
 }
 

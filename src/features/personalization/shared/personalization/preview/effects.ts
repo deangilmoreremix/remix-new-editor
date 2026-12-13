@@ -72,6 +72,18 @@ export const LOOK_PRESETS: LookPreset[] = [
   { id: 'vivid', label: 'Vivid', look: base({ contrast: 1.08, saturation: 1.4 }) },
   { id: 'cool', label: 'Cool', look: base({ temperature: -0.5, saturation: 1.05, contrast: 1.05 }) },
   { id: 'warm', label: 'Warm', look: base({ temperature: 0.5, saturation: 1.08 }) },
+  // The Timeline Editor's film looks, approximated with the same sliders (no WebGL here). Same names as its Looks library.
+  { id: 'teal-orange', label: 'Teal and orange', look: base({ contrast: 1.15, saturation: 1.2, temperature: 0.2, tint: -0.1, vignette: 0.2, overlay: { color: '#1f7a8c', opacity: 0.08 } }) },
+  { id: 'sunset', label: 'Sunset', look: base({ contrast: 1.05, saturation: 1.25, temperature: 0.6, tint: 0.1, overlay: { color: '#ff7a3d', opacity: 0.1 } }) },
+  { id: 'cyber', label: 'Cyber', look: base({ contrast: 1.2, saturation: 1.35, temperature: -0.4, tint: 0.35, vignette: 0.25, overlay: { color: '#3a2bff', opacity: 0.1 } }) },
+  { id: 'bleach', label: 'Bleach bypass', look: base({ contrast: 1.3, saturation: 0.45, vignette: 0.3, exposure: 0.05 }) },
+  { id: 'fuji-chrome', label: 'Fuji Classic Chrome', look: base({ contrast: 1.1, saturation: 0.8, temperature: -0.1, vignette: 0.2 }) },
+  { id: 'fuji-portra', label: 'Portra', look: base({ contrast: 0.95, saturation: 0.95, temperature: 0.2, exposure: 0.1, overlay: { color: '#f2c9a0', opacity: 0.06 } }) },
+  { id: 'fuji-velvia', label: 'Velvia', look: base({ contrast: 1.15, saturation: 1.55, vignette: 0.15 }) },
+  { id: 'ricoh-gr', label: 'High-contrast mono', look: base({ contrast: 1.4, saturation: 0.15, vignette: 0.3, exposure: -0.1 }) },
+  { id: 'kodak-gold', label: 'Kodak Gold', look: base({ contrast: 1.0, saturation: 1.1, temperature: 0.45, exposure: 0.05, overlay: { color: '#e8b64a', opacity: 0.09 } }) },
+  { id: 'disposable', label: 'Disposable camera', look: base({ contrast: 1.18, saturation: 1.1, temperature: 0.25, tint: 0.1, vignette: 0.5, exposure: 0.15 }) },
+  { id: 'cinestill', label: 'CineStill', look: base({ contrast: 1.1, saturation: 1.05, temperature: -0.2, tint: -0.1, vignette: 0.35, overlay: { color: '#ff4d4d', opacity: 0.05 } }) },
 ]
 
 export function applyLookPreset(id: string): LookSettings | undefined {

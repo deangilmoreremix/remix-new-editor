@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-13T11:44:34.118Z",
+  "runtime": "headless Chromium via Playwright (component-level; no dubbing provider was called)",
+  "input": {
+    "video": "320x240 H.264, 4 s, 440 Hz tone",
+    "speech": "3 s, 880 Hz, 24 kHz mono WAV"
+  },
+  "browser": {
+    "ok": true,
+    "audioCodec": "opus",
+    "reportedDurationSec": 4,
+    "bytes": 70831,
+    "ms": 86
+  },
+  "output": {
+    "video": {
+      "codec": "h264",
+      "width": 320,
+      "height": 240,
+      "durationSec": 4
+    },
+    "audio": {
+      "codec": "opus",
+      "durationSec": 3
+    },
+    "decodesCleanly": true,
+    "audioHz": 881,
+    "sourceAudioHz": 439
+  },
+  "passed": true
+}

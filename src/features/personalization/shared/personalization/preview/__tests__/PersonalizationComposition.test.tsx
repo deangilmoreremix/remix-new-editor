@@ -70,6 +70,7 @@ vi.mock('remotion', async () => {
         ),
       },
     },
+    useDelayRender: () => ({ delayRender: () => 1, continueRender: () => undefined }),
     useCurrentFrame: () => FRAME,
     useVideoConfig: () => ({
       width: 1920,

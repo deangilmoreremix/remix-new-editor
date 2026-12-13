@@ -31,12 +31,23 @@ test.skip(!process.env.VIDEO_PAGES_STORAGE_STATE, 'needs VIDEO_PAGES_STORAGE_STA
 test.skip(!existsSync(clip), 'needs ffmpeg to make the test clip');
 
 async function openStudio(page, route) {
-  if (route === 'outreach') {
-    await page.addInitScript(({ prefix, done }) => {
-      const get = Storage.prototype.getItem;
-      Storage.prototype.getItem = function (key) { return String(key).startsWith(prefix) ? done : get.call(this, key); };
-    }, { prefix: 'smartvideo-outreach-onboarding-v1:', done: JSON.stringify({ step: 6, completedAt: new Date().toISOString(), firstVideo: 'later' }) });
-  }
+  // First-visit welcomes and guided tours cover the page until finished: the app-wide onboarding (any page,
+  // lib/onboarding/store.js) and Video Outreach's own (lib/outreach/onboarding.js). Both keep their finished
+  // state in this browser per account, so report both as finished for whichever account is signed in.
+  const finished = new Date().toISOString();
+  await page.addInitScript((done) => {
+    const get = globalThis.Storage.prototype.getItem;
+    globalThis.Storage.prototype.getItem = function (key) {
+      const k = String(key);
+      for (const [prefix, value] of done) if (k.startsWith(prefix)) return value;
+      return get.call(this, key);
+    };
+  }, [
+    ['smartvideo-app-onboarding-v1:', JSON.stringify({ step: 6, completedAt: finished, updatedAt: finished })],
+    ['smartvideo-outreach-onboarding-v1:', JSON.stringify({ step: 6, completedAt: finished, firstVideo: 'later' })],
+    // Guided tours (lib/tours/tourState.js): "__disabled__" turns every automatic tour off, so its overlay never covers the page.
+    ['smartvideo-tours-v1:', JSON.stringify({ __disabled__: { version: 1, seenAt: finished } })],
+  ]);
   await page.goto(`/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
   // The "add your API key" window can open on top of anything, so close it before each click.
   const keys = page.locator('[data-api-keys-modal] [aria-label="Close"]');

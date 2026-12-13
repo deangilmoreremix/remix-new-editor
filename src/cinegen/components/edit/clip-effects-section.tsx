@@ -85,7 +85,7 @@ export function ClipEffectsSection({ clip, currentTime = 0, onUpdate }: Props) {
               return (
                 <div className="clip-properties-panel__row" key={p.key}>
                   <span className="clip-properties-panel__label">{t(p.label)}</span>
-                  <input type="range" className="clip-properties-panel__slider" min={p.min} max={p.max} step={p.step ?? 0.01} value={value}
+                  <input data-help="edit fx param slider" type="range" className="clip-properties-panel__slider" min={p.min} max={p.max} step={p.step ?? 0.01} value={value}
                     onChange={(e) => { const v = parseFloat(e.target.value); if (keyed) setKey(v); else setFx(fx.map((x, j) => (j === i ? { ...x, props: { ...x.props, [p.key]: v } } : x))); }} />
                   <span className="clip-properties-panel__value">{value.toFixed(2)}</span>
                   <button className="clip-properties-panel__toggle-btn" data-testid={`fx-key-${p.key}`} aria-label={`${atKey ? 'Update' : 'Add'} keyframe for ${p.label}`} title={atKey ? 'Update the keyframe at the playhead' : 'Add a keyframe at the playhead'} style={{ padding: '0 5px', color: keyed ? '#d9ff00' : undefined }} onClick={() => setKey(value)}>{atKey ? '◆' : '◇'}</button>
@@ -126,7 +126,7 @@ export function ClipEffectsSection({ clip, currentTime = 0, onUpdate }: Props) {
       {clip.lut && (
         <div className="clip-properties-panel__row">
           <span className="clip-properties-panel__label">Intensity</span>
-          <input type="range" className="clip-properties-panel__slider" min={0} max={1} step={0.01} value={clip.lut.intensity}
+          <input data-help="edit lut intensity" type="range" className="clip-properties-panel__slider" min={0} max={1} step={0.01} value={clip.lut.intensity}
             onChange={(e) => onUpdate({ lut: { ...clip.lut!, intensity: parseFloat(e.target.value) } })} />
           <span className="clip-properties-panel__value">{Math.round(clip.lut.intensity * 100)}%</span>
         </div>

@@ -374,7 +374,7 @@ export function PreviewPlayer({
         </button>
         <span className="preview-player__timecode">{formatTimecode(currentTime)}</span>
         <div className="preview-player__scrub-wrapper">
-          <input
+          <input data-help="edit preview scrub"
             className="preview-player__scrub"
             type="range"
             min={0}

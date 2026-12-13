@@ -7,7 +7,7 @@ export function FxColorField({ label, rgb, onChange, testId }: { label: string; 
   return (
     <div className="clip-properties-panel__row">
       <span className="clip-properties-panel__label">{label}</span>
-      <input type="color" data-testid={testId} aria-label={label} style={swatch} value={rgbToHex(rgb)} onChange={(e) => { const c = hexToRgb(e.target.value); if (c) onChange(c); }} />
+      <input data-help="edit fx color" type="color" data-testid={testId} aria-label={label} style={swatch} value={rgbToHex(rgb)} onChange={(e) => { const c = hexToRgb(e.target.value); if (c) onChange(c); }} />
       <span className="clip-properties-panel__value">{rgbToHex(rgb)}</span>
     </div>
   );

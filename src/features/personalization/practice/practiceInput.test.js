@@ -5,6 +5,12 @@ const clip = { videoUrl: '/media/demo.mp4', poster: '/p.jpg', title: 'Demo', wid
 const state = { inputs: { firstName: ' Dana ', company: 'Globex', painPoint: '20% off' }, brand: { accent: '#ff3366', logo: '/logo.png' }, website: 'globex.com' };
 
 describe('buildPracticeInput', () => {
+  it('keeps a 4:3 clip at its own size, and applies a preset size only when a shape is picked', () => {
+    const wide = buildPracticeInput({ ...clip, width: 1440, height: 1080 }, state);
+    expect(wide.settings.width / wide.settings.height).toBeCloseTo(4 / 3, 2);
+    const square = buildPracticeInput({ ...clip, width: 1440, height: 1080 }, state, { aspect: '1:1' });
+    expect(square.settings.width).toBe(square.settings.height);
+  });
   it('maps the sidebar details to the modal client profile', () => {
     expect(clientProfileFrom(state)).toMatchObject({ name: 'Dana', businessName: 'Globex', offer: '20% off', website: 'globex.com' });
   });
@@ -62,5 +68,13 @@ describe('buildPracticeInput', () => {
     expect(input.settings.audioTracks.map((x) => x.kind)).toEqual(['music', 'voiceover']);
     expect(input.settings.captions.enabled).toBe(true);
     expect(input.settings.captions.cues[0].text).toBe('Hello world');
+  });
+
+  it('None switches speech captions off, and a trim past all speech leaves no captions', () => {
+    const words = [{ text: ' Hello', startMs: 0, endMs: 500 }];
+    expect(buildPracticeInput(clip, state, { captionWords: words, captionsOff: true }).settings.captions?.enabled).toBeFalsy();
+    const trimmed = buildPracticeInput(clip, state, { captionWords: words, trimStart: 5 }).settings.captions;
+    expect(trimmed.enabled).toBe(false);
+    expect(trimmed.cues).toEqual([]);
   });
 });

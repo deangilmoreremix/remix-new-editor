@@ -136,6 +136,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
 
   let view = 'grid';
   let busy = false;
+  let publishAfterSave = false; // set by the editor's own Publish button: save the page, then publish it
   let editor = null;
   let data = startData && typeof startData === 'object' ? JSON.parse(JSON.stringify(startData)) : null;
   let saved = null;
@@ -194,7 +195,9 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       const b = el('button', BTN, view === 'edit' ? '← All pages' : '← Back');
       b.type = 'button';
       b.disabled = busy;
-      b.addEventListener('click', view === 'edit' ? showGrid : back);
+      // Same rule as Escape and Change video: no leaving the editor while a save is running (it would swap the design under the page being saved).
+      const go = view === 'edit' ? showGrid : back;
+      b.addEventListener('click', () => { if (busy) return; go(); });
       head.appendChild(b);
     }
     head.appendChild(el('h2', 'text-sm font-black uppercase tracking-widest', title));
@@ -516,7 +519,15 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           page: { id: 'preview', title: src?.title || '', video_url: src?.url || '', poster_url: src?.posterUrl || null },
           data,
           tokens: previewTokens,
-          onPublish: () => saveBtn.click(),
+          onPublish: () => {
+            // Editing an existing page: the editor's Publish applies the edits, as Save does.
+            if (onEdit) { saveBtn.click(); return; }
+            if (busy) return;
+            // A disabled Save button ignores a scripted click, so say what is missing instead of doing nothing.
+            if (!src) { msg.textContent = 'Choose a video first, then publish.'; showToast('Choose a video first, then publish.', 'info', 3000); return; }
+            publishAfterSave = true;
+            saveBtn.click();
+          },
           onChange: (d) => { const n = sanitizeEditorData(d); if (n) data = n; },
           getTray: () => tray,
         });
@@ -550,11 +561,26 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         if (contactRows.length) {
           try { saved.contacts = await (deps.addContacts || addContacts)(supabase, row.id, contactRows); } catch (err) { saved.contactError = err?.message || 'Could not make the personal links'; }
         }
+        // Stay locked until publishing settles, so a second save can't swap the page this one is publishing.
+        if (publishAfterSave) {
+          publishAfterSave = false;
+          // The page's own design, not whatever is selected now: going back and picking another design mid-save must not change this check.
+          const tpl = getTemplate(saved.page?.config?.template);
+          const samples = tpl ? sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []) : [];
+          const go = !samples.length || window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`);
+          if (go) {
+            try {
+              const pub = await (deps.updatePage || updatePage)(supabase, saved.id, { published: true });
+              saved = { ...saved, published: !!pub.published, page: pub };
+              try { await navigator.clipboard.writeText(saved.url); } catch { /* the link is shown on the next screen */ }
+            } catch (err) { saved.mediaWarning = `${saved.mediaWarning ? `${saved.mediaWarning} ` : ''}The page is saved as a draft, but could not be published: ${err?.message || 'try Publish and copy link'}.`; }
+          }
+        }
         busy = false;
         try { onPick?.(saved); } catch { /* caller bug */ }
         showDone();
       } catch (err) {
-        busy = false; saveBtn.disabled = false; change.disabled = false; saveBtn.textContent = 'Save as my page';
+        busy = false; publishAfterSave = false; saveBtn.disabled = false; change.disabled = false; saveBtn.textContent = 'Save as my page';
         msg.textContent = err?.message || 'Could not save the page';
       }
     });
@@ -590,8 +616,8 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       const b = el('button', BTN_PRIMARY, 'Publish and copy link');
       b.type = 'button';
       b.addEventListener('click', async () => {
-        const tpl = chosen || getTemplate(saved.page?.config?.template);
-        const samples = sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []);
+        const tpl = getTemplate(saved.page?.config?.template);
+        const samples = tpl ? sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return;
         b.disabled = true;
         try {

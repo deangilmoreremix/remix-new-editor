@@ -1,5 +1,6 @@
 import { buildUrl } from './routeUrl.js';
 import { applyStudioFocus } from './studioFocus.js';
+import { claimSavedItemsIfSignedIn } from './savedClaim.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -75,6 +76,7 @@ export const RETIRED_ROUTES = {
 
 const pageLoaders = {
   image: () => import('../components/ImageStudio.js').then(m => m.ImageStudio()),
+  'thumbnail-demo': () => import('../components/ThumbnailDemoPage.js').then(m => m.ThumbnailDemoPage()),
   video: () => import('../components/VideoStudio.js').then(m => m.VideoStudio()),
   cinema: () => import('../components/CinemaStudio.js').then(m => m.CinemaStudio()),
   'cinema-template': () => import('../components/CinemaTemplateStudio.js').then(m => m.CinemaTemplateStudio()),
@@ -251,6 +253,7 @@ export async function navigate(page, params = {}, opts = {}) {
   }
 
   if (RETIRED_ROUTES[page]) page = RETIRED_ROUTES[page];
+  claimSavedItemsIfSignedIn();
 
   isNavigating = true;
   currentPage = page;

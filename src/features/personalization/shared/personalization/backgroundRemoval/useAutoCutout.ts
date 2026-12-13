@@ -79,9 +79,19 @@ function writeStored(key: string, value: string) {
   }
 }
 
+/**
+ * Which kinds of photo the guided (Simple) view cuts out on its own: people, logos and products. A storefront,
+ * an interior or a lifestyle photo is a background, so it is left as it is (it can still be cut out by hand).
+ */
+export const SIMPLE_AUTO_CATEGORIES: readonly string[] = ['person', 'logo', 'product', 'team']
+
+/** A holder the provider updates when the view changes; null means every kind of photo is eligible (Advanced Editing). */
+export interface AutoCategoriesRef { current: readonly string[] | null }
+
 /** Auto mode is eligible for this asset (never touched, not edited, still wanted). */
-export function isAutoEligible(a: DiscoveredAsset): boolean {
+export function isAutoEligible(a: DiscoveredAsset, categories?: readonly string[] | null): boolean {
   return (
+    (!categories || categories.includes(a.category)) &&
     !a.rejected &&
     !a.bgOptOut &&
     !a.edited &&
@@ -93,11 +103,11 @@ export function isAutoEligible(a: DiscoveredAsset): boolean {
 }
 
 /** An asset whose cutout is queued, running, or about to start (auto mode will pick it up). */
-export function isCutoutPending(a: DiscoveredAsset): boolean {
+export function isCutoutPending(a: DiscoveredAsset, categories?: readonly string[] | null): boolean {
   if (a.rejected || a.bgOptOut) return false
   const status = a.bgRemoval?.status
   if (status === 'queued' || status === 'running') return true
-  return isAutoEligible(a)
+  return isAutoEligible(a, categories)
 }
 
 /** Ids of the found assets that now hold a finished on-device cutout (what "Add all cutouts" places). */
@@ -126,11 +136,11 @@ export const AUTO_IMPORT_CUTOUT_WAIT_MS = 30_000
 export function shouldHoldAutoImport(
   pickIds: string[],
   discovered: DiscoveredAsset[],
-  opts: { willAutoCutOut: boolean; waitedMs: number },
+  opts: { willAutoCutOut: boolean; waitedMs: number; categories?: readonly string[] | null },
 ): boolean {
   if (!opts.willAutoCutOut || pickIds.length === 0 || opts.waitedMs >= AUTO_IMPORT_CUTOUT_WAIT_MS) return false
   const ids = new Set(pickIds)
-  return discovered.some((a) => ids.has(a.id) && isCutoutPending(a))
+  return discovered.some((a) => ids.has(a.id) && isCutoutPending(a, opts.categories))
 }
 
 function priority(a: DiscoveredAsset): number {
@@ -156,11 +166,12 @@ async function withSniffedType(blob: Blob): Promise<Blob> {
 export function useAutoCutout(
   assets: DiscoveredAsset[],
   setAssets: Dispatch<SetStateAction<DiscoveredAsset[]>>,
-  options: { paused?: boolean; disabled?: boolean; anonymous?: boolean } = {},
+  options: { paused?: boolean; disabled?: boolean; anonymous?: boolean; autoCategoriesRef?: AutoCategoriesRef } = {},
 ): AutoCutoutControls {
   const paused = Boolean(options.paused)
   const disabled = Boolean(options.disabled)
   const anonymous = Boolean(options.anonymous)
+  const categoriesRef = options.autoCategoriesRef
   const constrained = useMemo(() => isConstrainedDevice(), [])
   // BG0 decodes images with createImageBitmap; without it (old browsers, jsdom) nothing can run, so stay idle.
   // `disabled`: the caller cannot offer it here (e.g. signed-out visitors cannot reach the image download proxy).
@@ -207,7 +218,7 @@ export function useAutoCutout(
       .sort((x, y) => priority(y) - priority(x))[0]
     if (manual) return { asset: manual, manual: true }
     if (!autoEnabled || !supported) return null
-    const auto = assets.filter(isAutoEligible).sort((x, y) => priority(y) - priority(x))[0]
+    const auto = assets.filter((a) => isAutoEligible(a, categoriesRef?.current)).sort((x, y) => priority(y) - priority(x))[0]
     return auto ? { asset: auto, manual: false } : null
   }, [assets, autoEnabled, supported])
 
@@ -394,7 +405,7 @@ export function useAutoCutout(
     // A manual "Remove BG" / Retry on an asset clears its opt-out again.
     setAssets((prev) =>
       prev.map((a) =>
-        !a.rejected && (a.bgRemoval?.status === 'queued' || a.bgRemoval?.status === 'running' || isAutoEligible(a))
+        !a.rejected && (a.bgRemoval?.status === 'queued' || a.bgRemoval?.status === 'running' || isAutoEligible(a, categoriesRef?.current))
           ? { ...a, bgOptOut: true, bgRemoval: { status: 'idle' } }
           : a,
       ),
@@ -413,7 +424,7 @@ export function useAutoCutout(
       else if (s === 'running') running++
       else if (s === 'queued') queued++
       else if (s === 'error') failed++
-      else if (autoEnabled && supported && consent !== 'declined' && !halted && isAutoEligible(a)) queued++
+      else if (autoEnabled && supported && consent !== 'declined' && !halted && isAutoEligible(a, categoriesRef?.current)) queued++
     }
     const total = finished + running + queued + failed
     return { total, finished: finished + failed, running, queued, failed, active: running + queued > 0 }

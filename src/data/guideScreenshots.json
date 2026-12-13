@@ -719,6 +719,14 @@
     },
     "overview": "/guides/zack-d-studio/overview.webp"
   },
+  "video-pages": {
+    "features": {
+      "page-design": "/guides/video-pages/page-design.webp",
+      "customer-personalisation": "/guides/video-pages/customer-personalisation.webp",
+      "lead-form": "/guides/video-pages/lead-form.webp"
+    },
+    "overview": "/guides/video-pages/overview.webp"
+  },
   "video-analytics-retarget": {
     "features": {
       "get-a-video-to-publish-the-timeline-editor": "/guides/video-analytics-retarget/get-a-video-to-publish-the-timeline-editor.webp",

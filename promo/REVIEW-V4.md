@@ -1,0 +1,6 @@
+# V4 social cut: independent review (fresh context) and fixes
+Full record: `reviews/round1-v3-v4.md` (V4 section). About 14 x: P3, F3, S4, S5, D2 (third-party model names), D4, D5, A9, A10, Q2, Q11, safe areas, phone legibility, composition.
+Confirmed good: true 1080x1920 Composition (not a crop), A8 bit-identical picture across music/no-music, no clipping (true peak -4.1 dBFS).
+Fixed: "OPEN SOURCE" text in the example-gallery thumbnails and "Video generation takes 1-3 minutes" masked in the Video Studio clips; model-name chip blurred; the "Pick a model" clip replaced by "Choose how to start"; caption pill moved out of the bottom 250 px zone (bottom offset 330) and the "Real app walkthrough" line out of the top 150 px zone (top 200); headings clipped at f219-309 fixed by zooming those clips to 1.8x with a focus point; keyboard.mp3 and sparkle.mp3 removed (untraceable licences); recording timestamps recalibrated (picture leads page time; measured with a stamped flash and click ripples: median +1 frame across 25 clicks after the fix, was -10 frames).
+Measured after the fix: all 11 SFX at their intended frame (max error 0.01 f against the table; `analysis/verify_sync_tour.py v4`).
+Open: text is soft (2x zoom of 1080p recordings); clip "Choose a scene" thin; D5 rights; no person has listened.

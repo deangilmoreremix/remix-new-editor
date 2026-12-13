@@ -91,14 +91,19 @@ export function mountOnboarding(host, { name = '', initial = null, onChange = ()
     }
     // Step 6 is the studio picker. The key screen that follows Start is not a numbered step.
     const mid = el('div', 'ob-step', a.step === LAST && part === 'ready' ? 'Almost there' : `Step ${a.step} of ${LAST}`);
-    const right = el('div');
-    if (a.step !== 4) { // where you work needs an answer, so it has no Skip (as in the design)
-      const skip = el('button', 'ob-nav', 'Skip');
-      skip.type = 'button';
-      skip.setAttribute('data-onb-skip', '');
-      skip.addEventListener('click', () => { emit('skip_step', { step: a.step }); next(); });
-      right.appendChild(skip);
-    }
+    const right = el('div', 'ob-head-right');
+    // Skip moves past this question (every step, including where you work); the X leaves the setup for now.
+    const skip = el('button', 'ob-nav', 'Skip');
+    skip.type = 'button';
+    skip.setAttribute('data-onb-skip', '');
+    skip.addEventListener('click', () => { emit('skip_step', { step: a.step }); next(); });
+    const close = el('button', 'ob-close');
+    close.type = 'button';
+    close.setAttribute('data-onb-close', '');
+    close.setAttribute('aria-label', 'Close setup and skip for now');
+    close.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    close.addEventListener('click', () => leave('close'));
+    right.append(skip, close);
     head.append(left, mid, right);
     fill.style.width = `${(a.step / LAST) * 100}%`;
   }

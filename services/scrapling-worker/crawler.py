@@ -23,7 +23,9 @@ CPU-only. No proxy rotation, no fingerprint spoofing, no access-control bypass.
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
+import zlib
 import json
 import os
 import re
@@ -31,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit, parse_qsl, urlencode
 
 from security import (
     SSRFError,
@@ -40,10 +42,13 @@ from security import (
     is_captcha_or_block,
     validate_redirect,
     validate_url,
+    validate_url_pinned,
 )
+from typing import Callable
 from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
-from business_extractor import associate_assets, extract_business_profile
-from structured_facts import structured_facts
+from asset_intel import describe_asset, score_asset
+from adaptive_store import flush_store, load_store
+from business_extractor import associate_assets, extract_business_profile, restrict_profile
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
 import brand_style
@@ -56,17 +61,58 @@ import httpx
 
 
 
+def _site_key(host: str | None) -> str:
+    """A host for same-site checks: lower case, without a leading www. A site that redirects example.com to www.example.com
+    (or back) still publishes links on the other name, and those are the same site."""
+    h = (host or "").lower()
+    return h[4:] if h.startswith("www.") else h
+
+
+# Query parameters that only say where a visitor came from. They never change the page, so they are not part of its identity.
+_TRACKING_PARAMS = ("utm_", "gclid", "gad_", "fbclid", "msclkid", "mc_", "_hs", "ref", "referrer", "source", "sessionid", "sid", "phpsessid")
+_INDEX_FILES = ("index.html", "index.htm", "index.php", "default.html", "default.aspx")
+
+
+def canonical_page_url(url: str) -> str:
+    """One name for one page, used to tell whether a page was already read.
+
+    http and https, a leading www, letter case in the host, a fragment, tracking parameters, the order of the remaining
+    parameters, a trailing slash and an index file name all point at the same page, so they map to the same string.
+    The page that is actually fetched stays the first address that was found; this is only the comparison key."""
+    try:
+        u = urlparse(url.strip())
+    except Exception:
+        return url
+    host = _site_key(u.hostname)
+    port = u.port
+    netloc = host if port in (None, 80, 443) else f"{host}:{port}"
+    path = u.path or "/"
+    low = path.lower()
+    for name in _INDEX_FILES:
+        if low.endswith("/" + name):
+            path = path[: -len(name)]
+            break
+    if len(path) > 1:
+        path = path.rstrip("/") or "/"
+    pairs = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=False) if not k.lower().startswith(_TRACKING_PARAMS)]
+    query = urlencode(sorted(pairs))
+    return f"{netloc}{path}" + (f"?{query}" if query else "")
+
+
 @dataclass
 class CrawlConfig:
     max_pages: int = 8
     max_assets: int = 60
     depth: str = "quick"  # quick | deep | complete_profile
     categories: list[str] = field(default_factory=list)
+    profile_sections: list[str] = field(default_factory=list)  # empty = the whole profile
+    include_assets: bool = True
     cache_reuse: bool = True
     per_domain_delay_ms: int = 500
     max_concurrent: int = 4
     navigation_timeout_ms: int = 10_000
-    render_js: bool = False  # only when static HTML looks like a JS shell
+    render_js: bool = field(default_factory=lambda: os.environ.get("SCRAPLING_RENDER_JS", "").lower() in ("1", "true", "yes"))
+    # render_js: when on, a page whose static HTML looks like a JS shell is fetched once more in a headless browser.
     checkpoint_dir: str = "/tmp/scrapling_checkpoints"
     job_id: Optional[str] = None  # durable checkpoint key in Supabase
     include_sections: list[str] = field(default_factory=list)  # path fragments; empty = all
@@ -86,6 +132,14 @@ class CrawlResult:
     checkpoint_id: Optional[str] = None
 
 
+def _best_in_order(assets: list[DiscoveredAsset], limit: int) -> list[DiscoveredAsset]:
+    """At most `limit` pictures: the best by quality and relevance, kept in the order they were found (not just the first ones met)."""
+    if len(assets) <= limit:
+        return assets
+    best = sorted(range(len(assets)), key=lambda i: (-((assets[i].quality_score or 0) + (assets[i].relevance_score or 0)), i))[:limit]
+    return [assets[i] for i in sorted(best)]
+
+
 class ScraplingCrawler:
     """
     Wraps Scrapling's CoreEngine for native HTTP fetching and crawling,
@@ -95,7 +149,9 @@ class ScraplingCrawler:
     def __init__(self, config: CrawlConfig):
         self.config = config
         self._visited: set[str] = set()
+        self._packed_pages: dict[str, str] = {}  # url -> compressed page, kept so a checkpoint can carry the pages
         self._fingerprints: set[str] = set()
+        self._content_hashes: set[str] = set()  # pages already read, by what they say, so one page under two addresses is read once
         self._cancelled = False
         self._checkpoint_path: Optional[str] = None
         self._start_time = 0.0
@@ -103,6 +159,11 @@ class ScraplingCrawler:
         self._pages: dict[str, str] = {}
         self._throttle_s = 0.0  # extra delay added after the site answered 429/503
         self._retry_after: float | None = None
+        # Called after the homepage and after every page, with the result so far (partial results while running).
+        self.on_progress: Optional[Callable[[CrawlResult, int], None]] = None
+        self._rendered_pages = 0
+        # What a browser actually showed for the first page it rendered (see _render_sync). None when no page was rendered.
+        self._rendered_style: dict | None = None
 
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
@@ -126,9 +187,50 @@ class ScraplingCrawler:
 
     @staticmethod
     def _fingerprint(url: str) -> str:
-        return hashlib.sha256(url.encode("utf-8")).hexdigest()
+        return hashlib.sha256(canonical_page_url(url).encode("utf-8")).hexdigest()
+
+    def _seen_content(self, html: str) -> bool:
+        """True when a page with this very text was already read. Whitespace is ignored, so a reformatted copy is the same page."""
+        digest = hashlib.sha256(" ".join(html.split()).encode("utf-8", "ignore")).hexdigest()
+        if digest in self._content_hashes:
+            return True
+        self._content_hashes.add(digest)
+        return False
 
     # ── Checkpoint persistence ─────────────────────────────────────────────
+
+    # Compressed pages carried in a checkpoint. A page that does not fit is simply fetched again after a resume.
+    CHECKPOINT_PAGE_BUDGET = 1_500_000
+
+    def _pack_page(self, url: str, html: str) -> None:
+        if url in self._packed_pages:
+            return
+        try:
+            blob = base64.b64encode(zlib.compress(html.encode("utf-8"), 6)).decode("ascii")
+        except Exception:
+            return
+        if sum(len(v) for v in self._packed_pages.values()) + len(blob) <= self.CHECKPOINT_PAGE_BUDGET:
+            self._packed_pages[url] = blob
+
+    def _restore_pages(self, data: dict) -> None:
+        """Puts a checkpoint's pages back. Pages that were visited but whose content was not kept are un-visited, so
+        they are fetched again and their facts are not lost. A checkpoint from before pages were stored keeps the old behaviour."""
+        packed = data.get("pages")
+        if not isinstance(packed, dict):
+            return
+        restored: dict[str, str] = {}
+        for url, blob in packed.items():
+            try:
+                restored[url] = zlib.decompress(base64.b64decode(blob)).decode("utf-8")
+            except Exception:
+                continue
+        self._packed_pages = {u: b for u, b in packed.items() if u in restored}
+        self._pages.update(restored)
+        # A page that is fetched again must also lose its fingerprint: _fetch refuses a URL whose fingerprint is
+        # present, so a page left in _fingerprints would be scheduled again and then skipped without a request.
+        for url in self._visited - set(restored):
+            self._fingerprints.discard(self._fingerprint(url))
+        self._visited = {u for u in self._visited if u in restored}
 
     def _save_checkpoint(self, result: CrawlResult) -> None:
         if not self._checkpoint_path:
@@ -141,6 +243,9 @@ class ScraplingCrawler:
             "pages_crawled": result.pages_crawled,
             "raw_candidates": result.raw_candidates,
             "business_profile": result.business_profile.model_dump() if result.business_profile else None,
+            # The pages the business profile is built from. Without them a resumed crawl would skip these pages and
+            # build the profile from only the pages fetched after the restart, losing facts found on the earlier ones.
+            "pages": dict(self._packed_pages),
         }
         # File-based checkpoint (local/dev).
         try:
@@ -162,6 +267,7 @@ class ScraplingCrawler:
                 try:
                     self._visited = set(data.get("visited", []))
                     self._fingerprints = set(data.get("fingerprints", []))
+                    self._restore_pages(data)
                     assets = [DiscoveredAsset(**a) for a in data.get("assets", [])]
                     bp = None
                     if data.get("business_profile"):
@@ -191,6 +297,7 @@ class ScraplingCrawler:
         try:
             self._visited = set(data.get("visited", []))
             self._fingerprints = set(data.get("fingerprints", []))
+            self._restore_pages(data)
             assets = [DiscoveredAsset(**a) for a in data.get("assets", [])]
             bp = None
             if data.get("business_profile"):
@@ -257,7 +364,7 @@ class ScraplingCrawler:
         fetched = 0
         while queue and len(found) < self.MAX_SITEMAP_URLS and fetched < 6:
             sm_url, level = queue.pop(0)
-            if sm_url in seen or urlparse(sm_url).hostname != parsed.hostname:
+            if sm_url in seen or _site_key(urlparse(sm_url).hostname) != _site_key(parsed.hostname):
                 continue
             seen.add(sm_url)
             fetched += 1
@@ -267,7 +374,7 @@ class ScraplingCrawler:
             for loc in parse_sitemap(body):
                 if loc.endswith(".xml") and level == 0:
                     queue.append((loc, 1))
-                elif urlparse(loc).hostname == parsed.hostname:
+                elif _site_key(urlparse(loc).hostname) == _site_key(parsed.hostname):
                     found.append(loc)
         return found[: self.MAX_SITEMAP_URLS]
 
@@ -300,24 +407,25 @@ class ScraplingCrawler:
             await self.stop()
 
     async def _continue_crawl(self, base: CrawlResult) -> CrawlResult:
-        """Resume an interrupted crawl from its checkpoint state."""
+        """Resume an interrupted crawl: pages the checkpoint already visited are skipped, its assets and counts are kept."""
         await self.start()
         try:
-            result = base
-            self._visited = set()
-            self._fingerprints = set()
-            # Re-derive visited set from crawled pages if available; otherwise
-            # start fresh but keep already-collected assets.
-            return await self._crawl_once(result.website_url, initial_assets=result.assets)
+            # The homepage is fetched again for its links, so its fingerprint must not block that fetch.
+            self._fingerprints.discard(self._fingerprint(base.website_url))
+            return await self._crawl_once(base.website_url, base=base)
         finally:
             await self.stop()
 
-    async def _crawl_once(
-        self, website_url: str, initial_assets: list[DiscoveredAsset] | None = None
-    ) -> CrawlResult:
+    async def _crawl_once(self, website_url: str, base: CrawlResult | None = None) -> CrawlResult:
         result = CrawlResult(website_url=website_url)
-        if initial_assets:
-            result.assets = list(initial_assets)
+        previous_profile: Optional[BusinessProfile] = None
+        already_visited = 0
+        if base is not None:
+            result.assets = list(base.assets)
+            result.pages_crawled = base.pages_crawled
+            result.raw_candidates = base.raw_candidates
+            previous_profile = base.business_profile
+            already_visited = len(self._visited - {website_url})
 
         validate_url(website_url)  # raises SSRFError on unsafe input
 
@@ -334,9 +442,13 @@ class ScraplingCrawler:
             result.error = "Site blocks automated access (CAPTCHA / auth wall)"
             return result
 
+        if website_url not in self._visited:
+            result.pages_crawled += 1
         self._visited.add(website_url)
-        result.pages_crawled = 1
-        self._pages = {website_url: homepage_html}
+        # A resumed crawl keeps the pages its checkpoint carried; a fresh one starts from the homepage alone.
+        self._seen_content(homepage_html)  # a later address that returns this same page is not read again
+        self._pages = {**self._pages, website_url: homepage_html} if base is not None else {website_url: homepage_html}
+        self._pack_page(website_url, homepage_html)
 
         # Extract assets from homepage.
         homepage_assets = self._extract_assets(website_url, homepage_html, website_url)
@@ -367,11 +479,8 @@ class ScraplingCrawler:
         links = self._extract_links(website_url, homepage_html)
         priority_links = self._score_links(links)
 
+        # The total page budget: the caller's number, or the depth's default resolved by the API (app.effective_max_pages). Not multiplied here.
         max_pages = self.config.max_pages
-        if self.config.depth == "deep":
-            max_pages = min(max_pages * 3, 50)
-        elif self.config.depth == "complete_profile":
-            max_pages = min(max_pages * 5, 100)
 
         if self.config.depth in ("deep", "complete_profile"):
             try:
@@ -379,8 +488,18 @@ class ScraplingCrawler:
             except Exception:
                 sitemap_links = []
             priority_links = self._score_links(list(dict.fromkeys(priority_links + sitemap_links)))
+        # A resumed crawl: the pages its checkpoint carried were read before the restart, but the links found on them were never saved.
+        # Read those links from the restored pages, so a product page reachable only from a catalog page that was already read is still scheduled.
+        if base is not None and self.config.depth in ("deep", "complete_profile"):
+            restored_links: list[str] = []
+            for url, html in list(self._pages.items()):
+                if url != website_url and url in self._visited:
+                    restored_links.extend(self._extract_links(url, html))
+            if restored_links:
+                priority_links = self._score_links(list(dict.fromkeys(priority_links + restored_links)))
         priority_links = [l for l in priority_links if self._section_allowed(l)]
-        pages_to_crawl = [l for l in priority_links if l not in self._visited][: max_pages - 1]
+        pages_to_crawl = self._unique_pages(priority_links, self._visited)[: max_pages - 1]
+        self._notify(result, len(pages_to_crawl) + 1)
 
         # Concurrent crawl with per-domain throttling.
         semaphore = asyncio.Semaphore(self.config.max_concurrent)
@@ -398,23 +517,28 @@ class ScraplingCrawler:
                     return
                 if is_captcha_or_block(html):
                     return
+                if self._seen_content(html):
+                    self._visited.add(url)  # not fetched again, and not counted as another page
+                    return
                 self._visited.add(url)
                 result.pages_crawled += 1
                 if len(self._pages) < self.MAX_RETAINED_PAGES:
                     self._pages[url] = html
+                    self._pack_page(url, html)
                 assets = self._extract_assets(website_url, html, url)
                 result.assets.extend(assets)
                 result.raw_candidates += len(assets)
                 # Deeper links only for deep/complete profiles.
                 if self.config.depth in ("deep", "complete_profile"):
-                    for link in self._extract_links(url, html):
-                        if link not in self._visited and link not in pages_to_crawl and self._section_allowed(link):
+                    for link in self._unique_pages(self._extract_links(url, html), self._visited | set(pages_to_crawl)):
+                        if self._section_allowed(link):
                             pages_to_crawl.append(link)
                 self._save_checkpoint(result)
+                self._notify(result, len(pages_to_crawl) + 1)
 
         # Rounds: links found while crawling a round are picked up by the next one, within the page budget
         # (the old single gather expanded the list up front, so newly found pages were never visited).
-        budget = max_pages - 1
+        budget = max(0, max_pages - 1 - already_visited)
         attempted: set[str] = set()
         while not self._cancelled:
             batch = [u for u in pages_to_crawl if u not in attempted][: max(0, budget - len(attempted))]
@@ -431,15 +555,17 @@ class ScraplingCrawler:
                 continue
             seen.add(asset.source_url)
             deduped.append(asset)
-        result.assets = deduped[: self.config.max_assets]
+        result.assets = _best_in_order(deduped, self.config.max_assets)
         result.raw_candidates = len(deduped)
 
         # Complete Business Profile: built from the pages already fetched
         # (one coordinated crawl, no second download).
         if self.config.depth in ("deep", "complete_profile"):
-            profile = extract_business_profile(self._pages, website_url)
-            for _field, _rows in structured_facts(self._pages).items():
-                setattr(profile, _field, _rows)
+            store = await load_store(website_url)
+            profile = await asyncio.to_thread(extract_business_profile, self._pages, website_url, store)
+            flush_store(store)
+            if previous_profile is not None:
+                profile = self._backfill_profile(profile, previous_profile)
             self._merge_shopify_products(profile)
             associate_assets(result.assets, profile)
             if self.config.depth == "complete_profile":
@@ -447,13 +573,38 @@ class ScraplingCrawler:
                     css = await asyncio.to_thread(self._site_css, website_url, homepage_html)
                 except Exception:
                     css = ""
+                self._apply_rendered_style(profile, website_url)
                 self._apply_brand_css(profile, website_url, css)
-                result.business_profile = profile
+            result.business_profile = profile
+            if self.config.depth == "complete_profile":
                 self._merge_logos(result)
+            if self.config.profile_sections:
+                result.business_profile = restrict_profile(profile, self.config.profile_sections)
+        if not self.config.include_assets:
+            result.assets = []
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
         self._save_checkpoint(result)
         return result
+
+    def _notify(self, result: CrawlResult, pages_known: int) -> None:
+        """Tell the job store how far the crawl is. Never lets a reporting failure break the crawl."""
+        if self.on_progress is None:
+            return
+        try:
+            self.on_progress(result, pages_known)
+        except Exception:
+            pass
+
+    @staticmethod
+    def _backfill_profile(new: BusinessProfile, old: BusinessProfile) -> BusinessProfile:
+        """A resumed crawl only re-reads some pages, so facts from the earlier run fill whatever this run found nothing for."""
+        for name in BusinessProfile.model_fields:
+            if name in ("extracted_at", "content_hash", "extraction_method"):
+                continue
+            if not getattr(new, name) and getattr(old, name):
+                setattr(new, name, getattr(old, name))
+        return new
 
     # ── Shopify catalog and brand CSS ────────────────────────────────────────
 
@@ -493,7 +644,7 @@ class ScraplingCrawler:
             if fetched >= self.MAX_STYLESHEETS:
                 break
             sheet = urljoin(website_url, href)
-            if urlparse(sheet).hostname != host or not self._is_allowed_by_robots(sheet):
+            if _site_key(urlparse(sheet).hostname) != _site_key(host) or not self._is_allowed_by_robots(sheet):
                 continue
             status, body = self._http_get(sheet, max_bytes=self.MAX_CSS_BYTES)
             if status == 200:
@@ -501,20 +652,53 @@ class ScraplingCrawler:
                 fetched += 1
         return "\n".join(chunks)
 
+    def _apply_rendered_style(self, profile: BusinessProfile, website_url: str) -> None:
+        """Fonts as a browser showed them, for a page the worker had to render (a page with no content until JavaScript runs).
+        Filled first, so it wins over the stylesheet rules; a page that was only fetched as HTML has nothing here."""
+        raw = self._rendered_style
+        if not raw:
+            return
+        got = brand_style.from_computed(raw.get("heading"), raw.get("body"))
+        if not any(v is not None for v in got.values()):
+            return
+        brand = profile.brand or BrandProfile(source_url=website_url, confidence=0.6)
+        if got["heading"] and not brand.heading_font:
+            brand.heading_font = got["heading"]
+        if got["body"] and not brand.body_font:
+            brand.body_font = got["body"]
+        for key in ("heading_weight", "body_weight", "heading_style", "body_style"):
+            if got[key] is not None and getattr(brand, key) is None:
+                setattr(brand, key, got[key])
+        profile.brand = brand
+
     def _apply_brand_css(self, profile: BusinessProfile, website_url: str, css: str) -> None:
         if not css:
             return
         fonts = brand_style.fonts(css)
+        role_fonts = brand_style.roles(css)
+        role_styles = brand_style.role_styles(css)
         cols = brand_style.colors(css)
-        if not fonts and not cols["palette"]:
+        page_bg = brand_style.background(css)
+        if not fonts and not page_bg and not cols["palette"] and not any(role_fonts.values()) and not any(v is not None for v in role_styles.values()):
             return
         brand = profile.brand or BrandProfile(source_url=website_url, confidence=0.6)
         if fonts and not brand.typography:
             brand.typography = ", ".join(fonts)
+        if role_fonts["heading"] and not brand.heading_font:
+            brand.heading_font = role_fonts["heading"]
+        if role_fonts["body"] and not brand.body_font:
+            brand.body_font = role_fonts["body"]
+        for key, value in role_styles.items():
+            if value is not None and getattr(brand, key) is None:
+                setattr(brand, key, value)
         if cols["primary"] and not brand.primary_color:
             brand.primary_color = cols["primary"]
+        if page_bg and not brand.background_color:
+            brand.background_color = page_bg
         if cols["accent"] and not brand.accent_color:
             brand.accent_color = cols["accent"]
+        if cols.get("secondary") and not brand.secondary_color:
+            brand.secondary_color = cols["secondary"]
         for c in cols["palette"]:
             if c not in brand.palette:
                 brand.palette.append(c)
@@ -562,7 +746,128 @@ class ScraplingCrawler:
             self._throttle_s = min(self._throttle_s + 1.0, 5.0)
             time.sleep(wait)
             status, body = self._http_get(url, html_only=True)
-        return body if status == 200 else None
+        if status != 200:
+            return None
+        if self.config.render_js and self._looks_js_shell(body):
+            rendered = self._render_sync(url)
+            if rendered:
+                return rendered
+        return body
+
+    # A browser is slow and heavy, so only a few pages per crawl are rendered.
+    MAX_RENDERED_PAGES = 6
+    COMPUTED_STYLE_JS = (
+        "() => { const pick = (el) => { if (!el) return null; const s = getComputedStyle(el);"
+        " return { family: s.fontFamily, weight: s.fontWeight, style: s.fontStyle }; };"
+        " return { heading: pick(document.querySelector('h1') || document.querySelector('h2')), body: pick(document.body) }; }"
+    )
+    RENDER_TIMEOUT_MS = 20_000
+
+    def _render_sync(self, url: str) -> str | None:
+        """Scrapling's StealthyFetcher (headless Chromium) for pages that are empty without JavaScript.
+        Every request the browser makes is fetched by this class to an address it validated and pinned (see _fetch_for_browser),
+        so the browser cannot be sent to a private address by a name that resolves differently the second time. The final
+        address is checked once more after. Any failure returns None so the static HTML is used instead."""
+        if self._rendered_pages >= self.MAX_RENDERED_PAGES:
+            return None
+        self._rendered_pages += 1
+        try:
+            from scrapling.fetchers import StealthyFetcher
+
+            guard_ready = {"set": False}
+
+            def _guard(page_obj: Any) -> None:
+                # Runs before navigation. The browser never opens a connection of its own: every request it makes (redirects and
+                # subresources included) is fetched here, to the address that was just validated, and handed back. Letting
+                # Chromium resolve the name itself would let a host answer with a public address for the check and a private one
+                # for the connection. Nothing is remembered between requests, so each one is checked again.
+                def _handler(route: Any) -> None:
+                    req = route.request
+                    if req.url.split(":", 1)[0].lower() in ("data", "blob", "about"):
+                        route.fallback()  # never touches the network
+                        return
+                    got = self._fetch_for_browser(req.url, str(getattr(req, "method", "GET") or "GET"), dict(getattr(req, "headers", {}) or {}))
+                    if got is None:
+                        route.abort("blockedbyclient")
+                    else:
+                        status, headers, body = got
+                        route.fulfill(status=status, headers=headers, body=body)
+
+                page_obj.route("**/*", _handler)
+                # Sockets are not requests the route above sees, so they are refused outright.
+                page_obj.route_web_socket("**/*", lambda ws: ws.close())
+                guard_ready["set"] = True
+
+            def _read_style(page_obj: Any) -> Any:
+                # Runs after the page loaded. Reads only what the browser computed for the first heading and the body.
+                try:
+                    got = page_obj.evaluate(self.COMPUTED_STYLE_JS)
+                    if self._rendered_style is None and isinstance(got, dict):
+                        self._rendered_style = got
+                except Exception:
+                    pass
+                return page_obj
+
+            page = StealthyFetcher.fetch(url, headless=True, network_idle=True, timeout=self.RENDER_TIMEOUT_MS, page_setup=_guard, page_action=_read_style)
+            if not guard_ready["set"]:
+                return None  # the guard did not install (Scrapling only logs a failed setup): never use an unguarded render
+            final_url = str(getattr(page, "url", "") or url)
+            validate_url(final_url)  # raises SSRFError, caught below: an unsafe final address is dropped
+            if getattr(page, "status", 200) != 200:
+                return None
+            html = getattr(page, "html_content", None) or ""
+            return html[: self.MAX_BODY_BYTES] if html and not is_captcha_or_block(html) else None
+        except Exception:
+            return None
+
+    _transport: Any = None  # tests only: a stand-in for the network
+
+    # What one browser request may carry back. Larger responses are refused rather than cut, because a cut file breaks the page.
+    MAX_BROWSER_RESPONSE_BYTES = 8_000_000
+    _HOP_HEADERS = frozenset({"content-encoding", "content-length", "transfer-encoding", "connection", "keep-alive", "set-cookie", "set-cookie2"})
+
+    def _fetch_for_browser(self, url: str, method: str, request_headers: dict[str, str]) -> tuple[int, dict[str, str], bytes] | None:
+        """One request the headless browser asked for, made here to the address validated for it (same pinning as _http_get).
+        Only GET and HEAD are allowed. A redirect is passed back as it is, so the browser asks again and the new address is
+        validated the same way. None means refuse the request."""
+        if method.upper() not in ("GET", "HEAD"):
+            return None
+        try:
+            _, host_name, address = validate_url_pinned(url)
+        except SSRFError:
+            return None
+        try:
+            pinned_url, hop_headers, hop_ext = self._pin_request(url, host_name, address)
+            send = {k: v for k, v in request_headers.items() if k.lower() not in ("host", "cookie", "authorization", "proxy-authorization", "content-length")}
+            send.update(hop_headers)
+            with httpx.Client(follow_redirects=False, timeout=10, transport=self._transport,
+                              limits=httpx.Limits(max_keepalive_connections=0)) as client:
+                with client.stream(method.upper(), pinned_url, headers=send, extensions=hop_ext) as resp:
+                    body = bytearray()
+                    for chunk in resp.iter_bytes():
+                        body.extend(chunk)
+                        if len(body) > self.MAX_BROWSER_RESPONSE_BYTES:
+                            return None
+                    out = {k: v for k, v in resp.headers.items() if k.lower() not in self._HOP_HEADERS}
+                    return resp.status_code, out, bytes(body)
+        except Exception:
+            return None
+
+    @staticmethod
+    def _pin_request(url: str, host_name: str, address: str) -> tuple[str, dict, dict]:
+        """The request to send so it connects to `address` while still being for `url`: the address replaces the host in the
+        URL, the Host header keeps the real name, and TLS is told the real name (certificate check and SNI)."""
+        parts = urlsplit(url)
+        netloc = f"[{address}]" if ":" in address else address
+        if parts.port:
+            netloc += f":{parts.port}"
+        try:
+            ascii_host = host_name.encode("idna").decode("ascii")
+        except Exception:
+            ascii_host = host_name
+        host_header = ascii_host + (f":{parts.port}" if parts.port else "")
+        pinned = urlunsplit((parts.scheme, netloc, parts.path or "/", parts.query, ""))
+        return pinned, {"Host": host_header}, {"sni_hostname": ascii_host}
 
     def _http_get(self, url: str, max_bytes: int | None = None, html_only: bool = False) -> tuple[int | None, str]:
         """GET with every redirect hop validated BEFORE it is requested and a body cap.
@@ -571,13 +876,18 @@ class ScraplingCrawler:
         current = url
         headers = {"User-Agent": "Mozilla/5.0 (compatible; OpenHiggsBoltBot/1.0)"}
         try:
-            with httpx.Client(follow_redirects=False, timeout=10, headers=headers) as client:
+            # No kept-alive connections: every hop connects to its own validated address, so a connection opened for one
+            # host name must never be reused for another that happens to share the address.
+            with httpx.Client(follow_redirects=False, timeout=10, headers=headers, transport=self._transport,
+                              limits=httpx.Limits(max_keepalive_connections=0)) as client:
                 for _ in range(self.MAX_REDIRECTS + 1):
                     try:
-                        validate_url(current)
+                        # One name lookup per hop: it is checked, and the request connects to that very address.
+                        _, host_name, address = validate_url_pinned(current)
                     except SSRFError:
                         return None, ""
-                    with client.stream("GET", current) as resp:
+                    pinned_url, hop_headers, hop_ext = self._pin_request(current, host_name, address)
+                    with client.stream("GET", pinned_url, headers=hop_headers, extensions=hop_ext) as resp:
                         if resp.is_redirect:
                             nxt = resp.headers.get("location")
                             if not nxt:
@@ -622,12 +932,25 @@ class ScraplingCrawler:
             except Exception:
                 continue
             parsed = urlparse(absolute)
-            if parsed.scheme not in ("http", "https") or parsed.hostname != base.hostname:
+            if parsed.scheme not in ("http", "https") or _site_key(parsed.hostname) != _site_key(base.hostname):
                 continue
             if any(parsed.path.lower().endswith(ext) for ext in (".pdf", ".zip", ".mp4", ".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".css", ".js")):
                 continue
             links.append(absolute)
-        return links
+        return self._unique_pages(links)
+
+    @staticmethod
+    def _unique_pages(links: list[str], exclude: "set[str] | None" = None) -> list[str]:
+        """The links with each page once (the first address found for it), skipping pages named in `exclude` (URLs already read or queued)."""
+        taken = {canonical_page_url(u) for u in (exclude or ())}
+        out: list[str] = []
+        for link in links:
+            key = canonical_page_url(link)
+            if key in taken:
+                continue
+            taken.add(key)
+            out.append(link)
+        return out
 
     def _score_links(self, links: list[str]) -> list[str]:
         """Priority-scoring for which pages to crawl first (About, Services, Products, Contact, ...)."""
@@ -674,18 +997,19 @@ class ScraplingCrawler:
             if self.config.categories and category not in self.config.categories:
                 return
 
+            detail = describe_asset(absolute, alt, context, category, width, height, source_page)
             assets.append(
                 DiscoveredAsset(
                     source_url=absolute,
                     preview_url=absolute,
                     category=category,
                     confidence=0.7,
-                    quality_score=0.7,
-                    relevance_score=0.7,
                     source_page=source_page,
                     alt_text=alt,
                     context_text=context,
                     extraction_method="scrapling_static",
+                    **detail,
+                    **score_asset(absolute, alt, context, category, detail, source_page, first_on_page=not assets, from_meta=(context == "opengraph")),
                 )
             )
 
@@ -712,26 +1036,38 @@ class ScraplingCrawler:
             if prop in ("og:image", "og:image:url", "twitter:image", "twitter:image:src") and meta.attrib.get("content"):
                 add_image(meta.attrib["content"], context="opengraph")
 
-        return assets[: self.config.max_assets]
+        return _best_in_order(assets, self.config.max_assets)
 
     def _classify_by_url(self, url: str, alt: str, context: str) -> str:
         """Heuristic URL-based category classification (deterministic, credit-free)."""
-        text = f"{url} {alt} {context}".lower()
+        # Whole words only: "front" must not match "frontend", "van" must not match "advantage".
+        words = re.findall(r"[a-z0-9\u00e7]+", f"{url} {alt} {context}".lower())
+        text = set(words) | {w[:-1] for w in words if w.endswith("s") and len(w) > 3}
         rules = [
-            (("logo", "brand", "icon"), "logo"),
-            (("team", "staff", "people", "crew"), "team"),
+            # "brand" alone is not a logo (brand-story.jpg is a story picture); a logo says logo, or is a favicon / icon file for the site.
+            (("logo", "wordmark", "brandmark", "favicon", "apple-touch-icon", "site-icon"), "logo"),
+            # A van or truck is a vehicle even when it is "our service van"; this must come before the service and product words.
+            (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
+            # Owners, founders and spokespeople are people of the business; they say so in the file name or the caption.
+            (("team", "staff", "people", "crew", "owner", "founder", "ceo", "president", "principal", "spokesperson", "ambassador", "presenter", "employee"), "team"),
             (("product", "products", "shop", "menu", "catalog", "item"), "product"),
             (("service", "services", "what-we-do"), "service"),
-            (("storefront", "exterior", "front", "façade", "facade"), "storefront"),
-            (("office", "interior", "showroom"), "office"),
-            (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
+            (("storefront", "exterior", "front", "facade", "fa\u00e7ade", "location", "branch"), "storefront"),
+            (("office", "interior", "showroom", "facility", "warehouse", "factory", "workshop", "lobby"), "office"),
             (("project", "gallery", "portfolio", "completed", "before", "after"), "completed_work"),
             (("person", "headshot", "portrait", "face", "avatar"), "person"),
         ]
-        for keywords, category in rules:
-            if any(k in text for k in keywords):
-                return category
-        return "brand"
+        found = next((category for keywords, category in rules if any(k in text for k in keywords)), "brand")
+        if found in ("product", "service", "completed_work"):
+            # A generic word in the caption ("shop", "item", "gallery") must not outrank a specific kind the file's own name states:
+            # storefront.jpg captioned "Our shop on River Rd" is the storefront.
+            name = url.rsplit("/", 1)[-1].lower()
+            own = set(re.findall(r"[a-z0-9\u00e7]+", name))
+            own |= {w[:-1] for w in own if w.endswith("s") and len(w) > 3}
+            for keywords, category in rules:
+                if category in ("storefront", "office", "team", "person", "branded_vehicle", "logo") and any(k in own for k in keywords):
+                    return category
+        return found
 
     # ── Business profile (combined research) ───────────────────────────────
 
@@ -739,4 +1075,7 @@ class ScraplingCrawler:
         """Compatibility wrapper: profile from the pages retained by the last crawl."""
         if not getattr(self, "_pages", None):
             await self.crawl(website_url)
-        return extract_business_profile(self._pages, website_url)
+        store = await load_store(website_url)
+        profile = await asyncio.to_thread(extract_business_profile, self._pages, website_url, store)
+        flush_store(store)
+        return profile

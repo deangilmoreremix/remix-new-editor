@@ -8,6 +8,7 @@
  */
 import { layerBoxMetrics } from '../overlayGeometry'
 import type { PreviewLayer } from '../../preview/types'
+import type { BrandFonts } from '../../templates/brandFont'
 
 /** A box by its center and size, normalized to the frame. */
 export interface SnapBox { cx: number; cy: number; w: number; h: number }
@@ -27,8 +28,8 @@ export interface SnapResult {
 export const SNAP_THRESHOLD = 0.008
 
 /** Normalized box of a layer as drawn (the same geometry the render and the quality check use). */
-export function layerSnapBox(layer: PreviewLayer, resolvedText: string | undefined, compW: number, compH: number): SnapBox {
-  const m = layerBoxMetrics(layer, compW, compH, resolvedText)
+export function layerSnapBox(layer: PreviewLayer, resolvedText: string | undefined, compW: number, compH: number, brandFonts?: BrandFonts): SnapBox {
+  const m = layerBoxMetrics(layer, compW, compH, resolvedText, brandFonts)
   const w = m.widthPx / compW
   const h = m.heightPx / compH
   return { cx: m.leftPx / compW + w / 2, cy: m.topPx / compH + h / 2, w, h }

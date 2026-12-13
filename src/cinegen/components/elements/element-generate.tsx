@@ -84,6 +84,7 @@ function SavedOptionTray({
             <button
               type="button"
               className="character-casting__saved-use"
+              data-help="elements saved option use"
               onClick={() => onUse(option)}
               title={`Use saved ${itemLabel.toLowerCase()} ${index + 1}`}
             >
@@ -94,6 +95,7 @@ function SavedOptionTray({
             <button
               type="button"
               className="character-casting__saved-remove"
+              data-help="elements saved option remove"
               onClick={() => onRemove(option.image.id)}
               aria-label={`Remove saved ${itemLabel.toLowerCase()} ${index + 1}`}
               title="Remove backup"
@@ -141,7 +143,7 @@ function RegenerationNotesPanel({
           <span>Regenerate with notes</span>
           <strong>{targetLabel}</strong>
         </div>
-        <button type="button" onClick={onClose} disabled={busy} aria-label="Close regeneration notes">
+        <button type="button" data-help="elements regen close" onClick={onClose} disabled={busy} aria-label="Close regeneration notes">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
@@ -150,6 +152,7 @@ function RegenerationNotesPanel({
       <label className="character-casting__regen-notes-field">
         <span>What was wrong, and what must change?</span>
         <textarea
+          data-help="elements regen note"
           value={note}
           onChange={(event) => onNoteChange(event.target.value)}
           placeholder="e.g. Do not show any hands. Keep the same actor, face, wardrobe, lighting, and background."
@@ -163,6 +166,7 @@ function RegenerationNotesPanel({
           <button
             key={suggestion}
             type="button"
+            data-help="elements regen suggestion"
             onClick={() => onNoteChange(note.trim() ? `${note.trim()} ${suggestion}` : suggestion)}
             disabled={busy}
           >
@@ -172,7 +176,7 @@ function RegenerationNotesPanel({
       </div>
       <div className="character-casting__regen-notes-footer">
         <small>Add a note or choose a quick direction. Only this result is replaced; saved backups are never overwritten.</small>
-        <button type="submit" className="element-generate__btn" disabled={busy || !note.trim()}>
+        <button type="submit" data-help="elements regen submit" className="element-generate__btn" disabled={busy || !note.trim()}>
           {busy ? 'Regenerating…' : 'Regenerate this image'}
         </button>
       </div>
@@ -660,6 +664,7 @@ export function ElementGenerate({
             <label>
               <span>Provider</span>
               <select
+                data-help="elements provider"
                 value={selectedProvider}
                 onChange={(event) => {
                   const provider = event.target.value as ModelProvider;
@@ -675,7 +680,7 @@ export function ElementGenerate({
             </label>
             <label>
               <span>Image model</span>
-              <select value={selectedModel} onChange={(event) => setSelectedModel(event.target.value)}>
+              <select data-help="elements image model" value={selectedModel} onChange={(event) => setSelectedModel(event.target.value)}>
                 {providerModels.map((option) => (
                   <option key={option.key} value={option.key}>{option.name}</option>
                 ))}
@@ -685,6 +690,7 @@ export function ElementGenerate({
           <div className="element-generate__input-row">
             <input
               className="element-modal__input element-generate__prompt"
+              data-help="elements generate prompt"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={description || 'Describe what to generate...'}
@@ -692,6 +698,7 @@ export function ElementGenerate({
             <button
               type="button"
               className="element-generate__btn"
+              data-help="elements generate button"
               onClick={() => void handleGenerate(false)}
               disabled={!desc || !selectedModelOption}
             >
@@ -715,6 +722,7 @@ export function ElementGenerate({
                 <button
                   key={stage}
                   type="button"
+                  data-help="elements character step"
                   className={`character-casting__step ${characterStage === stage ? 'character-casting__step--active' : ''} ${index < stageOrder ? 'character-casting__step--done' : ''}`}
                   onClick={() => {
                     if (characterBusy || phase === 'generating') return;
@@ -743,6 +751,7 @@ export function ElementGenerate({
               <label>
                 <span>Provider</span>
                 <select
+                  data-help="elements provider"
                   value={selectedProvider}
                   onChange={(event) => {
                     const provider = event.target.value as ModelProvider;
@@ -758,7 +767,7 @@ export function ElementGenerate({
               </label>
               <label>
                 <span>Image model</span>
-                <select value={selectedModel} onChange={(event) => setSelectedModel(event.target.value)}>
+                <select data-help="elements image model" value={selectedModel} onChange={(event) => setSelectedModel(event.target.value)}>
                   {providerModels.map((option) => (
                     <option key={option.key} value={option.key}>{option.name}</option>
                   ))}
@@ -804,6 +813,7 @@ export function ElementGenerate({
                     <button
                       key={count}
                       type="button"
+                      data-help="elements option count"
                       className={castingCount === count ? 'character-casting__count-btn--active' : ''}
                       onClick={() => setCastingCount(count)}
                       disabled={characterBusy}
@@ -816,7 +826,7 @@ export function ElementGenerate({
 
               <div className="character-casting__primary-row">
                 <span>{desc || 'Add a casting brief in the description above.'}</span>
-                <button type="button" className="element-generate__btn" onClick={() => void handleGenerateCasting()} disabled={!desc || isBusy || !selectedModelOption}>
+                <button type="button" data-help="elements generate casting" className="element-generate__btn" onClick={() => void handleGenerateCasting()} disabled={!desc || isBusy || !selectedModelOption}>
                   {uploadedRefUrls.length > 0
                     ? `Generate ${castingCount} ${castingCount === 1 ? 'take' : 'takes'}`
                     : castingOptions.some(Boolean) ? `Cast ${castingCount} new actors` : `Generate ${castingCount} ${castingCount === 1 ? 'actor' : 'actors'}`}
@@ -831,7 +841,7 @@ export function ElementGenerate({
                       <div key={option?.image.id ?? index} className={`character-casting__option ${selectedCastingIndex === index ? 'character-casting__option--selected' : ''}`}>
                         {option ? (
                           <>
-                            <button type="button" className="character-casting__option-select" onClick={() => selectCastingOption(index)}>
+                            <button type="button" data-help="elements casting option" className="character-casting__option-select" onClick={() => selectCastingOption(index)}>
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={option.image.url} alt={`Casting option ${index + 1}`} />
                               <span>Option {index + 1}</span>
@@ -839,6 +849,7 @@ export function ElementGenerate({
                             <div className="character-casting__option-actions">
                               <button
                                 type="button"
+                                data-help="elements save backup"
                                 className={`character-casting__option-save ${isSaved ? 'character-casting__option-save--active' : ''}`}
                                 onClick={() => toggleSavedCastingOption(option)}
                                 aria-pressed={isSaved}
@@ -848,6 +859,7 @@ export function ElementGenerate({
                               </button>
                               <button
                                 type="button"
+                                data-help="elements regen option"
                                 className="character-casting__option-regen"
                                 onClick={() => setRegenerationEditor({ stage: 'casting', index, note: '' })}
                                 disabled={isBusy}
@@ -861,7 +873,7 @@ export function ElementGenerate({
                         ) : characterBusy ? (
                           <div className="character-casting__skeleton"><span /></div>
                         ) : (
-                          <button type="button" className="character-casting__retry" onClick={() => void handleGenerateCasting(index)}>
+                          <button type="button" data-help="elements retry option" className="character-casting__retry" onClick={() => void handleGenerateCasting(index)}>
                             <strong>Not generated</strong>
                             <span>Retry this option</span>
                           </button>
@@ -902,7 +914,7 @@ export function ElementGenerate({
               {selectedCastingIndex !== null && castingOptions[selectedCastingIndex] && (
                 <div className="character-casting__approval">
                   <div><strong>Actor selected</strong><span>Next, design this actor’s wardrobe without changing their identity.</span></div>
-                  <button type="button" className="element-generate__btn" onClick={() => { setRegenerationEditor(null); setCharacterStage('wardrobe'); setCharacterError(null); }}>
+                  <button type="button" data-help="elements continue to wardrobe" className="element-generate__btn" onClick={() => { setRegenerationEditor(null); setCharacterStage('wardrobe'); setCharacterError(null); }}>
                     Continue to wardrobe
                   </button>
                 </div>
@@ -928,21 +940,22 @@ export function ElementGenerate({
                     <div className="character-casting__count" aria-label="Number of wardrobe options">
                       <span>Looks</span>
                       {[1, 3, 5].map((count) => (
-                        <button key={count} type="button" className={wardrobeCount === count ? 'character-casting__count-btn--active' : ''} onClick={() => setWardrobeCount(count)} disabled={characterBusy}>{count}</button>
+                        <button key={count} type="button" data-help="elements option count" className={wardrobeCount === count ? 'character-casting__count-btn--active' : ''} onClick={() => setWardrobeCount(count)} disabled={characterBusy}>{count}</button>
                       ))}
                     </div>
                   </div>
                   <textarea
                     className="element-modal__textarea character-casting__wardrobe-input"
+                    data-help="elements wardrobe description"
                     value={wardrobeDescription}
                     onChange={(event) => setWardrobeDescription(event.target.value)}
                     placeholder="e.g. Worn charcoal detective suit, pale blue shirt, loosened burgundy tie, dark leather shoes..."
                     rows={3}
                   />
                   <div className="character-casting__wardrobe-actions">
-                    <button type="button" className="element-generate__regen-all-btn" onClick={() => { setRegenerationEditor(null); setCharacterStage('casting'); setCharacterError(null); }} disabled={isBusy}>Choose a different actor</button>
-                    <button type="button" className="element-generate__regen-all-btn" onClick={() => handleBuildCharacterSheet(false)} disabled={isBusy}>Use current look</button>
-                    <button type="button" className="element-generate__btn" onClick={() => void handleGenerateWardrobe()} disabled={!wardrobeDescription.trim() || isBusy}>
+                    <button type="button" data-help="elements choose different actor" className="element-generate__regen-all-btn" onClick={() => { setRegenerationEditor(null); setCharacterStage('casting'); setCharacterError(null); }} disabled={isBusy}>Choose a different actor</button>
+                    <button type="button" data-help="elements use current look" className="element-generate__regen-all-btn" onClick={() => handleBuildCharacterSheet(false)} disabled={isBusy}>Use current look</button>
+                    <button type="button" data-help="elements generate wardrobe" className="element-generate__btn" onClick={() => void handleGenerateWardrobe()} disabled={!wardrobeDescription.trim() || isBusy}>
                       Generate {wardrobeCount} {wardrobeCount === 1 ? 'look' : 'looks'}
                     </button>
                   </div>
@@ -957,7 +970,7 @@ export function ElementGenerate({
                       <div key={option?.image.id ?? index} className={`character-casting__option ${selectedWardrobeIndex === index ? 'character-casting__option--selected' : ''}`}>
                         {option ? (
                           <>
-                            <button type="button" className="character-casting__option-select" onClick={() => { setRegenerationEditor(null); setSelectedWardrobeIndex(index); }}>
+                            <button type="button" data-help="elements wardrobe option" className="character-casting__option-select" onClick={() => { setRegenerationEditor(null); setSelectedWardrobeIndex(index); }}>
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={option.image.url} alt={`Wardrobe look ${index + 1}`} />
                               <span>Look {index + 1}</span>
@@ -965,6 +978,7 @@ export function ElementGenerate({
                             <div className="character-casting__option-actions">
                               <button
                                 type="button"
+                                data-help="elements save backup"
                                 className={`character-casting__option-save ${isSaved ? 'character-casting__option-save--active' : ''}`}
                                 onClick={() => toggleSavedWardrobeOption(option)}
                                 aria-pressed={isSaved}
@@ -974,6 +988,7 @@ export function ElementGenerate({
                               </button>
                               <button
                                 type="button"
+                                data-help="elements regen option"
                                 className="character-casting__option-regen"
                                 onClick={() => setRegenerationEditor({ stage: 'wardrobe', index, note: '' })}
                                 disabled={isBusy}
@@ -987,7 +1002,7 @@ export function ElementGenerate({
                         ) : characterBusy ? (
                           <div className="character-casting__skeleton"><span /></div>
                         ) : (
-                          <button type="button" className="character-casting__retry" onClick={() => void handleGenerateWardrobe(index)}>
+                          <button type="button" data-help="elements retry option" className="character-casting__retry" onClick={() => void handleGenerateWardrobe(index)}>
                             <strong>Not generated</strong>
                             <span>Retry this look</span>
                           </button>
@@ -1028,7 +1043,7 @@ export function ElementGenerate({
               {selectedWardrobeIndex !== null && wardrobeOptions[selectedWardrobeIndex] && (
                 <div className="character-casting__approval">
                   <div><strong>Wardrobe approved</strong><span>Build the final continuity sheet from this exact actor and outfit.</span></div>
-                  <button type="button" className="element-generate__btn" onClick={() => handleBuildCharacterSheet(true)} disabled={isBusy}>
+                  <button type="button" data-help="elements build character sheet" className="element-generate__btn" onClick={() => handleBuildCharacterSheet(true)} disabled={isBusy}>
                     Build character sheet
                   </button>
                 </div>
@@ -1063,10 +1078,10 @@ export function ElementGenerate({
             <div className="element-generate__results-header">
               <span className="element-generate__results-label">Hover a panel to regenerate it</span>
               <div className="element-generate__results-actions">
-                <button type="button" className="element-generate__regen-all-btn" onClick={handleRegenerateAll} disabled={isBusy}>
+                <button type="button" data-help="elements regenerate all" className="element-generate__regen-all-btn" onClick={handleRegenerateAll} disabled={isBusy}>
                   {panels.some(Boolean) && panels.some((panel) => !panel) ? 'Continue Missing' : 'Regenerate All'}
                 </button>
-                <button type="button" className="element-generate__keep-all" onClick={handleKeepAll}>
+                <button type="button" data-help="elements keep all" className="element-generate__keep-all" onClick={handleKeepAll}>
                   Keep All
                 </button>
               </div>
@@ -1085,6 +1100,7 @@ export function ElementGenerate({
                         <button
                           type="button"
                           className="element-generate__panel-regen-btn"
+                          data-help="elements regenerate panel"
                           onClick={() => handleRegeneratePanel(i)}
                           disabled={isBusy}
                           title={`Regenerate ${labels[i]}`}

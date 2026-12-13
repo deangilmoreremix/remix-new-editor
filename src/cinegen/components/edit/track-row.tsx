@@ -246,7 +246,7 @@ export const TrackRow = memo(function TrackRow({
       >
         <div className="track-row__label-top">
           {editing ? (
-            <input
+            <input data-help="edit track rename field"
               ref={inputRef}
               className="track-row__label-input"
               value={editValue}
@@ -359,7 +359,7 @@ export const TrackRow = memo(function TrackRow({
           onPointerDown={(e) => e.stopPropagation()}
         >
           {/* Rename */}
-          <button
+          <button data-help="edit track menu rename"
             className="track-ctx__item"
             onClick={() => {
               setContextMenu(null);
@@ -382,7 +382,7 @@ export const TrackRow = memo(function TrackRow({
             onMouseEnter={() => setColorSubOpen(true)}
             onMouseLeave={() => setColorSubOpen(false)}
           >
-            <button className="track-ctx__item track-ctx__item--has-sub" onClick={() => setColorSubOpen((v) => !v)}>
+            <button data-help="edit track menu color" className="track-ctx__item track-ctx__item--has-sub" onClick={() => setColorSubOpen((v) => !v)}>
               <span
                 className="track-ctx__color-dot"
                 style={{ background: displayColor }}
@@ -396,7 +396,7 @@ export const TrackRow = memo(function TrackRow({
               <div className="track-ctx__sub">
                 <div className="track-ctx__color-grid">
                   {TRACK_COLORS.map((c) => (
-                    <button
+                    <button data-help="edit track color swatch"
                       key={c}
                       type="button"
                       className={`track-ctx__color-swatch${displayColor === c ? ' track-ctx__color-swatch--active' : ''}`}
@@ -410,14 +410,14 @@ export const TrackRow = memo(function TrackRow({
                     />
                   ))}
                 </div>
-                <button
+                <button data-help="edit track color custom"
                   type="button"
                   className="track-ctx__color-custom"
                   onClick={(e) => { e.stopPropagation(); colorInputRef.current?.click(); }}
                 >
                   Custom...
                 </button>
-                <input
+                <input data-help="edit track color custom"
                   ref={colorInputRef}
                   type="color"
                   className="track-ctx__color-native"
@@ -435,7 +435,7 @@ export const TrackRow = memo(function TrackRow({
           <div className="track-ctx__sep" />
 
           {/* Delete Empty Tracks */}
-          <button
+          <button data-help="edit track menu delete empty"
             className={`track-ctx__item track-ctx__item--danger${!hasEmptyTracks ? ' track-ctx__item--disabled' : ''}`}
             disabled={!hasEmptyTracks}
             onClick={() => {

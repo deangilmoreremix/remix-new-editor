@@ -15,7 +15,7 @@ export const STUDIO_LESSON_REFS = {
  "influencer": {
   "track": "17-image-studios",
   "lesson": "03-ai-influencer",
-  "why": "Full lesson with the tour video and screenshots: Design a consistent AI influencer and their content"
+  "why": "Full lesson with the tour video and screenshots: Design a consistent AI influencer and their content."
  },
  "character": {
   "track": "17-image-studios",
@@ -25,7 +25,7 @@ export const STUDIO_LESSON_REFS = {
  "brand": {
   "track": "17-image-studios",
   "lesson": "05-brand-studio",
-  "why": "Full lesson with the tour video and screenshots: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos"
+  "why": "Full lesson with the tour video and screenshots: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos."
  },
  "commercial": {
   "track": "17-image-studios",
@@ -135,7 +135,7 @@ export const STUDIO_LESSON_REFS = {
  "brand-dna": {
   "track": "20-brand-and-campaigns",
   "lesson": "01-brand-dna-editor",
-  "why": "Full lesson with the tour video and screenshots: Review and fix your brand's name, voice, messages, fonts and colors"
+  "why": "Full lesson with the tour video and screenshots: Review and fix your brand's name, voice, messages, fonts and colors."
  },
  "photo-studio": {
   "track": "20-brand-and-campaigns",
@@ -145,12 +145,12 @@ export const STUDIO_LESSON_REFS = {
  "asset-edit": {
   "track": "20-brand-and-campaigns",
   "lesson": "03-asset-editor",
-  "why": "Full lesson with the tour video and screenshots: Place, style and save the text on a campaign creative"
+  "why": "Full lesson with the tour video and screenshots: Place, style and save the text on a campaign creative."
  },
  "campaign": {
   "track": "20-brand-and-campaigns",
   "lesson": "04-campaign-studio",
-  "why": "Full lesson with the tour video and screenshots: Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms"
+  "why": "Full lesson with the tour video and screenshots: Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms."
  },
  "find-my-brand": {
   "track": "20-brand-and-campaigns",
@@ -160,7 +160,7 @@ export const STUDIO_LESSON_REFS = {
  "personalizer": {
   "track": "20-brand-and-campaigns",
   "lesson": "06-personalizer",
-  "why": "Full lesson with the tour video and screenshots: Build a page on a canvas and personalize it per contact with tokens."
+  "why": "Full lesson with the tour video and screenshots: Make a video for each business in four guided steps, with help on every control."
  },
  "video-agent": {
   "track": "21-agents-and-automation",

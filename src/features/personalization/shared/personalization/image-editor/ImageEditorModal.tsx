@@ -1260,11 +1260,11 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                   ) : null}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={runAnalyzeButton} disabled={visionAnalyzing || Boolean(busyLabel)} className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
+                  <button data-help={visionAnalysis ? 're-analyze image' : 'analyze image'} type="button" onClick={runAnalyzeButton} disabled={visionAnalyzing || Boolean(busyLabel)} className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
                     {visionAnalyzing ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
                     {visionAnalysis ? 'Re-analyze' : 'Analyze Image'}
                   </button>
-                  <button type="button" onClick={runVideoReady} disabled={Boolean(busyLabel)} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-50" style={buttons.primary}>
+                  <button data-help="make video ready" type="button" onClick={runVideoReady} disabled={Boolean(busyLabel)} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-50" style={buttons.primary}>
                     <Sparkles size={14} /> Make Video Ready
                   </button>
                 </div>
@@ -1273,7 +1273,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
 
             <div className="flex flex-wrap gap-2">
               {quickOperations.map((operation) => (
-                <button key={operation.id} type="button" onClick={() => runOperation(operation.id)} disabled={Boolean(busyLabel)} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
+                <button data-help-name={operation.label} data-help-text={`${operation.description} AI edit: uses credits.`} key={operation.id} type="button" onClick={() => runOperation(operation.id)} disabled={Boolean(busyLabel)} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
                   <Wand2 size={13} /> {operation.label}
                 </button>
               ))}
@@ -1290,7 +1290,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
             <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-white/80"><MessageSquare size={14} /> Ask SmartVid AI</div>
               <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
-                <textarea
+                <textarea data-help="ask smartvid ai"
                   value={customPrompt}
                   onChange={(event) => setCustomPrompt(event.target.value)}
                   rows={3}
@@ -1340,7 +1340,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
             <div data-testid="image-editor-actions" className="sticky bottom-0 z-10 flex flex-none flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-white/10 p-4 lg:static" style={{ background: 'var(--bg-panel)' }}>
               <div className="flex flex-wrap gap-2">
                 {versions.length > 1 && (
-                  <button type="button" onClick={() => setCompareMode((value) => !value)} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold" style={buttons.ghost}>
+                  <button data-help={compareMode ? 'single view' : 'compare versions'} type="button" onClick={() => setCompareMode((value) => !value)} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold" style={buttons.ghost}>
                     <GitCompare size={14} /> {compareMode ? 'Single View' : 'Compare'}
                   </button>
                 )}
@@ -1353,7 +1353,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
               </div>
 
               <div className="flex flex-col items-end gap-1">
-                <button type="button" onClick={handleApply} disabled={saving || Boolean(busyLabel) || noEditYet} className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold disabled:opacity-40" style={buttons.primary}>
+                <button data-help={validationOverrideVersionId === currentVersion.id && !currentVersion.visionValidation?.passed ? 'use anyway' : 'use edited asset'} type="button" onClick={handleApply} disabled={saving || Boolean(busyLabel) || noEditYet} className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold disabled:opacity-40" style={buttons.primary}>
                   {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   {validationOverrideVersionId === currentVersion.id && !currentVersion.visionValidation?.passed ? 'Use Anyway' : 'Use Edited Asset'}
                 </button>
@@ -1369,7 +1369,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
               <div className="mb-2 px-2 text-[10px] font-bold uppercase tracking-[.15em] text-white/30">Tools</div>
               <div className="space-y-1">
                 {advancedGroups.map(([group]) => (
-                  <button key={group} type="button" onClick={() => setActiveGroup(group)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition" style={activeGroup === group ? buttons.activePill : { color: 'rgba(255,255,255,.55)', background: 'transparent' }}>
+                  <button data-help-name={GROUP_LABELS[group]} data-help-text="Show the AI tools in this group." key={group} type="button" onClick={() => setActiveGroup(group)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition" style={activeGroup === group ? buttons.activePill : { color: 'rgba(255,255,255,.55)', background: 'transparent' }}>
                     {GROUP_LABELS[group]}
                     <span className="text-[10px] font-bold opacity-60">{groupedOperations.get(group)?.length || 0}</span>
                   </button>
@@ -1426,7 +1426,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                 <div className="mb-2 text-[10px] font-bold uppercase tracking-[.15em] text-white/30">{GROUP_LABELS[activeGroup]} AI Tools</div>
                 <div className="space-y-2">
                   {activeOperations.map((operation) => (
-                    <button key={operation.id} type="button" onClick={() => runOperation(operation.id)} disabled={Boolean(busyLabel)} className="w-full rounded-xl p-3 text-left disabled:opacity-50" style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)' }}>
+                    <button data-help-name={operation.label} data-help-text={`${operation.description} AI edit: uses credits.`} key={operation.id} type="button" onClick={() => runOperation(operation.id)} disabled={Boolean(busyLabel)} className="w-full rounded-xl p-3 text-left disabled:opacity-50" style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)' }}>
                       <div className="text-xs font-semibold text-white">{operation.label}</div>
                       <div className="mt-1 text-[10px] leading-4 text-white/40">{operation.description}</div>
                     </button>
@@ -1440,7 +1440,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                   <ControlLabel label="AI Mode">
                     <div className="grid grid-cols-3 gap-1">
                       {(['auto', 'fast', 'precision'] as ModelMode[]).map((mode) => (
-                        <button key={mode} type="button" onClick={() => setModelMode(mode)} className="rounded-lg px-2 py-2 text-[9px] font-bold uppercase" style={modelMode === mode ? buttons.activePill : buttons.inactivePill}>{mode}</button>
+                        <button data-help={`ai mode ${mode}`} key={mode} type="button" onClick={() => setModelMode(mode)} className="rounded-lg px-2 py-2 text-[9px] font-bold uppercase" style={modelMode === mode ? buttons.activePill : buttons.inactivePill}>{mode}</button>
                       ))}
                     </div>
                   </ControlLabel>
@@ -1471,7 +1471,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                   <ControlLabel label="Aspect Ratio">
                     <div className="grid grid-cols-5 gap-1">
                       {(['original', '9:16', '16:9', '1:1', '4:5'] as AspectRatio[]).map((ratio) => (
-                        <button key={ratio} type="button" onClick={() => setAspectRatio(ratio)} className="rounded-lg px-1 py-2 text-[9px] font-bold" style={aspectRatio === ratio ? buttons.activePill : buttons.inactivePill}>{ratio === 'original' ? 'Orig' : ratio}</button>
+                        <button data-help-name={`Aspect ratio ${ratio === 'original' ? 'original' : ratio}`} data-help-text="Shape of the edited picture." key={ratio} type="button" onClick={() => setAspectRatio(ratio)} className="rounded-lg px-1 py-2 text-[9px] font-bold" style={aspectRatio === ratio ? buttons.activePill : buttons.inactivePill}>{ratio === 'original' ? 'Orig' : ratio}</button>
                       ))}
                     </div>
                   </ControlLabel>
@@ -1479,7 +1479,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                   <ControlLabel label="Format">
                     <div className="grid grid-cols-3 gap-1">
                       {(['png', 'webp', 'jpeg'] as ImageFormat[]).map((format) => (
-                        <button key={format} type="button" onClick={() => setOutputFormat(format)} className="rounded-lg px-2 py-2 text-[9px] font-bold uppercase" style={outputFormat === format ? buttons.activePill : buttons.inactivePill}>{fileExtension(format)}</button>
+                        <button data-help-name={`Format ${format.toUpperCase()}`} data-help-text="File type of the edited picture." key={format} type="button" onClick={() => setOutputFormat(format)} className="rounded-lg px-2 py-2 text-[9px] font-bold uppercase" style={outputFormat === format ? buttons.activePill : buttons.inactivePill}>{fileExtension(format)}</button>
                       ))}
                     </div>
                   </ControlLabel>
@@ -1494,9 +1494,9 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                 <summary className="cursor-pointer list-none text-xs font-semibold text-white">Local Canvas Tools (crop, rotate, adjust)</summary>
                 <div className="mt-3 space-y-3">
                   <div className="grid grid-cols-3 gap-1">
-                    <button type="button" onClick={() => setRotation((value) => (value + 90) % 360)} className="rounded-lg py-2" style={buttons.ghost}><RotateCw size={13} className="mx-auto" /></button>
-                    <button type="button" onClick={() => setFlipX((value) => !value)} className="rounded-lg py-2" style={flipX ? buttons.activePill : buttons.ghost}><FlipHorizontal size={13} className="mx-auto" /></button>
-                    <button type="button" onClick={() => setFlipY((value) => !value)} className="rounded-lg py-2" style={flipY ? buttons.activePill : buttons.ghost}><FlipVertical size={13} className="mx-auto" /></button>
+                    <button aria-label="Rotate 90 degrees" type="button" onClick={() => setRotation((value) => (value + 90) % 360)} className="rounded-lg py-2" style={buttons.ghost}><RotateCw size={13} className="mx-auto" /></button>
+                    <button aria-label="Flip horizontally" type="button" onClick={() => setFlipX((value) => !value)} className="rounded-lg py-2" style={flipX ? buttons.activePill : buttons.ghost}><FlipHorizontal size={13} className="mx-auto" /></button>
+                    <button aria-label="Flip vertically" type="button" onClick={() => setFlipY((value) => !value)} className="rounded-lg py-2" style={flipY ? buttons.activePill : buttons.ghost}><FlipVertical size={13} className="mx-auto" /></button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-1">
@@ -1534,7 +1534,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                   <Slider label="Text Size" value={textSize} min={18} max={120} suffix="px" onChange={setTextSize} />
                   <div className="grid grid-cols-3 gap-1">
                     {(['top', 'center', 'bottom'] as TextPosition[]).map((position) => (
-                      <button key={position} type="button" onClick={() => setTextPosition(position)} className="rounded-lg px-2 py-2 text-[9px] font-bold uppercase" style={textPosition === position ? buttons.activePill : buttons.inactivePill}>{position}</button>
+                      <button data-help-name={`Text position ${position}`} data-help-text="Where the overlay text sits on the picture." key={position} type="button" onClick={() => setTextPosition(position)} className="rounded-lg px-2 py-2 text-[9px] font-bold uppercase" style={textPosition === position ? buttons.activePill : buttons.inactivePill}>{position}</button>
                     ))}
                   </div>
                   {/* The text is drawn by the local canvas edit. */}
@@ -1556,7 +1556,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                 <p className="mt-2 text-[10px] leading-4 text-white/40">Choose what SmartVid AI should explicitly protect. The asset recipe also preserves {recipe.preserve.join(', ')}.</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {(Object.keys(PROTECTION_LABELS) as ProtectionKey[]).map((key) => (
-                    <button
+                    <button data-help-name={PROTECTION_LABELS[key]} data-help-text="Tell the AI to leave this part of the picture unchanged. Tick it again to stop protecting it."
                       key={key}
                       type="button"
                       onClick={() => setProtections((previous) => ({ ...previous, [key]: !previous[key] }))}
@@ -1576,7 +1576,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                 {versions.length > 1 && <button type="button" onClick={() => setCompareMode((value) => !value)} className="rounded-xl px-3 py-2 text-xs font-semibold" style={buttons.ghost}><GitCompare size={13} className="mr-1 inline" /> Compare</button>}
               </div>
 
-              <button type="button" onClick={handleApply} disabled={saving || Boolean(busyLabel) || noEditYet} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-40" style={buttons.primary}>
+              <button data-help={validationOverrideVersionId === currentVersion.id && !currentVersion.visionValidation?.passed ? 'use anyway' : 'use edited asset'} type="button" onClick={handleApply} disabled={saving || Boolean(busyLabel) || noEditYet} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-40" style={buttons.primary}>
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {validationOverrideVersionId === currentVersion.id && !currentVersion.visionValidation?.passed ? 'Use Anyway' : 'Use Edited Asset'}
               </button>
               {noEditYet && <p className="mt-1.5 text-center text-[10px] text-white/40">Make an edit first — pick a tool above</p>}
@@ -1671,7 +1671,7 @@ function VersionStrip({
   return (
     <div className={(compact ? 'mt-3 ' : '') + 'flex gap-2 overflow-x-auto pb-1'}>
       {versions.map((version, index) => (
-        <button key={version.id} type="button" onClick={() => onSelect(index)} className="group flex-none overflow-hidden rounded-xl text-left" style={{ width: compact ? 88 : 108, border: '1px solid ' + (index === versionIndex ? 'var(--color-primary)' : 'rgba(255,255,255,.1)'), background: index === versionIndex ? 'rgba(217,255,0,.08)' : 'rgba(255,255,255,.02)' }}>
+        <button data-help-name={version.label} data-help-text="Switch the preview to this version of the picture." key={version.id} type="button" onClick={() => onSelect(index)} className="group flex-none overflow-hidden rounded-xl text-left" style={{ width: compact ? 88 : 108, border: '1px solid ' + (index === versionIndex ? 'var(--color-primary)' : 'rgba(255,255,255,.1)'), background: index === versionIndex ? 'rgba(217,255,0,.08)' : 'rgba(255,255,255,.02)' }}>
           <div className="h-14 overflow-hidden bg-black">
             <img src={version.dataUrl} alt={version.label} className="h-full w-full object-cover" />
           </div>
@@ -1709,7 +1709,7 @@ function Slider({
   return (
     <label className="block">
       <div className="mb-1 flex justify-between text-[9px] font-semibold text-white/45"><span>{label}</span><span>{value}{suffix}</span></div>
-      <input type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} className="w-full accent-primary" />
+      <input data-help={`image editor ${label.toLowerCase()}`} type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} className="w-full accent-primary" />
     </label>
   )
 }
