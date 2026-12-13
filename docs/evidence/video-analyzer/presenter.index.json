@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "sourceKey": "sv1-1442817-9c2c37fc612c18ad14d3902783c5e1ef",
+  "durationSec": 26.540408163265305,
+  "width": 720,
+  "height": 720,
+  "hasAudio": true,
+  "scenes": [
+    {
+      "index": 0,
+      "startSec": 0,
+      "endSec": 26.540408163265305,
+      "keyFrameSec": 13.5,
+      "confidence": 1,
+      "labels": [],
+      "onScreenText": [],
+      "speech": {
+        "hasSpeech": true,
+        "text": "I hope this short video just for you. With some more videos, you record one video and it becomes a personal video for every perfect, with the same website behind you and the landing page need for them. Imagine every perfect getting a video made just for them. If that sounds useful, click the button below and let us make the first campaign together."
+      },
+      "silent": false,
+      "kind": "speaking",
+      "summary": "Says: I hope this short video just for you. With some more videos, you record one video and it becomes a personal video for ev",
+      "narrationHint": "Replace or keep the original line."
+    }
+  ],
+  "sources": [
+    "shot-detection",
+    "speech-recognition"
+  ]
+}

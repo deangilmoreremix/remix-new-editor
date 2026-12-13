@@ -7,7 +7,7 @@
  * bundle until a tool is actually used. Tests mock this whole module.
  */
 
-export type ModelKey = 'detr' | 'upscale' | 'whisper' | 'translate'
+export type ModelKey = 'detr' | 'upscale' | 'whisper' | 'translate' | 'clip' | 'florence'
 
 export interface ModelInfo {
   key: ModelKey
@@ -53,6 +53,9 @@ const loadFrames = (): Promise<AnyModule> => import('../../../../../lib/editor/m
 const loadLocalAI = (): Promise<AnyModule> => import('../../../../../lib/editor/ml/localAI.js')
 // @ts-ignore -- untyped JS module
 const loadTranscribe = (): Promise<AnyModule> => import('../../../../../lib/editor/remotion/transcribe.js')
+
+// @ts-ignore -- untyped JS module
+const loadMlIndex = (): Promise<AnyModule> => import('../../../../../lib/editor/ml/mlIndex.js')
 
 export async function modelInfo(key: ModelKey): Promise<ModelInfo> {
   if (key === 'whisper') return WHISPER_INFO
@@ -107,6 +110,32 @@ export async function detectObjects(frame: FrameImage, opts: { threshold?: numbe
 export async function upscaleImage(src: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<Blob> {
   const { upscaleImage: up } = await loadLocalAI()
   return up(src, { maxInput: 1024, tile: 256, ...opts })
+}
+
+/**
+ * Records that the person agreed to the Whisper download in OUR consent step (which showed the size), so the Caption Studio's
+ * own confirm() box is not shown a second time. Called only after an explicit "Download and analyze" click.
+ */
+export function recordWhisperConsent(): void {
+  try { globalThis.localStorage?.setItem(`remix-whisper-consent:${WHISPER_MODEL_ID}`, '1') } catch { /* storage unavailable: the editor asks itself */ }
+}
+
+/** Florence-2 caption of one picture (about 240 MB model; the caller asks first). A suggestion, never a fact. */
+export async function describeImage(frame: FrameImage, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<string> {
+  const { runLocalTask } = await loadClient()
+  const data = new Uint8ClampedArray(frame.data)
+  const out = await runLocalTask('florence.describe', { image: { width: frame.width, height: frame.height, data }, task: '<CAPTION>', maxTokens: 60 }, { transfer: [data.buffer], ...opts })
+  return String((out as { text?: string })?.text ?? '').trim()
+}
+
+/** CLIP zero-shot: how well each label fits each picture (softmax over the labels, so scores sum to 1 per picture). About 90 MB model. */
+export async function labelImages(frames: FrameImage[], labels: string[], opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<Array<Array<{ label: string; score: number }>>> {
+  const { runLocalTask } = await loadClient()
+  const { zeroShotTags } = await loadMlIndex()
+  const copies = frames.map((f) => new Uint8ClampedArray(f.data))
+  const embeds = await runLocalTask('clip.image', { images: frames.map((f, i) => ({ width: f.width, height: f.height, data: copies[i] })) }, { transfer: copies.map((c) => c.buffer), ...opts }) as Float32Array[]
+  const labelEmbeds = await runLocalTask('clip.text', { texts: labels.map((l) => `a photo of ${l}`) }, { signal: opts.signal }) as Float32Array[]
+  return embeds.map((e) => zeroShotTags(e, labelEmbeds, labels, { top: 3, minProb: 0 }))
 }
 
 /** Speech to text for a video's audio. Cut into word-level captions (milliseconds from the start). */

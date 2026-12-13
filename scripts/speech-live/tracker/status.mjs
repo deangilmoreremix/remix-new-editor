@@ -196,3 +196,19 @@ for (const l of ['Beam: on-demand execution', 'Beam: capability detection', 'Bea
 }
 set('SEC', 'Beam: shared backend', 'NOT STARTED', { rem: 'The repo has no Beam backend or open-model TTS function to share; the worker is a new, user-deployed Beam app.' });
 set('SEC', 'Beam: job recovery', 'NOT STARTED', { rem: 'Leftover jobs are deleted on the next job and by the worker TTL; a finished job is not re-fetched after the window closes.' });
+
+// Video analyzer (Analyze video panel in the Personalization Modal; src/features/personalization/shared/personalization/localAI/analysis, guided/VideoAnalyzerView.tsx)
+const AN = 'docs/evidence/video-analyzer: multi-scene.index.json, presenter.index.json, presenter-florence2.index.json, multi-scene-clip.index.json, analyzer-*.png (real Chromium, tests/e2e/video-analyzer.spec.js)';
+const ANS = 'localAI/analysis/structure.worker.ts, analysisPipeline.ts, VideoAnalyzerView.tsx';
+for (const l of ['Metadata extraction', 'Duration detection', 'Frame extraction', 'Shot boundary detection', 'Scene detection', 'Scene thumbnails', 'Scene durations'])
+  set('ANA', l, IV, { src: ANS, ui: 'Analyze video panel', tests: 'videoAnalyzer.test.ts, videoAnalyzerView.test.tsx, e2e/video-analyzer.spec.js', ev: AN, rem: 'Verified on a 14 s 3-scene clip (cuts found at 6.0 s and 10.0 s) and the presenter clip, in a Web Worker with WebCodecs.' });
+set('ANA', 'Visual scene descriptions', IV, { src: 'readers.ts readDescriptions (Florence-2, CLIP)', ui: 'Describe each scene (opt-in, size shown)', ev: AN, rem: 'Opt-in only. Labelled as automatic suggestions. CLIP labels below 45% are dropped.' });
+set('ANA', 'OCR with timestamps', IV, { src: 'readers.ts readOnScreenText (Tesseract)', ui: 'Read the text on screen (about 7 MB, asked first)', tests: 'e2e/video-analyzer.spec.js', ev: AN, rem: 'English only; text is per scene, not per frame.' });
+for (const l of ['Existing offer recognition', 'Existing CTA recognition'])
+  set('ANA', l, IV, { src: 'videoContentIndex.classifyText + ocrIntel', ev: AN, rem: '"Grand Opening Sale" read as an offer and "Visit acme.example" as a CTA from the multi-scene clip; held for confirmation, never added automatically.' });
+for (const l of ['Original audio extraction', 'Original narration transcription', 'Speech detection', 'Silence detection'])
+  set('ANA', l, IV, { src: 'readers.ts readSpeech (Whisper tiny), structure.worker.ts audio level', ui: 'Transcribe what is said (about 40 MB, asked first)', ev: AN, rem: 'Presenter clip transcribed ("I hope this short video is done for you."); silent scenes marked from the audio level.' });
+for (const l of ['Scene summaries', 'Narration recommendations', 'Scene classification', 'Confidence indicators', 'Manual scene splitting', 'Manual scene merging', 'Manual scene descriptions', 'Reusable VideoContentIndex', 'Analysis reused across recipients'])
+  set('ANA', l, IV, { src: 'analysisRecord.ts, sceneScript.ts, indexCache.ts, VideoAnalyzerView.tsx', ui: 'scene cards in the Analyze video panel', tests: 'videoAnalyzer.test.ts, videoAnalyzerView.test.tsx, e2e/video-analyzer.spec.js', ev: AN, rem: 'Cached per source hash in IndexedDB; a reload and another recipient reused it without reading the video.' });
+set('ANA', 'Template timeline metadata preferred', CN, { src: 'templateMetadata.ts, VideoAnalyzerPanel.tsx', tests: 'videoAnalyzer.test.ts, e2e (harness template)', rem: 'Verified with a template object on the harness; not with a catalog Motion template chosen in the real modal.' });
+set('ANA', 'No invented business claims', IV, { src: 'sceneScript.ts', tests: 'videoAnalyzer.test.ts', ev: AN, rem: 'Lines come only from on-screen text, original speech, or the business details already entered; prices and offers read from the picture are held back until the person adds them.' });

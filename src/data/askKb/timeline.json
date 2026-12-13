@@ -62,6 +62,9 @@
     "Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published.",
     "Smart Speech voices: MiniMax and OpenAI (your own keys), a free English Local voice with 28 voices, and a free Multilingual voice in 31 languages that runs in your browser",
     "Audio mix panel (personalized video editor): a Narration level in dB per voiceover, a Normalize to -16 LUFS (speech) button, loudness / peak / clipping / silence readouts per track, music ducking (amount, fade down, fade back) and a final-mix safety limiter that keeps narration plus music from clipping in the preview and the exported MP4"
+    },
+    {
+    "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video"
   ],
   "featureExplanations": [
     {
@@ -413,6 +416,13 @@
       "whyToUse": "Use expressive or instruction-styled open voices when the free in-browser voices are not enough and you accept paying for GPU time.",
       "inputRequired": "A deployed worker (URL and token) on your own Beam account, and a line of up to 300 characters.",
       "restrictions": "Off until you turn it on. Paid compute billed by Beam to your account; the cost shown is an estimate. Built-in voices only: no voice cloning or reference audio. It never falls back to another voice provider if the worker fails. Not deployed or heard in this release: nothing has been generated on a real worker yet."
+    },
+    {
+      "feature": "Analyze video (scenes, on-screen text, speech, narration lines)",
+      "explanation": "In the Personalize window, on the step where you choose the video, the Analyze video panel reads the chosen video on your device in a background worker: the scenes (start, length, a picture and how sure the cut is), and the sound level. Three readers are optional and each shows its one-time download size before anything downloads: text on screen (Tesseract, about 7 MB), what is said and where there is speech or silence (Whisper tiny, about 40 MB), and a short description per scene (CLIP labels about 90 MB, or Florence-2 captions about 240 MB; these are automatic suggestions, never facts about the business). The result is remembered in this browser per video, so every other recipient or language reuses it instead of analyzing again. Each scene lets you split it at a second, merge it with the previous one, write your own description, and shows a narration recommendation (keep the original speaker, narrate over silence, or too short) with an editable script line. Script lines come only from text on the screen, the original speech, or the business details you already entered, never invented claims; prices and offers read from the picture are held back until you add them. Send to Smart Speech opens the Smart Speech window with that scene's line. For a Motion template, its own timing and text are used and no frame is analyzed.",
+      "whyToUse": "Narrate each scene of a video for a recipient or language without watching and timing it by hand, and analyze each video only once.",
+      "inputRequired": "A chosen or uploaded video. Optional readers need a one-time download that you confirm first.",
+      "restrictions": "Automatic scenes, text and speech can be wrong; check them. Very long videos are limited to 400 MB. If this browser cannot decode the video, the slower fallback reads it on the main thread, and if that fails the panel says so. Nothing is uploaded."
     }
   ],
   "howToUse": "1. Open Timeline Editor from the side menu or go to #/timeline. 2. In the Project Manager, click New project, type a name in the Project name... box and open it. 3. Open the Edit tab. 4. Import or generate media into the media pool and drag clips onto tracks in the timeline. 5. Press Space to play and pause. Use the Left and Right arrows to step one frame. 6. Pick a tool from the sidebar (for example Blade Tool, B) to split clips, or use trim tools to adjust them. 7. Click a clip to change its properties, or right-click it for the clip menu.\n\n8. Optionally use Fill Gap, Extend, Music Tool or Mask Tool for AI help. 9. Open the Export tab and choose a Preset, Frame Rate and Aspect ratio. 10. Click Render and wait for the progress to finish, then download the MP4. 11. Optionally click Export FCPXML to continue in another editor. 12. To post the video, open the Publish tab, choose Social, click a video under Your exports and go through Write, Thumbnail, Destinations and Review & Publish. 13. To follow who watched, publish it in Share & Leads and open the Analytics tab.",
@@ -764,6 +774,10 @@
     {
       "question": "Why are there two viewers in the Edit tab?",
       "answer": "The Clip Viewer shows the clip you picked and the Timeline Viewer plays the whole edit. Dual viewer is on by default; use the button in the Timeline Viewer header to switch to a single viewer."
+    },
+    {
+      "question": "Does Analyze video upload my video or invent claims?",
+      "answer": "No. It runs on your device and the video is not sent anywhere. Scene scripts use only text read from the video, the original speech, and the business details you already entered; automatic descriptions are labelled as suggestions."
     }
   ],
   "glossary": {

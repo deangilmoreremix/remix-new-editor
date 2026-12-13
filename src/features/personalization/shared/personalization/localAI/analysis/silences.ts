@@ -19,3 +19,20 @@ export function silentRanges(samples: Float32Array, sampleRate: number, opts: { 
   close(samples.length)
   return out
 }
+
+/** The same ranges, from an RMS-per-window envelope (so a long video never needs its whole audio in memory). */
+export function silentRangesFromRms(rms: ArrayLike<number>, windowSec: number, opts: { thresholdDb?: number; minSec?: number } = {}): Array<{ startSec: number; endSec: number }> {
+  const thr = 10 ** ((opts.thresholdDb ?? -45) / 20)
+  const minSec = opts.minSec ?? 0.4
+  const out: Array<{ startSec: number; endSec: number }> = []
+  let from = -1
+  const close = (endIdx: number) => {
+    if (from >= 0 && (endIdx - from) * windowSec >= minSec) out.push({ startSec: from * windowSec, endSec: endIdx * windowSec })
+    from = -1
+  }
+  for (let i = 0; i < rms.length; i++) {
+    if (rms[i] <= thr) { if (from < 0) from = i } else close(i)
+  }
+  close(rms.length)
+  return out
+}

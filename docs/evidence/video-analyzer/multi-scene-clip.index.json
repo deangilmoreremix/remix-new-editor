@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "sourceKey": "sv1-402646-9f738c43d05aad460edf41cd0a12da76",
+  "durationSec": 14,
+  "width": 640,
+  "height": 360,
+  "hasAudio": true,
+  "scenes": [
+    {
+      "index": 0,
+      "startSec": 0,
+      "endSec": 5.99,
+      "keyFrameSec": 3,
+      "confidence": 1,
+      "description": "a person talking to the camera",
+      "descriptionSource": "clip",
+      "labels": [
+        {
+          "label": "a person talking to the camera",
+          "score": 0.51
+        },
+        {
+          "label": "a website or app screen",
+          "score": 0.13
+        },
+        {
+          "label": "a product on a plain background",
+          "score": 0.11
+        }
+      ],
+      "onScreenText": [],
+      "speech": {
+        "hasSpeech": false,
+        "text": ""
+      },
+      "silent": false,
+      "kind": "b-roll",
+      "summary": "Looks like: a person talking to the camera",
+      "narrationHint": "Describe the scene: a person talking to the camera."
+    },
+    {
+      "index": 1,
+      "startSec": 5.99,
+      "endSec": 9.99,
+      "keyFrameSec": 7.99,
+      "confidence": 1,
+      "labels": [],
+      "onScreenText": [],
+      "speech": {
+        "hasSpeech": false,
+        "text": ""
+      },
+      "silent": true,
+      "kind": "unknown",
+      "summary": "No text, speech or description was found.",
+      "narrationHint": "Add a short line that introduces this scene."
+    },
+    {
+      "index": 2,
+      "startSec": 9.99,
+      "endSec": 14,
+      "keyFrameSec": 12,
+      "confidence": 1,
+      "labels": [],
+      "onScreenText": [],
+      "speech": {
+        "hasSpeech": false,
+        "text": ""
+      },
+      "silent": true,
+      "kind": "unknown",
+      "summary": "No text, speech or description was found.",
+      "narrationHint": "Add a short line that introduces this scene."
+    }
+  ],
+  "sources": [
+    "shot-detection",
+    "clip"
+  ]
+}

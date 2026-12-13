@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "sourceKey": "sv1-402646-9f738c43d05aad460edf41cd0a12da76",
+  "durationSec": 14,
+  "width": 640,
+  "height": 360,
+  "hasAudio": true,
+  "scenes": [
+    {
+      "index": 0,
+      "startSec": 0,
+      "endSec": 5.99,
+      "keyFrameSec": 3,
+      "confidence": 1,
+      "labels": [],
+      "onScreenText": [],
+      "speech": {
+        "hasSpeech": true,
+        "text": "I hope this short video is done for you."
+      },
+      "silent": false,
+      "kind": "speaking",
+      "summary": "Says: I hope this short video is done for you.",
+      "narrationHint": "Replace or keep the original line.",
+      "manual": true
+    },
+    {
+      "index": 1,
+      "startSec": 5.99,
+      "endSec": 9.99,
+      "keyFrameSec": 7.99,
+      "confidence": 1,
+      "description": "A colourful test pattern",
+      "descriptionSource": "manual",
+      "labels": [],
+      "onScreenText": [],
+      "speech": {
+        "hasSpeech": false,
+        "text": ""
+      },
+      "silent": true,
+      "kind": "b-roll",
+      "summary": "Looks like: A colourful test pattern",
+      "narrationHint": "Describe the scene: A colourful test pattern.",
+      "manual": true
+    },
+    {
+      "index": 2,
+      "startSec": 9.99,
+      "endSec": 14,
+      "keyFrameSec": 12,
+      "confidence": 1,
+      "labels": [],
+      "onScreenText": [
+        {
+          "text": "Grand Opening Sale",
+          "startSec": 9.99,
+          "endSec": 14,
+          "confidence": 0.96,
+          "kind": "offer"
+        },
+        {
+          "text": "Visit acme.example",
+          "startSec": 9.99,
+          "endSec": 14,
+          "confidence": 0.91,
+          "kind": "cta"
+        }
+      ],
+      "speech": {
+        "hasSpeech": false,
+        "text": ""
+      },
+      "silent": true,
+      "kind": "text",
+      "summary": "Text on screen: Grand Opening Sale / Visit acme.example",
+      "narrationHint": "Say what the screen says: Grand Opening Sale / Visit acme.example.",
+      "manual": true
+    }
+  ],
+  "sources": [
+    "shot-detection",
+    "ocr",
+    "speech-recognition",
+    "manual"
+  ]
+}

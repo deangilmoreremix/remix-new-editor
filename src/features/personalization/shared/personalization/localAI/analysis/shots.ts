@@ -86,3 +86,27 @@ export function mergeShot(shots: readonly Shot[], index: number): Shot[] {
   out.splice(index, 1)
   return out.map((s, i) => ({ ...s, index: i }))
 }
+
+/**
+ * Sharpens cut times. `detectShots` can only say a cut lies between two coarse samples; with a few closely spaced frames around each
+ * boundary the cut is where neighbouring frames differ most. Boundaries without fine frames around them are left alone.
+ */
+export function refineShotEdges(shots: readonly Shot[], fine: readonly SampledFrame[], windowSec: number): Shot[] {
+  if (shots.length < 2 || fine.length < 2) return shots.map((s) => ({ ...s }))
+  const starts = shots.map((s) => s.startSec)
+  const hist = fine.map(histogram)
+  for (let i = 1; i < shots.length; i++) {
+    let best = -1, bestD = 0
+    for (let k = 0; k + 1 < fine.length; k++) {
+      const mid = (fine[k].t + fine[k + 1].t) / 2
+      if (Math.abs(mid - shots[i].startSec) > windowSec) continue
+      const d = histogramDistance(hist[k], hist[k + 1])
+      if (d > bestD) { bestD = d; best = k }
+    }
+    if (best >= 0 && bestD > 0.05) starts[i] = Math.round(((fine[best].t + fine[best + 1].t) / 2) * 100) / 100
+  }
+  return shots.map((s, i) => {
+    const startSec = starts[i], endSec = i + 1 < shots.length ? starts[i + 1] : s.endSec
+    return { ...s, startSec, endSec, keyFrameSec: Math.round(((startSec + endSec) / 2) * 100) / 100 }
+  })
+}
