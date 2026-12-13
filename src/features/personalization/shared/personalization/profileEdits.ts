@@ -5,6 +5,7 @@
  * the same site lands on the same rows; if the site changed the wording, the edit simply no longer matches and is left out.
  */
 import type { BeamBusinessProfile } from './beamProfileContent'
+import { hostOf } from './savedProfile'
 
 export type EditKind = 'about' | 'slogan' | 'headline' | 'product' | 'service' | 'offer' | 'selling_point' | 'cta' | 'faq_answer'
 export interface ProfileEdit { kind: EditKind; /** The website's own wording (for a question and answer: the question). */ original: string; value: string }
@@ -60,5 +61,5 @@ export function applyProfileEdits(profile: BeamBusinessProfile | null, edits: re
 /** The website's own wording for a row that may already be edited: edit against that, never against an earlier edit. */
 export const originalOf = (row: { edited_from?: string | null }, shown: string): string => (row.edited_from ? row.edited_from : shown)
 
-/** Edits belong to one website: the profile's own website, else its name. Empty when there is nothing to tie them to. */
-export const profileEditKey = (p: BeamBusinessProfile | null | undefined): string => (p?.website || p?.name || '').toString().trim().toLowerCase()
+/** Edits belong to one website (its host, so www and the bare name are the same site): the profile's own website, else its name. Empty when there is nothing to tie them to. */
+export const profileEditKey = (p: BeamBusinessProfile | null | undefined): string => hostOf(p?.website) || (p?.name || '').toString().trim().toLowerCase()

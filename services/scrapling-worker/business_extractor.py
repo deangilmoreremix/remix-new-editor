@@ -65,7 +65,7 @@ def _flatten(node: Any) -> Iterable[dict]:
             yield from _flatten(n)
     elif isinstance(node, dict):
         yield node
-        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "subOrganization", "department", "review", "hasMenu", "hasMenuSection", "hasMenuItem"):
+        for key in ("@graph", "itemListElement", "hasOfferCatalog", "makesOffer", "itemOffered", "subOrganization", "department", "review", "hasMenu", "hasMenuSection", "hasMenuItem"):
             if key in node:
                 for child in _flatten(node[key]):
                     # A review nested inside a product or service remembers which one it is about.
@@ -572,7 +572,7 @@ def _page_video_urls(page: Selector, url: str) -> list[str]:
 
 
 def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
-    """Questions and answers the page publishes: FAQPage JSON-LD, else <details><summary> pairs. Nothing is written."""
+    """Questions and answers the page publishes: FAQPage JSON-LD, <details><summary> pairs, or a question heading / <dt> followed by its answer. Nothing is written."""
     def add(q: str | None, a: str | None, method: str, conf: float) -> None:
         q, a = (q or "").strip(), re.sub(r"\s+", " ", a or "").strip()
         if not (8 <= len(q) <= 200) or not (10 <= len(a) <= 800) or q.lower() in seen or len(into) >= 30:
@@ -593,6 +593,15 @@ def _faq_items(page: Selector, nodes: list[dict], url: str, into: list, seen: se
         q = summary[0].get_all_text(strip=True)
         if q.endswith("?"):
             add(q, d.get_all_text(strip=True).removeprefix(q).strip(), "page-markup", 0.6)
+    # A question heading (or <dt>) followed by its answer: the usual FAQ page without any structured data.
+    for q_el in page.css("h2, h3, h4, h5, dt"):
+        q = q_el.get_all_text(strip=True)
+        if not q.endswith("?"):
+            continue
+        nxt = q_el.next
+        if nxt is None or nxt.tag in ("h1", "h2", "h3", "h4", "h5", "h6", "dt"):
+            continue
+        add(q, nxt.get_all_text(strip=True), "page-markup", 0.6)
 
 
 def _event_items(nodes: list[dict], url: str, into: list) -> None:

@@ -172,3 +172,87 @@ def test_two_addresses_that_return_the_same_page_are_read_once(monkeypatch):
     monkeypatch.setattr(crawler_mod, "validate_url", lambda u: None)
     out = run(make(fake_get, depth="deep", max_pages=8).crawl("https://a.example/"))
     assert out.pages_crawled == 3               # home, one team page, contact
+
+
+# ── Structured data: items offered inside an offer or catalogue ──────────
+
+def test_services_and_products_offered_inside_makesoffer_and_catalogs_are_found():
+    import json as _json
+    ld = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Acme",
+          "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Drain cleaning", "description": "Clears blocked drains."}}],
+          "hasOfferCatalog": {"@type": "OfferCatalog", "itemListElement": [
+              {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Boiler repair"}},
+              {"@type": "Offer", "itemOffered": {"@type": "Product", "name": "Brass faucet"}}]}}
+    html = f'<html><head><script type="application/ld+json">{_json.dumps(ld)}</script></head><body></body></html>'
+    p = extract_business_profile({"https://a.example/": html}, "https://a.example/")
+    assert sorted(s.name for s in p.services) == ["Boiler repair", "Drain cleaning"]
+    assert [s.description for s in p.services if s.name == "Drain cleaning"] == ["Clears blocked drains."]
+    assert [x.name for x in p.products] == ["Brass faucet"]
+    assert all(s.source_url == "https://a.example/" for s in p.services)
+
+
+# ── FAQs published as plain markup ───────────────────────────────────────
+
+def test_a_question_heading_or_dt_followed_by_its_answer_is_a_faq_and_a_question_with_no_answer_is_not():
+    html = ('<html><body><h3>Do you work weekends?</h3><p>Yes, every weekend of the year.</p>'
+            '<dl><dt>Is the quote free?</dt><dd>The quote is free of charge.</dd></dl>'
+            '<h3>What about this heading?</h3><h3>Another heading</h3><p>Not an answer to anything.</p></body></html>')
+    p = extract_business_profile({"https://a.example/faq": html}, "https://a.example/")
+    qa = {f.question: f.answer for f in p.faqs}
+    assert qa == {"Do you work weekends?": "Yes, every weekend of the year.", "Is the quote free?": "The quote is free of charge."}
+    assert {f.method for f in p.faqs} == {"page-markup"}
+
+
+# ── Content classification ───────────────────────────────────────────────
+
+CLASSIFY_CASES = [
+    ("https://a.example/wp-content/uploads/logo.png", "", "", "logo"),
+    ("https://a.example/img/acme-logo-white.svg", "Acme", "", "logo"),
+    ("https://a.example/img/team-ann.jpg", "Ann Lee, owner", "", "team"),
+    ("https://a.example/img/shop/faucet.jpg", "Brass faucet", "", "product"),
+    ("https://a.example/img/services/drain.jpg", "", "", "service"),
+    ("https://a.example/img/storefront.jpg", "", "", "storefront"),
+    ("https://a.example/img/our-office.jpg", "", "", "office"),
+    ("https://a.example/img/van.jpg", "our service van", "", "branded_vehicle"),
+    ("https://a.example/img/fleet-trucks.jpg", "", "", "branded_vehicle"),
+    ("https://a.example/img/before-after-1.jpg", "", "", "completed_work"),
+    ("https://a.example/img/brand-story.jpg", "Our story", "", "brand"),
+    ("https://a.example/img/hero-banner.jpg", "", "", "brand"),
+    ("https://a.example/img/favicon-32.png", "", "", "logo"),
+    ("https://a.example/img/headshot-bo.jpg", "", "", "person"),
+]
+
+
+def test_images_are_classified_by_what_their_address_and_text_say():
+    c = ScraplingCrawler(CrawlConfig())
+    wrong = [(u, want, c._classify_by_url(u, alt, ctx)) for u, alt, ctx, want in CLASSIFY_CASES if c._classify_by_url(u, alt, ctx) != want]
+    assert wrong == []
+
+
+# ── Category selection ───────────────────────────────────────────────────
+
+def test_only_the_asked_for_categories_are_returned(monkeypatch):
+    page = ('<html><body><img src="/img/logo.png" width="300" height="100"><img src="/img/team-ann.jpg" width="800" height="600" alt="Ann">'
+            '<img src="/img/shop/faucet.jpg" width="800" height="600" alt="faucet"></body></html>')
+    monkeypatch.setattr(crawler_mod, "validate_url", lambda u: None)
+
+    def run_with(categories):
+        c = make(lambda url, max_bytes=None, html_only=False: (200, page) if url == "https://a.example/" else (404, ""), depth="quick", categories=categories)
+        return {a.category for a in run(c.crawl("https://a.example/")).assets}
+    assert run_with([]) == {"logo", "team", "product"}
+    assert run_with(["logo"]) == {"logo"}
+    assert run_with(["team", "product"]) == {"team", "product"}
+
+
+# ── Source tracking ──────────────────────────────────────────────────────
+
+def test_every_asset_and_fact_says_which_page_it_came_from_and_how_it_was_read(monkeypatch):
+    import test_depth_modes as d
+    out, _ = d.crawl("deep", monkeypatch)
+    pages = set(d.PAGES)
+    assert out.assets and all(a.source_page in pages and a.source_url.startswith("https://") and a.extraction_method for a in out.assets)
+    by_name = {a.source_url.rsplit("/", 1)[-1]: a.source_page for a in out.assets}
+    assert by_name["drain.jpg"] == f"{d.BASE}/services/drain-cleaning" and by_name["job1.jpg"] == f"{d.BASE}/gallery"
+    prof = out.business_profile
+    assert [f.source_url for f in prof.faqs] == [f"{d.BASE}/faq"] and prof.faqs[0].method == "page-markup"
+    assert prof.phone.source_url == f"{d.BASE}/" and prof.phone.method == "json-ld"

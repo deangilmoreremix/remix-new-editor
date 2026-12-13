@@ -1,0 +1,3453 @@
+{
+  "generatedNote": "Every original requirement. Never delete a row; mark it not_applicable with a justification in COMPLETION_TRACKER.json instead.",
+  "requirements": [
+    {
+      "id": "PM-01-01",
+      "name": "Quick Website Discovery",
+      "description": "Quickly extracts essential business information, branding and readily available assets.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-02",
+      "name": "Deep Website Discovery",
+      "description": "Researches additional website pages to discover more detailed information and assets.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-03",
+      "name": "Complete Website Discovery",
+      "description": "Performs comprehensive, bounded discovery across relevant website sections.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-04",
+      "name": "Multi-Page Crawling",
+      "description": "Discovers information beyond the homepage.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-05",
+      "name": "JavaScript Website Discovery",
+      "description": "Extracts information from websites that require browser rendering.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-06",
+      "name": "Automatic Sitemap Discovery",
+      "description": "Identifies additional website pages through published sitemaps.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-07",
+      "name": "Intelligent Website Navigation",
+      "description": "Prioritizes relevant pages such as products, services, about, contact and galleries.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-08",
+      "name": "Adaptive Element Recognition",
+      "description": "Recognizes previously identified website elements when their structure changes.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-09",
+      "name": "Structured Data Extraction",
+      "description": "Extracts available Schema.org, JSON-LD and embedded structured information.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-10",
+      "name": "Website Metadata Extraction",
+      "description": "Discovers website titles, descriptions and Open Graph information.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-11",
+      "name": "Automatic Content Classification",
+      "description": "Categorizes discovered information according to its business purpose.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-12",
+      "name": "Incremental Discovery",
+      "description": "Displays discovered information and assets while research continues.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-13",
+      "name": "Shared Website Crawls",
+      "description": "Reuses compatible crawl results instead of separately crawling the same website for each discovery category.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-14",
+      "name": "Duplicate Page Detection",
+      "description": "Prevents unnecessary processing of repeated website pages.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-15",
+      "name": "WWW and Bare-Domain Discovery",
+      "description": "Recognizes compatible www and non-www website addresses during discovery.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-16",
+      "name": "Discovery Category Selection",
+      "description": "Allows customers to choose which types of business information and assets to discover.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-17",
+      "name": "Custom Discovery Limits",
+      "description": "Allows controlled limits for pages, assets and discovery depth.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-01-18",
+      "name": "Discovery Source Tracking",
+      "description": "Records the original URL and extraction method for discovered information.",
+      "categoryNumber": 1,
+      "category": "Advanced Website Discovery",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-01",
+      "name": "Primary Logo Discovery",
+      "description": "Finds and recommends the primary business logo.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-02",
+      "name": "Alternative Logo Discovery",
+      "description": "Discovers additional versions of the business logo.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-03",
+      "name": "Transparent Logo Discovery",
+      "description": "Identifies logos suitable for transparent video overlays.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-04",
+      "name": "Horizontal Logo Discovery",
+      "description": "Identifies wide-format logo variations.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-05",
+      "name": "Vertical Logo Discovery",
+      "description": "Identifies vertically arranged logo variations.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-06",
+      "name": "High-Resolution Logo Discovery",
+      "description": "Prioritizes higher-quality logos suitable for video production.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-07",
+      "name": "Product Image Discovery",
+      "description": "Finds images associated with business products.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-08",
+      "name": "Service Image Discovery",
+      "description": "Finds images representing individual business services.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-09",
+      "name": "Product Packaging Discovery",
+      "description": "Discovers product packaging and presentation imagery.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-10",
+      "name": "Business Owner Image Discovery",
+      "description": "Finds publicly presented owner photographs for authorized use.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-11",
+      "name": "Team Member Image Discovery",
+      "description": "Finds publicly available employee and team photographs.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-12",
+      "name": "Spokesperson Image Discovery",
+      "description": "Identifies publicly presented business representatives.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-13",
+      "name": "Storefront Image Discovery",
+      "description": "Discovers photographs of physical storefronts.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-14",
+      "name": "Interior Image Discovery",
+      "description": "Finds interior photographs of business locations.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-15",
+      "name": "Exterior Image Discovery",
+      "description": "Finds exterior photographs of business locations.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-16",
+      "name": "Location Image Discovery",
+      "description": "Discovers imagery associated with specific business locations.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-17",
+      "name": "Facility Image Discovery",
+      "description": "Finds photographs of business facilities and equipment.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-18",
+      "name": "Vehicle Image Discovery",
+      "description": "Identifies business vehicles and automotive inventory imagery.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-19",
+      "name": "Website Gallery Discovery",
+      "description": "Extracts available photographs from website galleries.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-20",
+      "name": "Website Video Discovery",
+      "description": "Identifies accessible video references published on business websites.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-21",
+      "name": "Product Demonstration Media",
+      "description": "Discovers published media demonstrating individual products.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-22",
+      "name": "Service Demonstration Media",
+      "description": "Discovers published media demonstrating business services.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-23",
+      "name": "Promotional Image Discovery",
+      "description": "Finds images associated with promotions and special offers.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-24",
+      "name": "Lifestyle Image Discovery",
+      "description": "Finds lifestyle imagery associated with the business or its products.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-25",
+      "name": "Background Image Discovery",
+      "description": "Identifies imagery suitable for personalized video backgrounds.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-26",
+      "name": "Automatic Asset Categorization",
+      "description": "Organizes discovered assets into relevant business categories.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-27",
+      "name": "Contextual Asset Classification",
+      "description": "Uses surrounding page information to understand what an image represents.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-28",
+      "name": "Duplicate Asset Detection",
+      "description": "Prevents repeated copies of identical assets.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-29",
+      "name": "Similar Image Detection",
+      "description": "Identifies visually similar images to reduce unnecessary duplicates.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-30",
+      "name": "Image Quality Ranking",
+      "description": "Prioritizes images according to resolution, dimensions and suitability.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-31",
+      "name": "Business Relevance Ranking",
+      "description": "Ranks assets according to their relationship to the business.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-02-32",
+      "name": "Source-Aware Asset Matching",
+      "description": "Connects assets to their original product, service or website section.",
+      "categoryNumber": 2,
+      "category": "Advanced Business Asset Finder",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-01",
+      "name": "Automatic Business Research",
+      "description": "Researches a selected business and prepares structured business information.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-02",
+      "name": "Business Identity Verification",
+      "description": "Compares discovered identifying information to improve confidence that the correct business was found.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-03",
+      "name": "Business Name Discovery",
+      "description": "Extracts the published business name.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-04",
+      "name": "Business Category Discovery",
+      "description": "Identifies the primary business category.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-05",
+      "name": "Industry Identification",
+      "description": "Determines the industry or broader business sector.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-06",
+      "name": "Business Description Discovery",
+      "description": "Extracts the company's published description.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-07",
+      "name": "Business History Discovery",
+      "description": "Identifies available information about the company's history.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-08",
+      "name": "Business Specialization Discovery",
+      "description": "Discovers the products, services or specialties the business focuses on.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-09",
+      "name": "Business Differentiator Discovery",
+      "description": "Identifies published characteristics that distinguish the business from competitors.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-10",
+      "name": "Business Selling-Point Discovery",
+      "description": "Identifies documented business advantages and marketing claims.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-11",
+      "name": "Public Business Email Discovery",
+      "description": "Extracts published business contact email addresses.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-12",
+      "name": "Business Telephone Discovery",
+      "description": "Extracts published business telephone numbers.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-13",
+      "name": "Business Address Discovery",
+      "description": "Identifies the published business address.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-14",
+      "name": "Business Hours Discovery",
+      "description": "Extracts published opening and closing hours.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-15",
+      "name": "Social Profile Discovery",
+      "description": "Identifies publicly linked business social profiles without adding social publishing functionality.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-16",
+      "name": "Business Owner Discovery",
+      "description": "Identifies publicly presented business ownership information where available.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-17",
+      "name": "Team Information Discovery",
+      "description": "Extracts publicly presented team information.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-18",
+      "name": "Multi-Location Discovery",
+      "description": "Identifies additional business locations.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-19",
+      "name": "Location-Specific Information",
+      "description": "Associates contact information and hours with individual locations.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-20",
+      "name": "Complete Business Summary",
+      "description": "Consolidates discovered business information into a readable overview.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-21",
+      "name": "Business Profile Readiness",
+      "description": "Identifies which information is available, missing or requires review before personalization.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-03-22",
+      "name": "Bulk Business Research",
+      "description": "Researches multiple businesses through the existing bulk personalization workflow.",
+      "categoryNumber": 3,
+      "category": "Intelligent Business Finder and Business Research",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-01",
+      "name": "Automatic Product Catalog",
+      "description": "Builds a structured catalog from discovered product information.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-02",
+      "name": "Product Name Discovery",
+      "description": "Extracts individual product names.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-03",
+      "name": "Product Description Discovery",
+      "description": "Extracts published product descriptions.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-04",
+      "name": "Product Category Discovery",
+      "description": "Organizes products by their available categories.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-05",
+      "name": "Product Price Discovery",
+      "description": "Extracts published product pricing where available.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-06",
+      "name": "Product Variant Discovery",
+      "description": "Identifies published sizes, colors, configurations and other variants.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-07",
+      "name": "Product Availability Discovery",
+      "description": "Extracts published availability information without assuming current stock.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-08",
+      "name": "Product Feature Discovery",
+      "description": "Identifies documented product specifications and features.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-09",
+      "name": "Product Benefit Discovery",
+      "description": "Identifies published product benefits.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-10",
+      "name": "Product Selling-Point Discovery",
+      "description": "Extracts documented product marketing advantages.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-11",
+      "name": "Featured Product Discovery",
+      "description": "Identifies products prominently featured on the website.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-12",
+      "name": "Product-to-Image Matching",
+      "description": "Associates discovered product images with the correct products.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-13",
+      "name": "Product-to-Video Matching",
+      "description": "Associates published product demonstration videos with relevant products.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-14",
+      "name": "Product Purchase Link Discovery",
+      "description": "Identifies relevant product purchase destinations.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-15",
+      "name": "Automatic Service Catalog",
+      "description": "Builds a structured catalog of the company's services.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-16",
+      "name": "Service Name Discovery",
+      "description": "Extracts individual service names.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-17",
+      "name": "Service Description Discovery",
+      "description": "Extracts published descriptions of services.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-18",
+      "name": "Service Category Discovery",
+      "description": "Organizes related services into categories.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-19",
+      "name": "Service Price Discovery",
+      "description": "Extracts published service pricing where available.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-20",
+      "name": "Service Feature Discovery",
+      "description": "Identifies documented service features.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-21",
+      "name": "Service Benefit Discovery",
+      "description": "Identifies published benefits associated with services.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-22",
+      "name": "Service Specialization Discovery",
+      "description": "Identifies specialized service offerings.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-23",
+      "name": "Featured Service Discovery",
+      "description": "Identifies prominently promoted services.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-24",
+      "name": "Service-to-Image Matching",
+      "description": "Associates relevant photographs with individual services.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-25",
+      "name": "Service-to-Video Matching",
+      "description": "Associates published demonstration media with relevant services.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-26",
+      "name": "Service Booking Link Discovery",
+      "description": "Identifies available service booking destinations.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-27",
+      "name": "Restaurant Menu Discovery",
+      "description": "Extracts published menus, menu items, prices and associated photographs.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-28",
+      "name": "Real Estate Listing Discovery",
+      "description": "Extracts available property information, images and listing details.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-29",
+      "name": "Automotive Inventory Discovery",
+      "description": "Extracts available vehicle listings, specifications, images and published prices.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-04-30",
+      "name": "Industry-Specific Catalogs",
+      "description": "Adapts discovery to relevant industries and business types.",
+      "categoryNumber": 4,
+      "category": "Product and Service Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-01",
+      "name": "Automatic Brand Profile",
+      "description": "Creates a structured brand profile from discovered website information.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-02",
+      "name": "Primary Brand Color Discovery",
+      "description": "Identifies the dominant business brand color.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-03",
+      "name": "Secondary Brand Color Discovery",
+      "description": "Identifies complementary brand colors.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-04",
+      "name": "Accent Color Discovery",
+      "description": "Identifies colors used for highlights, buttons and promotional elements.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-05",
+      "name": "Background Color Discovery",
+      "description": "Identifies common website background colors.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-06",
+      "name": "Automatic Color Palette",
+      "description": "Organizes discovered colors into a reusable brand palette.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-07",
+      "name": "Website Typography Discovery",
+      "description": "Identifies fonts referenced by the business website.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-08",
+      "name": "Browser-Rendered Font Discovery",
+      "description": "Uses rendered website styles to identify fonts actually displayed.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-09",
+      "name": "Heading Font Discovery",
+      "description": "Identifies fonts used for headings and prominent titles.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-10",
+      "name": "Body Font Discovery",
+      "description": "Identifies fonts used for regular website text.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-11",
+      "name": "Font Weight Discovery",
+      "description": "Identifies typography weights such as regular, medium and bold.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-12",
+      "name": "Font Style Discovery",
+      "description": "Identifies styles such as normal and italic.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-13",
+      "name": "Compatible Font Matching",
+      "description": "Matches discovered fonts to existing approved Fontsource and embedded fonts.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-14",
+      "name": "Automatic Brand Font Recommendations",
+      "description": "Recommends suitable alternatives when the original font is unavailable.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-15",
+      "name": "Automatic Brand Font Application",
+      "description": "Applies approved compatible typography to supported video text elements.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-16",
+      "name": "Brand Logo Variations",
+      "description": "Organizes different versions of the business logo.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-17",
+      "name": "Brand Messaging Discovery",
+      "description": "Extracts the company's published marketing messages.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-18",
+      "name": "Slogan Discovery",
+      "description": "Identifies published company slogans.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-19",
+      "name": "Tagline Discovery",
+      "description": "Identifies published company taglines.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-20",
+      "name": "Brand Headline Discovery",
+      "description": "Extracts prominent website marketing headlines.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-21",
+      "name": "Brand Tone Suggestions",
+      "description": "Uses discovered content to suggest an appropriate communication style.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-22",
+      "name": "Brand Personality Suggestions",
+      "description": "Suggests descriptive brand characteristics based on website content.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-23",
+      "name": "Brand Imagery Classification",
+      "description": "Organizes images according to the company's visual identity.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-24",
+      "name": "Brand Visual Style Recommendations",
+      "description": "Recommends compatible video layouts and visual treatments.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-25",
+      "name": "Reusable Brand Kits",
+      "description": "Saves approved branding for future personalization projects.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-05-26",
+      "name": "Brand Profile Refresh",
+      "description": "Updates discovered brand information while preserving manual selections.",
+      "categoryNumber": 5,
+      "category": "Automatic Brand Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-01",
+      "name": "Promotional Offer Discovery",
+      "description": "Finds published promotional offers.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-02",
+      "name": "Discount Discovery",
+      "description": "Identifies published discounts and associated conditions.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-03",
+      "name": "Special Offer Discovery",
+      "description": "Identifies limited or special promotions.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-04",
+      "name": "Seasonal Promotion Discovery",
+      "description": "Finds published seasonal campaigns.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-05",
+      "name": "Event Discovery",
+      "description": "Extracts published business events and available dates.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-06",
+      "name": "Testimonial Discovery",
+      "description": "Identifies published customer testimonials for review.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-07",
+      "name": "Review Discovery",
+      "description": "Discovers permitted published customer reviews.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-08",
+      "name": "Rating Discovery",
+      "description": "Extracts available published aggregate ratings with their sources.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-09",
+      "name": "Customer Success Story Discovery",
+      "description": "Identifies published customer success stories.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-10",
+      "name": "Case Study Discovery",
+      "description": "Finds publicly presented business case studies.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-11",
+      "name": "Business Guarantee Discovery",
+      "description": "Identifies published guarantees and their conditions.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-12",
+      "name": "Unique Selling Proposition Discovery",
+      "description": "Extracts documented reasons customers might choose the business.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-13",
+      "name": "Frequently Asked Question Discovery",
+      "description": "Extracts available website FAQs.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-14",
+      "name": "Marketing Headline Discovery",
+      "description": "Finds prominent promotional headlines.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-15",
+      "name": "Marketing Message Discovery",
+      "description": "Identifies existing business marketing messages.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-16",
+      "name": "CTA Discovery",
+      "description": "Identifies available calls to action.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-17",
+      "name": "Booking Link Discovery",
+      "description": "Finds relevant booking destinations.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-18",
+      "name": "Reservation Link Discovery",
+      "description": "Finds published reservation links.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-19",
+      "name": "Appointment Link Discovery",
+      "description": "Finds published appointment scheduling destinations.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-20",
+      "name": "Shopping Link Discovery",
+      "description": "Identifies shopping and purchase destinations.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-21",
+      "name": "Contact Link Discovery",
+      "description": "Identifies appropriate contact destinations.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-22",
+      "name": "Marketing Opportunity Suggestions",
+      "description": "Suggests relevant video marketing opportunities based on discovered website information.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-23",
+      "name": "Personalized Marketing Copy",
+      "description": "Prepares business-specific marketing text using discovered facts and existing copy tools.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-06-24",
+      "name": "Promotional Video Recommendations",
+      "description": "Recommends appropriate video styles based on published offers and marketing objectives.",
+      "categoryNumber": 6,
+      "category": "Marketing and Sales Intelligence",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-01",
+      "name": "Automatic Business Name Personalization",
+      "description": "Populates supported video elements with the selected business name.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-02",
+      "name": "Automatic Logo Personalization",
+      "description": "Recommends and applies approved company logos to supported video placements.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-03",
+      "name": "Automatic Brand Color Personalization",
+      "description": "Applies approved brand colors to compatible video elements.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-04",
+      "name": "Automatic Brand Font Personalization",
+      "description": "Applies compatible approved fonts to video text.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-05",
+      "name": "Automatic Product Personalization",
+      "description": "Recommends business-specific products for supported video scenes.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-06",
+      "name": "Automatic Service Personalization",
+      "description": "Recommends relevant business services for supported video scenes.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-07",
+      "name": "Automatic Location Personalization",
+      "description": "Inserts appropriate business location information.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-08",
+      "name": "Automatic Contact Personalization",
+      "description": "Populates supported contact information fields.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-09",
+      "name": "Automatic Offer Personalization",
+      "description": "Applies approved published offers to promotional video elements.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-10",
+      "name": "Automatic Headline Personalization",
+      "description": "Prepares business-specific video headlines.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-11",
+      "name": "Automatic Text Overlay Personalization",
+      "description": "Populates supported video overlays with relevant business information.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-12",
+      "name": "Automatic CTA Personalization",
+      "description": "Prepares business-specific calls to action.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-13",
+      "name": "Automatic Product Image Replacement",
+      "description": "Recommends approved business product images for replacement slots.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-14",
+      "name": "Automatic Service Image Replacement",
+      "description": "Recommends approved service imagery for compatible video scenes.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-15",
+      "name": "Automatic Background Replacement",
+      "description": "Recommends relevant business imagery for supported backgrounds.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-16",
+      "name": "Presenter Image Recommendations",
+      "description": "Suggests appropriate publicly presented business representative images for authorized use.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-17",
+      "name": "Face Replacement Asset Preparation",
+      "description": "Prepares approved source imagery for existing face replacement tools.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-18",
+      "name": "Full-Person Replacement Asset Preparation",
+      "description": "Prepares authorized imagery for existing full-person replacement workflows.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-19",
+      "name": "Scene Recreation Preparation",
+      "description": "Supplies relevant business assets to existing supported scene recreation tools.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-20",
+      "name": "Opening Frame Personalization",
+      "description": "Recommends business-specific imagery and branding for opening frames.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-21",
+      "name": "Closing Frame Personalization",
+      "description": "Recommends business-specific imagery and CTAs for closing frames.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-22",
+      "name": "Intro Personalization",
+      "description": "Prepares branded introductory video elements.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-23",
+      "name": "Outro Personalization",
+      "description": "Prepares branded closing video elements.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-24",
+      "name": "Personalized End Screens",
+      "description": "Populates supported end screens with business information and CTAs.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-25",
+      "name": "Personalized Voiceover Preparation",
+      "description": "Converts approved business information into existing spoken variables and scripts.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-26",
+      "name": "Personalized Script Preparation",
+      "description": "Prepares business-specific script suggestions using discovered information.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-27",
+      "name": "Personalized Caption Preparation",
+      "description": "Populates supported caption and transcript variables.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-28",
+      "name": "Personalized Marketing Messaging",
+      "description": "Applies relevant business messaging to existing video controls.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-29",
+      "name": "Scene-Specific Personalization",
+      "description": "Recommends different business assets for individual video scenes.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-30",
+      "name": "Template-Based Personalization",
+      "description": "Populates compatible video templates with approved business-specific content.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-31",
+      "name": "Product Showcase Personalization",
+      "description": "Prepares video elements for showcasing discovered products.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-32",
+      "name": "Service Showcase Personalization",
+      "description": "Prepares video elements for showcasing discovered services.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-33",
+      "name": "Motion Graphics Personalization",
+      "description": "Applies approved branding and content to supported motion graphic templates.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-34",
+      "name": "Brand Reference Preparation",
+      "description": "Organizes discovered imagery and branding as references for existing generation tools.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-07-35",
+      "name": "Personalized Video Preview",
+      "description": "Allows customers to review applied business information before approval.",
+      "categoryNumber": 7,
+      "category": "Automatic Video Personalization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-01",
+      "name": "Automatic Logo Assignment",
+      "description": "Recommends the most suitable discovered logo for each compatible placement.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-02",
+      "name": "Automatic Product Assignment",
+      "description": "Recommends product images matching individual personalization roles.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-03",
+      "name": "Automatic Service Assignment",
+      "description": "Recommends images representing the selected business services.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-04",
+      "name": "Automatic Presenter Asset Assignment",
+      "description": "Suggests suitable authorized presenter imagery without automatically replacing identities.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-05",
+      "name": "Automatic Background Assignment",
+      "description": "Matches business imagery to video background roles.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-06",
+      "name": "Automatic Brand Asset Assignment",
+      "description": "Connects approved brand graphics to compatible video elements.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-07",
+      "name": "Automatic Opening Frame Assignment",
+      "description": "Recommends assets suitable for the beginning of the video.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-08",
+      "name": "Automatic Closing Frame Assignment",
+      "description": "Recommends assets suitable for the end of the video.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-09",
+      "name": "Automatic CTA Graphic Assignment",
+      "description": "Recommends imagery or branding for CTA elements.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-10",
+      "name": "Automatic Scene Assignment",
+      "description": "Matches discovered assets to individual compatible scenes.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-11",
+      "name": "Aspect-Ratio Compatibility",
+      "description": "Evaluates whether assets fit required video dimensions.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-12",
+      "name": "Image Resolution Compatibility",
+      "description": "Identifies assets with suitable dimensions and resolution.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-13",
+      "name": "Transparency Compatibility",
+      "description": "Identifies images suitable for transparent overlays.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-14",
+      "name": "Contextual Relevance Ranking",
+      "description": "Ranks assets using surrounding website content.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-15",
+      "name": "Product Relevance Matching",
+      "description": "Matches imagery to the correct products.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-16",
+      "name": "Service Relevance Matching",
+      "description": "Matches imagery to the correct services.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-17",
+      "name": "Automatic Image Quality Ranking",
+      "description": "Prioritizes higher-quality usable images.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-18",
+      "name": "Alternative Asset Recommendations",
+      "description": "Offers additional assets when the preferred selection is unsuitable.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-19",
+      "name": "Recommended Asset Selection",
+      "description": "Allows customers to review suggested assets before applying them.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-20",
+      "name": "Automatic Field Population",
+      "description": "Populates existing compatible personalization controls with approved values.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-21",
+      "name": "One-Click Asset Application",
+      "description": "Applies approved recommendations without manually configuring each field.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-08-22",
+      "name": "Manual Selection Preservation",
+      "description": "Prevents new discovery results from overwriting customer-approved selections.",
+      "categoryNumber": 8,
+      "category": "Intelligent Asset Assignment",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-01",
+      "name": "Industry-Based Recommendations",
+      "description": "Recommends existing video templates appropriate for the discovered industry.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-02",
+      "name": "Exact Niche Matching",
+      "description": "Prioritizes templates matching the specific business niche.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-03",
+      "name": "Related Niche Matching",
+      "description": "Recommends relevant templates from closely related industries.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-04",
+      "name": "Parent Industry Matching",
+      "description": "Uses broader industry categories when exact matches are unavailable.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-05",
+      "name": "General Business Matching",
+      "description": "Recommends compatible general-purpose business videos.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-06",
+      "name": "Product-Based Recommendations",
+      "description": "Recommends templates designed to showcase available products.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-07",
+      "name": "Service-Based Recommendations",
+      "description": "Recommends templates designed to promote available services.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-08",
+      "name": "Marketing Objective Matching",
+      "description": "Matches templates to goals such as introduction, promotion or lead generation.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-09",
+      "name": "Brand Tone Matching",
+      "description": "Considers the suggested communication style of the business.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-10",
+      "name": "Available Asset Matching",
+      "description": "Recommends templates compatible with discovered imagery.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-11",
+      "name": "Required Role Matching",
+      "description": "Checks whether required personalization roles can be satisfied.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-12",
+      "name": "Aspect-Ratio Matching",
+      "description": "Considers the required output dimensions.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-13",
+      "name": "Template Suitability Ranking",
+      "description": "Ranks compatible templates using deterministic scoring.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-14",
+      "name": "Recommendation Explanations",
+      "description": "Explains why a particular video is recommended.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-15",
+      "name": "Missing Asset Identification",
+      "description": "Identifies assets required by a recommended video.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-16",
+      "name": "Unsupported Niche Fallback",
+      "description": "Provides compatible general-purpose recommendations for niches without dedicated templates.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-17",
+      "name": "Simple Mode Recommendations",
+      "description": "Displays appropriate video recommendations in Simple Mode.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-09-18",
+      "name": "Advanced Mode Recommendations",
+      "description": "Displays recommendations within Advanced Mode.",
+      "categoryNumber": 9,
+      "category": "Intelligent Video Template Recommendations",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-10-01",
+      "name": "Connect Existing Dubbing Tools",
+      "description": "Connects the existing dubbing tools to the Personalization Modal.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-02",
+      "name": "Connect Existing Lip-Sync Tools",
+      "description": "Connects the existing lip-sync tools to the Personalization Modal.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-03",
+      "name": "Transfer Personalized Scripts to Dubbing",
+      "description": "Transfers personalized scripts into existing dubbing workflows.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-04",
+      "name": "Transfer Approved Audio to Lip-Sync",
+      "description": "Transfers approved personalized audio into existing lip-sync workflows.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-05",
+      "name": "Transfer Source Video and Language Settings",
+      "description": "Transfers the selected source video and language settings into the existing tools.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-06",
+      "name": "Return Dubbed Videos to the Modal",
+      "description": "Returns completed dubbed videos to the Personalization Modal.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-07",
+      "name": "Return Lip-Synced Videos to the Modal",
+      "description": "Returns completed lip-synced videos to the Personalization Modal.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-08",
+      "name": "Preview and Approve Completed Videos",
+      "description": "Supports preview and approval of completed dubbed and lip-synced videos.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-09",
+      "name": "Credit Disclosure Before Generation",
+      "description": "Shows the applicable AI credit requirement before any generation.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-10",
+      "name": "Functional Integrations Replace Notes",
+      "description": "Replaces informational notes with functional integrations.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-11",
+      "name": "Generation Progress and Cancellation",
+      "description": "Shows generation progress and supports cancellation where the provider allows it.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-12",
+      "name": "Synchronize Replacement Audio with Video Timing",
+      "description": "Aligns replacement audio with the video's timing.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-13",
+      "name": "Reuse Existing Speech Generation",
+      "description": "Reuses the existing local Kokoro speech generation.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-14",
+      "name": "Reuse Existing Transcription",
+      "description": "Reuses the existing Whisper transcription.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-15",
+      "name": "Reuse Existing Translation",
+      "description": "Reuses the existing supported translation.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-16",
+      "name": "Product Names to Spoken Variables",
+      "description": "Connects discovered product names to the existing spoken variables.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-17",
+      "name": "Service Names to Spoken Variables",
+      "description": "Connects discovered service names to the existing spoken variables.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-18",
+      "name": "Offers to Spoken Variables",
+      "description": "Connects published offers to the existing spoken variables.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-19",
+      "name": "Locations to Spoken Variables",
+      "description": "Connects business locations to the existing spoken variables.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-20",
+      "name": "Approved CTAs to Spoken Variables",
+      "description": "Connects approved calls to action to the existing spoken variables.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-21",
+      "name": "Populate Transcript Personalization Controls",
+      "description": "Fills the existing transcript personalization controls from the business profile.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-22",
+      "name": "Populate Personalized Speech Controls",
+      "description": "Fills the existing personalized speech controls from the business profile.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-23",
+      "name": "Business Profiles to Batch Speech",
+      "description": "Connects business profiles to the existing batch speech processing.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-10-24",
+      "name": "Preserve Pronunciation Controls and Speech Comparison",
+      "description": "Keeps the existing pronunciation controls and speech comparison working.",
+      "categoryNumber": 10,
+      "category": "Speech, Dubbing and Lip Sync",
+      "source": "task lists 1 and 4 (the inventory's own category 10 table was not recoverable)"
+    },
+    {
+      "id": "PM-11-01",
+      "name": "Find Your Business",
+      "description": "Automatically discover business information, products, services, branding and assets.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-02",
+      "name": "Your Video",
+      "description": "Recommend compatible existing demo videos and personalization templates.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-03",
+      "name": "Personalize",
+      "description": "Populate compatible video controls using approved business information.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-04",
+      "name": "Preview and Approve",
+      "description": "Review personalized content, missing information, speech and asset assignments.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-05",
+      "name": "Automatic Business Profile Preparation",
+      "description": "Organizes discovered information without requiring extensive manual configuration.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-06",
+      "name": "Automatic Product Recommendations",
+      "description": "Suggests products relevant to the selected video.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-07",
+      "name": "Automatic Service Recommendations",
+      "description": "Suggests appropriate services for the selected video.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-08",
+      "name": "Automatic Logo Recommendations",
+      "description": "Recommends suitable logos for compatible placements.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-09",
+      "name": "Automatic Brand Application",
+      "description": "Applies approved compatible colors and fonts.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-10",
+      "name": "Automatic Video Recommendations",
+      "description": "Suggests existing videos appropriate for the business.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-11",
+      "name": "Automatic Asset Recommendations",
+      "description": "Suggests imagery for available personalization roles.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-12",
+      "name": "One-Click Personalization",
+      "description": "Applies compatible approved recommendations together.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-13",
+      "name": "Simplified Personalization Review",
+      "description": "Shows what has been personalized and what still requires attention.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-14",
+      "name": "Missing Information Warnings",
+      "description": "Identifies required information that was not discovered.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-15",
+      "name": "Manual Override Controls",
+      "description": "Allows customers to replace any automatic recommendation.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-11-16",
+      "name": "Preview Preparation",
+      "description": "Prepares a reviewable personalized video experience.",
+      "categoryNumber": 11,
+      "category": "Simple Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-01",
+      "name": "Advanced Discovery Settings",
+      "description": "Provides detailed control over business research.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-02",
+      "name": "Quick Discovery Selection",
+      "description": "Allows lightweight website research.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-03",
+      "name": "Deep Discovery Selection",
+      "description": "Allows additional relevant website research.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-04",
+      "name": "Complete Discovery Selection",
+      "description": "Enables broader bounded discovery.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-05",
+      "name": "Custom Category Selection",
+      "description": "Allows customers to choose individual discovery categories.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-06",
+      "name": "Custom Crawl Depth",
+      "description": "Provides controls for website discovery depth.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-07",
+      "name": "Custom Page Limits",
+      "description": "Limits the number of website pages processed.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-08",
+      "name": "Custom Asset Limits",
+      "description": "Limits the number of discovered assets.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-09",
+      "name": "Product-Specific Discovery",
+      "description": "Focuses discovery on business products.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-10",
+      "name": "Service-Specific Discovery",
+      "description": "Focuses discovery on business services.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-11",
+      "name": "People-Specific Discovery",
+      "description": "Discovers relevant publicly presented team and spokesperson information.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-12",
+      "name": "Logo-Specific Discovery",
+      "description": "Focuses discovery on business logo variations.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-13",
+      "name": "Location-Specific Discovery",
+      "description": "Finds location information and imagery.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-14",
+      "name": "Video-Specific Discovery",
+      "description": "Identifies relevant published video references.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-15",
+      "name": "Offer-Specific Discovery",
+      "description": "Finds published marketing promotions.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-16",
+      "name": "Testimonial-Specific Discovery",
+      "description": "Finds published testimonials for approval.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-17",
+      "name": "Advanced Asset Filters",
+      "description": "Filters discovered imagery by category and suitability.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-18",
+      "name": "Source URL Inspection",
+      "description": "Shows where discovered information originated.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-19",
+      "name": "Confidence Review",
+      "description": "Identifies recommendations requiring additional customer review.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-20",
+      "name": "Manual Business Profile Editing",
+      "description": "Allows customers to correct discovered information.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-21",
+      "name": "Individual Asset Application",
+      "description": "Applies specific approved assets to individual fields.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-22",
+      "name": "Advanced Scene Assignments",
+      "description": "Provides detailed controls for supported scene personalization.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-23",
+      "name": "Discovery Refresh",
+      "description": "Refreshes selected business information.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-24",
+      "name": "Live Discovery Progress",
+      "description": "Shows the progress of active website research.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-25",
+      "name": "Partial Result Review",
+      "description": "Allows customers to review information before discovery finishes.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-26",
+      "name": "Discovery Cancellation",
+      "description": "Cancels active discovery jobs.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-27",
+      "name": "Discovery Recovery",
+      "description": "Resumes supported interrupted jobs.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-28",
+      "name": "Discovery Retry",
+      "description": "Retries failed discovery operations.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-29",
+      "name": "Advanced Demo Video Picker",
+      "description": "Reuses existing video selection controls inside Advanced Mode.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-30",
+      "name": "Video Template Search",
+      "description": "Searches the existing demo video library.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-31",
+      "name": "Video Category Filtering",
+      "description": "Filters videos according to available categories.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-12-32",
+      "name": "Shared Video Selection",
+      "description": "Synchronizes source-video selection between Simple and Advanced modes.",
+      "categoryNumber": 12,
+      "category": "Advanced Mode Enhancements",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-01",
+      "name": "Bulk Website Discovery",
+      "description": "Researches multiple business websites within a campaign.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-02",
+      "name": "Bulk Business Research",
+      "description": "Prepares structured business information for each business.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-03",
+      "name": "Bulk Contact Discovery",
+      "description": "Finds published business contact details.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-04",
+      "name": "Bulk Brand Discovery",
+      "description": "Prepares individual brand profiles.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-05",
+      "name": "Bulk Logo Discovery",
+      "description": "Discovers business-specific logos.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-06",
+      "name": "Bulk Product Discovery",
+      "description": "Prepares individual product catalogs.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-07",
+      "name": "Bulk Service Discovery",
+      "description": "Prepares individual service catalogs.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-08",
+      "name": "Bulk Asset Discovery",
+      "description": "Discovers relevant imagery for every business.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-09",
+      "name": "Bulk Offer Discovery",
+      "description": "Finds published promotional information for individual businesses.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-10",
+      "name": "Bulk Video Recommendations",
+      "description": "Recommends compatible videos for each business.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-11",
+      "name": "Bulk Personalization Plans",
+      "description": "Automatically prepares an individual personalization plan for every business.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-12",
+      "name": "Bulk Field Population",
+      "description": "Populates compatible business-specific personalization variables.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-13",
+      "name": "Bulk Logo Assignment",
+      "description": "Recommends appropriate logos for each business.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-14",
+      "name": "Bulk Product Image Assignment",
+      "description": "Recommends relevant product imagery for individual businesses.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-15",
+      "name": "Bulk Service Image Assignment",
+      "description": "Recommends relevant service imagery for individual businesses.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-16",
+      "name": "Bulk Background Assignment",
+      "description": "Recommends business-specific backgrounds.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-17",
+      "name": "Bulk Brand Color Application",
+      "description": "Prepares individual approved brand color assignments.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-18",
+      "name": "Bulk Brand Font Recommendations",
+      "description": "Recommends compatible fonts for each business.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-19",
+      "name": "Bulk Headline Preparation",
+      "description": "Prepares individual business-specific headlines.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-20",
+      "name": "Bulk CTA Preparation",
+      "description": "Prepares individual calls to action.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-21",
+      "name": "Bulk Speech Preparation",
+      "description": "Prepares individual spoken variables using existing speech tools.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-22",
+      "name": "Bulk Scene Assignment",
+      "description": "Recommends business-specific imagery for individual video scenes.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-23",
+      "name": "Bulk Opening Frame Preparation",
+      "description": "Prepares individual opening frame recommendations.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-24",
+      "name": "Bulk Closing Frame Preparation",
+      "description": "Prepares individual closing frame recommendations.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-25",
+      "name": "Bulk Video Preparation",
+      "description": "Prepares personalized video configurations for approved generation or rendering.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-26",
+      "name": "30-Business Campaigns",
+      "description": "Supports the existing smaller campaign configuration.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-27",
+      "name": "100-Business Campaigns",
+      "description": "Supports preparation for 100 businesses within authorized limits.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-28",
+      "name": "250-Business Campaigns",
+      "description": "Supports larger campaign configurations.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-29",
+      "name": "500-Business Campaigns",
+      "description": "Supports larger campaign configurations within verified capacity limits.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-30",
+      "name": "Individual Business Status",
+      "description": "Shows preparation progress for each business.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-31",
+      "name": "Campaign Progress Tracking",
+      "description": "Displays overall campaign processing progress.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-32",
+      "name": "Incremental Campaign Results",
+      "description": "Displays completed business profiles as they become available.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-33",
+      "name": "Campaign Cancellation",
+      "description": "Cancels supported campaign operations.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-34",
+      "name": "Interrupted Campaign Recovery",
+      "description": "Restores supported interrupted campaign jobs.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-35",
+      "name": "Failed Business Retry",
+      "description": "Retries individual failed businesses without restarting successful work.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-36",
+      "name": "Duplicate Processing Prevention",
+      "description": "Avoids unnecessary repeated business processing.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-37",
+      "name": "Campaign Cache Reuse",
+      "description": "Reuses valid discovery results across compatible campaigns.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-38",
+      "name": "Individual Readiness Assessment",
+      "description": "Identifies whether each business has sufficient information for personalization.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-39",
+      "name": "Campaign Readiness Assessment",
+      "description": "Summarizes businesses that are ready or require attention.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-40",
+      "name": "Campaign-Wide Review",
+      "description": "Reviews recommendations across multiple businesses.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-41",
+      "name": "Campaign-Wide Approval",
+      "description": "Approves compatible personalization plans together.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-42",
+      "name": "Missing Asset Exceptions",
+      "description": "Identifies businesses requiring additional imagery.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-43",
+      "name": "Low-Confidence Exceptions",
+      "description": "Identifies recommendations requiring manual review.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-44",
+      "name": "Individual Business Overrides",
+      "description": "Allows custom selections for individual businesses.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-13-45",
+      "name": "Manual Selection Preservation",
+      "description": "Prevents discovery refreshes from overwriting approved campaign selections.",
+      "categoryNumber": 13,
+      "category": "Bulk Personalization and Campaign Automation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-01",
+      "name": "Saved Business Research",
+      "description": "Saves discovered business information for future use.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-02",
+      "name": "Saved Brand Profiles",
+      "description": "Saves approved business branding.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-03",
+      "name": "Saved Asset References",
+      "description": "Saves discovered and approved business asset references.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-04",
+      "name": "Saved Product Catalogs",
+      "description": "Preserves structured product information.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-05",
+      "name": "Saved Service Catalogs",
+      "description": "Preserves structured service information.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-06",
+      "name": "Saved Contact Information",
+      "description": "Preserves published business contact information.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-07",
+      "name": "Saved Promotional Information",
+      "description": "Preserves discovered offers and promotional information.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-08",
+      "name": "Saved Marketing Intelligence",
+      "description": "Preserves useful business marketing information.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-09",
+      "name": "Saved Business Summaries",
+      "description": "Stores consolidated business research.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-10",
+      "name": "Saved Personalization Plans",
+      "description": "Preserves individual business personalization configurations.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-11",
+      "name": "Persistent Bulk Approvals",
+      "description": "Saves approved personalization plans using authenticated backend persistence.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-12",
+      "name": "Cross-Device Synchronization",
+      "description": "Restores approved plans when customers access another device.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-13",
+      "name": "Cross-Tab Synchronization",
+      "description": "Coordinates supported approval changes between browser tabs.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-14",
+      "name": "Approval Revision Tracking",
+      "description": "Tracks changes to approved personalization plans.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-15",
+      "name": "Approval Conflict Detection",
+      "description": "Identifies conflicting updates from different devices.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-16",
+      "name": "Approval Conflict Recovery",
+      "description": "Restores unresolved approval conflicts after a browser reload.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-17",
+      "name": "Approval Conflict Resolution",
+      "description": "Allows customers to choose which conflicting approval to retain.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-18",
+      "name": "Manual Override Persistence",
+      "description": "Preserves manually selected business personalization settings.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-19",
+      "name": "Local Cache Recovery",
+      "description": "Uses existing browser storage for supported interrupted-session recovery.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-20",
+      "name": "Discovery Cache Reuse",
+      "description": "Reuses previously discovered public business information where appropriate.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-21",
+      "name": "Business Profile Refresh",
+      "description": "Refreshes outdated business information.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-22",
+      "name": "Discovery Timestamp Tracking",
+      "description": "Records when information was obtained.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-23",
+      "name": "Source URL Tracking",
+      "description": "Records original information sources.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-24",
+      "name": "Extraction Method Tracking",
+      "description": "Records how individual data was obtained.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-25",
+      "name": "Source Provenance",
+      "description": "Preserves the relationship between information and its original source.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-26",
+      "name": "Authenticated Data Ownership",
+      "description": "Restricts private personalization plans to authorized accounts.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-27",
+      "name": "Cross-Account Data Isolation",
+      "description": "Prevents one customer's private information or approvals from being exposed to another.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-14-28",
+      "name": "Shared Modal Compatibility",
+      "description": "Maintains compatible business profiles across OpenHiggsBolt and remix-new-editor.",
+      "categoryNumber": 14,
+      "category": "Persistent Business Intelligence and Approval Synchronization",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-01",
+      "name": "Automatic Background Removal",
+      "description": "Reuses BG0 to remove backgrounds from compatible images locally.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-02",
+      "name": "Transparent Logo Preparation",
+      "description": "Prepares appropriate logo images for video overlays.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-03",
+      "name": "Image Cropping",
+      "description": "Adjusts discovered imagery to compatible personalization layouts.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-04",
+      "name": "Image Resizing",
+      "description": "Resizes images for supported video requirements.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-05",
+      "name": "Image Compression",
+      "description": "Reduces image file sizes where appropriate.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-06",
+      "name": "Image Format Conversion",
+      "description": "Converts images into supported formats.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-07",
+      "name": "Image Transparency Verification",
+      "description": "Checks whether imagery contains usable transparent areas.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-08",
+      "name": "Image Aspect-Ratio Analysis",
+      "description": "Determines whether imagery fits supported video placements.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-09",
+      "name": "Image Quality Analysis",
+      "description": "Evaluates basic image dimensions and suitability.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-10",
+      "name": "Exact Image Fingerprinting",
+      "description": "Uses existing hashing tools to identify identical files.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-11",
+      "name": "Similar Image Fingerprinting",
+      "description": "Identifies visually similar images using compatible perceptual hashing.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-12",
+      "name": "Automatic Text Fitting",
+      "description": "Measures personalized text to reduce layout overflow.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-13",
+      "name": "Brand Font Rendering",
+      "description": "Uses approved existing font packages in supported video elements.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-14",
+      "name": "Local Image Classification",
+      "description": "Optionally uses existing local models for improved image categorization.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-15",
+      "name": "Local Face Detection",
+      "description": "Uses existing supported facial detection for media preparation.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-16",
+      "name": "Browser-Based Audio Processing",
+      "description": "Reuses existing audio tools for personalized speech preparation.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-17",
+      "name": "Browser-Based Media Processing",
+      "description": "Reuses supported existing media preparation and conversion tools.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-18",
+      "name": "Background Asset Processing",
+      "description": "Uses Web Workers and OffscreenCanvas for compatible local processing.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-15-19",
+      "name": "Preview and Export Consistency",
+      "description": "Verifies that supported personalization appears consistently in preview and rendered output.",
+      "categoryNumber": 15,
+      "category": "Free Browser-Based Asset Preparation",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-01",
+      "name": "Native Python Scrapling",
+      "description": "Uses the actual Scrapling library for advanced website research.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-02",
+      "name": "Free-First Discovery Pipeline",
+      "description": "Prioritizes existing free discovery methods before optional paid providers.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-03",
+      "name": "Static HTML Extraction",
+      "description": "Uses lightweight extraction when browser rendering is unnecessary.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-04",
+      "name": "Dynamic Website Extraction",
+      "description": "Uses supported browser rendering when website content requires JavaScript.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-05",
+      "name": "Adaptive Website Matching",
+      "description": "Improves resilience when previously identified page elements change.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-06",
+      "name": "Intelligent Link Extraction",
+      "description": "Identifies relevant pages for further research.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-07",
+      "name": "Structured Data Processing",
+      "description": "Normalizes discovered business information into supported schemas.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-08",
+      "name": "Request Fingerprinting",
+      "description": "Identifies repeated discovery requests.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-09",
+      "name": "Persistent Discovery Caching",
+      "description": "Preserves compatible research results for reuse.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-10",
+      "name": "Shared Crawl Processing",
+      "description": "Shares compatible discovery work across requested categories.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-11",
+      "name": "Duplicate Request Prevention",
+      "description": "Prevents unnecessary repeated processing.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-12",
+      "name": "Automatic Request Retry",
+      "description": "Retries supported transient discovery failures.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-13",
+      "name": "Per-Domain Throttling",
+      "description": "Controls request frequency to individual websites.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-14",
+      "name": "Bounded Concurrent Discovery",
+      "description": "Controls the number of simultaneous discovery operations.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-15",
+      "name": "Background Discovery Jobs",
+      "description": "Allows supported research jobs to execute asynchronously on the backend.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-16",
+      "name": "Incremental Result Delivery",
+      "description": "Returns available information while discovery continues.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-17",
+      "name": "Partial Result Preservation",
+      "description": "Preserves successfully discovered information when other requests fail.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-18",
+      "name": "Persistent Job Checkpoints",
+      "description": "Saves progress for supported interrupted discovery jobs.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-19",
+      "name": "Interrupted Job Recovery",
+      "description": "Restores supported discovery processing from saved checkpoints.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-20",
+      "name": "Discovery Cancellation",
+      "description": "Allows cancellation of active discovery jobs.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-21",
+      "name": "Discovery Timeout Handling",
+      "description": "Prevents indefinitely running discovery operations.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-22",
+      "name": "Failed Discovery Retry",
+      "description": "Supports retrying failed research operations.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-23",
+      "name": "Website Access Restriction Detection",
+      "description": "Identifies when a website restricts automated access.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-24",
+      "name": "Robots.txt Compliance",
+      "description": "Respects published crawling restrictions.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-25",
+      "name": "CAPTCHA Detection",
+      "description": "Stops or reports discovery when CAPTCHA prevents permitted access.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-26",
+      "name": "Secure URL Validation",
+      "description": "Validates submitted website addresses.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-27",
+      "name": "SSRF Protection",
+      "description": "Prevents discovery requests from accessing unauthorized private infrastructure.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-28",
+      "name": "Redirect Validation",
+      "description": "Validates redirects before following them.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-29",
+      "name": "Browser Subrequest Protection",
+      "description": "Applies safeguards to requests initiated during browser rendering.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-30",
+      "name": "Existing Discovery Fallback",
+      "description": "Uses compatible existing discovery methods when advanced discovery is unavailable.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-31",
+      "name": "Optional Paid Discovery Fallback",
+      "description": "Allows authorized paid discovery only when necessary.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-32",
+      "name": "On-Demand Beam Processing",
+      "description": "Uses the existing shared Beam worker for advanced discovery.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-33",
+      "name": "Scale-to-Zero Processing",
+      "description": "Allows compatible worker infrastructure to stop consuming idle compute when inactive.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-34",
+      "name": "Per-User Discovery Limits",
+      "description": "Enforces appropriate discovery quotas.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-35",
+      "name": "Compute Budget Controls",
+      "description": "Helps limit unexpected infrastructure usage.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-36",
+      "name": "Discovery Usage Reporting",
+      "description": "Reports available worker usage and processing information.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-37",
+      "name": "Deployment Version Reporting",
+      "description": "Identifies the currently deployed worker build.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-38",
+      "name": "Shared Backend Infrastructure",
+      "description": "Allows both Personalization Modal implementations to use one worker.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-39",
+      "name": "AI-Credit-Free Website Research",
+      "description": "Performs supported research without paid AI generation credits.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    },
+    {
+      "id": "PM-16-40",
+      "name": "AI-Credit-Free Asset Discovery",
+      "description": "Discovers business imagery without paid AI generation credits.",
+      "categoryNumber": 16,
+      "category": "Scrapling and Beam Cloud Backend Features",
+      "source": "original inventory"
+    }
+  ]
+}

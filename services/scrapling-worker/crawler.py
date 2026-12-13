@@ -1034,13 +1034,15 @@ class ScraplingCrawler:
         words = re.findall(r"[a-z0-9\u00e7]+", f"{url} {alt} {context}".lower())
         text = set(words) | {w[:-1] for w in words if w.endswith("s") and len(w) > 3}
         rules = [
-            (("logo", "brand", "icon"), "logo"),
+            # "brand" alone is not a logo (brand-story.jpg is a story picture); a logo says logo, or is a favicon / icon file for the site.
+            (("logo", "wordmark", "brandmark", "favicon", "apple-touch-icon", "site-icon"), "logo"),
+            # A van or truck is a vehicle even when it is "our service van"; this must come before the service and product words.
+            (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
             (("team", "staff", "people", "crew"), "team"),
             (("product", "products", "shop", "menu", "catalog", "item"), "product"),
             (("service", "services", "what-we-do"), "service"),
             (("storefront", "exterior", "front", "facade", "fa\u00e7ade"), "storefront"),
             (("office", "interior", "showroom"), "office"),
-            (("vehicle", "truck", "van", "fleet"), "branded_vehicle"),
             (("project", "gallery", "portfolio", "completed", "before", "after"), "completed_work"),
             (("person", "headshot", "portrait", "face", "avatar"), "person"),
         ]

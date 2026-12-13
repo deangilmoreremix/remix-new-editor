@@ -556,7 +556,7 @@ export function StepFindBusiness({
                         onEdit={onEditAsset}
                         onRevert={revertDiscoveredAssetEdit}
                         onCrop={isAnonymous ? undefined : cropDiscoveredAsset}
-                        cropLabel={`Crop to ${ctx.previewSettings.aspectRatio}`}
+                        cropLabel={`Crop to ${ctx.previewSettings?.aspectRatio ?? "the video shape"}`}
                         cutout={autoCutout}
                         onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
                         onRemoveFromSection={removeDiscoveredAssetFromSection}
