@@ -166,3 +166,15 @@ set('ENG', 'Piper: personalized speech', CN, { src: 'agent/smartSpeech.js', rem:
 set('ENG', 'Piper: previews', CN, { src: 'smartSpeechModal.js preview', ui: 'Preview button', ev: PEV, rem: 'Preview exercised with Arabic.' });
 set('ENG', 'Piper: regional accents', CN, { src: 'agent/piperVoices.js', rem: 'Locales (en-GB, es-MX, pt-BR...) are listed in voice labels; not offered as a separate accent filter.' });
 set('LANG', 'Arabic', CN, { src: 'Piper ar_JO voices', ev: PEV, rem: 'Speech generated and an MP4 exported (Whisper 0.86). Translation en->ar fails quality; captions/RTL not verified in an export.' });
+
+// Chatterbox / Qwen3-TTS / Beam worker (client + deployment spec written; the worker has NOT been deployed or run: needs owner approval of GPU cost)
+const WK = 'agent/workerSpeech.js, agent/smartSpeechWorkerPanel.js, backend/beam/speech_worker';
+const WR = 'Not deployed to Beam, so no real Chatterbox or Qwen3-TTS audio has been produced. Client unit-tested against a stub worker; worker service tested with a stub synthesiser.';
+for (const l of ['Chatterbox: multilingual speech', 'Chatterbox: exaggeration controls', 'Chatterbox: optional worker execution', 'Qwen3-TTS: multilingual speech', 'Qwen3-TTS: instruction-controlled styles', 'Qwen3-TTS: multiple speakers', 'Qwen3-TTS: optional worker execution']) {
+  set('ENG', l, CN, { src: WK, ui: 'Smart Speech > Worker voices', tests: 'worker-speech.test.js, backend/beam/speech_worker/test_worker.py', rem: WR });
+}
+for (const l of ['Beam: on-demand execution', 'Beam: capability detection', 'Beam: progress', 'Beam: cancellation', 'Beam: temporary media cleanup', 'Beam: explicit cost shown', 'Beam: never silent']) {
+  set('SEC', l, CN, { src: WK, tests: 'worker-speech.test.js, backend/beam/speech_worker/test_worker.py', rem: WR });
+}
+set('SEC', 'Beam: shared backend', 'NOT STARTED', { rem: 'The repo has no Beam backend or open-model TTS function to share; the worker is a new, user-deployed Beam app.' });
+set('SEC', 'Beam: job recovery', 'NOT STARTED', { rem: 'Leftover jobs are deleted on the next job and by the worker TTL; a finished job is not re-fetched after the window closes.' });

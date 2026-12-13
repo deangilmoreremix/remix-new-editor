@@ -7,4 +7,4 @@
 | MiniMax / OpenAI (existing) | Existing, optional, paid, own key | per provider | per provider | none | Cloud | Never used by the free path |
 | HeadTTS | Not started | English | - | native word/phoneme/viseme | - | MIT |
 | Sherpa-ONNX / Piper | Not started | - | - | - | - | |
-| Chatterbox, Qwen3-TTS | Blocked | - | - | - | worker only | no browser build |
+| Chatterbox, Qwen3-TTS | Blocked (client built, worker not deployed) | - | - | - | your own Beam worker, opt-in, paid, per-job consent | no browser build; no real audio yet, needs owner approval to deploy |

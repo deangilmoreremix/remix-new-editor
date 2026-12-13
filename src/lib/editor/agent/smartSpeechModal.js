@@ -18,13 +18,14 @@ import { planSpeechFit, shiftTiming } from './speechFit.js';
 import { qaForLine } from './speechQaRun.js';
 import { translateLine, detectLanguage } from './speechTranslate.js';
 import {
-  SPEECH_PROVIDERS, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
+  speechProviders, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
 } from './smartSpeech.js';
+import { workerPanelHtml, workerPanelAction } from './smartSpeechWorkerPanel.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', head: 'Timed', piper: 'Piper', multi: 'Multilingual' };
+const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', head: 'Timed', piper: 'Piper', multi: 'Multilingual', chatterbox: 'Chatterbox', qwen3: 'Qwen3-TTS' };
 /** Providers that run in the browser: no key, no cost. */
 const FREE_PROVIDERS = new Set(['local', 'head', 'piper', 'multi']);
 const KEY_NAME = { minimax: 'MuAPI', openai: 'OpenAI' };
@@ -68,7 +69,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   mount.appendChild(backdrop);
 
   const voices = () => { const q = PROVIDER_SETTINGS[d.provider]; return q.voiceLanguage ? q.voices.filter(([id]) => q.voiceLanguage(id) === d.language) : q.voices; };
-  const keyMissing = () => !FREE_PROVIDERS.has(d.provider) && services.hasKey && !services.hasKey(d.provider);
+  const keyMissing = () => !FREE_PROVIDERS.has(d.provider) && !PROVIDER_SETTINGS[d.provider].worker && services.hasKey && !services.hasKey(d.provider);
 
   function createHtml() {
     const p = PROVIDER_SETTINGS[d.provider];
@@ -83,7 +84,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         <div class="speech-modal__form">
           ${saved.length ? `<div class="speech-modal__saved" aria-label="My voices">${saved.map((s, i) => `<button type="button" class="speech-modal__chip" data-saved="${i}" title="${esc(`${PROVIDER_LABEL[s.provider]} · ${s.voice}`)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
           <div class="speech-modal__seg" role="radiogroup" aria-label="Voice provider">
-            ${SPEECH_PROVIDERS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${id === d.provider}" class="speech-modal__seg-btn${id === d.provider ? ' is-on' : ''}" data-provider="${id}" title="${esc(label)}">${esc(PROVIDER_LABEL[id])}</button>`).join('')}
+            ${speechProviders(storage).map(([id, label]) => `<button type="button" role="radio" aria-checked="${id === d.provider}" class="speech-modal__seg-btn${id === d.provider ? ' is-on' : ''}" data-provider="${id}" title="${esc(label)}">${esc(PROVIDER_LABEL[id])}</button>`).join('')}
           </div>
           <label class="speech-modal__field"><span>Voice</span>
             <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
@@ -101,6 +102,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             ${p.pitch ? `<label class="speech-modal__field"><span>Pitch <output data-out="pitch">${d.pitch > 0 ? '+' : ''}${d.pitch}</output></span>
               <input type="range" data-k="pitch" min="-12" max="12" step="1" value="${d.pitch}"/></label>` : ''}
           </div>
+          ${(p.extras || []).map((x) => `<label class="speech-modal__field"><span>${esc(x.label)} <output data-out="${x.key}">${Number(d[x.key] ?? x.def).toFixed(2)}</output></span>
+            <input type="range" data-k="${x.key}" min="${x.min}" max="${x.max}" step="${x.step}" value="${d[x.key] ?? x.def}"/><small>${esc(x.hint)}</small></label>`).join('')}
           ${p.instructions ? `<label class="speech-modal__field"><span>Delivery</span>
             <input type="text" data-k="instructions" maxlength="500" placeholder="e.g. warm and upbeat, like a friendly host" value="${esc(d.instructions)}"/></label>` : ''}
           ${p.pronunciation ? `<label class="speech-modal__field speech-modal__field--text"><span>Pronunciation</span>
@@ -134,13 +137,15 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <button type="button" class="speech-modal__arrow" data-step="1" aria-label="Next voice">▶</button>
           </div>
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
-          <p class="speech-modal__byok">${d.provider === 'local'
+          ${workerPanelHtml(storage, esc)}
+          <p class="speech-modal__byok">${p.worker ? 'Runs on your own GPU worker (Beam): the line is sent to it, each job is paid compute that you approve first, and the audio is deleted from the worker when it arrives. Built-in voices only. Voices are AI-generated; shared videos tell viewers so.' : d.provider === 'local'
             || d.provider === 'multi' || d.provider === 'head' || d.provider === 'piper'
       ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
             : `Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.`}</p>
         </aside>
       </div>
       <footer class="speech-modal__foot">
+        ${ui.busy && p.worker ? '<button type="button" class="speech-modal__btn" data-act="cancel-gen">Cancel</button>' : ''}
         <button type="button" class="speech-modal__btn" data-act="preview"${ui.busy ? ' disabled' : ''}>▶ Preview</button>
         <button type="button" class="speech-modal__btn speech-modal__btn--primary" data-act="add"${ui.busy ? ' disabled' : ''}>＋ Add to timeline</button>
       </footer>`;
@@ -306,9 +311,11 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const key = JSON.stringify(req);
     if (last?.key === key) return last;
     ui.busy = true;
+    ui.genController = new AbortController();
     draw();
     try {
-      const out = await services.generate(req);
+      const onProgress = ({ status, elapsedSec }) => { const li = backdrop.querySelector('.is-busy'); if (li) li.textContent = status ? `Worker: ${status} · ${elapsedSec}s` : `Generating voice… ${elapsedSec}s`; };
+      const out = await services.generate(req, { signal: ui.genController.signal, onProgress });
       last = { key, ...out };
       ui.errors = [];
       return last;
@@ -325,6 +332,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   function close() {
     closed = true;
     ui.controller?.abort();
+    ui.genController?.abort();
     player?.pause();
     backdrop.remove();
     document.removeEventListener('keydown', onKey);
@@ -335,7 +343,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   backdrop.addEventListener('input', (e) => {
     const k = e.target.dataset?.k;
     if (!k || k === 'voice') return;
-    d[k] = ['speed', 'pitch'].includes(k) ? Number(e.target.value) : e.target.value;
+    d[k] = ['speed', 'pitch', ...(p0().extras || []).map((x) => x.key)].includes(k) ? Number(e.target.value) : e.target.value;
+    if ((p0().extras || []).some((x) => x.key === k)) backdrop.querySelector(`[data-out="${k}"]`).textContent = Number(d[k]).toFixed(2);
     if (k === 'speed') backdrop.querySelector('[data-out="speed"]').textContent = `${Number(d.speed).toFixed(2)}×`;
     if (k === 'pitch') backdrop.querySelector('[data-out="pitch"]').textContent = `${d.pitch > 0 ? '+' : ''}${d.pitch}`;
     if (k === 'text' && !!backdrop.querySelector('[data-k="fallback"]') !== hasTokens(d.text)) { draw(); return; }
@@ -441,6 +450,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
     if (act === 'back') { ui.view = 'form'; ui.errors = []; draw(); return; }
     if (act === 'stop') { ui.controller?.abort(); return; }
+    if (act === 'cancel-gen') { ui.genController?.abort(); return; }
+    if (act?.startsWith('worker-')) { workerPanelAction(act, backdrop, { storage, redraw: draw }); return; }
     if (act === 'voice-all') { voiceAllAndAdd(); return; }
     if (act === 'add' && hasTokens(d.text)) {
       const errors = validateSpeech(d);

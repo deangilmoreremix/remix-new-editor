@@ -91,6 +91,11 @@ export async function generateAudio(kind, params, { fetchImpl, signal, pollMs = 
     const { generatePiperSpeech } = await import('./piperSpeech.js');
     return generatePiperSpeech(params, { signal });
   }
+  // Worker voices (Chatterbox, Qwen3-TTS) on the person's own Beam worker: paid, consent per job, no fallback to anything else.
+  if (kind === 'tts' && (params?.provider === 'chatterbox' || params?.provider === 'qwen3')) {
+    const { generateWorkerSpeech } = await import('./workerSpeech.js');
+    return generateWorkerSpeech(params, { signal, onProgress });
+  }
   // Free multilingual voice (Supertonic 3): same rules, own worker and model.
   if (kind === 'tts' && params?.provider === 'multi') {
     const { generateMultilingualSpeech } = await import('./multilingualSpeech.js');

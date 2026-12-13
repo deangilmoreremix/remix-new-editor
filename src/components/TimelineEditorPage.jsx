@@ -4843,9 +4843,9 @@ export function TimelineEditorPage() {
         tokens: TOKEN_DEFS.map((d) => [d.key, d.label]),
         resolveTokens: (text) => resolveOverlayText(text, getActivePersonalizationProfile()),
         toast: showToast,
-        async generate(request) {
+        async generate(request, { signal, onProgress } = {}) {
           const { generateAudio, persistAudio, probeDuration } = await import('../lib/editor/agent/audioGen.js');
-          const remote = await generateAudio('tts', request);
+          const remote = await generateAudio('tts', request, { signal, onProgress });
           const url = await persistAudio(remote, { upload: uploadFileToStorage, name: 'speech' });
           return { url, duration: (await probeDuration(url)) || 3 };
         },
