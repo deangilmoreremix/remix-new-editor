@@ -115,7 +115,7 @@ select t.eq('forget removes the rows', public.forget_scheduled_media(array(selec
 insert into paths select 'v2', public.register_scheduled_media('userMed', 'video', 'video/mp4', 3000);
 insert into storage.objects (bucket_id, name, metadata) select 'scheduled-media', p, '{"size": 3000}' from paths where k = 'v2';
 insert into made select (public.create_scheduled_post('userMed', t.payload((select p from paths where k = 'v2'), null)) ->> 'post_id')::uuid;
-update public.scheduled_post_targets set status = 'cancelled', cancelled_at = now() - interval '2 days' where post_id = (select max(post_id::text)::uuid from made where post_id <> (select min(post_id::text)::uuid from made));
+update public.scheduled_post_targets set status = 'cancelled', cancelled_at = now() - interval '2 days' where post_id = (select post_id from public.scheduled_media where path = (select p from paths where k = 'v2'));
 select t.eq('a fully cancelled post frees its file after a day', (select count(*) from public.claim_scheduled_media_to_sweep(50) where path = (select p from paths where k = 'v2')), 1::bigint);
 
 -- an upload that never became a post is swept after 24 hours

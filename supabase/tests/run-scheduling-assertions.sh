@@ -11,7 +11,7 @@ cd "$(dirname "$0")/../.."
 Q="psql -q -v ON_ERROR_STOP=1"
 CHAIN="20260730_create_distributed_rate_limiter 20261104120000_create_video_leads 20261105120000_create_published_videos 20261105160000_published_video_events 20261112000000_create_timeline_projects 20261112010000_publish_hardening_slugs 20261112020000_video_analytics 20261112030000_retargeting_notifications"
 OLD="20261125120000_scheduled_posts 20261126120000_scheduled_publishing"
-NEW="20261211120000_social_scheduling_consolidation 20261211130000_scheduled_media_durable"
+NEW="20261211120000_social_scheduling_consolidation 20261211130000_scheduled_media_durable 20261211140000_scheduler_queue_actions"
 DBS=""
 cleanup() { for d in $DBS; do dropdb --if-exists "$d" >/dev/null 2>&1 || true; done; rm -rf "${WORK:-}"; }
 trap cleanup EXIT
@@ -24,6 +24,7 @@ echo "=== 1. fresh database"
 F="schedfresh_$$"; base_db "$F"; for m in $OLD $NEW; do apply "$F" "$m"; done
 run "$F" supabase/tests/74_social_scheduling_assertions.sql
 run "$F" supabase/tests/77_scheduled_media_assertions.sql
+run "$F" supabase/tests/78_scheduler_queue_actions_assertions.sql
 
 echo "=== 2. production-shaped database (old schema + legacy rows -> consolidation -> re-push)"
 P="schedprod_$$"; base_db "$P"; for m in $OLD; do apply "$P" "$m"; done
@@ -75,4 +76,20 @@ echo "cancelled=$CAN processing=$PROC other=$OTHER"
 [ $((CAN + PROC)) -eq 100 ] && [ "$OTHER" -eq 0 ] || { echo "ASSERTION FAILED: a destination was both claimed and cancelled, or lost"; exit 1; }
 BOTH=$($Q -At -d "$C" -c "select count(*) from public.scheduled_post_targets where status = 'processing' and cancelled_at is not null")
 [ "$BOTH" -eq 0 ] && echo "ok - every destination ended up EITHER cancelled OR claimed, never both ($CAN cancelled, $PROC claimed)"
+echo "--- claim vs reschedule race on 100 destinations"
+$Q -d "$C" >/dev/null <<'SQL'
+delete from public.scheduled_posts where clerk_user_id = 'userR';
+insert into public.scheduled_posts (id, clerk_user_id, media_url, media_type, platforms, scheduled_for, status, scheduler)
+  select gen_random_uuid(), 'userR', 'https://cdn.example.com/m' || g || '.mp4', 'video', '{youtube}', now() + interval '1 hour', 'scheduled', 'supabase' from generate_series(1, 100) g;
+insert into public.scheduled_post_targets (post_id, clerk_user_id, platform, account_id, run_at, next_attempt_at)
+  select id, 'userR', 'youtube', 1, now() - interval '1 minute', now() - interval '1 minute' from public.scheduled_posts where clerk_user_id = 'userR';
+SQL
+( while :; do n=$($Q -At -d "$C" -c "select id from public.claim_due_scheduler_targets(5, 120, 'racer2')" | wc -l); [ "$n" -eq 0 ] && break; done ) &
+( $Q -d "$C" -At -c "select count(*) from (select public.reschedule_scheduled_target('userR', id, now() + interval '3 hours') from public.scheduled_post_targets where clerk_user_id = 'userR' and status = 'scheduled') x" >/dev/null 2>&1 || true ) &
+wait
+RES=$($Q -At -d "$C" -c "select count(*) filter (where status = 'processing') || '/' || count(*) filter (where status = 'scheduled' and run_at > now() + interval '2 hours') || '/' || count(*) filter (where status not in ('processing', 'scheduled')) || '/' || count(*) filter (where status = 'processing' and run_at > now()) from public.scheduled_post_targets where clerk_user_id = 'userR'")
+echo "processing/moved/other/both = $RES"
+PROC2=${RES%%/*}; REST2=${RES#*/}; MOVED=${REST2%%/*}; REST3=${REST2#*/}; OTHER2=${REST3%%/*}; BOTH2=${REST3#*/}
+[ $((PROC2 + MOVED)) -eq 100 ] && [ "$OTHER2" -eq 0 ] && [ "$BOTH2" -eq 0 ] || { echo "ASSERTION FAILED: a destination was both claimed and moved, or lost"; exit 1; }
+echo "ok - every destination was EITHER sent to the worker OR moved, never both ($PROC2 claimed, $MOVED moved)"
 echo "ALL SCHEDULING CHECKS PASSED"
