@@ -109,10 +109,19 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   note('approved');
   await root.locator('[data-testid="guided-rights-confirm"] input').click({ timeout: 60000 });
   note('rights confirmed');
+  // A small output keeps a GPU-less CI browser fast; set through the real format controls.
+  await root.locator('#guided-fps').selectOption('24').catch(() => {});
+  await root.locator('#guided-duration').fill(process.env.SS_RENDER_SECONDS || '12').catch(() => {});
+  const asp = root.locator('#guided-aspect');
+  const opts = await asp.locator('option').allTextContents().catch(() => []);
+  const square = opts.find((o) => /^1:1$/.test(o.trim()));
+  if (square) await asp.selectOption({ label: square }).catch(() => {});
+  note('render format', { opts, fps: 24 });
+  page.on('crash', () => note('PAGE CRASHED'));
   const dl = page.waitForEvent('download', { timeout: 20 * 60 * 1000 });
   await btn(/render branded video/i).click({ timeout: 60000 });
   note('render started');
-  const tick = setInterval(async () => { note('rendering', (await root.innerText().catch(() => '')).split('\n').filter((l) => /render|%|progress|frame/i.test(l)).slice(0, 3).join(' | ').slice(0, 160)); }, 60000);
+  const tick = setInterval(async () => { note('rendering', (await root.innerText().catch(() => '')).split('\n').filter((l) => /Rendering…|\d+%/i.test(l)).slice(0, 3).join(' | ').slice(0, 160)); }, 15000);
   const file = path.join(OUT, 'app-smart-speech.mp4');
   try { await (await dl).saveAs(file); } finally { clearInterval(tick); }
   note('downloaded', fs.statSync(file).size);
