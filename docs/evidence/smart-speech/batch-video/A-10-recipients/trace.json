@@ -1,0 +1,132 @@
+{
+ "trace": [
+  {
+   "t": 1797171214875,
+   "done": 0,
+   "failed": 0,
+   "rssMB": 1293
+  },
+  {
+   "t": 1797171224926,
+   "done": 0,
+   "failed": 0,
+   "rssMB": 2457
+  },
+  {
+   "t": 1797171234958,
+   "done": 1,
+   "failed": 0,
+   "rssMB": 2643
+  },
+  {
+   "t": 1797171244993,
+   "done": 2,
+   "failed": 0,
+   "rssMB": 4061
+  },
+  {
+   "t": 1797171255023,
+   "done": 3,
+   "failed": 0,
+   "rssMB": 4180
+  },
+  {
+   "t": 1797171265055,
+   "done": 4,
+   "failed": 0,
+   "rssMB": 4254
+  },
+  {
+   "t": 1797171275086,
+   "done": 5,
+   "failed": 0,
+   "rssMB": 4343
+  },
+  {
+   "t": 1797171285111,
+   "done": 6,
+   "failed": 0,
+   "rssMB": 4381
+  },
+  {
+   "t": 1797171295146,
+   "done": 7,
+   "failed": 0,
+   "rssMB": 4479
+  },
+  {
+   "t": 1797171305249,
+   "done": 8,
+   "failed": 0,
+   "rssMB": 4553
+  },
+  {
+   "t": 1797171315326,
+   "done": 9,
+   "failed": 0,
+   "rssMB": 4614
+  },
+  {
+   "t": 1797171325377,
+   "done": 10,
+   "failed": 0,
+   "rssMB": 4470
+  }
+ ],
+ "jobs": [
+  {
+   "id": "r001",
+   "status": "done",
+   "text": "Maple Dental Done6.25s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r002",
+   "status": "done",
+   "text": "Harbor Fitness Done5.48s · 0.19 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r003",
+   "status": "done",
+   "text": "Sunrise Yoga Done6.08s · 0.20 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r004",
+   "status": "done",
+   "text": "Summit Plumbing Done6.51s · 0.21 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r005",
+   "status": "done",
+   "text": "Blue Lake Veterinary Done6.57s · 0.22 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r006",
+   "status": "done",
+   "text": "Cedar Auto Repair Done6.74s · 0.23 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r007",
+   "status": "done",
+   "text": "Golden Gate Bakery Done6.72s · 0.23 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r008",
+   "status": "done",
+   "text": "Redwood Law Office Done6.02s · 0.20 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r009",
+   "status": "done",
+   "text": "Willow Florist Done5.85s · 0.20 MB · avc/aacDownload MP4"
+  },
+  {
+   "id": "r010",
+   "status": "done",
+   "text": "Iron Anchor Roofing Done6.19s · 0.20 MB · avc/aacDownload MP4"
+  }
+ ],
+ "crashes": [],
+ "peakRssMB": 4614,
+ "elapsedS": 110.739,
+ "stats": "10 made now · 10.7 s per video · render 6.3 s · speech 4.2 s · speech cache 0/10 hits · peak page memory 159 MB · elapsed 1.8 min"
+}

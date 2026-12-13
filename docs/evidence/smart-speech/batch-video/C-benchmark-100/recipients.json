@@ -1,0 +1,902 @@
+[
+ {
+  "id": "r001",
+  "first": "Sarah",
+  "biz": "Maple Dental",
+  "email": "sarah0@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r002",
+  "first": "Marcus",
+  "biz": "Harbor Fitness",
+  "email": "marcus1@example.test",
+  "offer": "a free quote this week",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r003",
+  "first": "Priya",
+  "biz": "Sunrise Yoga",
+  "email": "priya2@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r004",
+  "first": "Diego",
+  "biz": "Summit Plumbing",
+  "email": "diego3@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r005",
+  "first": "Hannah",
+  "biz": "Blue Lake Veterinary",
+  "email": "hannah4@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r006",
+  "first": "Omar",
+  "biz": "Cedar Auto Repair",
+  "email": "omar5@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r007",
+  "first": "Lena",
+  "biz": "Golden Gate Bakery",
+  "email": "lena6@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r008",
+  "first": "Tyler",
+  "biz": "Redwood Law Office",
+  "email": "tyler7@example.test",
+  "offer": "half price setup this month",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r009",
+  "first": "Aisha",
+  "biz": "Willow Florist",
+  "email": "aisha8@example.test",
+  "offer": "a free trial class",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r010",
+  "first": "Victor",
+  "biz": "Iron Anchor Roofing",
+  "email": "victor9@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r011",
+  "first": "Nadia",
+  "biz": "Silver Pine Dental",
+  "email": "nadia10@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r012",
+  "first": "Gregory",
+  "biz": "Copper Kettle Fitness",
+  "email": "gregory11@example.test",
+  "offer": "a free quote this week",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r013",
+  "first": "Fiona",
+  "biz": "Lantern Yoga",
+  "email": "fiona12@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r014",
+  "first": "Dmitri",
+  "biz": "Meadow Brook Plumbing",
+  "email": "dmitri13@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r015",
+  "first": "Camila",
+  "biz": "Falcon Veterinary",
+  "email": "camila14@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r016",
+  "first": "Ethan",
+  "biz": "Juniper Auto Repair",
+  "email": "ethan15@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r017",
+  "first": "Yuki",
+  "biz": "Granite Bakery",
+  "email": "yuki16@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r018",
+  "first": "Rafael",
+  "biz": "Coral Bay Law Office",
+  "email": "rafael17@example.test",
+  "offer": "half price setup this month",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r019",
+  "first": "Greta",
+  "biz": "Amber Florist",
+  "email": "greta18@example.test",
+  "offer": "a free trial class",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r020",
+  "first": "Anwar",
+  "biz": "Northstar Roofing",
+  "email": "anwar19@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r021",
+  "first": "Bianca",
+  "biz": "Maple Plumbing 20",
+  "email": "bianca20@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r022",
+  "first": "Chen",
+  "biz": "Harbor Veterinary 21",
+  "email": "chen21@example.test",
+  "offer": "a free quote this week",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r023",
+  "first": "Delia",
+  "biz": "Sunrise Auto Repair 22",
+  "email": "delia22@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r024",
+  "first": "Emeka",
+  "biz": "Summit Bakery 23",
+  "email": "emeka23@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r025",
+  "first": "Farah",
+  "biz": "Blue Lake Law Office 24",
+  "email": "farah24@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r026",
+  "first": "Gideon",
+  "biz": "Cedar Florist 25",
+  "email": "gideon25@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r027",
+  "first": "Helena",
+  "biz": "Golden Gate Roofing 26",
+  "email": "helena26@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r028",
+  "first": "Ismael",
+  "biz": "Redwood Dental 27",
+  "email": "ismael27@example.test",
+  "offer": "half price setup this month",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r029",
+  "first": "Jovita",
+  "biz": "Willow Fitness 28",
+  "email": "jovita28@example.test",
+  "offer": "a free trial class",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r030",
+  "first": "Kasper",
+  "biz": "Iron Anchor Yoga 29",
+  "email": "kasper29@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r031",
+  "first": "Sarah B",
+  "biz": "Silver Pine Plumbing 30",
+  "email": "sarahb30@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r032",
+  "first": "Marcus B",
+  "biz": "Copper Kettle Veterinary 31",
+  "email": "marcusb31@example.test",
+  "offer": "a free quote this week",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r033",
+  "first": "Priya B",
+  "biz": "Lantern Auto Repair 32",
+  "email": "priyab32@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r034",
+  "first": "Diego B",
+  "biz": "Meadow Brook Bakery 33",
+  "email": "diegob33@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r035",
+  "first": "Hannah B",
+  "biz": "Falcon Law Office 34",
+  "email": "hannahb34@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r036",
+  "first": "Omar B",
+  "biz": "Juniper Florist 35",
+  "email": "omarb35@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r037",
+  "first": "Lena B",
+  "biz": "Granite Roofing 36",
+  "email": "lenab36@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r038",
+  "first": "Tyler B",
+  "biz": "Coral Bay Dental 37",
+  "email": "tylerb37@example.test",
+  "offer": "half price setup this month",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r039",
+  "first": "Aisha B",
+  "biz": "Amber Fitness 38",
+  "email": "aishab38@example.test",
+  "offer": "a free trial class",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r040",
+  "first": "Victor B",
+  "biz": "Northstar Yoga 39",
+  "email": "victorb39@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r041",
+  "first": "Nadia B",
+  "biz": "Maple Bakery 40",
+  "email": "nadiab40@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r042",
+  "first": "Gregory B",
+  "biz": "Harbor Law Office 41",
+  "email": "gregoryb41@example.test",
+  "offer": "a free quote this week",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r043",
+  "first": "Fiona B",
+  "biz": "Sunrise Florist 42",
+  "email": "fionab42@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r044",
+  "first": "Dmitri B",
+  "biz": "Summit Roofing 43",
+  "email": "dmitrib43@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r045",
+  "first": "Camila B",
+  "biz": "Blue Lake Dental 44",
+  "email": "camilab44@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r046",
+  "first": "Ethan B",
+  "biz": "Cedar Fitness 45",
+  "email": "ethanb45@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r047",
+  "first": "Yuki B",
+  "biz": "Golden Gate Yoga 46",
+  "email": "yukib46@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r048",
+  "first": "Rafael B",
+  "biz": "Redwood Plumbing 47",
+  "email": "rafaelb47@example.test",
+  "offer": "half price setup this month",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r049",
+  "first": "Greta B",
+  "biz": "Willow Veterinary 48",
+  "email": "gretab48@example.test",
+  "offer": "a free trial class",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r050",
+  "first": "Anwar B",
+  "biz": "Iron Anchor Auto Repair 49",
+  "email": "anwarb49@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r051",
+  "first": "Bianca B",
+  "biz": "Silver Pine Bakery 50",
+  "email": "biancab50@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r052",
+  "first": "Chen B",
+  "biz": "Copper Kettle Law Office 51",
+  "email": "chenb51@example.test",
+  "offer": "a free quote this week",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r053",
+  "first": "Delia B",
+  "biz": "Lantern Florist 52",
+  "email": "deliab52@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r054",
+  "first": "Emeka B",
+  "biz": "Meadow Brook Roofing 53",
+  "email": "emekab53@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r055",
+  "first": "Farah B",
+  "biz": "Falcon Dental 54",
+  "email": "farahb54@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r056",
+  "first": "Gideon B",
+  "biz": "Juniper Fitness 55",
+  "email": "gideonb55@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r057",
+  "first": "Helena B",
+  "biz": "Granite Yoga 56",
+  "email": "helenab56@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r058",
+  "first": "Ismael B",
+  "biz": "Coral Bay Plumbing 57",
+  "email": "ismaelb57@example.test",
+  "offer": "half price setup this month",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r059",
+  "first": "Jovita B",
+  "biz": "Amber Veterinary 58",
+  "email": "jovitab58@example.test",
+  "offer": "a free trial class",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r060",
+  "first": "Kasper B",
+  "biz": "Northstar Auto Repair 59",
+  "email": "kasperb59@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r061",
+  "first": "Sarah C",
+  "biz": "Maple Roofing 60",
+  "email": "sarahc60@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r062",
+  "first": "Marcus C",
+  "biz": "Harbor Dental 61",
+  "email": "marcusc61@example.test",
+  "offer": "a free quote this week",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r063",
+  "first": "Priya C",
+  "biz": "Sunrise Fitness 62",
+  "email": "priyac62@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r064",
+  "first": "Diego C",
+  "biz": "Summit Yoga 63",
+  "email": "diegoc63@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r065",
+  "first": "Hannah C",
+  "biz": "Blue Lake Plumbing 64",
+  "email": "hannahc64@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r066",
+  "first": "Omar C",
+  "biz": "Cedar Veterinary 65",
+  "email": "omarc65@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r067",
+  "first": "Lena C",
+  "biz": "Golden Gate Auto Repair 66",
+  "email": "lenac66@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r068",
+  "first": "Tyler C",
+  "biz": "Redwood Bakery 67",
+  "email": "tylerc67@example.test",
+  "offer": "half price setup this month",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r069",
+  "first": "Aisha C",
+  "biz": "Willow Law Office 68",
+  "email": "aishac68@example.test",
+  "offer": "a free trial class",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r070",
+  "first": "Victor C",
+  "biz": "Iron Anchor Florist 69",
+  "email": "victorc69@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r071",
+  "first": "Nadia C",
+  "biz": "Silver Pine Roofing 70",
+  "email": "nadiac70@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r072",
+  "first": "Gregory C",
+  "biz": "Copper Kettle Dental 71",
+  "email": "gregoryc71@example.test",
+  "offer": "a free quote this week",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r073",
+  "first": "Fiona C",
+  "biz": "Lantern Fitness 72",
+  "email": "fionac72@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r074",
+  "first": "Dmitri C",
+  "biz": "Meadow Brook Yoga 73",
+  "email": "dmitric73@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r075",
+  "first": "Camila C",
+  "biz": "Falcon Plumbing 74",
+  "email": "camilac74@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r076",
+  "first": "Ethan C",
+  "biz": "Juniper Veterinary 75",
+  "email": "ethanc75@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r077",
+  "first": "Yuki C",
+  "biz": "Granite Auto Repair 76",
+  "email": "yukic76@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r078",
+  "first": "Rafael C",
+  "biz": "Coral Bay Bakery 77",
+  "email": "rafaelc77@example.test",
+  "offer": "half price setup this month",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r079",
+  "first": "Greta C",
+  "biz": "Amber Law Office 78",
+  "email": "gretac78@example.test",
+  "offer": "a free trial class",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r080",
+  "first": "Anwar C",
+  "biz": "Northstar Florist 79",
+  "email": "anwarc79@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r081",
+  "first": "Bianca C",
+  "biz": "Maple Yoga 80",
+  "email": "biancac80@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r082",
+  "first": "Chen C",
+  "biz": "Harbor Plumbing 81",
+  "email": "chenc81@example.test",
+  "offer": "a free quote this week",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r083",
+  "first": "Delia C",
+  "biz": "Sunrise Veterinary 82",
+  "email": "deliac82@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r084",
+  "first": "Emeka C",
+  "biz": "Summit Auto Repair 83",
+  "email": "emekac83@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r085",
+  "first": "Farah C",
+  "biz": "Blue Lake Bakery 84",
+  "email": "farahc84@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r086",
+  "first": "Gideon C",
+  "biz": "Cedar Law Office 85",
+  "email": "gideonc85@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r087",
+  "first": "Helena C",
+  "biz": "Golden Gate Florist 86",
+  "email": "helenac86@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r088",
+  "first": "Ismael C",
+  "biz": "Redwood Roofing 87",
+  "email": "ismaelc87@example.test",
+  "offer": "half price setup this month",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r089",
+  "first": "Jovita C",
+  "biz": "Willow Dental 88",
+  "email": "jovitac88@example.test",
+  "offer": "a free trial class",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r090",
+  "first": "Kasper C",
+  "biz": "Iron Anchor Fitness 89",
+  "email": "kasperc89@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r091",
+  "first": "Sarah D",
+  "biz": "Silver Pine Yoga 90",
+  "email": "sarahd90@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r092",
+  "first": "Marcus D",
+  "biz": "Copper Kettle Plumbing 91",
+  "email": "marcusd91@example.test",
+  "offer": "a free quote this week",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r093",
+  "first": "Priya D",
+  "biz": "Lantern Veterinary 92",
+  "email": "priyad92@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r094",
+  "first": "Diego D",
+  "biz": "Meadow Brook Auto Repair 93",
+  "email": "diegod93@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r095",
+  "first": "Hannah D",
+  "biz": "Falcon Bakery 94",
+  "email": "hannahd94@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r096",
+  "first": "Omar D",
+  "biz": "Juniper Law Office 95",
+  "email": "omard95@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r097",
+  "first": "Lena D",
+  "biz": "Granite Florist 96",
+  "email": "lenad96@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r098",
+  "first": "Tyler D",
+  "biz": "Coral Bay Roofing 97",
+  "email": "tylerd97@example.test",
+  "offer": "half price setup this month",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r099",
+  "first": "Aisha D",
+  "biz": "Amber Dental 98",
+  "email": "aishad98@example.test",
+  "offer": "a free trial class",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r100",
+  "first": "Victor D",
+  "biz": "Northstar Fitness 99",
+  "email": "victord99@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Reserve your spot",
+  "language": "en"
+ }
+]

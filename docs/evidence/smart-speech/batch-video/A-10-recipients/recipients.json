@@ -1,0 +1,92 @@
+[
+ {
+  "id": "r001",
+  "first": "Sarah",
+  "biz": "Maple Dental",
+  "email": "sarah0@example.test",
+  "offer": "ten percent off your first visit",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r002",
+  "first": "Marcus",
+  "biz": "Harbor Fitness",
+  "email": "marcus1@example.test",
+  "offer": "a free quote this week",
+  "cta": "Call us now",
+  "language": "en"
+ },
+ {
+  "id": "r003",
+  "first": "Priya",
+  "biz": "Sunrise Yoga",
+  "email": "priya2@example.test",
+  "offer": "two for one on Fridays",
+  "cta": "Visit us this week",
+  "language": "en"
+ },
+ {
+  "id": "r004",
+  "first": "Diego",
+  "biz": "Summit Plumbing",
+  "email": "diego3@example.test",
+  "offer": "a free checkup for new customers",
+  "cta": "Reserve your spot",
+  "language": "en"
+ },
+ {
+  "id": "r005",
+  "first": "Hannah",
+  "biz": "Blue Lake Veterinary",
+  "email": "hannah4@example.test",
+  "offer": "fifteen percent off all services",
+  "cta": "Claim your offer",
+  "language": "en"
+ },
+ {
+  "id": "r006",
+  "first": "Omar",
+  "biz": "Cedar Auto Repair",
+  "email": "omar5@example.test",
+  "offer": "free delivery on your first order",
+  "cta": "Message us today",
+  "language": "en"
+ },
+ {
+  "id": "r007",
+  "first": "Lena",
+  "biz": "Golden Gate Bakery",
+  "email": "lena6@example.test",
+  "offer": "a complimentary consultation",
+  "cta": "Schedule a visit",
+  "language": "en"
+ },
+ {
+  "id": "r008",
+  "first": "Tyler",
+  "biz": "Redwood Law Office",
+  "email": "tyler7@example.test",
+  "offer": "half price setup this month",
+  "cta": "Order today",
+  "language": "en"
+ },
+ {
+  "id": "r009",
+  "first": "Aisha",
+  "biz": "Willow Florist",
+  "email": "aisha8@example.test",
+  "offer": "a free trial class",
+  "cta": "Book online today",
+  "language": "en"
+ },
+ {
+  "id": "r010",
+  "first": "Victor",
+  "biz": "Iron Anchor Roofing",
+  "email": "victor9@example.test",
+  "offer": "twenty percent off for neighbors",
+  "cta": "Call us now",
+  "language": "en"
+ }
+]
