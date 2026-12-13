@@ -20,9 +20,9 @@ async function decode(url) {
 }
 
 const TIMING_MODEL = 'onnx-community/whisper-base_timestamped'; // 80 MB: measured about 0.25 s late on word starts, better than tiny
-const TIMING_MODEL_MB = 80;
+export const TIMING_MODEL_MB = 80;
 
-async function timingModelCached() {
+export async function timingModelCached() {
   try {
     if (typeof caches === 'undefined') return false;
     return (await (await caches.open('transformers-cache')).keys()).some((r) => r.url.includes(`/${TIMING_MODEL}/`));

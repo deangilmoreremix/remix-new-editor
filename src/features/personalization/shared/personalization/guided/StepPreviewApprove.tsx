@@ -20,6 +20,8 @@ import { Tip } from './editor/Tip'
 import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
+import { ProjectQaPanel, useQaRenderGate } from './ProjectQaPanel'
+import { ExportQaPanel } from './ExportQaPanel'
 import { useLayoutQuality } from './useLayoutQuality'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
@@ -120,14 +122,18 @@ export function StepPreviewApprove(): React.JSX.Element {
   const [uploadSuccess, setUploadSuccess] = useState(false)
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
 
+  // Before any render: every file is read again and the quality list must be clear (hard errors block; the rest can be overridden).
+  const qaGate = useQaRenderGate()
   const runPath = async (path: FinalOutputPath) => {
     if (generating) return
-    setRunningPath(path)
-    try {
-      await createFinalVideo({ path })
-    } catch {
-      /* generation errors surface through the existing generation state */
-    }
+    await qaGate.request(async () => {
+      setRunningPath(path)
+      try {
+        await createFinalVideo({ path })
+      } catch {
+        /* generation errors surface through the existing generation state */
+      }
+    })
   }
 
   const handleRender = () => runPath('branded-render')
@@ -230,7 +236,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         </div>
         <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} />
         {remotionDesignTemplates.length > 0 ? (
-          <div data-testid="scene-designs" style={{ marginTop: 14 }}>
+          <div data-testid="scene-designs" data-qa-target="scenes" style={{ marginTop: 14 }}>
             <div style={{ ...labelStyle, marginBottom: 6 }}>Opening and closing scenes <span style={{ color: C.muted, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>
             <div role="tablist" aria-label="Which scene" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
               {SCENE_TABS.map((tab) => {
@@ -325,6 +331,8 @@ export function StepPreviewApprove(): React.JSX.Element {
 
       <FixCenter inputProps={inputProps} quality={quality} />
       <FinalChecksPanel inputProps={inputProps} quality={quality} mediaUrl={result?.url ?? null} />
+      <div style={{ ...panelStyle, marginTop: 12 }}><ProjectQaPanel qa={qaGate.qa} renderAgain={() => { void handleRender() }} /></div>
+      {qaGate.dialog}
 
       {/* ── Approve & create ────────────────────────────────────────────── */}
       <div style={{ ...panelStyle, border: `1px solid ${previewApproved ? 'rgba(34,197,94,.45)' : C.border}` }}>
@@ -484,6 +492,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               <p style={{ ...hintStyle, color: isBrandedPath ? C.muted : C.cyan }}>
                 <strong style={{ fontWeight: 800 }}>Generate with AI</strong> uses your own key for changes that need new imagery or footage.
               </p>
+              <ExportQaPanel renderAgain={() => { void handleRender() }} />
               {generating && isBrandedPath && (
                 <button
                   type="button"

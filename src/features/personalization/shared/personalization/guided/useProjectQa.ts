@@ -1,0 +1,108 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useDemoPersonalize } from '../DemoPersonalizeProvider'
+import { buildPreviewInput } from './buildPreviewInput'
+import { runProjectQa, type AssetProbe } from '../localAI/qa/projectQa'
+import type { QaCheck } from '../localAI/qa/speechQa'
+import { probeAudio, probeImage } from '../localAI/qa/assetProbe'
+import { paidReport, startPaidWatch } from '../localAI/qa/paidWatch'
+// @ts-ignore -- untyped JS module
+import { TIMING_MODEL_MB, timingModelCached } from '../../../../../lib/editor/agent/speechTiming.js'
+
+const IMAGE_KINDS = new Set(['logo', 'productImage', 'serviceImage'])
+const DEBOUNCE_MS = 350
+/** Files already read this session, by address. A blob or same-site file is checked again (cheaply) on every recompute in case it was removed. */
+const cache = new Map<string, AssetProbe>()
+
+const local = (u: string) => /^blob:/i.test(u) || (() => { try { return new URL(u, location.href).origin === location.origin } catch { return false } })()
+
+/** Whether a file can still be read, without downloading it all: reads the headers and stops. */
+async function stillThere(url: string): Promise<boolean> {
+  const ctl = new AbortController()
+  try { const r = await fetch(url, { signal: ctl.signal }); ctl.abort(); return r.ok } catch { return false }
+}
+
+function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value)
+  useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t) }, [value, ms])
+  return v
+}
+
+export interface ProjectQa {
+  checks: QaCheck[]
+  /** True while the pictures and audio files are being read or the inputs have changed and the list is about to be recomputed. */
+  computing: boolean
+  /** Reads every file again and recomputes now (used right before a render). Resolves with the fresh list. */
+  recheck: () => Promise<QaCheck[]>
+  /** Measured file facts by URL (length, level), for the actions that need them. */
+  probes: Readonly<Record<string, AssetProbe>>
+  /** Re-reads whether the timing recogniser is in this browser (after a verification). */
+  refreshTiming: () => void
+}
+
+/**
+ * The quality check over the project as it is now. It recomputes shortly after any change (voiceovers, captions, layers, the text of
+ * the form), reads every picture and audio file the video uses, and can be forced fresh with `recheck()` right before a render.
+ */
+export function useProjectQa(): ProjectQa {
+  const { source, previewSettings, previewVideo, clientForm = {}, assets } = useDemoPersonalize()
+  const [probes, setProbes] = useState<Record<string, AssetProbe>>({})
+  const [timingCached, setTimingCached] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; startPaidWatch(); return () => { alive.current = false } }, [])
+  const refreshTiming = useCallback(() => { void Promise.resolve(timingModelCached()).then((v: boolean) => { if (alive.current) setTimingCached(!!v) }).catch(() => undefined) }, [])
+  useEffect(() => { refreshTiming() }, [refreshTiming])
+
+  const brand = useMemo(() => buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets }).brand, [source, previewSettings, previewVideo, clientForm, assets])
+  const input = useMemo(() => {
+    const tracks = previewSettings.audioTracks ?? []
+    const layers = previewSettings.layers ?? []
+    const imageUrls = layers.filter((l) => l.visible && IMAGE_KINDS.has(l.kind)).map((l) => l.imageUrl || (l.kind === 'logo' ? brand?.logoUrl : l.kind === 'productImage' ? brand?.productUrl : brand?.serviceUrl) || '').filter(Boolean)
+    const audioUrls = tracks.map((t) => t.url).filter(Boolean)
+    const texts: Record<string, string> = {}
+    for (const [k, v] of Object.entries(brand ?? {})) if (typeof v === 'string' && !/Url$/.test(k) && v) texts[k] = v
+    for (const [k, v] of Object.entries(clientForm as Record<string, unknown>)) if (typeof v === 'string' && v && !/url|link|facebook|instagram|linkedin|youtube|tiktok/i.test(k)) texts[`form.${k}`] = v
+    return {
+      fps: previewSettings.fps, durationInFrames: previewSettings.durationInFrames, layers, texts, tracks,
+      brandImages: { logoUrl: brand?.logoUrl, productUrl: brand?.productUrl, serviceUrl: brand?.serviceUrl },
+      captions: previewSettings.captions ? { enabled: previewSettings.captions.enabled, cues: previewSettings.captions.cues, language: previewSettings.captions.language } : undefined,
+      recipient: { name: (clientForm as { name?: string }).name, business: (clientForm as { businessName?: string }).businessName },
+      imageUrls: [...new Set(imageUrls)], audioUrls: [...new Set(audioUrls)],
+    }
+  }, [previewSettings, brand, clientForm])
+  const debounced = useDebounced(input, DEBOUNCE_MS)
+
+  const readFiles = useCallback(async (images: string[], audio: string[], force: boolean) => {
+    const next: Record<string, AssetProbe> = {}
+    await Promise.all([
+      ...images.map(async (u) => { if (!force && cache.get(u)?.state === 'ok') { if (!local(u) || await stillThere(u)) { next[u] = cache.get(u)!; return } } const r = await probeImage(u); cache.set(u, r); next[u] = r }),
+      ...audio.map(async (u) => { const hit = cache.get(u); if (!force && hit && hit.state !== 'missing') { if (hit.state === 'unknown' || !local(u) || await stillThere(u)) { next[u] = hit; return } } const r = await probeAudio(u); cache.set(u, r); next[u] = r }),
+    ])
+    return next
+  }, [])
+
+  const key = `${debounced.imageUrls.join('|')}#${debounced.audioUrls.join('|')}`
+  useEffect(() => {
+    let cancelled = false
+    setBusy(true)
+    void readFiles(debounced.imageUrls, debounced.audioUrls, false).then((next) => { if (!cancelled && alive.current) { setProbes(next); setBusy(false) } })
+    return () => { cancelled = true }
+  }, [key, readFiles, debounced.layers, debounced.tracks])
+
+  const compute = useCallback((i: typeof debounced, a: Record<string, AssetProbe>) => runProjectQa({
+    fps: i.fps, durationInFrames: i.durationInFrames, layers: i.layers, texts: i.texts, brandImages: i.brandImages, tracks: i.tracks,
+    captions: i.captions, assets: a, recipient: i.recipient, paid: paidReport(), timingCached, timingMB: TIMING_MODEL_MB,
+  }), [timingCached])
+  const checks = useMemo(() => compute(debounced, probes), [compute, debounced, probes])
+
+  const latest = useRef(input)
+  latest.current = input
+  const recheck = useCallback(async () => {
+    const i = latest.current
+    const next = await readFiles(i.imageUrls, i.audioUrls, true)
+    if (alive.current) setProbes(next)
+    return compute(i, next)
+  }, [compute, readFiles])
+
+  return { checks, computing: busy || debounced !== input, recheck, probes, refreshTiming }
+}

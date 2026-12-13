@@ -58,6 +58,7 @@ import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
 import { DEFAULT_ADVANCED_SECTIONS, publishableUrl, useDemoPersonalize } from './DemoPersonalizeProvider'
 import { StepChooseVideo } from './guided/StepChooseVideo'
 import type { AutoFillKey } from './businessContentFromResearch'
+import { useQaRenderGate } from './guided/ProjectQaPanel'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
   AdvancedPreviewColumn,
@@ -694,6 +695,8 @@ function ThumbUploaded({
 // eslint-disable-next-line react-hooks/rules-of-hooks
 export default function PersonalizationModal() {
   const ctx = useDemoPersonalize()
+  // Quality gate before any video render from the footer button (hard errors block it; the rest can be overridden after reading).
+  const qaGate = useQaRenderGate()
   const {
     isOpen,
     source,
@@ -1905,7 +1908,7 @@ export default function PersonalizationModal() {
             <button
               // Videos go through createFinalVideo, so the on-video layers from
               // Create › Overlays end up in the file (not only in the preview).
-              onClick={isAnonymous ? signInToCreate : outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void ctx.createFinalVideo({ approveNow: true }) }}
+              onClick={isAnonymous ? signInToCreate : outputType === 'prompt' ? handlePersonalize : outputType === 'image' || !isVideo ? generate : () => { void qaGate.request(() => ctx.createFinalVideo({ approveNow: true })) }}
               disabled={(isAnonymous ? !(clientForm.businessName || clientForm.name) : !((clientForm.businessName || clientForm.name) && (outputType === 'prompt' || mode || creationMethod === 'browser'))) || Boolean(blockingRequirement) || personalizationInProgress}
               title={blockingRequirement ? blockingRequirement.message : undefined}
               className="rounded-[10px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
@@ -1921,6 +1924,7 @@ export default function PersonalizationModal() {
             >
               {isAnonymous ? '✦ Sign in to create' : generateLabel}
             </button>
+            {qaGate.dialog}
           </footer>
         )}
       </div>
