@@ -6,6 +6,7 @@
 
 'use client'
 
+import { runSpeechQa, type QaCheck } from './localAI/qa/speechQa'
 import { retargetFocusTrack } from './preview/focusTrack'
 import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrack, type AudioTrackKind } from './preview/audioMix'
@@ -140,6 +141,7 @@ import {
   reflowLayersForAspect,
   addImageLayer as addImageLayerToSettings,
   removeImageLayer as removeImageLayerFromSettings,
+  totalDurationInFrames,
 } from './preview/presets'
 import { addDesignWithRules, moveDesignLayer, removeDesignKeepingLayout } from './preview/designAddons'
 import {
@@ -1193,7 +1195,9 @@ export type DemoPersonalizeContextValue = {
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
    /** Resolves false (and adds nothing) when the video already has the most audio tracks it can hold. */
-   addAudioTrack: (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume'>>) => Promise<boolean>
+   /** Checks of the last exported video, or null before one is exported. */
+  exportQa: QaCheck[] | null
+  addAudioTrack: (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume'>>) => Promise<boolean>
    removeAudioTrack: (id: string) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
@@ -1621,6 +1625,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // Modal
   const [isOpen, setIsOpen] = useState(false)
   const [source, setSource] = useState<PersonalizationSource | null>(null)
+  /** What the last finished video really contains, read back after rendering (streams, codecs, length). */
+  const [exportQa, setExportQa] = useState<QaCheck[] | null>(null)
   const [sourceTypeLabel, setSourceTypeLabel] = useState<string | undefined>(undefined)
   // Which discovery backend this session may call. Seeded from the mount prop
   // (or the ?demo=1 landing flag) and re-set by the caller of openPersonalize;
@@ -5989,6 +5995,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           if (exported.ok) {
             // e.g. no audio codec this browser can encode: the video is silent.
             exportWarning = exported.warning || null
+            // Read the finished file back: a video that renders but has no audio or video stream, or the wrong length, is reported here.
+            const exportChecks = runSpeechQa({
+              script: '',
+              probe: exported.probe ?? { hasVideo: false, hasAudio: false, durationSec: 0 },
+              planSec: totalDurationInFrames(built.settings) / Math.max(1, built.settings?.fps ?? 30),
+            }).filter((c) => c.status === 'fail' || c.status === 'warn')
+            const audioWanted = Boolean(soundExpected || (built.settings?.audioTracks ?? []).length)
+            const problems = exportChecks.filter((c) => audioWanted || c.id !== 'audioStream').map((c) => c.detail)
+            if (problems.length) exportWarning = [exportWarning, `Checked the finished video: ${problems.join(' ')}`].filter(Boolean).join(' ')
+            setExportQa(runSpeechQa({ script: '', probe: exported.probe ?? undefined, planSec: totalDurationInFrames(built.settings) / Math.max(1, built.settings?.fps ?? 30) }).filter((c) => c.id !== 'tokens'))
             const fileName = `personalized-${Date.now().toString(36)}.${exported.extension}`
             downloadWebExportBlob(exported.blob, fileName)
             // The previous layered video (if any) is no longer shown.
@@ -7453,6 +7469,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      apiKey,
      setPreviewAudio,
      addAudioTrack,
+     exportQa,
      removeAudioTrack,
      addLibraryAnimation,
      removeLibraryAnimation,

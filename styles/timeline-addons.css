@@ -1727,3 +1727,17 @@
 /* colour scheme tiles (a hue each) */
 .addon-scheme__swatch { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 2px solid rgba(255,255,255,.35); flex: 0 0 auto; }
 .addon-scheme.active { border-color: var(--cyan, #22d3ee); background: rgba(34, 211, 238, 0.1); }
+
+/* Smart Speech quality check */
+.speech-modal__qa { margin: 8px 0; padding: 8px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; font-size: 12px; }
+.speech-modal__qa h4 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+.speech-modal__qa h4 small { font-weight: 400; opacity: .7; margin-left: 6px; }
+.speech-modal__qa ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.speech-modal__qa li { display: flex; gap: 6px; line-height: 1.35; }
+.speech-modal__qa li b { flex: none; width: 16px; text-align: center; }
+.speech-modal__qa li em { opacity: .75; font-style: normal; display: block; }
+.speech-modal__qa .is-fail b { color: #ff6b6b; }
+.speech-modal__qa .is-warn b { color: #ffb84d; }
+.speech-modal__qa .is-review b { color: #6bb7ff; }
+.speech-modal__qa .is-pass b { color: #5fd38d; }
+.speech-modal__qa .is-not-checked { opacity: .7; }

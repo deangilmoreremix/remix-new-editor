@@ -53,7 +53,8 @@ export function useSpokenLine() {
         const fps = ps.fps > 0 ? ps.fps : 30
         const total = ps.durationInFrames / fps
         const start = Math.min(total - 0.5, (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0))
-        return { startSec: Math.max(0, start), availableSec: Math.max(0.5, total - Math.max(0, start)), canTrim: true, canExtend: true }
+        const otherWindows = (ps.audioTracks ?? []).filter((t) => t.kind === 'voiceover' && t.length !== undefined).map((t) => ({ startSec: t.start, endSec: t.start + (t.length ?? 0) }))
+        return { startSec: Math.max(0, start), availableSec: Math.max(0.5, total - Math.max(0, start)), canTrim: true, canExtend: true, videoSec: total, otherWindows }
       },
       // Word timing needs a speech recogniser. It is only downloaded after a yes.
       confirmTimingDownload: ({ sizeMB }: { sizeMB: number }) => !!globalThis.confirm?.(`To time the words exactly (so captions and on-screen text appear as they are spoken), a speech recogniser of about ${sizeMB} MB is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),

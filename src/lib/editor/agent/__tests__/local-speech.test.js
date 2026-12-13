@@ -220,6 +220,45 @@ describe('Smart Speech fits the line into the room the host has', () => {
 });
 
 
+describe('Smart Speech quality check in the window', () => {
+  const wait = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); };
+  const open = (decodeAudio, added, text = 'Hi {{firstName}}, welcome') => {
+    const m = openSmartSpeechModal({
+      storage: memory(), hasKey: () => false, decodeAudio,
+      resolveTokens: (t) => t.replace(/\{\{firstName\}\}/g, 'Sarah'),
+      tokens: [['firstName', 'First name']],
+      generate: async () => ({ url: 'blob:q', duration: 2 }),
+      add: (c) => added.push(c),
+    });
+    m.el.querySelector('[data-provider="multi"]').click();
+    const ta = m.el.querySelector('[data-k="text"]'); ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    return m;
+  };
+  it('checks the real audio on Preview and lists what is wrong', async () => {
+    const m = open(async () => ({ samples: new Float32Array(16000), sampleRate: 16000 }), []);
+    const fb = m.el.querySelector('[data-k="fallback"]'); fb.value = 'Hi there'; fb.dispatchEvent(new Event('input', { bubbles: true }));
+    m.el.querySelector('[data-act="preview"]').click();
+    await wait(() => m.el.querySelector('[data-qa]'));
+    const qa = m.el.querySelector('[data-qa]'); if (!qa) throw new Error('no qa: ' + m.el.querySelector('.speech-modal__errors')?.textContent);
+    expect(qa.querySelector('[data-qa-id="silent"]')?.className).toMatch(/is-fail/);
+    expect(qa.querySelector('[data-qa-id="say-firstName"]')?.textContent).toMatch(/Sarah/);
+  });
+  it('holds a line with a failed check until Add is pressed again, and adds good audio straight away', async () => {
+    const bad = []; const m = open(async () => ({ samples: new Float32Array(16000), sampleRate: 16000 }), bad, 'Hi Sarah, welcome');
+    m.el.querySelector('[data-act="add"]').click();
+    await wait(() => /quality check found/i.test(m.el.querySelector('.speech-modal__errors')?.textContent || ''));
+    expect(bad).toHaveLength(0);
+    m.el.querySelector('[data-act="add"]').click();
+    await wait(() => bad.length);
+    expect(bad).toHaveLength(1);
+    const good = []; const g = open(async () => ({ samples: Float32Array.from({ length: 16000 }, (_, i) => 0.3 * Math.sin(i / 9)), sampleRate: 16000 }), good, 'Hi Sarah, welcome');
+    g.el.querySelector('[data-act="add"]').click();
+    await wait(() => good.length);
+    expect(good).toHaveLength(1);
+  });
+});
+
+
 describe('Smart Speech translate button', () => {
   const wait = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); };
   it('translates the line on this device, keeps tokens, switches the language, and can be undone', async () => {

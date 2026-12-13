@@ -14,6 +14,7 @@
  */
 import { buildTtsTiming } from './speechTiming.js';
 import { planSpeechFit, shiftTiming } from './speechFit.js';
+import { qaForLine } from './speechQaRun.js';
 import { translateLine, detectLanguage } from './speechTranslate.js';
 import {
   SPEECH_PROVIDERS, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
@@ -56,7 +57,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const storage = services.storage ?? globalThis.localStorage;
   const startProvider = ['local', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
-  const ui = { xlang: 'es', undo: null, translating: false, allowExtend: 0, fitAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
+  const ui = { xlang: 'es', undo: null, translating: false, allowExtend: 0, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
   const player = typeof Audio !== 'undefined' ? new Audio() : null;
@@ -113,6 +114,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <textarea data-k="fallback" rows="2" placeholder="Hi there, thanks for watching!">${esc(d.fallback)}</textarea></label>
             <p class="speech-modal__note">Used when a viewer’s details aren’t known. In the editor you hear the line for the selected contact; on a shared link viewers hear this fallback.</p>` : ''}
           <ul class="speech-modal__errors" role="alert">${ui.busy ? '<li class="is-busy">Generating voice…</li>' : ui.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+          ${qaHtml()}
           ${services.getTarget?.()?.canExtend ? `<label class="speech-modal__field"><span>If the line is longer than the video</span>
             <select data-k="allowExtend">${[[0, 'Speed it up a little, never extend the video'], [2, 'Allow the video to run up to 2 s longer'], [5, 'Allow the video to run up to 5 s longer'], [10, 'Allow the video to run up to 10 s longer']].map(([v, t]) => `<option value="${v}"${Number(ui.allowExtend) === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
           ${keyMissing() ? `<p class="speech-modal__key">Add your ${KEY_NAME[d.provider]} key in <strong>Settings → API keys</strong> to use ${PROVIDER_LABEL[d.provider]} voices.</p>` : ''}
@@ -231,6 +233,33 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </li>`;
         }).join('')}</ul>` : `<p class="speech-modal__empty">${ui.libTab === 'personalized' ? 'No personalized lines yet. Add a {{token}} to a line in Create.' : 'No speech lines yet. Create one and add it to the timeline.'}</p>`}
       </div>`;
+  }
+
+
+  const QA_ICON = { pass: '✓', warn: '!', fail: '✕', review: '?', 'not-checked': '–' };
+  function qaHtml() {
+    const qa = ui.qa;
+    if (!qa) return '';
+    const shown = qa.checks.filter((c) => c.status !== 'pass');
+    const s = qa.summary;
+    return `<section class="speech-modal__qa" aria-label="Quality check" data-qa>
+      <h4>Quality check <small>${s.pass} passed${s.fail ? `, ${s.fail} to fix` : ''}${s.warn ? `, ${s.warn} to look at` : ''}${s.review ? `, ${s.review} to listen to` : ''}</small></h4>
+      <ul>${shown.map((c) => `<li class="is-${esc(c.status)}" data-qa-id="${esc(c.id)}"><b aria-hidden="true">${QA_ICON[c.status]}</b> <span><strong>${esc(c.label)}.</strong> ${esc(c.detail)}${c.fix ? ` <em>${esc(c.fix)}</em>` : ''}</span></li>`).join('') || '<li class="is-pass"><b aria-hidden="true">✓</b> <span>Every check passed.</span></li>'}</ul>
+    </section>`;
+  }
+  /** The words this line must say for this recipient: each {{token}} in the text, as resolved. */
+  function expectedWords() {
+    const out = {};
+    for (const m of String(d.text).matchAll(/\{\{\s*([^}\s]+)\s*\}\}/g)) {
+      const v = services.resolveTokens?.(`{{${m[1]}}}`);
+      if (v && !/\{\{/.test(v)) out[m[1]] = v;
+    }
+    return out;
+  }
+  async function runQa({ url, script, timing, fit }) {
+    try {
+      ui.qa = await qaForLine({ url, script, timing, fit, decodeAudio: services.decodeAudio, target: services.getTarget?.() ?? null, expected: expectedWords() });
+    } catch { ui.qa = null; }
   }
 
   function draw() {
@@ -437,7 +466,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       if (!audio || closed) return; // closed mid-generation: don't touch the timeline
       if (act === 'preview') {
         const el = backdrop.querySelector('.speech-modal__audio');
-        if (el) { el.hidden = false; el.src = audio.url; el.play?.().catch(() => {}); }
+        if (el) { el.hidden = false; el.src = audio.url; Promise.resolve(el.play?.()).catch(() => {}); }
+        await runQa({ url: audio.url, script: previewLine(d, services.resolveTokens), timing: null });
+        if (!closed) draw();
       } else {
         const tts = ttsMeta(d);
         const label = tts.personalized ? tts.fallback : tts.text;
@@ -474,6 +505,14 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           }
         }
         if (fit?.trimStartSec) timing = shiftTiming(timing, fit.trimStartSec);
+        await runQa({ url: place.url, script: tts.personalized ? String(d.fallback).trim() : tts.text, timing, fit });
+        if (closed) return;
+        if (ui.qa?.summary.fail && ui.qaAckKey !== last.key) {
+          ui.qaAckKey = last.key;
+          ui.errors = ['The quality check found something to fix (below). Fix it, or press Add again to add the line anyway.'];
+          draw();
+          return;
+        }
         if (timing) tts.timing = timing;
         if (fit) tts.fit = { rate: fit.rate, extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
         services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, tts, fit, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });

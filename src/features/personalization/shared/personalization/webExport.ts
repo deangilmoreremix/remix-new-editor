@@ -18,6 +18,7 @@
  * runtime and never pull the package into a bundle.
  */
 
+import { probeExport } from './localAI/qa/probeExport'
 import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import type {
@@ -86,6 +87,8 @@ export interface WebExportSuccess {
   extension: string
   /** Non-fatal notes, e.g. audio dropped because no audio codec is encodable. */
   warning: string | null
+  /** What the finished file really contains (streams, codecs, lengths), read back after rendering; null when it could not be read. */
+  probe?: import('./localAI/qa/speechQa').ProbeResult | null
 }
 
 export interface WebExportFailure {
@@ -520,7 +523,7 @@ export async function exportPersonalizedVideo(
       if (!second.ok) {
         return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
       }
-      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning, probe: await probeExport(second.blob) }
     }
     return {
       ok: true,
@@ -528,6 +531,7 @@ export async function exportPersonalizedVideo(
       mimeType: WEB_RENDER_MIME_TYPE[plan.profile.container],
       extension: WEB_RENDER_EXTENSION[plan.profile.container],
       warning: plan.warning,
+      probe: await probeExport(blob),
     }
   } catch (error) {
     if (controller.signal.aborted) {

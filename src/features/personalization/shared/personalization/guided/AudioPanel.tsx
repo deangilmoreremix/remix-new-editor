@@ -5,6 +5,7 @@ import { Tip } from './editor/Tip'
 import { loadWaveform, type WaveformData } from './editor/waveform'
 import { AUDIO_ACCEPT_ATTRIBUTE, validateAudioFile } from './audioTrack'
 import { SoundEffectsPicker } from './SoundEffectsPicker'
+import { SpeechQaPanel } from './SpeechQaPanel'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
 import { MAX_AUDIO_TRACKS, SOLO_VIDEO, type AudioTrack, type AudioTrackKind, type DuckingSettings } from '../preview/audioMix'
 
@@ -123,6 +124,7 @@ export function AudioPanel(): React.JSX.Element {
             ))}
             <input ref={fileRef} type="file" hidden data-testid="audio-file" accept={AUDIO_ACCEPT_ATTRIBUTE} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
           </div>
+          <SpeechQaPanel />
           {tracks.some((t) => t.kind === 'voiceover') && tracks.some((t) => t.kind === 'music') && (() => {
             const duck = previewSettings.ducking
             const on = !!duck?.enabled

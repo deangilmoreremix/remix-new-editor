@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { newAudioTrack, type AudioTrack } from '../../preview/audioMix'
 
-const state: { settings: Record<string, unknown> } = { settings: {} }
+const state: { settings: Record<string, unknown>; exportQa?: unknown } = { settings: {} }
 const updatePreviewComposition = vi.fn()
 const addAudioTrack = vi.fn()
 const removeAudioTrack = vi.fn()
 vi.mock('../../DemoPersonalizeProvider', () => ({
-  useDemoPersonalize: () => ({ previewSettings: state.settings, updatePreviewComposition, addAudioTrack, removeAudioTrack }),
+  useDemoPersonalize: () => ({ previewSettings: state.settings, updatePreviewComposition, addAudioTrack, removeAudioTrack, exportQa: state.exportQa }),
 }))
 vi.mock('../editor/waveform', () => ({ loadWaveform: async () => ({ peaks: [0.2, 0.8, 0.5], durationSec: 4 }) }))
 
@@ -114,5 +114,29 @@ describe('AudioPanel', () => {
     open({ audioTracks: [track({ start: 1.5 })] })
     const bar = await screen.findByTestId('audio-wave-bar')
     expect(bar.style.left).toBe('30%') // 1.5 s of a 5 s video
+  })
+})
+
+describe('Speech quality check in the audio panel', () => {
+  const speech = (p: Record<string, unknown> = {}) => ({ language: 'en', script: 'Hi Sarah', source: 'transcribed', verified: true, confidence: 0.8, words: [{ word: 'Hi', startSec: 0.1, endSec: 0.4 }, { word: 'Sarah', startSec: 0.5, endSec: 1 }], ...p })
+  it('does not appear when there is no speech and no export', () => {
+    open({ audioTracks: [track()] })
+    expect(screen.queryByTestId('speech-qa')).toBeNull()
+  })
+  it('lists real findings for the project and recalculates when it changes', () => {
+    state.exportQa = undefined
+    open({ audioTracks: [track({ id: 'v', kind: 'voiceover', start: 4.5, speech: speech({ source: 'estimated', verified: false, confidence: 0.4 }) })] })
+    expect(screen.getByTestId('speech-qa-timing').getAttribute('data-status')).toBe('review')
+    expect(screen.getByTestId('speech-qa-overflow').getAttribute('data-status')).toBe('fail')
+    cleanup()
+    open({ audioTracks: [track({ id: 'v', kind: 'voiceover', start: 0, speech: speech() })] })
+    expect(screen.queryByTestId('speech-qa-timing')).toBeNull()
+    expect(screen.getByTestId('speech-qa-summary').textContent).toMatch(/passed/)
+  })
+  it('shows what the exported file really contains', () => {
+    state.exportQa = [{ id: 'audioStream', label: 'Audio stream present', status: 'fail', detail: 'The file has no audio track.', fix: 'Export again.' }]
+    open({ audioTracks: [track({ id: 'v', kind: 'voiceover', start: 0, speech: speech() })] })
+    expect(screen.getByTestId('speech-qa-audioStream').textContent).toMatch(/no audio track/)
+    state.exportQa = undefined
   })
 })
