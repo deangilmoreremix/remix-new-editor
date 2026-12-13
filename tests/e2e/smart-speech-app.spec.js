@@ -19,7 +19,10 @@ const LINE = process.env.SPEECH_LINE || 'Hi Sarah, welcome to Acme Dental. Sched
 const VARIANT = process.env.SS_VARIANT || '';
 const RENDER_MIN = Number(process.env.SS_RENDER_MIN || 20);
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'test-results/smart-speech-app-evidence');
-const PAID = /api\.openai\.com|api\.minimax|minimax\.io|minimaxi|\/api\/agent-audio|elevenlabs|api\.muapi|muapi\.ai|\/api\/api\/v1\/|openai-enhance|\/api\/v1\/upload_file|personalization\/(image-edit|image-smart-edit|image-analyze|recast)/i;
+// A paid inference call: a provider API host, or one of the app's own /api/ inference routes. The app's source modules
+// (/src/..., which happen to be named recast/image-editor) and static images on cdn.muapi.ai are not inference calls.
+const PAID = /api\.openai\.com|api\.minimax|minimax\.io|minimaxi|elevenlabs|api\.muapi\.ai|\/api\/agent-audio|\/api\/api\/v1\/|\/api\/v1\/upload_file|\/api\/personalization\/(image-edit|image-smart-edit|image-analyze|recast)|openai-enhance/i;
+const isInference = (url) => { try { const u = new URL(url); return !/^\/(src|node_modules)\//.test(u.pathname) && PAID.test(url); } catch { return false; } };
 
 test.setTimeout(35 * 60 * 1000);
 
@@ -37,7 +40,7 @@ test(`Smart Speech (${PROVIDER}) in the real Personalization Modal renders an MP
   });
   const seen = new Set();
   const paid = [];
-  context.on('request', (r) => { try { seen.add(new URL(r.url()).host); } catch { /* ignore */ } if (PAID.test(r.url())) paid.push(r.url()); });
+  context.on('request', (r) => { try { seen.add(new URL(r.url()).host); } catch { /* ignore */ } if (isInference(r.url())) paid.push(r.url()); });
   const page = await context.newPage();
   page.on('dialog', (d) => d.accept()); // the one-time model download confirmations (size shown first)
   page.on('pageerror', (e) => note('pageerror', String(e).slice(0, 160)));
