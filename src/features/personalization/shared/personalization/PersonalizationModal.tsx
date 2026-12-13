@@ -2339,10 +2339,13 @@ function ConfigurationView(props: any) {
     setDiscoveryCategories,
     discoveryMaxPages,
     setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
     setDiscoveryDepth,
     discoveryPagesCrawled,
     discoveredProfile,
     applyProfileFact,
+    editProfileFact,
     savedProfile,
     updateClient,
     refreshClients,
@@ -3927,7 +3930,7 @@ function ConfigurationView(props: any) {
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
               {access !== 'anonymous' && (
-                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} maxAssets={discoveryMaxAssets} onMaxAssetsChange={setDiscoveryMaxAssets} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               <button data-help="find business assets"
                 type="button"
@@ -3965,7 +3968,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} onEdit={editProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel

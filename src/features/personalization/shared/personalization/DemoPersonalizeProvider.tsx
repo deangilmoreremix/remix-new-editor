@@ -158,7 +158,8 @@ import { RECAST_MODEL, clampRecastDuration, loadRecastVideos, recastOwnerKey, sa
 import { useRecastJob } from './recast/useRecastJob'
 import { registerGeneratedVideo } from './supabaseGeneratedVideos'
 import { resolveContentSelection, scopeOfSelection } from './discoveryContent'
-import { clampPageLimit } from './DiscoveryDepthControl'
+import { clampAssetLimit, clampPageLimit } from './DiscoveryDepthControl'
+import { applyProfileEdits, profileEditKey, upsertEdit, type ProfileEdit } from './profileEdits'
 import {
   autoFilledKeysOf,
   businessContentFromResearch,
@@ -954,10 +955,14 @@ export type DemoPersonalizeContextValue = {
   /** Advanced mode: the most pages a Deep or Complete crawl may read. Null = the depth's default. */
   discoveryMaxPages: number | null
   setDiscoveryMaxPages: (n: number | null) => void
+  discoveryMaxAssets: number | null
+  setDiscoveryMaxAssets: (n: number | null) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
   /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
   discoveredProfile: BeamBusinessProfile | null
+  /** Correct one found fact by hand; the correction survives a refresh of the same website and is saved with the business. */
+  editProfileFact: (edit: ProfileEdit) => void
   /** Apply ONE reviewed fact to the client form (explicit user action; may replace that field). */
   applyProfileFact: (item: ApplicableFact) => void
   /** The profile saved on the selected client (item 24), if any. */
@@ -1804,10 +1809,22 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
   const [discoveryCategories, setDiscoveryCategories] = useState<string[]>([])
   const [discoveryMaxPages, setDiscoveryMaxPages] = useState<number | null>(null)
+  const [discoveryMaxAssets, setDiscoveryMaxAssets] = useState<number | null>(null)
   /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
   const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
-  const [discoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
+  const [rawDiscoveredProfile, setDiscoveredProfile] = useState<BeamBusinessProfile | null>(null)
+  /** Corrections the customer made by hand to found facts. Tied to one website, applied over every fresh crawl of it. */
+  const [profileEditState, setProfileEditState] = useState<{ key: string; list: ProfileEdit[] }>({ key: '', list: [] })
+  const discoveredProfile = useMemo(() => {
+    const key = profileEditKey(rawDiscoveredProfile)
+    return key && profileEditState.key === key ? applyProfileEdits(rawDiscoveredProfile, profileEditState.list) : rawDiscoveredProfile
+  }, [rawDiscoveredProfile, profileEditState])
+  const editProfileFact = useCallback((edit: ProfileEdit) => {
+    const key = profileEditKey(rawDiscoveredProfile)
+    if (!key) return
+    setProfileEditState((prev) => ({ key, list: upsertEdit(prev.key === key ? prev.list : [], edit) }))
+  }, [rawDiscoveredProfile])
   // The profile object last put on screen from a saved business (not from a new discovery).
   const restoredProfileRef = useRef<BeamBusinessProfile | null>(null)
   /** What the run that produced `discoveredProfile` was asked to read, so a filtered run is saved as filtered. */
@@ -5335,7 +5352,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}) } : {}) }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}), ...(clampAssetLimit(discoveryMaxAssets) ? { maxAssets: clampAssetLimit(discoveryMaxAssets) } : {}) } : {}) }),
         credentials: 'same-origin',
       })
 
@@ -5504,7 +5521,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages])
+  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages, discoveryMaxAssets])
 
 
   /**
@@ -7312,8 +7329,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setDiscoveryCategories,
     discoveryMaxPages,
     setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
     discoveryPagesCrawled,
     discoveredProfile,
+    editProfileFact,
     applyProfileFact,
     savedProfile: clients.find((c) => c.id === selectedClientId)?.savedProfile ?? null,
     visionStatus,

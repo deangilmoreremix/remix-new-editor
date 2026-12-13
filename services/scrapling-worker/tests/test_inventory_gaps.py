@@ -96,3 +96,39 @@ def test_videos_are_not_attributed_on_the_homepage_or_on_a_page_with_several_ite
     assert home.video_urls == []
     two = extract_business_profile({URL: "<html></html>", ITEM_URL: page([{"@type": "Product", "name": "A"}, {"@type": "Product", "name": "B"}], VIDEO)}, URL).products
     assert [p.video_urls for p in two] == [[], []]
+
+
+# --- people the business publishes -----------------------------------------------------------------------------------------------
+
+TEAM = "https://shop.example/our-team"
+
+
+def test_json_ld_person_and_founder_are_listed_with_their_role():
+    ld = [{"@type": "Person", "name": "Maria Lopez", "jobTitle": "Head Chef", "image": "/m.jpg"},
+          {"@type": "LocalBusiness", "name": "Acme", "founder": {"@type": "Person", "name": "John Smith"}}]
+    p = extract_business_profile({URL: page(ld)}, URL)
+    got = {x.name: (x.role, x.image_url, x.method) for x in p.people}
+    assert got["Maria Lopez"] == ("Head Chef", "https://shop.example/m.jpg", "json-ld")
+    assert got["John Smith"] == ("Founder", None, "json-ld")
+
+
+def test_team_cards_on_a_team_page_give_name_role_and_photo():
+    html = page(body='<div class="team"><div class="member"><img src="/a.jpg"><h3>Ana Torres</h3><p class="title">Lead Plumber</p></div>'
+                     '<div class="member"><img src="/b.jpg"><h3>Ben Cole</h3><span class="role">Apprentice</span></div></div>')
+    p = extract_business_profile({URL: "<html></html>", TEAM: html}, URL)
+    assert [(x.name, x.role) for x in p.people] == [("Ana Torres", "Lead Plumber"), ("Ben Cole", "Apprentice")]
+    assert p.people[0].image_url == "https://shop.example/a.jpg" and p.people[0].method == "page-markup"
+
+
+def test_cards_are_read_only_on_team_like_pages_and_only_person_shaped_names_count():
+    card = '<div class="member"><img src="/a.jpg"><h3>Ana Torres</h3><p class="title">Lead</p></div><div class="member"><h3>Our Services</h3><p>Plumbing</p></div>'
+    other = extract_business_profile({URL: "<html></html>", "https://shop.example/blog/x": page(body=card)}, URL)
+    assert other.people == []
+    team = extract_business_profile({URL: "<html></html>", TEAM: page(body=card)}, URL)
+    assert [x.name for x in team.people] == ["Ana Torres"]  # "Our Services" has no person-shaped name
+
+
+def test_people_follow_the_info_section():
+    ld = {"@type": "Person", "name": "Maria Lopez", "jobTitle": "Head Chef"}
+    p = extract_business_profile({URL: page(ld)}, URL)
+    assert restrict_profile(p, {"info"}).people and restrict_profile(p, {"contact"}).people == []

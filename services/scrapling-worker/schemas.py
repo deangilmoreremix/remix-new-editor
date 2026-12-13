@@ -245,6 +245,17 @@ class HistoryFact(BaseModel):
     confidence: float
 
 
+class PersonFact(BaseModel):
+    """A person the business itself publishes (owner, founder, team member): name and role as the page words them, and their photo
+    when the same card shows one. Never used on a video without the person's consent; the editor only ever lists them."""
+    name: str
+    role: Optional[str] = None
+    image_url: Optional[str] = None
+    source_url: str
+    method: str  # json-ld | page-markup
+    confidence: float
+
+
 class BusinessProfile(BaseModel):
     name: Optional[str] = None
     category: Optional[str] = None
@@ -256,6 +267,7 @@ class BusinessProfile(BaseModel):
     social_profiles: dict[str, str] = Field(default_factory=dict)
     opening_hours: list[BusinessHours] = Field(default_factory=list)
     history: list[HistoryFact] = Field(default_factory=list)
+    people: list[PersonFact] = Field(default_factory=list)
     products: list[ProductCatalogItem] = Field(default_factory=list)
     services: list[ServiceCatalogItem] = Field(default_factory=list)
     testimonials: list[Testimonial] = Field(default_factory=list)

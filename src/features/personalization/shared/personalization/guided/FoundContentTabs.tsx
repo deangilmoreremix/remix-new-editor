@@ -12,6 +12,8 @@ import { applicableInfo, type InfoChoice } from '../businessOverview'
 import { describeProfileHours, fontLook, isExpired, type ApplicableFact, type BeamBusinessProfile } from '../beamProfileContent'
 import { isSeasonalOffer, videoIdeas } from '../videoIdeas'
 import type { IdentityCheck } from '../businessIdentity'
+import { readBrandStyle } from '../brandStyle'
+import { originalOf, type EditKind, type ProfileEdit } from '../profileEdits'
 import { usePlanSelection } from '../planUiStore'
 import { COMPLETENESS_LABEL, evaluateCompleteness } from '../discoveryCompleteness'
 import { exportFileName, profileToCsv, profileToJson } from '../profileExport'
@@ -41,6 +43,8 @@ interface Props {
   initialTab?: FoundTabId
   /** Whether the website is the business that was picked (searched record vs what the site states). */
   identity?: IdentityCheck | null
+  /** Lets the customer correct a found fact by hand; the correction wins over the website's wording. */
+  onEdit?: (edit: ProfileEdit) => void
 }
 
 const swatch = (hex: string) => (
@@ -55,7 +59,7 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function FoundContentTabs({ identity, profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
+export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount, onApply, client, onApplyClient, assets, saved, discovering, photosTabAlways, initialTab }: Props) {
   const [picked, setPicked] = usePlanSelection()
   const [used, setUsed] = useState<Set<string>>(new Set())
   const [showExpired, setShowExpired] = useState(false)
@@ -67,6 +71,7 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
   const hours = describeProfileHours(profile?.opening_hours)
   const brand = profile?.brand ?? null
   const palette = [brand?.primary_color, brand?.accent_color, ...(brand?.palette ?? []), brand?.background_color].filter(isHex)
+  const styleReading = useMemo(() => readBrandStyle(profile), [profile])
   const colorsUnique = palette.filter((c, i) => palette.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i)
 
   const counts: Record<FoundTabId, number> = {
@@ -75,7 +80,7 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
       ? (profile.products ?? []).length + (profile.services ?? []).length + (profile.offers ?? []).length + (profile.selling_points ?? []).length + (profile.ctas ?? []).length
       : 0,
     brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
-    contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.about_text ? 1 : 0) : 0,
+    contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.people ?? []).length + (profile.history ?? []).length + (profile.about_text ? 1 : 0) : 0,
     reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
   }
   const tabs = (Object.keys(LABEL) as FoundTabId[]).filter((id) => counts[id] > 0 || (id === 'photos' && photosTabAlways))
@@ -92,6 +97,10 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
   const use = (key: string, label: string, item: ApplicableFact) => ({
     label: 'Use', doneLabel: 'Used', done: used.has(key), ariaLabel: `Use: ${label}`, onClick: () => useFact(key, item),
   })
+  /** The inline "Edit" for one row, when the step lets the customer correct facts. `row` carries the website's wording if it was edited before. */
+  const editFor = (kind: EditKind, row: { edited?: boolean; edited_from?: string }, text: string, label: string) => (onEdit && text
+    ? { value: text, label, edited: Boolean(row.edited), onSave: (v: string) => onEdit({ kind, original: originalOf(row, text), value: v }) }
+    : undefined)
   const feature = (kind: 'products' | 'services', name: string) => {
     const cur = picked[kind]
     setPicked({ ...picked, [kind]: cur.includes(name) ? cur.filter((n) => n !== name) : [...cur, name] })
@@ -144,7 +153,7 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
             {(profile.products ?? []).length > 0 && (
               <FoundGroup title="Products" count={(profile.products ?? []).length}>
                 {(profile.products ?? []).slice(0, 12).map((p, i) => (
-                  <FoundRow key={`p${i}`} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3), ...(p.benefits ?? []).slice(0, 3), (p.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
+                  <FoundRow key={`p${i}`} edit={editFor('product', p, p.name ?? '', 'product name')} value={`${p.name}${p.price ? ` — ${p.price}` : ''}`} note={[p.price ? 'price as published' : '', ...(p.features ?? []).slice(0, 3), ...(p.benefits ?? []).slice(0, 3), (p.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={p.source_url}
                     actions={[featureAction('products', (p.name ?? '').trim()), use(`p${i}`, p.name ?? 'product', { kind: 'product', fact: p })]} />
                 ))}
               </FoundGroup>
@@ -152,7 +161,7 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
             {(profile.services ?? []).length > 0 && (
               <FoundGroup title="Services" count={(profile.services ?? []).length}>
                 {(profile.services ?? []).slice(0, 12).map((s, i) => (
-                  <FoundRow key={`s${i}`} value={s.name ?? ''} note={[...(s.benefits ?? []).slice(0, 3), (s.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={s.source_url}
+                  <FoundRow key={`s${i}`} edit={editFor('service', s, s.name ?? '', 'service name')} value={s.name ?? ''} note={[...(s.benefits ?? []).slice(0, 3), (s.video_urls ?? []).length ? 'demo video on its page' : ''].filter(Boolean).join(' · ') || undefined} sourceUrl={s.source_url}
                     actions={[featureAction('services', (s.name ?? '').trim()), use(`s${i}`, s.name ?? 'service', { kind: 'product', fact: s })]} />
                 ))}
               </FoundGroup>
@@ -160,7 +169,7 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
             {(profile.offers ?? []).length > 0 && (
               <FoundGroup title="Offers" count={offers.length}>
                 {offers.slice(0, 8).map((o, i) => (
-                  <FoundRow key={`o${i}`} value={o.text} sourceUrl={o.source_url}
+                  <FoundRow key={`o${i}`} edit={editFor('offer', o, o.text, 'offer')} value={o.text} sourceUrl={o.source_url}
                     note={`${o.season ? `${o.season}; ` : isSeasonalOffer(o.text) ? 'seasonal; ' : ''}${o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'}`}
                     actions={[use(`o${i}`, o.text, { kind: 'offer', fact: o })]} />
                 ))}
@@ -176,14 +185,14 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
             {(profile.selling_points ?? []).length > 0 && (
               <FoundGroup title="Why choose them" count={(profile.selling_points ?? []).length}>
                 {(profile.selling_points ?? []).slice(0, 8).map((w, i) => (
-                  <FoundRow key={`w${i}`} value={w.text} note={`${w.kind}; stated by the business`} sourceUrl={w.source_url} actions={[use(`w${i}`, w.text, { kind: 'selling_point', fact: w })]} />
+                  <FoundRow key={`w${i}`} edit={editFor('selling_point', w, w.text, 'selling point')} value={w.text} note={`${w.kind}; stated by the business`} sourceUrl={w.source_url} actions={[use(`w${i}`, w.text, { kind: 'selling_point', fact: w })]} />
                 ))}
               </FoundGroup>
             )}
             {(profile.ctas ?? []).length > 0 && (
               <FoundGroup title="Calls to action" count={(profile.ctas ?? []).length}>
                 {(profile.ctas ?? []).slice(0, 8).map((c, i) => (
-                  <FoundRow key={`c${i}`} value={`${c.text} → ${displayHost(c.url)}`} note={c.intent} sourceUrl={c.source_url} actions={[use(`c${i}`, c.text, { kind: 'cta', fact: c })]} />
+                  <FoundRow key={`c${i}`} edit={editFor('cta', c, c.text, 'call to action')} value={`${c.text} → ${displayHost(c.url)}`} note={c.intent} sourceUrl={c.source_url} actions={[use(`c${i}`, c.text, { kind: 'cta', fact: c })]} />
                 ))}
               </FoundGroup>
             )}
@@ -208,9 +217,16 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
             )}
             {(brand.headline || brand.slogan || brand.messaging) && (
               <FoundGroup title="Wording">
-                {brand.headline && <FoundRow value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} />}
-                {brand.slogan && <FoundRow value={brand.slogan} note="slogan" sourceUrl={profile.about_source_url ?? undefined} actions={[use('slogan', brand.slogan, { kind: 'slogan', text: brand.slogan })]} />}
+                {brand.headline && <FoundRow edit={editFor('headline', {}, brand.headline, 'headline')} value={brand.headline} note="headline" sourceUrl={profile.about_source_url ?? undefined} />}
+                {brand.slogan && <FoundRow edit={editFor('slogan', {}, brand.slogan, 'slogan')} value={brand.slogan} note="slogan" sourceUrl={profile.about_source_url ?? undefined} actions={[use('slogan', brand.slogan, { kind: 'slogan', text: brand.slogan })]} />}
                 {brand.messaging && <FoundRow value={brand.messaging} note="how the site describes itself" sourceUrl={profile.about_source_url ?? undefined} />}
+              </FoundGroup>
+            )}
+            {styleReading && (
+              <FoundGroup title="Their look (our reading)">
+                <FoundRow value={styleReading.summary} note="read from their colours and fonts, not stated by the site" />
+                {styleReading.points.map((pt) => <FoundRow key={pt.label} value={`${pt.label}: ${pt.value}`} note={pt.because} />)}
+                {styleReading.suggestions.map((t) => <FoundRow key={t} value={t} note="suggestion; nothing is changed for you" />)}
               </FoundGroup>
             )}
             {brand.tone_of_voice && (
@@ -231,6 +247,18 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
                 ))}
               </FoundGroup>
             )}
+            {(profile.people ?? []).length > 0 && (
+              <FoundGroup title="People they publish" count={(profile.people ?? []).length}>
+                {(profile.people ?? []).slice(0, 12).map((p, i) => (
+                  <FoundRow key={`pe${i}`} value={p.name} note={[p.role, p.image_url ? 'photo on the page' : '', 'shown for reference; a person is only placed in a video with their consent'].filter(Boolean).join(' · ')} sourceUrl={p.source_url} />
+                ))}
+              </FoundGroup>
+            )}
+            {(profile.history ?? []).length > 0 && (
+              <FoundGroup title="Their story" count={(profile.history ?? []).length}>
+                {(profile.history ?? []).slice(0, 6).map((h, i) => <FoundRow key={`hi${i}`} value={h.text} note="their own words" sourceUrl={h.source_url} />)}
+              </FoundGroup>
+            )}
             {(profile.locations ?? []).length > 0 && (
               <FoundGroup title="Locations" count={(profile.locations ?? []).length}>
                 {(profile.locations ?? []).slice(0, 10).map((l, i) => (
@@ -247,7 +275,7 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
             )}
             {profile.about_text && profile.about_source_url && (
               <FoundGroup title="About">
-                <FoundRow value={profile.about_text} sourceUrl={profile.about_source_url} actions={[{ label: 'Use as description', doneLabel: 'Used as description', done: used.has('about'), ariaLabel: 'Use as description', onClick: () => useFact('about', { kind: 'about', text: profile.about_text ?? '' }) }]} />
+                <FoundRow edit={editFor('about', {}, profile.about_text ?? '', 'description')} value={profile.about_text} sourceUrl={profile.about_source_url} actions={[{ label: 'Use as description', doneLabel: 'Used as description', done: used.has('about'), ariaLabel: 'Use as description', onClick: () => useFact('about', { kind: 'about', text: profile.about_text ?? '' }) }]} />
               </FoundGroup>
             )}
           </>
@@ -273,7 +301,7 @@ export function FoundContentTabs({ identity, profile, photos, photoCount, onAppl
             {(profile.faqs ?? []).length > 0 && (
               <FoundGroup title="Questions they answer" count={(profile.faqs ?? []).length}>
                 {(profile.faqs ?? []).slice(0, 6).map((f, i) => (
-                  <FoundRow key={`q${i}`} value={f.question} note={f.answer.length > 120 ? `${f.answer.slice(0, 120)}…` : f.answer} sourceUrl={f.source_url} />
+                  <FoundRow key={`q${i}`} edit={onEdit ? { value: f.answer, label: `answer to: ${f.question}`, edited: Boolean(f.edited), onSave: (v: string) => onEdit({ kind: 'faq_answer', original: f.question, value: v }) } : undefined} value={f.question} note={f.answer.length > 120 ? `${f.answer.slice(0, 120)}…` : f.answer} sourceUrl={f.source_url} />
                 ))}
               </FoundGroup>
             )}

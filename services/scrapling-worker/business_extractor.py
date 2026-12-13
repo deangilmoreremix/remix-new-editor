@@ -19,7 +19,7 @@ from scrapling.parser import Selector
 
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
-    FaqItem, HistoryFact, Offer, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
+    FaqItem, HistoryFact, Offer, PersonFact, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
 )
 
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -509,6 +509,52 @@ def _history_facts(page: Selector, nodes: list[dict], url: str, into: list, seen
                 add(sentence, int(year.group(1)) if year else None, "page-text", 0.5)
 
 
+_PERSON_NAME_RE = re.compile(r"^[A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+){1,3}$")
+_PERSON_PATH_RE = re.compile(r"about|team|staff|people|leadership|meet|our-story|who-we-are|company|owner|founder", re.I)
+_ROLE_KEYS = ("founder", "owner", "employee", "member", "alumni")
+_NOT_A_NAME = {"our", "services", "service", "team", "about", "contact", "meet", "products", "product", "why", "choose", "us", "home", "gallery", "reviews", "testimonials", "careers", "join", "the", "and", "how", "what", "who", "get", "free", "quote", "book", "call", "now", "welcome", "faq", "blog", "news", "shop", "menu", "locations", "location", "hours", "privacy", "policy", "terms"}
+
+
+def _people(page: Selector, nodes: list[dict], url: str, into: list, seen: set[str]) -> None:
+    """The owner, founder and team the business itself publishes: JSON-LD Person nodes (and a business's founder / employee / member
+    entries), and team cards (a photo, a name heading and a role line) on about and team pages. Names and roles are copied as the page
+    words them; a name that does not look like a person's name is skipped."""
+    def add(name: str | None, role: str | None, image: str | None, method: str, conf: float) -> None:
+        name = re.sub(r"\s+", " ", name or "").strip()
+        if not _PERSON_NAME_RE.match(name) or name.lower() in seen or len(into) >= 12 or any(w.lower() in _NOT_A_NAME for w in name.split()):
+            return
+        role = re.sub(r"\s+", " ", role or "").strip() or None
+        if role and not (2 <= len(role) <= 70):
+            role = None
+        img = urljoin(url, image) if image and urlparse(urljoin(url, image)).scheme in ("http", "https") else None
+        seen.add(name.lower())
+        into.append(PersonFact(name=name, role=role, image_url=img, source_url=url, method=method, confidence=conf))
+
+    def image_of(v: Any) -> str | None:
+        if isinstance(v, dict):
+            v = v.get("url") or v.get("contentUrl")
+        return v if isinstance(v, str) else None
+
+    for node in nodes:
+        if "person" in {k.lower() for k in _types(node)}:
+            add(_s(node.get("name")), _s(node.get("jobTitle")), image_of(node.get("image")), "json-ld", 0.85)
+        elif _is_business(node, _types(node)):
+            for key in _ROLE_KEYS:
+                for entry in _as_list(node.get(key)):
+                    if isinstance(entry, dict):
+                        add(_s(entry.get("name")), _s(entry.get("jobTitle")) or ("Founder" if key == "founder" else "Owner" if key == "owner" else None), image_of(entry.get("image")), "json-ld", 0.8)
+    if not _PERSON_PATH_RE.search(urlparse(url).path):
+        return
+    for card in page.css("[class*='team'], [class*='staff'], [class*='member'], [class*='bio'], [class*='person'], article, li"):
+        heads = card.css("h2, h3, h4, h5")
+        if len(heads) != 1:
+            continue
+        role_el = card.css("[class*='title'], [class*='role'], [class*='position'], [class*='job'], p, span")
+        role = next((t for t in (e.get_all_text(strip=True) for e in role_el[:4]) if t and t != heads[0].get_all_text(strip=True) and len(t) <= 70), None)
+        img = card.css("img")
+        add(heads[0].get_all_text(strip=True), role, (img[0].attrib.get("src") or img[0].attrib.get("data-src")) if img else None, "page-markup", 0.5)
+
+
 def _page_video_urls(page: Selector, url: str) -> list[str]:
     """Videos the page itself publishes: <video> sources and YouTube / Vimeo embeds. Never a search for a related video."""
     out: list[str] = []
@@ -664,6 +710,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     seen_sell: set[str] = set()
     seen_faq: set[str] = set()
     seen_hist: set[str] = set()
+    seen_people: set[str] = set()
     brand_touched = False
 
     for url, html in pages.items():
@@ -789,6 +836,7 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
         _selling_points(page, url, seen_sell, profile.selling_points)
         if url == next(iter(pages)) or re.search(r"about|history|story|who-we-are|team|company", urlparse(url).path, re.I):
             _history_facts(page, nodes, url, profile.history, seen_hist)
+        _people(page, nodes, url, profile.people, seen_people)
         if profile.about_text is None and re.search(r"about|our-story|who-we-are|team", urlparse(url).path, re.I):
             about = _about_text(page)
             if about:
@@ -922,7 +970,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
         return profile
     kept = BusinessProfile(website=profile.website, extraction_method=profile.extraction_method, extracted_at=profile.extracted_at)
     if "info" in wanted:
-        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events", "history"):
+        for f in ("name", "category", "address", "city", "opening_hours", "selling_points", "about_text", "about_source_url", "faqs", "events", "history", "people"):
             setattr(kept, f, getattr(profile, f))
     if "contact" in wanted:
         kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles

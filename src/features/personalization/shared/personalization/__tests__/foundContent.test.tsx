@@ -92,6 +92,46 @@ describe('FoundContentTabs', () => {
     expect(screen.queryByTestId('identity-check')).toBeNull()
   })
 
+  it('lets the customer correct a found fact by hand and saves it against the website\u2019s own wording', () => {
+    const onEdit = vi.fn()
+    render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} onEdit={onEdit} />)
+    fireEvent.click(screen.getAllByTestId('found-row-edit')[0])
+    const input = screen.getByTestId('found-row-edit-input') as HTMLInputElement
+    expect(input.value).toBe('Green tea')
+    fireEvent.change(input, { target: { value: 'Sencha' } })
+    fireEvent.click(screen.getByTestId('found-row-edit-save'))
+    expect(onEdit).toHaveBeenCalledWith({ kind: 'product', original: 'Green tea', value: 'Sencha' })
+  })
+
+  it('says a row was edited by hand, and offers no Edit when the step does not allow it', () => {
+    const edited = { ...profile, products: [{ name: 'Sencha', edited: true, edited_from: 'Green tea', source_url: S }] } as BeamBusinessProfile
+    const { rerender } = render(<FoundContentTabs profile={edited} photos={photos} photoCount={0} onApply={vi.fn()} onEdit={vi.fn()} />)
+    expect(screen.getByText(/edited by you/)).toBeTruthy()
+    fireEvent.click(screen.getAllByTestId('found-row-edit')[0])
+    fireEvent.change(screen.getByTestId('found-row-edit-input'), { target: { value: 'Gyokuro' } })
+    fireEvent.keyDown(screen.getByTestId('found-row-edit-input'), { key: 'Enter' })
+    rerender(<FoundContentTabs profile={edited} photos={photos} photoCount={0} onApply={vi.fn()} />)
+    expect(screen.queryByTestId('found-row-edit')).toBeNull()
+  })
+
+  it('lists the people and the story the business publishes, with their source, and never offers to place a person', () => {
+    const p = { ...profile, people: [{ name: 'Maria Lopez', role: 'Head Chef', image_url: 'https://tea.example/m.jpg', source_url: 'https://tea.example/team' }],
+      history: [{ text: 'Founded in 1987', year: 1987, source_url: 'https://tea.example/about' }] } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="contact" />)
+    expect(screen.getByText('Maria Lopez')).toBeTruthy()
+    expect(screen.getByText(/Head Chef · photo on the page · shown for reference/)).toBeTruthy()
+    expect(screen.getByText('Founded in 1987')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Use: Maria/ })).toBeNull()
+  })
+
+  it('describes their look from colours and fonts, labelled as our reading', () => {
+    const p = { ...profile, brand: { ...profile.brand, background_color: '#101010', primary_color: '#d62828', heading_font: 'Playfair Display' } } as BeamBusinessProfile
+    render(<FoundContentTabs profile={p} photos={photos} photoCount={0} onApply={vi.fn()} initialTab="brand" />)
+    expect(screen.getByText('Their look (our reading)')).toBeTruthy()
+    expect(screen.getByText(/Warm and dark, with classic \(serif\) type/)).toBeTruthy()
+    expect(screen.getByText(/read from their colours and fonts, not stated by the site/)).toBeTruthy()
+  })
+
   it('features a product or service in the video through the shared selection', () => {
     render(<FoundContentTabs profile={profile} photos={photos} photoCount={0} onApply={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Feature Green tea' }))

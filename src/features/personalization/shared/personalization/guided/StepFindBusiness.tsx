@@ -81,6 +81,7 @@ export function StepFindBusiness({
     importBusinessRecords,
     businessSearchError,
     selectedBusiness,
+    editProfileFact,
     businessResearch,
     contactSources,
     findBusinesses,
@@ -532,6 +533,7 @@ export function StepFindBusiness({
             {showFoundTabs && (
               <div style={{ ...panelStyle, border: `1px solid ${C.cyanBorder}`, minWidth: 0 }}>
                 <FoundContentTabs
+                  onEdit={isAnonymous ? undefined : editProfileFact}
                   identity={!isAnonymous && selectedBusiness && discoveredProfile ? verifyBusinessIdentity({ name: selectedBusiness.name, phone: selectedBusiness.phone, address: selectedBusiness.address, city: selectedBusiness.city }, discoveredProfile) : null}
                   profile={isAnonymous ? null : discoveredProfile}
                   photoCount={discoveredCount}
