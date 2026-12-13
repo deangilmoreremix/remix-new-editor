@@ -10,7 +10,7 @@
  * via /api/agent-audio.
  */
 import { VOICES, OPENAI_VOICES, TTS_PROVIDERS } from './audioGen.js';
-import { LOCAL_VOICES, MULTI_VOICES, MULTI_LANGUAGES } from './localVoices.js';
+import { LOCAL_VOICES, MULTI_VOICES, MULTI_LANGUAGES, HEAD_VOICES } from './localVoices.js';
 
 export const LIMIT = 150;
 export const PERSONAL_LIMIT = 70;
@@ -23,6 +23,8 @@ export const PROVIDER_SETTINGS = {
   local: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
   // Free, in the browser (Supertonic 3): 31 languages, 10 preset voices. No pitch, delivery, or pronunciation-respelling controls
   // (the model reads text in the chosen language; respelling rules are English-specific). Longer lines are fine: it is not a per-use API.
+  // Free, in the browser (HeadTTS = Kokoro with timing from the model): American English voices, exact word, phoneme and viseme times.
+  head: { voices: HEAD_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
   multi: { voices: MULTI_VOICES, defaultVoice: 'F1', languages: MULTI_LANGUAGES, defaultLanguage: 'en', speed: [0.5, 2], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
 };
 
@@ -33,7 +35,7 @@ export const limitsFor = (provider) => {
 };
 
 /** Providers Smart Speech offers: the two cloud ones from audioGen (BYOK) plus the free local voice. */
-export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)'], ['multi', 'Multilingual voice (free, in your browser)']];
+export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)'], ['head', 'Timed voice (free, in your browser)'], ['multi', 'Multilingual voice (free, in your browser)']];
 
 // Same rule as agent-audio's CLONE_VOICE_ID.
 export const CLONE_VOICE_ID = /^[A-Za-z][A-Za-z0-9_-]{7,63}$/;

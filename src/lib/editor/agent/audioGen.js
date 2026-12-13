@@ -81,6 +81,11 @@ export async function generateAudio(kind, params, { fetchImpl, signal, pollMs = 
     const { generateLocalSpeech } = await import('./localSpeech.js');
     return generateLocalSpeech(params, { signal });
   }
+  // Free timed voice (HeadTTS): same rules; its per-word timing is kept for the clip.
+  if (kind === 'tts' && params?.provider === 'head') {
+    const { generateHeadSpeech } = await import('./headSpeech.js');
+    return generateHeadSpeech(params, { signal });
+  }
   // Free multilingual voice (Supertonic 3): same rules, own worker and model.
   if (kind === 'tts' && params?.provider === 'multi') {
     const { generateMultilingualSpeech } = await import('./multilingualSpeech.js');

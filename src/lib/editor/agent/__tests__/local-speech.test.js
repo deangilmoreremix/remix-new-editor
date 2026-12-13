@@ -35,7 +35,7 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 describe('Local voice provider (Smart Speech)', () => {
   it('is offered next to the two cloud providers and needs no key', () => {
-    expect(SPEECH_PROVIDERS.map(([id]) => id)).toEqual(['minimax', 'openai', 'local', 'multi']);
+    expect(SPEECH_PROVIDERS.map(([id]) => id)).toEqual(['minimax', 'openai', 'local', 'head', 'multi']);
     expect(PROVIDER_SETTINGS.local).toMatchObject({ pitch: false, instructions: false, defaultVoice: 'af_heart' });
     expect(voiceInfo('local', 'af_heart')).toMatchObject({ name: 'Heart', desc: 'US female' });
   });
@@ -114,7 +114,7 @@ describe('Local voice provider (Smart Speech)', () => {
   it('the window shows Local, hides the missing-key notice for it, and explains where it runs', () => {
     const m = openSmartSpeechModal({ storage: memory(), hasKey: () => false });
     const el = m.el;
-    expect(el.querySelectorAll('[data-provider]')).toHaveLength(4);
+    expect(el.querySelectorAll('[data-provider]')).toHaveLength(5);
     expect(el.querySelector('.speech-modal__key')).not.toBeNull(); // minimax default, no key
     el.querySelector('[data-provider="local"]').click();
     expect(m.draft.provider).toBe('local');

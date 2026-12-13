@@ -32,7 +32,7 @@ export async function qaForLine({ url, script, timing, target, expected, fit, de
     startSec: target?.startSec ?? 0,
     sceneSec: Number.isFinite(target?.availableSec) ? (target.startSec ?? 0) + target.availableSec + (fit?.extendSec || 0) : undefined,
     heardText,
-    captions: timing?.verified ? speechCaptionCues(timing, target?.startSec ?? 0) : undefined,
+    captions: timing?.verified ? speechCaptionCues({ script, ...timing }, target?.startSec ?? 0) : undefined,
     videoSec: target?.videoSec,
     otherWindows: target?.otherWindows,
   });

@@ -144,3 +144,13 @@ set('TST', 'Test A: free English narration MP4', IP, { ev: 'MP4 verified through
 
 // Real-window run
 set('TST', 'Test R: real browser UI', CN, { src: 'scratchpad harness modalrun.cjs (not in repo)', ev: 'docs/evidence/smart-speech/via-modal-run.txt, modal-real-click-qa.png, via-modal.mp4', rem: 'Real clicks on the real window and a real exported MP4 verified; not yet a committed Playwright spec, and the app page and its Download button are not driven.' });
+
+// HeadTTS
+const HEV = 'docs/evidence/smart-speech/headtts-run.txt, modal-headtts-qa.png, headtts-whisper.json';
+set('ENG', 'HeadTTS: browser speech generation', IV, { src: 'agent/headRuntime.js, headSpeech.js, audioGen.js', ui: 'Smart Speech > Timed', tests: 'head-speech.test.js', ev: HEV, rem: 'q8 voice is less intelligible than Supertonic (Whisper 0.83 vs 0.98 on one line). WebGPU untested.' });
+for (const l of ['HeadTTS: word timestamps', 'HeadTTS: duration detection', 'HeadTTS: sentence timestamps'])
+  set('ENG', l, IV, { src: 'agent/headRuntime.js, headSpeech.js, speechTiming.js', ui: 'Smart Speech > Timed, clip.tts.timing', tests: 'head-speech.test.js', ev: HEV, rem: 'Word times not yet checked against an independent aligner.' });
+for (const l of ['HeadTTS: phoneme timestamps', 'HeadTTS: viseme timestamps'])
+  set('ENG', l, CN, { src: 'agent/headSpeech.js nativeTimingFromHead', tests: 'head-speech.test.js', rem: 'Collected and stored on the clip (timing.visemes / timing.phonemes); nothing consumes them yet (no avatar).' });
+set('ENG', 'HeadTTS: synchronized captions', CN, { src: 'speechTiming.js captionCues', ui: 'clip.tts.timing.captions', rem: 'Captions are built from native words; not yet rendered in an export.' });
+set('ENG', 'HeadTTS: preferred when precise timing is needed', CN, { src: 'agent/smartSpeechModal.js', rem: 'Offered as its own provider; no automatic selection yet.' });

@@ -58,3 +58,8 @@ export const MULTI_LANGUAGES = [
 
 /** One-time download for the multilingual model: four ONNX files, 398 MB measured at the pinned revision. */
 export const MULTI_MODEL_MB = 398;
+
+/** HeadTTS: the American-English Kokoro voices (its phonemiser is American English; the British voices are left out on purpose). */
+export const HEAD_VOICES = LOCAL_VOICES.filter(([id]) => id.startsWith('af_') || id.startsWith('am_'));
+/** One-time download for the timed voice: the 8-bit model, 92 MB at the pinned revision. */
+export const HEAD_MODEL_MB = 92;

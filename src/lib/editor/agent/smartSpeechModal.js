@@ -13,6 +13,7 @@
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
 import { buildTtsTiming } from './speechTiming.js';
+import { nativeTimingFor } from './speechNativeTiming.js';
 import { planSpeechFit, shiftTiming } from './speechFit.js';
 import { qaForLine } from './speechQaRun.js';
 import { translateLine, detectLanguage } from './speechTranslate.js';
@@ -23,9 +24,9 @@ import {
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', multi: 'Multilingual' };
+const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', head: 'Timed', multi: 'Multilingual' };
 /** Providers that run in the browser: no key, no cost. */
-const FREE_PROVIDERS = new Set(['local', 'multi']);
+const FREE_PROVIDERS = new Set(['local', 'head', 'multi']);
 const KEY_NAME = { minimax: 'MuAPI', openai: 'OpenAI' };
 
 /** Voice name + description from a [id, label] entry ("Marin — natural, warm" or "Calm female"). */
@@ -55,7 +56,7 @@ const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 
 export function openSmartSpeechModal(services = {}, { mount = document.body } = {}) {
   const p0 = () => PROVIDER_SETTINGS[d.provider];
   const storage = services.storage ?? globalThis.localStorage;
-  const startProvider = ['local', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
+  const startProvider = ['local', 'head', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
   const ui = { xlang: 'es', undo: null, translating: false, allowExtend: 0, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
@@ -134,7 +135,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
           <p class="speech-modal__byok">${d.provider === 'local'
-            || d.provider === 'multi'
+            || d.provider === 'multi' || d.provider === 'head'
       ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
             : `Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.`}</p>
         </aside>
@@ -482,7 +483,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       if (act === 'preview') {
         const el = backdrop.querySelector('.speech-modal__audio');
         if (el) { el.hidden = false; el.src = audio.url; Promise.resolve(el.play?.()).catch(() => {}); }
-        await runQa({ url: audio.url, script: previewLine(d, services.resolveTokens), timing: null });
+        // A voice that times itself (HeadTTS) has real timing already; others are measured only when the clip is added.
+        const own = nativeTimingFor(audio.url) ? await buildTtsTiming({ url: audio.url, script: previewLine(d, services.resolveTokens) }) : null;
+        await runQa({ url: audio.url, script: previewLine(d, services.resolveTokens), timing: own });
         if (!closed) draw();
       } else {
         const tts = ttsMeta(d);

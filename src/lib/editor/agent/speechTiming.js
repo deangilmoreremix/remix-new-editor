@@ -6,6 +6,7 @@
  * `estimated` (words spread over the speech by length: low confidence, flagged for review). It never downloads a
  * recogniser by itself, and never labels estimated timing as verified.
  */
+import { nativeTimingFor } from './speechNativeTiming.js';
 import { alignNarration, captionCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
 
 async function decode(url) {
@@ -50,6 +51,9 @@ async function cachedTranscriber(url, signal, confirmDownload) {
  * @returns {Promise<object|null>} compact timing, or null when it could not be computed (the clip is still added)
  */
 export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber, confirmDownload }) {
+  // The voice engine measured its own timing (HeadTTS): use it as is, labelled native.
+  const native = nativeTimingFor(url);
+  if (native) return { ...native, captions: captionCues(native.words), notes: ['Timing came from the voice model itself.'] };
   try {
     const { samples, sampleRate } = await decodeAudio(url);
     const transcribe = transcriber ?? (await cachedTranscriber(url, signal, confirmDownload).catch(() => undefined));
