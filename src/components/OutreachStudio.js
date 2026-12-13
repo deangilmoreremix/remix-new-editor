@@ -3486,12 +3486,14 @@ export function OutreachStudio() {
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
         const personalLink = linkOf(links[i]);
+        const layoutId = T.layoutFor(settings, draft.email, c.id); // theirs alone, or the campaign's
+        const pictureSettings = { ...extras.settings, layout: layoutId };
         // A layout shows the prospect's own words and QR, so each prospect has their own picture; the classic design is shared by prospects whose words and pictures match.
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}${settings.layout ? `|${c.id}` : ''}`;
+        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}|${layoutId}${layoutId || pictureSettings.overlay?.length ? `|${c.id}` : ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, ...(settings.layout ? { contact: c, pictureUrl: extras.image, shotUrl: siteShotFor(c), qrLink: personalLink } : {}) });
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: pictureSettings, seconds: duration, signal, ...(layoutId || pictureSettings.overlay?.length ? { contact: c, fallbacks: draft.fallbacks, pictureUrl: extras.image, shotUrl: siteShotFor(c), qrLink: layoutId ? personalLink : '' } : {}) });
           const stamp = `${Date.now()}-${made.size}`;
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;
@@ -3757,7 +3759,8 @@ export function OutreachStudio() {
       const settings = T.thumbSettings(t());
       // A GIF previews its 3 seconds as they'll loop.
       const progress = settings.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
-      T.drawThumbnail(canvas.getContext('2d'), { frame: video, site: siteImg, logo: settings.logo ? logoImg : null, text: T.thumbnailText(draft.email.thumbText, sample, draft.fallbacks), play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds: draft.video?.duration || 0, focal: settings.focal });
+      const layout = T.layoutFor(settings, draft.email, sample.id);
+      T.drawThumbnail(canvas.getContext('2d'), { frame: video, site: siteImg, logo: settings.logo ? logoImg : null, text: T.thumbnailText(draft.email.thumbText, sample, draft.fallbacks), play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds: draft.video?.duration || 0, focal: settings.focal, layout, layoutData: layout ? T.layoutInputs({ contact: sample, settings, site: siteImg }) : null, overlay: settings.overlay, overlayImages: { logo: logoImg, site: siteImg }, resolveText: (x) => T.thumbnailText(x, sample, draft.fallbacks) });
     };
     const updateEmail = () => {
       const l = draft.campaign.links.find((x) => x.contactId === sample.id) || draft.campaign.links[0];

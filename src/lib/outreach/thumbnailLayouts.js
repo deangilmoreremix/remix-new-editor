@@ -97,9 +97,19 @@ export function fitText(ctx, text, { w, h, weight = 800, maxLines = 3, max = 80,
 }
 
 /** Write text into a box, fitted so it can never overflow. `accent` colours the last line. Returns the box it used. */
+// The text colour you chose replaces a layout's plain white or dark text, but only when it stays readable on that layout's background (contrast 4.5:1); accent colours stay as designed.
+const BASE_TEXT = new Set(['#fff', '#ffffff', '#0f172a', '#111827']);
+function baseText(d, color) {
+  const c = String(color || '').toLowerCase();
+  if (!d.textColor || !(BASE_TEXT.has(c) || c === String(d.brand?.dark || '').toLowerCase())) return color;
+  const backdrop = d.tone === 'light' ? '#ffffff' : d.brand?.dark || '#0b1f4d';
+  return contrastRatio(d.textColor, backdrop) >= 4.5 ? d.textColor : color;
+}
+
 function say(ctx, d, text, x, y, w, h, { color = '#fff', accent = null, weight = 800, maxLines = 3, max = 80, min = 16, align = 'left', italic = false, shadow = false, valign = 'top' } = {}) {
   if (!text) return { x, y, w: 0, h: 0 };
   const f = fitText(ctx, text, { w, h, weight, maxLines, max, min, d, italic });
+  color = baseText(d, color);
   ctx.save();
   ctx.font = fnt(d, weight, f.size, italic); ctx.textBaseline = 'top'; ctx.textAlign = align;
   if (shadow) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = f.size * 0.25; ctx.shadowOffsetY = f.size * 0.06; }
@@ -122,6 +132,7 @@ const pill = (ctx, d, label, x, y, h, fill, color, { weight = 800, padX = 0.7 } 
 
 function background(ctx, d, kind = 'navy') {
   const { w, h } = d; const b = d.brand;
+  d.tone = kind === 'light' ? 'light' : 'dark';
   const g = ctx.createLinearGradient(0, 0, w, h);
   if (kind === 'light') { g.addColorStop(0, '#ffffff'); g.addColorStop(1, mix('#ffffff', b.primary, 0.14)); }
   else if (kind === 'warm') { g.addColorStop(0, '#7f1d1d'); g.addColorStop(1, '#991b1b'); }
@@ -509,7 +520,7 @@ function prepare(ctx, d) {
     text: String(d.text || '').trim(), firstName: String(d.firstName || '').trim(), company: String(d.company || '').trim(), domain: String(d.domain || '').trim(), city: String(d.city || '').trim(),
     offer: String(d.offer || '').trim(), quote: String(d.quote || '').trim(), rating: Number(d.rating) > 0 ? Math.min(5, Number(d.rating)) : 0, event: String(d.event || '').trim(), cta: String(d.cta || '').trim(),
     services: (Array.isArray(d.services) ? d.services : []).map((s) => String(s || '').trim()).filter(Boolean).slice(0, 4),
-    qr: d.qr || null, brand: brandPalette(d.brand), fontFamily: d.fontFamily || '', progress: Number.isFinite(d.progress) ? d.progress : 0,
+    qr: d.qr || null, brand: brandPalette(d.brand), textColor: /^#[0-9a-f]{6}$/i.test(String(d.textColor || '')) ? String(d.textColor).toLowerCase() : '', tone: 'dark', fontFamily: d.fontFamily || '', progress: Number.isFinite(d.progress) ? d.progress : 0,
   };
 }
 

@@ -15,8 +15,8 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 356 |
-| PARTIAL — Requires additional implementation | 85 |
+| Complete and verified | 357 |
+| PARTIAL — Requires additional implementation | 84 |
 | Missing or not verified | 125 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
@@ -42,7 +42,7 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 13. Part B: video editing and advanced playback | 17 | 5 | 8 | 0 |
 | 14. Part B: recording recovery and local storage | 7 | 1 | 5 | 0 |
 | 15. Part B: local video rendering and export | 14 | 6 | 4 | 0 |
-| 16. Part C: personalized thumbnails | 32 | 3 | 3 | 0 |
+| 16. Part C: personalized thumbnails | 33 | 2 | 3 | 0 |
 | 17. Part D: personalized video landing pages | 22 | 5 | 6 | 0 |
 | 18. Part D: interactive video and lead conversion | 5 | 5 | 11 | 0 |
 | 19. Part D: video outreach analytics | 14 | 3 | 10 | 0 |
@@ -262,7 +262,8 @@ Outreach has one thumbnail design (3 play-button styles) and 4 profile-card look
 | Personalized brand colors; Personalized brand fonts; Personalized product images; Personalized service images; Import Scrapling business profiles; Import approved Scrapling assets (6) | Complete and verified | research/thumbs.js, webFonts.js | Canvas, CSS Font Loading, Google Fonts | Browser | None | Tests: thumbs, webFonts (fake loader). The real Google Fonts endpoint was not reached from here. |
 | Automatic video frame selection; Bulk personalized thumbnail generation; Bulk animated GIF generation; Batch thumbnail downloads; ZIP file export; Copy personalized HTML email thumbnail; Copy personalized video URL (7) | Complete and verified | thumbnailPick.js, qrPack.js, zipStore.js, email.js, ShareModal.js | Canvas, JSZip-free zip writer | Browser | None | Tests: thumbnailPick, sharePack (ZIP checked with unzip -t earlier), email, ShareModal. |
 | Presenter over business images; Personalized QR codes; Automatic text contrast; Prevent text overflow (4) | Complete and verified | thumbnailLayouts.js (fitText, readableOn, brandPalette), qrPack.js qrCanvasFor, thumbnail.js layoutInputs | Canvas, qrcode | Browser (free) | None | Business-picture layouts draw the presenter over a picture you chose on the research card; the QR layouts draw a real QR of the prospect's own https link (checked in Chromium: finder corner, ring and middle pixels; not scanned by a phone; none is made for http links); text is fitted to its box and the accent colour is kept readable. Tests: thumbnailLayouts.test.js, outreach-layouts.spec.js. |
-| Animated play buttons; Individual thumbnail editing; Thumbnail click tracking (3) | PARTIAL — Requires additional implementation | thumbnail.js, ThumbnailDesigner.js | - | - | None | The play button is still in stills and layouts; the designer edits the whole campaign (the layout and its words), while a colour, font and business picture can be chosen per prospect on the research card; there is no layout choice per prospect; clicks are counted per link, not per thumbnail. |
+| Individual thumbnail editing (1) | Complete and verified | ThumbnailDesigner.js (Layouts tab), ThumbnailOverlayEditor.js, thumbnailOverlay.js, thumbnail.js layoutFor | Canvas, Konva (MIT, loaded on demand) | Browser (free) | None | A layout for one prospect alone (email.thumbLayouts), your own text, shapes and pictures placed by dragging, resizing and rotating on the picture (Konva handles; the preview and export are drawn by the same Canvas code), and the same edits as numbers and buttons for the keyboard. Tests: thumbnailOverlay.test.js, thumbnailLayouts.test.js; real Chromium: a mouse drag moved the item, a prospect-only layout was saved and undone, and the words were filled in for each prospect (outreach-layouts-studio.spec.js). Limits: the added items are the same for every prospect (their words and pictures change); a design's own elements cannot be moved; Chromium only; touch not tested. |
+| Animated play buttons; Thumbnail click tracking (2) | PARTIAL — Requires additional implementation | thumbnail.js | - | - | None | The play button is still in stills and layouts; clicks are counted per link, not per thumbnail. |
 | Automatic thumbnail layout recommendations; Thumbnail text readability analysis; Thumbnail A/B testing (3) | Missing or not verified | - | - | - | None | Not built. A/B exists for the page button text only. |
 
 ## 17. Part D: personalized video landing pages

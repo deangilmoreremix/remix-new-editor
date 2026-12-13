@@ -8,6 +8,7 @@ import { fillTemplate, contactValues } from './draft.js';
 import { wrapLines, coverPlacement } from './thumbnailGeometry.js';
 import { drawLayout, LAYOUT_IDS, missingFor, layoutById } from './thumbnailLayouts.js';
 import { qrCanvasFor } from './qrPack.js';
+import { normalizeOverlay, drawOverlay } from './thumbnailOverlay.js';
 export { qrCanvasFor };
 export { wrapLines, coverPlacement };
 
@@ -66,6 +67,16 @@ export function layoutInputs({ contact = {}, settings = thumbSettings(), picture
   };
 }
 
+/**
+ * The layout one prospect gets: the one chosen for them alone (`email.thumbLayouts[contactId]`, where 'classic' means the classic design) or the campaign's.
+ * Anything that is not one of the 30 layouts falls back to the campaign's choice.
+ */
+export function layoutFor(settings, email, contactId) {
+  const own = email?.thumbLayouts && Object.prototype.hasOwnProperty.call(email.thumbLayouts, contactId) ? email.thumbLayouts[contactId] : undefined;
+  if (own === 'classic') return '';
+  return LAYOUT_IDS.includes(own) ? own : settings.layout || '';
+}
+
 /** What a layout is still missing for a prospect, in plain words, so the picker can say why it would not be used. */
 export function layoutNeeds(id, data) { const l = layoutById(id); return l ? missingFor(l, { ...data, w: 1, h: 1 }) : []; }
 
@@ -93,6 +104,8 @@ export function thumbSettings(t = {}) {
     bannerColor: hex(t.bannerColor, '#000000'),
     // One of the 30 layouts ('' = the classic design) and the words you typed for it (an offer, a quote you may use, an event, a call to action, a city, a rating, up to 4 services).
     layout: LAYOUT_IDS.includes(t.layout) ? t.layout : '',
+    // The text, shapes and pictures you placed on top (thumbnailOverlay.js), drawn after the layout or the classic design.
+    overlay: normalizeOverlay(t.overlay),
     layoutText: layoutText(t.layoutText),
     duration: {
       show: t.duration?.show !== false,
@@ -155,10 +168,21 @@ export const safeFontFamily = (name) => { const n = String(name || '').trim().to
 /** A font the thumbnail may use: one every computer has, or a listed Google Font (loaded by `renderThumbnailSet`). */
 export const thumbFontFamily = (name) => safeFontFamily(name) || googleFontName(name);
 
-export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '', focal = null, layout = '', layoutData = null }) {
+/**
+ * Draw one thumbnail: the chosen layout (or the classic design), then the layer you edited on top. `overlay` is the normalised layer,
+ * `overlayImages` ({logo, picture, site}) what its picture items can show, `resolveText(text)` fills {{firstname}} etc. for the prospect.
+ */
+export function drawThumbnail(ctx, opts) {
+  const r = drawBase(ctx, opts);
+  const { overlay, overlayImages = null, resolveText, width = THUMB_W, height = THUMB_H, frame = null, logo = null, site = null, fontFamily = '' } = opts;
+  if (overlay?.length) drawOverlay(ctx, overlay, { width, height, resolveText, fontFamily, images: { logo, site, presenter: frame, ...(overlayImages || {}) } });
+  return r;
+}
+
+function drawBase(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '', focal = null, layout = '', layoutData = null }) {
   // One of the 30 layouts, when chosen and the prospect has what it needs; otherwise the classic design below.
   if (layout && layoutData) {
-    const r = drawLayout(ctx, layout, { ...layoutData, w: width, h: height, frame, focal, site: layoutData.site || site, logo, text, fontFamily, progress });
+    const r = drawLayout(ctx, layout, { ...layoutData, w: width, h: height, frame, focal, site: layoutData.site || site, logo, text, fontFamily, progress, textColor: textColor && textColor.toLowerCase() !== '#ffffff' ? textColor : '' });
     if (r.ok) return r;
   }
   ctx.fillStyle = '#0b0b0f';
@@ -358,20 +382,20 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
  * One contact's thumbnail(s). For a GIF also the first frame as a JPEG (`still`), for Outlook on Windows, which
  * shows only a GIF's first frame. Returns { main, still } (still is null for a still thumbnail).
  */
-export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, pictureUrl = '', shotUrl = '', qrLink = '' }) {
-  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, pictureUrl, shotUrl, qrLink });
+export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, pictureUrl = '', shotUrl = '', qrLink = '', fallbacks = {} }) {
+  const main = await renderThumbnail({ frames, siteUrl, logoUrl, text, settings, seconds, signal, contact, pictureUrl, shotUrl, qrLink, fallbacks });
   if (settings.type === 'static') return { main, still: null };
-  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact, pictureUrl, shotUrl, qrLink });
+  const still = await renderThumbnail({ frames: frames.slice(0, 1), siteUrl, logoUrl, text, settings: { ...settings, type: 'static' }, seconds, contact, pictureUrl, shotUrl, qrLink, fallbacks });
   return { main, still };
 }
 
-export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, pictureUrl = '', shotUrl = '', qrLink = '' }) {
+export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal, contact = null, pictureUrl = '', shotUrl = '', qrLink = '', fallbacks = {} }) {
   if (googleFontName(settings.fontFamily)) await loadWebFont(settings.fontFamily); // a failed load keeps the normal font
   const [site, logo, picture, shot] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
-    settings.layout && pictureUrl ? loadImage(pictureUrl).catch(() => null) : null,
-    settings.layout && shotUrl ? loadImage(shotUrl).catch(() => null) : null,
+    (settings.layout || settings.overlay?.length) && pictureUrl ? loadImage(pictureUrl).catch(() => null) : null,
+    (settings.layout || settings.overlay?.length) && shotUrl ? loadImage(shotUrl).catch(() => null) : null,
   ]);
   const layoutData = settings.layout ? layoutInputs({ contact: contact || {}, settings, picture, site: shot, qr: qrLink ? qrCanvasFor(qrLink) : null }) : null;
   const still = settings.type === 'static';
@@ -380,7 +404,7 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily, focal: settings.focal , layout: settings.layout, layoutData});
+  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily, focal: settings.focal , layout: settings.layout, layoutData, overlay: settings.overlay, overlayImages: { logo, picture, site: shot || site }, resolveText: (t) => thumbnailText(t, contact || {}, fallbacks) });
   if (still) {
     draw(frames[0], 0);
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));

@@ -1,7 +1,7 @@
 // The 30 thumbnail layouts: the colour maths, the no-overflow text fitting, what each layout needs and the drawing contract (a layout missing an input draws nothing).
 import { describe, it, expect } from 'vitest';
 import { LAYOUTS, LAYOUT_IDS, layoutById, missingFor, drawLayout, contrastRatio, readableOn, brandPalette, DEFAULT_BRAND, fitText, NEED_LABEL } from '../thumbnailLayouts.js';
-import { layoutText, domainOf, layoutInputs, thumbSettings } from '../thumbnail.js';
+import { layoutText, domainOf, layoutInputs, thumbSettings, layoutFor } from '../thumbnail.js';
 
 // A 2D context that records what is drawn. Text is 10px per character per 16px of font size, near enough to a real font for fitting.
 function fakeCtx() {
@@ -15,6 +15,7 @@ function fakeCtx() {
       if (k === 'measureText') return (txt) => ({ width: String(txt).length * size() * 0.55 });
       if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} });
       if (k === 'getImageData') return () => ({ data: new Uint8ClampedArray(4) });
+      if (k === 'fillText') return (...a) => { calls.push(['fillText', ...a, state.fillStyle]); };
       if (k in state) return state[k];
       return noop[k];
     },
@@ -132,5 +133,42 @@ describe('the words typed for the layouts', () => {
     expect(d).toMatchObject({ firstName: 'Priya', company: 'Nair Dental', domain: 'nairdental.com', offer: '$99 exam', quote: '', picture: null, qr: null });
     expect(d.brand.primary).toBe('#aa3300');
     expect(layoutInputs({ contact: {}, settings: thumbSettings() }).brand).toEqual({});
+  });
+});
+
+describe('the text colour you chose', () => {
+  const texts = (ctx) => ctx.calls.filter((c) => c[0] === 'fillText').map((c) => c[c.length - 1]);
+  it('replaces a layout\'s plain text when it stays readable on that layout\'s background', () => {
+    const dark = fakeCtx(); drawLayout(dark, 'diagonal', { ...FULL, textColor: '#ffd400' });
+    expect(texts(dark)).toContain('#ffd400');
+    const light = fakeCtx(); drawLayout(light, 'quote', { ...FULL, textColor: '#7f1d1d' });
+    expect(texts(light)).toContain('#7f1d1d');
+  });
+  it('is ignored when it would be hard to read on that layout\'s background', () => {
+    const light = fakeCtx(); drawLayout(light, 'quote', { ...FULL, textColor: '#ffd400' });   // yellow on a light page
+    expect(texts(light)).not.toContain('#ffd400');
+    const dark = fakeCtx(); drawLayout(dark, 'diagonal', { ...FULL, textColor: '#101010' });  // near black on navy
+    expect(texts(dark)).not.toContain('#101010');
+  });
+  it('leaves the layout\'s own colours alone when you chose none', () => {
+    const a = fakeCtx(); drawLayout(a, 'diagonal', FULL);
+    const b = fakeCtx(); drawLayout(b, 'diagonal', { ...FULL, textColor: '' });
+    expect(texts(a)).toEqual(texts(b));
+  });
+});
+
+describe('a layout for one prospect', () => {
+  const settings = thumbSettings({ layout: 'greeting' });
+  it('uses the campaign layout unless the prospect has their own', () => {
+    expect(layoutFor(settings, {}, 'c1')).toBe('greeting');
+    expect(layoutFor(settings, { thumbLayouts: { c2: 'qr' } }, 'c1')).toBe('greeting');
+    expect(layoutFor(settings, { thumbLayouts: { c1: 'qr' } }, 'c1')).toBe('qr');
+  });
+  it('lets a prospect have the classic design while the campaign uses a layout', () => {
+    expect(layoutFor(settings, { thumbLayouts: { c1: 'classic' } }, 'c1')).toBe('');
+  });
+  it('ignores a layout id that does not exist', () => {
+    expect(layoutFor(settings, { thumbLayouts: { c1: 'made-up' } }, 'c1')).toBe('greeting');
+    expect(layoutFor(thumbSettings(), { thumbLayouts: { c1: '__proto__' } }, 'c1')).toBe('');
   });
 });

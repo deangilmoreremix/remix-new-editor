@@ -160,3 +160,13 @@ These use free models that run in the browser; nothing is uploaded. The models a
 Found while testing in the real studio: "Follow my face" and "Add an arrow here" did nothing if the Edit tool had never been opened (the edit tools load on first use). Both now load them first.
 
 Not built, on purpose: the Holistic Landmarker (the face, hand and pose models above already cover it) and TensorFlow.js (no gap it would fill). Thresholds were tuned on one face in Chromium; Safari and Firefox were not tried.
+
+
+## Konva (added for editing the thumbnail on the picture)
+
+- **Missing capability:** dragging, resizing and rotating items directly on the thumbnail preview. The preview is a Canvas picture, not a web page, so Puck (the Video Pages page editor) does not apply.
+- **Existing related code:** the thumbnail renderer (`src/lib/outreach/thumbnail.js`), the 30 layouts (`thumbnailLayouts.js`) and the designer (`components/outreach/ThumbnailDesigner.js`). Konva is used for the handles and pointer handling only; the preview and the export are still drawn by the thumbnail's own Canvas code (`thumbnailOverlay.js`), so editing and rendering cannot disagree.
+- **Package:** `konva` 10.14.0 (plain Konva, not `react-konva`, because the designer is vanilla DOM and a React root inside it would add code for no benefit). Licence: MIT (checked in the package's LICENSE file).
+- **Bundle impact:** about 197 KB minified (59 KB gzipped). It is loaded by a dynamic import only when "Edit on the picture" is turned on, so it adds nothing to the studio's first load. It is also listed in `optimizeDeps.include` so the dev server does not reload the page when it is first imported.
+- **Technical benefit:** hit-testing, a transformer with rotation and snapping, touch support and drag handling that would otherwise be written and tested by hand.
+- **Keyboard use:** every edit is also available as numbers and buttons in the designer (list and panel), so editing does not depend on the mouse.
