@@ -20,6 +20,8 @@ export const TABLE = 'smartvideo_generations';
 export const HISTORY_OWNER_KEY = 'sv_history_owner';
 export const HISTORY_CLAIM_PREFIX = 'sv_history_claim:';
 export const HISTORY_UNSENT_PREFIX = 'sv_history_unsent:';
+// Thumbnail changes the account has not taken yet (its lookup failed): [{ url, thumbnail_url }], retried on the next load.
+export const HISTORY_THUMB_PREFIX = 'sv_history_thumb:';
 export const LOCAL_HISTORY_KEYS = ['muapi_history', 'video_history'];
 
 const TYPES = new Set(['image', 'video', 'audio']);
@@ -251,6 +253,22 @@ export function setThumbnailInBrowser(storage, ownerId, url, thumbnailUrl) {
   return changed;
 }
 
+/** Remembers a thumbnail change the account has not taken yet. `thumbnailUrl` null means "back to the result itself". */
+export function queueThumbSwap(storage, ownerId, url, thumbnailUrl) {
+  if (!storage || !ownerId || !url) return false;
+  const key = HISTORY_THUMB_PREFIX + ownerId;
+  const rest = readList(storage, key).filter((e) => e && e.url !== url);
+  return writeList(storage, key, [{ url, thumbnail_url: httpsUrl(thumbnailUrl) }, ...rest].slice(0, MAX_UNSENT));
+}
+
+export const readThumbSwaps = (storage, ownerId) => (storage && ownerId ? readList(storage, HISTORY_THUMB_PREFIX + ownerId).filter((e) => e && e.url) : []);
+
+export function dropThumbSwap(storage, ownerId, url) {
+  if (!storage || !ownerId) return;
+  const list = readThumbSwaps(storage, ownerId);
+  if (list.some((e) => e.url === url)) writeList(storage, HISTORY_THUMB_PREFIX + ownerId, list.filter((e) => e.url !== url));
+}
+
 /** Drops a result from the retry queue (it was deleted before it could be sent). */
 export function dropUnsent(storage, ownerId, url) {
   if (!storage || !ownerId) return;
@@ -279,6 +297,14 @@ export async function sendPending(client, storage, ownerId) {
       const sent = new Set(unsent.map((e) => e.url));
       writeList(storage, HISTORY_UNSENT_PREFIX + ownerId, readUnsent(storage, ownerId).filter((e) => !sent.has(e.url)));
     } else ok = false;
+  }
+  // Thumbnail changes the account could not take earlier. Each is forgotten once the account has it (or is holding it
+  // in the retry queue above); if the account still can't be reached it stays for the next load.
+  for (const swap of readThumbSwaps(storage, ownerId)) {
+    try {
+      await replaceThumbnailInAccount(client, ownerId, swap.url, swap.thumbnail_url, storage);
+      dropThumbSwap(storage, ownerId, swap.url);
+    } catch { ok = false; }
   }
   return ok;
 }

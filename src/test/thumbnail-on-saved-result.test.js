@@ -1,6 +1,6 @@
 // Adding a thumbnail to a result that already exists: the browser copy, the retry queue and the account row.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { replaceThumbnailInAccount, setThumbnailInBrowser, readUnsent, TABLE, HISTORY_UNSENT_PREFIX } from '../lib/accountHistory.js';
+import { replaceThumbnailInAccount, setThumbnailInBrowser, readUnsent, queueThumbSwap, readThumbSwaps, sendPending, TABLE, HISTORY_UNSENT_PREFIX } from '../lib/accountHistory.js';
 
 const URL_A = 'https://cdn.example.com/video-a.mp4';
 const URL_B = 'https://cdn.example.com/video-b.mp4';
@@ -164,6 +164,36 @@ describe('replaceThumbnailInAccount', () => {
   it('a non-https thumbnail is stored as none, so the row falls back to the result itself', async () => {
     const client = fakeClient({ rows: [row(URL_A)] });
     await replaceThumbnailInAccount(client, 'user_1', URL_A, 'data:image/png;base64,AAAA', memoryStorage());
+    expect(client.table[0].thumbnail_url).toBeNull();
+  });
+});
+
+describe('thumbnail changes the account has not taken yet', () => {
+  it('are remembered per owner, one per result, and cleared by a successful retry', async () => {
+    const store = memoryStorage();
+    expect(queueThumbSwap(store, 'user_1', URL_A, 'https://cdn.example.com/one.png')).toBe(true);
+    expect(queueThumbSwap(store, 'user_1', URL_A, 'https://cdn.example.com/two.png')).toBe(true);
+    expect(readThumbSwaps(store, 'user_1')).toEqual([{ url: URL_A, thumbnail_url: 'https://cdn.example.com/two.png' }]);
+    expect(readThumbSwaps(store, 'user_2')).toEqual([]);
+    const client = fakeClient({ rows: [row(URL_A)] });
+    expect(await sendPending(client, store, 'user_1')).toBe(true);
+    expect(client.table[0].thumbnail_url).toBe('https://cdn.example.com/two.png');
+    expect(readThumbSwaps(store, 'user_1')).toEqual([]);
+  });
+
+  it('stay queued while the account still cannot be reached', async () => {
+    const store = memoryStorage();
+    queueThumbSwap(store, 'user_1', URL_A, 'https://cdn.example.com/one.png');
+    const down = { from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { message: 'down' } }) }) }) }) }) };
+    expect(await sendPending(down, store, 'user_1')).toBe(false);
+    expect(readThumbSwaps(store, 'user_1')).toHaveLength(1);
+  });
+
+  it('a removal (null) is remembered too, and puts the result back to its own picture', async () => {
+    const store = memoryStorage();
+    queueThumbSwap(store, 'user_1', URL_A, null);
+    const client = fakeClient({ rows: [row(URL_A, { thumbnail_url: 'https://cdn.example.com/old.png' })] });
+    await sendPending(client, store, 'user_1');
     expect(client.table[0].thumbnail_url).toBeNull();
   });
 });

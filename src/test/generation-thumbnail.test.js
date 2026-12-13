@@ -112,6 +112,19 @@ describe('setGenerationThumbnail', () => {
     expect(ls.getItem('video_history')).toBeNull();
   });
 
+  test('an account that cannot be reached remembers the change, so a reload does not lose it', async () => {
+    account.owner = 'user_1';
+    account.down = true;
+    seedBrowser();
+    await setGenerationThumbnail(VIDEO, THUMB);
+    expect(JSON.parse(ls.getItem('sv_history_thumb:user_1'))).toEqual([{ url: VIDEO, thumbnail_url: THUMB }]);
+    account.down = false;
+    seedAccount();
+    const out = await setGenerationThumbnail(VIDEO, THUMB);
+    expect(out.account).toBe('updated');
+    expect(ls.getItem('sv_history_thumb:user_1')).toBeNull();
+  });
+
   test('a result the account does not have yet is reported as such', async () => {
     account.owner = 'user_1';
     seedBrowser();

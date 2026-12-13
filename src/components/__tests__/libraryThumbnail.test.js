@@ -57,6 +57,33 @@ describe('Library: add a thumbnail to a saved result', () => {
     expect(modals.made[0]).toMatchObject({ layout: 'panel', studioId: 'library', outputType: 'video', aspectRatio: '9:16', brief: 'a beach' });
   });
 
+  it('hands the video itself to the drawer, so its frames can be used; an image gets none', async () => {
+    thumbButtons(page)[0].click();
+    await settle();
+    expect(modals.made[0].videoUrl).toBe(VIDEO);
+    thumbButtons(page)[1].click();
+    await settle();
+    expect(modals.made[1].videoUrl).toBe('');
+  });
+
+  it('a result that already has a thumbnail can have it removed without opening the drawer', async () => {
+    const removeButtons = () => [...page.querySelectorAll('[data-library-action="remove thumbnail"]')];
+    expect(removeButtons()).toHaveLength(0);
+    thumbButtons(page)[0].click();
+    await settle();
+    await modals.made[0].onApply({ imageUrl: THUMB });
+    await settle();
+    expect(removeButtons()).toHaveLength(1);
+    history.setGenerationThumbnail.mockResolvedValue({ thumbnail_url: VIDEO, account: 'updated' });
+    const opened = modals.opened;
+    removeButtons()[0].click();
+    await settle();
+    expect(history.setGenerationThumbnail).toHaveBeenLastCalledWith(VIDEO, null, expect.objectContaining({ url: VIDEO }));
+    expect(modals.opened).toBe(opened);
+    expect(removeButtons()).toHaveLength(0);
+    expect(vi.mocked(showToast)).toHaveBeenCalledWith('Thumbnail removed', 'success');
+  });
+
   it('applying keeps the thumbnail on that result and shows it as the video poster', async () => {
     thumbButtons(page)[0].click();
     await settle();

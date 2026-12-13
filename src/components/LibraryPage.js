@@ -257,6 +257,9 @@ export function LibraryPage() {
       });
       if (typeOf(item) !== 'audio') {
         mk('Thumbnail', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>', () => openThumbnailFor(item));
+        if (customThumb(item)) {
+          mk('Remove thumbnail', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="16"/><line x1="16" y1="8" x2="8" y2="16"/></svg>', () => keepThumbnail(item, null));
+        }
       }
       mk('Delete', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>', () => {
         if (!confirmDeleteGeneration(item.url, item.type)) return;
@@ -441,25 +444,27 @@ export function LibraryPage() {
     return typeof t === 'string' && /^https:\/\//i.test(t) && t !== item.url ? t : null;
   }
 
+  // Keeps (or, with null, removes) the thumbnail on a saved result, and says where it went.
+  async function keepThumbnail(item, thumbnailUrl) {
+    try {
+      const saved = await setGenerationThumbnail(item.url, thumbnailUrl, item);
+      historyCache = (historyCache || []).map((i) => (i.url === item.url ? { ...i, thumbnail_url: saved.thumbnail_url } : i));
+      renderGrid();
+      if (!thumbnailUrl) showToast('Thumbnail removed', 'success');
+      else if (saved.account === 'failed') showToast('Thumbnail saved on this browser. Your account could not be reached; it will be tried again.', 'warning', 4000);
+      else if (saved.account === 'queued') showToast('Thumbnail saved on this browser. Your account will catch up when it can be reached.', 'info', 4000);
+      else if (saved.account === 'unavailable') showToast('Thumbnail saved on this browser. Sign in to keep it with your account.', 'info', 4000);
+      else showToast('Thumbnail added', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'The thumbnail could not be saved.', 'error', 4000);
+    }
+  }
+
   // Opens the same Thumbnail drawer the studios use, and keeps what the person applies on this saved result.
   async function openThumbnailFor(item) {
     try {
       const { TemplateThumbnailModal, mountThumbnailModal } = await import('./modals/TemplateThumbnailModal.jsx');
       const isVideo = item.type === 'video';
-      const keep = async (thumbnailUrl) => {
-        try {
-          const saved = await setGenerationThumbnail(item.url, thumbnailUrl, item);
-          historyCache = (historyCache || []).map((i) => (i.url === item.url ? { ...i, thumbnail_url: saved.thumbnail_url } : i));
-          renderGrid();
-          if (!thumbnailUrl) showToast('Thumbnail removed', 'success');
-          else if (saved.account === 'failed') showToast('Thumbnail saved on this browser. Your account could not be reached.', 'warning', 4000);
-          else if (saved.account === 'queued') showToast('Thumbnail saved on this browser. Your account will catch up when it can be reached.', 'info', 4000);
-          else if (saved.account === 'unavailable') showToast('Thumbnail saved on this browser. Sign in to keep it with your account.', 'info', 4000);
-          else showToast('Thumbnail added', 'success');
-        } catch (err) {
-          showToast(err instanceof Error ? err.message : 'The thumbnail could not be saved.', 'error', 4000);
-        }
-      };
       const modal = new TemplateThumbnailModal({
         appTheme: 'library',
         layout: 'panel',
@@ -467,9 +472,11 @@ export function LibraryPage() {
         studioName: 'Library',
         aspectRatio: item.aspect_ratio || item.parameters?.aspect_ratio || (isVideo ? '16:9' : '1:1'),
         outputType: isVideo ? 'video' : 'image',
+        // The video itself, so its frames can be used as thumbnails without choosing the file again.
+        videoUrl: isVideo && /^https?:\/\//i.test(item.url || '') ? item.url : '',
         brief: item.prompt || '',
-        onApply: ({ imageUrl }) => keep(imageUrl),
-        onClear: () => keep(null),
+        onApply: ({ imageUrl }) => keepThumbnail(item, imageUrl),
+        onClear: () => keepThumbnail(item, null),
       });
       mountThumbnailModal(modal);
       modal.open();
@@ -501,6 +508,11 @@ export function LibraryPage() {
           id: 'thumbnail',
           label: customThumb(item) ? 'Change thumbnail' : 'Add thumbnail',
           onClick: () => { detailView.hide(); openThumbnailFor(item); },
+        }] : []),
+        ...(customThumb(item) ? [{
+          id: 'remove-thumbnail',
+          label: 'Remove thumbnail',
+          onClick: () => { detailView.hide(); keepThumbnail(item, null); },
         }] : []),
         // Any generated video can become a landing page (public link, CTA, lead form, analytics).
         ...(item.type === 'video' || item.type === 'image' ? [{

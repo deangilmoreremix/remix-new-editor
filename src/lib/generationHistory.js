@@ -9,7 +9,7 @@
  */
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
-import { saveToAccount, listAccount, deleteFromAccount, ensureBrowserOwner, releaseBrowser, queueUnsent, readUnsent, dropUnsent,
+import { saveToAccount, listAccount, deleteFromAccount, ensureBrowserOwner, releaseBrowser, queueUnsent, readUnsent, dropUnsent, queueThumbSwap, dropThumbSwap, readThumbSwaps,
   sendPending, readBrowserHistory, toRow, HISTORY_OWNER_KEY, httpsUrl, replaceThumbnailInAccount, setThumbnailInBrowser } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
@@ -275,10 +275,14 @@ export async function setGenerationThumbnail(url, thumbnailUrl, item = null) {
   if (!ownerId) { keepCopy(); return { thumbnail_url: shown, account: 'unavailable' }; }
   try {
     const outcome = await withAccount((client) => replaceThumbnailInAccount(client, ownerId, url, hosted, store));
+    dropThumbSwap(store, ownerId, url);
     if (outcome === 'missing' && keepCopy()) return { thumbnail_url: shown, account: 'saved' };
     return { thumbnail_url: shown, account: outcome };
   } catch {
     keepCopy();
+    // The account did not take it. Remember the change, so the next load tries again instead of showing the
+    // account's unchanged row and losing it.
+    queueThumbSwap(store, ownerId, url, hosted);
     return { thumbnail_url: shown, account: 'failed' };
   }
 }
@@ -330,7 +334,10 @@ export async function loadGenerationHistory() {
     // first-sign-in upload of this browser's copy hasn't gone through yet, show that whole copy.
     const browser = browserCopy();
     const extra = allSent ? browser.filter((h) => !toRow(h)) : browser;
-    return newestFirst([...listed, ...waiting, ...extra]);
+    // A thumbnail change the account has not taken yet still shows (and is retried by sendPending above).
+    const swaps = new Map(readThumbSwaps(store, ownerId).map((w) => [w.url, w.thumbnail_url]));
+    const shown = swaps.size ? listed.map((h) => (swaps.has(h.url) ? { ...h, thumbnail_url: swaps.get(h.url) || h.url } : h)) : listed;
+    return newestFirst([...shown, ...waiting, ...extra]);
   } catch {
     // Offline: this browser's copy plus results still waiting to upload (they may be all that's left after a switch).
     return accountId() === ownerId
