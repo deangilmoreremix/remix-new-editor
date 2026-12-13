@@ -13,7 +13,7 @@ Written 2026-12-13 from commands that were actually run. The tracker (`COMPLETIO
 | remix-new-editor | `npm run lint` | exit 0 |
 | remix-new-editor | `npm run build` | exit 0 |
 | remix-new-editor | `npm run check:docs` | up to date |
-| remix-new-editor | `npx vitest run src/features/personalization/shared/personalization` (includes `guided/`) | see the last section |
+| remix-new-editor | `npx vitest run src/features/personalization/shared/personalization` (includes `guided/`) | 429 files passed; 4,681 tests passed, 10 skipped; exit 0 (an earlier run had the one order-dependent failure described below, 4,680 passed) |
 | both | `python3 -m pytest services/scrapling-worker/tests` | 279 passed |
 | both | `node scripts/worker-parity.mjs --compare <other repo>` | 60 files, 60 identical |
 | both | `node scripts/completion-tracker.mjs check` | ok |
