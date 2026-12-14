@@ -82,7 +82,7 @@ async function requestSignInUrl(clerk) {
 }
 
 /** The practice context a deep link carries into the app. Only known keys, only non-empty strings. */
-const CONTEXT_KEYS = ['source', 'businessId', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId'];
+const CONTEXT_KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId'];
 export function practiceContext(params = {}) {
   const out = {};
   for (const key of CONTEXT_KEYS) {

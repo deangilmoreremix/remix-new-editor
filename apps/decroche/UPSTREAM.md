@@ -22,7 +22,7 @@ coach grades the call. It is **not** part of the root npm install or Vite build 
 
 | File | Purpose |
 |---|---|
-| `host/` | SmartVideo integration: Clerk-backed single sign-on (no Décroche login page), per-customer workspace provisioning, and the OpenAI provider defaults. Applied to the build copy by `host/apply.mjs` (fail-closed, anchored patches). See `host/README.md`. |
+| `host/` | SmartVideo integration: Clerk-backed single sign-on (no Décroche login page), per-customer tenant provisioning and isolation, per-tenant BYOK keys, health check, framing policy, OpenAI provider defaults. Applied to the build copy by `host/apply.mjs` (fail-closed, 9 anchored patches + 15 overlay files: new `src/Host/` classes, a migration and a PHPUnit test). See `host/README.md`. |
 | `Dockerfile.beam` | Beam-compatible single container (FrankenPHP + SQLite on the Beam durable disk + Pocket TTS), healthcheck, migration-on-boot. |
 | `UPSTREAM.md` | This file |
 
@@ -33,9 +33,11 @@ coach grades the call. It is **not** part of the root npm install or Vite build 
 git clone --depth 1 https://github.com/mbetixio/decroche /tmp/decroche-new
 rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'host/' --exclude 'UPSTREAM.md' \
       --exclude 'Dockerfile.beam' /tmp/decroche-new/ apps/decroche/
-# resolve any conflict in the files host/apply.mjs patches (it fails the build when an anchor no longer matches)
-node apps/decroche/host/apply.mjs --check
-npm test -- apps-decroche
+# see which anchors are pending for the new upstream tree (9 patches, 15 overlay files). The build applies them; the repository
+# keeps upstream files pristine. A changed anchor is reported by file and patch id, and fails the Docker build.
+node apps/decroche/host/apply.mjs
+# prove the overlay still applies cleanly, on a copy:
+node --test apps/decroche/host/apply.test.mjs
 ```
 
 Record the new upstream SHA here and in `docs/SMARTSALES_AI_LICENSING.md`. Never copy `.git` or `.github` in.
