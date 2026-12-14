@@ -117,8 +117,8 @@ export const editorConfig = {
     },
     TextBlock: {
       label: 'Heading and text',
-      fields: { eyebrow: T('Small label'), title: T('Heading (wrap words in [[double brackets]] to highlight)'), text: A('Text'), align: { type: 'radio', label: 'Align', options: [{ label: 'Centre', value: 'center' }, { label: 'Left', value: 'left' }] } },
-      defaultProps: { eyebrow: '', title: 'A complete platform for [[video-led growth]]', text: 'Say what you do in one or two sentences.', align: 'center' },
+      fields: { eyebrow: T('Small label'), title: T('Heading (wrap words in [[double brackets]] to highlight)'), text: A('Text'), align: { type: 'radio', label: 'Align', options: [{ label: 'Centre', value: 'center' }, { label: 'Left', value: 'left' }] }, anchor: T('Link name (a-z, 0-9, - or _; lets a menu link or button scroll here, e.g. services)') },
+      defaultProps: { eyebrow: '', title: 'A complete platform for [[video-led growth]]', text: 'Say what you do in one or two sentences.', align: 'center', anchor: '' },
       render: (p) => <C.TextBlock {...p} />,
     },
     Grid: {

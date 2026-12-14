@@ -120,7 +120,16 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
       openLandingPagePicker({ zIndex: 2200 });   // above this window
     });
-    head.append(titleWrap, newBtn);
+    const fromSiteBtn = el('button', BTN, '+ From a website');
+    fromSiteBtn.type = 'button';
+    fromSiteBtn.title = 'Read a business website and prepare an editable draft page from what it publishes';
+    fromSiteBtn.addEventListener('click', async () => {
+      const { openBusinessPageModal } = await import('../lib/landingPages/businessPageModal.js');
+      openBusinessPageModal({ zIndex: 2200, onCreated: (page) => showEditor(page) });
+    });
+    const btnRow = el('div', 'flex flex-wrap gap-2');
+    btnRow.append(fromSiteBtn, newBtn);
+    head.append(titleWrap, btnRow);
 
     const grid = el('div', 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3');
     if (!state.pages.length) {

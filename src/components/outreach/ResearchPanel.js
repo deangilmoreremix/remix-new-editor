@@ -8,25 +8,31 @@ import { createResearchClient } from '../../lib/outreach/research/client.js';
 import { createRunner } from '../../lib/outreach/research/runner.js';
 import { createResearchStore } from '../../lib/outreach/research/store.js';
 import { summarize, suggestOpportunities } from '../../lib/outreach/research/opportunities.js';
-import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
+import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
 import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
-import { registerTokenSource, registerVariableSource, backgroundNote } from '../../lib/outreach/draft.js';
+import { registerTokenSource, registerVariableSource, backgroundNote, GREETING_LIMIT } from '../../lib/outreach/draft.js';
 import { picturesFor, itemForPicture, categoryLabel, logoFormat } from '../../lib/outreach/research/pictures.js';
-import { safeFontFamily } from '../../lib/outreach/thumbnail.js';
+import { thumbFontFamily } from '../../lib/outreach/thumbnail.js';
+import { googleFontName } from '../../lib/outreach/webFonts.js';
 import { SLOTS, slotKey, chosenSlots, sceneValues, suggestSlots } from '../../lib/outreach/research/scenes.js';
 import { createScenesPanel } from './ScenesPanel.js';
 import { followUpTopics } from '../../lib/outreach/research/followup.js';
 import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/research/segment.js';
 import { brandDetails, withPermission, brandProfileFrom, saveBrandProfile, removeBrandProfile, brandOverridesFrom } from '../../lib/outreach/research/brand.js';
 import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
+import { campaignReview, exceptionsCsv } from '../../lib/outreach/research/review.js';
+import { buildProspectPage, prospectPageEntry, prospectPageLink } from '../../lib/outreach/prospectPage.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground, applyBrandCard, branchChoices } from '../../lib/outreach/research/apply.js';
 
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
 export const ENABLED_BATCH = 30;
+/** Quick scans are free and run a few at a time, so a whole list can be started at once (up to 50 new websites at once; a longer list runs in several rounds). A Deep or Complete profile scan uses paid worker time, so it stays at 30 until a larger run has been measured. */
+export const QUICK_BATCH = 50; // the browser keeps 60 profiles (research/store.js), so a bigger run would lose the first ones before it finished
+export const batchLimit = (depth) => (depth === 'quick' ? QUICK_BATCH : ENABLED_BATCH);
 export const DEPTH_LABELS = Object.freeze({
   quick: ['Quick', 'Reads the home page and a few key pages in your browser’s own request. Fast.'],
   deep: ['Deep', 'Reads many more pages through the research service. Takes longer.'],
@@ -38,7 +44,7 @@ const STATUS_TEXT = { idle: 'Not researched', queued: 'Waiting', running: 'Readi
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el:Function,button:Function,card:Function,field:Function,textInput:Function},
  *           client?:object, store?:object, now?:()=>number }} ctx
  */
-export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now(), makeBrandCard = null }) {
+export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now(), makeBrandCard = null, savePage = null, checkPage = null, syncNote = null }) {
   const { el, button, card, field, textInput } = ui;
   const selected = new Set();
   const state = { finding: {}, found: {}, drafts: false, intro: false, refresh: false, filter: {}, depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
@@ -71,11 +77,11 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   // ---------------------------------------------------------------- plan, run, stop
   function showPlan(ids, refresh = false) {
     const depth = state.depth; state.refresh = !!refresh;
-    state.plan = runner.plan({ selectedIds: ids, depth, maxBatch: ENABLED_BATCH, refresh: state.refresh }); state.plannedFor = ids; state.message = ''; rerender();
+    state.plan = runner.plan({ selectedIds: ids, depth, maxBatch: batchLimit(state.depth), refresh: state.refresh }); state.plannedFor = ids; state.message = ''; rerender();
   }
   async function start() {
     const ids = state.plannedFor; state.plan = null; state.busy = true; state.message = ''; rerender();
-    try { const r = await runner.run({ selectedIds: ids, depth: state.depth, maxBatch: ENABLED_BATCH, refresh: state.refresh }); if (!r.ran) state.message = `That is more than ${ENABLED_BATCH} new websites at once. Research fewer prospects at a time.`; }
+    try { const r = await runner.run({ selectedIds: ids, depth: state.depth, maxBatch: batchLimit(state.depth), refresh: state.refresh }); if (!r.ran) state.message = `That is more than ${ENABLED_BATCH} new websites at once. Research fewer prospects at a time.`; }
     catch (e) { state.message = e?.message || 'Research could not start.'; }
     state.busy = false; persist(); rerender();
   }
@@ -86,12 +92,57 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const c = p.counts;
     box.appendChild(el('p', 'font-bold', `${c.considered} prospect${c.considered === 1 ? '' : 's'} chosen: ${c.sites} website${c.sites === 1 ? '' : 's'} to read`));
     box.appendChild(el('p', 'text-white/70', `${c.newCrawls} new, ${c.cached} already stored (not read again). ${c.skipped} skipped. Contacts at the same business share one read.`));
-    if (p.overLimit) box.appendChild(el('p', 'text-amber-200', `That is more than ${ENABLED_BATCH} new websites. Larger batches are switched on after they have been measured, so choose fewer prospects.`));
+    if (p.overLimit) box.appendChild(el('p', 'text-amber-200', `That is more than ${batchLimit(state.depth)} new websites. ${state.depth === 'quick' ? 'Choose fewer prospects and run the rest after.' : 'Deep and Complete profile scans use paid worker time, so larger batches are switched on after they have been measured. Choose fewer prospects, or use the quick read for a long list.'}`));
     for (const s of p.skipped.slice(0, 6)) { const c2 = (draft().contacts || []).find((x) => String(x.id) === s.contactId); box.appendChild(el('p', 'text-xs text-white/55', `Skipped ${[c2?.firstName, c2?.lastName].filter(Boolean).join(' ') || c2?.email || s.contactId}: ${s.reason}`)); }
+    if (c.newCrawls > ENABLED_BATCH && !p.overLimit) box.appendChild(el('p', 'text-xs text-amber-200', `A long run: ${c.newCrawls} websites, a few at a time. This size has not been timed on a real list yet. You can stop it at any time, and anything that fails can be retried.`));
     box.appendChild(el('p', 'text-xs text-white/45', 'No cost is shown because none has been measured yet. Reading websites does not generate any paid video or voice.'));
     const row = el('div', 'flex gap-2'); const go = button('Start', { primary: true, small: true }); go.disabled = p.overLimit || !c.sites; go.setAttribute('data-outreach-research-start', '');
     go.addEventListener('click', start); const no = button('Cancel', { small: true }); no.addEventListener('click', () => { state.plan = null; rerender(); });
     row.append(go, no); box.appendChild(row); return box;
+  }
+
+  // ---------------------------------------------------------------- a Video Page for one prospect
+  // Built from this prospect's research and the pictures you chose; saved as a DRAFT in Video Pages. You publish it there, then "Check" brings back their personal link.
+  function pageBlock(c, p, r) {
+    const box = el('div', 'flex flex-col gap-2'); box.setAttribute('data-outreach-prospect-page', String(c.id));
+    box.appendChild(el('h4', 'text-sm font-bold', 'A page for this prospect'));
+    const entry = draft().prospectPages?.[c.id];
+    const note = (t) => box.appendChild(el('p', 'text-xs text-white/60', t));
+    const save = (e) => { draft().prospectPages = { ...(draft().prospectPages || {}), [c.id]: e }; persist(); rerender(); };
+    const watch = () => (draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))?.link || '';
+    if (!entry) {
+      note('A draft Video Page with their own video, built only from what was found about them and the pictures you chose. It is not published until you publish it in Video Pages.');
+      const make = button('Make a page draft', { small: true }); make.setAttribute('data-outreach-prospect-page-make', '');
+      make.addEventListener('click', async () => {
+        const built = buildProspectPage({ profile: p, record: r, campaignUrl: draft().campaign?.url, logo: approvedLogoFor(c), posterUrl: (draft().campaign?.links || []).find((l) => String(l.contactId) === String(c.id))?.thumbnailUrl });
+        if (!built.ok) { state.message = built.reason; rerender(); return; }
+        make.disabled = true; state.message = 'Making the page draft…'; rerender();
+        try {
+          const row = await savePage({ title: built.title, design: built.design, editorData: built.editorData, videoUrl: draft().campaign.url, contactId: c.id });
+          if (row) { save(prospectPageEntry({ id: row.id, url: row.url })); state.message = `Draft page made (${built.used.join(', ')}). Open it in Video Pages to review and publish.`; }
+          else state.message = '';
+        } catch (e) { state.message = `The page could not be made: ${e?.message || 'try again'}.`; }
+        rerender();
+      });
+      box.appendChild(make);
+    } else if (!entry.published) {
+      note('Draft page made. Open Video Pages, review it and publish, then press Check to bring their personal link back here.');
+      const chk = button('Check if published', { small: true }); chk.setAttribute('data-outreach-prospect-page-check', '');
+      chk.addEventListener('click', async () => {
+        chk.disabled = true;
+        try {
+          const live = checkPage ? await checkPage(entry.id) : false;
+          if (live) { const link = prospectPageLink({ ...entry, published: true }, watch(), c, {}); save({ ...entry, published: true, link }); state.message = 'Published. Their personal link is saved on this prospect.'; }
+          else state.message = 'Not published yet. Publish it in Video Pages, then check again.';
+        } catch { state.message = 'Could not check just now. Try again.'; }
+        rerender();
+      });
+      box.appendChild(chk);
+    } else {
+      note('Published. This prospect now gets their own page.');
+      const a = el('a', 'text-xs text-primary underline break-all', entry.link || entry.url); a.href = entry.link || entry.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; box.appendChild(a);
+    }
+    return box;
   }
 
   // ---------------------------------------------------------------- per-prospect detail
@@ -175,9 +226,10 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     if (bd.fonts.length) {
       const fl = el('div', 'flex flex-col gap-1'); fl.setAttribute('data-outreach-research-fonts', ''); fl.appendChild(el('p', 'text-xs font-semibold text-white/70', 'Fonts seen on their site'));
       for (const f of bd.fonts.slice(0, 6)) {
-        const ok = safeFontFamily(f.name); const row = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); row.appendChild(el('span', '', f.name));
+        const ok = thumbFontFamily(f.name); const row = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); row.appendChild(el('span', '', f.name));
         if (ok) { const on = r.overrides?.font === ok; const b = button(on ? 'On thumbnail text' : 'Use on thumbnail text', { small: true, selected: on }); b.setAttribute('data-outreach-research-font', ok); b.addEventListener('click', () => update((all) => setOverride(all, c.id, 'font', on ? '' : ok))); row.appendChild(b); }
-        else row.appendChild(el('span', 'text-white/40', 'Not on most computers, so not used (a custom font needs a font file we do not load)'));
+        else row.appendChild(el('span', 'text-white/40', 'A custom font: not used, because it needs a font file and licence we do not have'));
+        if (ok && googleFontName(f.name)) row.appendChild(el('span', 'text-white/40', 'A Google Font: loaded from Google (only its name is sent) when the thumbnails are made'));
         fl.appendChild(row);
       }
       brand.appendChild(fl);
@@ -210,8 +262,8 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       for (const t of bd.testimonials.slice(0, 5)) { const lab = el('label', 'flex items-start gap-2 text-xs text-white/70'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = t.permission; cb.setAttribute('data-outreach-research-testimonial', t.id);
         cb.addEventListener('change', () => update((all) => approve(all, c.id, { testimonialPermission: withPermission(all[String(c.id)]?.approved, t.id, cb.checked) })));
         const body = el('span', '', `\u201c${t.quote}\u201d${t.attribution ? ` \u2014 ${t.attribution}` : ''} `); body.appendChild(source({ sourceUrl: t.sourceUrl })); lab.append(cb, body);
-        const using = r.approved?.testimonialQuoteId === t.id; const use = button(using ? 'Using in my text' : 'Use in my text', { small: true, selected: using }); use.setAttribute('data-outreach-research-testimonial-use', t.id); use.disabled = !t.permission;
-        use.title = t.permission ? 'Adds this quote to scripts that use {{testimonial}}' : 'Tick permission for this quote first';
+        const using = r.approved?.testimonialQuoteId === t.id; const use = button(using ? 'Using in my text' : 'Use in my text', { small: true, selected: using }); use.setAttribute('data-outreach-research-testimonial-use', t.id); const tooLong = t.quote.length > TESTIMONIAL_MAX; use.disabled = !t.permission || tooLong;
+        use.title = tooLong ? `Longer than ${TESTIMONIAL_MAX} characters, so it cannot be used whole` : t.permission ? 'Adds this quote to scripts that use {{testimonial}}' : 'Tick permission for this quote first';
         use.addEventListener('click', () => update((all) => approve(all, c.id, using ? { testimonialQuote: '', testimonialQuoteId: '' } : { testimonialQuote: t.quote, testimonialQuoteId: t.id })));
         const qrow = el('div', 'flex flex-col gap-1'); qrow.append(lab, use); tl.appendChild(qrow); }
       brand.appendChild(tl);
@@ -264,8 +316,11 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       const scene = brandCard({ name: o0.businessName || r0.approved?.businessName || p0.businessName?.value || c0.company || '', logoUrl: /^https:/i.test(logo || '') ? logo : '', colors: brandColors(p0, { manual: o0.color || '' }), message: details.slogan?.text || details.headline?.text || '' });
       state.message = 'Drawing the brand card…'; rerender();
       try {
-        const url = await makeBrandCard(scene); const res = applyBrandCard(c0, url);
-        if (res.applied) { setContact(c0.id, () => res.contact); state.message = 'The brand card is now this prospect\u2019s background.'; } else state.message = `Not applied: ${res.reason}.`;
+        const url = await makeBrandCard(scene);
+        // The prospect may have changed while the card uploaded: it is applied to their CURRENT details, and a screenshot they uploaded meanwhile is kept.
+        const cur = (draft().contacts || []).find((x) => String(x.id) === String(c0.id));
+        const res = cur ? applyBrandCard(cur, url) : { applied: false, reason: 'that prospect is no longer in the list' };
+        if (res.applied) { setContact(c0.id, (x) => applyBrandCard(x, url).contact); state.message = 'The brand card is now this prospect\u2019s background.'; } else state.message = `Not applied: ${res.reason}.`;
       } catch (e) { state.message = `The brand card could not be made: ${e?.message || 'try again'}.`; }
       rerender();
     };
@@ -295,12 +350,25 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const csel = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-sm text-white'); csel.setAttribute('aria-label', 'Closing');
     for (const cl of CLOSINGS) { const o = el('option', '', cl.text); o.value = cl.id; o.selected = cl.id === state.closing; csel.appendChild(o); } csel.addEventListener('change', () => { state.closing = csel.value; });
     sc.appendChild(field('Closing line', csel));
-    const use = button('Use as my greeting', { small: true }); use.setAttribute('data-outreach-research-use-greeting', '');
-    use.addEventListener('click', () => { draft().greeting = tpl.text; persist(); state.message = 'The greeting now uses this script. Each prospect hears it with their own approved details; anything missing uses your fallback.'; rerender(); });
+    const tooLong = tpl.text.length > GREETING_LIMIT;
+    const use = button(tooLong ? 'Use as my recording script' : 'Use as my greeting', { small: true }); use.setAttribute('data-outreach-research-use-greeting', '');
+    use.addEventListener('click', () => {
+      // The spoken greeting is limited to GREETING_LIMIT characters; a longer script goes to the recording script (the teleprompter) instead of breaking Generate.
+      if (tooLong) {
+        // The teleprompter shows text as it is and fills no {{tokens}}, so the script is saved already filled in for THIS prospect (what the preview shows).
+        const now0 = buildText(tpl.text, c, r, { fallbacks: draft().fallbacks, now: now() });
+        if (!now0.text) state.message = 'Nothing can be said for this prospect yet, so there is no script to save.';
+        else { draft().script = now0.text; state.message = `This script is ${tpl.text.length} characters and the spoken greeting is limited to ${GREETING_LIMIT}, so it is your recording script now, written for ${c.firstName || c.email || 'this prospect'} (the teleprompter). Your greeting is unchanged.`; }
+      }
+      else { draft().greeting = tpl.text; state.message = 'The greeting now uses this script. Each prospect hears it with their own approved details; anything missing uses your fallback.'; }
+      persist(); rerender();
+    });
     sc.appendChild(use);
     const subs = subjectSuggestions(c, r, { now: now(), fallbacks: draft().fallbacks }); sc.appendChild(el('p', 'text-xs text-white/60', `Subject ideas: ${subs.join(' · ')}`));
     const cta = ctaSuggestions({ ctaUrl: draft().cta?.url, ctaLabel: draft().cta?.label }); sc.appendChild(el('p', 'text-xs text-white/50', cta.primary ? `Your call to action stays “${cta.primary.label}” to your own link.` : cta.note));
-    box.appendChild(sc); return box;
+    box.appendChild(sc);
+    if (savePage) box.appendChild(pageBlock(c, p, r));
+    return box;
   }
 
   // ---------------------------------------------------------------- the card
@@ -308,6 +376,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const d = draft(); const contacts = d.contacts || [];
     const root = card('Research prospects', 'Read each prospect’s own website, see what was found and where, and approve what your script may say. Nothing is sent or made automatically.');
     root.setAttribute('data-outreach-research', '');
+    const note = syncNote?.(); if (note) { const n = el('p', 'text-xs text-white/50', note); n.setAttribute('data-outreach-research-sync', ''); root.appendChild(n); }
     if (!contacts.length) return root;
 
     const controls = el('div', 'flex flex-wrap items-end gap-3');
@@ -336,9 +405,20 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const tpl = SCRIPT_TEMPLATES[state.template] || SCRIPT_TEMPLATES.intro; const rc = readinessCounts(contacts, d.research, tpl.text, { now: now() });
     const dash = el('p', 'text-xs text-white/60', `${rc.ready} ready · ${rc.partial} missing something · ${rc.notStarted} not researched · ${rc.blocked} failed or blocked (for the “${tpl.label}” script). ${counts.running + counts.queued} reading now.`);
     dash.setAttribute('data-outreach-research-counts', ''); root.appendChild(dash);
+    // A review of the whole campaign: who is ready, who needs what, and the exceptions to download. It changes nothing.
+    const rev = button(state.review ? 'Hide campaign review' : 'Campaign review', { small: true }); rev.setAttribute('data-outreach-research-review', ''); rev.addEventListener('click', () => { state.review = !state.review; rerender(); }); root.appendChild(rev);
+    if (state.review) {
+      const rv = campaignReview(contacts, d.research, tpl.text, { now: now(), prospectPages: d.prospectPages });
+      const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-xs'); box.setAttribute('data-outreach-research-review-box', '');
+      box.appendChild(el('p', 'text-white/80', `${rv.counts.ready} ready · ${rv.counts.needs} missing something · ${rv.counts.blocked} failed or blocked · ${rv.counts['not-started']} not researched. Nothing is approved, published or sent from here.`));
+      for (const r2 of rv.rows.filter((x) => x.state !== 'ready').slice(0, 10)) box.appendChild(el('p', 'text-white/60', `${r2.name || r2.id}${r2.company ? ` (${r2.company})` : ''}: ${r2.reasons.slice(0, 3).join('; ')}`));
+      const dl = button('Download exceptions (CSV)', { small: true }); dl.setAttribute('data-outreach-research-review-csv', ''); dl.disabled = rv.counts.ready === rv.rows.length;
+      dl.addEventListener('click', () => { try { const url = URL.createObjectURL(new Blob([exceptionsCsv(rv.rows)], { type: 'text/csv' })); const a = el('a'); a.href = url; a.download = 'research-exceptions.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); } catch { state.message = 'The file could not be made.'; rerender(); } });
+      box.appendChild(dl); root.appendChild(box);
+    }
     // Preview every prospect's message (nothing is sent, nothing is changed): lines that need a missing detail are left out for that prospect.
     const prev = button(state.drafts ? 'Hide message preview' : 'Preview all messages', { small: true }); prev.setAttribute('data-outreach-research-drafts', ''); prev.addEventListener('click', () => { state.drafts = !state.drafts; rerender(); }); root.appendChild(prev);
-    if (state.drafts) { const links = new Map((d.campaign?.links || []).map((l) => [String(l.contactId), l.link])); const rows = prepareDrafts({ draft: d, linkFor: (c) => links.get(String(c.id)) || '', template: state.intro ? INTRO_EMAIL : null }); const cnt = draftCounts(rows);
+    if (state.drafts) { const links = new Map((d.campaign?.links || []).map((l) => [String(l.contactId), l.pageLink || l.link])); const rows = prepareDrafts({ draft: d, linkFor: (c) => links.get(String(c.id)) || '', template: state.intro ? INTRO_EMAIL : null }); const cnt = draftCounts(rows);
       const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-xs'); box.setAttribute('data-outreach-research-drafts-box', '');
       box.appendChild(el('p', 'text-white/70', `${cnt.total} messages: ${cnt.ready} could be sent now · ${cnt.blocked} missing an address or link · ${cnt.withLeftOut} with a line left out because a detail is unknown. Nothing is sent from here.`));
       const useIntro = button(state.intro ? 'Previewing the introduction email' : 'Preview the introduction email', { small: true }); useIntro.setAttribute('data-outreach-research-intro-email', ''); useIntro.addEventListener('click', () => { state.intro = !state.intro; rerender(); }); box.appendChild(useIntro);

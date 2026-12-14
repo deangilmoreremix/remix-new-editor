@@ -8,6 +8,9 @@ import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTelepro
 import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
+import { createPresenterAssist, loadCoach, saveCoach } from '../../lib/recorder/presenterAssist.js';
+import { ACTIONS, GESTURES, GESTURE_LABEL, loadSettings as loadGestureSettings, saveSettings as saveGestureSettings } from '../../lib/outreach/gestureControls.js';
+import { lineStartMs } from '../../lib/recorder/teleprompter.js';
 
 // Camera quality. Screen recordings use the screen's own size; audio takes have none.
 const QUALITY_OPTIONS = [
@@ -167,6 +170,15 @@ export class RecorderModal extends BaseModal {
     this.effects = loadEffects();
     this.showEffects = false;
     this.showSettings = false;
+    // Optional presenter help (src/lib/recorder/presenterAssist.js): short hints while you set up and record, and hand-gesture controls.
+    // Both are off until switched on, run on this device, and never store or send a frame.
+    this.coachOn = loadCoach();
+    this.gesture = loadGestureSettings();
+    this.assist = null;
+    this.hints = [];
+    this.gestureProgress = null;
+    this.assistNote = '';
+    this.marks = []; // { t: seconds into the take, kind: 'good' | 'edit' }
     // Teleprompter (src/lib/recorder/teleprompter.js): the script over the preview, never recorded.
     // A script passed in (Video Outreach's Script card) wins over the last one used.
     this.prompter = teleprompterSettings({ ...loadTeleprompter(), ...(options.script ? { script: options.script, on: true } : {}) });
@@ -294,6 +306,7 @@ export class RecorderModal extends BaseModal {
       : `<div class="preview-placeholder">${icon('screen', 40)}<span>${live ? 'Recording your screen' : 'Pick a screen, window or tab to see it here. You can also pick it when you press record.'}</span>${live ? '' : choose}</div>`;
     return `
       <div class="preview-viewport ${this.isPaused ? 'is-paused' : ''}">
+        ${this.renderLiveStrip()}
         ${this.recordingType === 'screen' ? `
           <div class="screen-preview">${screenArea}</div>
         ` : this.recordingType === 'camera' ? `
@@ -407,11 +420,134 @@ export class RecorderModal extends BaseModal {
           <div class="quality-options">
             ${QUALITY_OPTIONS.map(q => `<button type="button" class="quality-btn ${this.selectedQuality === q.id ? 'active' : ''}" data-quality="${q.id}"><span class="quality-name">${q.name}</span><span class="quality-res">${q.resolution}</span></button>`).join('')}
           </div>` : ''}
+        ${this.usesCamera() ? this.renderAssistSettings() : ''}
         <h4>Countdown</h4>
         <div style="display:flex;gap:6px;">
           ${[0, 3, 5].map((n) => `<button type="button" class="preview-toggle ${this.countdownSeconds === n ? 'active' : ''}" data-countdown-set="${n}">${n ? `${n} seconds` : 'Off'}</button>`).join('')}
         </div>
       </div>`;
+  }
+
+  // ---- Presenter help: hints and hand gestures ----
+
+  renderLiveStrip() {
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) return '';
+    const hints = this.hints.map((h) => `<div class="rec-hint-chip" style="background:rgba(20,20,24,.82);color:#fde68a;border:1px solid rgba(253,230,138,.35);border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(h.text)}</div>`).join('');
+    const p = this.gestureProgress;
+    const prog = p && p.gesture ? `<div data-gesture-bar style="background:rgba(20,20,24,.82);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;">${escAttr(GESTURE_LABEL[p.gesture] || p.gesture)}: ${escAttr(ACTIONS[p.action] || '')} <span style="display:inline-block;vertical-align:middle;width:60px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:6px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.round(p.fraction * 100)}%;background:#34d399;"></span></span></div>` : '';
+    return `<div data-live-strip role="status" aria-live="polite" style="position:absolute;top:8px;left:8px;right:8px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;">${hints}${prog}</div>`;
+  }
+
+  paintLiveStrip() {
+    const strip = this.overlay?.querySelector('[data-live-strip]');
+    if (strip) strip.outerHTML = this.renderLiveStrip();
+    else if (this.overlay?.querySelector('.preview-viewport') && (this.hints.length || this.gestureProgress?.gesture)) this.overlay.querySelector('.preview-viewport').insertAdjacentHTML('afterbegin', this.renderLiveStrip());
+  }
+
+  renderAssistSettings() {
+    const g = this.gesture;
+    const mapRow = GESTURES.map((name) => `
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;">
+        <span style="width:130px;">${escAttr(GESTURE_LABEL[name])}</span>
+        <select class="rec-select" data-gesture-map="${name}" aria-label="${escAttr(GESTURE_LABEL[name])}" style="max-width:none;flex:1;">
+          ${Object.entries(ACTIONS).map(([k, label]) => `<option value="${k}" ${g.map[name] === k ? 'selected' : ''}>${escAttr(label)}</option>`).join('')}
+        </select>
+      </label>`).join('');
+    return `
+      <h4>Presenter help (optional)</h4>
+      <label class="rec-switch"><input type="checkbox" data-assist="coach" ${this.coachOn ? 'checked' : ''}><span>Tell me when I drift out of the picture</span><small>Short hints on the preview: your face leaving the picture, your head tilted, the camera too low or high. Runs on this computer; nothing is stored or sent. The first time downloads a face model of about 4 MB.</small></label>
+      <label class="rec-switch"><input type="checkbox" data-assist="gestures" ${g.on ? 'checked' : ''}><span>Control the recording with hand gestures</span><small>Hold a gesture to the camera for about ${(g.holdMs / 1000).toFixed(1)} seconds to act; stopping needs ${(g.stopHoldMs / 1000).toFixed(1)}. These are this studio's own choices, set below. The first time downloads a hand model of about 8 MB, whose licence could not be verified here.</small></label>
+      ${g.on ? `<div style="display:flex;flex-direction:column;gap:6px;" data-gesture-map-box>${mapRow}</div>` : ''}
+      ${this.assistNote ? `<span class="rec-hint" data-assist-note role="status">${escAttr(this.assistNote)}</span>` : ''}`;
+  }
+
+  async setAssist(which, on) {
+    this.assistNote = '';
+    if (on) {
+      try {
+        const [{ ensureVisionConsent }, { askConfirm }] = await Promise.all([import('../../lib/outreach/vision/consent.js'), import('../outreach/AskDialog.js')]);
+        const keys = which === 'gestures' ? ['gesture'] : ['face'];
+        await ensureVisionConsent(keys, { ask: (q) => askConfirm({ title: q.title, message: q.message, details: q.details, confirmLabel: 'Download', cancelLabel: 'Not now' }) });
+      } catch (err) {
+        this.assistNote = err?.name === 'AbortError' ? 'Not switched on: the model was not downloaded.' : `Could not switch this on: ${err?.message || err}`;
+        this.rerender(); return;
+      }
+    }
+    if (which === 'coach') { this.coachOn = !!on; saveCoach(this.coachOn); this.hints = []; } else { this.gesture = { ...this.gesture, on: !!on }; saveGestureSettings(this.gesture); this.gestureProgress = null; }
+    this.syncAssist();
+    this.rerender();
+  }
+
+  setGestureMap(name, action) {
+    if (!GESTURES.includes(name) || !Object.hasOwn(ACTIONS, action)) return; // an unknown gesture or action changes nothing
+    this.gesture = { ...this.gesture, map: { ...this.gesture.map, [name]: action } };
+    saveGestureSettings(this.gesture);
+    this.gesture = loadGestureSettings();
+    this.syncAssist();
+  }
+
+  assistPhase() {
+    if (this.counting) return 'countdown';
+    if (this.isRecording) return this.isPaused ? 'paused' : 'recording';
+    if (this.recordedBlob || this.stopping || this.combining) return 'review';
+    return 'setup';
+  }
+
+  /** (Re)start or stop the live hints and gesture reading to match what is switched on and whether the camera is in use. */
+  async syncAssist() {
+    if (this.destroyed) return;
+    if (!this.usesCamera() || (!this.coachOn && !this.gesture.on)) { this.assist?.stop(); this.hints = []; this.gestureProgress = null; return; }
+    let vision;
+    try { ({ vision } = await import('../../lib/outreach/vision/loader.js')); } catch (err) { this.assistNote = `Could not load the model: ${err?.message || err}`; return; }
+    if (this.destroyed) return;
+    if (!this.assist) {
+      this.assist = createPresenterAssist({
+        getVideo: () => this.overlay?.querySelector('.webcam-feed') || null,
+        getPhase: () => this.assistPhase(),
+        prompterOn: () => !!(this.prompter.on && this.prompter.script.trim()),
+        takeSeconds: () => this.recordingTime || 0,
+        coachOn: () => this.coachOn,
+        gestureSettings: () => this.gesture,
+        vision,
+        actions: {
+          pause: () => this.pauseRecording(), resume: () => this.resumeRecording(), stop: () => this.stopRecording(),
+          countdown: () => this.startRecording(), nextLine: () => this.advanceTeleprompter(),
+          mark: (kind, t) => this.addMark(kind, t),
+        },
+        onHints: (hints) => { const same = hints.length === this.hints.length && hints.every((h, i) => h.id === this.hints[i].id && h.text === this.hints[i].text); this.hints = hints; if (!same) this.paintLiveStrip(); },
+        onProgress: (p) => { this.gestureProgress = p; this.paintLiveStrip(); },
+        onAction: ({ action }) => { if (action === 'markGood' || action === 'markEdit') this.paintMarkNote(action); },
+        onError: (err) => { this.assistNote = `Presenter help stopped: ${err?.message || err}`; this.hints = []; this.gestureProgress = null; this.rerender(); },
+      });
+    }
+    this.assist.sync();
+  }
+
+  addMark(kind, seconds) {
+    this.marks.push({ t: Math.max(0, Math.round(seconds)), kind: kind === 'edit' ? 'edit' : 'good' });
+  }
+
+  paintMarkNote(action) {
+    const n = this.marks.filter((m) => m.kind === (action === 'markEdit' ? 'edit' : 'good')).length;
+    this.notice = `${action === 'markEdit' ? 'Marked a part to edit' : 'Marked a good part'} at ${this.formatTime(this.recordingTime)} (${n} so far).`;
+    this.rerender();
+  }
+
+  // Gesture "move the teleprompter on": jump to the start of the next line.
+  advanceTeleprompter() {
+    const lines = scriptLines(this.prompter.script);
+    if (!lines.length) return;
+    if (this.prompter.follow) {
+      import('../../lib/recorder/voiceFollow.js').then((m) => {
+        const words = this.followWords || m.scriptWords(lines);
+        const now = m.lineForWord(words, this.followAt || 0);
+        const next = words.findIndex((w) => w.line > now);
+        if (next >= 0) { this.followAt = next; this.paintPrompter(this.prompterClock.elapsed()); }
+      });
+      return;
+    }
+    const { index } = readingPosition(lines, this.prompterClock.elapsed(), this.prompter.wpm);
+    this.prompterClock.seek(lineStartMs(lines, Math.min(index + 1, lines.length), this.prompter.wpm));
   }
 
   renderBar(phase) {
@@ -847,6 +983,8 @@ export class RecorderModal extends BaseModal {
       this.rerender();
     });
     onAll('[data-audio-setting]', 'change', (el) => this.setAudio({ [el.dataset.audioSetting]: el.checked }));
+    onAll('[data-assist]', 'change', (el) => this.setAssist(el.dataset.assist, el.checked));
+    onAll('[data-gesture-map]', 'change', (el) => this.setGestureMap(el.dataset.gestureMap, el.value));
     on('[data-action="mic-test"]', 'click', () => this.testMic());
     onAll('[data-countdown-set]', 'click', (b) => {
       this.countdownSeconds = Number(b.dataset.countdownSet);
@@ -1141,6 +1279,7 @@ export class RecorderModal extends BaseModal {
     if (mode) this.setTitle(mode.title);
     this.syncCameraPreview();
     this.syncMeter();
+    this.syncAssist();
     if (navigator.mediaDevices?.addEventListener) {
       this.onDeviceChange = () => this.loadMicDevices();
       navigator.mediaDevices.addEventListener('devicechange', this.onDeviceChange);
@@ -1312,6 +1451,7 @@ export class RecorderModal extends BaseModal {
       this.stopFollowing();
       this.startFollowing();
       this.recordingTime = 0;
+      this.marks = [];
       this.recordingInterval = setInterval(() => {
         if (!this.isPaused) {
           this.recordingTime++;
@@ -1490,6 +1630,7 @@ export class RecorderModal extends BaseModal {
   // screen capture, otherwise the browser's recording indicators stay on.
   destroy() {
     this.destroyed = true;
+    this.assist?.stop(); this.assist = null;
     this.cancelTranscribe();
     this.reviewTranscript = null;
     this.unmountReviewViewer();
@@ -1562,6 +1703,13 @@ export class RecorderModal extends BaseModal {
     if (label) label.textContent = `${this.formatTime(Math.round(start))} – ${this.formatTime(Math.round(end))}`;
   }
 
+  /** The marks made while recording, moved to match a trimmed take and dropped when they fall outside it. */
+  takeMarks() {
+    const from = this.isTrimmed() ? this.trim.start : 0;
+    const to = this.isTrimmed() ? this.trimmedSeconds() + from : Infinity;
+    return (this.marks || []).filter((m) => m.t >= from && m.t <= to).map((m) => ({ kind: m.kind, t: Math.max(0, Math.round((m.t - from) * 10) / 10) }));
+  }
+
   isTrimmed() { return this.trim.start > 0.05 || this.trim.end != null; }
 
   // The take as it will be used: cut to the trim handles when they were moved.
@@ -1624,6 +1772,8 @@ export class RecorderModal extends BaseModal {
       type: this.recordingType,
       quality: this.selectedQuality,
       hasAudio: this.hasAudio,
+      // Parts marked by gesture while recording (seconds into the finished video), if any.
+      marks: this.takeMarks(),
       // Present only for Both: the untouched screen and camera files.
       tracks: { ...this.trackBlobs }
     });

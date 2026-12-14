@@ -44,7 +44,7 @@ export function createResearchClient({ fetchImpl = globalThis.fetch?.bind(global
 
   /** Ask the service to stop a job. Returns whether it accepted. A job that cannot be reached is still marked cancelled locally by the caller. */
   async function cancel(jobId) {
-    try { const res = await fetchImpl(`${base}?jobId=${encodeURIComponent(jobId)}`, { method: 'DELETE', headers: { Accept: 'application/json' } }); return { ok: res.ok, status: res.status }; }
+    try { const res = await fetchImpl(`${base}/cancel`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ jobId }) }); return { ok: res.ok, status: res.status }; }
     catch { return { ok: false, status: 0 }; }
   }
 

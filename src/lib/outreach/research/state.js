@@ -43,7 +43,7 @@ export function begin(research, contact, { jobId, depth = 'quick', now = new Dat
  * the answer is for a different business and is dropped. The user's own choices on the record are never touched.
  * @returns {{ research:object, applied:boolean, reason:string }}
  */
-export function applyUpdate(research, { contactId, jobId, currentWebsite, status, progress, snapshot, error }, { now = new Date().toISOString() } = {}) {
+export function applyUpdate(research, { contactId, jobId, serviceJobId, currentWebsite, status, progress, snapshot, error }, { now = new Date().toISOString() } = {}) {
   const rec = research?.[String(contactId)];
   if (!rec) return { research, applied: false, reason: 'no such research' };
   if (rec.jobId !== jobId) return { research, applied: false, reason: 'a newer job replaced this one' };
@@ -52,7 +52,9 @@ export function applyUpdate(research, { contactId, jobId, currentWebsite, status
   if (!STATUSES.includes(status) || status === 'idle') return { research, applied: false, reason: 'unknown status' };
   if (rec.status === 'running' && status === 'queued') return { research, applied: false, reason: 'cannot go back to queued' };
   const next = { ...rec, status, updatedAt: now, ...(progress ? { progress: { pagesDiscovered: Number(progress.pagesDiscovered) || 0, pagesCompleted: Number(progress.pagesCompleted) || 0 } } : {}),
-    ...(snapshot ? { snapshot } : {}), ...(error ? { error: String(error).slice(0, 300) } : {}) };
+    ...(snapshot ? { snapshot } : {}), ...(error ? { error: String(error).slice(0, 300) } : {}),
+    // The id the service issued for the crawl (the local jobId only guards against late answers). Stop and Resume use this one.
+    ...(serviceJobId ? { serviceJobId: String(serviceJobId).slice(0, 120) } : {}) };
   return { research: put(research, contactId, next), applied: true, reason: '' };
 }
 

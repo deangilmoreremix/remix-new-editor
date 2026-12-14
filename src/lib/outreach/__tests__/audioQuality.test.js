@@ -71,3 +71,40 @@ describe('which recording a sound check belongs to', () => {
     expect(soundCheckFor({ state: 'done', result: {} }, 'https://cdn.x/a.webm')).toBeNull(); // no recording recorded with it
   });
 });
+
+import { volumeConsistency, encodeWav } from '../audioQuality.js';
+
+describe('volumeConsistency and encodeWav', () => {
+  const tone = (sec, amp, sr = 16000) => Float32Array.from({ length: sec * sr }, (_, i) => amp * Math.sin((2 * Math.PI * 220 * i) / sr));
+  const join = (...parts) => { const out = new Float32Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; parts.forEach((p) => { out.set(p, o); o += p.length; }); return out; };
+
+  it('calls a steady voice even', () => {
+    const r = volumeConsistency(tone(6, 0.3), 16000);
+    expect(r.level).toBe('even');
+    expect(r.quietParts).toEqual([]);
+  });
+  it('finds a much quieter stretch of speech', () => {
+    const r = volumeConsistency(join(tone(3, 0.3), tone(3, 0.03), tone(3, 0.3)), 16000);
+    expect(r.level).not.toBe('even');
+    expect(r.quietParts).toHaveLength(1);
+    expect(r.quietParts[0][0]).toBeGreaterThan(2.5);
+    expect(r.quietParts[0][1]).toBeLessThan(6.5);
+  });
+  it('does not count silence against the voice, and returns null for too little speech', () => {
+    expect(volumeConsistency(join(tone(3, 0.3), new Float32Array(48000), tone(3, 0.3)), 16000).level).toBe('even');
+    expect(volumeConsistency(tone(1, 0.3), 16000)).toBeNull();
+    expect(volumeConsistency(new Float32Array(0))).toBeNull();
+  });
+  it('writes a valid 16-bit mono WAV header and clamps samples', () => {
+    const w = encodeWav([0, 1, -1, 2, -2], 16000);
+    const dv = new DataView(w.buffer);
+    expect(String.fromCharCode(...w.slice(0, 4))).toBe('RIFF');
+    expect(String.fromCharCode(...w.slice(8, 12))).toBe('WAVE');
+    expect(dv.getUint32(24, true)).toBe(16000);
+    expect(dv.getUint32(40, true)).toBe(10);
+    expect(dv.getInt16(46, true)).toBe(32767);
+    expect(dv.getInt16(48, true)).toBe(-32768);
+    expect(dv.getInt16(50, true)).toBe(32767); // 2 clamps to 1
+    expect(w.length).toBe(54);
+  });
+});
