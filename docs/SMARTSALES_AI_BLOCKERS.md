@@ -3,7 +3,14 @@
 Requirements that could not be completed or verified in this workspace, the exact missing dependency, and what unblocks
 each one. Nothing here is hidden in the code; the same items are marked Blocked in `SMARTSALES_AI_REQUIREMENTS.md`.
 
-## 1. No PHP runtime (blocks the whole back end's verification)
+## 1. No local PHP runtime (partially worked around: the container was built and run on Beam)
+
+A staging deployment now exists and proved the container build, Symfony compile, migrations, health, the SSO handshake,
+replay refusal, the dashboard endpoint, BYOK validation/isolation and the framing policy (see
+`SMARTSALES_AI_TEST_RESULTS.md`, "Deployed verification"). What is still blocked locally: `php bin/phpunit` (the project's
+own 76 test files and the host tests), and any interactive Docker workflow on this machine.
+
+## 1b. (original note) No PHP runtime
 
 **Missing:** `php` (8.5) and `composer` are not installed; no `brew`; Docker Desktop is installed but its daemon refuses
 connections (`Cannot connect to the Docker daemon at unix:///var/run/docker.sock`), and it cannot be started headless here.
@@ -24,9 +31,16 @@ cd apps/decroche && composer install && php bin/phpunit
 ```
 The host overlay must be applied first (`node host/apply.mjs --apply`), which copies the new `tests/Host/SsoTokenTest.php`.
 
-## 2. No OpenAI credential (blocks Phase 4 verification and every real AI behaviour)
+## 2. No usable OpenAI credential (blocks Phase 4 verification and every real AI behaviour)
 
-**Missing:** `AI_API_KEY` / `OPENAI_API_KEY` is not set in this workspace.
+**Missing:** there is no key in this environment, and the Beam workspace's `OPENAI_API_KEY` is redacted (a placeholder is
+all `beam secret show` returns). `beam deploy --secrets OPENAI_API_KEY` did not inject it: the entrypoint reported it empty.
+The staging deployment therefore runs with a placeholder `AI_API_KEY`, so the app boots and BYOK is fully exercised, but a
+real scenario/call/debrief returns 401.
+
+**Unblock (verified mechanism):** pass the key explicitly, e.g. `--env AI_API_KEY=sk-…` (this reaches the container; it is
+how the staging deployment's other env vars work), or fix secret injection and use `--secrets`. A customer's own key through
+`/api/host/key` is already the working alternative path (validated against OpenAI, tenant-scoped).
 
 **Blocks:** model availability for `gpt-5.4-mini`, reasoning-parameter compatibility, scenario generation, persona
 conversation, debrief quality, offer extraction, streaming and tool calling under real load, token-cost measurement.
@@ -91,15 +105,21 @@ work. It carries the profile id as `businessId`/`videoId` and the business name.
 component; adding the action inside the React flow would mean inventing a surface. A product decision is needed about
 where the action belongs (per project? per export?).
 
-## 8. Coaching dashboard (Phase 18, rows 18.1/18.4) is not built
+## 8. Coaching dashboard (Phase 18, rows 18.1/18.4): built, PHP unverified
 
-**Why:** the per-call debrief, transcript, scores, missed opportunities and replay already exist upstream (U22–U27), but a
-consolidated SmartVideo dashboard across calls needs a data endpoint the app does not expose (it renders Twig pages, not a
-JSON API). Building it blind, without a runtime or a credential to validate the aggregation, would have produced a screen
-that cannot be trusted.
+**What was done:** `GET /api/host/training-summary` in the host overlay (`apps/decroche/host/overlay/src/Host/`) summarizes
+the signed-in member's finished calls from `Call`/`CallRepository` and the debrief's per-criterion grades. The studio's fourth
+tab (`src/components/SmartSalesDashboard.js`) renders it with the academy progress stored in the browser, deterministic next
+exercises, and loading/empty/locked/error states. Covered by `src/test/smartsales-dashboard.test.js` and, on the PHP side,
+`tests/Host/TrainingSummaryTest.php` (aggregation only).
 
-**Unblocks:** add `GET /api/host/training-summary` to the host overlay over the app's own `Progress` data, then render it in
-a fourth SmartSales tab. This is the next feature to build once PHP can run.
+**What is unverified:** no PHP runtime or database is available in this branch, so the controller, the session requirement,
+the tenant scoping and the cross-origin fetch have not been run end to end. The aggregation is unit-tested with the upstream
+`Fixtures` trait; the HTTP surface and the browser's session cookie behaviour must be checked on a deployed pod.
+
+**Known data-model gap:** upstream `Scenario` stores no industry, so `recent[].industry` is `null`; `scenarioId` is added for
+"Practise again", but the app's sign-in exchange does not yet act on that query context (the same limitation already applies
+to the academy/library deep links).
 
 ## 9. Corresponding-source publication (Phase 19, row 19.7)
 

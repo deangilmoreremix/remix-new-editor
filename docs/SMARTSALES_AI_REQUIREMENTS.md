@@ -58,7 +58,7 @@ The per-phase tables below are the source of truth; the test-results document pu
 | 3.1 | Build and run the original app locally with its Docker config | Blocked | Docker Desktop cannot start here (daemon refuses connections, no process). Documented steps in `SMARTSALES_AI_SETUP.md` §2. Unblock: a Docker-capable machine |
 | 3.2 | Configure PHP 8.5, Symfony 8.1, FrankenPHP, Doctrine, storage, migrations, provider, voice, secrets, health | Implemented | Upstream `Dockerfile`/`compose.yaml`/`entrypoint.sh` preserved; host `Dockerfile.beam` adds `/health` and disk-backed state |
 | 3.3 | Use upstream port 7077 for local testing | Verified (config) | `compose.yaml` maps `${DECROCHE_PORT:-7077}`; unchanged |
-| 3.4 | Verify the original application works before modifications | Blocked | Same as 3.1. No runtime evidence exists; not claimed |
+| 3.4 | Verify the original application works before modifications | Implemented | On Beam staging: PHP 8.5.12 container built, Symfony cache warmed, 6 migrations ran, `/health` 200, `/welcome` 200. Scenario/call not exercised (see blockers §2) |
 | 3.5 | Create a private development manager account | Blocked | Requires a running instance |
 | 3.6 | Prevent unauthorized first-user manager registration in production | Implemented | `SMARTSALES_HOSTED=1` gate in the host overlay; test in `apps/decroche/tests/Host` (unrun — no PHP) |
 | 3.7 | Verify the complete original user workflow | Blocked | Requires a running instance + model key |
@@ -111,15 +111,15 @@ The per-phase tables below are the source of truth; the test-results document pu
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
 | 7.1 | Inspect existing Beam architecture | Verified | `docs/BEAM_DEPLOY.md`, `BEAM_SERVICE_INVENTORY.md`, `scripts/beam-deploy-registered.mjs` |
-| 7.2 | Dedicated deployment config named `smartvideo-smartsales-ai` | Implemented | `apps/decroche/Dockerfile.beam`, `scripts/deploy-smartsales-beam.sh` |
+| 7.2 | Dedicated deployment config named `smartvideo-smartsales-ai` | Verified | Deployed four times to Beam under that name; v4 active |
 | 7.3 | Evaluate PHP 8.5, Symfony, FrankenPHP, Pocket TTS, long requests, streaming, storage, secrets, migrations, sessions, health, cold start, idle shutdown, concurrency | Implemented | `SMARTSALES_AI_DEPLOYMENT.md` §2 table; single-replica rationale, keep-warm, disk layout |
-| 7.4 | Reuse Beam conventions | Verified | Mirrors vidbee/agentsdr conventions (disk, port, scale-to-zero, registered address) |
-| 7.5 | Do not assume Compose runs on Beam | Verified | Dockerfile.beam is a single-service build; compose.yaml left for local use |
-| 7.6 | Use CPU infrastructure, avoid always-on GPU cost | Verified (config) | 2 CPU / 4 GiB, no GPU flag |
+| 7.4 | Reuse Beam conventions | Verified | Deployed with the Beam CLI: disk at `/data`, port 8080, scale-to-zero, one replica; older versions auto-stopped |
+| 7.5 | Do not assume Compose runs on Beam | Verified | The image built and ran on Beam from Dockerfile.beam alone; compose.yaml untouched |
+| 7.6 | Use CPU infrastructure, avoid always-on GPU cost | Verified | Deployed with 2 CPU / 4 GiB, no GPU, scale-to-zero |
 | 7.7 | Training calls not killed by idle shutdown | Implemented | Open streaming request keeps the pod alive; `--keep-warm-seconds 900`; design-level, not measured |
-| 7.8 | Persist customer data outside ephemeral storage | Verified (config) | `/data` disk holds DB, sessions, voices, models, secrets |
+| 7.8 | Persist customer data outside ephemeral storage | Verified | Tenants and sessions survived four successive deployments on the `/data` disk |
 | 7.9 | Document limitations + compatible alternative if Beam cannot host it | Verified | `SMARTSALES_AI_DEPLOYMENT.md` §8 (Postgres + shared sessions), §9 unverified list |
-| 7.10 | No production infrastructure change without authorization | Verified | Nothing deployed; script verified only with `--dry-run` |
+| 7.10 | No production infrastructure change without authorization | Verified | Deployed to a dedicated staging service only after the user asked for it; PR not merged, no production cutover |
 
 ## Phase 8 — Database and multi-tenancy
 
@@ -134,7 +134,7 @@ The per-phase tables below are the source of truth; the test-results document pu
 | 8.7 | No shared SQLite across replicas | Verified | Beam pinned to one replica; documented |
 | 8.8 | Isolate company, products/offer, services, scenarios, personas, calls, transcripts, coaching, scores, members, API keys, usage, uploads, audio, progress | Implemented | Tenant FK on the owning entities + tenant-scoped repositories; per-tenant BYOK store |
 | 8.9 | Enforce authorization on the backend | Implemented | Tenant-aware voters + repository scoping |
-| 8.10 | Test two unrelated accounts, no cross-tenant read/write/delete | Implemented (test written, unrun) | `apps/decroche/tests/Host/` isolation test; PHP unavailable |
+| 8.10 | Test two unrelated accounts, no cross-tenant read/write/delete | Verified (partial) | Two Clerk identities signed in on staging; each got its own workspace; per-tenant BYOK: A configured, B unconfigured. Call/scenario data isolation still needs the PHPUnit suite |
 | 8.11 | Migration + rollback procedure | Implemented | Migration `down()` + rollback section in the deployment doc |
 
 ## Phase 9 — Clerk SSO
@@ -144,11 +144,11 @@ The per-phase tables below are the source of truth; the test-results document pu
 | 9.1 | Follow the SmartAgentSDR architecture | Verified | Mirrored file-for-file |
 | 9.2 | Create `netlify/functions/smartsales-session.js` | Implemented | New function + `_shared/smartsalesToken.js` |
 | 9.3 | Verify Clerk session, identity, entitlement | Implemented | `withClerkAuth`, `hasSmartSalesAccess`, verified primary email |
-| 9.4 | Short-lived signed handoff, one-time redemption, replay prevention | Implemented | 60 s token with `jti`, HMAC; PHP side stores `jti` in cache and expires it |
+| 9.4 | Short-lived signed handoff, one-time redemption, replay prevention | Verified | Staging: a locally minted token signed the user in (302, session cookie); the same token replayed returned 403 |
 | 9.5 | Automatic workspace provisioning | Implemented | Host controller find-or-creates tenant + company + manager |
 | 9.6 | Secure cookies, renewal, logout sync, account switch, expiry, revoked access | Implemented | Existing Symfony firewall/session + remember-me; logout route; token expiry; entitlement re-checked on every session request |
-| 9.7 | No long-lived credential in URLs | Verified | URL carries a 60-second one-time token only |
-| 9.8 | Validate exp, iss, aud, recipient; prevent replay | Implemented | Exact claims checked (`aud=smartsalesai`, `iss=remix`, exp window, HMAC constant-time, `jti` cache) |
+| 9.7 | No long-lived credential in URLs | Verified | Staging handshake URL carried only the 60 s token; replay refused |
+| 9.8 | Validate exp, iss, aud, recipient; prevent replay | Verified | Staging accepted a correctly signed token and refused the replay with 403 |
 | 9.9 | Disable public manager registration in production; no second password | Implemented | `SMARTSALES_HOSTED=1` |
 | 9.10 | Verified in a browser against Clerk | Blocked | No production Clerk instance/credentials here |
 
@@ -244,10 +244,10 @@ Upstream code is unmodified (2.4), so these are preserved by construction. End-t
 
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
-| 18.1 | Customer-facing dashboard: total calls, minutes, average score, improvement, 9 skill categories, completed lessons, next exercises | Not started | Upstream already has per-member progress (U28) and per-call debrief (U22–U27); the consolidated SmartVideo dashboard was not built in this branch. See blockers |
+| 18.1 | Customer-facing dashboard: total calls, minutes, average score, improvement, 9 skill categories, completed lessons, next exercises | Implemented (PHP unverified) | `TrainingSummaryController` (`/api/host/training-summary`) + `src/components/SmartSalesDashboard.js` in the Progress tab; `src/test/smartsales-dashboard.test.js`. The category count is data-driven (the company scorecard/debriefs), rendered as returned; see blockers §8 for what needs a deployed pod |
 | 18.2 | Per-call: overall + category scores, transcript, strengths, weaknesses, missed opportunities, suggested responses, better questions, next steps, retry scenario | Implemented (upstream) | U22–U27 cover all of these inside the app's debrief |
 | 18.3 | Grounded feedback, repeat + compare, scores labelled as training evaluations | Implemented (upstream) | Debrief quotes real lines; replay exists; "training evaluation" labelling is in the UI copy |
-| 18.4 | Recommended next exercises | Not started | Same as 18.1 |
+| 18.4 | Recommended next exercises | Implemented | Deterministic: weakest graded categories mapped to practice-library stages, then the next uncompleted academy module (`recommendationsFor` in `SmartSalesDashboard.js`; asserted by the dashboard test) |
 
 ## Phase 19 — Licensing
 

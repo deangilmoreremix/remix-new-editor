@@ -25,6 +25,34 @@ Environment: macOS arm64, Node 22, no Docker daemon (Docker Desktop refuses conn
 
 JavaScript tests executed: **140** (vitest) + **6** (node:test) = **146**.
 
+## Deployed verification — Beam staging (executed)
+
+This is the part the local environment could not do: a real container build and run on Beam, using the workspace CLI.
+
+| Step | Command / probe | Real result |
+|---|---|---|
+| Image build | `beam deploy --dockerfile Dockerfile.beam ...` | **Failed first**, with `Cannot autowire service "App\Host\HostRequestListener"` — the overlay used a non-existent `Symfony\Contracts\Service\Attribute\Autowire`. Fixed to the DI attribute; rebuild succeeded (FrankenPHP **PHP 8.5.12**, cache warmup OK) |
+| Boot | container logs | **6 migrations executed**, up to `Version20261214130000`; `app:install` OK; FrankenPHP started on `:8080` |
+| Health | `GET /health` | **200** `{"status":"ok","db":"ok"}` |
+| Persistence | four successive deploys | tenants and their sessions survived on the `/data` disk |
+| Sign-in | locally minted 60 s token → `GET /api/host/sso/exchange` | **302 → /**, session cookie set; workspace + manager provisioned |
+| Replay | same token a second time | **403 Forbidden** |
+| Tenant A dashboard | `GET /api/host/training-summary` with the session | `{"totals":{"calls":0,...},"trend":[],"categories":[],"recent":[]}`; `generatedAt` in **-05:00** (America/New_York applied) |
+| BYOK status | `GET /api/host/key` | `{"configured":false,"supported":true,"provider":"openai"}` |
+| BYOK validation | `PUT /api/host/key` with `aaaa…` (40 chars) against OpenAI | **422 `key_rejected`** — the key was checked at `api.openai.com` and not stored |
+| Per-tenant keys | A configured a key (temporarily), B asked for its status | A `configured:true` with a masked value, **B `configured:false`** — keys are tenant-scoped; A's test key was then deleted |
+| Framing | response headers | `Content-Security-Policy: … frame-ancestors 'self' https://smartvid.app https://www.smartvid.app`, **no** `X-Frame-Options` |
+
+What the deployment did **not** prove: a real model call. The workspace's `OPENAI_API_KEY` is redacted to a placeholder by `beam secret show`, and `beam deploy --secrets OPENAI_API_KEY` did **not** inject it (the entrypoint reported it empty). The deployment therefore runs with `AI_API_KEY=platform-key-not-configured`: it boots, the studio and BYOK work, but any scenario/call/debrief call returns the provider's 401 until a real key is passed with `--env AI_API_KEY=…` (verified mechanism) or Beam secret injection is made to work. See `SMARTSALES_AI_BLOCKERS.md` §2.
+
+### Supabase CLI (asked for; deliberately not pushed)
+
+`supabase migration list --linked` and `supabase db push --dry-run` were run against the linked project. The remote migration
+history contains **hundreds** of versions absent from this checkout ("Remote migration versions not found in local migrations
+directory"), so a push from this branch would be an uncontrolled production change to the SmartVideo database, unrelated to
+SmartSales AI. No SmartSales migration belongs in Supabase: Décroche's schema is Doctrine + SQLite, and its six migrations ran
+in the container (see the table above). Converting the app to PostgreSQL remains a separate, deliberate task (blockers §5).
+
 ## What each suite actually proves
 
 ### `smartsales-academy.test.js` (with the lesson data)
@@ -84,3 +112,28 @@ JavaScript tests executed: **140** (vitest) + **6** (node:test) = **146**.
 
 Do not read the green suites above as "the studio works end to end". They prove the integration code's own contracts and the
 invariants that can be tested without a runtime.
+
+## Phase 18 — coaching dashboard (added after the runs above)
+
+The fourth studio tab (`src/components/SmartSalesDashboard.js`) and its endpoint
+(`apps/decroche/host/overlay/src/Host/TrainingSummaryController.php`, `TrainingSummary.php`).
+
+| Suite | Command | Result |
+|---|---|---|
+| Coaching dashboard | `npx vitest run src/test/smartsales-dashboard.test.js` | **12 passed** |
+| SmartSales suites together | `npx vitest run src/test/smartsales-dashboard.test.js src/test/smartsales-page.test.js src/test/smartsales-academy.test.js src/test/smartsales-practice-library.test.js` | **67 passed** (4 files) |
+| Host overlay (Node) | `node --test apps/decroche/host/apply.test.mjs` | **7 passed** |
+| Overlay on a copy | `node apps/decroche/host/apply.mjs --apply --target /var/folders/81/5xjpdfbn30b4w14vv7xzc3sh0000gn/T/kilo/dhost18` then `--check` | **13/13 patches, 18 overlay files, 0 errors, check exit 0** |
+| PHP / PHPUnit | `tests/Host/TrainingSummaryTest.php` (overlay) | **not run** (no PHP runtime) |
+
+What the dashboard tests prove: the loading → data transition with every metric rendered; the empty state (no invented
+figures) with a start action; 401/403 and an HTML login page become a locked state; a failed fetch shows an error and Retry
+recovers; the academy store's completed lessons and track progress are reflected; recommendations are deterministic
+(weakest graded categories mapped to practice-library stages, then the next uncompleted module); the practice payloads
+(`scenarioId` for "Practise again", `industryId`/`objectionId`/`difficulty`/`lessonId` for recommendations) carry
+`source: 'dashboard'`; the Progress tab is lazy (no server call until opened), fetches with `credentials: 'include'`, does
+not create or touch an iframe, and forwards a replayed scenario into the practice tab's URL.
+
+What is not proven: the controller has never executed (no PHP, no database). The session requirement, tenancy through
+`CompanyRepository::get()`, the CORS allow-list, the SameSite cookie on a real browser, and the aggregation over real rows
+remain unverified end to end. `TrainingSummaryTest.php` covers the aggregation only.
