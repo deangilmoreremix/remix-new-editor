@@ -7,7 +7,7 @@
  * documented format.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createHandler, hasSmartSalesAccess, smartsalesOrigin, SMARTSALES_FEATURE } from '../smartsales-session.js';
+import { createHandler, hasSmartSalesAccess, platformUsageAllowed, smartsalesOrigin, SMARTSALES_FEATURE } from '../smartsales-session.js';
 import { verifyToken, createTokenStore, AUDIENCE } from '../_shared/smartsalesToken.js';
 
 const SECRET = 'x'.repeat(48);
@@ -129,6 +129,20 @@ describe('smartsales-session', () => {
     expect(res.statusCode).toBe(200);
   });
 
+  it('marks the platform key as not included when the plan allow-list excludes this buyer', async () => {
+    process.env.SMARTSALES_PLATFORM_KEY_PLANS = 'smartsalesai_platform,smartsalesai_team';
+    const res = await call(createHandler({ fetchImpl: fakeFetch(user()), now: () => NOW }));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).platformKey).toBe(false);
+
+    const included = await call(createHandler({ fetchImpl: fakeFetch(user()), now: () => NOW }), {
+      userId: 'user_123',
+      claims: { fea: 'u:smartsalesai,u:smartsalesai_team' },
+    });
+    expect(JSON.parse(included.body).platformKey).toBe(true);
+    delete process.env.SMARTSALES_PLATFORM_KEY_PLANS;
+  });
+
   it('never logs the token or the secret', async () => {
     const logged = [];
     const spy = vi.spyOn(console, 'error').mockImplementation((...args) => logged.push(args.join(' ')));
@@ -161,5 +175,13 @@ describe('helpers', () => {
 
   it('uses the exact billing feature name the Clerk dashboard must carry', () => {
     expect(SMARTSALES_FEATURE).toBe('smartsalesai');
+  });
+
+  it('platformUsageAllowed: empty list includes everyone, a list requires one of its features', () => {
+    expect(platformUsageAllowed({}, {})).toBe(true);
+    expect(platformUsageAllowed({ fea: 'u:smartsalesai' }, { SMARTSALES_PLATFORM_KEY_PLANS: '  ' })).toBe(true);
+    expect(platformUsageAllowed({ fea: 'u:smartsalesai' }, { SMARTSALES_PLATFORM_KEY_PLANS: 'smartsalesai_platform' })).toBe(false);
+    expect(platformUsageAllowed({ fea: 'u:smartsalesai,u:smartsalesai_platform' }, { SMARTSALES_PLATFORM_KEY_PLANS: 'smartsalesai_platform' })).toBe(true);
+    expect(platformUsageAllowed({ fea: ['o:smartsalesai_team'] }, { SMARTSALES_PLATFORM_KEY_PLANS: 'smartsalesai_platform, smartsalesai_team' })).toBe(true);
   });
 });

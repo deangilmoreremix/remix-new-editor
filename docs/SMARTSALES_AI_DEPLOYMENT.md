@@ -141,6 +141,7 @@ With `--registered`, step 2 is automatic: the address is written to `public.serv
 | `SMARTSALES_URL` | `https://<id>-8080.app.beam.cloud` (or `https://smartsales.smartvid.app`) |
 | `SMARTSALES_SSO_SECRET` | identical to the Beam secret |
 | `CLERK_SECRET_KEY` | already present |
+| `SMARTSALES_PLATFORM_KEY_PLANS` | optional: comma-separated Clerk features that include platform-funded usage. Buyers outside it open the studio but must save their own key |
 
 `netlify/functions/smartsales-session.js` is the only new server-side piece. It is POST-only, validates the Clerk
 session, the `smartsalesai` feature (or `legacy_access`), and a verified primary email, then signs a 60-second token.

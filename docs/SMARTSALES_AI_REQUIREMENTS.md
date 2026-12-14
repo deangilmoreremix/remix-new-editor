@@ -91,7 +91,7 @@ The per-phase tables below are the source of truth; the test-results document pu
 | 5.5 | Resolve credentials server-side per authenticated request | Implemented | Never mutates global env at runtime |
 | 5.6 | No cross-session/tenant key sharing | Implemented | Tenant-scoped store; isolation test written (unrun) |
 | 5.7 | Never silently charge the platform key on BYOK failure | Implemented | Resolution returns an error instead of falling back |
-| 5.8 | Administrators choose which plans include platform-funded usage | Implemented | Plan allow-list in host config |
+| 5.8 | Administrators choose which plans include platform-funded usage | Verified (unit) | `SMARTSALES_PLATFORM_KEY_PLANS` + `platformUsageAllowed()` in the Netlify function; tested (empty list includes everyone, listed plan required, scope prefixes/arrays handled); the response carries `platformKey` |
 | 5.9 | Verify with a real key | Blocked | No credential; and the PHP runtime is unavailable |
 
 ## Phase 6 — Voice and speech
@@ -268,7 +268,7 @@ Upstream code is unmodified (2.4), so these are preserved by construction. End-t
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
 | 20.1 | Upstream PHP / Symfony / unit / integration / database tests | Blocked | No PHP runtime, no Docker; a portable-toolchain agent attempted it (result in test-results doc) |
-| 20.2 | JS unit tests (academy, library, vendored integrity, page, session, links, overlay) | Verified | 140 vitest tests + 6 node:test tests pass; exact commands and outputs in `SMARTSALES_AI_TEST_RESULTS.md` |
+| 20.2 | JS unit tests (academy, library, vendored integrity, page, session, links, overlay) | Verified | 143 vitest tests + 6 node:test tests pass; exact commands and outputs in `SMARTSALES_AI_TEST_RESULTS.md` |
 | 20.3 | Netlify session tests | See test-results doc | — |
 | 20.4 | Studio page + routing tests | See test-results doc | — |
 | 20.5 | Entitlement tests | Implemented (test) | Page + function tests |

@@ -128,6 +128,7 @@ are optional; without them the browser's own voice speaks.
 | `SMARTSALES_SSO_SECRET` | 32+ random characters, **the same** value as the Beam secret of that name |
 | `CLERK_SECRET_KEY` | already set for the other studios |
 | `VITE_SMARTSALES_URL` | optional build-time pin; normally unset |
+| `SMARTSALES_PLATFORM_KEY_PLANS` | optional, comma-separated Clerk features whose plans include platform-funded AI usage. Empty = every buyer |
 
 `netlify/functions/smartsales-session.js` verifies the Clerk session, the entitlement and the email, then returns
 `{ url }` carrying a 60-second signed token. The app redeems it once at `/api/host/sso/exchange`.

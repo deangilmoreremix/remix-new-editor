@@ -33,6 +33,22 @@ export function hasSmartSalesAccess(claims, clerkUser) {
   return claimsHaveFeature(claims, SMARTSALES_FEATURE) || clerkUser?.public_metadata?.legacy_access === true;
 }
 
+/**
+ * Which plans include platform-funded model usage (the Beam AI_API_KEY). SMARTSALES_PLATFORM_KEY_PLANS is a comma-separated
+ * list of Clerk Billing features added to the feature that grants access; leave it empty to include every buyer.
+ *
+ * Customers outside the list are not refused the studio: they are refused the *platform key*, so they must save their own
+ * key (BYOK) in the app. That keeps an all-BYOK plan usable without paying for the platform's model calls.
+ */
+export function platformUsageAllowed(claims, env = process.env) {
+  const plans = String(env.SMARTSALES_PLATFORM_KEY_PLANS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (!plans.length) return true;
+  return plans.some((plan) => claimsHaveFeature(claims, plan));
+}
+
 /** The app's origin: https only (http://localhost is allowed outside production). */
 export function smartsalesOrigin(env = process.env) {
   const raw = (env.SMARTSALES_URL || env.VITE_SMARTSALES_URL || '').trim();
@@ -80,6 +96,10 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
     const email = primaryVerifiedEmail(clerkUser);
     if (!email) return json(403, { error: 'email_not_verified' });
 
+    // The studio opens either way; the platform-funded key is what a plan may or may not include. A customer outside the list
+    // is told to bring their own key rather than being charged to the platform silently.
+    const platform = platformUsageAllowed(claims);
+
     const name = [clerkUser.first_name, clerkUser.last_name].filter(Boolean).join(' ') || clerkUser.username || '';
     const iat = Math.floor(now() / 1000);
     const token = signToken(
@@ -96,7 +116,10 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
       },
       secret,
     );
-    return json(200, { url: `${origin}/api/host/sso/exchange?token=${encodeURIComponent(token)}&brand=remix` });
+    return json(200, {
+      url: `${origin}/api/host/sso/exchange?token=${encodeURIComponent(token)}&brand=remix`,
+      platformKey: platform,
+    });
   };
 }
 
