@@ -8,11 +8,12 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * The only way a SmartVideo customer gets into SmartSales AI. netlify/functions/smartsales-session.js mints the link after
  * checking the Clerk session, the `smartsalesai` entitlement and a verified email; this endpoint verifies the link, finds or
- * creates the customer's workspace, signs them in and sends them to their home page.
+ * creates the customer's workspace, signs them in and sends them to the practice call they asked for, or to their home page.
  *
  * There is no form, no password and no registration here. A refusal is a plain 403 with a short reason (never the token).
  */
@@ -22,6 +23,7 @@ final class HostSsoController
         private readonly SsoToken $tokens,
         private readonly TenantProvisioner $provisioner,
         private readonly Security $security,
+        private readonly UrlGeneratorInterface $urls,
     ) {
     }
 
@@ -42,10 +44,24 @@ final class HostSsoController
             ]);
         }
 
-        // Programmatic login on the main firewall (the customer never sees a password form), then the app's home page.
+        // The studio appends its practice context to this URL (SmartSalesPage.withContext()). The token is single-use and
+        // carries none of it, so validate it now, keep it server-side in the session the sign-in is about to create, and let
+        // the practice route consume it once. A malformed context never costs the customer their sign-in.
+        $practice = null;
+        try {
+            $practice = HostPracticeContext::fromQuery($request->query->all());
+            $practice?->store($request);
+        } catch (\Throwable) {
+            $practice = null;
+        }
+
+        // Programmatic login on the main firewall (the customer never sees a password form), then the practice call they
+        // asked for, or the app's home page.
         $this->security->login($member, 'form_login', 'main');
 
-        return new Response('', Response::HTTP_FOUND, ['Location' => '/']);
+        $target = null !== $practice ? $this->urls->generate('host_practice_start') : '/';
+
+        return new Response('', Response::HTTP_FOUND, ['Location' => $target, 'Cache-Control' => 'no-store']);
     }
 
     /** The embedded app's session has expired: it asks the page for a fresh link through postMessage (see SmartSalesPage.js). */

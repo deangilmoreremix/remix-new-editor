@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Host;
 
-use App\Entity\Member;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -21,7 +19,6 @@ final class HostKeyController
 {
     public function __construct(
         private readonly TenantApiKeyStore $keys,
-        private readonly Security $security,
     ) {
     }
 
@@ -80,14 +77,18 @@ final class HostKeyController
         return new JsonResponse($this->keys->status($tenant), JsonResponse::HTTP_OK, ['Cache-Control' => 'no-store']);
     }
 
+    /**
+     * The signed-in customer's tenant, from the request context (set by HostRequestListener after the firewall resolved the
+     * session). Not read from the session's member object: the session deliberately does not serialize the tenant.
+     */
     private function tenant(): Tenant|JsonResponse
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof Member || null === $user->tenant) {
+        $tenant = TenantContext::current();
+        if (null === $tenant) {
             return new JsonResponse(['error' => 'not_signed_in'], JsonResponse::HTTP_UNAUTHORIZED);
         }
 
-        return $user->tenant;
+        return $tenant;
     }
 
     private function guard(Request $request): ?JsonResponse

@@ -24,9 +24,9 @@ final class TenantApiKeyStore
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly HttpClientInterface $http,
-        #[\Symfony\Contracts\Service\Attribute\Autowire('%env(default:smartsales_openai_key_encryption_key:SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY)%')]
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%env(default:smartsales_openai_key_encryption_key:SMARTSALES_OPENAI_KEY_ENCRYPTION_KEY)%')]
         private readonly string $encryptionKey,
-        #[\Symfony\Contracts\Service\Attribute\Autowire('%env(AI_BASE_URL)%')]
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%env(AI_BASE_URL)%')]
         private readonly string $baseUrl,
     ) {
     }
@@ -113,8 +113,9 @@ final class TenantApiKeyStore
         try {
             $response = $this->http->request('GET', rtrim($this->baseUrl, '/').'/models', [
                 'headers' => ['Authorization' => 'Bearer '.$key],
-                'timeout' => 15,
-                'max_duration' => 20,
+                // GET /models only lists the provider's models; a slow provider must not hold the request open for 20 s.
+                'timeout' => 5,
+                'max_duration' => 8,
             ]);
             $code = $response->getStatusCode();
             if (200 === $code) {

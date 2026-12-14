@@ -98,7 +98,7 @@ if [[ -n "$REGISTERED" ]]; then
   [[ -n "$ENV_FILE" ]] && CMD+=(--env-file "$ENV_FILE")
   CMD+=(-- "${SIZING[@]}")
 else
-  CMD=(beam deploy --no-input --name "$NAME" --port "$PORT" "${SIZING[@]}" "${ENV_ARGS[@]}")
+  CMD=(beam deploy --name "$NAME" --port "$PORT" "${SIZING[@]}" "${ENV_ARGS[@]}")
 fi
 
 if [[ -n "$REGISTERED" ]]; then

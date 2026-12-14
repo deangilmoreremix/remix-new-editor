@@ -69,7 +69,8 @@ final class SsoTokenTest extends TestCase
             fn () => $this->verifier()->verify($this->token([], 'y'.str_repeat('y', 47)), self::NOW),
             fn () => $this->verifier()->verify($this->token(['aud' => 'otherapp']), self::NOW),
             fn () => $this->verifier()->verify($this->token(['iss' => 'elsewhere']), self::NOW),
-            fn () => $this->verifier()->verify($this->token(['exp' => self::NOW - 1]), self::NOW),
+            // 31 s past expiry: outside the 30 s clock-skew tolerance the PHP verifier allows.
+            fn () => $this->verifier()->verify($this->token(['exp' => self::NOW - 31]), self::NOW),
             fn () => $this->verifier()->verify($this->token(['iat' => self::NOW + 600]), self::NOW),
             fn () => $this->verifier()->verify($this->token(['v' => 2]), self::NOW),
         ] as $i => $attempt) {
@@ -80,6 +81,14 @@ final class SsoTokenTest extends TestCase
                 self::addToAssertionCount(1);
             }
         }
+    }
+
+    public function testAcceptsATokenThatExpiredWithinTheClockTolerance(): void
+    {
+        // A pod clock a few seconds behind must not reject every sign-in; the JS reference verifier stays strict on purpose.
+        $claims = $this->verifier()->verify($this->token(['exp' => self::NOW - 10]), self::NOW);
+
+        self::assertSame('user_123', $claims['externalId']);
     }
 
     public function testRefusesReplayOfTheSameJti(): void

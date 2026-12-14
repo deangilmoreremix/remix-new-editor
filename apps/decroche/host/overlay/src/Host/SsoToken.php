@@ -20,10 +20,18 @@ final class SsoToken
     public const ISSUER = 'remix';
     private const MAX_CLOCK_SKEW_SECONDS = 120;
 
+    /**
+     * Grace on `exp`, in seconds. The token lives 60 seconds and the pod's clock can run slightly behind the minting host: with
+     * a strict `exp < now` a pod 61 s behind would reject every sign-in. The JS reference verifier
+     * (netlify/functions/_shared/smartsalesToken.js) deliberately stays strict: this tolerance is a deployment accommodation
+     * for the PHP verifier only, not part of the token contract the two sides agree on.
+     */
+    private const EXPIRY_TOLERANCE_SECONDS = 30;
+
     public function __construct(
-        #[\Symfony\Contracts\Service\Attribute\Autowire('%env(default:smartsales_sso_secret:SMARTSALES_SSO_SECRET)%')]
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%env(default:smartsales_sso_secret:SMARTSALES_SSO_SECRET)%')]
         private readonly string $secret,
-        #[\Symfony\Contracts\Service\Attribute\Autowire(service: 'cache.app')]
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire(service: 'cache.app')]
         private readonly \Psr\Cache\CacheItemPoolInterface $cache,
     ) {
     }
@@ -69,7 +77,7 @@ final class SsoToken
         if (!is_int($exp) || !is_int($iat)) {
             throw new HostSsoException('claims');
         }
-        if ($exp < $now) {
+        if ($exp < $now - self::EXPIRY_TOLERANCE_SECONDS) {
             throw new HostSsoException('expired');
         }
         if ($iat > $now + self::MAX_CLOCK_SKEW_SECONDS) {
@@ -88,7 +96,9 @@ final class SsoToken
         if ($item->isHit()) {
             throw new HostSsoException('replayed');
         }
-        $item->set(true)->expiresAfter(max(1, $exp - $now));
+        // Kept as long as the token can still be accepted, tolerance included: otherwise a token replayed during the grace
+        // window would find the id expired in the cache and pass again.
+        $item->set(true)->expiresAfter(max(1, $exp + self::EXPIRY_TOLERANCE_SECONDS - $now));
         $this->cache->save($item);
 
         return [
