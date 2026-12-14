@@ -27,6 +27,13 @@ set -a
 . "$DATA/secrets.env"
 set +a
 
+# The workspace already holds the platform's OpenAI key as the Beam secret OPENAI_API_KEY (shared by the other AI studios).
+# Use it when AI_API_KEY was not passed explicitly, so the operator injects one secret, not a copy of it.
+if [ -z "${AI_API_KEY:-}" ] && [ -n "${OPENAI_API_KEY:-}" ]; then
+    AI_API_KEY="$OPENAI_API_KEY"
+    export AI_API_KEY
+fi
+
 # Without a model, nothing works: say so plainly instead of starting an instance whose every call fails.
 if [ -z "${AI_API_KEY:-}" ]; then
     echo "AI_API_KEY is empty: set it as a Beam secret (or in the --env-file) and deploy again." >&2
@@ -34,7 +41,11 @@ if [ -z "${AI_API_KEY:-}" ]; then
 fi
 
 # The host layer needs the SSO secret shared with netlify/functions/smartsales-session.js.
-if [ "${SMARTSALES_HOSTED:-1}" = "1" ] && [ -z "${SMARTSALES_SSO_SECRET:-}" ]; then
+# Export the default: PHP's getenv('SMARTSALES_HOSTED') only sees exported variables, so an operator who omits it would silently
+# get a non-hosted instance (public manager registration, no handshake requirement) despite the check below passing.
+SMARTSALES_HOSTED="${SMARTSALES_HOSTED:-1}"
+export SMARTSALES_HOSTED
+if [ "$SMARTSALES_HOSTED" = "1" ] && [ -z "${SMARTSALES_SSO_SECRET:-}" ]; then
     echo "SMARTSALES_SSO_SECRET is empty: set the same 32+ character value used by the Netlify function." >&2
     exit 1
 fi
