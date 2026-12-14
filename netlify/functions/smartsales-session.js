@@ -18,7 +18,7 @@
 import { randomBytes } from 'node:crypto';
 import { withClerkAuth } from './_shared/clerkAuth.js';
 import { claimsHaveFeature, primaryVerifiedEmail } from './website-builder-session.js';
-import { signToken, TOKEN_TTL_SECONDS, AUDIENCE, ISSUER } from './_shared/smartsalesToken.js';
+import { signToken, TOKEN_TTL_SECONDS, AUDIENCE, AUDIENCE_KEY, KEY_TOKEN_TTL_SECONDS, ISSUER } from './_shared/smartsalesToken.js';
 
 export const SMARTSALES_FEATURE = 'smartsalesai';
 const CLERK_API = 'https://api.clerk.com/v1';
@@ -102,22 +102,13 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
 
     const name = [clerkUser.first_name, clerkUser.last_name].filter(Boolean).join(' ') || clerkUser.username || '';
     const iat = Math.floor(now() / 1000);
-    const token = signToken(
-      {
-        v: 1,
-        aud: AUDIENCE,
-        iss: ISSUER,
-        sub: userId,
-        email,
-        name,
-        iat,
-        exp: iat + TOKEN_TTL_SECONDS,
-        jti: randomBytes(16).toString('hex'),
-      },
-      secret,
-    );
+    const ssoClaims = { v: 1, aud: AUDIENCE, iss: ISSUER, sub: userId, email, name, iat, exp: iat + TOKEN_TTL_SECONDS, jti: randomBytes(16).toString('hex') };
+    const token = signToken(ssoClaims, secret);
+    // Same signer, different audience and lifetime: only good for pushing the customer's key to their own workspace.
+    const keyToken = signToken({ ...ssoClaims, aud: AUDIENCE_KEY, exp: iat + KEY_TOKEN_TTL_SECONDS, jti: randomBytes(16).toString('hex') }, secret);
     return json(200, {
       url: `${origin}/api/host/sso/exchange?token=${encodeURIComponent(token)}&brand=remix`,
+      keyToken,
       platformKey: platform,
     });
   };

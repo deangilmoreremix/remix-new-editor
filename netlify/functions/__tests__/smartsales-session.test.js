@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createHandler, hasSmartSalesAccess, platformUsageAllowed, smartsalesOrigin, SMARTSALES_FEATURE } from '../smartsales-session.js';
-import { verifyToken, createTokenStore, AUDIENCE } from '../_shared/smartsalesToken.js';
+import { verifyToken, createTokenStore, AUDIENCE, AUDIENCE_KEY } from '../_shared/smartsalesToken.js';
 
 const SECRET = 'x'.repeat(48);
 const ORIGIN = 'https://smartsales.smartvid.app';
@@ -92,6 +92,18 @@ describe('smartsales-session', () => {
     expect(verified.claims).toMatchObject({ v: 1, aud: AUDIENCE, iss: 'remix', sub: 'user_123', email: 'dean@example.com', name: 'Dean R' });
     expect(verified.claims.exp - verified.claims.iat).toBe(60);
     expect(verifyToken(tokenOf(res), SECRET, NOW + 61_000).ok).toBe(false);
+  });
+
+  it('also mints a five-minute key token for the cross-origin key push', async () => {
+    const res = await call(createHandler({ fetchImpl: fakeFetch(user()), now: () => NOW }));
+    const keyToken = JSON.parse(res.body).keyToken;
+    expect(typeof keyToken).toBe('string');
+    const verified = verifyToken(keyToken, SECRET, NOW + 1000, AUDIENCE_KEY);
+    expect(verified.ok).toBe(true);
+    expect(verified.claims.aud).toBe(AUDIENCE_KEY);
+    expect(verified.claims.exp - verified.claims.iat).toBe(300);
+    // It is not a sign-in token: the app's exchange would refuse that audience.
+    expect(verifyToken(keyToken, SECRET, NOW + 1000).ok).toBe(false);
   });
 
   it('every call gets a new single-use token id', async () => {

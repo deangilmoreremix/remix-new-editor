@@ -404,6 +404,7 @@ export function SmartSalesPage() {
   let closed = false;
   let iframe = null;
   let frameOrigin = '';
+  let frameKeyToken = '';
   let frameUser = '';
   let inFlight = null;
   let inFlightUser = '';
@@ -428,6 +429,7 @@ export function SmartSalesPage() {
     iframe?.remove();
     iframe = null;
     frameOrigin = '';
+    frameKeyToken = '';
     frameUser = '';
   };
   const cancelRequest = () => {
@@ -457,6 +459,7 @@ export function SmartSalesPage() {
     }
     if (result.url) {
       frameOrigin = new URL(result.url).origin;
+      frameKeyToken = typeof result.keyToken === 'string' ? result.keyToken : '';
       frameUser = user;
       const url = withContext(result.url, pendingContext);
       if (iframe) {
@@ -582,8 +585,8 @@ export function SmartSalesPage() {
     document.body.appendChild(SettingsModal());
   }
   function startKeySync() {
-    if (closed || keySync || !frameOrigin) return;
-    keySync = installSmartSalesKeySync({ origin: frameOrigin, onResult: showKeyNotice });
+    if (closed || keySync || !frameOrigin || !frameKeyToken) return;
+    keySync = installSmartSalesKeySync({ origin: frameOrigin, keyToken: frameKeyToken, onResult: showKeyNotice });
     keySync.run();
   }
 

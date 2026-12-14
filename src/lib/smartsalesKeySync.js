@@ -34,14 +34,18 @@ async function readJson(response) {
  *   unsupported — this deployment cannot store customer keys (platform key mode)
  *   error       — network or unexpected response
  */
-export async function syncSmartSalesKey({ origin, getKey = () => apiKeyManager.getOpenAIKey(), fetchImpl = fetch } = {}) {
+export async function syncSmartSalesKey({ origin, keyToken, getKey = () => apiKeyManager.getOpenAIKey(), fetchImpl = fetch } = {}) {
   if (!origin) return { status: 'error', message: 'missing_origin' };
+  // Beam answers every response with ACAO '*', so credentialed CORS cannot work from the shell. The short-lived token is
+  // the credential; without it there is nothing to sync to.
+  if (!keyToken) return { status: 'error', message: 'missing_key_token' };
+  const auth = { Authorization: `Bearer ${keyToken}`, Accept: 'application/json' };
   const key = getKey();
   const localMask = maskKey(key);
 
   let response;
   try {
-    response = await fetchImpl(`${origin}${ENDPOINT}`, { method: 'GET', credentials: 'include', headers: { Accept: 'application/json' } });
+    response = await fetchImpl(`${origin}${ENDPOINT}`, { method: 'GET', credentials: 'omit', headers: auth });
   } catch {
     return { status: 'error', message: 'network' };
   }
@@ -61,8 +65,8 @@ export async function syncSmartSalesKey({ origin, getKey = () => apiKeyManager.g
   try {
     put = await fetchImpl(`${origin}${ENDPOINT}`, {
       method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      credentials: 'omit',
+      headers: { ...auth, 'Content-Type': 'application/json' },
       body: JSON.stringify({ key }),
     });
   } catch {
@@ -82,7 +86,7 @@ export async function syncSmartSalesKey({ origin, getKey = () => apiKeyManager.g
  * Re-syncs whenever the customer saves or clears a key in the Settings modal. Returns an unsubscribe function.
  * `onResult` receives the same object as syncSmartSalesKey.
  */
-export function installSmartSalesKeySync({ origin, onResult, getKey, fetchImpl } = {}) {
+export function installSmartSalesKeySync({ origin, keyToken, onResult, getKey, fetchImpl } = {}) {
   let closed = false;
   let running = null;
 
@@ -90,7 +94,7 @@ export function installSmartSalesKeySync({ origin, onResult, getKey, fetchImpl }
     if (closed || !origin) return;
     // One sync at a time: saving twice quickly must not race two PUTs.
     if (running) return;
-    running = syncSmartSalesKey({ origin, getKey, fetchImpl })
+    running = syncSmartSalesKey({ origin, keyToken, getKey, fetchImpl })
       .then((result) => {
         if (!closed && typeof onResult === 'function') onResult(result);
         return result;

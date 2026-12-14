@@ -10,6 +10,7 @@ import { maskKey, syncSmartSalesKey, installSmartSalesKeySync } from '../lib/sma
 
 const ORIGIN = 'https://smartsales.smartvid.app';
 const KEY = 'sk-proj-abcdefghijklmnopqrstuvwxyz';
+const KT = 'key-token-abc';
 
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 /** A fetch that answers in order from the given responses; records every call. */
@@ -45,10 +46,11 @@ describe('syncSmartSalesKey', () => {
   it('does nothing when the pod already holds this key', async () => {
     await apiKeyManager.setOpenAIKey(KEY, false);
     const { impl, calls } = scripted(json(200, { configured: true, supported: true, mask: maskKey(KEY), provider: 'openai' }));
-    const result = await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: impl });
+    const result = await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: impl });
     expect(result.status).toBe('unchanged');
     expect(calls.length).toBe(1);
-    expect(calls[0].init.credentials).toBe('include');
+    expect(calls[0].init.credentials).toBe('omit');
+    expect(calls[0].init.headers.Authorization).toBe(`Bearer ${KT}`);
   });
 
   it('pushes a different key and reports synced', async () => {
@@ -57,11 +59,12 @@ describe('syncSmartSalesKey', () => {
       json(200, { configured: false, supported: true }),
       json(200, { configured: true, supported: true, mask: maskKey(KEY), status: 'ok' }),
     );
-    const result = await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: impl });
+    const result = await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: impl });
     expect(result).toEqual({ status: 'synced', mask: maskKey(KEY) });
     expect(calls.length).toBe(2);
     expect(calls[1].init.method).toBe('PUT');
-    expect(calls[1].init.credentials).toBe('include');
+    expect(calls[1].init.credentials).toBe('omit');
+    expect(calls[1].init.headers.Authorization).toBe(`Bearer ${KT}`);
     expect(calls[1].init.headers['Content-Type']).toBe('application/json');
     expect(JSON.parse(calls[1].init.body)).toEqual({ key: KEY });
     expect(calls.every((c) => !c.url.includes(KEY))).toBe(true);
@@ -69,7 +72,7 @@ describe('syncSmartSalesKey', () => {
 
   it('reports no_key without pushing when the customer has not saved one', async () => {
     const { impl, calls } = scripted(json(200, { configured: false, supported: true }));
-    const result = await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: impl });
+    const result = await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: impl });
     expect(result.status).toBe('no_key');
     expect(calls.length).toBe(1);
   });
@@ -77,22 +80,22 @@ describe('syncSmartSalesKey', () => {
   it('treats a 401/403 as a signed-out studio', async () => {
     await apiKeyManager.setOpenAIKey(KEY, false);
     const { impl } = scripted(json(401, { error: 'not_signed_in' }));
-    expect((await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: impl })).status).toBe('no_key');
+    expect((await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: impl })).status).toBe('no_key');
   });
 
   it('reports rejected on 422 and unsupported when the pod cannot store keys', async () => {
     await apiKeyManager.setOpenAIKey(KEY, false);
     const rejected = scripted(json(200, { configured: false, supported: true }), json(422, { error: 'key_rejected' }));
-    expect((await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: rejected.impl })).status).toBe('rejected');
+    expect((await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: rejected.impl })).status).toBe('rejected');
 
     const unsupported = scripted(json(200, { configured: false, supported: false }));
-    expect((await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: unsupported.impl })).status).toBe('unsupported');
+    expect((await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: unsupported.impl })).status).toBe('unsupported');
   });
 
   it('reports a transport failure', async () => {
     await apiKeyManager.setOpenAIKey(KEY, false);
     const { impl } = scripted(new Error('offline'));
-    const result = await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: impl });
+    const result = await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: impl });
     expect(result.status).toBe('error');
     expect(result.message).toBe('network');
   });
@@ -104,7 +107,7 @@ describe('syncSmartSalesKey', () => {
     }
     await apiKeyManager.setOpenAIKey(KEY, false);
     const { impl } = scripted(json(200, { configured: false, supported: true }), json(422, { error: 'key_rejected' }));
-    await syncSmartSalesKey({ origin: ORIGIN, fetchImpl: impl });
+    await syncSmartSalesKey({ origin: ORIGIN, keyToken: KT, fetchImpl: impl });
     expect(logged.join('\n')).not.toContain(KEY);
   });
 });
@@ -114,7 +117,7 @@ describe('installSmartSalesKeySync', () => {
     const getKey = vi.fn(() => KEY);
     const fetchImpl = vi.fn(async () => json(200, { configured: true, supported: true, mask: maskKey(KEY) }));
     const onResult = vi.fn();
-    const install = installSmartSalesKeySync({ origin: ORIGIN, getKey, fetchImpl, onResult });
+    const install = installSmartSalesKeySync({ origin: ORIGIN, keyToken: KT, getKey, fetchImpl, onResult });
 
     install.run();
     await new Promise((r) => setTimeout(r, 0));

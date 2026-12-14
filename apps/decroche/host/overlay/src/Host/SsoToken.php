@@ -17,6 +17,8 @@ namespace App\Host;
 final class SsoToken
 {
     public const AUDIENCE = 'smartsalesai';
+    /** The same signer, for the short-lived key push (the studio runs inside a cross-origin frame where cookie CORS is not usable). */
+    public const AUDIENCE_KEY = 'smartsales-key';
     public const ISSUER = 'remix';
     private const MAX_CLOCK_SKEW_SECONDS = 120;
 
@@ -41,7 +43,7 @@ final class SsoToken
      *
      * @throws HostSsoException
      */
-    public function verify(string $token, ?int $now = null): array
+    public function verify(string $token, ?int $now = null, string $audience = self::AUDIENCE): array
     {
         if (strlen($this->secret) < 32) {
             throw new HostSsoException('not_configured');
@@ -69,7 +71,7 @@ final class SsoToken
         if (1 !== ($claims['v'] ?? null)) {
             throw new HostSsoException('version');
         }
-        if (self::AUDIENCE !== ($claims['aud'] ?? null) || self::ISSUER !== ($claims['iss'] ?? null)) {
+        if ($audience !== ($claims['aud'] ?? null) || self::ISSUER !== ($claims['iss'] ?? null)) {
             throw new HostSsoException('audience');
         }
         $exp = $claims['exp'] ?? null;
@@ -92,7 +94,7 @@ final class SsoToken
         }
 
         // Single use: the first redemption claims the id, any later one before it expires is a replay.
-        $item = $this->cache->getItem('smartsales.sso.jti.'.hash('sha256', $jti));
+        $item = $this->cache->getItem('smartsales.sso.jti.'.hash('sha256', $audience.'|'.$jti));
         if ($item->isHit()) {
             throw new HostSsoException('replayed');
         }

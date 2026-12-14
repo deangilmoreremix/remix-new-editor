@@ -13,6 +13,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const AUDIENCE = 'smartsalesai';
+// The framed app's key endpoint is cross-origin; Beam's wildcard CORS rules out cookies, so the shell authenticates the
+// short-lived key push with this audience instead.
+export const AUDIENCE_KEY = 'smartsales-key';
+export const KEY_TOKEN_TTL_SECONDS = 300;
 export const ISSUER = 'remix';
 export const TOKEN_TTL_SECONDS = 60;
 
@@ -22,7 +26,7 @@ export function signToken(claims, secret) {
 }
 
 /** Verifies signature, audience, issuer and expiry. Returns { ok, claims } or { ok:false, reason }. */
-export function verifyToken(token, secret, nowMs = Date.now()) {
+export function verifyToken(token, secret, nowMs = Date.now(), audience = AUDIENCE) {
   if (typeof token !== 'string' || !secret) return { ok: false, reason: 'malformed' };
   const dot = token.indexOf('.');
   if (dot <= 0 || dot === token.length - 1) return { ok: false, reason: 'malformed' };
@@ -42,7 +46,7 @@ export function verifyToken(token, secret, nowMs = Date.now()) {
   }
 
   if (claims?.v !== 1) return { ok: false, reason: 'version' };
-  if (claims.aud !== AUDIENCE) return { ok: false, reason: 'audience' };
+  if (claims.aud !== audience) return { ok: false, reason: 'audience' };
   if (claims.iss !== ISSUER) return { ok: false, reason: 'issuer' };
 
   const now = Math.floor(nowMs / 1000);
