@@ -45,6 +45,23 @@ This is the part the local environment could not do: a real container build and 
 
 What the deployment did **not** prove: a real model call. The workspace's `OPENAI_API_KEY` is redacted to a placeholder by `beam secret show`, and `beam deploy --secrets OPENAI_API_KEY` did **not** inject it (the entrypoint reported it empty). The deployment therefore runs with `AI_API_KEY=platform-key-not-configured`: it boots, the studio and BYOK work, but any scenario/call/debrief call returns the provider's 401 until a real key is passed with `--env AI_API_KEY=…` (verified mechanism) or Beam secret injection is made to work. See `SMARTSALES_AI_BLOCKERS.md` §2.
 
+
+### Update — BYOK from the Settings modal, and the theme (executed on the live pod)
+
+Beam's gateway answers **every** response with `Access-Control-Allow-Origin: *`. That makes cookie-authenticated
+cross-origin calls impossible (wildcard + credentials is rejected by browsers), so the key push was redesigned and tested:
+
+| Step | Real result |
+|---|---|
+| Session function | also mints a **5-minute `smartsales-key` token** (same signer, different audience); 16 netlify tests pass, including "a sign-in token is refused as a key token" |
+| Pod, bearer path | `GET /api/host/key` with the token → `{"configured":false,"supported":true,"provider":"openai"}` |
+| Pod, same token reused | `PUT` with a bogus key → **422 `key_rejected`** (checked at `api.openai.com`, not stored), then `GET` → 200 again (the key credential is reusable for its 5 minutes; the sign-in handshake stays single-use) |
+| Frontend | `smartsalesKeySync.js` reads `apiKeyManager.getOpenAIKey()`, compares masks, pushes once, re-syncs on key changes; 9 tests, including "the key never appears in a URL or a log" |
+| Theme | `/welcome` now loads `/assets/styles/host-theme-*.css` **after** `app.css`; the served CSS contains the SmartVideo lime `#d9ff00` |
+
+Current staging: `https://7c4eb0db-6332-49d2-bf20-fea40ccda393-8080.app.beam.cloud` (v8). Health 200, migrations at
+`Version20261214130000`, theme served, BYOK bearer flow verified.
+
 ### Supabase CLI (asked for; deliberately not pushed)
 
 `supabase migration list --linked` and `supabase db push --dry-run` were run against the linked project. The remote migration

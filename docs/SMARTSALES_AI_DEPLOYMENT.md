@@ -143,6 +143,11 @@ With `--registered`, step 2 is automatic: the address is written to `public.serv
 | `CLERK_SECRET_KEY` | already present |
 | `SMARTSALES_PLATFORM_KEY_PLANS` | optional: comma-separated Clerk features that include platform-funded usage. Buyers outside it open the studio but must save their own key |
 
+**Key delivery:** the shell cannot post the customer's key with cookies — Beam's gateway sets `Access-Control-Allow-Origin: *`,
+and wildcard + credentials is invalid. `smartsales-session` therefore also returns a 5-minute `smartsales-key` token; the page
+sends it as `Authorization: Bearer` with `credentials: 'omit'`. The pod resolves the tenant from the token's Clerk id. Never
+put the key in a URL.
+
 `netlify/functions/smartsales-session.js` is the only new server-side piece. It is POST-only, validates the Clerk
 session, the `smartsalesai` feature (or `legacy_access`), and a verified primary email, then signs a 60-second token.
 

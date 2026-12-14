@@ -38,9 +38,10 @@ all `beam secret show` returns). `beam deploy --secrets OPENAI_API_KEY` did not 
 The staging deployment therefore runs with a placeholder `AI_API_KEY`, so the app boots and BYOK is fully exercised, but a
 real scenario/call/debrief returns 401.
 
-**Unblock (verified mechanism):** pass the key explicitly, e.g. `--env AI_API_KEY=sk-…` (this reaches the container; it is
-how the staging deployment's other env vars work), or fix secret injection and use `--secrets`. A customer's own key through
-`/api/host/key` is already the working alternative path (validated against OpenAI, tenant-scoped).
+**Working path (verified on the live pod):** the product is BYOK. The customer's key from the Settings modal is pushed with a
+5-minute `smartsales-key` token, validated against OpenAI (a bad key returns 422 and is not stored), encrypted per tenant, and
+used for that tenant's calls. A real generation still needs a real customer key; the platform key is only a fallback and is
+currently a placeholder.
 
 **Blocks:** model availability for `gpt-5.4-mini`, reasoning-parameter compatibility, scenario generation, persona
 conversation, debrief quality, offer extraction, streaming and tool calling under real load, token-cost measurement.
