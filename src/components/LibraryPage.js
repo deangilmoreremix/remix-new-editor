@@ -114,11 +114,11 @@ export function LibraryPage() {
     try {
       const { apiKeyManager } = await import('../lib/apiKeyManager.js');
       if (apiKeyManager.getKey()) {
-        const [{ muapi }, { fetchServerHistory, mergeServerHistory }] = await Promise.all([
+        const [{ muapi }, { fetchAllServerHistory, mergeServerHistory }] = await Promise.all([
           import('../lib/muapi.js'),
           import('../lib/serverHistory.js'),
         ]);
-        items = mergeServerHistory(items, (await fetchServerHistory(muapi)).filter((i) => i.type !== 'audio'));
+        items = mergeServerHistory(items, await fetchAllServerHistory(muapi));
       }
     } catch { /* server history is optional */ }
 
