@@ -16,7 +16,9 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { parseLocation } from '../lib/routeUrl.js';
 import { SmartSalesAcademy } from './SmartSalesAcademy.js';
+import { SmartSalesDashboard } from './SmartSalesDashboard.js';
 import { SmartSalesPracticeLibrary } from './SmartSalesPracticeLibrary.js';
+import { installSmartSalesKeySync } from '../lib/smartsalesKeySync.js';
 
 // The preview needs nothing from Clerk and the page follows Clerk when it arrives, so the first paint does not wait for it.
 export const opensBeforeClerk = true;
@@ -81,12 +83,14 @@ async function requestSignInUrl(clerk) {
   }
 }
 
-/** The practice context a deep link carries into the app. Only known keys, only non-empty strings. */
-const CONTEXT_KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId'];
+/** The practice context a deep link carries into the app. Only known keys, only non-empty strings (ids may be numbers). */
+const CONTEXT_KEYS = ['source', 'businessId', 'businessName', 'videoId', 'industryId', 'objectionId', 'difficulty', 'lessonId', 'scenarioId'];
 export function practiceContext(params = {}) {
   const out = {};
   for (const key of CONTEXT_KEYS) {
-    const value = params?.[key];
+    const raw = params?.[key];
+    // Deep links give strings; the dashboard hands the app's numeric scenario id. Both are carried.
+    const value = typeof raw === 'number' && Number.isFinite(raw) ? String(raw) : raw;
     if (typeof value === 'string' && value.trim()) out[key] = value.trim().slice(0, 200);
   }
   return out;
@@ -147,6 +151,11 @@ const STYLE = `
 .ssai-crit{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #18181b;font-size:12.5px;color:#d4d4d8}
 .ssai-crit em{color:#a1a1aa;font-style:normal}
 .ssai-note{color:#71717a;font-size:11.5px;margin-top:auto;padding-top:10px}
+.ssai-key{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid #1f1f23;background:rgba(217,255,0,.06);color:#d9ff00;font-size:12.5px}
+.ssai-key[data-show="1"]{display:flex}
+.ssai-key span{flex:1;min-width:180px;color:#d4d4d8}
+.ssai-key button{flex:none;padding:4px 11px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
+.ssai-key button:hover{background:rgba(217,255,0,.12)}
 `;
 
 function styleOnce() {
@@ -257,6 +266,7 @@ export function SmartSalesPage() {
     { id: 'practice', label: 'Practice call' },
     { id: 'academy', label: 'Academy' },
     { id: 'library', label: 'Practice library' },
+    { id: 'dashboard', label: 'Progress' },
   ];
   const tabBar = el('div', 'ssai-tabs');
   tabBar.setAttribute('role', 'tablist');
@@ -276,6 +286,12 @@ export function SmartSalesPage() {
       tabButtons[t.id].tabIndex = t.id === id ? 0 : -1;
       panels[t.id].dataset.active = String(t.id === id);
       panels[t.id].hidden = t.id !== id;
+    }
+    if (id === 'dashboard') {
+      // First visit builds it (and starts its fetch); later visits refresh the figures, which a finished call may have changed.
+      const existing = Boolean(dashboardView);
+      ensureDashboard();
+      if (existing) dashboardView?.reload?.();
     }
   };
   tabs.forEach((t, index) => {
@@ -325,14 +341,28 @@ export function SmartSalesPage() {
   fullscreen.setAttribute('data-smartsales-fullscreen', '');
   bar.append(spin, status, retry, fullscreen);
 
+  // The studio runs on the customer's own OpenAI key (Settings modal). This notice appears only when that key is missing
+  // or refused; saving a key in Settings re-syncs automatically.
+  const keyNotice = el('div', 'ssai-key');
+  keyNotice.setAttribute('data-smartsales-key-notice', '');
+  keyNotice.setAttribute('role', 'status');
+  const keyText = el('span', '');
+  const keyAction = el('button', '', 'Open Settings');
+  keyAction.type = 'button';
+  keyAction.setAttribute('data-smartsales-open-settings', '');
+  keyNotice.append(keyText, keyAction);
+  keyNotice.hidden = true;
+
   const stage = el('div', 'ssai-stage');
   const preview = buildPreview();
   stage.append(preview);
-  practice.append(bar, stage);
+  practice.append(bar, keyNotice, stage);
 
   // ---- Academy and practice library (SmartVideo-native, free to read) ----
   const academy = makePanel('academy');
   const library = makePanel('library');
+  const dashboard = makePanel('dashboard');
+  let dashboardView = null;
   const academyView = SmartSalesAcademy({
     onPractice: (payload = {}) => {
       const ctx = practiceContext({ source: 'academy', lessonId: payload.lessonId, ...(payload.practice || {}) });
@@ -344,10 +374,20 @@ export function SmartSalesPage() {
       requestPractice(practiceContext({ source: 'library', ...payload }));
     },
   });
+  // The dashboard talks to the pod with the browser's session, so it is built only when the tab is first opened: visitors
+  // keep the page free of server calls, and a locked or failed answer becomes the dashboard's empty/error state, not an
+  // iframe. showTab() calls this before the panel is shown.
+  function ensureDashboard() {
+    if (dashboardView) return;
+    dashboardView = SmartSalesDashboard({
+      onPractice: (payload = {}) => requestPractice(practiceContext({ ...payload, source: 'dashboard' })),
+    });
+    dashboard.append(dashboardView);
+  }
   academy.append(academyView);
   library.append(libraryView);
 
-  root.append(tabBar, practice, academy, library);
+  root.append(tabBar, practice, academy, library, dashboard);
   container.appendChild(root);
   showTab('practice');
 
@@ -365,7 +405,6 @@ export function SmartSalesPage() {
   let iframe = null;
   let frameOrigin = '';
   let frameUser = '';
-  let frameBaseUrl = '';
   let inFlight = null;
   let inFlightUser = '';
   let ticket = 0;
@@ -390,7 +429,6 @@ export function SmartSalesPage() {
     iframe = null;
     frameOrigin = '';
     frameUser = '';
-    frameBaseUrl = '';
   };
   const cancelRequest = () => {
     ticket += 1;
@@ -420,7 +458,6 @@ export function SmartSalesPage() {
     if (result.url) {
       frameOrigin = new URL(result.url).origin;
       frameUser = user;
-      frameBaseUrl = result.url;
       const url = withContext(result.url, pendingContext);
       if (iframe) {
         iframe.src = url;
@@ -432,6 +469,7 @@ export function SmartSalesPage() {
       // The pod may be waking from zero: keep the preview on top until the workspace's first page has loaded.
       frame.addEventListener('load', () => {
         if (iframe === frame) preview.remove();
+        startKeySync();
       }, { once: true });
       frame.src = url;
       iframe = frame;
@@ -483,8 +521,9 @@ export function SmartSalesPage() {
       unlock();
       return;
     }
-    if (iframe && frameBaseUrl) iframe.src = withContext(frameBaseUrl, context);
-    else start();
+    // A sign-in token is single-use and the iframe's current link has already been redeemed: ask for a fresh one (open()
+    // carries pendingContext into it) instead of reloading the old link, which the pod refuses as a replay.
+    start();
   }
 
   async function unlock() {
@@ -513,6 +552,7 @@ export function SmartSalesPage() {
     }
     if (mode === 'locked') unlock();
   });
+  keyAction.addEventListener('click', () => { openSettings().catch(() => {}); });
   retry.addEventListener('click', () => start());
   fullscreen.addEventListener('click', async () => {
     try {
@@ -522,6 +562,30 @@ export function SmartSalesPage() {
       /* fullscreen refused by the browser: the layout still works */
     }
   });
+
+  // ---- Customer BYOK: push the key from the Settings modal into the pod (per tenant, encrypted), once per session ----
+  let keySync = null;
+  const showKeyNotice = (result) => {
+    const message = result?.status === 'no_key'
+      ? 'SmartSales AI runs on your OpenAI key. Add it in Settings to practise with a real client.'
+      : result?.status === 'rejected'
+        ? 'Your saved OpenAI key was refused. Check it in Settings.'
+        : '';
+    keyText.textContent = message;
+    keyNotice.hidden = !message;
+    keyNotice.dataset.show = message ? '1' : '0';
+    keyAction.textContent = result?.status === 'rejected' ? 'Check the key' : 'Add your key';
+  };
+  async function openSettings() {
+    if (document.querySelector('[data-api-keys-modal]')) return;
+    const { SettingsModal } = await import('./SettingsModal.js');
+    document.body.appendChild(SettingsModal());
+  }
+  function startKeySync() {
+    if (closed || keySync || !frameOrigin) return;
+    keySync = installSmartSalesKeySync({ origin: frameOrigin, onResult: showKeyNotice });
+    keySync.run();
+  }
 
   const onMessage = (e) => {
     if (!iframe || e.source !== iframe.contentWindow || e.origin !== frameOrigin || e.data?.type !== 'smartsales:reauth') return;
@@ -551,6 +615,7 @@ export function SmartSalesPage() {
   // Deep link: open the tab the link asked for before Clerk answers.
   if (params.intent === 'academy' || params.intent === 'lesson') showTab('academy');
   else if (params.intent === 'industry' || params.intent === 'library') showTab('library');
+  else if (params.intent === 'progress' || params.intent === 'dashboard') showTab('dashboard');
 
   evaluate();
   listen(clerkNow());
@@ -567,6 +632,8 @@ export function SmartSalesPage() {
 
   container.cleanup = () => {
     closed = true;
+    keySync?.stop();
+    keySync = null;
     window.removeEventListener('message', onMessage);
     try {
       stopListening?.();
@@ -574,6 +641,7 @@ export function SmartSalesPage() {
       /* already gone */
     }
     stopListening = null;
+    dashboardView?.cleanup?.();
   };
 
   return container;

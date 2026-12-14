@@ -38,17 +38,40 @@ export function openLeadPractice(lead) {
 }
 
 /**
+ * The practice profile a personalized-video surface can build from the ids it really holds:
+ * - `clientId` is a saved business/profile id,
+ * - `videoId` is the saved project row the video belongs to.
+ *
+ * Either may be missing. When only the profile id exists it keeps the documented single-id contract (`id` is both ids);
+ * a project id alone is sent as `videoId` only, so no businessId is ever invented for it.
+ */
+export function videoPracticeProfile({ clientId, videoId, businessName } = {}) {
+  const profileId = clean(clientId, 120);
+  const projectId = clean(videoId, 120);
+  const name = clean(businessName, 160);
+  const profile = {};
+  if (profileId) {
+    profile.id = profileId;
+    profile.businessId = profileId;
+  }
+  if (projectId) profile.videoId = projectId;
+  if (name) profile.businessName = name;
+  return profile;
+}
+
+/**
  * The profile a personalized video was made for. `videoId` is the project/profile id the personalization hub holds; it is
- * passed so the app can tell which video the pitch is about.
+ * passed so the app can tell which video the pitch is about. A caller that knows the business and the project separately
+ * passes `businessId` + `videoId`; the single `id` form is kept for the hub, which only has a profile.
  */
 export function videoPracticeParams(profile = {}) {
   const id = clean(profile.id, 120);
+  const businessId = clean(profile.businessId, 120) ?? id;
+  const videoId = clean(profile.videoId, 120) ?? id;
   const name = clean(profile.businessName ?? profile.name, 160);
   const params = { intent: 'practice', source: 'video' };
-  if (id) {
-    params.businessId = id;
-    params.videoId = id;
-  }
+  if (businessId) params.businessId = businessId;
+  if (videoId) params.videoId = videoId;
   if (name) params.businessName = name;
   return params;
 }

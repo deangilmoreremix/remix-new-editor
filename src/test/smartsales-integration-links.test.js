@@ -13,7 +13,7 @@ vi.mock('../lib/routeUrl.js', () => ({ goTo: vi.fn() }));
 vi.mock('../features/personalization/lib/apiAuth.ts', () => ({ installPersonalizationApiAuth: vi.fn() }));
 
 import { goTo } from '../lib/routeUrl.js';
-import { practiceTargetFor, leadPracticeParams, videoPracticeParams } from '../lib/smartsalesLinks.js';
+import { practiceTargetFor, leadPracticeParams, videoPracticeParams, videoPracticeProfile } from '../lib/smartsalesLinks.js';
 import { savePitch, peekPitch, takePitch, clearPitch, subscribe, MAX_PITCH_LENGTH } from '../lib/smartsalesHandoff.js';
 
 const flush = async (n = 5) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
@@ -85,6 +85,47 @@ describe('personalized video -> SmartSales AI', () => {
       source: 'video',
       businessName: 'Only a name',
     });
+  });
+
+  it('keeps a real business id and a real project id apart when the surface has both', () => {
+    expect(videoPracticeParams({ businessId: 'client_42', videoId: 'project_9', businessName: 'Northwind Dental' })).toEqual({
+      intent: 'practice',
+      source: 'video',
+      businessId: 'client_42',
+      videoId: 'project_9',
+      businessName: 'Northwind Dental',
+    });
+  });
+
+  it('sends a project id without inventing a business id for it', () => {
+    expect(videoPracticeParams({ videoId: 'project_9', businessName: 'Northwind Dental' })).toEqual({
+      intent: 'practice',
+      source: 'video',
+      videoId: 'project_9',
+      businessName: 'Northwind Dental',
+    });
+  });
+
+  it('builds a profile from only the ids a personalized-video surface really holds', () => {
+    expect(videoPracticeProfile({ clientId: 'client_42', videoId: 'project_9', businessName: 'Northwind Dental' })).toEqual({
+      id: 'client_42',
+      businessId: 'client_42',
+      videoId: 'project_9',
+      businessName: 'Northwind Dental',
+    });
+    // A profile id alone keeps the documented single-id contract.
+    expect(videoPracticeProfile({ clientId: 'client_42', businessName: 'Northwind Dental' })).toEqual({
+      id: 'client_42',
+      businessId: 'client_42',
+      businessName: 'Northwind Dental',
+    });
+    expect(videoPracticeProfile({ videoId: 'project_9', businessName: 'Northwind Dental' })).toEqual({
+      videoId: 'project_9',
+      businessName: 'Northwind Dental',
+    });
+    expect(videoPracticeProfile({ businessName: 'Only a name' })).toEqual({ businessName: 'Only a name' });
+    expect(videoPracticeProfile({ clientId: ' ', videoId: '', businessName: '  ' })).toEqual({});
+    expect(videoPracticeProfile()).toEqual({});
   });
 });
 

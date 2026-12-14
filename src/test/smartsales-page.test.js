@@ -10,6 +10,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('../lib/studioChrome.js', () => ({ mountStudioChrome: vi.fn() }));
 vi.mock('../lib/clerkInit.js', () => ({ ensureClerkLoaded: vi.fn(async () => window.Clerk) }));
 vi.mock('../components/UpgradePrompt.js', () => ({ default: vi.fn(async () => false) }));
+vi.mock('../lib/smartsalesKeySync.js', () => ({
+  installSmartSalesKeySync: vi.fn(() => ({ run: vi.fn(), stop: vi.fn() })),
+}));
 
 import UpgradePrompt from '../components/UpgradePrompt.js';
 

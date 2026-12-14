@@ -37,18 +37,19 @@ export const PATCHES = [
     file: 'config/packages/security.yaml',
     find: SECURITY_ANCHOR,
     replace: `${SECURITY_ANCHOR}
-        # SmartSales AI host layer: the sign-in handshake, its re-auth bridge and the health probe are reachable without a
-        # session (the handshake verifies its own signed token); the customer key endpoints need a signed-in customer.
-        - { path: ^/api/host/(sso|reauth), roles: PUBLIC_ACCESS }
-        - { path: ^/health$, roles: PUBLIC_ACCESS }
-        - { path: ^/api/host, roles: ROLE_USER }`,
-    why: 'let the signed handshake and the health probe in, and scope the key endpoints to a signed-in customer',
+        # SmartSales AI host layer: the whole /api/host JSON API is PUBLIC_ACCESS at the firewall, and each controller answers its
+        # own JSON 401. With ROLE_USER an expired session was redirected (302 to the HTML login page) and the dashboard's
+        # fetch() could not tell that from an outage. The sign-in handshake verifies its own signed token; the health probe is
+        # public too, because Beam's probe carries no session.
+        - { path: ^/api/host, roles: PUBLIC_ACCESS }
+        - { path: ^/health$, roles: PUBLIC_ACCESS }`,
+    why: 'let the signed handshake, the health probe and the self-authenticating JSON endpoints in without a redirect on expiry',
   },
   {
     id: 'company-import-tenant',
     file: 'src/Entity/Company.php',
-    find: 'use App\\Onboarding\\OnboardingStep;',
-    replace: 'use App\\Host\\Tenant;\nuse App\\Onboarding\\OnboardingStep;',
+    find: 'use App\\Model\\Criterion;',
+    replace: 'use App\\Host\\Tenant;\nuse App\\Model\\Criterion;',
     why: 'Company now knows its tenant',
   },
   {
@@ -162,13 +163,11 @@ export const PATCHES = [
   {
     id: 'services-byok-decorator',
     file: 'config/services.yaml',
-    find: `    _defaults:
-        autowire: true
-        autoconfigure: true
+    // After the App\: prototype: a prototype definition registered later replaces an earlier one with the same id, which would
+    // silently drop `decorates` and the '@.inner' argument (the decorator would become a plain service and BYOK would never run).
+    find: `            - '../src/Kernel.php'
 `,
-    replace: `    _defaults:
-        autowire: true
-        autoconfigure: true
+    replace: `            - '../src/Kernel.php'
 
     # The AI platform's HTTP client (config/packages/ai.yaml): when the request's tenant saved its own OpenAI key, that key
     # replaces the platform key for this request only. Nothing global is mutated, and a failing customer key is the
@@ -178,6 +177,13 @@ export const PATCHES = [
         arguments: ['@.inner']
 `,
     why: 'per-tenant BYOK without touching the AI layer',
+  },
+  {
+    id: 'theme-stylesheet',
+    file: 'assets/app.js',
+    find: "import './styles/app.css';",
+    replace: "import './styles/app.css';\nimport './styles/host-theme.css';",
+    why: 'load the SmartVideo palette (dark surfaces, lime accent) after the upstream design system',
   },
   {
     id: 'onboarding-hosted-lock',
@@ -195,6 +201,717 @@ export const PATCHES = [
 
         $data = new AccountData();`,
     why: 'no public manager registration on a hosted instance',
+  },
+  {
+    id: 'doctrine-host-mapping',
+    file: 'config/packages/doctrine.yaml',
+    find: `        mappings:
+            App:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\\Entity'
+`,
+    replace: `        mappings:
+            App:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\\Entity'
+            # The host layer's entities (Tenant, TenantApiKey) live in src/Host. Without this mapping they are not entities,
+            # so TenantRepository cannot be built and Company/Member's tenant associations cannot be resolved.
+            AppHost:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Host'
+                prefix: 'App\\Host'
+`,
+    why: 'map App\\Host so Tenant and TenantApiKey are Doctrine entities',
+  },
+  {
+    id: 'onboarding-guard-host-routes',
+    file: 'src/Onboarding/OnboardingGuard.php',
+    find: `    private const array ALWAYS_OPEN = ['login', 'logout', 'login_link_check', 'join'];`,
+    replace: `    private const array ALWAYS_OPEN = [
+        'login', 'logout', 'login_link_check', 'join',
+        // The SmartVideo host layer: the signed handshake must run before any workspace exists (it also creates the first
+        // member), the practice route is the handshake's immediate redirect (it refuses to write a call before onboarding
+        // itself), the re-auth bridge and the health probe answer without a session, and the dashboard/key endpoints answer
+        // for a signed-in customer — access_control still decides who may call them.
+        'host_sso_exchange', 'host_reauth', 'host_health', 'host_training_summary',
+        'host_key_status', 'host_key_save', 'host_key_delete', 'host_practice_start',
+    ];`,
+    why: 'the onboarding guard must not intercept the sign-in handshake, the health probe or the host JSON endpoints',
+  },
+  {
+    id: 'onboarding-guard-hosted-step',
+    file: 'src/Controller/OnboardingController.php',
+    find: `        $hasAccount = $this->members->hasAny();
+        if (OnboardingStep::Account === $step && $hasAccount) {
+            return $this->getUser() instanceof Member ? $this->redirectToRoute('onboarding', ['step' => OnboardingStep::Company->value]) : $this->redirectToRoute('login');
+        }`,
+    replace: `        $hasAccount = $this->members->hasAny();
+        if (OnboardingStep::Account === $step && $hasAccount) {
+            // Hosted SmartSales AI: the manager was created by the sign-in handshake, so the account step never runs and
+            // "Company" stays unreached — every later step would bounce back here and the onboarding could never finish.
+            if ('1' === getenv('SMARTSALES_HOSTED') && !$company->hasReached(OnboardingStep::Company)) {
+                $company->reach(OnboardingStep::Company);
+                $this->em->flush();
+            }
+
+            return $this->getUser() instanceof Member ? $this->redirectToRoute('onboarding', ['step' => OnboardingStep::Company->value]) : $this->redirectToRoute('login');
+        }`,
+    why: 'a hosted manager must be able to advance past the account step their handshake already created',
+  },
+  {
+    id: 'prepare-host-prefill',
+    file: 'src/Controller/LibraryController.php',
+    find: `        $data = new PrepareData();
+        $form = $this->createForm(PrepareType::class, $data);`,
+    replace: `        $data = new PrepareData();
+        // SmartSales AI host layer: a practice link from the studio (Academy, practice library, Lead Finder, a video) whose
+        // context is too thin to write a call from leaves a prefill in the session (see HostPracticeController). It is consumed
+        // here, so the seller reviews or completes the form and only then spends a model call. No session value, no change.
+        \\App\\Host\\HostPracticeContext::prefill($data, $request);
+        $form = $this->createForm(PrepareType::class, $data);`,
+    why: 'the rehearsal form is prefilled from a practice link that could not honestly name a scenario',
+  },
+  {
+    id: 'locale-after-firewall',
+    file: 'src/EventListener/LocaleListener.php',
+    find: `#[AsEventListener(event: KernelEvents::REQUEST, priority: 20)]`,
+    replace: `// After the firewall (priority 8) and the host listener (priority 7): the company must be the signed-in customer's one,
+// not the first row of an instance that serves many.
+#[AsEventListener(event: KernelEvents::REQUEST, priority: 6)]`,
+    why: 'read the locale from the request tenant’s company, not from the first company in the table',
+  },
+  {
+    id: 'member-repository-tenant',
+    file: 'src/Repository/MemberRepository.php',
+    find: `    /**
+     * @return list<Member> the whole team, by name
+     */
+    public function team(): array
+    {
+        return $this->findBy([], ['name' => 'ASC']);
+    }`,
+    replace: `    /**
+     * @return list<Member> the whole team, by name
+     */
+    public function team(): array
+    {
+        $qb = $this->createQueryBuilder('m')->orderBy('m.name', 'ASC');
+
+        // SmartSales AI: a team is one workspace's team. With no tenant (CLI, a legacy single-company install) the whole table
+        // is the team, exactly as upstream means it.
+        $tenant = \\App\\Host\\TenantContext::current();
+        if (null !== $tenant) {
+            $qb->andWhere('m.tenant = :tenant')->setParameter('tenant', $tenant);
+        }
+
+        /* @var list<Member> */
+        return $qb->getQuery()->getResult();
+    }`,
+    why: 'the team listing must not show every tenant’s members',
+  },
+  {
+    id: 'call-repository-tenant',
+    file: 'src/Repository/CallRepository.php',
+    find: `    public function all(?int $limit = null): array
+    {
+        /* @var list<Call> */
+        return $this->createQueryBuilder('c')
+            ->addSelect('m', 's')
+            ->join('c.member', 'm')
+            ->join('c.scenario', 's')
+            ->orderBy('c.startedAt', 'DESC')
+            ->addOrderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()->getResult();
+    }`,
+    replace: `    public function all(?int $limit = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->addSelect('m', 's')
+            ->join('c.member', 'm')
+            ->join('c.scenario', 's')
+            ->orderBy('c.startedAt', 'DESC')
+            ->addOrderBy('c.id', 'DESC')
+            ->setMaxResults($limit);
+
+        // SmartSales AI: the team board shows this workspace's calls, never another customer's. A null tenant (CLI, legacy
+        // install) keeps the upstream "every call in the instance" behaviour.
+        $tenant = \\App\\Host\\TenantContext::current();
+        if (null !== $tenant) {
+            $qb->join('m.tenant', 't')->andWhere('t = :tenant')->setParameter('tenant', $tenant);
+        }
+
+        /* @var list<Call> */
+        return $qb->getQuery()->getResult();
+    }`,
+    why: 'the team reviews must not list every tenant’s calls',
+  },
+  {
+    id: 'scenario-repository-library',
+    file: 'src/Repository/ScenarioRepository.php',
+    find: `        $qb = $this->createQueryBuilder('s')
+            ->addSelect('a')
+            ->leftJoin('s.author', 'a')
+            ->where('s.active = true')
+            ->andWhere('s.situation IS NULL')`,
+    replace: `        $qb = $this->createQueryBuilder('s')
+            ->addSelect('a')
+            ->leftJoin('s.author', 'a')
+            // The author's tenant is fetched along too: visibleTo() compares it for every scenario, and loading it one query
+            // per author would make the library page N+1.
+            ->leftJoin('a.tenant', 'at')
+            ->addSelect('at')
+            ->where('s.active = true')
+            ->andWhere('s.situation IS NULL')`,
+    why: 'load the authors’ tenants with the library so visibleTo() can compare them without N+1',
+  },
+  {
+    id: 'scenario-repository-all-library-tenant',
+    file: 'src/Repository/ScenarioRepository.php',
+    find: `    public function allLibrary(): array
+    {
+        /* @var list<Scenario> */
+        return $this->createQueryBuilder('s')->where('s.situation IS NULL')->orderBy('s.title', 'ASC')->getQuery()->getResult();
+    }`,
+    replace: `    public function allLibrary(): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->leftJoin('s.author', 'a')
+            ->leftJoin('a.tenant', 'at')
+            ->where('s.situation IS NULL')
+            ->orderBy('s.title', 'ASC');
+
+        // SmartSales AI: the example library (no author) is shared; a written scenario belongs to its author's workspace.
+        $tenant = \\App\\Host\\TenantContext::current();
+        if (null !== $tenant) {
+            // Parenthesised on purpose: QueryBuilder joins this condition with AND and does not add parentheses itself.
+            $qb->andWhere('(s.author IS NULL OR at = :tenant)')->setParameter('tenant', $tenant);
+        }
+
+        /* @var list<Scenario> */
+        return $qb->getQuery()->getResult();
+    }`,
+    why: 'the team board’s library must not show another tenant’s scenarios',
+  },
+  {
+    id: 'mission-repository-tenant',
+    file: 'src/Repository/MissionRepository.php',
+    find: `    /**
+     * @return list<Mission> every mission, newest first, with its assignee
+     */
+    public function all(): array
+    {
+        /* @var list<Mission> */
+        return $this->createQueryBuilder('m')
+            ->addSelect('a')
+            ->leftJoin('m.assignee', 'a')
+            ->orderBy('m.createdAt', 'DESC')
+            ->getQuery()->getResult();
+    }
+
+    /**
+     * @return list<Mission> the missions given to this member or to the whole team
+     */
+    public function forMember(Member $member): array
+    {
+        /* @var list<Mission> */
+        return $this->createQueryBuilder('m')
+            ->where('m.assignee IS NULL OR m.assignee = :member')
+            ->setParameter('member', $member)
+            ->orderBy('m.createdAt', 'DESC')
+            ->getQuery()->getResult();
+    }`,
+    replace: `    /**
+     * @return list<Mission> every mission, newest first, with its assignee
+     */
+    public function all(): array
+    {
+        $qb = $this->createQueryBuilder('m')
+            ->addSelect('a')
+            ->leftJoin('m.assignee', 'a')
+            ->leftJoin('m.createdBy', 'cb')
+            ->leftJoin('a.tenant', 'at')
+            ->leftJoin('cb.tenant', 'cbt')
+            ->orderBy('m.createdAt', 'DESC');
+
+        // SmartSales AI: a mission belongs to the workspace of the member it targets, or of the manager who gave it (a
+        // team-wide mission has no assignee). With no tenant (CLI, legacy install) every mission, as upstream.
+        $tenant = \\App\\Host\\TenantContext::current();
+        if (null !== $tenant) {
+            $qb->andWhere('(at = :tenant OR cbt = :tenant)')->setParameter('tenant', $tenant);
+        }
+
+        /* @var list<Mission> */
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @return list<Mission> the missions given to this member or to the whole team
+     */
+    public function forMember(Member $member): array
+    {
+        $qb = $this->createQueryBuilder('m')
+            ->leftJoin('m.createdBy', 'cb')
+            ->leftJoin('cb.tenant', 'cbt')
+            ->where('m.assignee = :member')
+            ->setParameter('member', $member)
+            ->orderBy('m.createdAt', 'DESC');
+
+        // SmartSales AI: the team-wide missions a member sees are the ones their own workspace gave; another customer's
+        // team-wide missions have no assignee and would otherwise reach everyone. A member with no tenant (legacy) keeps the
+        // upstream behaviour.
+        if (null !== $tenant = $member->tenant) {
+            $qb->orWhere('(m.assignee IS NULL AND cbt = :tenant)')->setParameter('tenant', $tenant);
+        } else {
+            $qb->orWhere('(m.assignee IS NULL)');
+        }
+
+        /* @var list<Mission> */
+        return $qb->getQuery()->getResult();
+    }`,
+    why: 'missions must not list or reach every tenant’s members',
+  },
+  {
+    id: 'invitation-repository-tenant',
+    file: 'src/Repository/InvitationRepository.php',
+    find: `    public function pending(): array
+    {
+        return $this->findBy(['acceptedAt' => null], ['createdAt' => 'DESC']);
+    }
+
+    /**
+     * The pending invitation sent to this address, if any.
+     */
+    public function findPendingByEmail(string $email): ?Invitation
+    {
+        return $this->findOneBy(['email' => mb_strtolower(trim($email)), 'acceptedAt' => null]);
+    }`,
+    replace: `    public function pending(): array
+    {
+        $qb = $this->createQueryBuilder('i')
+            ->where('i.acceptedAt IS NULL')
+            ->orderBy('i.createdAt', 'DESC');
+
+        // SmartSales AI: the team board lists this workspace's invitations. With no tenant (CLI, legacy install): unchanged.
+        $tenant = \\App\\Host\\TenantContext::current();
+        if (null !== $tenant) {
+            $qb->andWhere('i.tenant = :tenant')->setParameter('tenant', $tenant);
+        }
+
+        /* @var list<Invitation> */
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * The pending invitation sent to this address, if any.
+     */
+    public function findPendingByEmail(string $email): ?Invitation
+    {
+        $qb = $this->createQueryBuilder('i')
+            ->where('i.email = :email')
+            ->andWhere('i.acceptedAt IS NULL')
+            ->setParameter('email', mb_strtolower(trim($email)));
+
+        $tenant = \\App\\Host\\TenantContext::current();
+        if (null !== $tenant) {
+            $qb->andWhere('i.tenant = :tenant')->setParameter('tenant', $tenant);
+        }
+
+        /* @var Invitation|null */
+        return $qb->getQuery()->getOneOrNullResult();
+    }`,
+    why: 'pending invitations are per workspace; withdrawing another tenant’s must not be reachable',
+  },
+  {
+    id: 'scenario-entity-tenant',
+    file: 'src/Entity/Scenario.php',
+    find: `    public function visibleTo(Member $member): bool
+    {
+        return null === $this->author || $this->author->isManager() || $member->isManager() || $this->author === $member;
+    }
+
+    public function editableBy(Member $member): bool
+    {
+        return $member->isManager() || (null !== $this->author && $this->author === $member);
+    }`,
+    replace: `    public function visibleTo(Member $member): bool
+    {
+        // SmartSales AI: a scenario written in another workspace is not visible in this one, not even to a manager. A null tenant on
+        // either side is a legacy row (or the shared example library, authored by nobody): unchanged, as upstream wrote it.
+        if (null !== $member->tenant && null !== $this->author?->tenant
+            && $member->tenant->id !== $this->author->tenant->id) {
+            return false;
+        }
+
+        return null === $this->author || $this->author->isManager() || $member->isManager() || $this->author === $member;
+    }
+
+    public function editableBy(Member $member): bool
+    {
+        if (null !== $this->author && null !== $member->tenant && null !== $this->author->tenant
+            && $member->tenant->id !== $this->author->tenant->id) {
+            return false;
+        }
+
+        return $member->isManager() || (null !== $this->author && $this->author === $member);
+    }`,
+    why: 'a manager must not see or edit another tenant’s scenario',
+  },
+  {
+    id: 'call-voter-tenant',
+    file: 'src/Security/Voter/CallVoter.php',
+    find: `        $member = $token->getUser();
+        if (!$member instanceof Member) {
+            return false;
+        }
+
+        return $subject->member === $member || (self::VIEW === $attribute && $member->isManager());`,
+    replace: `        $member = $token->getUser();
+        if (!$member instanceof Member) {
+            return false;
+        }
+
+        // SmartSales AI: a manager follows their own team only. A null tenant on either side is a legacy row: unchanged.
+        if (null !== $member->tenant && null !== $subject->member->tenant
+            && $member->tenant->id !== $subject->member->tenant->id) {
+            return false;
+        }
+
+        return $subject->member === $member || (self::VIEW === $attribute && $member->isManager());`,
+    why: 'a manager must not view another tenant’s call',
+  },
+  {
+    id: 'team-controller-tenant',
+    file: 'src/Controller/TeamController.php',
+    find: `    #[Route('/{id<\\d+>}', name: 'team_member', methods: ['GET'])]
+    public function member(Member $member): Response
+    {
+        return $this->memberPage($member);
+    }
+
+    #[Route('/{id<\\d+>}/role', name: 'team_role', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"role-" ~ args["member"].id'))]
+    public function role(Member $member, #[CurrentUser] Member $me): Response
+    {
+        try {
+            $this->team->toggleRole($member, $me);
+            $this->addFlash('success', 'team.role_changed');
+        } catch (\\DomainException $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('team_member', ['id' => $member->id]);
+    }
+
+    /**
+     * A new password for a member who lost theirs, shown once to the manager.
+     */
+    #[Route('/{id<\\d+>}/password', name: 'team_password', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"password-" ~ args["member"].id'))]
+    public function password(Member $member): Response
+    {
+        $response = $this->memberPage($member, $this->team->resetPassword($member));
+        // A secret: rendered rather than redirected to (it would have to wait in the session), and never cached.
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
+    }
+
+    #[Route('/invitations/{id<\\d+>}/withdraw', name: 'team_invitation_withdraw', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"withdraw-" ~ args["invitation"].id'))]
+    public function withdraw(Invitation $invitation, Request $request): Response
+    {
+        $this->team->withdraw($invitation);
+        // Back to where it was withdrawn (the team page or the onboarding), never to another site.
+        $back = (string) $request->headers->get('referer');
+
+        return $this->redirect(str_starts_with($back, $request->getSchemeAndHttpHost().'/') ? $back : $this->generateUrl('team'));
+    }
+
+    #[Route('/missions/{id<\\d+>}/remove', name: 'team_mission_remove', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"mission-" ~ args["mission"].id'))]
+    public function removeMission(Mission $mission): Response
+    {
+        $this->missionManager->remove($mission);
+
+        return $this->redirectToRoute('team', ['_fragment' => 'missions']);
+    }`,
+    replace: `    #[Route('/{id<\\d+>}', name: 'team_member', methods: ['GET'])]
+    public function member(Member $member): Response
+    {
+        $this->assertMine($member->tenant);
+
+        return $this->memberPage($member);
+    }
+
+    #[Route('/{id<\\d+>}/role', name: 'team_role', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"role-" ~ args["member"].id'))]
+    public function role(Member $member, #[CurrentUser] Member $me): Response
+    {
+        $this->assertMine($member->tenant);
+        try {
+            $this->team->toggleRole($member, $me);
+            $this->addFlash('success', 'team.role_changed');
+        } catch (\\DomainException $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('team_member', ['id' => $member->id]);
+    }
+
+    /**
+     * A new password for a member who lost theirs, shown once to the manager.
+     */
+    #[Route('/{id<\\d+>}/password', name: 'team_password', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"password-" ~ args["member"].id'))]
+    public function password(Member $member): Response
+    {
+        // Checked before the password is reset: the id in the URL must belong to this manager's workspace.
+        $this->assertMine($member->tenant);
+        $response = $this->memberPage($member, $this->team->resetPassword($member));
+        // A secret: rendered rather than redirected to (it would have to wait in the session), and never cached.
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
+    }
+
+    #[Route('/invitations/{id<\\d+>}/withdraw', name: 'team_invitation_withdraw', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"withdraw-" ~ args["invitation"].id'))]
+    public function withdraw(Invitation $invitation, Request $request): Response
+    {
+        $this->assertMine($invitation->tenant);
+        $this->team->withdraw($invitation);
+        // Back to where it was withdrawn (the team page or the onboarding), never to another site.
+        $back = (string) $request->headers->get('referer');
+
+        return $this->redirect(str_starts_with($back, $request->getSchemeAndHttpHost().'/') ? $back : $this->generateUrl('team'));
+    }
+
+    #[Route('/missions/{id<\\d+>}/remove', name: 'team_mission_remove', methods: ['POST'])]
+    #[IsCsrfTokenValid(new Expression('"mission-" ~ args["mission"].id'))]
+    public function removeMission(Mission $mission): Response
+    {
+        // A team-wide mission has no assignee: its workspace is the one of the manager who gave it.
+        $this->assertMine($mission->assignee?->tenant ?? $mission->createdBy?->tenant);
+        $this->missionManager->remove($mission);
+
+        return $this->redirectToRoute('team', ['_fragment' => 'missions']);
+    }
+
+    /**
+     * SmartSales AI: a manager acts inside their own workspace only. The id in the URL resolves any row in the database, so
+     * every action that takes one re-checks it. Not found (not forbidden): another customer's row must not be disclosed.
+     * A null tenant on the object is a legacy row (or a team-wide mission), which stays reachable as upstream allowed it.
+     */
+    private function assertMine(?\\App\\Host\\Tenant $tenant): void
+    {
+        $current = \\App\\Host\\TenantContext::current();
+        if (null !== $current && null !== $tenant && $current->id !== $tenant->id) {
+            throw $this->createNotFoundException();
+        }
+    }`,
+    why: 'a manager must not reset, re-role or delete another tenant’s member, mission or invitation by id',
+  },
+  {
+    id: 'team-manager-create-tenant',
+    file: 'src/Team/TeamManager.php',
+    find: `        $member = new Member(trim($name), $email, $role, $this->clock->now());
+        $member->setPassword($this->hasher->hashPassword($member, $password));`,
+    replace: `        $member = new Member(trim($name), $email, $role, $this->clock->now());
+        // SmartSales AI: a new account belongs to the workspace that created it. With no tenant (CLI, a legacy install) the
+        // member stays unscoped, as upstream has always meant it.
+        if (null !== $tenant = \\App\\Host\\TenantContext::current()) {
+            $member->attachToTenant($tenant);
+        }
+        $member->setPassword($this->hasher->hashPassword($member, $password));`,
+    why: 'created members (an invited seller, the demo manager) get the current tenant',
+  },
+  {
+    id: 'team-manager-invite-tenant',
+    file: 'src/Team/TeamManager.php',
+    find: `        $invitation = new Invitation($email, $role, $by, $this->clock->now());
+        $this->em->persist($invitation);`,
+    replace: `        $invitation = new Invitation($email, $role, $by, $this->clock->now());
+        // SmartSales AI: the invitation carries the workspace, so the account it creates joins this tenant and no other.
+        $invitation->attachToTenant(\\App\\Host\\TenantContext::current());
+        $this->em->persist($invitation);`,
+    why: 'invitations are stamped with the inviting manager’s tenant',
+  },
+  {
+    id: 'team-manager-accept-tenant',
+    file: 'src/Team/TeamManager.php',
+    find: `    public function accept(Invitation $invitation, string $name, string $password): Member
+    {
+        if (!$invitation->isValid($this->clock->now())) {
+            throw new \\DomainException('team.error.invitation_used');
+        }
+
+        // The account and the used invitation are saved together, or not at all.
+        return $this->em->wrapInTransaction(function () use ($invitation, $name, $password): Member {
+            $member = $this->create($name, $invitation->email, $password, $invitation->role);
+            $invitation->accept($this->clock->now());
+            $this->em->flush();
+
+            return $member;
+        });
+    }`,
+    replace: `    public function accept(Invitation $invitation, string $name, string $password): Member
+    {
+        if (!$invitation->isValid($this->clock->now())) {
+            throw new \\DomainException('team.error.invitation_used');
+        }
+
+        // SmartSales AI: an invitation joins its own workspace, never another one. On a hosted instance an invitation with no
+        // tenant cannot be trusted (the account would be created unscoped, visible to the legacy "first company" branch); a
+        // local install keeps the legacy behaviour.
+        $tenant = $invitation->tenant;
+        if (null === $tenant && '1' === getenv('SMARTSALES_HOSTED')) {
+            throw new \\DomainException('team.error.invitation_used');
+        }
+        $current = \\App\\Host\\TenantContext::current();
+        if (null !== $tenant && null !== $current && $tenant->id !== $current->id) {
+            throw new \\DomainException('team.error.invitation_used');
+        }
+
+        // The account and the used invitation are saved together, or not at all. The visitor joining is anonymous, so the
+        // context is set to the invitation's workspace while the account is created.
+        return $this->em->wrapInTransaction(function () use ($invitation, $tenant, $name, $password): Member {
+            $member = \\App\\Host\\TenantContext::runAs($tenant, fn (): Member => $this->create($name, $invitation->email, $password, $invitation->role));
+            $invitation->accept($this->clock->now());
+            $this->em->flush();
+
+            return $member;
+        });
+    }`,
+    why: 'an invitation must never create an account in another tenant or with no tenant on a hosted instance',
+  },
+  {
+    id: 'install-command-tenant',
+    file: 'src/Command/InstallCommand.php',
+    find: `        $manager = $this->team->create('Demo Manager', $email, $password, MemberRole::Manager);
+        $company->completeOnboarding($this->clock->now());`,
+    replace: `        $manager = $this->team->create('Demo Manager', $email, $password, MemberRole::Manager);
+        // SmartSales AI: when the install runs on behalf of a tenant (TenantContext::runAs), the demo manager belongs to it
+        // too, so the example team is not visible to the next customer. A local install has no tenant: nothing changes.
+        if (null !== $tenant = \\App\\Host\\TenantContext::current()) {
+            $manager->attachToTenant($tenant);
+        }
+        $company->completeOnboarding($this->clock->now());`,
+    why: 'a demo manager created under a tenant context gets that tenant',
+  },
+  {
+    id: 'invitation-import-tenant',
+    file: 'src/Entity/Invitation.php',
+    find: 'use App\\Enum\\MemberRole;',
+    replace: 'use App\\Enum\\MemberRole;\nuse App\\Host\\Tenant;',
+    why: 'Invitation now knows its tenant',
+  },
+  {
+    id: 'invitation-tenant-property',
+    file: 'src/Entity/Invitation.php',
+    find: `    #[ORM\\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    public private(set) ?\\DateTimeImmutable $acceptedAt = null;`,
+    replace: `    #[ORM\\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    public private(set) ?\\DateTimeImmutable $acceptedAt = null;
+
+    /** The workspace the invitation belongs to (null only on an install that predates the host layer). */
+    #[ORM\\ManyToOne(targetEntity: Tenant::class)]
+    #[ORM\\JoinColumn(name: 'tenant_id', nullable: true, onDelete: 'CASCADE')]
+    public private(set) ?Tenant $tenant = null;
+
+    public function attachToTenant(?Tenant $tenant): void
+    {
+        $this->tenant = $tenant;
+    }`,
+    why: 'the invitation carries the tenant, so accepting it cannot land in another workspace',
+  },
+  {
+    id: 'member-serialize-tenant',
+    file: 'src/Entity/Member.php',
+    find: `    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\\0".self::class."\\0password"] = hash('crc32c', $this->password);
+
+        return $data;
+    }`,
+    replace: `    public function __serialize(): array
+    {
+        $data = (array) $this;
+
+        // SmartSales AI: the session must not carry the tenant. Doctrine's native lazy objects can hold an association
+        // half-initialised (only its id), and a Tenant unserialized from that state would be broken for every use on the next
+        // request. HostRequestListener reloads the member, and so its tenant, by id from the repository instead.
+        unset($data['tenant'], $data["\\0".self::class."\\0tenant"], $data["\\0*\\0tenant"]);
+
+        $data["\\0".self::class."\\0password"] = hash('crc32c', $this->password);
+
+        return $data;
+    }`,
+    why: 'keep a half-initialised Tenant out of the session payload; the tenant is reloaded per request',
+  },
+  {
+    id: 'locale-skip-host-paths',
+    file: 'src/EventListener/LocaleListener.php',
+    find: `        $request = $event->getRequest();
+        if (str_starts_with($request->getPathInfo(), '/_')) {
+            return;
+        }`,
+    replace: `        $request = $event->getRequest();
+        if (str_starts_with($request->getPathInfo(), '/_')) {
+            return;
+        }
+        // SmartSales AI: the health probe and the host JSON API must answer even when the database is down or the visitor has
+        // no tenant yet. CompanyRepository::get() would create an orphan company and turn a DB outage into an HTML 500 instead
+        // of the health controller's 503 JSON.
+        if (null === \\App\\Host\\TenantContext::current()) {
+            $path = $request->getPathInfo();
+            if ('/health' === $path || str_starts_with($path, '/api/host')) {
+                return;
+            }
+        }`,
+    why: 'no company lookup (and no orphan company) on /health or /api/host for a tenantless request',
+  },
+  {
+    id: 'mission-type-assignee-tenant',
+    file: 'src/Form/MissionType.php',
+    find: `                'query_builder' => static fn (EntityRepository $r) => $r->createQueryBuilder('m')->orderBy('m.name', 'ASC'),`,
+    replace: `                'query_builder' => static function (EntityRepository $r) {
+                    $qb = $r->createQueryBuilder('m')->orderBy('m.name', 'ASC');
+                    // SmartSales AI: the assignee list is this workspace's team, never another customer's members.
+                    if (null !== $tenant = \\App\\Host\\TenantContext::current()) {
+                        $qb->andWhere('m.tenant = :tenant')->setParameter('tenant', $tenant);
+                    }
+
+                    return $qb;
+                },`,
+    why: 'the mission form must not list another tenant’s members (nor accept their ids)',
+  },
+  {
+    id: 'mcp-team-lookup-tenant',
+    file: 'src/Mcp/TeamTools.php',
+    find: `    private function member(string $email): Member
+    {
+        return $this->members->findOneByEmail(mb_strtolower(trim($email))) ?? throw new ToolCallException(\\sprintf('No member "%s": the team tool lists them.', $email));
+    }`,
+    replace: `    private function member(string $email): Member
+    {
+        $member = $this->members->findOneByEmail(mb_strtolower(trim($email)));
+        // SmartSales AI: a manager's AI addresses the members of its own workspace only. A member without a tenant is a legacy
+        // row and stays reachable, as upstream had it.
+        $tenant = \\App\\Host\\TenantContext::current();
+        if (null === $member || (null !== $tenant && null !== $member->tenant && $member->tenant->id !== $tenant->id)) {
+            throw new ToolCallException(\\sprintf('No member "%s": the team tool lists them.', $email));
+        }
+
+        return $member;
+    }`,
+    why: 'member_progress and give_mission must not address another tenant’s member by e-mail',
   },
 ];
 

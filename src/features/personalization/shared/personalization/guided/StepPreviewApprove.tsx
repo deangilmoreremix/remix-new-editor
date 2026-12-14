@@ -29,8 +29,11 @@ import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
+import { VideoPracticeAction } from './VideoPracticeAction'
 import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 import { landingPageVideo } from '../landingPageHandoff'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested with the component
+import { videoPracticeProfile } from '../../../../../lib/smartsalesLinks.js'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -81,11 +84,20 @@ export function StepPreviewApprove(): React.JSX.Element {
     generation,
     result,
     mode,
+    selectedClientId = '',
+    loadedProject = null,
   } = ctx
 
   const generating = generation?.status === 'generating' || generation?.status === 'processing' || generation?.status === 'personalizing-prompt'
   const [sceneTab, setSceneTab] = useState<Exclude<DesignSlot, 'overlay'>>('intro')
   const inputProps = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })
+  // The business and the saved project this video belongs to. Only ids the surface really has travel: the client
+  // profile id names the business, the saved project row names the video. A name alone is allowed; nothing is invented.
+  const practiceProfile = videoPracticeProfile({
+    clientId: clientForm.id || selectedClientId || loadedProject?.clientId || null,
+    videoId: loadedProject?.id || null,
+    businessName: clientForm.businessName || clientForm.name || null,
+  })
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
@@ -207,6 +219,9 @@ export function StepPreviewApprove(): React.JSX.Element {
       <div style={panelStyle}>
         <BeforeAfterPreview inputProps={inputProps} defaultMode="toggle" />
       </div>
+
+      {/* Practice the pitch for THIS video and THIS business in SmartSales AI. Navigation only. */}
+      <VideoPracticeAction profile={practiceProfile} />
 
       <PersonalizationOptions mode="review" />
 
