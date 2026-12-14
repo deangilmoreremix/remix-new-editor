@@ -93,15 +93,19 @@ final class SsoToken
             throw new HostSsoException('claims');
         }
 
-        // Single use: the first redemption claims the id, any later one before it expires is a replay.
-        $item = $this->cache->getItem('smartsales.sso.jti.'.hash('sha256', $audience.'|'.$jti));
-        if ($item->isHit()) {
-            throw new HostSsoException('replayed');
+        // The sign-in handshake is single use: the first redemption claims the id, any later one is a replay. The key token is
+        // a scoped credential, not a handshake — the studio uses it for a status GET and then a PUT, and may re-sync within its
+        // five minutes — so it is deliberately reusable until it expires.
+        if (self::AUDIENCE === $audience) {
+            $item = $this->cache->getItem('smartsales.sso.jti.'.hash('sha256', $audience.'|'.$jti));
+            if ($item->isHit()) {
+                throw new HostSsoException('replayed');
+            }
+            // Kept as long as the token can still be accepted, tolerance included: otherwise a token replayed during the grace
+            // window would find the id expired in the cache and pass again.
+            $item->set(true)->expiresAfter(max(1, $exp + self::EXPIRY_TOLERANCE_SECONDS - $now));
+            $this->cache->save($item);
         }
-        // Kept as long as the token can still be accepted, tolerance included: otherwise a token replayed during the grace
-        // window would find the id expired in the cache and pass again.
-        $item->set(true)->expiresAfter(max(1, $exp + self::EXPIRY_TOLERANCE_SECONDS - $now));
-        $this->cache->save($item);
 
         return [
             'externalId' => $sub,
