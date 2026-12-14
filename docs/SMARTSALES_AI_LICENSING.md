@@ -39,7 +39,9 @@ patched tree is a deterministic function of the vendored tree and the overlay.
 
 ### How to prepare the corresponding source (procedure)
 
-1. From the release commit, export the app: `git archive --format=tar <release-sha> apps/decroche | tar -x`.
+1. From the release commit, export the app: `./scripts/export-smartsales-source.sh <release-sha> /tmp/smartsales-ai-source`.
+   The script does steps 1–4 (archive, apply the overlay, verify it, write `MODIFICATIONS.md`) and produces a `.tgz`; it refuses
+   to run if the overlay no longer applies or the AGPL text is missing.
 2. Apply the overlay exactly as the build does, so the published tree is the running one:
    `cd apps/decroche && node host/apply.mjs --apply && node host/apply.mjs --check`.
 3. Add the two files that live outside the patched tree but are required to build the service:
