@@ -69,24 +69,38 @@ export function speechCaptionCues(info: SpeechTrackInfo, trackStartSec: number, 
 
 export interface VisualSyncPlan {
   /** Layer changes to apply (frames in the composition). */
-  patches: Array<{ layerId: string; startFrame: number }>
+  patches: Array<{ layerId: string; startFrame: number; /** Set when the layer would otherwise end before it appears, or the person chose a cue length. Undefined = leave the layer's own end. */ endFrame?: number | null }>
+  /** Every cue references a real layer and a time range in composition seconds, with where the trigger time came from. */
+  cues: Array<{ trigger: string; layerId: string; phrase: string; startSec: number; endSec: number; source: SpeechTrackInfo['source'] }>
   /** Layers whose phrase was never spoken: left where they are, reported. */
   missing: string[]
   /** Why nothing was moved, when that is the case. */
   skipped?: string
 }
 
-export function planVisualSync(info: SpeechTrackInfo, layers: readonly PreviewLayer[], brand: BrandSpeechValues, trackStartSec: number, fps: number, opts: { leadSec?: number } = {}): VisualSyncPlan {
-  if (!info.verified || info.source === 'estimated') return { patches: [], missing: [], skipped: 'The word timing is estimated, so visuals were not moved. Verify the timing to sync them to the speech.' }
+export function planVisualSync(info: SpeechTrackInfo, layers: readonly PreviewLayer[], brand: BrandSpeechValues, trackStartSec: number, fps: number, opts: { leadSec?: number; /** How long each cue stays on screen; 0/absent = until the layer's own end. */ cueSec?: number; totalFrames?: number } = {}): VisualSyncPlan {
+  if (!info.verified || info.source === 'estimated') return { patches: [], cues: [], missing: [], skipped: 'The word timing is estimated, so visuals were not moved. Verify the timing to sync them to the speech.' }
   const triggers: CueTrigger[] = []
   for (const l of layers) {
     if (!l.visible) continue
     const phrase = phraseFor(l.kind, brand)
     if (phrase) triggers.push({ trigger: l.kind, layerId: l.id, phrase })
   }
+  const byId = new Map(layers.map((l) => [l.id, l]))
+  const phraseOf = new Map(triggers.map((t) => [t.layerId, t.phrase]))
   const { cues, missing } = visualCues(info.words, triggers, info.language, info.source, Number.MAX_SAFE_INTEGER, opts.leadSec ?? 0.08)
-  return {
-    patches: cues.map((c) => ({ layerId: c.layerId, startFrame: Math.max(0, Math.round((trackStartSec + c.startSec) * fps)) })),
-    missing: missing,
+  const cap = opts.totalFrames && opts.totalFrames > 0 ? opts.totalFrames : Number.MAX_SAFE_INTEGER
+  const patches: VisualSyncPlan['patches'] = []
+  const out: VisualSyncPlan['cues'] = []
+  for (const c of cues) {
+    const startFrame = Math.max(0, Math.round((trackStartSec + c.startSec) * fps))
+    const layer = byId.get(c.layerId)
+    let endFrame: number | null | undefined
+    if (opts.cueSec && opts.cueSec > 0) endFrame = Math.min(cap, startFrame + Math.max(1, Math.round(opts.cueSec * fps)))
+    else if (layer?.endFrame !== undefined && layer.endFrame <= startFrame) endFrame = null // it would end before it appears: show it to the end instead
+    patches.push({ layerId: c.layerId, startFrame, ...(endFrame !== undefined ? { endFrame } : {}) })
+    const shownEndFrame = endFrame === null ? (opts.totalFrames ?? startFrame) : (endFrame ?? layer?.endFrame ?? opts.totalFrames ?? startFrame)
+    out.push({ trigger: c.trigger, layerId: c.layerId, phrase: phraseOf.get(c.layerId) ?? '', startSec: startFrame / fps, endSec: shownEndFrame / fps, source: c.source })
   }
+  return { patches, cues: out, missing }
 }

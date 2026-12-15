@@ -17,7 +17,9 @@ import type { Clip } from '@cinegen/types/timeline';
 
 export interface SmartSpeechHost {
   clips: () => Clip[];
-  add: (a: { url: string; duration: number; tts: Record<string, unknown>; name: string }) => void;
+  add: (a: { url: string; duration: number; tts: Record<string, unknown>; name: string; target?: { startSec: number } }) => void;
+  /** Where the line will land and how much room it has (selected clip, playhead, voiceover windows); the window fits the line into it. */
+  getTarget?: () => unknown;
   toast?: (message: string, kind?: string) => void;
 }
 
@@ -33,6 +35,7 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '') {
     },
     listClips: () => host.clips().filter((c) => c.tts).map((c) => ({ id: c.id, name: c.name, src: '', tts: c.tts })),
     listContacts: () => listContactProfiles(contactStore),
+    getTarget: host.getTarget,
     tokens: (TOKEN_DEFS as Array<{ key: string; label: string }>).map((d) => [d.key, d.label]),
     resolveTokens: (text: string) => text,
     toast: host.toast,

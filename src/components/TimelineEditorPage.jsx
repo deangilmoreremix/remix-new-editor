@@ -36,6 +36,7 @@ import {
 } from '../lib/editor/addons/index.js';
 import { TOKEN_DEFS, resolveToken } from './personalize/tokenSchema.js';
 import { openSmartSpeechModal } from '../lib/editor/agent/smartSpeechModal.js';
+import { resolveSpeechTarget } from '../lib/editor/agent/speechTarget.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import * as contactStore from '../lib/contactStore.js';
 import { PERSONALIZED_LAYOUTS, assetForImageToken, buildLayoutPlan, imageTokenChoices, imageTokenOf, listTimelineImageAssets } from '../lib/personalization/timelineAssets.js';
@@ -4830,13 +4831,18 @@ export function TimelineEditorPage() {
           return !!key && key !== 'dev';
         },
         listClips: () => state.tracks.flatMap((t) => t.items || t.clips || []).filter((c) => c.tts),
-        // Room for the line: from the playhead to the next voiceover clip (the timeline grows for the last one, so no limit then).
+        // Room for the line: the selected clip's start-end, else the playhead to the next voiceover (or the end of the timeline, which grows
+        // for the last one). The window fits the line into it (fitNarration) and shows the result before Add. This editor does not trim audio.
         getTarget: () => {
           const T = state.timelineSeconds || 60;
-          const start = Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5));
+          const playheadSec = Math.max(0, Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5)));
+          const all = state.tracks.flatMap((t) => t.items || t.clips || []);
+          const sel = state.selectedClipId != null ? all.find((c) => c.id === state.selectedClipId) : null;
+          const selection = sel && !sel.tts && Number.isFinite(Number(sel.start)) && Number.isFinite(Number(sel.end)) && Number(sel.end) > Number(sel.start)
+            ? { startSec: Number(sel.start), endSec: Number(sel.end), label: sel.name ? `clip "${sel.name}"` : 'clip' } : null;
           const voice = state.tracks.find((t) => t.name === 'Voiceover');
-          const next = (voice?.items || []).map((c) => Number(c.start)).filter((s) => Number.isFinite(s) && s > start + 0.05).sort((a, b) => a - b)[0];
-          return next === undefined ? null : { availableSec: next - start, canTrim: false, canExtend: false };
+          const voiceovers = (voice?.items || []).map((c) => ({ startSec: Number(c.start), endSec: Number(c.end) }));
+          return { ...resolveSpeechTarget({ videoSec: T, playheadSec, selection, voiceovers }), canTrim: false };
         },
         // Personalization Studio contacts (Personalize window + Find a Business details).
         listContacts: () => listContactProfiles(contactStore),
@@ -4849,9 +4855,10 @@ export function TimelineEditorPage() {
           const url = await persistAudio(remote, { upload: uploadFileToStorage, name: 'speech' });
           return { url, duration: (await probeDuration(url)) || 3 };
         },
-        add({ url, duration, tts, name }) {
+        add({ url, duration, tts, name, target }) {
           const T = state.timelineSeconds || 60;
-          const start = Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5));
+          // where the window fitted the line (selected clip, playhead or after the last voiceover); the playhead when it could not say
+          const start = Number.isFinite(target?.startSec) ? Math.min(target.startSec, Math.max(0, T - 0.5)) : Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5));
           const len = Math.max(0.5, Number(duration) || 3);
           if (start + len > T) {
             const next = Math.ceil(start + len + 1);

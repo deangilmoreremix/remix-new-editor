@@ -37,6 +37,24 @@ describe('planVisualSync', () => {
     expect(at.cta).toBe(Math.round((0.5 + 3.0 - 0.08) * 30))
     expect(p.missing).toEqual(['offer'])
   })
+  it('every cue references a real layer and a time range; the cue length is adjustable and capped at the video end', () => {
+    const real = new Set(layers.map((l) => l.id))
+    const open = planVisualSync(info(), layers, brand, 0.5, 30, { totalFrames: 300 })
+    expect(open.cues.length).toBe(open.patches.length)
+    for (const c of open.cues) { expect(real.has(c.layerId)).toBe(true); expect(c.endSec).toBeGreaterThan(c.startSec); expect(c.source).toBe('transcribed') }
+    expect(open.cues.find((c) => c.layerId === 'businessName')).toMatchObject({ trigger: 'businessName', phrase: 'Acme Dental', endSec: 10 })
+    const three = planVisualSync(info(), layers, brand, 0.5, 30, { cueSec: 3, totalFrames: 300 })
+    const biz = three.cues.find((c) => c.layerId === 'businessName')!
+    expect(biz.endSec - biz.startSec).toBeCloseTo(3)
+    expect(three.patches.find((p) => p.layerId === 'businessName')!.endFrame).toBe(three.patches.find((p) => p.layerId === 'businessName')!.startFrame + 90)
+    const nearEnd = planVisualSync(info(), layers, brand, 8.5, 30, { cueSec: 5, totalFrames: 300 })
+    expect(nearEnd.cues.every((c) => c.endSec <= 10)).toBe(true)
+  })
+  it('a layer whose own end is before its new start is shown to the end instead', () => {
+    const early = [{ ...layer('businessName', 'businessName'), endFrame: 10 } as PreviewLayer]
+    const p = planVisualSync(info(), early, brand, 0.5, 30, { totalFrames: 300 })
+    expect(p.patches[0].endFrame).toBeNull()
+  })
   it('never moves visuals from estimated timing', () => {
     const p = planVisualSync(info('estimated'), layers, brand, 0, 30)
     expect(p.patches).toEqual([])

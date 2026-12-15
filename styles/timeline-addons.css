@@ -1741,6 +1741,17 @@
 .speech-modal__qa .is-review b { color: #6bb7ff; }
 .speech-modal__qa .is-pass b { color: #5fd38d; }
 .speech-modal__qa .is-not-checked { opacity: .7; }
+.speech-modal__fit { margin: 8px 0; padding: 8px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; font-size: 12px; display: grid; gap: 6px; }
+.speech-modal__fit h4 { margin: 0; font-size: 12px; font-weight: 600; }
+.speech-modal__fit h4 small { font-weight: 400; opacity: .7; margin-left: 6px; }
+.speech-modal__check { display: flex; gap: 6px; align-items: center; }
+.speech-modal__fit-result { margin: 0; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.05); }
+.speech-modal__fit-result.is-fits { color: #5fd38d; }
+.speech-modal__fit-result.is-adjusted { color: #6bb7ff; }
+.speech-modal__fit-result.is-needs-review { color: #ffb84d; }
+.speech-modal__timing { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.speech-modal__timing small { opacity: .7; flex-basis: 100%; }
+.speech-modal__warn { list-style: none; margin: 0; padding: 6px 8px; border-radius: 6px; color: #ffb84d; background: rgba(255,184,77,.1); }
 .speech-modal__trstatus { display: block; margin-top: 4px; opacity: .85; }
 
 .speech-modal__trnote { display: block; margin-top: 4px; opacity: .85; }
