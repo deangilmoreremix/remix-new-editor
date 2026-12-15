@@ -112,4 +112,17 @@ describe('Recorder presenter help (optional)', () => {
     m.advanceTeleprompter();
     expect(m.prompterClock.elapsed()).toBe(8000);
   });
+
+  test('a remembered coaching choice starts when the type changes from screen to camera', async () => {
+    const m = makeModal('screen');
+    m.coachOn = true; // remembered from an earlier recording
+    await m.syncAssist();
+    expect(m.assist).toBeFalsy(); // a screen-only recording has no camera to read
+    m.setRecordingType('camera');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(m.assist).toBeTruthy();
+    m.setRecordingType('screen');
+    expect(m.hints).toEqual([]);
+    m.assist?.stop();
+  });
 });

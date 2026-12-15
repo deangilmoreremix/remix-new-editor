@@ -204,6 +204,6 @@ export function buildPageFromBusiness(profile, o = {}) {
 
   return {
     editorData: { root: { props: { design: 'clean', accent, background: '#ffffff', text: '#0f172a', surface: '', headingFont: font.key, bodyFont: font.key } }, content },
-    sources, skipped, warnings, used: [...new Set(used)], font,
+    sources, skipped, warnings, used: [...new Set(used)], font, brandAccent: !!color,
   };
 }
