@@ -432,7 +432,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       if (withBrand || withImage) {
         const undo = el('button', '', 'Use the plain design'); undo.type = 'button';
         undo.style.cssText = 'background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font-size:12px';
-        undo.addEventListener('click', () => showEdit(templateId, { plain: true }));
+        undo.addEventListener('click', () => { if (busy) return; showEdit(templateId, { plain: true }); });
         note.appendChild(undo);
       }
       noteEl = note;
@@ -622,13 +622,16 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         const samples = tpl ? sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (samples.length && !window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`)) return;
         b.disabled = true;
+        busy = true;   // Escape and ✕ wait for the publish, so the result never lands on a closed window
         try {
           const page = await (deps.updatePage || updatePage)(supabase, saved.id, { published: true });
           saved = { ...saved, published: !!page.published, page };
+          busy = false;
           try { onPick?.(saved); } catch { /* caller bug */ }
           await copy();
           showDone();
         } catch (err) { b.disabled = false; msg.textContent = err?.message || 'Could not publish'; }
+        finally { busy = false; }
       });
       row.appendChild(b);
     }
