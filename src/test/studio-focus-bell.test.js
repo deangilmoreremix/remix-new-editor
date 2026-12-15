@@ -128,3 +128,12 @@ describe('focusAnchorFor (where the center returns focus when it closes)', () =>
     expect(focusAnchorFor(null)).toBeNull();
   });
 });
+
+describe('Header wiring', () => {
+  // The focus target must be chosen when the center closes, so Header hands the center a function, not an element.
+  it('opens the center with a function that resolves focusAnchorFor at close time', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../components/Header.js'), 'utf8');
+    expect(src).toMatch(/onOpen:\s*\(btn\)\s*=>\s*center\.toggle\(\(\)\s*=>\s*focusAnchorFor\(btn\)\)/);
+    expect(src).not.toMatch(/center\.toggle\(focusAnchorFor\(btn\)\)/);
+  });
+});
