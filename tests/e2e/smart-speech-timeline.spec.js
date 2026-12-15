@@ -1,0 +1,118 @@
+// tests/e2e/smart-speech-timeline.spec.js
+//
+// Smart Speech through the REAL Timeline Editor: upload a video → lane "Smart Speech" button → real local voice → add →
+// EXPORT tab → Render → the finished file → ffprobe → ffmpeg audio → Whisper. Nothing is mocked; any paid inference host
+// seen on the network fails the test.
+//
+//   node scripts/dev-ui-check.mjs &            # serves the app on 127.0.0.1:3100 (no sign-in)
+//   NODE_USE_ENV_PROXY=1 npx playwright test --config=playwright.smart-speech.config.js tests/e2e/smart-speech-timeline.spec.js
+// Env: APP, SPEECH_PROVIDER (piper default), SPEECH_LINE, SS_OUT, SS_RENDER_MIN (render wait, default 20).
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { disableTours, watchNetwork, makeTestVideo, verifyMp4 } from './smart-speech-helpers.js';
+
+const APP = process.env.APP || 'http://127.0.0.1:3100';
+const PROVIDER = process.env.SPEECH_PROVIDER || 'piper';
+const LINE = process.env.SPEECH_LINE || 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.';
+const OUT = process.env.SS_OUT || path.join(process.cwd(), 'test-results/smart-speech-timeline-evidence');
+const RENDER_MIN = Number(process.env.SS_RENDER_MIN || 20);
+
+test.setTimeout(40 * 60 * 1000);
+
+test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whose audio says the line`, async ({ browser }) => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const log = [];
+  const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log(`[tl] ${k}`, v ?? ''); };
+  const source = makeTestVideo(OUT);
+  const context = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
+  await disableTours(context);
+  const { seen, paid } = watchNetwork(context);
+  const page = await context.newPage();
+  page.on('dialog', (d) => { note('dialog', d.message().slice(0, 140)); d.accept(); });
+  page.on('pageerror', (e) => note('pageerror', String(e).slice(0, 160)));
+  page.on('console', (m) => { if (m.type() === 'error' && (!/Content Security Policy|ERR_ABORTED|Failed to load resource/.test(m.text()) || /script-src|worker-src|unsafe-eval|blob:/.test(m.text()))) note('console.error', m.text().slice(0, 200)); });
+
+  // 1. the real Timeline Editor, an empty project
+  await page.goto(`${APP}/?dev#/timeline`, { waitUntil: 'domcontentloaded' });
+  const skip = page.getByRole('button', { name: 'Skip for now' });
+  await skip.waitFor({ timeout: 8000 }).then(() => skip.click()).catch(() => {});
+  await page.evaluate(() => document.querySelectorAll('div.fixed.inset-0').forEach((e) => { if (/API keys/.test(e.innerText)) e.remove(); })).catch(() => {});
+  await page.locator('.top-nav__tab', { hasText: /^\s*EDIT\s*$/i }).click({ timeout: 120000 });
+  await page.locator('[data-testid="overlay-lane"]').waitFor({ timeout: 60000 });
+  note('editor open');
+
+  // 2. upload the video the way a customer does (the "Add your video" card's file chooser)
+  const chooser = page.waitForEvent('filechooser', { timeout: 30000 });
+  await page.getByText('Add your video', { exact: true }).first().click();
+  await (await chooser).setFiles(source);
+  await page.waitForFunction(() => /1 clip|clips/.test(document.body.innerText) && !/0 clips/.test((document.querySelector('.media-pool, [class*="media"]')?.innerText) || ''), null, { timeout: 60000 }).catch(() => {});
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: path.join(OUT, 'tl-after-upload.png') });
+  note('video uploaded');
+
+  // 3. Smart Speech from the Overlays lane
+  await page.locator('[data-testid="overlay-lane"] button[aria-label^="Smart Speech"]').click({ timeout: 30000 });
+  const modal = page.locator('.speech-modal');
+  await modal.waitFor({ timeout: 30000 });
+  note('smart speech open');
+  await modal.locator(`[data-provider="${PROVIDER}"]`).click();
+  await modal.locator('[data-k="text"]').fill(LINE);
+  const t0 = Date.now();
+  await modal.locator('[data-act="preview"]').click();
+  const deadline = Date.now() + 15 * 60 * 1000;
+  for (;;) {
+    if (await modal.locator('audio.speech-modal__audio').evaluate((el) => !el.hidden && !!el.src).catch(() => false)) break;
+    const errs = await modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);
+    if (errs.length) { await page.screenshot({ path: path.join(OUT, 'tl-speech-error.png') }); throw new Error('Smart Speech reported: ' + errs.join(' | ')); }
+    if (Date.now() > deadline) { await page.screenshot({ path: path.join(OUT, 'tl-speech-timeout.png') }); throw new Error('generation did not finish in 15 min'); }
+    await page.waitForTimeout(2000);
+  }
+  note('generated', { provider: PROVIDER, seconds: (Date.now() - t0) / 1000 });
+  await modal.locator('[data-act="add"]').click();
+  await modal.waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: path.join(OUT, 'tl-after-add.png') });
+  note('added to the timeline');
+
+  // The timeline quality check may open after a Smart Speech line is added; record what it says, then close it.
+  const qa = page.locator('[role="dialog"]').filter({ hasText: /quality|check/i }).first();
+  if (await qa.isVisible().catch(() => false)) { note('timeline quality check', (await qa.innerText()).replace(/\s+/g, ' ').slice(0, 300)); await page.keyboard.press('Escape'); }
+
+  // 4. EXPORT tab → Render → wait for the finished file (screenshot-first on any surprise)
+  await page.locator('.top-nav__tab', { hasText: /^\s*EXPORT\s*$/i }).click();
+  const render = page.locator('.export-settings__render-btn');
+  await render.waitFor({ timeout: 30000 });
+  await expect(render, `Render is enabled (blocked reason: ${await page.locator('[data-testid="export-blocked-hint"]').innerText().catch(() => 'none')})`).toBeEnabled({ timeout: 30000 });
+  await page.screenshot({ path: path.join(OUT, 'tl-export-tab.png') });
+  await render.click();
+  note('render started');
+  const open = page.locator('.render-progress__download-btn');
+  const t1 = Date.now();
+  for (;;) {
+    if (await open.isVisible().catch(() => false)) break;
+    const failed = await page.locator('.render-progress').innerText().catch(() => '');
+    if (/failed|error/i.test(failed)) { await page.screenshot({ path: path.join(OUT, 'tl-render-failed.png') }); throw new Error('render failed: ' + failed.replace(/\s+/g, ' ').slice(0, 300)); }
+    if (Date.now() - t1 > RENDER_MIN * 60 * 1000) { await page.screenshot({ path: path.join(OUT, 'tl-render-timeout.png') }); throw new Error('render did not finish: ' + failed.replace(/\s+/g, ' ').slice(0, 200)); }
+    if (Math.floor((Date.now() - t1) / 30000) !== Math.floor((Date.now() - t1 - 2000) / 30000)) note('rendering', failed.replace(/\s+/g, ' ').slice(0, 100));
+    await page.waitForTimeout(2000);
+  }
+  note('render complete', { seconds: (Date.now() - t1) / 1000 });
+
+  // 5. "Open Export" opens the finished file in a new tab; read its bytes and save them
+  const popupPromise = context.waitForEvent('page', { timeout: 20000 });
+  await open.click();
+  const popup = await popupPromise;
+  const url = popup.url();
+  note('export url', url.slice(0, 60));
+  const file = path.join(OUT, 'tl-smart-speech.mp4');
+  const b64 = await page.evaluate(async (u) => { const r = await fetch(u); const blob = await r.blob(); return await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); }, url);
+  fs.writeFileSync(file, Buffer.from(b64, 'base64'));
+  note('downloaded', fs.statSync(file).size);
+
+  // 6. inspect the real file, then the free-path check
+  verifyMp4(file, OUT, LINE, 'tl', note);
+  fs.writeFileSync(path.join(OUT, 'tl-network-hosts.json'), JSON.stringify([...seen].sort(), null, 2));
+  fs.writeFileSync(path.join(OUT, 'tl-run-log.json'), JSON.stringify(log, null, 2));
+  expect(paid, `paid hosts contacted: ${paid.join(', ')}`).toEqual([]);
+});
