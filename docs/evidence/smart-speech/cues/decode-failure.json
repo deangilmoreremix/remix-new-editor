@@ -1,0 +1,5 @@
+{
+  "warn": "The audio could not be decoded (Unable to decode audio data), so its timing was not measured. Captions and on-screen text will not be synchronised to it.",
+  "verified": "false",
+  "label": "Timing not measured yet.\n        Verify timing\n          Uses Whisper base (about 80 MB, downloaded once). It asks before downloading anything."
+}

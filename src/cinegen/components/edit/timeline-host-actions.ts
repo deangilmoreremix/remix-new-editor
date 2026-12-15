@@ -12,6 +12,8 @@ import { decodeLibraryDrag, hasLibraryDrag, LIBRARY_DND, type LibraryDrag, type 
 import { applyComposition, type Composition } from '@cinegen/lib/occ/template-composition';
 import { openSmartSpeech, OPEN_SPEECH_EVENT } from '@cinegen/lib/occ/smart-speech';
 import { persistLocalMedia } from '@cinegen/adapters/local-media-restore';
+// @ts-expect-error plain JS: where Smart Speech fits the line (selected clip, playhead, voiceover windows)
+import { resolveSpeechTarget } from '../../../lib/editor/agent/speechTarget.js';
 import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
 
 type Dispatch = (action: any) => void; // the workspace reducer's dispatch (actions are checked at the call sites' reducer)
@@ -50,6 +52,7 @@ interface HostActionDeps {
   assetsRef: MutableRefObject<Asset[]>;
   pxPerSecondRef: MutableRefObject<number>;
   currentTimeRef: MutableRefObject<number>;
+  selectedClipIdsRef?: MutableRefObject<Set<string>>;
   currentTime: number;
   assets: Asset[];
   handleDropAsset: (trackId: string, assetId: string, startTime: number) => void;
@@ -59,7 +62,7 @@ interface HostActionDeps {
 
 /** The editor's host-only handlers; returns what timeline-editor.tsx wires into its JSX. */
 export function useHostTimelineActions(d: HostActionDeps) {
-  const { dispatch, setTimeline, timelineRef, assetsRef, pxPerSecondRef, currentTimeRef, currentTime, assets, handleDropAsset } = d;
+  const { dispatch, setTimeline, timelineRef, assetsRef, pxPerSecondRef, currentTimeRef, selectedClipIdsRef, currentTime, assets, handleDropAsset } = d;
   const overlaysRef = useRef<OverlayClip[]>(d.overlays ?? []);
   overlaysRef.current = d.overlays ?? [];
   const selectedRef = useRef<string[]>(d.selectedClipIds ?? []);
@@ -135,14 +138,25 @@ export function useHostTimelineActions(d: HostActionDeps) {
         }
         return images.some((i) => i.source === 'estimated') ? 'Picture timing is estimated: the words were not timed by a speech recognizer.' : '';
       },
-      add: async ({ url, duration, tts, name, startSec }) => {
+      // Room for the line: the selected clip(s) start-end, else the playhead to the next voiceover or the end of the sequence (which grows).
+      // This editor does not trim the audio it adds, so the window is told it cannot.
+      getTarget: () => {
+        const tl = timelineRef.current;
+        const videoSec = tl.clips.reduce((m, c) => Math.max(m, clipEndTime(c)), 0);
+        const sel = tl.clips.filter((c) => selectedClipIdsRef?.current.has(c.id) && !(c as { tts?: unknown }).tts);
+        const selection = sel.length ? { startSec: Math.min(...sel.map((c) => c.startTime)), endSec: Math.max(...sel.map(clipEndTime)), label: sel.length === 1 ? `clip "${sel[0].name ?? ''}"` : `${sel.length} clips` } : null;
+        const voiceovers = tl.clips.filter((c) => (c as { tts?: unknown }).tts).map((c) => ({ startSec: c.startTime, endSec: clipEndTime(c) }));
+        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers }), canTrim: false };
+      },
+      add: async ({ url, duration, tts, name, startSec, target }) => {
+        // where the line goes: an explicit start (modes), else where the window fitted it, else the playhead
+        const at = Number.isFinite(startSec) ? Math.max(0, startSec as number) : Number.isFinite(target?.startSec) ? (target as { startSec: number }).startSec : currentTime;
         const asset: Asset = { id: generateId(), name, type: 'audio', url, duration, createdAt: new Date().toISOString() };
         dispatch({ type: 'ADD_ASSET', asset });
         void persistLocalMedia(asset.id, url); // the narration is a blob: URL; keep it so the clip still plays after a reload
         let tl = timelineRef.current;
         // a free audio track at the playhead (the narration must not sit on top of the footage's own audio); add one when none is free
         const dur = asset.duration ?? 3;
-        const at = Number.isFinite(startSec) ? Math.max(0, startSec as number) : currentTime;
         const free = (t: { id: string; kind: string; locked?: boolean }) => t.kind === 'audio' && !t.locked && !tl.clips.some((c) => c.trackId === t.id && c.startTime < at + dur && clipEndTime(c) > at);
         let track = tl.tracks.find(free);
         if (!track) { tl = addTrack(tl, 'audio'); track = tl.tracks[tl.tracks.length - 1]; }

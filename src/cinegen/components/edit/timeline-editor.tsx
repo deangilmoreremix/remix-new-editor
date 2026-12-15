@@ -540,7 +540,7 @@ export function TimelineEditor({
     window.addEventListener(QA_AFTER_ADD_EVENT, on);
     return () => window.removeEventListener(QA_AFTER_ADD_EVENT, on);
   }, []);
-  const { handleDesktopFilesDrop, handleRateStretch, handleOpenSpeech, handleOpenGenerator, handleOpenPersonalization } = useHostTimelineActions({ dispatch, setTimeline, timelineRef, assetsRef, pxPerSecondRef, currentTimeRef, currentTime, assets, handleDropAsset, overlays: state.overlays, selectedClipIds: [...selectedClipIds] });
+  const { handleDesktopFilesDrop, handleRateStretch, handleOpenSpeech, handleOpenGenerator, handleOpenPersonalization } = useHostTimelineActions({ dispatch, setTimeline, timelineRef, assetsRef, pxPerSecondRef, currentTimeRef, currentTime, assets, handleDropAsset, overlays: state.overlays, selectedClipIds: [...selectedClipIds], selectedClipIdsRef });
 
   // Throttled move to avoid re-rendering on every pointer pixel
   const moveRafRef = useRef<number | null>(null);

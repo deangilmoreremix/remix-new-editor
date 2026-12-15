@@ -1,5 +1,6 @@
 'use client'
 
+import { publishSpeechSelection } from './speechSelection'
 import { SafeZoneOverlay } from './SafeZoneOverlay'
 import { FixCenterAuto } from './FixCenter'
 import { SubjectTrackingPanel } from './SmartTools'
@@ -386,6 +387,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   // Opening/closing scenes fill the whole frame and have no handles to drag; they are managed from the layer list.
   const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
+  // Smart Speech reads these to put a line where the person is pointing: a layer they picked by hand, and the playhead.
+  const defaultLayerRef = useRef(selectedId)
+  useEffect(() => { publishSpeechSelection({ layerId: selectedId && selectedId !== defaultLayerRef.current ? selectedId : null }) }, [selectedId])
+  useEffect(() => { publishSpeechSelection({ playheadFrame: videoPlayFrame }) }, [videoPlayFrame])
   const selectedDesign =
     selected?.kind === 'design' && selected.designId
       ? getRemotionDesignTemplate(selected.designId)

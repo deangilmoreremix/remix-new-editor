@@ -21,6 +21,7 @@ async function decode(url) {
 
 const TIMING_MODEL = 'onnx-community/whisper-base_timestamped'; // 80 MB: measured about 0.25 s late on word starts, better than tiny
 export const TIMING_MODEL_MB = 80;
+export const TIMING_MODEL_LABEL = 'Whisper base';
 
 export async function timingModelCached() {
   try {
@@ -36,7 +37,7 @@ export async function timingModelCached() {
 async function cachedTranscriber(url, signal, confirmDownload) {
   const engine = await import('../../../features/personalization/shared/personalization/localAI/engine');
   if (!(await timingModelCached())) {
-    if (!confirmDownload || !(await confirmDownload({ sizeMB: TIMING_MODEL_MB }))) return undefined;
+    if (!confirmDownload || !(await confirmDownload({ sizeMB: TIMING_MODEL_MB, model: TIMING_MODEL_LABEL }))) return undefined;
     // the person just agreed to this exact download: the recogniser's own consent gate (one yes per model) must not ask a second time
     try { globalThis.localStorage?.setItem(`remix-whisper-consent:${TIMING_MODEL}`, '1'); } catch { /* storage blocked: it asks itself */ }
   }
@@ -47,10 +48,11 @@ async function cachedTranscriber(url, signal, confirmDownload) {
 }
 
 /**
- * @param {{ url: string, script: string, language?: string, signal?: AbortSignal, decodeAudio?: Function, transcriber?: Function }} i
+ * @param {{ url: string, script: string, language?: string, signal?: AbortSignal, decodeAudio?: Function, transcriber?: Function, confirmDownload?: Function, onIssue?: (message: string) => void }} i
+ * `onIssue` receives plain-language reasons the timing is missing or only estimated (decode failed, recogniser declined), so the window can show them.
  * @returns {Promise<object|null>} compact timing, or null when it could not be computed (the clip is still added)
  */
-export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber, confirmDownload }) {
+export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber, confirmDownload, onIssue }) {
   // The voice engine measured its own timing (HeadTTS): use it as is, labelled native.
   const native = nativeTimingFor(url);
   if (native) return { ...native, captions: captionCues(native.words), notes: ['Timing came from the voice model itself.'] };
@@ -59,7 +61,9 @@ export async function buildTtsTiming({ url, script, language = 'en', signal, dec
     // zh, yue, ja, ko, en: word times from SenseVoice when the person already has it on this device (never downloaded from here)
     const sherpa = transcriber ? undefined : (await import('./sherpaSpeech.js')).sherpaTranscriberIfReady(language, { signal });
     const transcribe = transcriber ?? sherpa ?? (await cachedTranscriber(url, signal, confirmDownload).catch(() => undefined));
+    if (!transcribe) onIssue?.(`Word timing is estimated: the speech recogniser (${TIMING_MODEL_LABEL}, about ${TIMING_MODEL_MB} MB) was not used. Use "Verify timing" to measure it.`);
     const a = await alignNarration({ script, language, samples, sampleRate, transcribe });
+    if (transcribe && a.source === 'estimated') onIssue?.('The recogniser could not match the spoken words to the script, so the timing is estimated.');
     return {
       source: a.source,
       confidence: Number(a.confidence.toFixed(2)),
@@ -70,7 +74,8 @@ export async function buildTtsTiming({ url, script, language = 'en', signal, dec
       captions: captionCues(a.words),
       notes: a.notes,
     };
-  } catch {
+  } catch (err) {
+    onIssue?.(`The audio could not be decoded (${err?.message || 'unknown error'}), so its timing was not measured. Captions and on-screen text will not be synchronised to it.`);
     return null;
   }
 }
