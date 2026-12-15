@@ -173,7 +173,9 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   function onKey(e) {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      if (view === 'edit' && !busy && !onEdit) showGrid();
+      // A save is running: leaving now would orphan it (the confirm and the publish would land with no window). Same rule as Back and Change video.
+      if (busy) return;
+      if (view === 'edit' && !onEdit) showGrid();
       else if (view === 'video' && src && back) back();
       else close();
       return;
@@ -214,7 +216,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     const x = el('button', BTN, '✕');
     x.type = 'button';
     x.setAttribute('aria-label', 'Close');
-    x.addEventListener('click', close);
+    x.addEventListener('click', () => { if (busy) return; close(); });
     head.appendChild(x);
   };
 
