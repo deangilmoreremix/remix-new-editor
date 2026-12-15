@@ -8,6 +8,7 @@ import { analyzeVideoSource, missingStages, type PipelineProgress, type Stages }
 import { analysisStore, type AnalysisStore } from '../localAI/analysis/indexCache'
 import { speechSilenceSegments } from '../localAI/analysis/readers'
 import { narrationForScenes, type SceneNarration, type VerifiedFacts } from '../localAI/analysis/sceneScript'
+import { publishVideoIndex } from '../localAI/analysis/videoIndexBridge'
 import { sourceKeyOf } from '../localAI/analysis/sourceKey'
 import { readFrame } from '../localAI/analysis/structureClient'
 import { indexFromTemplate, type TemplateMetadata } from '../localAI/analysis/templateMetadata'
@@ -92,6 +93,7 @@ export function VideoAnalyzerView({ url, name, facts, template, speak, speakStat
 
   const index: VideoContentIndex | null = template ? templateIndex : rec?.index ?? null
   const narration = useMemo(() => (index ? narrationForScenes(index, facts) : []), [index, facts])
+  useEffect(() => { publishVideoIndex(index); return () => publishVideoIndex(null) }, [index])
   const scriptKey = (n: SceneNarration) => `${index?.sourceKey}:${n.sceneIndex}:${n.startSec.toFixed(2)}`
   const textFor = (n: SceneNarration) => scripts[scriptKey(n)] ?? n.text
 

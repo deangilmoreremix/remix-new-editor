@@ -1,11 +1,13 @@
 // [remix] Host-only timeline behaviour (desktop-file drop, Library drag and drop, Alt-drag rate stretch, Smart Speech, Template Generator,
 // Personalization hub) kept out of timeline-editor.tsx so that file stays close to the vendored CineGen copy (see timeline-parity.test.ts).
-import { useCallback, useEffect, type MutableRefObject, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 import type { Timeline } from '@cinegen/types/timeline';
 import { clipEffectiveDuration, clipEndTime } from '@cinegen/types/timeline';
 import type { Asset } from '@cinegen/types/project';
 import { generateId } from '@cinegen/lib/utils/ids';
 import { addClipToTrack, addTrack } from '@cinegen/lib/editor/timeline-operations';
+import { createOverlay } from '@cinegen/lib/overlays/overlays';
+import type { OverlayClip } from '@cinegen/types/workspace';
 import { decodeLibraryDrag, hasLibraryDrag, LIBRARY_DND, type LibraryDrag, type LibraryDropCtx } from '@cinegen/lib/occ/library-dnd';
 import { applyComposition, type Composition } from '@cinegen/lib/occ/template-composition';
 import { openSmartSpeech, OPEN_SPEECH_EVENT } from '@cinegen/lib/occ/smart-speech';
@@ -50,11 +52,17 @@ interface HostActionDeps {
   currentTime: number;
   assets: Asset[];
   handleDropAsset: (trackId: string, assetId: string, startTime: number) => void;
+  overlays?: OverlayClip[];
+  selectedClipIds?: string[];
 }
 
 /** The editor's host-only handlers; returns what timeline-editor.tsx wires into its JSX. */
 export function useHostTimelineActions(d: HostActionDeps) {
   const { dispatch, setTimeline, timelineRef, assetsRef, pxPerSecondRef, currentTimeRef, currentTime, assets, handleDropAsset } = d;
+  const overlaysRef = useRef<OverlayClip[]>(d.overlays ?? []);
+  overlaysRef.current = d.overlays ?? [];
+  const selectedRef = useRef<string[]>(d.selectedClipIds ?? []);
+  selectedRef.current = d.selectedClipIds ?? [];
 
   // Files dragged in from the desktop: import through the media pool, then place at the drop position.
   const handleDesktopFilesDrop = useCallback((e: React.DragEvent) => {
@@ -94,16 +102,49 @@ export function useHostTimelineActions(d: HostActionDeps) {
   const handleOpenSpeech = useCallback((text?: unknown) => { // also used as a click handler, so the argument may be an event
     openSmartSpeech({
       clips: () => timelineRef.current.clips,
-      add: ({ url, duration, tts, name }) => {
+      target: () => ({ startSec: currentTimeRef.current, videoSec: Math.max(0, ...timelineRef.current.clips.map((c) => clipEndTime(c))) }),
+      scenes: () => {
+        const tl = timelineRef.current;
+        const kindOf = (id: string) => tl.tracks.find((t) => t.id === id)?.kind;
+        const visual = tl.clips.filter((c) => kindOf(c.trackId) === 'video').map((c) => ({ id: c.id, name: c.name, startSec: c.startTime, endSec: clipEndTime(c) }));
+        const titles = overlaysRef.current.filter((o) => o.type === 'overlay-text').map((o) => {
+          const addon = (o.addon ?? {}) as { text?: string };
+          return { startSec: o.start, endSec: o.end, text: String(addon.text ?? o.text ?? '').replace(/\{\{[^}]*\}\}/g, '').trim() };
+        }).filter((o) => o.text && o.text !== 'Enter Text Here');
+        return { scenes: visual, titles, duration: Math.max(1, ...tl.clips.map((c) => clipEndTime(c))) };
+      },
+      sourceVideo: () => {
+        const tl = timelineRef.current;
+        const videos = tl.clips.filter((c) => tl.tracks.find((t) => t.id === c.trackId)?.kind === 'video');
+        const chosen = videos.find((c) => selectedRef.current.includes(c.id)) ?? videos[0];
+        const asset = chosen && assetsRef.current.find((a) => a.id === chosen.assetId);
+        return asset?.url ? { url: asset.url, name: asset.name } : null;
+      },
+      setOriginalVolume: (volume) => {
+        const tl = timelineRef.current;
+        setTimeline({ ...tl, clips: tl.clips.map((c) => (tl.tracks.find((t) => t.id === c.trackId)?.kind === 'video' ? { ...c, volume } : c)) });
+      },
+      addImages: (images) => {
+        const tl = timelineRef.current;
+        const total = Math.max(10, ...tl.clips.map((c) => clipEndTime(c)));
+        for (const img of images) {
+          const o = createOverlay('overlay-image', img.startSec, total);
+          const addon = (o.addon ?? {}) as Record<string, unknown>;
+          dispatch({ type: 'ADD_OVERLAY', overlay: { ...o, name: `Image: ${String(img.alt ?? img.kind).slice(0, 30)}`, start: img.startSec, end: Math.max(img.startSec + 0.8, img.endSec), addon: { ...addon, src: img.imageUrl, title: img.alt ?? '', geometry: { left: 60, top: 8, width: 36, height: 46 } }, spokenCue: { source: img.source ?? 'estimated', kind: img.kind } } });
+        }
+        return images.some((i) => i.source === 'estimated') ? 'Picture timing is estimated: the words were not timed by a speech recognizer.' : '';
+      },
+      add: async ({ url, duration, tts, name, startSec }) => {
         const asset: Asset = { id: generateId(), name, type: 'audio', url, duration, createdAt: new Date().toISOString() };
         dispatch({ type: 'ADD_ASSET', asset });
         let tl = timelineRef.current;
         // a free audio track at the playhead (the narration must not sit on top of the footage's own audio); add one when none is free
         const dur = asset.duration ?? 3;
-        const free = (t: { id: string; kind: string; locked?: boolean }) => t.kind === 'audio' && !t.locked && !tl.clips.some((c) => c.trackId === t.id && c.startTime < currentTime + dur && clipEndTime(c) > currentTime);
+        const at = Number.isFinite(startSec) ? Math.max(0, startSec as number) : currentTime;
+        const free = (t: { id: string; kind: string; locked?: boolean }) => t.kind === 'audio' && !t.locked && !tl.clips.some((c) => c.trackId === t.id && c.startTime < at + dur && clipEndTime(c) > at);
         let track = tl.tracks.find(free);
         if (!track) { tl = addTrack(tl, 'audio'); track = tl.tracks[tl.tracks.length - 1]; }
-        const next = addClipToTrack(tl, track.id, asset, currentTime);
+        const next = addClipToTrack(tl, track.id, asset, at);
         const added = next.clips.find((c) => c.assetId === asset.id);
         setTimeline({ ...next, clips: next.clips.map((c) => (c === added ? { ...c, tts } : c)) });
         // the quality check runs on what was just added; it opens only when something needs attention (see timeline-qa-dialog.tsx)

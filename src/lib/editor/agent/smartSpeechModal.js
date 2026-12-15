@@ -23,6 +23,7 @@ import {
 } from './smartSpeech.js';
 import { workerPanelHtml, workerPanelAction } from './smartSpeechWorkerPanel.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
+import { createModeController } from './speechModeUi.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local', head: 'Timed', piper: 'Piper', multi: 'Multilingual', chatterbox: 'Chatterbox', qwen3: 'Qwen3-TTS' };
@@ -63,6 +64,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
   const player = typeof Audio !== 'undefined' ? new Audio() : null;
+  let mc = null; // the mode selector + script panel (speechModeUi.js)
 
   const backdrop = document.createElement('div');
   backdrop.className = 'speech-modal';
@@ -71,7 +73,21 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const voices = () => { const q = PROVIDER_SETTINGS[d.provider]; return q.voiceLanguage ? q.voices.filter(([id]) => q.voiceLanguage(id) === d.language) : q.voices; };
   const keyMissing = () => !FREE_PROVIDERS.has(d.provider) && !PROVIDER_SETTINGS[d.provider].worker && services.hasKey && !services.hasKey(d.provider);
 
+  function humanBodyHtml() {
+    return `
+      <div class="speech-modal__create"><div class="speech-modal__form">
+        ${mc.modeBarHtml()}
+        ${mc.panelHtml()}
+        <ul class="speech-modal__errors" role="alert">${ui.busy ? '<li class="is-busy">Aligning and adding…</li>' : ui.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+      </div></div>
+      <footer class="speech-modal__foot">
+        ${ui.busy ? '<button type="button" class="speech-modal__btn" data-act="cancel-gen">Cancel</button>' : ''}
+        <button type="button" class="speech-modal__btn speech-modal__btn--primary" data-act="add-human"${ui.busy ? ' disabled' : ''}>＋ Align and add to timeline</button>
+      </footer>`;
+  }
+
   function createHtml() {
+    if (mc.mode() === 'human') return humanBodyHtml();
     const p = PROVIDER_SETTINGS[d.provider];
     const personal = hasTokens(d.text);
     const { limit: LIMIT, personalLimit: PERSONAL_LIMIT } = limitsFor(d.provider);
@@ -82,6 +98,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     return `
       <div class="speech-modal__create">
         <div class="speech-modal__form">
+          ${mc.modeBarHtml()}
           ${saved.length ? `<div class="speech-modal__saved" aria-label="My voices">${saved.map((s, i) => `<button type="button" class="speech-modal__chip" data-saved="${i}" title="${esc(`${PROVIDER_LABEL[s.provider]} · ${s.voice}`)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
           <div class="speech-modal__seg" role="radiogroup" aria-label="Voice provider">
             ${speechProviders(storage).map(([id, label]) => `<button type="button" role="radio" aria-checked="${id === d.provider}" class="speech-modal__seg-btn${id === d.provider ? ' is-on' : ''}" data-provider="${id}" title="${esc(label)}">${esc(PROVIDER_LABEL[id])}</button>`).join('')}
@@ -108,8 +125,10 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <input type="text" data-k="instructions" maxlength="500" placeholder="e.g. warm and upbeat, like a friendly host" value="${esc(d.instructions)}"/></label>` : ''}
           ${p.pronunciation ? `<label class="speech-modal__field speech-modal__field--text"><span>Pronunciation</span>
             <textarea data-k="pronunciation" rows="2" maxlength="1000" placeholder="One per line: Nguyen = win">${esc(d.pronunciation)}</textarea></label>` : ''}
+          ${mc.showsTextBox() ? `
           <label class="speech-modal__field speech-modal__field--text"><span>Text <output data-out="text" class="${d.text.length > limit ? 'is-over' : ''}">${d.text.length}/${limit}</output></span>
             <textarea data-k="text" rows="3" placeholder="Hi {{firstname}}, thanks for watching!">${esc(d.text)}</textarea></label>
+          <div class="speech-modal__tokens" data-sug="main" hidden></div>
           <div class="speech-modal__tokenbar">
             <button type="button" class="speech-modal__ghost" data-act="tokens" aria-expanded="${ui.tokenMenu}">✦ Personalize voice</button>
             <span class="speech-modal__hint">Up to ${PERSONAL_LIMIT} characters with personalization, ${LIMIT} without.</span>
@@ -118,7 +137,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${personal ? `<label class="speech-modal__field speech-modal__field--text"><span>Fallback text <output data-out="fallback">${d.fallback.length}/${LIMIT}</output></span>
             <textarea data-k="fallback" rows="2" placeholder="Hi there, thanks for watching!">${esc(d.fallback)}</textarea></label>
             <p class="speech-modal__note">Used when a viewer’s details aren’t known. In the editor you hear the line for the selected contact; on a shared link viewers hear this fallback.</p>` : ''}
-          <ul class="speech-modal__errors" role="alert">${ui.busy ? '<li class="is-busy">Generating voice…</li>' : ui.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+          ${mc.textExtraHtml()}` : mc.panelHtml()}
+          ${mc.toolsHtml()}
+          <ul class="speech-modal__errors" role="alert">${ui.busy ? `<li class="is-busy">${ui.progress ? `Voicing ${ui.progress.done + 1} of ${ui.progress.total}…` : 'Generating voice…'}</li>` : ui.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
           ${qaHtml()}
           ${services.getTarget?.()?.canExtend ? `<label class="speech-modal__field"><span>If the line is longer than the video</span>
             <select data-k="allowExtend">${[[0, 'Speed it up a little, never extend the video'], [2, 'Allow the video to run up to 2 s longer'], [5, 'Allow the video to run up to 5 s longer'], [10, 'Allow the video to run up to 10 s longer']].map(([v, t]) => `<option value="${v}"${Number(ui.allowExtend) === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
@@ -145,29 +166,36 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         </aside>
       </div>
       <footer class="speech-modal__foot">
-        ${ui.busy && p.worker ? '<button type="button" class="speech-modal__btn" data-act="cancel-gen">Cancel</button>' : ''}
+        ${ui.busy && (p.worker || !mc.isText()) ? '<button type="button" class="speech-modal__btn" data-act="cancel-gen">Cancel</button>' : ''}
         <button type="button" class="speech-modal__btn" data-act="preview"${ui.busy ? ' disabled' : ''}>▶ Preview</button>
         <button type="button" class="speech-modal__btn speech-modal__btn--primary" data-act="add"${ui.busy ? ' disabled' : ''}>＋ Add to timeline</button>
       </footer>`;
   }
 
+  /** What this contact hears for the personalized line (text modes) or lines (other modes), or null when a detail is missing. */
+  const lineFor = (c) => {
+    if (mc.isText()) return resolveLineFor(d.text, c);
+    const parts = mc.personalLines().map((l) => resolveLineFor(l.text, c));
+    return parts.length && parts.every(Boolean) ? parts.join(' ') : null;
+  };
+
   // Personalized line → one voice per Personalization Studio contact.
   function contactsHtml() {
     const contacts = services.listContacts?.() || [];
-    if (!ui.selected) ui.selected = new Set(contacts.filter((c) => resolveLineFor(d.text, c)).map((c) => String(c.id)));
+    if (!ui.selected) ui.selected = new Set(contacts.filter((c) => lineFor(c)).map((c) => String(c.id)));
     const chosen = contacts.filter((c) => ui.selected.has(String(c.id)));
-    const lines = new Set(chosen.map((c) => resolveLineFor(d.text, c)).filter(Boolean));
+    const lines = new Set(chosen.map((c) => lineFor(c)).filter(Boolean));
     const p = ui.progress;
     return `
       <div class="speech-modal__contacts">
-        <p class="speech-modal__lead">Each contact gets this line with their own details, voiced by <strong>${esc(voiceInfo(d.provider, d.voice).name)}</strong>. Everyone else hears the fallback: “${esc(d.fallback)}”.</p>
+        <p class="speech-modal__lead">Each contact gets this line with their own details, voiced by <strong>${esc(voiceInfo(d.provider, d.voice).name)}</strong>. Everyone else hears the fallback${mc.isText() ? `: “${esc(d.fallback)}”` : ' lines'}.</p>
         ${contacts.length ? `
           <div class="speech-modal__contacts-bar">
-            <label><input type="checkbox" data-all ${chosen.length && chosen.length === contacts.filter((c) => resolveLineFor(d.text, c)).length ? 'checked' : ''}/> All contacts</label>
+            <label><input type="checkbox" data-all ${chosen.length && chosen.length === contacts.filter((c) => lineFor(c)).length ? 'checked' : ''}/> All contacts</label>
             <span>${chosen.length} selected · ${lines.size} different line${lines.size === 1 ? '' : 's'} to voice (plus the fallback)</span>
           </div>
           <ul class="speech-modal__contact-list">${contacts.map((c) => {
-            const line = resolveLineFor(d.text, c);
+            const line = lineFor(c);
             const id = String(c.id);
             return `<li class="speech-modal__contact${line ? '' : ' is-missing'}">
               <input type="checkbox" data-contact="${esc(id)}" ${ui.selected.has(id) ? 'checked' : ''} ${line && !p ? '' : 'disabled'} aria-label="${esc(contactName(c))}"/>
@@ -196,7 +224,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     ui.progress = { done: 0, total: contacts.length + 1, name: 'fallback' };
     draw();
     try {
-      const fallback = await services.generate(speechRequest(d, String(d.fallback).trim()));
+      const fallback = await services.generate(speechRequest(d, mc.speakable(String(d.fallback).trim())));
       throwIfStopped();
       ui.progress = { done: 1, total: contacts.length + 1 };
       draw();
@@ -204,7 +232,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         text: d.text,
         contacts,
         signal,
-        generate: (line) => services.generate(speechRequest(d, line)),
+        generate: (line) => services.generate(speechRequest(d, mc.speakable(line))),
         onProgress: ({ done, name }) => { ui.progress = { done: done + 1, total: contacts.length + 1, name }; draw(); },
       });
       throwIfStopped();
@@ -212,6 +240,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       const longest = Math.max(Number(fallback.duration) || 0, ...Object.values(variants).map((v) => Number(v.duration) || 0));
       const n = Object.keys(variants).length;
       services.add?.({ url: fallback.url, duration: longest || fallback.duration, tts, name: `Speech: ${String(d.fallback).slice(0, 30)}${n ? ` · ${n} personalized` : ''}` });
+      mc.afterTextAdd();
       close();
     } catch (err) {
       if (!backdrop.isConnected) return; // window already closed: nothing to redraw
@@ -295,6 +324,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         </header>
         <div class="speech-modal__body">${ui.tab === 'library' ? libraryHtml() : ui.view === 'contacts' ? contactsHtml() : createHtml()}</div>
       </div>`;
+    mc.bindTools();
     if (focus) {
       const el = backdrop.querySelector(`[data-k="${focus}"]`);
       if (el) { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); }
@@ -304,11 +334,12 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const setErrors = (list) => { ui.errors = list; const ul = backdrop.querySelector('.speech-modal__errors'); if (ul) ul.innerHTML = list.map((e) => `<li>${esc(e)}</li>`).join(''); };
 
   // The request the Preview player was made from; once a setting changes the old clip is no longer shown.
-  function previewKey() { try { return JSON.stringify(speechRequest(d, previewLine(d, services.resolveTokens))); } catch { return null; } }
+  function previewKey() { try { return JSON.stringify(speechRequest(d, mc.speakable(previewLine(d, services.resolveTokens)))); } catch { return null; } }
   async function ensureAudio(forTimeline) {
     const errors = validateSpeech(d);
     if (errors.length) { setErrors(errors); return null; }
-    const spoken = forTimeline && hasTokens(d.text) ? String(d.fallback).trim() : previewLine(d, services.resolveTokens);
+    let spoken;
+    try { spoken = mc.speakable(forTimeline && hasTokens(d.text) ? String(d.fallback).trim() : previewLine(d, services.resolveTokens)); } catch (err) { setErrors([err.message]); return null; }
     const req = speechRequest(d, spoken);
     const key = JSON.stringify(req);
     if (last?.key === key) return last;
@@ -342,7 +373,10 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
 
+  mc = createModeController({ d, ui, services, esc, draw, storage, voices, close, setErrors, root: () => backdrop, isClosed: () => closed });
+
   backdrop.addEventListener('input', (e) => {
+    if (mc.onInput(e)) return;
     const k = e.target.dataset?.k;
     if (!k || k === 'voice') return;
     d[k] = ['speed', 'pitch', ...(p0().extras || []).map((x) => x.key)].includes(k) ? Number(e.target.value) : e.target.value;
@@ -366,6 +400,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   });
 
   backdrop.addEventListener('change', (e) => {
+    if (mc.onChange(e)) return;
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
     if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; return; }
     if (e.target.dataset?.k === 'allowExtend') { ui.allowExtend = Number(e.target.value) || 0; ui.fitAckKey = null; return; }
@@ -377,7 +412,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
     if (e.target.dataset?.all !== undefined) {
       const contacts = services.listContacts?.() || [];
-      ui.selected = new Set(e.target.checked ? contacts.filter((c) => resolveLineFor(d.text, c)).map((c) => String(c.id)) : []);
+      ui.selected = new Set(e.target.checked ? contacts.filter((c) => lineFor(c)).map((c) => String(c.id)) : []);
       draw();
     }
   });
@@ -385,6 +420,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   backdrop.addEventListener('click', async (e) => {
     const t = e.target;
     if (t === backdrop || t.closest('.speech-modal__close')) { close(); return; }
+    if (mc.onClick(e)) return;
     const tab = t.closest('[data-tab]')?.dataset.tab;
     if (tab) { if (ui.progress) return; ui.tab = tab; ui.view = 'form'; draw(); return; }
     const lib = t.closest('[data-lib]')?.dataset.lib;
@@ -432,7 +468,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const use = t.closest('[data-use]')?.dataset.use;
     if (use) {
       const clip = (services.listClips?.() || []).find((c) => String(c.id) === use);
-      if (clip?.tts) {
+      if (clip?.tts && clip.tts.provider !== 'human') {
         Object.assign(d, { provider: clip.tts.provider, voice: clip.tts.voice, speed: clip.tts.speed ?? 1, pitch: clip.tts.pitch ?? 0, instructions: clip.tts.instructions || '', pronunciation: clip.tts.pronunciation || '', text: clip.tts.text || '', fallback: clip.tts.fallback || '' });
         ui.tab = 'create';
         draw();
@@ -454,7 +490,21 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (act === 'stop') { ui.controller?.abort(); return; }
     if (act === 'cancel-gen') { ui.genController?.abort(); return; }
     if (act?.startsWith('worker-')) { workerPanelAction(act, backdrop, { storage, redraw: draw }); return; }
-    if (act === 'voice-all') { voiceAllAndAdd(); return; }
+    if (act === 'voice-all') {
+      if (mc.isText()) voiceAllAndAdd();
+      else mc.runWithContacts((services.listContacts?.() || []).filter((c) => ui.selected?.has(String(c.id))));
+      return;
+    }
+    if (act === 'add-human') { mc.addHuman(); return; }
+    if ((act === 'preview' || act === 'add') && !mc.isText()) {
+      if (act === 'add' && mc.personalLines().length) {
+        const errs = mc.validate();
+        if (errs.length) { setErrors(errs); return; }
+        ui.view = 'contacts'; ui.selected = null; ui.errors = []; draw(); return;
+      }
+      mc.run(act);
+      return;
+    }
     if (act === 'add' && hasTokens(d.text)) {
       const errors = validateSpeech(d);
       if (errors.length) { setErrors(errors); return; }
@@ -512,7 +562,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         const target = services.getTarget?.() ?? null;
         let fit = null;
         if (target && Number.isFinite(target.availableSec)) {
-          const spoken = tts.personalized ? String(d.fallback).trim() : previewLine(d, services.resolveTokens);
+          const spoken = mc.speakable(tts.personalized ? String(d.fallback).trim() : previewLine(d, services.resolveTokens));
           const speedMax = PROVIDER_SETTINGS[d.provider].speed[1];
           fit = planSpeechFit({ audioSec: place.duration, timing, target, speed: d.speed, speedMax, allowExtendSec: ui.allowExtend });
           if (fit.rate > 1.001) {
@@ -548,6 +598,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         if (timing) tts.timing = timing;
         if (fit) tts.fit = { rate: fit.rate, extendSec: fit.extendSec, fits: fit.fits, steps: fit.steps };
         services.add?.({ url: place.url, duration: fit?.lengthSec ?? place.duration, tts, fit, name: `Speech: ${label.slice(0, 40)}${label.length > 40 ? '…' : ''}` });
+        mc.afterTextAdd();
         close();
       }
     }

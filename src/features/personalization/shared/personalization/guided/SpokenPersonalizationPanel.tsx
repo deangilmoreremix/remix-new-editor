@@ -5,6 +5,7 @@ import { C, badgeStyle, hintStyle, panelStyle, primaryButtonStyle, secondaryButt
 import { profileFromClient } from '../registry/variableRegistry'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { useSpokenLine } from './useSpokenLine'
+import { registerWordEditor } from './spokenWordsBridge'
 import { discoveredVariables } from '../profileSuggestions'
 import { suggestSpeechScripts } from '../speechScripts'
 import { usePlanTone } from '../planUiStore'
@@ -40,6 +41,12 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     window.addEventListener('spoken-script-draft', on)
     return () => window.removeEventListener('spoken-script-draft', on)
   }, [openSpeech])
+  useEffect(() => registerWordEditor(), [])
+  useEffect(() => {
+    const on = () => { setOpen(true); window.setTimeout(() => document.querySelector('[data-testid="transcript-editor"]')?.scrollIntoView?.({ block: 'center' }), 50) }
+    window.addEventListener('spoken-words-editor', on)
+    return () => window.removeEventListener('spoken-words-editor', on)
+  }, [])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
   // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Generate in Smart Speech.
   const suggested = useMemo(() => {

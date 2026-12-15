@@ -154,13 +154,38 @@ set('TLN', 'Smart Speech window opens from the timeline editor', CN, { src: 'Tim
 set('TLN', 'No manual download and re-upload of speech', CN, { src: 'useSpokenLine.ts add', rem: 'Add uploads internally; not clicked through.' });
 
 // Modes
+const MW = 'agent/speechModes.js, speechModeUi.js, smartSpeechModal.js';
+const MT = 'speech-modes-window.test.js, speech-script.test.js (jsdom, mocked voice)';
+const MEV = 'docs/evidence/smart-speech/modes/README.md: real Chromium, real Timeline Editor, Piper audio heard by Whisper';
+const MR = 'Only unit/DOM-tested and offered in the real Timeline Editor; not run end to end in a browser.';
 set('MODE', 'Mode 1: add voiceover', CN, { src: 'smartSpeechModal.js, useSpokenLine.ts' });
-set('MODE', 'Mode 3: personalize words and phrases', CN, { src: 'perContact.js, smartSpeechModal.js', rem: 'Existing per-contact lines; not re-verified.' });
+set('MODE', 'Mode 2: replace narration', CN, { src: MW + ', speechTiming.js transcribeAudioUrl', tests: MT, rem: MR + ' Muting the original via clip volume is not render-verified.' });
+set('MODE', 'Mode 3: personalize words and phrases', CN, { src: 'perContact.js, smartSpeechModal.js, guided/spokenWordsBridge.ts', rem: 'Hand-off to the existing word editor in the Personalize window; unit/DOM-tested only.' });
+set('MODE', 'Mode 4: narration from video content', CN, { src: MW + ', localAI/analysis/timelineIndex.ts, videoIndexBridge.ts', tests: MT, rem: MR });
+set('MODE', 'Mode 4: deterministic fallback script', CN, { src: 'speechModes.js scenesToScript / template bank', tests: MT, rem: 'Template-based script from scene descriptions and OCR; unit-tested, not run in a browser.' });
+set('MODE', 'Mode 7: multi-speaker narration', IV, { src: MW, tests: MT, ev: MEV + ' (two voices, "Anna:" and "Ben:" clips, Whisper similarity 1.0)', rem: 'Export of the result not re-rendered.' });
+set('MODE', 'Mode 8: scene-specific narration', IV, { src: MW + ', cinegen/lib/occ/smart-speech.ts, timeline-host-actions.ts', tests: MT, ev: MEV + ' (scene 1 read from the uploaded clip, line generated and added; Whisper 0.83: Piper says "Schedule" badly)', rem: 'Export of the result not re-rendered.' });
+set('MODE', 'Mode 9: recorded human narration', CN, { src: MW + ' addHuman (MediaRecorder)', tests: MT, rem: MR });
+set('MODE', 'Mode 9: uploaded human narration', CN, { src: MW + ' addHuman (file)', tests: MT, rem: MR });
+set('MODE', 'Mode 10: hybrid narration', CN, { src: MW, tests: MT, rem: MR + ' Lowering the original is not render-verified.' });
+set('MODE', 'Mode 11: personalized introduction and outro', CN, { src: MW + ' bookendSegments', tests: MT, ev: MEV + ' (the fallback intro and outro were generated, added and heard; no {{token}} spoken)', rem: 'Per-contact personalized versions not run in a browser (no contacts in the test project).' });
+set('MODE', 'Mode 4: local instruction model', 'NOT STARTED', { rem: 'No local language-model runtime exists in the repo; no button was shipped. The deterministic template script is the only generator.' });
+for (const l of ['Scene-level script creation', 'Individual scene regeneration']) set('MODE', l, CN, { src: MW, tests: MT, rem: MR });
+set('MODE', 'Manual editing', IV, { src: MW, tests: MT, ev: MEV + ' (typed scene and speaker lines reached generation)' });
+for (const l of ['Individual sentence regeneration', 'Preserve approved scripts', 'Script version history', 'Script comparison', 'Preview resolved scripts', 'Approval before batch generation'])
+  set('MODE', l, CN, { src: 'speechScript.js, speechModes.js, speechModeUi.js', tests: MT, rem: 'Unit/DOM-tested; not driven in a real browser.' });
+set('MODE', 'Approved testimonial introductions', CN, { src: 'speechModes.js websiteSegments, scraplingFacts.ts', tests: 'speech-modes-window.test.js, speechModesAdapters.test.ts', rem: 'Only a user-approved testimonial is used; no Scrapling run, hidden in the Timeline Editor.' });
+
+// Scrapling-driven narration
+for (const l of ['Narration from business profile', 'Narration from products', 'Narration from services', 'Narration from approved offers', 'Product mentions matched to photographs', 'Service mentions matched to photographs', 'Speech matched to business imagery', 'Source provenance', 'User approval of information', 'Prevent unsupported claims', 'Scraped text treated as untrusted data'])
+  set('SCR', l, CN, { src: 'personalization/scraplingFacts.ts, speechModes.js websiteSegments, speechScript.js sanitizeUntrusted, guided/useSpokenLine.ts', tests: 'speechModesAdapters.test.ts, speech-modes-window.test.js, speech-script.test.js', rem: 'Only facts that are verified (http(s) source, readable text, unexpired offer) AND ticked by the user reach a script. Unit/DOM-tested; no live Scrapling run and not driven in a browser.' });
 
 // Variables
 set('VAR', 'Uses the existing canonical token resolver', CN, { src: 'useSpokenLine.ts resolveTokensInText' });
-set('VAR', 'Fallback scripts', CN, { src: 'smartSpeechModal.js' });
-set('VAR', 'Unresolved tokens never spoken or rendered', CN, { src: 'speechQa.ts tokens check', rem: 'Checked in the window; spoken line always resolved first.' });
+set('VAR', 'Fallback scripts', IV, { src: 'smartSpeechModal.js, speechModes.js', ev: 'docs/evidence/smart-speech/modes/bookends-whisper.json: with no contact, the fallback intro and outro were spoken (Whisper 1.0)' });
+set('VAR', 'Unresolved tokens never spoken or rendered', CN, { src: 'speechScript.js assertNoTokens, speechQa.ts', ev: 'modes/bookends-whisper.json: no token heard in the spoken fallback', rem: 'Spoken path heard in a browser; on-screen text not render-verified.' });
+for (const l of ['Token autocomplete', 'Missing-token detection', 'Pronunciation overrides', 'URL pronunciation formatting', 'Phone pronunciation formatting', 'Currency pronunciation formatting', 'Resolved speech preview', 'Resolved on-screen text preview'])
+  set('VAR', l, CN, { src: 'speechScript.js, speechModeUi.js', tests: 'speech-script.test.js, speech-modes-window.test.js', rem: 'Unit/DOM-tested; not driven in a real browser. URL/phone/currency spoken forms are English only.' });
 
 // Tests
 set('TST', 'Test A: free English narration MP4', IV, { src: 'tests/e2e/smart-speech-app.spec.js', tests: 'smart-speech-app.spec.js', ev: 'docs/evidence/smart-speech/real-app/README.txt: Piper in the browser, real app render, no inference host requested', rem: 'Personalization Modal path only; the timeline editor path is separate.' });
