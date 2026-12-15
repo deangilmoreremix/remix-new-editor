@@ -6,15 +6,16 @@ import { defineConfig } from '@playwright/test';
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: /smart-speech-(app|timeline)\.spec\.js$/,
+  testMatch: /smart-speech-(app|timeline|extra-.+)\.spec\.js$/,
   workers: 1,
   retries: 0,
   reporter: 'list',
   outputDir: process.env.SS_PW_OUTPUT || './test-results/smart-speech-app',
   use: {
     trace: 'off',
+    actionTimeout: 90000,
     launchOptions: {
-      args: ['--no-sandbox', '--disable-gpu'],
+      args: ['--no-sandbox', '--disable-gpu', ...(process.env.SS_CHROME_ARGS ? process.env.SS_CHROME_ARGS.split(' ') : [])],
       ...(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {}),
       ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
     },

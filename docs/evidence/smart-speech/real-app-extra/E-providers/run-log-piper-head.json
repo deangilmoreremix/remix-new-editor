@@ -1,0 +1,125 @@
+[
+  {
+    "t": "2026-12-15T21:39:34.497Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T21:39:35.900Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:39:36.901Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:39:38.902Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:39:41.347Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-15T21:39:41.444Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-15T21:39:41.491Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T21:39:41.712Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T21:39:42.903Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:39:46.006Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:39:47.639Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-15T21:39:47.656Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:39:55.660Z",
+    "k": "generated",
+    "v": {
+      "prov": "piper",
+      "seconds": 7.699,
+      "duration": 2.426485,
+      "mean": -20.4,
+      "max": -3.5,
+      "evidence": [
+        "worker http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module",
+        "request http://127.0.0.1:3210/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?import&url",
+        "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+        "request https://huggingface.co/api/resolve-cache/models/diffusionstudio/piper-voices/840e38a7e26d813bd6221b78cfbaefa3585b3f71/en%2Fen_US%2Flessac%2Fmedium%2Fen_US-lessa",
+        "request https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm",
+        "request https://huggingface.co/diffusionstudio/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/6687a6528ddbdb7b45f5f1be/514e1d7ed3038a07eec8f59c3f78739fb15eb7831cd295f44f36f3ba96b26183?user_id=public&response-content",
+        "request http://127.0.0.1:3210/@fs/home/user/remix-new-editor/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:39:55.977Z",
+    "k": "dialog",
+    "v": "The timed voice needs a one-time 92 MB download (Kokoro with timing, Apache-2.0 and MIT) to this browser. The text you type stays on your de"
+  },
+  {
+    "t": "2026-12-15T21:39:56.003Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/0b712a02-7baa-43d2-bb3a-59be3febdab0"
+  },
+  {
+    "t": "2026-12-15T21:40:10.019Z",
+    "k": "generated",
+    "v": {
+      "prov": "head",
+      "seconds": 13.918,
+      "duration": 2.974989,
+      "mean": -23.7,
+      "max": -3.3,
+      "evidence": [
+        "worker blob:http://127.0.0.1:3210/0b712a02-7baa-43d2-bb3a-59be3febdab0",
+        "request https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/config.json",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer_config.json",
+        "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/config.json?%2Fonnx-com",
+        "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer_config.json?%",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model_quantized.onnx",
+        "request https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/tokenizer.json",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/67b8d8c0357c2729ac5d9c49/e79f467839fe98c3cf1583a8c910b0b653336770b242fca537850b9a8f2e22e6?response-content-disposition=in",
+        "request https://huggingface.co/api/resolve-cache/models/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/dd4401a9add81ac692d20e240d22ec9dda82cc29/tokenizer.json?%2Fonnx-",
+        "request https://us.aws.cdn.hf.co/xet-bridge-us/67b8d8c0357c2729ac5d9c49/e79f467839fe98c3cf1583a8c910b0b653336770b242fca537850b9a8f2e22e6?user_id=public&response-content",
+        "request https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:40:15.919Z",
+    "k": "whisper",
+    "v": [
+      "piper: Hi Sarah, welcome to Acme Dental.",
+      "head: Hi Sarah, welcome to ACME Dental."
+    ]
+  }
+]

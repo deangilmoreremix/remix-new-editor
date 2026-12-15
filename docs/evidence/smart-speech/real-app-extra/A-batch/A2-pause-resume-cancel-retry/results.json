@@ -1,0 +1,61 @@
+{
+  "doneAtPause": 1,
+  "doneAtCancel": 0,
+  "browserCrashesResumed": 0,
+  "rows": [
+    {
+      "n": "Sarah",
+      "duration": 5.013333,
+      "mean": -22.5,
+      "max": -3.5
+    },
+    {
+      "n": "Marcus",
+      "duration": 5.013333,
+      "mean": -22.6,
+      "max": -4.7
+    },
+    {
+      "n": "Priya",
+      "duration": 5.013333,
+      "mean": -21.4,
+      "max": -3.3
+    },
+    {
+      "n": "Daniel",
+      "duration": 5.013333,
+      "mean": -23.1,
+      "max": -4.6
+    }
+  ],
+  "heard": [
+    {
+      "lang": "r1__en",
+      "similarity": 0.91,
+      "expected": "Hi Sarah, this video is for Maple Dental.",
+      "heard": "Hi Sarah, this video is from AbleDental.",
+      "id": "r1"
+    },
+    {
+      "lang": "r2__en",
+      "similarity": 1,
+      "expected": "Hi Marcus, this video is for Blue Lake Veterinary.",
+      "heard": "Hi Marcus, this video is for Blue Lake Veterinary.",
+      "id": "r2"
+    },
+    {
+      "lang": "r3__en",
+      "similarity": 0.87,
+      "expected": "Hi Priya, this video is for Iron Anchor Roofing.",
+      "heard": "Hi Priya, this video is for Iron Enka Roofing.",
+      "id": "r3"
+    },
+    {
+      "lang": "r4__en",
+      "similarity": 1,
+      "expected": "Hi Daniel, this video is for Sunrise Bakery.",
+      "heard": "Hi Daniel, this video is for sunrise bakery.",
+      "id": "r4"
+    }
+  ]
+}

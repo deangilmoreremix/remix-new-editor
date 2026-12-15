@@ -1,0 +1,142 @@
+[
+  {
+    "t": "2026-12-15T21:14:00.544Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T21:14:01.700Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:14:02.698Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:14:04.699Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:14:06.615Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T21:14:06.619Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T21:14:08.700Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:14:12.165Z",
+    "k": "step 3"
+  },
+  {
+    "t": "2026-12-15T21:14:12.355Z",
+    "k": "ticked spoken-variables"
+  },
+  {
+    "t": "2026-12-15T21:14:12.410Z",
+    "k": "dub panel open"
+  },
+  {
+    "t": "2026-12-15T21:14:12.823Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:17:12.662Z",
+    "k": "waiting analyze",
+    "v": ""
+  },
+  {
+    "t": "2026-12-15T21:17:13.676Z",
+    "k": "speech found",
+    "v": {
+      "analyzeSec": 181.086,
+      "segTexts": [
+        "Hi Sarah, welcome to ACME Dental, casual your appointment today."
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:17:16.031Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/ml.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:17:17.959Z",
+    "k": "console.warning",
+    "v": "WARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results."
+  },
+  {
+    "t": "2026-12-15T21:17:21.072Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:20:13.987Z",
+    "k": "waiting dub",
+    "v": ""
+  },
+  {
+    "t": "2026-12-15T21:20:15.028Z",
+    "k": "dubbed",
+    "v": {
+      "dubSec": 181.123,
+      "summary": "Spanish dub: the original sound was muted inside 1 speech window (35% of the video). Music and effects outside those windows are the original, unchanged; music inside them dips with the voice because the voice cannot be separated from it. The voice is Piper davefx (es-ES, medium quality). Translated with OPUS-MT.",
+      "timing": "Timing: 1 of 1 lines dubbed; average start offset 0.00 s, worst 0.00 s; 0 lines longer than the original window (worst +0.00 s, nothing was cut off).",
+      "spanishLines": [
+        "Hola Sarah, bienvenida a ACME Dental, casualmente tu cita de hoy."
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:20:15.517Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/a3661725-dd7c-4d30-b8cf-44ae0272de4b"
+  },
+  {
+    "t": "2026-12-15T21:20:17.944Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/a3661725-dd7c-4d30-b8cf-44ae0272de4b"
+  },
+  {
+    "t": "2026-12-15T21:20:18.045Z",
+    "k": "export message",
+    "v": "real-app-smart-speech-dub-es.mp4: Checked: avc video + aac audio, 12.0 s. The video frames were copied, not re-encoded (2.7 s)."
+  },
+  {
+    "t": "2026-12-15T21:20:18.315Z",
+    "k": "probe",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.027959,
+      "mean": -27,
+      "max": -5.8
+    }
+  },
+  {
+    "t": "2026-12-15T21:20:18.468Z",
+    "k": "video stream identical to the source",
+    "v": true
+  },
+  {
+    "t": "2026-12-15T21:20:23.770Z",
+    "k": "whisper (es)",
+    "v": {
+      "lang": "es__es",
+      "similarity": 0.98,
+      "expected": "Hola Sarah, bienvenida a ACME Dental, casualmente tu cita de hoy.",
+      "heard": "Hola Sara, bienvenida a Acmedental, casualmente tu cita de hoy.",
+      "id": "es"
+    }
+  }
+]

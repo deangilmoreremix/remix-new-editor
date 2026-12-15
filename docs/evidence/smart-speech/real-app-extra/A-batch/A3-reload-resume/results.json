@@ -1,0 +1,38 @@
+{
+  "doneBefore": 1,
+  "kept": 1,
+  "madeAfterReload": 3,
+  "browserCrashesResumed": 0,
+  "banner": "An earlier batch was found: 1 of 4 videos are finished and kept in this browser. Press Resume to make only the rest.",
+  "stats": "3 made now · 5.8 s per video · render 3.0 s · speech 2.8 s · speech cache 0/3 hits · peak page memory 169 MB · elapsed 17.5 s",
+  "heard": [
+    {
+      "lang": "r1__en",
+      "similarity": 1,
+      "expected": "Hi Sarah, this video is for Maple Dental.",
+      "heard": "Hi Sarah, this video is for Maple Dental.",
+      "id": "r1"
+    },
+    {
+      "lang": "r2__en",
+      "similarity": 1,
+      "expected": "Hi Marcus, this video is for Blue Lake Veterinary.",
+      "heard": "Hi Marcus, this video is for Blue Lake Veterinary.",
+      "id": "r2"
+    },
+    {
+      "lang": "r3__en",
+      "similarity": 1,
+      "expected": "Hi Priya, this video is for Iron Anchor Roofing.",
+      "heard": "Hi Priya, this video is for Iron Anchor Roofing.",
+      "id": "r3"
+    },
+    {
+      "lang": "r4__en",
+      "similarity": 1,
+      "expected": "Hi Daniel, this video is for Sunrise Bakery.",
+      "heard": "Hi Daniel, this video is for sunrise bakery.",
+      "id": "r4"
+    }
+  ]
+}

@@ -50,7 +50,8 @@ const rows = []
 for (const [lang, expected] of Object.entries(EXPECT)) {
   const f = path.join(dir, `${prefix}-${lang}.wav`)
   if (!fs.existsSync(f)) continue
-  const out = await asr(readWav16k(fs.readFileSync(f)), { language: LANG_NAME[lang] ?? lang, task: 'transcribe' })
+  const lc = lang.split('__').pop() // keys may be `<id>__<lang>` so one run can check many files of one language
+  const out = await asr(readWav16k(fs.readFileSync(f)), { language: LANG_NAME[lc] ?? lc, task: 'transcribe' })
   rows.push({ lang, similarity: +similarity(out.text, expected).toFixed(2), expected, heard: out.text.trim() })
 }
 fs.writeFileSync(path.join(dir, `${prefix}-whisper.json`), JSON.stringify({ model, rows }, null, 2))

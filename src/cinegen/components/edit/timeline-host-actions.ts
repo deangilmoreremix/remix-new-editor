@@ -9,6 +9,7 @@ import { addClipToTrack, addTrack } from '@cinegen/lib/editor/timeline-operation
 import { decodeLibraryDrag, hasLibraryDrag, LIBRARY_DND, type LibraryDrag, type LibraryDropCtx } from '@cinegen/lib/occ/library-dnd';
 import { applyComposition, type Composition } from '@cinegen/lib/occ/template-composition';
 import { openSmartSpeech, OPEN_SPEECH_EVENT } from '@cinegen/lib/occ/smart-speech';
+import { persistLocalMedia } from '@cinegen/adapters/local-media-restore';
 import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
 
 type Dispatch = (action: any) => void; // the workspace reducer's dispatch (actions are checked at the call sites' reducer)
@@ -97,6 +98,7 @@ export function useHostTimelineActions(d: HostActionDeps) {
       add: ({ url, duration, tts, name }) => {
         const asset: Asset = { id: generateId(), name, type: 'audio', url, duration, createdAt: new Date().toISOString() };
         dispatch({ type: 'ADD_ASSET', asset });
+        void persistLocalMedia(asset.id, url); // the narration is a blob: URL; keep it so the clip still plays after a reload
         let tl = timelineRef.current;
         // a free audio track at the playhead (the narration must not sit on top of the footage's own audio); add one when none is free
         const dur = asset.duration ?? 3;

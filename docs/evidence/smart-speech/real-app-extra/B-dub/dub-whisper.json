@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "es__es",
+      "similarity": 0.98,
+      "expected": "Hola Sarah, bienvenida a ACME Dental, casualmente tu cita de hoy.",
+      "heard": "Hola Sara, bienvenida a Acmedental, casualmente tu cita de hoy."
+    }
+  ]
+}
