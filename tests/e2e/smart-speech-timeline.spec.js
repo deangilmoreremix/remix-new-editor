@@ -17,6 +17,7 @@ const PROVIDER = process.env.SPEECH_PROVIDER || 'piper';
 const LINE = process.env.SPEECH_LINE || 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'test-results/smart-speech-timeline-evidence');
 const RENDER_MIN = Number(process.env.SS_RENDER_MIN || 20);
+const GEN_MIN = Number(process.env.SS_GEN_MIN || 15);
 
 test.setTimeout(40 * 60 * 1000);
 
@@ -72,12 +73,15 @@ test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whos
   await modal.locator('[data-k="text"]').fill(LINE);
   const t0 = Date.now();
   await modal.locator('[data-act="preview"]').click();
-  const deadline = Date.now() + 15 * 60 * 1000;
+  const deadline = Date.now() + GEN_MIN * 60 * 1000;
   for (;;) {
     if (await modal.locator('audio.speech-modal__audio').evaluate((el) => !el.hidden && !!el.src).catch(() => false)) break;
     const errs = await modal.locator('.speech-modal__errors li:not(.is-busy)').allTextContents().catch(() => []);
     if (errs.length) { await page.screenshot({ path: path.join(OUT, 'tl-speech-error.png') }); throw new Error('Smart Speech reported: ' + errs.join(' | ')); }
-    if (Date.now() > deadline) { await page.screenshot({ path: path.join(OUT, 'tl-speech-timeout.png') }); throw new Error('generation did not finish in 15 min'); }
+    if (Date.now() > deadline) { await page.screenshot({ path: path.join(OUT, 'tl-speech-timeout.png') });
+      const dump = await page.evaluate(() => { const m = document.querySelector('.speech-modal'); return m ? { present: true, text: m.innerText.replace(/\s+/g, ' ').slice(0, 600), audio: !!m.querySelector('audio.speech-modal__audio'), audioHidden: m.querySelector('audio.speech-modal__audio')?.hidden } : { present: false }; }).catch((e) => ({ err: String(e) }));
+      note('modal at timeout', dump);
+      throw new Error(`generation did not finish in ${GEN_MIN} min`); }
     await page.waitForTimeout(2000);
   }
   note('generated', { provider: PROVIDER, seconds: (Date.now() - t0) / 1000 });
