@@ -8,7 +8,7 @@ const SCRIPTS: Record<string, RegExp> = {
   he: /[֐-׿]/u, hi: /[ऀ-ॿ]/u, mr: /[ऀ-ॿ]/u, ne: /[ऀ-ॿ]/u, bn: /[ঀ-৿]/u, ta: /[஀-௿]/u, te: /[ఀ-౿]/u,
   th: /[฀-๿]/u, el: /[Ͱ-Ͽ]/u, ru: /[Ѐ-ӿ]/u, uk: /[Ѐ-ӿ]/u, bg: /[Ѐ-ӿ]/u, sr: /[Ѐ-ӿĀ-ſ]/u,
 }
-const NON_LATIN = /[Ͱ-ϿЀ-ӿ֐-ۿऀ-෿฀-๿ᄀ-ᇿ぀-ヿ㐀-鿿가-힯]/u
+const NON_LATIN = /[\u0370-\u03FF\u0400-\u04FF\u0590-\u06FF]|[\u0900-\u0DFF]|[\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/u
 
 /** Pairs read by a person (or verified against known-good output) in this project. Every other pair is flagged for a human read. */
 export const READ_PAIRS: ReadonlySet<string> = new Set(['en-es', 'en-fr', 'en-de', 'es-en', 'fr-en', 'de-en'])
