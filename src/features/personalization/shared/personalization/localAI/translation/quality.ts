@@ -59,7 +59,7 @@ export function checkTranslation(source: string, output: string, to: string, pro
 }
 
 /** "word.." becomes "word."; a real ellipsis stays. */
-export const tidyPunctuation = (text: string): string => text.replace(/(?<![.!?])([.!?])\1(?![.!?])/g, '$1').replace(/\s+([,.;:!?])/g, '$1').replace(/\s{2,}/g, ' ').trim()
+export const tidyPunctuation = (text: string): string => text.replace(/([。！？])\1+/g, '$1').replace(/(?<![.!?])([.!?])\1(?![.!?])/g, '$1').replace(/\s+([,.;:!?])/g, '$1').replace(/\s{2,}/g, ' ').trim()
 
 export function pairNote(from: string, to: string): string | undefined {
   return READ_PAIRS.has(`${from}-${to}`) ? undefined : 'This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used.'

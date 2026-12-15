@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { translateLine } from '../speechTranslate.js';
+import { translateLine, deviceMemoryBudgetMB } from '../speechTranslate.js';
 import { rankProviders, OPUS_PAIRS, statusFromProgress } from '../../../../features/personalization/shared/personalization/localAI/translation/TranslationProviderRegistry';
 
 const fake = (id, { avail = 'downloadable', size = 100, mem = 100, run } = {}) => ({
@@ -45,6 +45,21 @@ describe('translateLine', () => {
     const low = await rankProviders({ providers: [fake('big', { mem: 1500 }), fake('small', { mem: 300 })], from: 'en', to: 'es', maxMemoryMB: 500 });
     expect(low.map((c) => c.provider.id)).toEqual(['small']);
     expect((await rankProviders({ providers, from: 'en', to: 'es', disabled: ['browser'] })).map((c) => c.provider.id)).not.toContain('browser');
+  });
+  it('among providers that both need a download, takes the one measured better for the pair, then the smaller; one already on the device still wins', async () => {
+    const better = { ...fake('m2m100', { size: 480 }), quality: (f, t) => (t === 'ar' ? 2 : 1) };
+    const small = fake('opus-mt', { size: 120 });
+    expect((await rankProviders({ providers: [small, better], from: 'en', to: 'ar' })).map((c) => c.provider.id)).toEqual(['m2m100', 'opus-mt']);
+    expect((await rankProviders({ providers: [small, better], from: 'en', to: 'es' })).map((c) => c.provider.id)).toEqual(['opus-mt', 'm2m100']);
+    const cached = fake('opus-mt', { avail: 'ready' });
+    expect((await rankProviders({ providers: [cached, better], from: 'en', to: 'ar' })).map((c) => c.provider.id)).toEqual(['opus-mt', 'm2m100']);
+  });
+  it('leaves out a large model on a device that reports little memory, and sets no limit when it reports none', async () => {
+    expect(deviceMemoryBudgetMB({ deviceMemory: 8 })).toBe(3277);
+    expect(deviceMemoryBudgetMB({ deviceMemory: 2 })).toBe(819);
+    expect(deviceMemoryBudgetMB({})).toBeUndefined();
+    const providers = [fake('m2m100', { size: 480, mem: 3000 }), fake('opus-mt', { size: 120, mem: 400 })];
+    expect((await rankProviders({ providers, from: 'en', to: 'es', maxMemoryMB: deviceMemoryBudgetMB({ deviceMemory: 4 }) })).map((c) => c.provider.id)).toEqual(['opus-mt']);
   });
   it('treats a provider that never answers as unavailable instead of hanging', async () => {
     const hang = { id: 'browser', label: 'b', sizeMB: () => 0, memoryMB: 0, availability: () => new Promise(() => {}), translate: async () => [] };

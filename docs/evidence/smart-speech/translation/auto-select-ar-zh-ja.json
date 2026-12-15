@@ -1,0 +1,708 @@
+{
+ "when": "2026-12-15T20:09:10.802Z",
+ "browser": {
+  "Translator": "function",
+  "LanguageDetector": "function",
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "probe": {
+   "translator": {
+    "en-es": "downloadable",
+    "en-fr": "downloadable",
+    "en-de": "downloadable",
+    "en-ar": "downloadable",
+    "en-zh": "downloadable",
+    "en-ja": "downloadable"
+   },
+   "detector": "unavailable"
+  }
+ },
+ "externalHosts": [
+  "cdn.jsdelivr.net",
+  "huggingface.co",
+  "us.aws.cdn.hf.co"
+ ],
+ "results": [
+  {
+   "line": "welcome",
+   "source": "Hello {{firstName}}, welcome to Acme Dental. Visit https://acme-dental.example to book. Schedule your appointment today.",
+   "to": "ar",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, welcome to <2>.",
+      "Visit <3> to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "مرحبا <1>، مرحبا بكم في <2>.",
+      "زيارة <3> للكتابة",
+      "اقرأ اليوم موعدك"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "downloadable",
+     "sizeMB": 480
+    },
+    {
+     "id": "opus-mt",
+     "availability": "downloadable",
+     "sizeMB": 120
+    }
+   ],
+   "asked": [
+    {
+     "sizeMB": 480,
+     "provider": "m2m100",
+     "label": "M2M100 (large, many languages)"
+    }
+   ],
+   "stages": [
+    {
+     "stage": "not-downloaded",
+     "provider": "m2m100",
+     "message": "M2M100 (large, many languages): about 480 MB, downloaded once.",
+     "t": 8
+    },
+    {
+     "stage": "initializing",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 996
+    },
+    {
+     "stage": "downloading",
+     "provider": "m2m100",
+     "progress": 0.999866902827387,
+     "t": 1088
+    },
+    {
+     "stage": "initializing",
+     "provider": "m2m100",
+     "progress": 1,
+     "bytesPerSec": 55645722.23510318,
+     "t": 9622
+    },
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 19247
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 23253
+    }
+   ],
+   "ms": 23253,
+   "text": "مرحبا {{firstName}}، مرحبا بكم في Acme Dental. زيارة https://acme-dental.example للكتابة اقرأ اليوم موعدك",
+   "engine": "m2m100",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Welcome to Acme D-103. Visit https://acme-d-109.exa2001 to write."
+  },
+  {
+   "line": "price",
+   "source": "Hi Sarah, thanks for choosing Acme Dental. Your cleaning is only $49.99 this month.",
+   "to": "ar",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hi <2>, thanks for choosing <1>.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "مرحبا <2>، شكرا لك على اختيار <1>.",
+      "تبلغ تكلفة التنظيف الخاصة بك 49.99 دولارًا هذا الشهر فقط."
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    },
+    {
+     "id": "opus-mt",
+     "availability": "downloadable",
+     "sizeMB": 120
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 3524
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 7673
+    }
+   ],
+   "ms": 7673,
+   "text": "مرحبا Sarah، شكرا لك على اختيار Acme Dental. تبلغ تكلفة التنظيف الخاصة بك 49.99 دولارًا هذا الشهر فقط.",
+   "engine": "m2m100",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Hello, 146, thank you for picking Acme D-103. Your cleaning cost is $49.99 just this month."
+  },
+  {
+   "line": "confirm",
+   "source": "Hello {{firstName}}, we saved a table for you at {{company}}. Reply to this video to confirm.",
+   "to": "ar",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, we saved a table for you at <2>.",
+      "Reply to this video to confirm."
+     ],
+     "out": [
+      "مرحبا <1>، لقد قمنا بتخزين جدول لك في <2>.",
+      "رد على هذا الفيديو للتأكيد"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    },
+    {
+     "id": "opus-mt",
+     "availability": "downloadable",
+     "sizeMB": 120
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 4841
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 7002
+    }
+   ],
+   "ms": 7002,
+   "text": "مرحبا {{firstName}}، لقد قمنا بتخزين جدول لك في {{company}}. رد على هذا الفيديو للتأكيد",
+   "engine": "m2m100",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Hi, we've stored a table for you in this video to confirm."
+  },
+  {
+   "line": "welcome",
+   "source": "Hello {{firstName}}, welcome to Acme Dental. Visit https://acme-dental.example to book. Schedule your appointment today.",
+   "to": "zh",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, welcome to <2>.",
+      "Visit <3> to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "您好,欢迎来到“2”。",
+      "参观3> 图书",
+      "今天安排你的任命。"
+     ]
+    },
+    {
+     "in": [
+      "Hello [1], welcome to [2].",
+      "Visit [3] to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "好,好,好,好,好,好,好,好,好,好,好,好,好,好,好,好,好,",
+      "参观(三) 阅读",
+      "今天安排你的任命。"
+     ]
+    },
+    {
+     "in": [
+      "Hello {{firstName}}, welcome to Acme Dental.",
+      "Visit https://acme-dental.",
+      "example to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "您好,欢迎来到 Acme Dental。",
+      "请参观 https://acme-dental。",
+      "例如,书。",
+      "今天安排你的任命。"
+     ]
+    },
+    {
+     "in": [
+      "Hello Zorvax, welcome to Qelmira.",
+      "Visit Vandrex to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "您好,Zorvax,欢迎来到Qelmira。",
+      "去Vandrex去预订。",
+      "今天安排你的任命。"
+     ]
+    },
+    {
+     "in": [
+      "Hello",
+      ", welcome to",
+      ". Visit",
+      "to book. Schedule your appointment today."
+     ],
+     "out": [
+      "您好",
+      "欢迎来到",
+      "参观",
+      "请您今天安排订单。"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    },
+    {
+     "id": "opus-mt",
+     "availability": "downloadable",
+     "sizeMB": 120
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 2444
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 40656
+    }
+   ],
+   "ms": 40656,
+   "text": "您好 {{firstName}}欢迎来到 Acme Dental参观 https://acme-dental.example 请您今天安排订单。",
+   "engine": "m2m100",
+   "strategy": "pieces",
+   "warnings": [
+    "Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.",
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Welcome to Acmeula to s://agrame-ensal.exaoul. Please arrange your order today."
+  },
+  {
+   "line": "price",
+   "source": "Hi Sarah, thanks for choosing Acme Dental. Your cleaning is only $49.99 this month.",
+   "to": "zh",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hi <2>, thanks for choosing <1>.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "您好,谢谢您选择“1”。",
+      "您的清洁仅为本月49.99美元。"
+     ]
+    },
+    {
+     "in": [
+      "Hi [2], thanks for choosing [1].",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "谢谢你,谢谢你,谢谢你,谢谢你,谢谢你,谢谢你,谢谢你,谢谢你,谢谢你,谢谢你",
+      "您的清洁仅为本月49.99美元。"
+     ]
+    },
+    {
+     "in": [
+      "Hi Sarah, thanks for choosing Acme Dental.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "谢谢你,谢谢你选择了Ace Dental。",
+      "您的清洁仅为本月49.99美元。"
+     ]
+    },
+    {
+     "in": [
+      "Hi Qelmira, thanks for choosing Zorvax.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "谢谢你,谢谢你选择Zorvax。",
+      "您的清洁仅为本月49.99美元。"
+     ]
+    },
+    {
+     "in": [
+      "Hi",
+      ", thanks for choosing",
+      ". Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "您好",
+      "谢谢你选择",
+      "您的清洁仅为本月49.99美元。"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    },
+    {
+     "id": "opus-mt",
+     "availability": "downloadable",
+     "sizeMB": 120
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 2663
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 37680
+    }
+   ],
+   "ms": 37680,
+   "text": "您好 Sarah谢谢你选择 Acme Dental您的清洁仅为本月49.99美元。",
+   "engine": "m2m100",
+   "strategy": "pieces",
+   "warnings": [
+    "Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.",
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Thank you for choosing Acme 47. Your cleaning is only $49.99 this month."
+  },
+  {
+   "line": "confirm",
+   "source": "Hello {{firstName}}, we saved a table for you at {{company}}. Reply to this video to confirm.",
+   "to": "zh",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello <1>, we saved a table for you at <2>.",
+      "Reply to this video to confirm."
+     ],
+     "out": [
+      "您好 <1>,我们为您保存了一张桌子在 <2>。",
+      "回复此视频以确认。"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    },
+    {
+     "id": "opus-mt",
+     "availability": "downloadable",
+     "sizeMB": 120
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 4448
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 6702
+    }
+   ],
+   "ms": 6702,
+   "text": "您好 {{firstName}},我们为您保存了一张桌子在 {{company}}。 回复此视频以确认。",
+   "engine": "m2m100",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Hello {lName}, we have a table for you at { }. Reply to this video to confirm."
+  },
+  {
+   "line": "welcome",
+   "source": "Hello {{firstName}}, welcome to Acme Dental. Visit https://acme-dental.example to book. Schedule your appointment today.",
+   "to": "ja",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello Zorvax, welcome to Qelmira.",
+      "Visit Vandrex to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "こんにちはZorvax、Qelmiraへようこそ。",
+      "ヴァンデルクスに本を書く",
+      "今日、ご予約を予定しています。"
+     ]
+    },
+    {
+     "in": [
+      "Hello {{firstName}}, welcome to Acme Dental.",
+      "Visit https://acme-dental.",
+      "example to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "こんにちは、歯科のアカメへようこそ。",
+      "こちらは https://acme-dental を参照してください。",
+      "例えば本書。",
+      "今日、ご予約を予定しています。"
+     ]
+    },
+    {
+     "in": [
+      "Hello <1>, welcome to <2>.",
+      "Visit <3> to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "こんにちは <1> へようこそ <2>",
+      "図書館を訪問する3>",
+      "今日、ご予約を予定しています。"
+     ]
+    },
+    {
+     "in": [
+      "Hello [1], welcome to [2].",
+      "Visit [3] to book.",
+      "Schedule your appointment today."
+     ],
+     "out": [
+      "こんにちは(二) こんにちは(二)",
+      "参照(3) 書く",
+      "今日、ご予約を予定しています。"
+     ]
+    },
+    {
+     "in": [
+      "Hello",
+      ", welcome to",
+      ". Visit",
+      "to book. Schedule your appointment today."
+     ],
+     "out": [
+      "こんにちは",
+      "ようこそ、",
+      "訪問",
+      "予約日:今日の予定を予定します。"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 4085
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 44830
+    }
+   ],
+   "ms": 44830,
+   "text": "こんにちは {{firstName}}ようこそ、 Acme Dental訪問 https://acme-dental.example 予約日:今日の予定を予定します。",
+   "engine": "m2m100",
+   "strategy": "pieces",
+   "warnings": [
+    "Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.",
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Hello, welcome, Amévalal visit https: / /acme-dental.au reservation: plans for today's schedule."
+  },
+  {
+   "line": "price",
+   "source": "Hi Sarah, thanks for choosing Acme Dental. Your cleaning is only $49.99 this month.",
+   "to": "ja",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hi Qelmira, thanks for choosing Zorvax.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "こんにちは、Zorvaxを選択してくださったことに感謝します。",
+      "あなたの清掃は、今月の49.99ドルです。"
+     ]
+    },
+    {
+     "in": [
+      "Hi Sarah, thanks for choosing Acme Dental.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "こんにちは、Sarah、ACMDentalを選択してくださったことに感謝します。",
+      "あなたの清掃は、今月の49.99ドルです。"
+     ]
+    },
+    {
+     "in": [
+      "Hi <2>, thanks for choosing <1>.",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "こんにちは <2> 選択してくださった方、ありがとうございます。",
+      "あなたの清掃は、今月の49.99ドルです。"
+     ]
+    },
+    {
+     "in": [
+      "Hi [2], thanks for choosing [1].",
+      "Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "こんにちは(笑) 感謝(笑)",
+      "あなたの清掃は、今月の49.99ドルです。"
+     ]
+    },
+    {
+     "in": [
+      "Hi",
+      ", thanks for choosing",
+      ". Your cleaning is only $49.99 this month."
+     ],
+     "out": [
+      "こんにちは",
+      "選び方ありがとうございます。",
+      "あなたの清掃は、この月の49.99ドルだけです。"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 4457
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 39391
+    }
+   ],
+   "ms": 39391,
+   "text": "こんにちは Sarah選び方ありがとうございます。 Acme Dentalあなたの清掃は、この月の49.99ドルだけです。",
+   "engine": "m2m100",
+   "strategy": "pieces",
+   "warnings": [
+    "Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.",
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Hello, thank you for your choice of the http."
+  },
+  {
+   "line": "confirm",
+   "source": "Hello {{firstName}}, we saved a table for you at {{company}}. Reply to this video to confirm.",
+   "to": "ja",
+   "ok": true,
+   "trace": [
+    {
+     "in": [
+      "Hello Zorvax, we saved a table for you at Qelmira.",
+      "Reply to this video to confirm."
+     ],
+     "out": [
+      "こんにちはZorvax、私たちはあなたのためにQelmiraでテーブルを保存しました。",
+      "この動画に返信して確認します。"
+     ]
+    }
+   ],
+   "ranked": [
+    {
+     "id": "m2m100",
+     "availability": "ready",
+     "sizeMB": 0
+    }
+   ],
+   "asked": [],
+   "stages": [
+    {
+     "stage": "translating",
+     "provider": "m2m100",
+     "progress": 1,
+     "t": 5458
+    },
+    {
+     "stage": "complete",
+     "provider": "m2m100",
+     "t": 7759
+    }
+   ],
+   "ms": 7759,
+   "text": "こんにちは{{firstName}}、私たちはあなたのために{{company}}でテーブルを保存しました。 この動画に返信して確認します。",
+   "engine": "m2m100",
+   "strategy": "sentences",
+   "warnings": [
+    "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+   ],
+   "backTranslation": "Hello, we saved the table for you at the end of the day. I'll reply to this video and check it out."
+  }
+ ]
+}

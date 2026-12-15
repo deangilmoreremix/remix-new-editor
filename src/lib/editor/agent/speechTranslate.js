@@ -3,7 +3,7 @@
  * terms are swapped for placeholders before translation and put back after; if any is lost or duplicated the result is rejected
  * rather than spoken with a corrupted name.
  */
-import { protect, restore, splitSegments } from '../../../features/personalization/shared/personalization/localAI/speech/protectedTokens';
+import { protect, restore, splitSegments, lostAmounts } from '../../../features/personalization/shared/personalization/localAI/speech/protectedTokens';
 import { splitSentences, normalizeQuotes } from '../../../features/personalization/shared/personalization/localAI/translation/LocalTranslationEngine';
 import { checkTranslation, tidyPunctuation, pairNote } from '../../../features/personalization/shared/personalization/localAI/translation/quality';
 import { rankProviders, opusAttribution } from '../../../features/personalization/shared/personalization/localAI/translation/TranslationProviderRegistry';
@@ -12,6 +12,10 @@ import { TRANSLATION_PROVIDERS } from '../../../features/personalization/shared/
 const CONSENT_PREFIX = 'remix.smartSpeech.translateOk:';
 
 
+/** What the model may use on this device: 40% of the memory the browser reports (it rounds down and caps at 8 GB); no limit when it does not report. */
+export const deviceMemoryBudgetMB = (nav = globalThis.navigator) => (nav?.deviceMemory ? Math.round(nav.deviceMemory * 1024 * 0.4) : undefined);
+const NON_LATIN_TARGETS = new Set(['ar', 'zh', 'ja', 'ko', 'hi', 'th', 'he', 'fa', 'ru', 'uk', 'el']);
+const withoutSpans = (text, spans) => spans.reduce((t, sp) => t.split(sp).join(' '), text);
 const hasLetters = (t) => /[\p{L}\p{N}]/u.test(t);
 
 /**
@@ -25,14 +29,20 @@ async function runStrategies(provider, src, from, to, { terms, signal, onStatus 
     const sentences = splitSentences(normalizeQuotes(p.text));
     const out = await provider.translate(sentences, from, to, { signal, onStatus });
     if (out.length !== sentences.length || out.some((t) => !String(t ?? '').trim())) return { ok: false, problems: ['A sentence came back empty.'] };
-    const joined = out.map((t) => String(t).trim()).join(' ');
-    const q = checkTranslation(src, joined, to, []);
+    // a run of full stops at the end (。。。) is where the model ran on after the sentence; only that is cleaned before the checks
+    const joined = out.map((t) => String(t).trim()).join(' ').replace(/([。！？])\1+/g, '$1');
+    // protected words are carried through unchanged, so they count on neither side of the length checks
+    // in 'literal' style the protected words sit in the output as they are, so they are taken out of it before the script checks, as in the pieces path
+    const q = checkTranslation(withoutSpans(src, p.map.map((m) => m.original)), joined, to, style === 'literal' ? p.map.map((m) => m.original) : []);
     if (!q.ok) return { ok: false, problems: q.problems };
     const r = restore(joined, p);
     return r.ok ? { ok: true, text: tidyPunctuation(r.text) } : { ok: false, problems: r.problems };
   };
   const tried = [];
-  for (const style of ['brackets', 'zqx', 'names']) {
+  // Measured: small models drop or garble [[n]] and ZQX ids when the target is Arabic, Chinese or Japanese, but copy <n> and [n] through.
+  // The Latin-script pairs verified earlier keep their order.
+  const styles = to === 'ja' ? ['names', 'literal', 'angle', 'square'] : NON_LATIN_TARGETS.has(to) ? ['angle', 'square', 'literal', 'names'] : ['brackets', 'zqx', 'names'];
+  for (const style of styles) {
     const r = await wholeSentences(style);
     if (r.ok) return { text: r.text, strategy: 'sentences', warnings: [] };
     tried.push(...r.problems);
@@ -51,8 +61,10 @@ async function runStrategies(provider, src, from, to, { terms, signal, onStatus 
     return `${lead}${String(out[k] ?? '').trim()}${trail}`;
   }).join('');
   const spans = segs.filter((sg) => sg.kind === 'span').map((sg) => sg.value);
-  const q = checkTranslation(src, text, to, spans);
+  const q = checkTranslation(withoutSpans(src, spans), text, to, spans);
   if (!q.ok) throw new Error(`The translation was rejected so nothing is spoken wrongly: ${q.problems.join(' ')} Edit the line or pick another language.`);
+  const lostAmt = lostAmounts(text, p);
+  if (lostAmt.length) throw new Error(`The translation was rejected so nothing is spoken wrongly: ${lostAmt.join(' ')} Edit the line or try again.`);
   if (!spans.every((sp) => text.includes(sp))) throw new Error('The translation was rejected so nothing is spoken wrongly: a protected word was lost. Edit the line or try again.');
   return { text: tidyPunctuation(text), strategy: 'pieces', warnings: ['Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it.'] };
 }
@@ -69,7 +81,7 @@ async function runStrategies(provider, src, from, to, { terms, signal, onStatus 
 export async function translateLine({ text, from, to, terms = [], signal, confirmDownload, storage = globalThis.localStorage, providers = TRANSLATION_PROVIDERS, onStatus, maxMemoryMB, disabled }) {
   const src = String(text || '');
   if (!src.trim() || from === to) return { text: src, engine: 'none' };
-  const ranked = await rankProviders({ providers, from, to, maxMemoryMB, disabled });
+  const ranked = await rankProviders({ providers, from, to, maxMemoryMB: maxMemoryMB ?? deviceMemoryBudgetMB(), disabled });
   if (!ranked.length) throw new Error(`No free translator on this device can do ${from} to ${to}. Try another language or a device with more memory.`);
   let lastError = null;
   for (const { provider, availability, sizeMB } of ranked) {

@@ -1,0 +1,14 @@
+{
+ "when": "2026-12-15T20:10:05.734Z",
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "hasTranslator": "function",
+ "hasDetector": "function",
+ "create": {
+  "en-es": "timeout after 20000 ms",
+  "en-ar": "error: NotAllowedError: Requires a user gesture when availability is \"downloading\" or \"downloadable\"."
+ },
+ "detect": {
+  "availability": "unavailable",
+  "create": "error: NotSupportedError: Model not available"
+ }
+}

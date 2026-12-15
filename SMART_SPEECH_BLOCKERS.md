@@ -8,21 +8,24 @@
 - **Supertonic licence:** OpenRAIL-M has use restrictions; the owner must confirm they are acceptable.
 - **soundtouchjs is LGPL-2.1:** needs a licence decision before bundling.
 
-## Translation: ar, zh, ja (real run, 2026-12)
-- **en→ar (OPUS-MT, 120 MB):** output was garbled (doubled words, stray punctuation). Not usable; the quality check now rejects it.
-- **en→zh (OPUS-MT):** repeats one word until the length cap; rejected.
-- **en→ja (M2M100, 480 MB, ~190 s):** mixed-language Latin/French fragments; rejected. There is no `Xenova/opus-mt-en-ja`.
-- Cause: small quantised models do not cope with the placeholders / fragment fallback for these targets. Not fixed. A larger model (NLLB), the browser Translator API, or a worker are the next things to try. Until then these pairs show an error, never bad text.
-- Evidence: `docs/evidence/smart-speech/translate-real-run.txt`. Pairs verified by a real run: en→es, en→fr, en→de only.
-
-## Translation to ar / zh / ja: what was tried (2026-12-13)
-Plain whole-sentence text translates well with OPUS-MT en-ar and en-zh ("مرحباً ... عيادة الأسنان", "嗨,莎拉,欢迎来到我们的牙科诊所"). The failures come from protecting names, tokens and links:
-- bracket and ZQX placeholders are mangled; made-up proper-name stand-ins (new "names" style) are transliterated into Arabic or Chinese characters, so they cannot be put back;
-- the models repeat themselves ("我叫…") on short fragments, which is what the around-the-names fallback sends;
-- M2M100 (480 MB) gives mixed-language output on the same inputs;
-- NLLB-200 600M q8 (about 900 MB) translates the first segment correctly and keeps the names ("您好,Zorvax,欢迎来到Qelmira.") but then does not stop and appends other-language text. Cutting at the first " - " would give usable text; not built, because 900 MB is a heavy download for a fix not yet checked on more lines.
-Result: for these three the checker rejects the output and nothing wrong is spoken. Piper has ar and zh voices, so a person can type the line in that language.
-Next, in order: NLLB with the cut and a protected-span re-insertion by alignment; the browser Translator API where a browser has it; an optional worker with a larger model.
+## Translation to ar / zh / ja (2026-12-15): what works and what does not
+Evidence: `docs/evidence/smart-speech/translation/` (README.txt explains how to read it). Real runs in headless Chromium through the same `translateLine`, registry, worker and quality check the Smart Speech Translate button uses.
+**Works (passes the unchanged quality check; tokens, brand, URL, name and price kept):** en to ar, zh and ja, 3 test lines each, with M2M100 (480 MB) chosen automatically for these targets. Read by the person who wrote this note, not by a native speaker; every ar/zh/ja result still carries "this pair has not been read by a person".
+- **ar:** all three lines read well, one odd phrase. **zh:** readable, stiff on two lines. **ja:** one line good; two lines use the "pieces" fallback (names and links kept, the words between translated separately) and read poorly.
+What was wrong and is fixed:
+- M2M100 had no length limit tied to the sentence and was run in padded batches: it ran on and appended French after Japanese. Now one sentence per call with a token cap (`ml.worker.js`).
+- `[[n]]` / `ZQXnZQX` placeholders are dropped or garbled by the small models for these targets; `<n>`, `[n]` and the word itself ("literal") are tried first for ar/zh/ja, and Japanese tries stand-in names first (M2M100 copies them).
+- The length check compared the Latin source (including the URL and token text) with CJK output, so a correct short Chinese line was rejected as "most of the sentence is missing". The source now has the protected words taken out, as the output already did. The thresholds are unchanged and the garbage tests still fail.
+- `splitSegments` assumed placeholders sat in the order they were numbered; with two protected words in the "pieces" fallback this left `ZQX2ZQX` in the output. Fixed and tested.
+- Prices stay in the sentence and the number must come back unchanged (a stand-in for a price was transliterated like a name).
+Still not good:
+- **OPUS-MT en-ar / en-zh (q8, 120 MB)** pass the check but read worse than M2M100 ("Reply to this video to confirm" became "the to video to confirmation" in Arabic with q8; the fp32 file of the same model read correctly but is 440 MB and still worse than M2M100 on the Arabic welcome line, so it was not added). They stay as the cheaper choice and as the fallback when the device reports too little memory.
+- **en to ja has no usable OPUS-MT model:** `Xenova/opus-mt-en-jap` is trained on Bible text and returns unrelated sentences (`opus-en-jap-node.txt`). `opus-mt-en-ja` does not exist on the hub.
+- **NLLB-200 (better ja) is CC-BY-NC-4.0:** non-commercial, so not usable here.
+- **Memory:** M2M100 puts the browser tab at about 2.8 GB (measured). In this shared sandbox the tab was killed by the out-of-memory killer several times while other work ran; the app leaves M2M100 out when the browser reports less than 8 GB (`navigator.deviceMemory`, 40% budget; it reports no more than 8, and nothing in Firefox or Safari, where there is no limit); the small model is then used for ar/zh and ja has no provider. A worker-side fix (a smaller or sharded model) is not done.
+- **The quality check cannot judge meaning.** The Arabic OPUS line above passes it. Only a native speaker can say a line is right; none of these pairs has been read by one.
+- The dubbing flow still does not offer ar/zh/ja: it switches M2M100 off and was not run with these languages.
+- **Chrome built-in Translator / LanguageDetector:** the APIs exist in this Chromium (v158) but `availability()` is `downloadable` for every pair, `create()` hung for 20 s with no download event (the language pack host is not reachable from here), and the detector is `unavailable`. The provider code only uses a pair that is already `available`, so no real browser translation was seen. Unverified.
 
 ## Audio loudness and mix (2026-12-13)
 - **Pitch-preserving speed for narration: not built.** `soundtouchjs` is LGPL-2.1 (licence decision pending, above). Remotion's web renderer ships its own `toneFrequency` pitch shifter that could be paired with `playbackRate`; it was not evaluated for quality or licence terms here.

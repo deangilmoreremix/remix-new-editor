@@ -19,7 +19,7 @@ export const LANGUAGE_NAMES: Record<string, string> = {
 }
 export const languageName = (code: string): string => LANGUAGE_NAMES[code] ?? code
 
-/** Target languages whose machine translation was run in this project and REJECTED by the quality checks; never offered. */
+/** Target languages not offered in the dubbing flow: its small translator was rejected or only barely passed there, and the larger one that works in Smart Speech was not run for dubbing. */
 export const REJECTED_TARGETS: ReadonlySet<string> = new Set(['ar', 'zh', 'ja'])
 
 const speaks = (lang: string): boolean => (MULTI_LANGUAGES as string[][]).some(([c]) => c === lang) || (PIPER_LANGUAGES as string[][]).some(([c]) => c === lang)
@@ -37,7 +37,7 @@ export interface PairStatus {
 export function dubPairStatus(from: string, to: string): PairStatus {
   if (!from) return { supported: false, verified: false, reason: 'The language of the video is not known yet.' }
   if (from === to) return { supported: false, verified: false, reason: `The video is already in ${languageName(to)}.` }
-  if (REJECTED_TARGETS.has(to)) return { supported: false, verified: false, reason: `${languageName(from)} to ${languageName(to)} is not offered: the free translator's ${languageName(to)} output failed this project's quality checks (wrong script or garbled text). It is not claimed to work.` }
+  if (REJECTED_TARGETS.has(to)) return { supported: false, verified: false, reason: `${languageName(from)} to ${languageName(to)} is not offered in dubbing yet: the small translator this flow uses gave ${languageName(to)} output that failed or only barely passed this project's quality checks. The Smart Speech window's Translate button can translate a line into ${languageName(to)} with a larger free model; dubbing with it has not been run.` }
   if (!OPUS_PAIRS.has(`${from}-${to}`)) return { supported: false, verified: false, reason: `No free on-device translator in this app covers ${languageName(from)} to ${languageName(to)}.` }
   if (!speaks(to)) return { supported: false, verified: false, reason: `No free local voice speaks ${languageName(to)}.` }
   const verified = READ_PAIRS.has(`${from}-${to}`)

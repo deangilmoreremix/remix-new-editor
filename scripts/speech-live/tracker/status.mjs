@@ -100,16 +100,17 @@ for (const l of ['1080p', '16:9', 'H.264', 'AAC', 'MP4']) set('REN', l, IV, { ev
 set('REN', 'Output verification by reading the file back', CN, { src: 'localAI/qa/probeExport.ts, webExport.ts', rem: 'Added; not yet run against a real export.' });
 
 // Translation
-set('TRN', 'Browser Translator API', CN, { src: 'translation/providers.ts', rem: 'Not available in the sandbox browser; unit-tested with a fake.' });
-set('TRN', 'Browser Language Detector API', CN, { src: 'agent/speechTranslate.js', rem: 'Not available in the sandbox browser.' });
+set('TRN', 'Browser Translator API', CN, { src: 'translation/providers.ts', ev: 'docs/evidence/smart-speech/translation/chrome-builtin-probe.json: the API exists in headless Chromium 158, availability is "downloadable" for every pair, create() got no download in 20 s', rem: 'No real browser translation seen: the language pack could not be downloaded here. Only a pair already "available" is used; unit-tested with a fake.' });
+set('TRN', 'Browser Language Detector API', CN, { src: 'agent/speechTranslate.js', ev: 'chrome-builtin-probe.json: LanguageDetector exists, availability "unavailable", create() NotSupportedError', rem: 'Present but the model is not available in the sandbox browser; detection path unit-tested only.' });
+const AZJ = 'docs/evidence/smart-speech/translation/auto-select-ar-zh-ja.json: 9 real runs in headless Chromium (3 lines x ar, zh, ja), M2M100 auto-selected, 480 MB download asked and real stages recorded, quality check unchanged and passed';
 const TREV = 'docs/evidence/smart-speech/translate-real-run.txt: real OPUS-MT (120 MB, downloaded, WASM) in Chromium for en->es/fr/de; text read and tokens, brand and URL intact';
-set('TRN', 'TranslationProviderRegistry with automatic selection', IV, { src: 'translation/TranslationProviderRegistry.ts, providers.ts, speechTranslate.js', ui: 'Translate this line', tests: 'speech-translate.test.js', ev: TREV, rem: 'Browser Translator API path still unverified (not in sandbox).' });
+set('TRN', 'TranslationProviderRegistry with automatic selection', IV, { src: 'translation/TranslationProviderRegistry.ts, providers.ts, speechTranslate.js', ui: 'Translate this line', tests: 'speech-translate.test.js', ev: TREV, rem: 'Browser Translator API path still unverified (no language pack here). Auto-selection by availability, measured quality for the pair, size and device memory is unit-tested; the real runs chose OPUS-MT for es/fr/de and M2M100 for ar/zh/ja.' });
 for (const l of ['Protected brand names', 'Protected URLs', 'Protected personalization tokens', 'Cancellation', 'Duplicate download prevention', 'Target language selection', 'Source language selection', 'Editable translations'])
-  set('TRN', l, IV, { src: 'speechTranslate.js, protectedTokens.ts', ui: 'Translate this line', tests: 'speech-translate.test.js, translationQuality.test.ts', ev: TREV, rem: 'Verified for en->es/fr/de only. ar, zh, ja failed quality (see BLOCKERS).' });
-set('TRN', 'Protected prices and offers', CN, { src: 'protectedTokens.ts', ui: 'Translate this line', rem: 'Price/offer spans are protected in unit tests; no real-run line contained a price.' });
+  set('TRN', l, IV, { src: 'speechTranslate.js, protectedTokens.ts', ui: 'Translate this line', tests: 'speech-translate.test.js, translationQuality.test.ts', ev: TREV + '; ' + AZJ, rem: 'Verified for en->es/fr/de, and for en->ar/zh/ja on 3 test lines (tokens, brand, URL, name kept). Fluency of ar/zh/ja read by the author only, not a native speaker (see BLOCKERS).' });
+set('TRN', 'Protected prices and offers', IV, { src: 'protectedTokens.ts (amounts stay in the sentence, number must return unchanged)', ui: 'Translate this line', tests: 'speech-translate-nonlatin.test.js', ev: AZJ + ' ("$49.99" came back as 49.99 in ar, zh and ja)', rem: 'Prices only. Offers like "15% off" are translated as ordinary text, not protected.' });
 set('TRN', 'Real download progress and speed', IV, { src: 'TranslationProviderRegistry.ts statusFromProgress', ui: 'status line under Translate', ev: TREV + ' (stages not-downloaded, ask, initializing, downloading, translating, complete came from the worker)' });
-set('TRN', 'Model state: not downloaded / downloading / ready / translating / complete / failed / cancelled', CN, { src: 'TranslationProviderRegistry.ts', ui: 'status line under Translate', rem: 'complete path seen in a real run; failed/cancelled only unit-tested.' });
-set('TRN', 'Translation quality warnings', IV, { src: 'translation/quality.ts', ui: 'note under Translate', tests: 'translationQuality.test.ts', ev: 'Rejected real zh and ja garbage in docs/evidence/smart-speech/translate-real-run.txt', rem: 'Arabic garbage was only caught after a later rule was added; not re-run in a browser yet.' });
+set('TRN', 'Model state: not downloaded / downloading / ready / translating / complete / failed / cancelled', CN, { src: 'TranslationProviderRegistry.ts', ui: 'status line under Translate', ev: AZJ, rem: 'not-downloaded, initializing, downloading, translating, complete seen in real runs; failed/cancelled only unit-tested; the "ready" state is only reported by availability, not as an event.' });
+set('TRN', 'Translation quality warnings', IV, { src: 'translation/quality.ts', ui: 'note under Translate', tests: 'translationQuality.test.ts', ev: 'Rejected real zh and ja garbage in docs/evidence/smart-speech/translate-real-run.txt; thresholds unchanged since; garbage cases still fail in speech-translate-nonlatin.test.js', rem: 'The check catches garbage, not wrong meaning: a passing Arabic OPUS line was nonsense (see BLOCKERS).' });
 
 // Security
 set('SEC', 'No paid call in the free path', IV, { ev: 'docs/evidence/smart-speech/mp4-external-requests.json: only huggingface.co hosts and a Remotion ping' });
@@ -188,7 +189,7 @@ set('ENG', 'Piper: speed controls', CN, { src: 'ml/vendor/piper/vits-web.js (len
 set('ENG', 'Piper: personalized speech', CN, { src: 'agent/smartSpeech.js', rem: 'Same token path as other voices; not run with Piper.' });
 set('ENG', 'Piper: previews', CN, { src: 'smartSpeechModal.js preview', ui: 'Preview button', ev: PEV, rem: 'Preview exercised with Arabic.' });
 set('ENG', 'Piper: regional accents', CN, { src: 'agent/piperVoices.js', rem: 'Locales (en-GB, es-MX, pt-BR...) are listed in voice labels; not offered as a separate accent filter.' });
-set('LANG', 'Arabic', CN, { src: 'Piper ar_JO voices', ev: PEV, rem: 'Speech generated and an MP4 exported (Whisper 0.86). Translation en->ar fails quality; captions/RTL not verified in an export.' });
+set('LANG', 'Arabic', CN, { src: 'Piper ar_JO voices', ev: PEV, rem: 'Speech generated and an MP4 exported (Whisper 0.86). Translation en->ar passes the checks with M2M100 (real Chromium run); not read by a native speaker; captions/RTL not verified in an export.' });
 
 // Sherpa-ONNX (WebAssembly): speech detection and recognition. TTS, streaming, speaker id, diarization, punctuation, tagging, separation: not started (see SMART_SPEECH_BLOCKERS.md)
 const SH = 'src/lib/editor/ml/sherpa.worker.js, agent/sherpaSpeech.js, agent/sherpaModels.js, public/vendor/sherpa';
@@ -236,7 +237,7 @@ const DUBSRC = 'localAI/dubbing/*, guided/DubLocalPanel.tsx';
 for (const [l, o] of Object.entries({
   'Detect source language': { rem: 'Guessed from the transcript words (en detected in the real run); no acoustic language ID, the person can pick it.' },
   'Extract original audio': {}, 'Transcribe original narration': {}, 'Detect speech segments': {}, 'Detect silence': {},
-  'Translate narration': { rem: 'es and fr real; other offered pairs carry the unread-pair warning; ar, zh, ja not offered.' },
+  'Translate narration': { rem: 'es and fr real; other offered pairs carry the unread-pair warning; ar, zh, ja are still not offered in dubbing (they translate in the Smart Speech window; dubbing with them was not run).' },
   'Generate dubbed speech': {}, 'Align translated speech': { rem: 'Dub start is placed on the speech onset measured from the audio.' },
   'Adjust duration': { rem: 'Trim, speed up to 1.25x, use the gap after the line; overflow is flagged, never cut.' },
   'Preserve background audio': { rem: 'Only OUTSIDE the speech windows. Without source separation, music inside a window is muted or lowered with the voice.' },

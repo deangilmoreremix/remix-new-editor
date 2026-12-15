@@ -22,6 +22,11 @@ export interface TranslationProvider {
   memoryMB: number
   availability: (from: string, to: string) => Promise<Availability>
   translate: (texts: string[], from: string, to: string, run: TranslateRun) => Promise<string[]>
+  /**
+   * How good this provider's output was measured to be for the pair, higher is better (default 1). Used to choose between providers that both
+   * need a download; one that is already on the device always wins over one that is not.
+   */
+  quality?: (from: string, to: string) => number
 }
 
 /** Pairs with a published OPUS-MT ONNX checkpoint (Xenova/opus-mt-<from>-<to>), each checked to exist on the model hub. */
@@ -65,8 +70,8 @@ function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
 export interface Candidate { provider: TranslationProvider; availability: Availability; sizeMB: number }
 
 /**
- * Providers that can do this pair, best first: ready now beats a download, then the smaller download, then the one that needs
- * less memory. Browser-native comes first when it is ready.
+ * Providers that can do this pair, best first: ready now beats a download, then the better measured output, then the smaller download,
+ * then the one that needs less memory. Browser-native comes first when it is ready.
  */
 export async function rankProviders({ providers, from, to, maxMemoryMB, disabled = [], availabilityTimeoutMs = 2000 }: SelectOptions): Promise<Candidate[]> {
   const out: Candidate[] = []
@@ -80,7 +85,8 @@ export async function rankProviders({ providers, from, to, maxMemoryMB, disabled
     out.push({ provider, availability, sizeMB: availability === 'ready' ? 0 : provider.sizeMB(from, to) })
   }
   const rank = (c: Candidate) => (c.availability === 'ready' ? 0 : 1)
-  return out.sort((a, b) => rank(a) - rank(b) || a.sizeMB - b.sizeMB || a.provider.memoryMB - b.provider.memoryMB)
+  const q = (c: Candidate) => c.provider.quality?.(from, to) ?? 1
+  return out.sort((a, b) => rank(a) - rank(b) || q(b) - q(a) || a.sizeMB - b.sizeMB || a.provider.memoryMB - b.provider.memoryMB)
 }
 
 /** Turns the worker's real download progress into status events, with a measured speed (no simulated progress). */

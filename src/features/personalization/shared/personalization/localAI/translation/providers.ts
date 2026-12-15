@@ -44,11 +44,16 @@ export const opusProvider: TranslationProvider = {
   },
 }
 
+/** Targets where M2M100 read clearly better than the small OPUS-MT pair in the same real browser runs (docs/evidence/smart-speech/translation/). */
+const M2M_BETTER_TARGETS = new Set(['ar', 'zh', 'ja'])
+
 export const m2mProvider: TranslationProvider = {
   id: 'm2m100',
   label: 'M2M100 (large, many languages)',
+  quality: (_from, to) => (M2M_BETTER_TARGETS.has(to) ? 2 : 1),
   sizeMB: () => M2M100_SIZE_MB,
-  memoryMB: 1500,
+  // measured: the tab held about 2.8 GB with M2M100 loaded (Chromium, WASM)
+  memoryMB: 3000,
   async availability() {
     return (await modelCached('Xenova/m2m100_418M')) ? 'ready' : 'downloadable'
   },

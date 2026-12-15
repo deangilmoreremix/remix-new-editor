@@ -60,6 +60,8 @@ function progressFor(id, key) {
 const modelId = (key) => LOCAL_MODELS[key].id;
 // Bounds for translation: a short line must not run on. (A repetition penalty was tried and corrupted good output: it fights the placeholders, so it is not used.).
 const GEN = { max_new_tokens: 160 };
+/** A line must not run on: about its own length in tokens, plus a little (the same rule for every translation model). */
+const translateTokenCap = (batch) => Math.min(GEN.max_new_tokens, Math.ceil(Math.max(...batch.map((t) => String(t).length)) * 0.9) + 12);
 
 // Models that failed on WebGPU in this session run on WASM from then on.
 const forceWasm = new Set();
@@ -138,7 +140,8 @@ const LOADERS = {
   }),
   translate: () => once('translate', async () => {
     const { progress_callback } = await common('translate');
-    return pipeline('translation', modelId('translate'), { device: 'wasm', dtype: 'q8', progress_callback });
+    // no memory arena or shape pattern: the translation tab was killed for memory (about 3.6 GB) after a few lines without these options
+    return pipeline('translation', modelId('translate'), { device: 'wasm', dtype: 'q8', progress_callback, session_options: { enableCpuMemArena: false, enableMemPattern: false } });
   }),
   depth: () => once('depth', async () => {
     const { device, gpu, half, progress_callback } = await common('depth');
@@ -325,12 +328,11 @@ const TASKS = {
       return pipeline('translation', id, { device: 'wasm', dtype: 'q8', progress_callback });
     });
     const out = [];
-    for (let i = 0; i < texts.length; i += 16) {
-      const batch = texts.slice(i, i + 16);
-      // a short line must not run on: allow about twice its length in tokens, plus a little
-      const res = await tr(batch, { ...GEN, max_new_tokens: Math.min(GEN.max_new_tokens, Math.ceil(Math.max(...batch.map((t) => String(t).length)) * 0.8) + 12) });
+    for (let i = 0; i < texts.length; i += 1) {
+      // one sentence per call, so padding in a batch cannot change a result (see translate below)
+      const res = await tr(texts[i], { ...GEN, max_new_tokens: translateTokenCap([texts[i]]) });
       (Array.isArray(res) ? res : [res]).forEach((r) => out.push(r.translation_text ?? ''));
-      self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + 16) / texts.length) });
+      self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + 1) / texts.length) });
     }
     return { result: out };
   },
@@ -338,12 +340,11 @@ const TASKS = {
   async translate({ texts, src = 'en', tgt }) {
     const tr = await LOADERS.translate();
     const out = [];
-    const batch = 16;
-    for (let i = 0; i < texts.length; i += batch) {
-      const part = texts.slice(i, i + batch);
-      const res = await tr(part, { src_lang: src, tgt_lang: tgt, ...GEN });
+    for (let i = 0; i < texts.length; i += 1) {
+      // one sentence per call, as in translate.pair: a padded batch made M2M100 append text in other languages; the cap keeps a line from running on
+      const res = await tr(texts[i], { src_lang: src, tgt_lang: tgt, ...GEN, max_new_tokens: translateTokenCap([texts[i]]) });
       (Array.isArray(res) ? res : [res]).forEach((r) => out.push(r.translation_text ?? ''));
-      self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + batch) / texts.length) });
+      self.postMessage({ id: currentId, type: 'progress', stage: 'process', progress: Math.min(1, (i + 1) / texts.length) });
     }
     return { result: out };
   },

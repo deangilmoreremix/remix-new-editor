@@ -1,0 +1,12 @@
+Xenova/opus-mt-en-jap (the only English to Japanese OPUS-MT ONNX export on the hub; Xenova/opus-mt-en-ja, onnx-community/opus-mt-en-ja and
+Helsinki-NLP/opus-mt-tc-big-en-ja answer 401/not found). Run in Node with transformers.js 4.3.1 (onnxruntime-node, q8), not in a browser; it is a
+model-quality check, not a verification of the app. 2026-12-15.
+
+in : Hello Sarah, welcome to Acme Dental. Book your visit today.
+out: また サラ を 産 ん で, エルカナテ に 問 う こと を やめ, あなた の 日 を 休 ん で い る.
+in : Hello Sarah, welcome to Acme Dental. Visit https://acme-dental.example to book. Get 15% off, only $49.99.
+out: また サラ を エルンナテ に 帰 ら せ, それ から ケリタ, ボテバ, マスケナ, ハシャン, ギム ・ ハッタ, アン, および ビテ に まで 及 ぶ.
+
+Verdict: unusable (the model was trained on Bible text; the output is unrelated to the input). Not offered.
+Also checked: Xenova/nllb-200-distilled-600M translates ja well (about 900 MB), but its licence is CC-BY-NC-4.0 (non-commercial), so it is not usable in
+this product and was not added.
