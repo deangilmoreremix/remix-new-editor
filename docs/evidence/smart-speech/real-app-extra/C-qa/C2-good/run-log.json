@@ -1,0 +1,231 @@
+[
+  {
+    "t": "2026-12-15T21:55:20.926Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T21:55:22.150Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:55:23.147Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:55:25.148Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:55:26.763Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-15T21:55:26.856Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-15T21:55:26.897Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T21:55:26.906Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T21:55:28.787Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:55:29.149Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:55:31.369Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:55:33.085Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-15T21:55:33.102Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:55:39.204Z",
+    "k": "generated",
+    "v": {
+      "provider": "piper",
+      "seconds": 6.271
+    }
+  },
+  {
+    "t": "2026-12-15T21:55:39.432Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), a speech recogniser of about 80 MB is downloaded once "
+  },
+  {
+    "t": "2026-12-15T21:55:39.478Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T21:55:48.892Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-15T21:55:49.309Z",
+    "k": "added to the audio mix"
+  },
+  {
+    "t": "2026-12-15T21:55:52.324Z",
+    "k": "panel (first look)",
+    "v": {
+      "summary": "11 PASSED · 1 TO FIX",
+      "open": [
+        {
+          "id": "qa-images",
+          "status": "fail",
+          "hard": false,
+          "text": "✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS"
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:55:54.088Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:55:55.237Z",
+    "k": "panel (good)",
+    "v": {
+      "summary": "12 PASSED",
+      "open": []
+    }
+  },
+  {
+    "t": "2026-12-15T21:55:55.633Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:55:55.636Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-15T21:55:56.471Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/8cceef61-dccf-42f7-9f3c-dce6ea372416"
+  },
+  {
+    "t": "2026-12-15T21:55:56.795Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/92541f6c-ad6b-4d28-81c1-0eb9019ede8b"
+  },
+  {
+    "t": "2026-12-15T21:55:58.556Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:56:11.004Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/92541f6c-ad6b-4d28-81c1-0eb9019ede8b"
+  },
+  {
+    "t": "2026-12-15T21:56:11.019Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/8cceef61-dccf-42f7-9f3c-dce6ea372416"
+  },
+  {
+    "t": "2026-12-15T21:56:11.390Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T21:56:12.403Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T21:56:12.755Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:56:14.414Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T21:56:15.944Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-15T21:56:15.946Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 576339,
+      "renderSeconds": 0.002
+    }
+  },
+  {
+    "t": "2026-12-15T21:56:15.960Z",
+    "k": "export qa",
+    "v": [
+      {
+        "id": "export-qa-blackFrames",
+        "status": "not-checked",
+        "hard": false,
+        "text": "– No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-15T21:56:16.178Z",
+    "k": "probe",
+    "v": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": "8.000000"
+    }
+  },
+  {
+    "t": "2026-12-15T21:56:16.324Z",
+    "k": "audio level",
+    "v": {
+      "mean": -23.8,
+      "max": -3.9
+    }
+  },
+  {
+    "t": "2026-12-15T21:56:35.012Z",
+    "k": "whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 0.87,
+          "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+          "heard": "Hi Sarah, welcome to Acme Dental. Kedgewell your appointment today."
+        }
+      ]
+    }
+  }
+]

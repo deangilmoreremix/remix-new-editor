@@ -1,0 +1,225 @@
+[
+  {
+    "t": "2026-12-15T21:51:47.890Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T21:51:49.047Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:51:50.042Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:51:52.043Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:51:53.836Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-15T21:51:53.936Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-15T21:51:53.975Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-15T21:51:54.265Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-15T21:51:55.999Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:51:56.043Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-15T21:51:58.601Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:52:01.949Z",
+    "k": "silent voiceover added"
+  },
+  {
+    "t": "2026-12-15T21:52:01.953Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mmpzu7/54a034885f1a2f97c1c2173cb14ec662d213b47e/silent.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-15T21:52:03.883Z",
+    "k": "panel (bad)",
+    "v": {
+      "summary": "3 PASSED · 3 TO FIX",
+      "open": [
+        {
+          "id": "qa-tokens",
+          "status": "fail",
+          "hard": true,
+          "text": "✕ Personalization filled in. Unresolved {{firstName}} in \"businessName\", \"headline\", \"form.businessName\". Fill in these values for the recipient, or replace them with a fallback line. The video cannot be rendered with a "
+        },
+        {
+          "id": "qa-images",
+          "status": "fail",
+          "hard": false,
+          "text": "✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS"
+        },
+        {
+          "id": "qa-silent-audio_mxp8li0e_ooits",
+          "status": "fail",
+          "hard": false,
+          "text": "✕ Voiceover: not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK"
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:52:03.886Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:53:34.142Z",
+    "k": "render blocked",
+    "v": {
+      "blocked": "Not ready: {{firstName}} is still a raw placeholder and would show as typed. Fill it in under Final checks.",
+      "disabled": true
+    }
+  },
+  {
+    "t": "2026-12-15T21:53:36.196Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:53:38.779Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:53:41.964Z",
+    "k": "panel (token fixed)",
+    "v": {
+      "summary": "4 PASSED · 2 TO FIX",
+      "open": [
+        {
+          "id": "qa-images",
+          "status": "fail",
+          "hard": false,
+          "text": "✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS"
+        },
+        {
+          "id": "qa-silent-audio_mxp8li0e_ooits",
+          "status": "fail",
+          "hard": false,
+          "text": "✕ Voiceover: not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK"
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-15T21:53:42.289Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:53:42.293Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-15T21:53:42.799Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ✕ Voiceover: not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-15T21:53:43.072Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-15T21:53:43.495Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/4723cc92-26b8-44cc-9646-6c275ff229d0"
+  },
+  {
+    "t": "2026-12-15T21:53:43.740Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3210/027f7116-096d-4918-9bb3-da8504048f4f"
+  },
+  {
+    "t": "2026-12-15T21:53:45.235Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3210/api/personalization/project"
+  },
+  {
+    "t": "2026-12-15T21:53:52.127Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/027f7116-096d-4918-9bb3-da8504048f4f"
+  },
+  {
+    "t": "2026-12-15T21:53:52.141Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3210/4723cc92-26b8-44cc-9646-6c275ff229d0"
+  },
+  {
+    "t": "2026-12-15T21:53:52.213Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 276955,
+      "renderSeconds": 9.141
+    }
+  },
+  {
+    "t": "2026-12-15T21:53:52.213Z",
+    "k": "pre-render dialog said",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ✕ Voiceover: not silent. The audio is silent (level 0.0000). Replace the file. REMOVE THE TRACK I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-15T21:53:52.328Z",
+    "k": "export qa",
+    "v": [
+      {
+        "id": "export-qa-exportSilent",
+        "status": "fail",
+        "hard": false,
+        "text": "✕ Audio is not silent. The exported audio is silent (level 0.0000). Check the volumes and mute buttons in the audio mix, then render again. OPEN AUDIO MIX"
+      },
+      {
+        "id": "export-qa-blackFrames",
+        "status": "not-checked",
+        "hard": false,
+        "text": "– No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-15T21:53:52.378Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3210/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-15T21:53:52.595Z",
+    "k": "ffmpeg on the exported MP4",
+    "v": {
+      "duration": 8,
+      "codecs": "h264/aac",
+      "mean": -91,
+      "max": -91
+    }
+  }
+]

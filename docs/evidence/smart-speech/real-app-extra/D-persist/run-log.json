@@ -1,0 +1,195 @@
+[
+  {
+    "t": "2026-12-15T22:07:22.616Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T22:07:31.173Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-15T22:07:31.301Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797372451298_vnmmo0hc.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-15T22:07:32.814Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3210/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-15T22:07:36.349Z",
+    "k": "video uploaded"
+  },
+  {
+    "t": "2026-12-15T22:07:36.742Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-15T22:07:36.755Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-15T22:07:51.234Z",
+    "k": "narration added"
+  },
+  {
+    "t": "2026-12-15T22:07:51.246Z",
+    "k": "stored keys",
+    "v": [
+      "elements-library.json (211 chars)",
+      "projects.json (14023 chars)",
+      "projects/e93a2837-f5b9-4470-8ce6-3cb3c7a5454e/project.json (55530 chars)"
+    ]
+  },
+  {
+    "t": "2026-12-15T22:07:51.250Z",
+    "k": "saved tts",
+    "v": {
+      "provider": "piper",
+      "voice": "en_US-lessac-medium",
+      "speed": 1,
+      "language": "en",
+      "text": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+      "fallback": "",
+      "personalized": false,
+      "timing": {
+        "source": "estimated",
+        "confidence": 0.4,
+        "verified": false,
+        "speechStartSec": 0.08,
+        "speechEndSec": 3.855,
+        "words": [
+          {
+            "word": "Hi",
+            "startSec": 0.08,
+            "endSec": 0.257
+          },
+          {
+            "word": "Sarah",
+            "startSec": 0.257,
+            "endSec": 0.611
+          },
+          {
+            "word": "welcome",
+            "startSec": 0.611,
+            "endSec": 1.083
+          },
+          {
+            "word": "to",
+            "startSec": 1.083,
+            "endSec": 1.26
+          },
+          {
+            "word": "Acme",
+            "startSec": 1.26,
+            "endSec": 1.555
+          },
+          {
+            "word": "Dental",
+            "startSec": 1.555,
+            "endSec": 1.968
+          },
+          {
+            "word": "Schedule",
+            "startSec": 1.968,
+            "endSec": 2.498
+          },
+          {
+            "word": "your",
+            "startSec": 2.498,
+            "endSec": 2.793
+          },
+          {
+            "word": "appointment",
+            "startSec": 2.793,
+            "endSec": 3.501
+          },
+          {
+            "word": "today",
+            "startSec": 3.501,
+            "endSec": 3.855
+          }
+        ],
+        "captions": [
+          {
+            "text": "Hi Sarah welcome to Acme Dental Schedule",
+            "startSec": 0.08,
+            "endSec": 2.4984247448979593
+          },
+          {
+            "text": "your appointment today",
+            "startSec": 2.4984247448979593,
+            "endSec": 3.8551020408163263
+          }
+        ],
+        "notes": [
+          "No recogniser was available; timing is estimated."
+        ]
+      }
+    }
+  },
+  {
+    "t": "2026-12-15T22:07:51.257Z",
+    "k": "overlay lane before",
+    "v": "+ Add 🎙 ✔ ✨ 👤"
+  },
+  {
+    "t": "2026-12-15T22:07:51.270Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/piper.worker.js?worker_file&ty"
+  },
+  {
+    "t": "2026-12-15T22:07:52.743Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-15T22:08:03.836Z",
+    "k": "requestfailed",
+    "v": "blob:http://127.0.0.1:3210/88ce6d25-3229-41e3-bc4b-2baaf8f1e651 net::ERR_FILE_NOT_FOUND"
+  },
+  {
+    "t": "2026-12-15T22:08:03.841Z",
+    "k": "requestfailed",
+    "v": "blob:http://127.0.0.1:3210/99eaad89-d421-466e-ab1c-ff0c4aa6b631 net::ERR_FILE_NOT_FOUND"
+  },
+  {
+    "t": "2026-12-15T22:08:03.954Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-15T22:08:08.218Z",
+    "k": "overlay lane after",
+    "v": "+ Add 🎙 ✔ ✨ 👤"
+  },
+  {
+    "t": "2026-12-15T22:08:08.237Z",
+    "k": "blob media decodable after reload",
+    "v": [
+      {
+        "dur": 4.0751020408163265
+      }
+    ]
+  },
+  {
+    "t": "2026-12-15T22:08:08.247Z",
+    "k": "narration file kept in browser media store",
+    "v": {
+      "found": true,
+      "dur": 4.0751020408163265,
+      "size": 179756,
+      "type": "audio/x-wav"
+    }
+  },
+  {
+    "t": "2026-12-15T22:08:08.248Z",
+    "k": "restored narration audio length matches",
+    "v": 1
+  }
+]

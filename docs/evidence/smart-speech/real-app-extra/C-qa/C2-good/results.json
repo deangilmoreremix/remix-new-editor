@@ -1,0 +1,15 @@
+{
+  "good": {
+    "summary": "12 PASSED",
+    "open": []
+  },
+  "exportQa": [
+    {
+      "id": "export-qa-blackFrames",
+      "status": "not-checked",
+      "hard": false,
+      "text": "– No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+    }
+  ],
+  "exportSummary": "CHECKED THE FINISHED VIDEO\n8 PASSED · 1 NOT CHECKED\nRead back from the exported file itself, not from the plan.\n–\nNo black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at.\n8 passed"
+}
