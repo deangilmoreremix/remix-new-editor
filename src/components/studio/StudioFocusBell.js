@@ -5,6 +5,20 @@
 const BELL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
 const SOURCE = 'button[aria-label^="Video alerts"]';
 
+const isRendered = (el) => (typeof el.checkVisibility === 'function' ? el.checkVisibility() : el.getClientRects().length > 0);
+
+/**
+ * Where the notification center should hand keyboard focus back when it closes. The center focuses the button that opened it,
+ * and the click this mirror forwards makes that the top bar's bell, which is hidden in full screen (focus() does nothing on it).
+ * So when the top bar bell is not on screen and this mirror is, return the mirror; otherwise the bell the user pressed.
+ * @param {HTMLElement} opener the button the center was opened from
+ */
+export function focusAnchorFor(opener, doc = document) {
+  const mirror = doc.querySelector('[data-studio-focus-bell]');
+  if (!mirror || !opener || mirror === opener || mirror.hidden) return opener;
+  return !isRendered(opener) && isRendered(mirror) ? mirror : opener;
+}
+
 /** @param {ParentNode} header The app's top bar (it holds the real bell). Returns the mirror button, or null if there is nothing to mirror. */
 export function mountStudioFocusBell(header) {
   if (document.querySelector('[data-studio-focus-bell]')) return null;
