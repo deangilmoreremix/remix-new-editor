@@ -38,7 +38,19 @@ test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whos
   const skip = page.getByRole('button', { name: 'Skip for now' });
   await skip.waitFor({ timeout: 8000 }).then(() => skip.click()).catch(() => {});
   await page.evaluate(() => document.querySelectorAll('div.fixed.inset-0').forEach((e) => { if (/API keys/.test(e.innerText)) e.remove(); })).catch(() => {});
-  await page.locator('.top-nav__tab', { hasText: /^\s*EDIT\s*$/i }).click({ timeout: 120000 });
+  // The editor opens on the Project Manager when there is no project yet: start one, the way a customer does.
+  const editTab = page.locator('.top-nav__tab', { hasText: /^\s*EDIT\s*$/i });
+  const newProject = page.getByRole('button', { name: 'New Project', exact: true });
+  await Promise.race([editTab.waitFor({ timeout: 90000 }), newProject.waitFor({ timeout: 90000 })]).catch(() => {});
+  if (!(await editTab.isVisible().catch(() => false))) {
+    await newProject.click();
+    const nameBox = page.getByRole('textbox').first();
+    if (await nameBox.isVisible({ timeout: 3000 }).catch(() => false)) await nameBox.fill('Smart Speech test');
+    const create = page.getByRole('button', { name: /^(create|start|ok|continue)/i }).first();
+    if (await create.isVisible({ timeout: 3000 }).catch(() => false)) await create.click();
+  }
+  await page.screenshot({ path: path.join(OUT, 'tl-after-new-project.png') });
+  await editTab.click({ timeout: 120000 });
   await page.locator('[data-testid="overlay-lane"]').waitFor({ timeout: 60000 });
   note('editor open');
 
