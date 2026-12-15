@@ -74,3 +74,16 @@ export async function buildTtsTiming({ url, script, language = 'en', signal, dec
     return null;
   }
 }
+
+/**
+ * What was said in an audio or video file, with word times: the same Whisper model as the timing above, downloaded only after the
+ * person agrees (`confirmDownload`). Returns null when they decline. `text` is the plain transcript for editing.
+ * @returns {Promise<{ text: string, words: Array<{word:string,startSec:number,endSec:number}> } | null>}
+ */
+export async function transcribeAudioUrl(url, { language = 'en', signal, confirmDownload } = {}) {
+  const transcribe = await cachedTranscriber(url, signal, confirmDownload);
+  if (!transcribe) return null;
+  const words = await transcribe(null, null, language);
+  const clean = words.map((w) => ({ word: String(w.word).trim(), startSec: Number(w.startSec.toFixed(3)), endSec: Number(w.endSec.toFixed(3)) })).filter((w) => w.word);
+  return { text: clean.map((w) => w.word).join(' ').replace(/\s+([,.!?;:])/g, '$1').trim(), words: clean };
+}

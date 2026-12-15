@@ -5,6 +5,11 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { profileFromClient } from '../registry/variableRegistry'
 import { MAX_AUDIO_TRACKS, type SpeechTrackInfo } from '../preview/audioMix'
 import { planVisualSync, speechCaptionCues } from '../localAI/speech/applySpeech'
+import { narrationForScenes } from '../localAI/analysis/sceneScript'
+import { currentVideoIndex } from '../localAI/analysis/videoIndexBridge'
+import { factsFromProfile } from '../scraplingFacts'
+import { buildPreviewInput } from './buildPreviewInput'
+import { personalizeWordsAvailable, requestWordEditor } from './spokenWordsBridge'
 // The same Smart Speech window the Timeline Editor uses (plain-DOM modal, styled by timeline-addons.css).
 // @ts-ignore -- untyped JS modules
 import { openSmartSpeechModal } from '../../../../../lib/editor/agent/smartSpeechModal.js'
@@ -29,7 +34,10 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * panel and the script generator both use it.
  */
 export function useSpokenLine() {
-  const { clientForm = {}, discoveredProfile = null, addAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = useDemoPersonalize()
+  const demo = useDemoPersonalize()
+  const { clientForm = {}, discoveredProfile = null, discoveredAssets = [], addAudioTrack, previewSettings, previewVideo, updatePreviewComposition, updatePreviewLayer } = demo
+  const demoRef = useRef(demo)
+  demoRef.current = demo
   const [status, setStatus] = useState<string | null>(null)
   const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
@@ -39,7 +47,40 @@ export function useSpokenLine() {
 
   const openSpeech = useCallback((initialText?: string) => {
     setStatus(null)
+    let confirmedSave = false // one question per window, not one per line when several lines are added
+    const typed = () => {
+      const c = demoRef.current.clientForm as { businessName?: string; location?: string; website?: string; phone?: string }
+      return { businessName: c.businessName, location: c.location, website: c.website, phone: c.phone }
+    }
     openSmartSpeechModal({
+      // From the video: the analysis the person is looking at in the Analyze video panel (nothing is analysed by opening this window).
+      ...(currentVideoIndex() ? { sceneLines: () => {
+        const index = currentVideoIndex()
+        const t = typed()
+        return index ? { scenes: narrationForScenes(index, { businessName: t.businessName, location: t.location, phone: t.phone, website: t.website }), source: `the analysed video (${index.scenes.length} scenes)` } : { scenes: [] }
+      } } : {}),
+      // From the website: what the Scrapling profile found, never approved until the person ticks it.
+      ...(demoRef.current.discoveredProfile ? { profileFacts: () => ({ facts: factsFromProfile(demoRef.current.discoveredProfile, demoRef.current.discoveredAssets ?? []), typed: typed() }) } : {}),
+      transcribeSource: () => {
+        try { const input = buildPreviewInput(demoRef.current as never); const url = input?.videoUrl && !input.isImageSource ? input.videoUrl : null; return url ? { url, name: demoRef.current.previewVideo?.title } : { reason: 'Choose a video first.' } } catch { return { reason: 'Choose a video first.' } }
+      },
+      setOriginalVolume: (v: number) => { demoRef.current.updatePreviewComposition({ videoVolume: Math.max(0, Math.min(1, v)) }) },
+      persistAudio: async (blob: Blob) => URL.createObjectURL(blob),
+      addCues: (cues: Array<{ imageUrl: string; alt?: string; kind: string; startSec: number; endSec: number; source?: string }>) => {
+        // The picture goes on the video's own product / service picture layer, at the spoken time. One picture per layer.
+        const fpsNow = live.current.previewSettings.fps > 0 ? live.current.previewSettings.fps : 30
+        const used = new Set<string>()
+        const notes: string[] = []
+        for (const cue of cues) {
+          const layerId = cue.kind === 'service' ? 'serviceImage' : 'productImage'
+          const layer = live.current.previewSettings.layers.find((l) => l.kind === layerId)
+          if (!layer || used.has(layerId)) { notes.push(`“${cue.alt ?? cue.kind}”: this video has one ${cue.kind} picture slot, so only the first ${cue.kind} picture is shown.`); continue }
+          used.add(layerId)
+          live.current.updatePreviewLayer(layer.id, { visible: true, imageUrl: cue.imageUrl, startFrame: Math.round(cue.startSec * fpsNow), endFrame: Math.round(cue.endSec * fpsNow) })
+        }
+        return { note: notes.join(' ') }
+      },
+      ...(personalizeWordsAvailable() ? { personalizeWords: () => { requestWordEditor() } } : {}),
       initialProvider: 'local', // free, in-browser voice first; paid voices are one explicit click away
       ...(initialText ? { initialText } : {}),
       hasKey: (provider: string) => {
@@ -65,14 +106,15 @@ export function useSpokenLine() {
         const url: string = await generateAudio('tts', request)
         return { url, duration: (await probeDuration(url)) || 3 }
       },
-      async add({ url, tts, name, fit }: { url: string; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
+      async add({ url, tts, name, fit, startSec: at }: { url: string; startSec?: number; tts: { variants?: Record<string, { url: string }>; timing?: SpeechTiming; language?: string; fallback?: string; text?: string }; name: string; fit?: { rate: number; extendSec: number; trimStartSec?: number; lengthSec?: number; fits: boolean; steps: string[] } }) {
         // A personalized line was voiced for this business: that variant is the one to add, not the generic fallback.
         const chosen = tts?.variants?.[CURRENT_BUSINESS_ID]?.url ?? url
-        const existing = previewSettings?.audioTracks ?? []
+        const existing = live.current.previewSettings.audioTracks ?? []
         const separate = previewVideo?.audioUrl
         const needsSoundtrackTrack = !!separate && existing.length === 0
         if (existing.length + (needsSoundtrackTrack ? 1 : 0) >= MAX_AUDIO_TRACKS) { setStatus(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`); return }
-        if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) { setStatus('Not added: the speech was kept in this browser only.'); return }
+        if (!confirmedSave && !globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) { setStatus('Not added: the speech was kept in this browser only.'); return }
+        confirmedSave = true
         try {
           // a Recast's own soundtrack lives outside the audio mix and stops playing once any mix track exists, so bring it into the mix first
           if (needsSoundtrackTrack && separate) {
@@ -83,7 +125,7 @@ export function useSpokenLine() {
           const blob = await (await fetch(chosen)).blob()
           const target = live.current.previewSettings
           const fps = target.fps > 0 ? target.fps : 30
-          const startSec = tts?.variants ? 0 : (existing.filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0))
+          const startSec = Number.isFinite(at) ? Math.max(0, at as number) : tts?.variants ? 0 : (existing.filter((t) => t.kind === 'voiceover' && t.length !== undefined).reduce((end, t) => Math.max(end, t.start + (t.length ?? 0)), 0))
           const timing = tts?.variants?.[CURRENT_BUSINESS_ID] ? undefined : tts?.timing // a per-business variant was spoken from other words than the fallback line
           const speech: SpeechTrackInfo | undefined = timing && timing.words?.length
             ? { language: tts.language || 'en', script: String(tts.fallback || tts.text || ''), source: timing.source, verified: !!timing.verified, confidence: timing.confidence, words: timing.words, ...(fit ? { fit: { rate: fit.rate, extendSec: fit.extendSec } } : {}) }

@@ -36,6 +36,8 @@ import {
 } from '../lib/editor/addons/index.js';
 import { TOKEN_DEFS, resolveToken } from './personalize/tokenSchema.js';
 import { openSmartSpeechModal } from '../lib/editor/agent/smartSpeechModal.js';
+import { indexFromTimeline } from '../features/personalization/shared/personalization/localAI/analysis/timelineIndex';
+import { narrationForScenes } from '../features/personalization/shared/personalization/localAI/analysis/sceneScript';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import * as contactStore from '../lib/contactStore.js';
 import { PERSONALIZED_LAYOUTS, assetForImageToken, buildLayoutPlan, imageTokenChoices, imageTokenOf, listTimelineImageAssets } from '../lib/personalization/timelineAssets.js';
@@ -4836,7 +4838,55 @@ export function TimelineEditorPage() {
           const start = Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5));
           const voice = state.tracks.find((t) => t.name === 'Voiceover');
           const next = (voice?.items || []).map((c) => Number(c.start)).filter((s) => Number.isFinite(s) && s > start + 0.05).sort((a, b) => a - b)[0];
-          return next === undefined ? null : { availableSec: next - start, canTrim: false, canExtend: false };
+          return next === undefined ? { startSec: start, videoSec: T } : { availableSec: next - start, canTrim: false, canExtend: false, startSec: start, videoSec: T };
+        },
+        // Scenes for "From the video" / "Scene by scene": each picture or video clip is a scene, and a title that is on screen
+        // while it plays is its on-screen text. Nothing is read from pixels; the script only says what the timeline already shows.
+        sceneLines: () => {
+          const T = state.timelineSeconds || 60;
+          const all = state.tracks.flatMap((t) => (t.items || t.clips || []).map((c) => ({ c, t })));
+          const range = (c) => clipTimeRange(c, T);
+          const scenes = all.filter(({ c, t }) => (c.type === 'video' || c.type === 'image') && t.type !== 'audio').map(({ c }) => ({ ...range(c), id: c.id, name: c.name, type: c.type }))
+            .filter((r) => Number.isFinite(r.start) && r.end > r.start).map((r) => ({ id: r.id, name: r.name, type: r.type, startSec: r.start, endSec: r.end }));
+          const titles = all.filter(({ c }) => c.type === 'text' || c.type === 'overlay-text').map(({ c }) => ({ ...range(c), text: String(c.addon?.text ?? c.heading ?? c.body ?? c.overlayText ?? '').replace(/\{\{[^}]*\}\}/g, '').trim() }))
+            .filter((r) => r.text && r.end > r.start).map((r) => ({ startSec: r.start, endSec: r.end, text: r.text }));
+          const index = indexFromTimeline(scenes, titles, T);
+          if (!index) return { scenes: [], note: 'Add a video or picture to the timeline first; each clip becomes a scene.' };
+          const name = resolveOverlayText('{{businessName}}', getActivePersonalizationProfile());
+          const facts = { businessName: /\{\{/.test(name) ? undefined : name };
+          // the recommendation needs to know about sound, which the timeline cannot tell: say so instead of guessing
+          const lines = narrationForScenes(index, facts).map((n) => ({ ...n, recommendation: { action: 'unknown', reason: 'The timeline does not know whether this clip has speech.' } }));
+          return { scenes: lines, source: 'the clips and titles on your timeline' };
+        },
+        // The sound of the selected (or first) video clip, to transcribe.
+        transcribeSource: () => {
+          const clips = state.tracks.flatMap((t) => (t.items || t.clips || [])).filter((c) => c.type === 'video' && c.src);
+          const c = clips.find((x) => x.id === state.selectedClipId) || clips[0];
+          return c ? { url: c.src, name: c.name } : { reason: 'Add a video to the timeline first (or select the clip to transcribe).' };
+        },
+        setOriginalVolume: (v) => {
+          saveStateSnapshot(state);
+          state.tracks.forEach((t) => (t.items || t.clips || []).forEach((c) => { if (c.type === 'video') c.volume = v; }));
+          scheduleEngineUpdate(); debouncedSave();
+        },
+        persistAudio: async (blob, name) => {
+          const { persistAudio } = await import('../lib/editor/agent/audioGen.js');
+          return persistAudio(URL.createObjectURL(blob), { upload: uploadFileToStorage, name });
+        },
+        // A picture shown while its words are spoken: an Image overlay clip over exactly that time.
+        addCues: (cues) => {
+          const T = state.timelineSeconds || 60;
+          saveStateSnapshot(state);
+          cues.forEach((cue) => {
+            const clip = createAddonClip('overlay-image', { startSec: cue.startSec, timelineSeconds: T });
+            clip.end = Math.min(T, Math.max(cue.startSec + 0.8, cue.endSec));
+            clip.name = `Image: ${String(cue.alt || cue.kind).slice(0, 30)}`;
+            clip.addon = { ...clip.addon, src: cue.imageUrl, title: cue.alt || '', geometry: { left: 60, top: 8, width: 36, height: 46 } };
+            clip.spokenCue = { source: cue.source, kind: cue.kind };
+            insertClipIntoTrack(clip, 'Text');
+          });
+          debouncedSave();
+          return { note: cues.some((c) => c.source === 'estimated') ? 'Picture timing is estimated (the words were not timed by a recognizer).' : '' };
         },
         // Personalization Studio contacts (Personalize window + Find a Business details).
         listContacts: () => listContactProfiles(contactStore),
@@ -4849,9 +4899,9 @@ export function TimelineEditorPage() {
           const url = await persistAudio(remote, { upload: uploadFileToStorage, name: 'speech' });
           return { url, duration: (await probeDuration(url)) || 3 };
         },
-        add({ url, duration, tts, name }) {
+        add({ url, duration, tts, name, startSec }) {
           const T = state.timelineSeconds || 60;
-          const start = Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5));
+          const start = Number.isFinite(startSec) ? Math.max(0, Math.min(startSec, Math.max(0, T - 0.5))) : Math.min((state.playheadPercent / 100) * T, Math.max(0, T - 0.5));
           const len = Math.max(0.5, Number(duration) || 3);
           if (start + len > T) {
             const next = Math.ceil(start + len + 1);

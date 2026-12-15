@@ -1,0 +1,591 @@
+/**
+ * The mode selector and script panel INSIDE the Smart Speech window (smartSpeechModal.js). One window, one set of voice controls: this
+ * module only adds the "what to say" part for each mode, the script tools (history, compare, resolved preview, pronunciation) and the
+ * run loop that voices a list of lines and adds them to the timeline.
+ *
+ * `api` is what the window shares: { d, ui, services, draw, esc, voices, storage, close, setErrors }.
+ */
+import {
+  availableModes, MODES, makeSegment, scenesToSegments, websiteSegments, regenerateSegment, regenerateUnapproved, canRegenerate, needsApproval,
+  parseSpeakerScript, speakersIn, bookendSegments, cueTriggers, factProblem, isVerifiedFact, newSegmentId,
+} from './speechModes.js';
+import {
+  hasToken, resolveScript, resolveVisual, missingTokens, toSpoken, parsePronunciations, splitSentences, createHistory, pushVersion, versionById, diffWords,
+  tokenSuggestions, applyTokenSuggestion, assertNoTokens, sanitizeUntrusted,
+} from './speechScript.js';
+import { speechRequest, ttsMeta, limitsFor, PROVIDER_SETTINGS } from './smartSpeech.js';
+import { buildTtsTiming, transcribeAudioUrl } from './speechTiming.js';
+import { planSpeechFit } from './speechFit.js';
+import { visualCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
+import { resolveLineFor } from '../personalize/perContact.js';
+
+const PRON_KEY = 'remix.smartSpeech.pronunciations';
+const SEG_MODES = ['replace', 'video', 'scenes', 'speakers', 'bookends', 'website'];
+const TEXT_MODES = ['add', 'hybrid'];
+const fmt = (s) => `${Number(s).toFixed(1)}s`;
+const safeHttp = (u) => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
+
+export function createModeController(api) {
+  const { d, ui, services, esc, draw, storage } = api;
+  ui.mode = ui.mode || 'add';
+  ui.segs = ui.segs || [];
+  ui.history = ui.history || createHistory();
+  ui.pron = ui.pron ?? '';
+  ui.speakerVoices = ui.speakerVoices || {};
+  ui.approvedFacts = ui.approvedFacts || new Set();
+  ui.hybridVolume = ui.hybridVolume ?? 0.25;
+  ui.human = ui.human || null;
+  ui.note = ui.note || '';
+  ui.sug = null;
+  ui.compare = ui.compare || { a: '', b: '' };
+  let globalPron = '';
+  try { globalPron = storage?.getItem(PRON_KEY) || ''; } catch { /* storage blocked */ }
+
+  const modes = () => availableModes(services);
+  const mode = () => ui.mode;
+  const isText = () => TEXT_MODES.includes(ui.mode);
+  const resolver = (t) => (services.resolveTokens ? services.resolveTokens(t) : t);
+  const pairs = () => [...parsePronunciations(globalPron), ...parsePronunciations(ui.pron)];
+  const language = () => d.language || 'en';
+  const limits = () => limitsFor(d.provider);
+
+  /** The lines the window will voice right now. In the text modes this is the one line in the Text box. */
+  function lines() {
+    if (isText()) return [{ id: 'main', text: d.text, fallback: d.fallback, origin: 'typed', approved: true }];
+    return ui.segs;
+  }
+  const snapshot = () => ({ mode: ui.mode, text: d.text, fallback: d.fallback, segs: ui.segs.map((s) => ({ ...s, cue: s.cue ? { ...s.cue } : undefined })) });
+  const joined = (snap) => (TEXT_MODES.includes(snap.mode) ? [snap.text, snap.fallback && `(fallback: ${snap.fallback})`] : snap.segs.map((s) => (s.speaker && ui.mode === 'speakers' ? `${s.speaker}: ${s.text}` : s.text))).flat().filter(Boolean).join('\n');
+  function version(label) { pushVersion(ui.history, snapshot(), label); }
+
+  // ---- mode switching --------------------------------------------------------------------------------------------------------------
+
+  function enter(id) {
+    if (id === ui.mode || !modes().some((m) => m.id === id)) return;
+    version(`Before ${MODES.find((m) => m.id === ui.mode)?.label || 'change'}`);
+    ui.mode = id;
+    ui.errors = [];
+    ui.note = '';
+    ui.queue = null;
+    if (id === 'video' || id === 'scenes') loadScenes();
+    else if (id === 'speakers') ui.segs = [makeSegment({ speaker: 'Speaker 1' }), makeSegment({ speaker: 'Speaker 2' })];
+    else if (id === 'bookends') ui.segs = bookendSegments();
+    else if (id === 'website') loadFacts();
+    else ui.segs = [];
+    draw();
+  }
+
+  function loadScenes() {
+    const r = services.sceneLines?.() || { scenes: [] };
+    ui.sceneInfo = { note: r.note || '', source: r.source || '' };
+    ui.segs = scenesToSegments(r.scenes || []).map((s) => ({ ...s, place: ui.mode === 'scenes' ? 'scene' : 'sequence' }));
+    if (!ui.segs.length) ui.note = r.note || 'No scenes were found. Analyze the video first.';
+    version(`Script from ${r.source || 'the video'}`);
+  }
+
+  function loadFacts() {
+    const r = services.profileFacts?.() || { facts: [], typed: {} };
+    ui.facts = r.facts || [];
+    ui.typed = r.typed || {};
+    ui.segs = [];
+    rebuildWebsite(false);
+  }
+  function rebuildWebsite(record = true) {
+    const keep = new Map(ui.segs.filter((s) => s.approved || s.origin === 'edited').map((s) => [s.gen?.args?.name || s.gen?.args?.text || s.kind, s]));
+    const out = websiteSegments(ui.facts || [], [...ui.approvedFacts], ui.typed || {});
+    ui.skipped = out.skipped;
+    ui.segs = out.segments.map((s) => keep.get(s.gen?.args?.name || s.gen?.args?.text || s.kind) || s);
+    if (record) version('Website script');
+  }
+
+  // ---- HTML --------------------------------------------------------------------------------------------------------------------------
+
+  function modeBarHtml() {
+    const list = modes();
+    if (list.length < 2) return '';
+    const cur = MODES.find((m) => m.id === ui.mode);
+    return `<div class="speech-modal__modes" data-modes>
+      <div class="speech-modal__seg speech-modal__seg--wrap" role="radiogroup" aria-label="What do you want to do?">
+        ${list.map((m) => `<button type="button" role="radio" aria-checked="${m.id === ui.mode}" class="speech-modal__seg-btn${m.id === ui.mode ? ' is-on' : ''}" data-mode="${m.id}" title="${esc(m.hint)}">${esc(m.label)}</button>`).join('')}
+      </div>
+      <small class="speech-modal__hint" data-mode-hint>${esc(cur?.hint || '')}</small></div>`;
+  }
+
+  const stateBadge = (s) => (s.approved ? '<em class="speech-seg__badge is-ok">Approved</em>' : s.origin === 'generated' ? '<em class="speech-seg__badge">Written for you: check, then approve</em>' : s.origin === 'edited' ? '<em class="speech-seg__badge">Edited by you</em>' : '');
+
+  function segHtml(s, i) {
+    const L = limits();
+    const personal = hasToken(s.text);
+    const limit = personal ? L.personalLimit : L.limit;
+    const miss = personal ? missingTokens(s.text, resolver) : [];
+    const when = s.startSec !== undefined && ui.mode !== 'bookends' ? ` · ${fmt(s.startSec)}${s.endSec !== undefined ? `–${fmt(s.endSec)}` : ''}` : s.place === 'start' ? ' · at the start' : s.place === 'end' ? ' · at the end' : '';
+    const label = ui.mode === 'scenes' || ui.mode === 'video' ? `Scene ${(s.sceneIndex ?? i) + 1}` : ui.mode === 'bookends' ? (s.kind === 'intro' ? 'Introduction' : 'Closing') : ui.mode === 'replace' ? `Line ${i + 1}` : ui.mode === 'speakers' ? '' : `Line ${i + 1}`;
+    const prov = (s.provenance || []).filter((p) => p.sourceUrl).map((p) => safeHttp(p.sourceUrl)).filter(Boolean);
+    const speakerSel = ui.mode === 'speakers' ? `<input class="speech-seg__speaker" data-seg-speaker="${s.id}" value="${esc(s.speaker)}" maxlength="24" aria-label="Speaker name"/>` : '';
+    return `<li class="speech-seg" data-seg="${s.id}">
+      <div class="speech-seg__head"><b>${esc(label)}${esc(when)}</b>${speakerSel}${stateBadge(s)}</div>
+      <textarea data-seg-text="${s.id}" rows="2" aria-label="${esc(label || 'Line')}" placeholder="${ui.mode === 'speakers' ? 'What this speaker says' : 'What the voice says'}">${esc(s.text)}</textarea>
+      <div class="speech-modal__tokens" data-sug="${s.id}" hidden></div>
+      ${personal ? `<input type="text" class="speech-seg__fallback" data-seg-fallback="${s.id}" value="${esc(s.fallback || '')}" placeholder="Fallback line for viewers without these details" aria-label="Fallback line"/>` : ''}
+      ${miss.length && !personal ? '' : ''}
+      <div class="speech-seg__meta"><span data-seg-count="${s.id}" class="${s.text.length > limit ? 'is-over' : ''}">${s.text.length}/${limit}</span>
+        ${s.basis ? `<span>${esc(s.basis)}</span>` : ''}
+        ${s.needsConfirmation?.length ? `<span class="is-warn">Read from the picture, not added: ${esc(s.needsConfirmation.join(' / '))}. Add it yourself if it is true.</span>` : ''}
+        ${s.cue?.imageUrl ? `<span>Shows a picture of “${esc(s.cue.phrase)}” when it is spoken${s.cue.imageFrom ? '' : ''}</span>` : ''}
+        ${prov.length ? `<span>Source: ${prov.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\//, '').slice(0, 48))}</a>`).join(', ')}</span>` : s.provenance?.some((p) => p.kind === 'typed') ? '<span>Source: what you typed</span>' : ''}
+      </div>
+      <div class="speech-seg__actions">
+        ${s.origin === 'generated' || s.approved ? `<label><input type="checkbox" data-seg-approve="${s.id}" ${s.approved ? 'checked' : ''}/> Approve</label>` : ''}
+        ${canRegenerate(s) ? `<button type="button" class="speech-modal__ghost" data-act="seg-regen" data-id="${s.id}">↻ Write again</button>` : ''}
+        ${['speakers', 'replace'].includes(ui.mode) ? `<button type="button" class="speech-modal__ghost" data-act="seg-remove" data-id="${s.id}" aria-label="Remove this line">✕</button>` : ''}
+      </div></li>`;
+  }
+
+  function segListHtml(extra = '') {
+    const speakers = ui.mode === 'speakers' ? speakersIn(ui.segs.map((s) => ({ speaker: s.speaker }))) : [];
+    return `<div class="speech-modal__script" data-script>
+      ${ui.note ? `<p class="speech-modal__note" role="status">${esc(ui.note)}</p>` : ''}
+      ${extra}
+      ${speakers.length ? `<div class="speech-modal__speakers">${speakers.map((n, k) => `<label class="speech-modal__field"><span>${esc(n)}</span><select data-speaker-voice="${esc(n)}">${api.voices().map(([id, label]) => `<option value="${esc(id)}"${(ui.speakerVoices[n] || defaultSpeakerVoice(k)) === id ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
+      <ul class="speech-seg-list">${ui.segs.map(segHtml).join('')}</ul>
+      <div class="speech-seg__bar">
+        ${['speakers'].includes(ui.mode) ? '<button type="button" class="speech-modal__ghost" data-act="seg-add">＋ Add a line</button>' : ''}
+        ${ui.segs.some(canRegenerate) ? '<button type="button" class="speech-modal__ghost" data-act="seg-regen-all" title="Writes every line that is not approved again; approved lines stay exactly as they are">↻ Write all unapproved again</button>' : ''}
+        ${ui.segs.some((s) => s.origin === 'generated' && !s.approved) ? '<button type="button" class="speech-modal__ghost" data-act="seg-approve-all">✓ Approve all</button>' : ''}
+      </div></div>`;
+  }
+  function defaultSpeakerVoice(k) { const v = api.voices(); return v.length ? v[(k * 3) % v.length][0] : d.voice; }
+
+  function factsHtml() {
+    const facts = ui.facts || [];
+    if (!facts.length) return '<p class="speech-modal__empty">No website facts yet. Find a business in the Personalize window; what the website published (products, services, offers, reviews) appears here to approve.</p>';
+    const kinds = [['product', 'Products'], ['service', 'Services'], ['offer', 'Offers'], ['testimonial', 'Reviews'], ['cta', 'Calls to action']];
+    return `<div class="speech-facts" data-facts><p class="speech-modal__hint">Tick what may be said. Nothing is used until you tick it, and only facts with a page address. The website’s words are shown as plain text and are never treated as instructions.</p>
+      ${kinds.map(([k, title]) => { const list = facts.filter((f) => f.kind === k); return list.length ? `<fieldset class="speech-facts__group"><legend>${title}</legend>${list.map((f) => {
+        const problem = factProblem(f); const url = safeHttp(f.sourceUrl);
+        const shown = sanitizeUntrusted(f.name || f.text, 120);
+        return `<label class="speech-facts__row${problem ? ' is-blocked' : ''}"><input type="checkbox" data-fact="${esc(f.key)}" ${ui.approvedFacts.has(f.key) ? 'checked' : ''} ${problem ? 'disabled' : ''}/> <span>${esc(shown)}${f.author ? ` — ${esc(sanitizeUntrusted(f.author, 40))}` : ''}</span>
+          <small>${problem ? esc(problem) : url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url.replace(/^https?:\/\//, '').slice(0, 40))}</a>` : ''}${f.imageUrl ? ` · picture ${f.imageFrom === 'discovered-photo' ? 'matched by name' : 'from the page'}` : ''}</small></label>`; }).join('')}</fieldset>` : ''; }).join('')}
+      ${ui.skipped?.length ? `<p class="speech-modal__note">Left out: ${ui.skipped.map((s) => esc(`${s.key} (${s.reason})`)).join('; ')}.</p>` : ''}</div>`;
+  }
+
+  function replaceHtml() {
+    const busy = ui.transcribing;
+    return `<div class="speech-modal__replace">
+      <p class="speech-modal__hint">Reads what is said in the video’s sound, so you can change the words and speak them with another voice. About 80 MB is downloaded once, after you say yes.</p>
+      <div class="speech-modal__row"><button type="button" class="speech-modal__btn" data-act="transcribe"${busy ? ' disabled' : ''}>${busy ? 'Transcribing…' : ui.segs.length ? 'Transcribe again' : 'Transcribe the narration'}</button>
+      ${busy ? '<button type="button" class="speech-modal__ghost" data-act="stop-transcribe">Cancel</button>' : ''}</div>
+      ${ui.segs.length ? `<label class="speech-modal__field"><span>When you add it</span><select data-k="replaceOriginal"><option value="mute"${ui.replaceOriginal !== 'keep' ? ' selected' : ''}>Mute the original sound</option><option value="keep"${ui.replaceOriginal === 'keep' ? ' selected' : ''}>Keep the original sound</option></select></label>` : ''}</div>`;
+  }
+
+  function humanHtml() {
+    const h = ui.human;
+    const canRecord = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
+    return `<div class="speech-modal__human">
+      <p class="speech-modal__hint">Your own voice, or a file from someone else. It is added as it is: no voice is generated. After you choose it, it is timed word by word so captions and on-screen text follow what is said.</p>
+      <div class="speech-modal__row">
+        ${canRecord ? `<button type="button" class="speech-modal__btn" data-act="${ui.recording ? 'rec-stop' : 'rec-start'}">${ui.recording ? '■ Stop recording' : '● Record with the microphone'}</button>` : ''}
+        <label class="speech-modal__btn">Choose an audio file<input type="file" accept="audio/*,video/*" data-human-file hidden/></label>
+      </div>
+      ${h ? `<p class="speech-modal__note" data-human-info>${esc(h.name)} · ${fmt(h.duration || 0)}</p><audio controls src="${esc(h.url)}" class="speech-modal__audio"></audio>` : '<p class="speech-modal__empty">Nothing recorded or chosen yet.</p>'}
+      <label class="speech-modal__field speech-modal__field--text"><span>What it says (optional: leave empty to have it transcribed)</span>
+        <textarea data-k="humanScript" rows="2">${esc(ui.humanScript || '')}</textarea></label></div>`;
+  }
+
+  function hybridHtml() {
+    return `<label class="speech-modal__field"><span>Original sound under the new voice <output data-out="hybrid">${Math.round(ui.hybridVolume * 100)}%</output></span>
+      <input type="range" data-k="hybridVolume" min="0" max="1" step="0.05" value="${ui.hybridVolume}"/>
+      <small>The video’s own sound stays, lowered to this level. Change it later in the audio mix.</small></label>`;
+  }
+
+  /** The "what to say" area of the window for this mode. In the text modes the window's own Text box is used (this adds only extras). */
+  function panelHtml() {
+    switch (ui.mode) {
+      case 'replace': return replaceHtml() + (ui.segs.length ? segListHtml() : '');
+      case 'video': case 'scenes': return segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '');
+      case 'speakers': return `<p class="speech-modal__hint">Give each line a speaker name and pick a voice for each speaker. Every line is voiced separately and they play one after another.</p>${segListHtml()}`;
+      case 'bookends': return `<p class="speech-modal__hint">The introduction plays at the start and the closing ends the video. Use {{tokens}}; each needs a fallback line.</p>${segListHtml()}`;
+      case 'website': return factsHtml() + segListHtml();
+      case 'human': return humanHtml();
+      default: return '';
+    }
+  }
+  /** Extras that sit under the Text box in the text modes. */
+  function textExtraHtml() { return ui.mode === 'hybrid' ? hybridHtml() : ''; }
+
+  const showsTextBox = () => isText();
+  const showsVoiceSettings = () => ui.mode !== 'human';
+
+  function resolvedRowsHtml() {
+    const ls = lines().filter((l) => String(l.text || '').trim());
+    const rows = ls.map((l, i) => {
+      const r = resolveScript(l.text, { resolve: resolver, fallback: l.fallback });
+      const vis = resolveVisual(l.text, { resolve: resolver, fallback: l.fallback });
+      const spoken = toSpoken(r.text, { pronunciations: pairs(), language: language() });
+      const miss = missingTokens(l.text, resolver);
+      return `<li data-resolved="${i}">${miss.length ? `<span class="is-warn">No value for ${miss.map((m) => `{{${esc(m)}}}`).join(', ')}: ${l.fallback ? 'the fallback line is used.' : 'add a fallback line.'}</span><br/>` : ''}
+        <b>Spoken:</b> ${esc(spoken) || '<i>nothing yet</i>'}<br/><b>On screen:</b> ${esc(vis.text) || '<i>nothing yet</i>'}</li>`;
+    });
+    return rows.join('') || '<li><i>Nothing to preview yet.</i></li>';
+  }
+
+  function toolsHtml() {
+    if (ui.mode === 'human') return '';
+    const vs = ui.history.versions;
+    const a = ui.compare.a || (vs.length > 1 ? String(vs[vs.length - 2].id) : '');
+    const b = ui.compare.b || (vs.length ? String(vs[vs.length - 1].id) : '');
+    const va = versionById(ui.history, a), vb = versionById(ui.history, b);
+    const diff = va && vb && va !== vb ? diffWords(joined(va.snapshot), joined(vb.snapshot)) : null;
+    return `<details class="speech-modal__tools" data-tools ${ui.toolsOpen ? 'open' : ''}><summary>Script tools</summary>
+      <div class="speech-tools__block"><h4>What will be said and shown</h4>
+        <ul class="speech-tools__resolved">${resolvedRowsHtml()}</ul>
+        <small>Spoken text has links, phone numbers and prices read out and your pronunciation rules applied. On-screen text keeps the written form. Both use the same details.</small></div>
+      <label class="speech-modal__field speech-modal__field--text"><span>Pronunciation (one per line: Nguyen = win)</span>
+        <textarea data-k="pron" rows="2" maxlength="1000">${esc(ui.pron)}</textarea></label>
+      <div class="speech-modal__row"><button type="button" class="speech-modal__ghost" data-act="pron-save">Keep these for every line</button>${globalPron ? '<button type="button" class="speech-modal__ghost" data-act="pron-clear">Forget the saved ones</button>' : ''}</div>
+      <div class="speech-tools__block"><h4>Versions</h4>
+        <div class="speech-modal__row"><button type="button" class="speech-modal__ghost" data-act="ver-save">Save this version</button>
+        ${vs.length ? `<select data-k="verA" aria-label="Compare from">${vs.map((v) => `<option value="${v.id}"${String(v.id) === a ? ' selected' : ''}>${v.id}. ${esc(v.label)}</option>`).join('')}</select> → <select data-k="verB" aria-label="Compare to">${vs.map((v) => `<option value="${v.id}"${String(v.id) === b ? ' selected' : ''}>${v.id}. ${esc(v.label)}</option>`).join('')}</select>
+        <button type="button" class="speech-modal__ghost" data-act="ver-restore" title="Put version “from” back">Restore “from”</button>` : '<small>Versions are saved as you generate, switch mode and write lines again.</small>'}</div>
+        ${diff ? `<p class="speech-tools__diff" data-diff>${diff.map((x) => (x.op === 'same' ? esc(x.text) : x.op === 'add' ? `<ins>${esc(x.text)}</ins>` : `<del>${esc(x.text)}</del>`)).join(' ')}</p>` : ''}</div></details>`;
+  }
+
+  // ---- validation ---------------------------------------------------------------------------------------------------------------------
+
+  function validateLines() {
+    const errors = [];
+    const L = limits();
+    const ls = lines();
+    if (ui.mode === 'human') return errors;
+    if (!ls.length || !ls.some((l) => String(l.text || '').trim())) errors.push(ui.mode === 'replace' ? 'Transcribe the narration first, then edit the words.' : ui.mode === 'website' ? 'Tick at least one fact to build a script from.' : 'There is nothing to say yet.');
+    if (isText()) return errors; // the text modes are checked by the window itself
+    ls.forEach((l, i) => {
+      const t = String(l.text || '').trim();
+      if (!t) return;
+      const tag = `Line ${i + 1}`;
+      const personal = hasToken(t);
+      if (t.length > (personal ? L.personalLimit : L.limit)) errors.push(`${tag} is over ${personal ? L.personalLimit : L.limit} characters. Split it into two lines.`);
+      if (personal) {
+        const fb = String(l.fallback || '').trim();
+        if (!fb) errors.push(`${tag} uses {{tokens}}: add a fallback line.`);
+        else if (hasToken(fb)) errors.push(`${tag}: the fallback line can’t contain {{tokens}}.`);
+      }
+    });
+    const pending = needsApproval(ls);
+    if (pending.length) errors.push(`Approve the ${pending.length} line${pending.length === 1 ? '' : 's'} written for you (tick Approve, or Approve all) before they are voiced.`);
+    return errors;
+  }
+
+  // ---- running: voice every line, then play or add ----------------------------------------------------------------------------------------
+
+  const voiceFor = (seg) => (ui.mode === 'speakers' ? (ui.speakerVoices[seg.speaker] || defaultSpeakerVoice(speakersIn(ui.segs.map((s) => ({ speaker: s.speaker }))).indexOf(seg.speaker))) : d.voice);
+
+  /** The exact words a voice will read for one line, for a recipient (or the fallback). Never contains a token. */
+  function spokenFor(seg, { recipient = true } = {}) {
+    const r = recipient ? resolveScript(seg.text, { resolve: resolver, fallback: seg.fallback }) : { text: hasToken(seg.text) ? String(seg.fallback || '') : seg.text };
+    const text = toSpoken(r.text, { pronunciations: pairs(), language: language() });
+    return assertNoTokens(text, 'This line');
+  }
+  /** Written → spoken for one string: pronunciation rules, URL/phone/price wording, and a guard that no {{token}} is left. */
+  const speakable = (text) => assertNoTokens(toSpoken(text, { pronunciations: pairs(), language: language() }), 'This line');
+  const requestFor = (seg, text, speed) => speechRequest({ ...d, voice: voiceFor(seg), ...(speed ? { speed } : {}) }, text);
+
+  async function voiceLines({ forTimeline, signal, onProgress }) {
+    const out = [];
+    let i = 0;
+    for (const seg of ui.segs.filter((s) => String(s.text).trim())) {
+      if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+      onProgress?.({ done: i, total: ui.segs.length, name: seg.speaker || '' });
+      const text = spokenFor(seg, { recipient: !forTimeline });
+      const audio = await services.generate(requestFor(seg, text), { signal });
+      out.push({ seg, text, audio });
+      i += 1;
+    }
+    return out;
+  }
+
+  async function run(kind) {
+    const errors = validateLines();
+    if (errors.length) { api.setErrors(errors); return; }
+    ui.busy = true; ui.errors = []; ui.genController = new AbortController(); draw();
+    const { signal } = ui.genController;
+    try {
+      if (kind === 'preview') {
+        const voiced = await voiceLines({ forTimeline: false, signal });
+        ui.queue = voiced.map((v) => v.audio.url);
+        ui.note = `Playing ${voiced.length} line${voiced.length === 1 ? '' : 's'} one after another.`;
+        version('Previewed');
+        ui.busy = false; draw(); playQueue();
+      } else {
+        await addAll(signal);
+      }
+    } catch (err) {
+      ui.errors = [err?.name === 'AbortError' ? 'Stopped. Nothing was added.' : (err?.message || 'Voice generation failed')];
+    } finally {
+      ui.busy = false;
+      if (!api.isClosed()) draw();
+    }
+  }
+
+  function playQueue() {
+    const el = api.root().querySelector('.speech-modal__audio');
+    if (!el || !ui.queue?.length) return;
+    let n = 0;
+    el.hidden = false;
+    const next = () => { if (n >= ui.queue.length) return; el.src = ui.queue[n++]; Promise.resolve(el.play?.()).catch(() => {}); };
+    el.onended = next;
+    next();
+  }
+
+  /** Voice each line for this video (fallback audio + one variant per contact for personalized lines) and add them. */
+  async function addAll(signal) {
+    const contacts = (ui.contactsForRun || []).filter(Boolean);
+    const target = services.getTarget?.() ?? null;
+    const videoSec = target?.videoSec;
+    let cursor = Number.isFinite(target?.startSec) ? target.startSec : 0;
+    const added = [];
+    const warnings = [];
+    const cueRows = [];
+    const lines = ui.segs.filter((s) => String(s.text).trim());
+    for (let i = 0; i < lines.length; i++) {
+      const seg = lines[i];
+      if (signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+      ui.progress = { done: i, total: lines.length, name: seg.speaker || '' }; paintProgress();
+      const personal = hasToken(seg.text);
+      const fbText = spokenFor(seg, { recipient: false });
+      let audio = await services.generate(requestFor(seg, fbText), { signal });
+      let timing = await buildTtsTiming({ url: audio.url, script: fbText, language: language(), confirmDownload: services.confirmTimingDownload });
+      const windowSec = seg.endSec !== undefined && seg.startSec !== undefined && (ui.mode === 'scenes' || ui.mode === 'replace') ? seg.endSec - seg.startSec : null;
+      let fit = null;
+      if (windowSec) {
+        const speedMax = PROVIDER_SETTINGS[d.provider].speed[1];
+        fit = planSpeechFit({ audioSec: audio.duration, timing, target: { availableSec: windowSec, canTrim: false, canExtend: false }, speed: d.speed, speedMax, allowExtendSec: 0 });
+        if (fit.rate > 1.001) {
+          const faster = await services.generate(requestFor(seg, fbText, Math.min(speedMax, d.speed * fit.rate)), { signal });
+          audio = faster;
+          timing = await buildTtsTiming({ url: audio.url, script: fbText, language: language(), confirmDownload: services.confirmTimingDownload });
+          fit = planSpeechFit({ audioSec: audio.duration, timing, target: { availableSec: windowSec, canTrim: false, canExtend: false }, speed: speedMax, speedMax, maxSpeedUp: 1, allowExtendSec: 0 });
+        }
+        if (!fit.fits) warnings.push(`Line ${i + 1} is ${(audio.duration - windowSec).toFixed(1)} s longer than its slot; nothing was cut off.`);
+      }
+      let variants;
+      if (personal && contacts.length) {
+        variants = {};
+        for (const c of contacts) {
+          const line = resolveLineFor(seg.text, c);
+          if (!line) continue;
+          const key = String(c.id);
+          const spoken = assertNoTokens(toSpoken(line, { pronunciations: pairs(), language: language() }), 'This line');
+          variants[key] = await services.generate(requestFor(seg, spoken), { signal });
+        }
+      }
+      const startSec = seg.place === 'start' ? 0
+        : seg.place === 'end' && Number.isFinite(videoSec) ? Math.max(0, videoSec - audio.duration)
+          : (ui.mode === 'scenes' || ui.mode === 'replace') && Number.isFinite(seg.startSec) ? seg.startSec
+            : cursor;
+      const tts = { ...ttsMeta({ ...d, voice: voiceFor(seg), text: seg.text, fallback: seg.fallback }), ...(timing ? { timing } : {}), mode: ui.mode, ...(seg.speaker ? { speaker: seg.speaker } : {}), ...(seg.provenance ? { sources: seg.provenance.map((p) => p.sourceUrl).filter(Boolean) } : {}) };
+      if (variants && Object.keys(variants).length) tts.variants = variants;
+      if (seg.cue?.imageUrl) {
+        const r = visualCues(timing?.words || [], cueTriggers([seg]), language(), timing?.source ?? null, audio.duration);
+        if (r.cues[0]) cueRows.push({ imageUrl: seg.cue.imageUrl, alt: seg.cue.alt || seg.cue.phrase, kind: seg.cue.kind, startSec: startSec + r.cues[0].startSec, endSec: startSec + audio.duration, source: r.cues[0].source });
+        else warnings.push(`“${seg.cue.phrase}” was not heard in the line, so its picture was not placed.`);
+      }
+      const label = String(personal ? seg.fallback : seg.text);
+      await services.add?.({ url: audio.url, duration: fit?.lengthSec ?? audio.duration, tts, fit, startSec, name: `${seg.speaker ? `${seg.speaker}: ` : ''}${label.slice(0, 36)}${label.length > 36 ? '…' : ''}` });
+      added.push({ startSec, duration: audio.duration });
+      cursor = startSec + audio.duration + 0.15;
+    }
+    if (cueRows.length) {
+      if (services.addCues) { const r = await services.addCues(cueRows); if (r?.note) warnings.push(r.note); } else warnings.push('This editor cannot place pictures at spoken words.');
+    }
+    if ((ui.mode === 'replace') && ui.replaceOriginal !== 'keep') services.setOriginalVolume?.(0);
+    version('Added to the timeline');
+    services.toast?.(`${added.length} line${added.length === 1 ? '' : 's'} added${warnings.length ? `. ${warnings.join(' ')}` : ''}`, warnings.length ? 'warning' : 'success');
+    api.close();
+  }
+  function paintProgress() {
+    const li = api.root().querySelector('.is-busy');
+    if (li && ui.progress) li.textContent = `Voicing ${ui.progress.done + 1} of ${ui.progress.total}${ui.progress.name ? ` · ${ui.progress.name}` : ''}…`;
+  }
+
+  // ---- human narration ------------------------------------------------------------------------------------------------------------------
+
+  async function setHuman(blob, name) {
+    if (ui.human?.url) URL.revokeObjectURL(ui.human.url);
+    const url = URL.createObjectURL(blob);
+    const duration = await new Promise((res) => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(Number.isFinite(a.duration) ? a.duration : 0); a.onerror = () => res(0); a.src = url; });
+    ui.human = { blob, url, name, duration };
+    ui.errors = duration ? [] : ['That file could not be read as audio.'];
+    draw();
+  }
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+      rec.onstop = async () => { stream.getTracks().forEach((t) => t.stop()); ui.recording = null; await setHuman(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), 'Recorded narration'); };
+      rec.start();
+      ui.recording = rec;
+      draw();
+    } catch (err) { ui.errors = [`The microphone could not be used: ${err?.message || err}`]; draw(); }
+  }
+  async function addHuman() {
+    const h = ui.human;
+    if (!h) { api.setErrors(['Record or choose an audio file first.']); return; }
+    ui.busy = true; ui.errors = []; ui.genController = new AbortController(); draw();
+    try {
+      const { signal } = ui.genController;
+      let script = String(ui.humanScript || '').trim();
+      let words = null;
+      if (!script) {
+        const t = await transcribeAudioUrl(h.url, { language: language(), signal, confirmDownload: services.confirmTimingDownload }).catch(() => null);
+        if (t?.text) { script = t.text; words = t.words; }
+      }
+      const timing = script ? await buildTtsTiming({ url: h.url, script, language: language(), confirmDownload: services.confirmTimingDownload }) : null;
+      const url = await services.persistAudio(h.blob, h.name);
+      const tts = { provider: 'human', voice: 'recorded', speed: 1, text: script, fallback: '', personalized: false, human: true, mode: 'human', ...(timing ? { timing } : {}), ...(words && !timing ? { timing: { source: 'transcribed', verified: true, confidence: 0.8, words, captions: [] } } : {}) };
+      services.add?.({ url, duration: h.duration || 3, tts, name: `${h.name}${script ? `: ${script.slice(0, 30)}` : ''}` });
+      services.toast?.(timing ? 'Narration added, with word timing for captions.' : 'Narration added. It was not timed, so captions need the words typed in.', timing ? 'success' : 'warning');
+      api.close();
+    } catch (err) {
+      ui.errors = [err?.name === 'AbortError' ? 'Stopped. Nothing was added.' : (err?.message || 'Could not add the narration')];
+    } finally { ui.busy = false; if (!api.isClosed()) draw(); }
+  }
+
+  async function transcribe() {
+    const src = services.transcribeSource?.();
+    if (!src?.url) { ui.errors = [src?.reason || 'There is no video with sound to transcribe.']; draw(); return; }
+    ui.transcribing = true; ui.errors = []; ui.trCtl = new AbortController(); draw();
+    try {
+      const t = await transcribeAudioUrl(src.url, { language: language(), signal: ui.trCtl.signal, confirmDownload: services.confirmTimingDownload });
+      if (!t) { ui.errors = ['Not transcribed: the speech recognizer was not downloaded.']; return; }
+      if (!t.words.length) { ui.errors = ['No speech was heard in this video.']; return; }
+      version('Before transcript');
+      const sentences = splitSentences(t.text);
+      // each sentence starts where its first word was heard; the slot ends where the next one starts
+      let w = 0;
+      const segs = sentences.map((s) => {
+        const n = s.text.split(/\s+/).filter(Boolean).length;
+        const first = t.words[w]; const last = t.words[Math.min(t.words.length - 1, w + n - 1)];
+        w += n;
+        return makeSegment({ text: s.text, origin: 'edited', startSec: first?.startSec ?? 0, endSec: last?.endSec ?? 0, place: 'at', basis: 'Transcribed from the video’s sound. Check the words.' });
+      });
+      segs.forEach((s, i) => { if (segs[i + 1]) s.endSec = Math.max(s.endSec, segs[i + 1].startSec); });
+      ui.segs = segs;
+      version('Transcript');
+    } catch (err) { ui.errors = [err?.name === 'AbortError' ? 'Transcription cancelled.' : (err?.message || 'Could not transcribe')]; } finally { ui.transcribing = false; draw(); }
+  }
+
+  // ---- events ------------------------------------------------------------------------------------------------------------------------------
+
+  const seg = (id) => ui.segs.find((s) => s.id === id);
+
+  function updateSug(box, text, caret, owner) {
+    const s = tokenSuggestions(text, caret, services.tokens);
+    ui.sug = s ? { ...s, owner } : null;
+    if (!box) return;
+    if (!s) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = s.matches.map(([k, l]) => `<button type="button" role="menuitem" data-sug-pick="${esc(k)}" data-sug-owner="${esc(owner)}">${esc(l)} <code>{{${esc(k)}}}</code></button>`).join('');
+  }
+
+  /** Re-reads what will be spoken and shown after typing, without redrawing the window (the cursor stays where it is). */
+  function refreshSoon() {
+    globalThis.queueMicrotask(() => {
+      const ul = api.root().querySelector('.speech-tools__resolved');
+      if (ul) ul.innerHTML = resolvedRowsHtml();
+    });
+  }
+
+  function onInput(e) {
+    const t = e.target;
+    const id = t.dataset?.segText;
+    if (id) {
+      const s = seg(id); if (!s) return true;
+      s.text = t.value; if (s.origin === 'generated') { s.origin = 'edited'; s.approved = false; }
+      const personal = hasToken(s.text); const limit = personal ? limits().personalLimit : limits().limit;
+      const c = api.root().querySelector(`[data-seg-count="${id}"]`); if (c) { c.textContent = `${s.text.length}/${limit}`; c.classList.toggle('is-over', s.text.length > limit); }
+      const hadFb = !!api.root().querySelector(`[data-seg-fallback="${id}"]`);
+      if (hadFb !== personal) { ui.caretSeg = { id, pos: t.selectionStart }; draw(); const ta = api.root().querySelector(`[data-seg-text="${id}"]`); ta?.focus(); ta?.setSelectionRange(ui.caretSeg.pos, ui.caretSeg.pos); return true; }
+      updateSug(api.root().querySelector(`[data-sug="${id}"]`), s.text, t.selectionStart, id);
+      refreshSoon();
+      return true;
+    }
+    if (t.dataset?.segFallback) { const s = seg(t.dataset.segFallback); if (s) s.fallback = t.value; refreshSoon(); return true; }
+    if (t.dataset?.segSpeaker) { const s = seg(t.dataset.segSpeaker); if (s) s.speaker = t.value; return true; }
+    if (t.dataset?.k === 'text') { updateSug(api.root().querySelector('[data-sug="main"]'), t.value, t.selectionStart, 'main'); refreshSoon(); return false; }
+    if (t.dataset?.k === 'fallback') { refreshSoon(); return false; }
+    if (t.dataset?.k === 'pron') { ui.pron = t.value; refreshSoon(); return true; }
+    if (t.dataset?.k === 'humanScript') { ui.humanScript = t.value; return true; }
+    if (t.dataset?.k === 'hybridVolume') { ui.hybridVolume = Number(t.value); const o = api.root().querySelector('[data-out="hybrid"]'); if (o) o.textContent = `${Math.round(ui.hybridVolume * 100)}%`; return true; }
+    return false;
+  }
+
+  function onChange(e) {
+    const t = e.target;
+    if (t.dataset?.segApprove) { const s = seg(t.dataset.segApprove); if (s) { s.approved = t.checked; draw(); } return true; }
+    if (t.dataset?.fact) { if (t.checked) ui.approvedFacts.add(t.dataset.fact); else ui.approvedFacts.delete(t.dataset.fact); rebuildWebsite(); draw(); return true; }
+    if (t.dataset?.speakerVoice) { ui.speakerVoices[t.dataset.speakerVoice] = t.value; return true; }
+    if (t.dataset?.k === 'replaceOriginal') { ui.replaceOriginal = t.value; return true; }
+    if (t.dataset?.k === 'verA') { ui.compare.a = t.value; draw(); return true; }
+    if (t.dataset?.k === 'verB') { ui.compare.b = t.value; draw(); return true; }
+    if (t.dataset?.humanFile !== undefined && t.files?.[0]) { setHuman(t.files[0], t.files[0].name.replace(/\.[^.]+$/, '') || 'Uploaded narration'); return true; }
+    if (t.dataset?.segSpeaker) { draw(); return true; }
+    return false;
+  }
+
+  /** @returns {boolean} true when the click was for the mode controller */
+  function onClick(e) {
+    const t = e.target;
+    const m = t.closest('[data-mode]')?.dataset.mode;
+    if (m) { enter(m); return true; }
+    const pick = t.closest('[data-sug-pick]');
+    if (pick) {
+      const owner = pick.dataset.sugOwner; const s = ui.sug;
+      if (!s) return true;
+      const text = owner === 'main' ? d.text : seg(owner)?.text ?? '';
+      const r = applyTokenSuggestion(text, s.range, pick.dataset.sugPick);
+      if (owner === 'main') { d.text = r.text; ui.caret = r.caret; } else { const sg = seg(owner); sg.text = r.text; if (sg.origin === 'generated') sg.origin = 'edited'; }
+      ui.sug = null; draw();
+      const ta = owner === 'main' ? api.root().querySelector('[data-k="text"]') : api.root().querySelector(`[data-seg-text="${owner}"]`);
+      if (ta) { ta.focus(); ta.setSelectionRange(r.caret, r.caret); }
+      return true;
+    }
+    const act = t.closest('[data-act]')?.dataset.act;
+    const id = t.closest('[data-act]')?.dataset.id;
+    switch (act) {
+      case 'seg-regen': { const s = seg(id); if (s) { version('Before writing again'); ui.segs = ui.segs.map((x) => (x.id === id ? regenerateSegment(x) : x)); version('Written again'); draw(); } return true; }
+      case 'seg-regen-all': version('Before writing again'); ui.segs = regenerateUnapproved(ui.segs); version('Written again'); draw(); return true;
+      case 'seg-approve-all': ui.segs.forEach((s) => { if (s.origin === 'generated' || s.text) s.approved = true; }); draw(); return true;
+      case 'seg-remove': ui.segs = ui.segs.filter((s) => s.id !== id); draw(); return true;
+      case 'seg-add': ui.segs.push(makeSegment({ speaker: ui.segs.at(-1)?.speaker || 'Speaker 1' })); draw(); return true;
+      case 'reload-scenes': loadScenes(); draw(); return true;
+      case 'transcribe': transcribe(); return true;
+      case 'stop-transcribe': ui.trCtl?.abort(); return true;
+      case 'rec-start': startRecording(); return true;
+      case 'rec-stop': ui.recording?.stop(); return true;
+      case 'pron-save': globalPron = ui.pron; try { storage?.setItem(PRON_KEY, globalPron); } catch { /* blocked */ } ui.toolsOpen = true; draw(); return true;
+      case 'pron-clear': globalPron = ''; try { storage?.removeItem?.(PRON_KEY); } catch { /* blocked */ } ui.toolsOpen = true; draw(); return true;
+      case 'ver-save': version('Saved by you'); ui.toolsOpen = true; draw(); return true;
+      case 'ver-restore': {
+        const v = versionById(ui.history, ui.compare.a || ui.history.versions.at(-2)?.id);
+        if (v) { version('Before restore'); const s = v.snapshot; ui.mode = s.mode; d.text = s.text; d.fallback = s.fallback; ui.segs = s.segs.map((x) => ({ ...x })); version(`Restored ${v.id}`); ui.toolsOpen = true; draw(); }
+        return true;
+      }
+      default: return false;
+    }
+  }
+
+  const bindTools = () => { const el = api.root().querySelector('[data-tools]'); if (el) el.addEventListener('toggle', () => { ui.toolsOpen = el.open; }); };
+
+  return {
+    modes, mode, isText, modeBarHtml, panelHtml, textExtraHtml, toolsHtml, showsTextBox, showsVoiceSettings,
+    onInput, onChange, onClick, run, addHuman, validate: validateLines, speakable, bindTools, lines, spokenFor, version, enter,
+    /** the personalized lines (text modes: the Text box; other modes: each segment) */
+    personalLines: () => lines().filter((l) => hasToken(l.text)),
+    afterTextAdd: () => { if (ui.mode === 'hybrid') services.setOriginalVolume?.(ui.hybridVolume); },
+    runWithContacts: async (contacts) => { ui.contactsForRun = contacts; ui.view = 'form'; await run('add'); },
+    newSegmentId,
+  };
+}

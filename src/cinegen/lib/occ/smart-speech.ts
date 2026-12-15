@@ -14,11 +14,23 @@ import { listContactProfiles } from '../../../lib/editor/personalize/perContact.
 // @ts-expect-error plain JS token schema
 import { TOKEN_DEFS } from '../../../components/personalize/tokenSchema.js';
 import type { Clip } from '@cinegen/types/timeline';
+import { indexFromTimeline, type TimelineClip as SceneClip } from '../../../features/personalization/shared/personalization/localAI/analysis/timelineIndex';
+import { narrationForScenes } from '../../../features/personalization/shared/personalization/localAI/analysis/sceneScript';
 
 export interface SmartSpeechHost {
   clips: () => Clip[];
-  add: (a: { url: string; duration: number; tts: Record<string, unknown>; name: string }) => void;
+  add: (a: { url: string; duration: number; tts: Record<string, unknown>; name: string; startSec?: number }) => void | Promise<void>;
   toast?: (message: string, kind?: string) => void;
+  /** Where the next line starts (the playhead) and how long the video is: needed for "at the start", "at the end" and in-order placement. */
+  target?: () => { startSec: number; videoSec: number };
+  /** The scenes on the timeline (each picture or video clip) and the titles shown over them. */
+  scenes?: () => { scenes: SceneClip[]; titles: SceneClip[]; duration: number; businessName?: string };
+  /** The video whose sound is transcribed by "Replace narration". */
+  sourceVideo?: () => { url: string; name?: string } | null;
+  /** Lowers (or mutes) the footage's own sound under a new voice. */
+  setOriginalVolume?: (volume: number) => void;
+  /** Shows pictures over exact time ranges (the product picture while its name is spoken). */
+  addImages?: (images: Array<{ imageUrl: string; alt?: string; kind: string; startSec: number; endSec: number; source?: string }>) => string | void;
 }
 
 /** Window event that opens the Smart Speech window (from a Smart Text's "Convert to Smart Speech" button); `detail.text` pre-fills it. */
@@ -36,6 +48,18 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '') {
     tokens: (TOKEN_DEFS as Array<{ key: string; label: string }>).map((d) => [d.key, d.label]),
     resolveTokens: (text: string) => text,
     toast: host.toast,
+    ...(host.target ? { getTarget: () => host.target!() } : {}),
+    // "From the video" / "Scene by scene": every clip on the timeline is a scene, and a title over it is its on-screen text.
+    ...(host.scenes ? { sceneLines: () => {
+      const s = host.scenes!();
+      const index = indexFromTimeline(s.scenes, s.titles, s.duration);
+      if (!index) return { scenes: [], note: 'Add a video or a picture to the timeline first; each clip becomes a scene.' };
+      return { scenes: narrationForScenes(index, { businessName: s.businessName }).map((n) => ({ ...n, recommendation: { action: 'unknown', reason: 'The timeline does not know whether this clip has speech.' } })), source: 'the clips and titles on your timeline' };
+    } } : {}),
+    ...(host.sourceVideo ? { transcribeSource: () => host.sourceVideo!() ?? { reason: 'Add a video to the timeline first (or select the clip to transcribe).' } } : {}),
+    ...(host.setOriginalVolume ? { setOriginalVolume: (v: number) => host.setOriginalVolume!(v) } : {}),
+    persistAudio: async (blob: Blob, name: string) => persistAudio(URL.createObjectURL(blob), { name }),
+    ...(host.addImages ? { addCues: (cues: Parameters<NonNullable<SmartSpeechHost['addImages']>>[0]) => ({ note: host.addImages!(cues) || '' }) } : {}),
     async generate(request: unknown) {
       const remote = await generateAudio('tts', request);
       const url = await persistAudio(remote, { name: 'speech' });

@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 1,
+      "expected": "Hi there, thanks for watching. Thank you for watching.",
+      "heard": "Hi there, thanks for watching. Thank you for watching."
+    }
+  ]
+}

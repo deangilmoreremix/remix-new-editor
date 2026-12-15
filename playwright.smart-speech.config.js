@@ -6,7 +6,7 @@ import { defineConfig } from '@playwright/test';
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: /smart-speech-(app|timeline)\.spec\.js$/,
+  testMatch: /smart-speech-(app|timeline|modes)\.spec\.js$/,
   workers: 1,
   retries: 0,
   reporter: 'list',
