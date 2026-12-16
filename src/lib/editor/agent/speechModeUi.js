@@ -77,7 +77,8 @@ export function createModeController(api) {
 
   function loadScenes() {
     const r = services.sceneLines?.() || { scenes: [] };
-    ui.sceneInfo = { note: r.note || '', source: r.source || '' };
+    ui.sceneInfo = { note: r.note || '', source: r.source || '', rewrite: r.rewrite };
+    ui.llm = null;
     ui.segs = scenesToSegments(r.scenes || []).map((s) => ({ ...s, place: ui.mode === 'scenes' ? 'scene' : 'sequence' }));
     if (!ui.segs.length) ui.note = r.note || 'No scenes were found. Analyze the video first.';
     version(`Script from ${r.source || 'the video'}`);
@@ -130,6 +131,8 @@ export function createModeController(api) {
       ${miss.length && !personal ? '' : ''}
       <div class="speech-seg__meta"><span data-seg-count="${s.id}" class="${s.text.length > limit ? 'is-over' : ''}">${s.text.length}/${limit}</span>
         ${s.basis ? `<span>${esc(s.basis)}</span>` : ''}
+        ${s.writtenBy === 'model' && s.templateText ? `<span data-llm-template>Template line: “${esc(s.templateText)}”</span>` : ''}
+        ${s.rejected?.length ? `<span class="is-warn" data-llm-rejected>The model’s line was not used (${esc(s.rejected[0])}); the template line stays.</span>` : ''}
         ${s.needsConfirmation?.length ? `<span class="is-warn">Read from the picture, not added: ${esc(s.needsConfirmation.join(' / '))}. Add it yourself if it is true.</span>` : ''}
         ${s.cue?.imageUrl ? `<span>Shows a picture of “${esc(s.cue.phrase)}” when it is spoken${s.cue.imageFrom ? '' : ''}</span>` : ''}
         ${prov.length ? `<span>Source: ${prov.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\//, '').slice(0, 48))}</a>`).join(', ')}</span>` : s.provenance?.some((p) => p.kind === 'typed') ? '<span>Source: what you typed</span>' : ''}
@@ -202,13 +205,43 @@ export function createModeController(api) {
   function panelHtml() {
     switch (ui.mode) {
       case 'replace': return replaceHtml() + (ui.segs.length ? segListHtml() : '');
-      case 'video': case 'scenes': return segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '');
+      case 'video': case 'scenes': return llmHtml() + segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '');
       case 'speakers': return `<p class="speech-modal__hint">Give each line a speaker name and pick a voice for each speaker. Every line is voiced separately and they play one after another.</p>${segListHtml()}`;
       case 'bookends': return `<p class="speech-modal__hint">The introduction plays at the start and the closing ends the video. Use {{tokens}}; each needs a fallback line.</p>${segListHtml()}`;
       case 'website': return factsHtml() + segListHtml();
       case 'human': return humanHtml();
       default: return '';
     }
+  }
+  /** "From the video" only: the optional local model. The template lines are already there; this asks first, then offers its lines as suggestions. */
+  function llmHtml() {
+    if (ui.mode !== 'video' || !ui.sceneInfo?.rewrite) return '';
+    const l = ui.llm;
+    const busy = l?.state === 'running';
+    return `<div class="speech-modal__hint" data-llm>
+      <button type="button" class="speech-modal__ghost" data-act="llm-write" ${busy ? 'disabled' : ''}>Write the lines with a small AI model on this device</button>
+      ${busy ? `<button type="button" class="speech-modal__ghost" data-act="llm-stop">Stop</button>` : ''}
+      <small data-llm-status>${esc(l?.status || 'Optional. The template lines below are the default. The model is downloaded once, only if you say yes, and every line it writes is checked against what was read from the scene.')}</small></div>`;
+  }
+  async function llmWrite() {
+    const rewrite = ui.sceneInfo?.rewrite;
+    if (!rewrite || ui.llm?.state === 'running') return;
+    const ctl = new AbortController();
+    ui.llm = { state: 'running', status: 'Waiting for your answer…', ctl };
+    draw();
+    let last = 0;
+    const status = (text) => { if (ui.llm) { ui.llm.status = text; const now = Date.now(); if (now - last > 400) { last = now; draw(); } } };
+    try {
+      const r = await rewrite({ signal: ctl.signal, onStatus: status, confirm: (message, info) => (services.confirmModelDownload ? services.confirmModelDownload({ ...info, message }) : !!globalThis.confirm?.(message)) });
+      if (!r.scenes) { ui.llm = { state: 'done', status: r.declined ? 'Not downloaded: the template lines stay.' : (r.error || 'The template lines stay.') }; draw(); return; }
+      version('Before the model lines');
+      const byIndex = new Map(r.scenes.map((s) => [s.sceneIndex, s]));
+      ui.segs = scenesToSegments(r.scenes).map((s) => { const m = byIndex.get(s.sceneIndex); return { ...s, place: 'sequence', writtenBy: m?.writtenBy, templateText: m?.templateText, rejected: m?.rejected }; });
+      version('Lines written by the local model');
+      ui.llm = { state: 'done', status: `${r.accepted} of ${r.asked} lines written by ${r.modelId} (${r.downloadMB} MB, ${r.secondsPerLine ? r.secondsPerLine.toFixed(1) : '?'} s per line); the others keep the template line. Check each one, then approve.`, report: r };
+      ui.note = ui.llm.status;
+    } catch (e) { ui.llm = { state: 'done', status: `The model did not run (${String(e?.message || e).slice(0, 120)}): the template lines stay.` }; }
+    draw();
   }
   /** Extras that sit under the Text box in the text modes. */
   function textExtraHtml() { return ui.mode === 'hybrid' ? hybridHtml() : ''; }
@@ -560,6 +593,8 @@ export function createModeController(api) {
       case 'seg-approve-all': ui.segs.forEach((s) => { if (s.origin === 'generated' || s.text) s.approved = true; }); draw(); return true;
       case 'seg-remove': ui.segs = ui.segs.filter((s) => s.id !== id); draw(); return true;
       case 'seg-add': ui.segs.push(makeSegment({ speaker: ui.segs.at(-1)?.speaker || 'Speaker 1' })); draw(); return true;
+      case 'llm-write': llmWrite(); return true;
+      case 'llm-stop': ui.llm?.ctl?.abort(); return true;
       case 'reload-scenes': loadScenes(); draw(); return true;
       case 'transcribe': transcribe(); return true;
       case 'stop-transcribe': ui.trCtl?.abort(); return true;

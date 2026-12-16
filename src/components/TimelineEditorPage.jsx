@@ -38,6 +38,7 @@ import { TOKEN_DEFS, resolveToken } from './personalize/tokenSchema.js';
 import { openSmartSpeechModal } from '../lib/editor/agent/smartSpeechModal.js';
 import { indexFromTimeline } from '../features/personalization/shared/personalization/localAI/analysis/timelineIndex';
 import { narrationForScenes } from '../features/personalization/shared/personalization/localAI/analysis/sceneScript';
+import { makeSceneRewriter } from '../features/personalization/shared/personalization/localAI/analysis/narrationLlmRun';
 import { resolveSpeechTarget } from '../lib/editor/agent/speechTarget.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import * as contactStore from '../lib/contactStore.js';
@@ -4862,7 +4863,7 @@ export function TimelineEditorPage() {
           const facts = { businessName: /\{\{/.test(name) ? undefined : name };
           // the recommendation needs to know about sound, which the timeline cannot tell: say so instead of guessing
           const lines = narrationForScenes(index, facts).map((n) => ({ ...n, recommendation: { action: 'unknown', reason: 'The timeline does not know whether this clip has speech.' } }));
-          return { scenes: lines, source: 'the clips and titles on your timeline' };
+          return { scenes: lines, source: 'the clips and titles on your timeline', rewrite: makeSceneRewriter(index, facts) };
         },
         // The sound of the selected (or first) video clip, to transcribe.
         transcribeSource: () => {

@@ -6,6 +6,7 @@ import { profileFromClient } from '../registry/variableRegistry'
 import { MAX_AUDIO_TRACKS, type SpeechTrackInfo } from '../preview/audioMix'
 import { planVisualSync, speechCaptionCues } from '../localAI/speech/applySpeech'
 import { narrationForScenes } from '../localAI/analysis/sceneScript'
+import { makeSceneRewriter } from '../localAI/analysis/narrationLlmRun'
 import { currentVideoIndex } from '../localAI/analysis/videoIndexBridge'
 import { factsFromProfile } from '../scraplingFacts'
 import { buildPreviewInput } from './buildPreviewInput'
@@ -60,7 +61,8 @@ export function useSpokenLine() {
       ...(currentVideoIndex() ? { sceneLines: () => {
         const index = currentVideoIndex()
         const t = typed()
-        return index ? { scenes: narrationForScenes(index, { businessName: t.businessName, location: t.location, phone: t.phone, website: t.website }), source: `the analysed video (${index.scenes.length} scenes)` } : { scenes: [] }
+        const facts = { businessName: t.businessName, location: t.location, phone: t.phone, website: t.website }
+        return index ? { scenes: narrationForScenes(index, facts), source: `the analysed video (${index.scenes.length} scenes)`, rewrite: makeSceneRewriter(index, facts) } : { scenes: [] }
       } } : {}),
       // From the website: what the Scrapling profile found, never approved until the person ticks it.
       ...(demoRef.current.discoveredProfile ? { profileFacts: () => ({ facts: factsFromProfile(demoRef.current.discoveredProfile, demoRef.current.discoveredAssets ?? []), typed: typed() }) } : {}),
