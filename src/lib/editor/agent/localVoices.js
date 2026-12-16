@@ -3,6 +3,8 @@
  * Labels use the "Name — description" form Smart Speech's voice card splits on.
  * Plain data on purpose: Smart Speech imports this without loading any model code.
  */
+import { KOKORO_JAZH_VOICES } from './kokoroJaZhVoices.js';
+
 export const LOCAL_VOICES = [
   ['af_heart', 'Heart — US female'],
   ['af_alloy', 'Alloy — US female'],
@@ -32,6 +34,8 @@ export const LOCAL_VOICES = [
   ['bm_fable', 'Fable — UK male'],
   ['bm_george', 'George — UK male'],
   ['bm_lewis', 'Lewis — UK male'],
+  // Japanese and Mandarin: same Kokoro model; spoken through the JavaScript text front ends in kokoroJaZh.js (asks before its dictionary download)
+  ...KOKORO_JAZH_VOICES,
 ];
 
 /** Approximate one-time download shown before any model file is fetched (kokoro-82m-q8, models-audio.ts). */

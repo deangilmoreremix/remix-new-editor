@@ -24,6 +24,7 @@ import { withBrowserLock } from './browserLock.mjs';
 import { managedDir, assertFreeMB, removeManaged } from './tempDirs.mjs';
 import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey } from '../../src/lib/editor/agent/speechRegistry.js';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
+import { JAZH_TEST_LINES, kokoroJaZhLang } from '../../src/lib/editor/agent/kokoroJaZhVoices.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'docs/evidence/smart-speech/voice-matrix');
@@ -42,9 +43,10 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i
 /** One case = one generated line. `scope`: 'voice' decides whether the voice stays on; 'language' only reports on a language of a multilingual engine. */
 export function buildCases({ includeDisabled = false } = {}) {
   const cases = [];
-  const add = (provider, voice, language, scope) => cases.push({ id: `${provider}:${voice}:${language}`, key: voiceKey(provider, voice), provider, voice, language, scope, text: SAMPLE_LINES[language] });
+  const add = (provider, voice, language, scope, text = SAMPLE_LINES[language]) => cases.push({ id: `${provider}:${voice}:${language}`, key: voiceKey(provider, voice), provider, voice, language, scope, text });
   const enabled = (p) => providerVoices(p).filter((v) => includeDisabled || !isOff(p, v.id));
-  for (const p of ['local', 'head']) for (const v of enabled(p)) add(p, v.id, 'en', 'voice');
+  // Japanese / Mandarin Kokoro voices speak their own language, with a natural line that has a name and a number (their sample line is a brand name in English)
+  for (const p of ['local', 'head']) for (const v of enabled(p)) { const jz = p === 'local' ? kokoroJaZhLang(v.id) : null; if (jz) add(p, v.id, jz, 'voice', JAZH_TEST_LINES[jz]); else add(p, v.id, 'en', 'voice'); }
   // Supertonic: every voice in English (the voice verdict) and every language with a rotating voice, so 10 voices x 31 languages are sampled across the grid.
   const multi = enabled('multi');
   for (const v of multi) add('multi', v.id, 'en', 'voice');
@@ -82,9 +84,12 @@ function readWav(buf) {
   throw new Error('no data chunk');
 }
 const resample16k = ({ samples, rate }) => { const ratio = rate / 16000, out = new Float32Array(Math.floor(samples.length / ratio)); for (let i = 0; i < out.length; i++) { const p = i * ratio, k = Math.floor(p), f = p - k; out[i] = samples[k] * (1 - f) + (samples[k + 1] ?? samples[k]) * f; } return out; };
-const norm = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[\p{P}\p{S}\s\p{M}]+/gu, '');
-export function similarity(a, b) {
-  const x = norm(a), y = norm(b);
+// Chinese and Japanese: digits are compared as numerals, and Whisper's Traditional Chinese characters are read as Simplified (a script choice, not a different word)
+const toSimplified = (await import('opencc-js')).Converter({ from: 't', to: 'cn' });
+const cjkDigits = (s) => s.replace(/\d/g, (d) => '〇一二三四五六七八九'[+d]);
+const norm = (s, lang) => (lang === 'ja' || lang === 'zh' ? cjkDigits(lang === 'zh' ? toSimplified(String(s)) : String(s)) : String(s)).toLowerCase().normalize('NFKD').replace(/[\p{P}\p{S}\s\p{M}]+/gu, '');
+export function similarity(a, b, lang) {
+  const x = norm(a, lang), y = norm(b, lang);
   if (!x.length && !y.length) return 1;
   let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
   for (let i = 1; i <= x.length; i++) { const cur = [i]; for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); prev = cur; }
@@ -193,7 +198,7 @@ async function main() {
           if (!m || (m.error && INFRA.test(m.error))) { console.log(`SKIP ${c.id}: ${m ? m.error.slice(0, 90) : 'the page stopped'} (not recorded)`); continue; }
           if (m.error) { row.error = m.error; row.genSec = m.genSec; } else {
             const heard = await listen(path.join(dir, m.file), c.language);
-            const sim = +similarity(heard.heard, c.text).toFixed(2);
+            const sim = +similarity(heard.heard, c.text, c.language).toFixed(2);
             Object.assign(row, { genSec: m.genSec, ...heard, similarity: sim });
             row.ok = sim >= THRESHOLD && heard.durationSec >= MIN_SEC && heard.rms >= MIN_RMS;
             if (!row.ok) row.error = heard.durationSec < MIN_SEC ? 'audio shorter than 0.8 s' : heard.rms < MIN_RMS ? 'silent audio' : `Whisper heard something else (agreement ${sim}, needs ${THRESHOLD})`;

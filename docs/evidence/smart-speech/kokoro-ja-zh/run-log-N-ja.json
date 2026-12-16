@@ -1,0 +1,311 @@
+[
+  {
+    "t": "2026-12-16T16:46:54.272Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T16:46:55.439Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:46:56.438Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:46:58.439Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:47:00.204Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T16:47:00.302Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T16:47:00.335Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3211/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T16:47:00.657Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T16:47:02.440Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:47:04.863Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T16:47:06.253Z",
+    "k": "language choices for Local",
+    "v": [
+      {
+        "value": "en",
+        "text": "EN · English"
+      },
+      {
+        "value": "ja",
+        "text": "JA · Japanese"
+      },
+      {
+        "value": "zh",
+        "text": "ZH · Chinese (Mandarin)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:47:06.292Z",
+    "k": "voices shown for Local + Japanese",
+    "v": [
+      {
+        "value": "jf_alpha",
+        "text": "Alpha — Japanese female"
+      },
+      {
+        "value": "jf_gongitsune",
+        "text": "Gongitsune — Japanese female"
+      },
+      {
+        "value": "jf_nezumi",
+        "text": "Nezumi — Japanese female"
+      },
+      {
+        "value": "jf_tebukuro",
+        "text": "Tebukuro — Japanese female"
+      },
+      {
+        "value": "jm_kumo",
+        "text": "Kumo — Japanese male"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:47:06.303Z",
+    "k": "model status before any download",
+    "v": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 112 MB download to this browser (93 MB voice model + 19 MB text front end: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:06.666Z",
+    "k": "library rows for Local + Japanese",
+    "v": [
+      {
+        "key": "local:jf_alpha",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jf_gongitsune",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jf_nezumi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jf_tebukuro",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jm_kumo",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:47:07.164Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now",
+      "action": "dismiss"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:11.376Z",
+    "k": "declined",
+    "v": [
+      {
+        "t": 1797439627164,
+        "message": "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now?",
+        "action": "dismiss"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:47:11.419Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:11.438Z",
+    "k": "dialog",
+    "v": {
+      "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:12.090Z",
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "t": "2026-12-16T16:47:16.383Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3211/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T16:47:33.156Z",
+    "k": "accepted dialogs",
+    "v": [
+      "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you",
+      "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+    ]
+  },
+  {
+    "t": "2026-12-16T16:47:33.156Z",
+    "k": "first front-end request",
+    "v": {
+      "afterYesMs": 4979,
+      "url": "http://127.0.0.1:3211/node_modules/@sglkc/kuromoji/dict/base.dat.gz?import&url"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:33.172Z",
+    "k": "workers",
+    "v": [
+      "http://127.0.0.1:3211/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+    ]
+  },
+  {
+    "t": "2026-12-16T16:47:33.380Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:43.990Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:44.131Z",
+    "k": "dialog",
+    "v": {
+      "message": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:44.168Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/f80bcce2ca553858a23d7042d8d3e8cad4bbcaf8/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-16T16:47:45.979Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T16:47:45.981Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T16:47:46.517Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T16:47:46.794Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T16:47:47.026Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3211/7c17164c-fe77-40b1-9b3c-3688a3e98233"
+  },
+  {
+    "t": "2026-12-16T16:47:47.162Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3211/93d43264-fb9f-4cdb-98e9-65e1f61a84a2"
+  },
+  {
+    "t": "2026-12-16T16:47:48.697Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T16:47:52.068Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3211/93d43264-fb9f-4cdb-98e9-65e1f61a84a2"
+  },
+  {
+    "t": "2026-12-16T16:47:52.092Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3211/7c17164c-fe77-40b1-9b3c-3688a3e98233"
+  },
+  {
+    "t": "2026-12-16T16:47:52.155Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 320267,
+      "renderSeconds": 5.361
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:52.294Z",
+    "k": "mp4",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 8,
+      "mean": -22.8,
+      "max": -4.5
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:57.709Z",
+    "k": "whisper",
+    "v": {
+      "id": "ja-final",
+      "heard": "こんにちは田中さん今日は3時に東京駅で会いましょう",
+      "similarity": 1
+    }
+  },
+  {
+    "t": "2026-12-16T16:47:57.710Z",
+    "k": "whisper",
+    "v": {
+      "id": "ja-preview",
+      "heard": "こんにちは田中さん。今日は3時に東京駅で会いましょう。",
+      "similarity": 1
+    }
+  }
+]

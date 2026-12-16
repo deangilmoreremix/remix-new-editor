@@ -223,7 +223,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           ${engineHtml()}
           <label class="speech-modal__field"><span>Voice <button type="button" class="speech-modal__ghost" data-act="open-voices" style="margin-left:8px">Browse voices…</button></span>
-            <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
+            <select data-k="voice">${voices().map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
           ${p.languages ? `<label class="speech-modal__field"><span>Language</span>
             <select data-k="language">${p.languages.map(([c, name]) => `<option value="${esc(c)}"${c === d.language ? ' selected' : ''}>${esc(c.toUpperCase())} · ${esc(name)}</option>`).join('')}</select></label>` : ''}
           ${p.languages ? `<div class="speech-modal__field speech-modal__translate"><span>Translate this line</span>

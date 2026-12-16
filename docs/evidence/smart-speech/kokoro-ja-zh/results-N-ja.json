@@ -1,0 +1,112 @@
+{
+  "ja": {
+    "voice": "jf_alpha",
+    "line": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。",
+    "voiceOptions": [
+      {
+        "value": "jf_alpha",
+        "text": "Alpha — Japanese female"
+      },
+      {
+        "value": "jf_gongitsune",
+        "text": "Gongitsune — Japanese female"
+      },
+      {
+        "value": "jf_nezumi",
+        "text": "Nezumi — Japanese female"
+      },
+      {
+        "value": "jf_tebukuro",
+        "text": "Tebukuro — Japanese female"
+      },
+      {
+        "value": "jm_kumo",
+        "text": "Kumo — Japanese male"
+      }
+    ],
+    "modelStatusBefore": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 112 MB download to this browser (93 MB voice model + 19 MB text front end: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    },
+    "libraryRows": [
+      {
+        "key": "local:jf_alpha",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jf_gongitsune",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jf_nezumi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jf_tebukuro",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      },
+      {
+        "key": "local:jm_kumo",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (112 MB)"
+      }
+    ],
+    "declined": {
+      "dialogs": [
+        "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now?"
+      ],
+      "requestsAfterNo": 0
+    },
+    "preview": {
+      "seconds": 21.737,
+      "calls": [
+        {
+          "provider": "local",
+          "voice": "jf_alpha",
+          "language": "ja",
+          "mode": "wasm",
+          "at": 1797439631417
+        }
+      ],
+      "dialogs": [
+        "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now?",
+        "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+      ],
+      "firstFrontEndRequest": "http://127.0.0.1:3211/node_modules/@sglkc/kuromoji/dict/base.dat.gz?import&url"
+    },
+    "modelStatusAfter": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 112 MB download to this browser (93 MB voice model + 19 MB text front end: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB)), then offline · downloaded in this browser",
+      "state": "downloaded"
+    },
+    "previewFile": {
+      "duration": 5.44,
+      "mean": -20.7,
+      "max": -5.2
+    },
+    "mp4": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": 8,
+      "mean": -22.8,
+      "max": -4.5
+    },
+    "whisper": [
+      {
+        "id": "ja-final",
+        "heard": "こんにちは田中さん今日は3時に東京駅で会いましょう",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      },
+      {
+        "id": "ja-preview",
+        "heard": "こんにちは田中さん。今日は3時に東京駅で会いましょう。",
+        "similarity": 1,
+        "metric": "character similarity = 1 - CER, punctuation removed, digits as numerals, Chinese script normalised to Simplified"
+      }
+    ]
+  }
+}

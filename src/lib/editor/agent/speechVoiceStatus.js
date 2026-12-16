@@ -4,7 +4,7 @@
  * `verified`: voices that passed (key -> { similarity, language }).
  */
 export const VOICE_STATUS = {
-  "generatedAt": "2026-12-16T13:04:20.078Z",
+  "generatedAt": "2026-12-16T17:47:13.801Z",
   "disabled": {
     "piper:cy_GB-gwryw_gogleddol-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
     "piper:de_DE-eva_k-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
@@ -37,7 +37,8 @@ export const VOICE_STATUS = {
     "piper:is_IS-ugla-medium": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
     "piper:ne_NP-google-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=145 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
     "piper:nl_NL-mls_7432-low": "Whisper heard something else (agreement 0.44, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:vi_VN-vivos-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)"
+    "piper:vi_VN-vivos-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
+    "local:zf_xiaoni": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)"
   },
   "verified": {
     "local:af_heart": {
@@ -639,6 +640,54 @@ export const VOICE_STATUS = {
     "piper:tr_TR-fettah-medium": {
       "similarity": 0.95,
       "language": "tr"
+    },
+    "local:jf_alpha": {
+      "similarity": 1,
+      "language": "ja"
+    },
+    "local:jf_gongitsune": {
+      "similarity": 1,
+      "language": "ja"
+    },
+    "local:jf_nezumi": {
+      "similarity": 1,
+      "language": "ja"
+    },
+    "local:jf_tebukuro": {
+      "similarity": 1,
+      "language": "ja"
+    },
+    "local:jm_kumo": {
+      "similarity": 1,
+      "language": "ja"
+    },
+    "local:zf_xiaobei": {
+      "similarity": 1,
+      "language": "zh"
+    },
+    "local:zf_xiaoxiao": {
+      "similarity": 1,
+      "language": "zh"
+    },
+    "local:zf_xiaoyi": {
+      "similarity": 1,
+      "language": "zh"
+    },
+    "local:zm_yunjian": {
+      "similarity": 1,
+      "language": "zh"
+    },
+    "local:zm_yunxi": {
+      "similarity": 1,
+      "language": "zh"
+    },
+    "local:zm_yunxia": {
+      "similarity": 1,
+      "language": "zh"
+    },
+    "local:zm_yunyang": {
+      "similarity": 1,
+      "language": "zh"
     }
   }
 };

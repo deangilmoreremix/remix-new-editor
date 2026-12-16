@@ -16,6 +16,22 @@ BG0's own documentation lists additional third-party components (for example HEI
 other BG0 packages. Version 0.1.1 of `@bg0/browser` does not include them; if a later version is adopted,
 re-check its notices and keep any required attribution and distribution terms.
 
+## Smart Speech: Japanese and Mandarin Kokoro voices
+
+The free Local voice (Kokoro-82M v1.0, Apache-2.0) speaks Japanese (jf_*, jm_*) and Mandarin (zf_*, zm_*) through text front ends written in JavaScript
+(`src/lib/editor/ml/kokoroJaFrontend.js`, `kokoroZhFrontend.js`, `kokoroJaTable.js`, `kokoroJaWords.txt`). They are ports of the Japanese and Chinese text
+front ends of **misaki** 0.7.x (hexgrad/misaki, Apache License 2.0: the kana-to-phoneme table, the pinyin initial/final tables and the word list).
+They run only in the browser, in a worker, and only after the person agrees to the dictionary download. New dependencies:
+
+- **@sglkc/kuromoji** 1.1.0 — Apache License 2.0 (a browser-friendly fork of kuromoji.js). Its dictionary is **mecab-ipadic-2.7.0-20070801**,
+  Copyright 2000-2003 Nara Institute of Science and Technology (NAIST), used under NAIST's permissive licence (use, reproduction and distribution permitted
+  provided the copyright notice and disclaimer are kept; the full text is in `node_modules/@sglkc/kuromoji/NOTICE.md`). About 17.7 MB, downloaded on first use of a Japanese voice.
+- **pinyin-pro** 3.29.5 — MIT. Pinyin and tone for Chinese text.
+- **jieba-wasm** 2.4.0 — MIT (WebAssembly build of jieba-rs, with the jieba word dictionary). About 4 MB, downloaded on first use of a Mandarin voice.
+- **opencc-js** 1.4.2 — MIT AND Apache-2.0, used only by the test and verification scripts (it reads Whisper's Traditional characters as Simplified when scoring); it is not part of the app bundle.
+
+No GPL, LGPL or non-commercial component is involved (the MeCab program itself, which has a GPL/LGPL option, is not used: only its IPADIC dictionary data, through kuromoji).
+
 ## AgentSDR (shown in the app as SmartAgentSDR)
 
 `apps/agentsdr/` contains AgentSDR from https://github.com/Kandid-ai/AgentSDR, licensed under the MIT License (copy in `apps/agentsdr/LICENSE`). See `apps/agentsdr/UPSTREAM.md`.

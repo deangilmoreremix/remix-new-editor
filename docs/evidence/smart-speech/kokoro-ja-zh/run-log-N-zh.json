@@ -1,0 +1,338 @@
+[
+  {
+    "t": "2026-12-16T16:36:17.172Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T16:36:19.449Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:36:20.430Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:36:22.430Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:36:26.259Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T16:36:26.420Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T16:36:26.472Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3211/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T16:36:26.479Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T16:36:26.622Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T16:36:31.261Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T16:36:33.528Z",
+    "k": "language choices for Local",
+    "v": [
+      {
+        "value": "en",
+        "text": "EN · English"
+      },
+      {
+        "value": "ja",
+        "text": "JA · Japanese"
+      },
+      {
+        "value": "zh",
+        "text": "ZH · Chinese (Mandarin)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:36:33.596Z",
+    "k": "voices shown for Local + Chinese",
+    "v": [
+      {
+        "value": "zf_xiaobei",
+        "text": "Xiaobei — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoni",
+        "text": "Xiaoni — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoxiao",
+        "text": "Xiaoxiao — Mandarin female"
+      },
+      {
+        "value": "zf_xiaoyi",
+        "text": "Xiaoyi — Mandarin female"
+      },
+      {
+        "value": "zm_yunjian",
+        "text": "Yunjian — Mandarin male"
+      },
+      {
+        "value": "zm_yunxi",
+        "text": "Yunxi — Mandarin male"
+      },
+      {
+        "value": "zm_yunxia",
+        "text": "Yunxia — Mandarin male"
+      },
+      {
+        "value": "zm_yunyang",
+        "text": "Yunyang — Mandarin male"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:36:33.606Z",
+    "k": "model status before any download",
+    "v": {
+      "text": "Kokoro 82M (Apache-2.0): one-time 98 MB download to this browser (93 MB voice model + 5 MB text front end: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB)), then offline · not downloaded yet",
+      "state": "not-downloaded"
+    }
+  },
+  {
+    "t": "2026-12-16T16:36:34.592Z",
+    "k": "library rows for Local + Chinese",
+    "v": [
+      {
+        "key": "local:zf_xiaobei",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zf_xiaoni",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zf_xiaoxiao",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zf_xiaoyi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunjian",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunxi",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunxia",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      },
+      {
+        "key": "local:zm_yunyang",
+        "state": "not-downloaded",
+        "text": "Runs in your browser · Needs download (98 MB)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:36:35.658Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download ",
+      "action": "dismiss"
+    }
+  },
+  {
+    "t": "2026-12-16T16:36:39.894Z",
+    "k": "declined",
+    "v": [
+      {
+        "t": 1797438995658,
+        "message": "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download now?",
+        "action": "dismiss"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T16:36:39.976Z",
+    "k": "dialog",
+    "v": {
+      "message": "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text you type stays on your device. Download ",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:36:40.020Z",
+    "k": "dialog",
+    "v": {
+      "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:36:41.072Z",
+    "k": "console.warning",
+    "v": "[resolve_model_type] Architecture(s) not found in MODEL_TYPE_MAPPING: [(none)] for model type 'style_text_to_speech_2'. Falling back to EncoderOnly (single mode"
+  },
+  {
+    "t": "2026-12-16T16:36:47.060Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3211/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T16:37:03.336Z",
+    "k": "accepted dialogs",
+    "v": [
+      "This voice needs a one-time 5 MB download to this browser: Mandarin word splitter (jieba, MIT, 4.0 MB) and pinyin table (pinyin-pro, MIT, about 1 MB). The text ",
+      "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+    ]
+  },
+  {
+    "t": "2026-12-16T16:37:03.336Z",
+    "k": "first front-end request",
+    "v": {
+      "afterYesMs": 7147,
+      "url": "http://127.0.0.1:3211/@fs/tmp/claude-0/s/371114032132/scratchpad/c1jz/vite-cache/deps/pinyin-pro.js?v=62f44807"
+    }
+  },
+  {
+    "t": "2026-12-16T16:37:03.352Z",
+    "k": "workers",
+    "v": [
+      "http://127.0.0.1:3211/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module"
+    ]
+  },
+  {
+    "t": "2026-12-16T16:37:03.572Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:37:14.688Z",
+    "k": "dialog",
+    "v": {
+      "message": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timi",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:37:14.843Z",
+    "k": "dialog",
+    "v": {
+      "message": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?",
+      "action": "accept"
+    }
+  },
+  {
+    "t": "2026-12-16T16:37:14.887Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/3eafbff4fe1e08fd69ddc9a2b4d04eee8f7f2b0b/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-16T16:37:16.673Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T16:37:16.680Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T16:37:17.348Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T16:37:17.656Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T16:37:17.957Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3211/91b1bec7-63d8-4f90-b9d0-7aa1730fc614"
+  },
+  {
+    "t": "2026-12-16T16:37:18.212Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3211/88ed5d4e-c6f1-45ea-a604-9bc3d0a23810"
+  },
+  {
+    "t": "2026-12-16T16:37:19.728Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3211/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T16:37:23.084Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3211/88ed5d4e-c6f1-45ea-a604-9bc3d0a23810"
+  },
+  {
+    "t": "2026-12-16T16:37:23.183Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3211/91b1bec7-63d8-4f90-b9d0-7aa1730fc614"
+  },
+  {
+    "t": "2026-12-16T16:37:23.249Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 313808,
+      "renderSeconds": 5.593
+    }
+  },
+  {
+    "t": "2026-12-16T16:37:23.380Z",
+    "k": "mp4",
+    "v": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 8,
+      "mean": -25.3,
+      "max": -2.4
+    }
+  },
+  {
+    "t": "2026-12-16T16:37:29.284Z",
+    "k": "whisper",
+    "v": {
+      "id": "zh-final",
+      "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+      "similarity": 1
+    }
+  },
+  {
+    "t": "2026-12-16T16:37:29.294Z",
+    "k": "whisper",
+    "v": {
+      "id": "zh-preview",
+      "heard": "你好,王明。今天下午三点,我们在北京火车站见面。",
+      "similarity": 1
+    }
+  }
+]
