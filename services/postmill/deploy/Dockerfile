@@ -58,7 +58,7 @@ ARG NEXT_PUBLIC_VERSION
 ENV NEXT_PUBLIC_VERSION=$NEXT_PUBLIC_VERSION
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx chromium ffmpeg fonts-liberation fonts-dejavu-core libcairo2 libpango-1.0-0 libpangocairo-1.0-0 \
-    libjpeg62-turbo libgif7 librsvg2-2 ca-certificates curl \
+    libjpeg62-turbo libgif7 librsvg2-2 ca-certificates curl redis-server \
  && rm -rf /var/lib/apt/lists/*
 ENV PUPPETEER_SKIP_DOWNLOAD=1
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium

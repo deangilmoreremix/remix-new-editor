@@ -20,8 +20,11 @@ No infrastructure was created or bought, no usage was metered, and no price list
 | MuAPI generation | Hybrid / Full AI modes | credits are spent per call | per-model price: not read; `planGeneration` leaves cost `null` when unknown |
 | Per-organization AI keys inside Postmill | agents, AI Designer | configured in the app | who pays, how usage is capped |
 
-## Always-on host (chosen 2026-12-16; nothing provisioned)
-The owner chose a standard always-on container host over Beam. Beam's scale-to-zero was never tested, so it stays an open question rather than a finding. The deploy bundle now includes `services/postmill/deploy/host/` (Caddy, Postmill, co-located Redis) and a runbook section with sizing and provider prices.
+## Beam (latest instruction, 2026-12-16; nothing deployed)
+The owner said "we are using beam cloud". `services/postmill/deploy/beam/beam_app.py` defines the Pod (SDK-accepted, not deployed). On Beam's reported shared-tier rates 2 vCPU + 4 GiB is about $0.044 an hour, roughly $32 a month if it never sleeps (performance tier about $102). A $5 trial is about 113 hours always-on. **Whether it sleeps is unmeasured and doubtful:** three upstream jobs fire every minute and hosted Inngest would call the service each time. Beam's docs do not state custom-domain, WebSocket, volume-persistence or request-timeout behaviour for Pods, and a raw `*.beam.cloud` origin would scope Postmill's login cookie to `.beam.cloud`, so a hostname we control is required. See the runbook section "Beam" for the trial plan. No Beam usage or invoice has been seen.
+
+## Always-on host (fallback; nothing provisioned)
+An earlier answer chose a plain always-on host; it stays as the fallback. Beam's scale-to-zero was never tested, so it stays an open question rather than a finding. The deploy bundle now includes `services/postmill/deploy/host/` (Caddy, Postmill, co-located Redis) and a runbook section with sizing and provider prices.
 
 **Known (from upstream docs and this repo):** minimum 2 vCPU / 4 GB RAM / 20 GB disk for 1 to 5 users, 4 vCPU / 8 GB / 50 GB for 5 to 50; Redis under 100 MB; server video render is capped at one at a time here (`VIDEO_RENDER_CONCURRENCY=1`).
 

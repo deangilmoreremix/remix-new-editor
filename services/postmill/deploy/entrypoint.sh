@@ -15,20 +15,37 @@ if [ "${SSO_INSECURE_COOKIE:-}" = "1" ] || [ -n "${SSRF_ALLOWED_PRIVATE_CIDRS:-}
   exit 65
 fi
 
+# Single-container hosts (Beam) have no sidecar, so Redis can run inside this container: loopback only, password from REDIS_URL,
+# no persistence (cache, throttling and one-time OAuth state; losing it on a restart just signs people in again).
+redis=""
+if [ "${SMARTVIDEO_EMBEDDED_REDIS:-}" = "1" ]; then
+  REDIS_BIN="${SMARTVIDEO_REDIS_BIN:-redis-server}"
+  # Take the password and port from REDIS_URL and refuse anything that is not a loopback address.
+  read -r redis_host redis_port redis_pass < <(node -e '
+    const u = new URL(process.env.REDIS_URL || "redis://invalid");
+    process.stdout.write([u.hostname, u.port || "6379", decodeURIComponent(u.password)].join(" ") + "\n");
+  ') || { echo "entrypoint: REDIS_URL is missing or not a URL" >&2; exit 66; }
+  case "$redis_host" in 127.0.0.1|localhost) ;; *) echo "entrypoint: SMARTVIDEO_EMBEDDED_REDIS=1 needs REDIS_URL on 127.0.0.1 (got $redis_host)" >&2; exit 66 ;; esac
+  [ -n "$redis_pass" ] || { echo "entrypoint: REDIS_URL must carry a password" >&2; exit 66; }
+  printf 'requirepass %s\n' "$redis_pass" > /tmp/redis.conf; chmod 600 /tmp/redis.conf
+  "$REDIS_BIN" /tmp/redis.conf --bind 127.0.0.1 --port "$redis_port" --save "" --appendonly no --maxmemory 256mb --maxmemory-policy noeviction &
+  redis=$!
+fi
+
 node "$BROKER" &
 broker=$!
 bash "$UPSTREAM" &
 upstream=$!
 
 shutdown() {
-  kill -TERM "$broker" "$upstream" 2>/dev/null
-  wait "$broker" "$upstream" 2>/dev/null
+  kill -TERM "$broker" "$upstream" $redis 2>/dev/null
+  wait "$broker" "$upstream" $redis 2>/dev/null
   exit 0
 }
 trap shutdown TERM INT
 
-wait -n "$broker" "$upstream"
+wait -n "$broker" "$upstream" $redis
 status=$?
-kill -TERM "$broker" "$upstream" 2>/dev/null
-wait "$broker" "$upstream" 2>/dev/null
+kill -TERM "$broker" "$upstream" $redis 2>/dev/null
+wait "$broker" "$upstream" $redis 2>/dev/null
 exit "$status"

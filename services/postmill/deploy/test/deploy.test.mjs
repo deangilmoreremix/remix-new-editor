@@ -142,3 +142,60 @@ test('always-on host files: only Caddy publishes ports; one Postmill replica; bo
   assert.match(caddy, /^social\.smartvid\.app, api\.social\.smartvid\.app \{/m)
   assert.match(caddy, /reverse_proxy postmill:5000/)
 })
+
+// ---- entrypoint with the embedded Redis (single-container hosts such as Beam) ----
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync, chmodSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+const haveRedis = spawnSync('sh', ['-c', 'command -v redis-server && command -v redis-cli']).status === 0
+const entryEnv = (dir, extra) => {
+  writeFileSync(join(dir, 'upstream.sh'), '#!/usr/bin/env bash\nsleep 300 &\nwait\n'); chmodSync(join(dir, 'upstream.sh'), 0o755)
+  writeFileSync(join(dir, 'broker.mjs'), 'setInterval(() => {}, 1e6)\n')
+  return { PATH: process.env.PATH, SMARTVIDEO_UPSTREAM_ENTRYPOINT: join(dir, 'upstream.sh'), SMARTVIDEO_BROKER_ENTRY: join(dir, 'broker.mjs'),
+    SSO_HOST_APPS: '{}', SSO_SIGNING_SECRET: 'x', SSO_CLIENT_ID: 'x', SSO_CLIENT_SECRET: 'x', FRONTEND_URL: 'https://social.example', ...extra }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+test('entrypoint: embedded Redis refuses a non-loopback or password-less REDIS_URL', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ep-'))
+  const run = (url) => spawnSync('bash', [join(here, '../entrypoint.sh')], { env: entryEnv(dir, { SMARTVIDEO_EMBEDDED_REDIS: '1', REDIS_URL: url }), timeout: 10000 })
+  assert.equal(run('redis://:pw@cache.example.com:6379').status, 66)
+  assert.equal(run('redis://127.0.0.1:6379').status, 66)
+})
+
+test('entrypoint: embedded Redis serves only with the password on loopback, and SIGTERM stops everything', { skip: !haveRedis && 'redis-server not installed here' }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ep-'))
+  const port = 20000 + Math.floor(Math.random() * 20000)
+  const child = spawn('bash', [join(here, '../entrypoint.sh')], { env: entryEnv(dir, { SMARTVIDEO_EMBEDDED_REDIS: '1', REDIS_URL: `redis://:s3cretpw@127.0.0.1:${port}` }), stdio: 'ignore' })
+  const exited = new Promise((r) => child.on('exit', (code, signal) => r({ code, signal })))
+  const cli = (...a) => spawnSync('redis-cli', ['-h', '127.0.0.1', '-p', String(port), ...a], { encoding: 'utf8', timeout: 5000 })
+  let up = false
+  for (let i = 0; i < 40 && !up; i++) { await sleep(100); up = /PONG|NOAUTH/.test(cli('ping').stdout) }
+  assert.ok(up, 'embedded redis did not start')
+  assert.match(cli('ping').stdout, /NOAUTH/, 'a client without the password must be refused')
+  assert.match(cli('-a', 's3cretpw', '--no-auth-warning', 'ping').stdout, /PONG/)
+  child.kill('SIGTERM')
+  const r = await Promise.race([exited, sleep(10000).then(() => 'timeout')])
+  assert.notEqual(r, 'timeout', 'entrypoint did not stop on SIGTERM')
+  await sleep(300)
+  assert.doesNotMatch(cli('ping').stdout + cli('ping').stderr, /PONG|NOAUTH/, 'redis must be gone after SIGTERM')
+})
+
+test('beam pod definition: explicit entrypoint and ports, no secret values, refuses *.beam.cloud origins', () => {
+  const src = readFileSync(join(here, '../beam/beam_app.py'), 'utf8')
+  assert.match(src, /entrypoint=\["bash", "\/app\/smartvideo\/entrypoint\.sh"\]/)
+  assert.match(src, /ports=\[5000, 3000\]/)
+  assert.match(src, /endswith\("\.beam\.cloud"\)/)
+  assert.match(src, /SMARTVIDEO_EMBEDDED_REDIS/)
+  assert.doesNotMatch(src, /BEGIN (PRIVATE|PUBLIC) KEY|postgresql:\/\/|redis:\/\/:[^<]/)
+  for (const name of ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET', 'INNGEST_SIGNING_KEY', 'SSO_CLIENT_SECRET']) assert.match(src, new RegExp(`"${name}"`))
+  const compiled = spawnSync('python3', ['-c', 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")', join(here, '../beam/beam_app.py')])
+  assert.equal(compiled.status, 0, String(compiled.stderr))
+})
+
+test('gen-keys: the embedded-Redis host can be loopback (single-container hosts) and preflight accepts it', () => {
+  const { files } = buildFiles({ socialHost: 'social.smartvid.app', apiHost: 'api.social.smartvid.app', redisLocal: true, redisHost: '127.0.0.1' })
+  const svc = parseEnv(files['service.env'])
+  assert.equal(new URL(svc.REDIS_URL).host, '127.0.0.1:6379')
+  assert.deepEqual(fails(checkService({ ...svc, DATABASE_URL: filled(svc).DATABASE_URL, INNGEST_EVENT_KEY: 'e', INNGEST_SIGNING_KEY: 's' })), [])
+})

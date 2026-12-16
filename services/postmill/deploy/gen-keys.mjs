@@ -4,14 +4,14 @@
 // public-key fingerprints, never a secret. Existing output is never overwritten without --force.
 //
 //   node services/postmill/deploy/gen-keys.mjs [--out .postmill-secrets] [--social-host social.smartvid.app]
-//        [--api-host api.social.smartvid.app] [--redis-local] [--force]
+//        [--api-host api.social.smartvid.app] [--redis-local [--redis-host 127.0.0.1]] [--force]
 //
 // Files written:
 //   service.env     values for the Postmill container (secrets plus the URLs derived from the host names)
 //   host-remix.env  values for smartvid.app   (remix-new-editor, host id "smartvid")
 //   host-ohb.env    values for go.smartvid.app (OpenHiggsBolt,   host id "go")
 //   build-args.txt  the docker build arguments (no secrets)
-//   compose.env     only with --redis-local: the password for the Redis container that runs beside Postmill on the always-on host
+//   compose.env     only with --redis-local (use --redis-host 127.0.0.1 for the in-container Redis on Beam): the password for the Redis container that runs beside Postmill on the always-on host
 import { generateKeyPairSync, randomBytes, createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync, existsSync, chmodSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -29,7 +29,7 @@ const pair = () => {
 }
 export const fingerprint = (publicPem) => createHash('sha256').update(publicPem.trim()).digest('hex').slice(0, 16)
 
-export function buildFiles({ socialHost, apiHost, redisLocal = false }) {
+export function buildFiles({ socialHost, apiHost, redisLocal = false, redisHost = 'redis' }) {
   const social = `https://${socialHost}`
   const api = `https://${apiHost}`
   const sso = {}, bridge = {}
@@ -47,7 +47,7 @@ export function buildFiles({ socialHost, apiHost, redisLocal = false }) {
     'VIDEO_RENDER_CONCURRENCY=1',
     `JWT_SECRET=${b64(48)}`,
     "# Filled in by hand: the runtime role's connection string (...@<project host>:5432/postgres?schema=postmill), the Redis URL, Inngest keys.",
-    'DATABASE_URL=REPLACE_ME', 'POSTMILL_ALLOWED_DB_HOST=bzxohkrxcwodllketcpz', 'POSTMILL_ALLOWED_DB_NAME=postgres', `REDIS_URL=${redisLocal ? `redis://:${redisPassword}@redis:6379` : 'REPLACE_ME'}`,
+    'DATABASE_URL=REPLACE_ME', 'POSTMILL_ALLOWED_DB_HOST=bzxohkrxcwodllketcpz', 'POSTMILL_ALLOWED_DB_NAME=postgres', `REDIS_URL=${redisLocal ? `redis://:${redisPassword}@${redisHost}:6379` : 'REPLACE_ME'}`,
     'INNGEST_EVENT_KEY=REPLACE_ME', 'INNGEST_SIGNING_KEY=REPLACE_ME', `INNGEST_SERVE_ORIGIN=${api}`, 'UPLOAD_DIRECTORY=/uploads',
     '# Identity broker (runs inside the same container).',
     `SSO_SIGNING_SECRET=${b64(48)}`, `SSO_CLIENT_ID=${clientId}`, `SSO_CLIENT_SECRET=${clientSecret}`, 'SSO_PORT=5100',
@@ -88,7 +88,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // exit 1 = inside a git work tree but not ignored; any other failure (not a repo, no git) is allowed.
     if (e.status === 1) { console.error(`gen-keys: ${out} is not git-ignored; choose an ignored path (default .postmill-secrets/)`); process.exit(2) }
   }
-  const { files, fingerprints } = buildFiles({ socialHost: opt('--social-host', 'social.smartvid.app'), apiHost: opt('--api-host', 'api.social.smartvid.app'), redisLocal: process.argv.includes('--redis-local') })
+  const { files, fingerprints } = buildFiles({ socialHost: opt('--social-host', 'social.smartvid.app'), apiHost: opt('--api-host', 'api.social.smartvid.app'), redisLocal: process.argv.includes('--redis-local'), redisHost: opt('--redis-host', 'redis') })
   mkdirSync(out, { recursive: true, mode: 0o700 }); chmodSync(out, 0o700)
   for (const [name, text] of Object.entries(files)) { const p = join(out, name); writeFileSync(p, text, { mode: 0o600 }); chmodSync(p, 0o600); console.log(`wrote ${p}`) }
   console.log('public-key fingerprints (sha256, first 16 hex):'); for (const [id, f] of Object.entries(fingerprints)) console.log(`  ${id}: sso ${f.sso}  bridge ${f.bridge}`)
