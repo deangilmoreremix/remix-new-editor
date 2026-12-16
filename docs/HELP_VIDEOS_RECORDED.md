@@ -29,3 +29,14 @@ These 13 clips were recorded on smartvid.app as the QA account, SILENT (no voice
 - home-published-import-export (partial): project grid and the Published & analytics view; Import and Export are greyed out there.
 
 Not recorded (card stays text-only): Check the finished export, because it needs a real render.
+
+# Batch 3: silent clips (LLM tab)
+
+These 5 clips were recorded on smartvid.app as the QA account, SILENT (no audio track), captions held about 60 ms per character and at least 2.5 s, by the same recorder (`tests/e2e/help-videos/record2.mjs`, `OUT_NAME=out3`). Nothing was sent to the LLM: Send, Enhance Prompt, Build with AI and Analyze entire project are only pointed at or not shown. Chats and skills of this tab live in the browser, not on the account.
+
+- llm-composer (partial): typed request, @ element, / clip, Shift+Space skill, stops before Send. llm-enhance-prompt (partial): typed rough request, stops before Enhance Prompt (local model chosen so the button is active).
+- llm-model-settings (partial): model picker, Cloud and Local, system prompt, max tokens, temperature. The CLI backends are not installed in the recording browser.
+- llm-skill-builder (partial): New skill form (Build with AI only pointed at), template copy, edit, Save, Use in chat.
+- llm-chat-history (partial): hide and show the list, New chat. The account has no past chats, so reopening and deleting are not shown.
+
+Not recorded (the cards stay text-only, they need a sent message): Work mode badge, Project index and Analyze entire project, Humanize cut, Editorial brief and Generate variants, Cut plan views and Create Timeline, Shot list follow-up buttons, Delete chat.

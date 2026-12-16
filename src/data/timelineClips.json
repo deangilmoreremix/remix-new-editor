@@ -834,6 +834,100 @@
       "featureIds": [
         "project-manager"
       ]
+    },
+    {
+      "id": "llm-composer",
+      "title": "Chat composer: @ and / mentions and skills",
+      "summary": "Type a request in the LLM message box, mention an element with @, a clip with / and pick a skill with Shift+Space. The clip stops before Send.",
+      "keywords": [
+        "message box",
+        "mention",
+        "at mention",
+        "slash mention",
+        "skill picker",
+        "shift space",
+        "llm chat"
+      ],
+      "file": "llm-composer.mp4",
+      "poster": "llm-composer.poster.webp",
+      "seconds": 32,
+      "featureIds": [
+        "llm-tab-copilot",
+        "ai-assistant-chat"
+      ]
+    },
+    {
+      "id": "llm-enhance-prompt",
+      "title": "Enhance Prompt",
+      "summary": "Type a rough request and point at Enhance Prompt, which rewrites the draft into a clearer request. The clip stops before the button is pressed: it needs a key or a local model.",
+      "keywords": [
+        "enhance prompt",
+        "rewrite prompt",
+        "improve prompt",
+        "llm chat"
+      ],
+      "file": "llm-enhance-prompt.mp4",
+      "poster": "llm-enhance-prompt.poster.webp",
+      "seconds": 22,
+      "featureIds": [
+        "llm-tab-copilot"
+      ]
+    },
+    {
+      "id": "llm-model-settings",
+      "title": "Model picker and chat Settings",
+      "summary": "Point at the model picker, open the chat Settings, switch between Cloud and Local, and look at the system prompt, max tokens and temperature.",
+      "keywords": [
+        "model picker",
+        "chat settings",
+        "backend",
+        "cloud",
+        "local",
+        "temperature",
+        "max tokens",
+        "system prompt"
+      ],
+      "file": "llm-model-settings.mp4",
+      "poster": "llm-model-settings.poster.webp",
+      "seconds": 34,
+      "featureIds": [
+        "llm-tab-copilot"
+      ]
+    },
+    {
+      "id": "llm-skill-builder",
+      "title": "Skill builder: template, edit, save, use in chat",
+      "summary": "Open the Skill builder, see the New skill form (Build with AI is only pointed at), copy a template, rename and describe it, save it and use it in chat.",
+      "keywords": [
+        "skill builder",
+        "new skill",
+        "skill template",
+        "save skill",
+        "use in chat"
+      ],
+      "file": "llm-skill-builder.mp4",
+      "poster": "llm-skill-builder.poster.webp",
+      "seconds": 46,
+      "featureIds": [
+        "skill-builder"
+      ]
+    },
+    {
+      "id": "llm-chat-history",
+      "title": "Chat list: hide, show and New chat",
+      "summary": "Hide and show the chat list on the LLM page and press New chat. This account has no past chats yet, so reopening and deleting one are not shown.",
+      "keywords": [
+        "chat history",
+        "chat list",
+        "new chat",
+        "sidebar"
+      ],
+      "file": "llm-chat-history.mp4",
+      "poster": "llm-chat-history.poster.webp",
+      "seconds": 17,
+      "featureIds": [
+        "llm-tab-copilot"
+      ]
     }
   ]
 }
