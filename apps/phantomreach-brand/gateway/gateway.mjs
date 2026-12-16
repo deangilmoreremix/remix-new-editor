@@ -22,7 +22,7 @@
 //   INSECURE_COOKIES=1        local testing over http only: omit the Secure flag
 //   THEME_FILE                the stylesheet to inject, default ./theme.css next to this file (missing: the UI is left as upstream draws it)
 //   BROWSER_WORKER_URL        where the browser worker listens (start.sh sets http://127.0.0.1:3002); without it the free audit skips screenshots and Lighthouse
-//   FREE_AUDIT=0              turn the free site audit (../free-audit) off; FREE_AUDIT_DIR is where its finished audits are kept (default /data/free-audits)
+//   FREE_AUDIT=0              turn the free site audit (../free-audit) off (people's saved OpenAI keys still reach upstream's audits); FREE_AUDIT_DIR is where its finished audits are kept (default /data/free-audits)
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
@@ -241,8 +241,11 @@ export function createGatewayFromEnv(env = process.env, { freeAudit = null, keys
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT || 3000);
   let freeAudit = null;
-  let keys = null;
   let browserOn = false;
+  // Each person's own OpenAI key (pushed to /_gate/key by their site's server, kept in memory). It is the main audits' AI key too, so it exists
+  // whether or not the optional free site audit is on: FREE_AUDIT=0 must not switch off the AI in upstream's audits.
+  let keys = null;
+  try { keys = (await import('../free-audit/src/narrate.mjs')).createKeyStore(); } catch (e) { console.warn(`personal key store not loaded: ${e.message}`); }
   if (process.env.FREE_AUDIT !== '0') {
     try {
       const { createFreeAuditRoutes } = await import('../free-audit/src/routes.mjs');
@@ -253,8 +256,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       try { browser = (await import('../free-audit/src/browser/client.mjs')).createBrowserClient(); } catch (e) { console.warn(`browser worker not used: ${e.message}`); }
       browserOn = Boolean(browser);
       // The written summary: a person's own OpenAI key (pushed to /_gate/key by their site's server, kept in memory), else the operator's local model.
-      const { createKeyStore, createNarrator, createSpeaker } = await import('../free-audit/src/narrate.mjs');
-      keys = createKeyStore();
+      const { createNarrator, createSpeaker } = await import('../free-audit/src/narrate.mjs');
       const narrate = createNarrator({ keys, ollamaUrl: process.env.OLLAMA_URL || '', ollamaModel: process.env.OLLAMA_MODEL || 'llama3.2', openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini' });
       const speak = createSpeaker({ keys, model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts' });
       freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyedConfig(process.env) }, narrate,

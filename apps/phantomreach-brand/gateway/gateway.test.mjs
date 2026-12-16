@@ -331,3 +331,29 @@ test('hardening: bodies over the limits are refused (audit start 64 KB, everythi
   assert.equal(ok.status, 200);
   assert.equal(seen.filter((s) => s.url === '/api/audit').length, 0);
 }));
+
+// The real process, started the way the image starts it. FREE_AUDIT=0 turns the optional free site audit off, and that must not
+// take each person's OpenAI key with it: the main audits' AI reads the same key store.
+test('startup: with FREE_AUDIT=0 the personal key store still works, so the main audits keep their AI', async () => {
+  const { spawn } = await import('node:child_process');
+  const secret = 's'.repeat(40);
+  const probe = http.createServer();
+  await new Promise((r) => probe.listen(0, '127.0.0.1', r));
+  const port = probe.address().port;
+  await new Promise((r) => probe.close(r));
+  const child = spawn(process.execPath, [new URL('./gateway.mjs', import.meta.url).pathname], {
+    env: { PATH: process.env.PATH, PORT: String(port), PHANTOMREACH_SSO_SECRET: secret, FREE_AUDIT: '0', INSECURE_COOKIES: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('gateway did not start')), 10_000);
+      child.stdout.on('data', (d) => { if (String(d).includes('phantomreach gateway on')) { clearTimeout(t); resolve(); } });
+      child.on('exit', (c) => { clearTimeout(t); reject(new Error(`gateway exited ${c}`)); });
+    });
+    const post = (body) => fetch(`http://127.0.0.1:${port}/_gate/key`, { method: 'POST', body });
+    assert.equal((await post('not a signed push')).status, 401, 'the endpoint must exist (404 means no key store)');
+    const sec = Math.floor(Date.now() / 1000); // claims are in seconds
+    const good = signKeyPush({ sub: 'user_9', key: 'sk-' + 'a'.repeat(40), iat: sec, exp: sec + 60, jti: 'startup-test' }, secret);
+    assert.equal((await post(good)).status, 204);
+  } finally { child.kill(); }
+});
