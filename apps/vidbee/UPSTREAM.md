@@ -73,6 +73,10 @@ Shown in SmartVid as **SmartVidDownloader**. `brand/rebrand.mjs` rewrites user-f
     including the AI `/stream` of `use-live-stream.ts`. Test: `apps/web/tests/host-idle.nodetest.mjs`.
 
 ## Changed in the web client
+- `apps/web/src/lib/byok-key.ts` + `components/pages/ai-summary-panel.tsx`: SmartVid has one place to enter an OpenAI key (Settings → API keys in the embedding app). The embedding page
+  posts that key into this frame (`smartviddownloader:openai-key`, to the frame's own origin only; `src/lib/vidbeeOpenAiKey.js` + `MediaHubPage.js`). The frame believes it only from `window.parent` and the
+  origin named in `?parent=`, keeps it in memory (not localStorage), sends it with each AI request, and lets it win over a key typed into its own AI settings. The AI panel re-reads its settings when the key arrives.
+  Tests: `apps/web/tests/byok-parent-key.nodetest.mjs`, `src/lib/__tests__/vidbeeOpenAiKey.test.js`.
 - `apps/web/src/components/pages/download-page.tsx`: the cookies banner button asked for `history.cookiesTipAction`, which no locale defines (they define `history.cookiesTipCta`), so it showed the raw key. It now uses `history.cookiesTipCta`.
 
 ## Added for the web edition (not upstream)

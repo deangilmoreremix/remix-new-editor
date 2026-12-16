@@ -9,6 +9,8 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { mediaDownload } from '../lib/mediaDownloadClient.js';
 import { uploadToContentLibrary } from '../lib/contentLibrary.js';
 import { openVidbeeSession } from '../lib/vidbeeSession.js';
+import { postOpenAiKey, isFrameReady } from '../lib/vidbeeOpenAiKey.js';
+import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 // SmartVidDownloader shows its screen without Clerk and reacts when Clerk arrives (whenClerkReady below), so the first page load
@@ -321,6 +323,8 @@ export function MediaHubPage({ clerkWait } = {}) {
     iframe.title = 'SmartVidDownloader';
     iframe.style.cssText = 'flex:1;min-height:0;border:none;width:100%;';
     iframe.setAttribute('allow', 'clipboard-write; fullscreen');
+    // The one OpenAI key (Settings → API keys) goes into the frame once it has loaded; it also asks for it (see onMessage).
+    iframe.addEventListener('load', () => postOpenAiKey(iframe));
     preview.replaceWith(iframe);
   };
 
@@ -450,12 +454,16 @@ export function MediaHubPage({ clerkWait } = {}) {
   // app posts it too when an API call gets the gate's 401/502 (X-SmartVid-Reconnect, see apps/vidbee/brand/rebrand.mjs).
   const onMessage = (e) => {
     if (iframe && e.source === iframe.contentWindow && e.data?.type === 'smartviddownloader:reconnect') start();
+    else if (isFrameReady(e, iframe)) postOpenAiKey(iframe);
   };
   window.addEventListener('message', onMessage);
+  // The key was added, changed or removed in the API modal while the downloader is open.
+  const stopKeyWatch = apiKeyManager.addListener?.(() => { if (iframe) postOpenAiKey(iframe); });
   container.cleanup = () => {
     left = true;
     pageAbort.abort();
     stopListening?.();
+    stopKeyWatch?.();
     panel?.cleanup?.();
     window.removeEventListener('message', onMessage);
   };

@@ -4,6 +4,7 @@ import type { WebAiRun, WebAiSettings, WebAiSkill } from "@vidbee/transcription/
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { PARENT_KEY_EVENT } from "../../lib/byok-key";
 import { notify } from "../../lib/notify";
 import { aiClient, orpcClient } from "../../lib/orpc-client";
 import {
@@ -106,6 +107,24 @@ export const AiSummaryPanel = ({
 			.get()
 			.then((result) => setWatermark(Boolean(result.settings.shareWatermark)))
 			.catch(() => undefined);
+	}, []);
+
+	// [host patch] The embedding page sends the SmartVid OpenAI key after this panel has mounted: look again, and close the
+	// "add a key" form once the server sees it.
+	useEffect(() => {
+		const onKey = () => {
+			void aiClient
+				.settingsGet()
+				.then((next) => {
+					setSettings(next);
+					if (next.hasApiKey || next.locked) {
+						setShowSettings(false);
+					}
+				})
+				.catch(() => undefined);
+		};
+		window.addEventListener(PARENT_KEY_EVENT, onKey);
+		return () => window.removeEventListener(PARENT_KEY_EVENT, onKey);
 	}, []);
 
 	useEffect(() => {
