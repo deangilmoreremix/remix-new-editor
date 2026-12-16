@@ -97,6 +97,25 @@ describe('FollowupClipChooser', () => {
     expect(pickIds()).toEqual(['s1', 's2', 's4']);
   });
 
+  it('keeps an eligible pick that ranks below the candidate limit when the logo box admits more clips', () => {
+    // 14 plain clips (only the best 12 are offered as alternates) plus 3 logo clips that outrank all of them.
+    const many = [
+      ...Array.from({ length: 14 }, (_, i) => clip(`p${String(i).padStart(2, '0')}`, { title: i < 3 ? 'Sushi bar' : `Sushi ${'x'.repeat(i)}` })),
+      ...['l1', 'l2', 'l3'].map((id) => clip(id, { title: 'Sushi sushi bar sushi', branding: 'logo' })),
+    ];
+    render(<FollowupClipChooser brief={{ interest: 'Sushi' }} interestMap={[]} library={many} onCreate={vi.fn()} onUseOwnFootage={vi.fn()} onCancel={vi.fn()} />);
+    // Swap the third pick for the lowest-ranked offered alternate (position 12 of the plain ranking).
+    const alts = within(screen.getByTestId('followup-alternates')).getAllByRole('listitem').map((li) => li.getAttribute('data-testid')!.replace('followup-alt-', ''));
+    const last = alts[alts.length - 1];
+    fireEvent.click(within(screen.getByTestId(`followup-pick-${pickIds()[2]}`)).getByRole('button'));
+    fireEvent.click(within(screen.getByTestId(`followup-alt-${last}`)).getByRole('button'));
+    const before = pickIds();
+    expect(before).toContain(last);
+    fireEvent.click(screen.getByLabelText('Include clips with a logo or watermark')); // the logo clips push `last` out of the top 12
+    expect(pickIds()).toEqual(before);
+    expect(screen.getByTestId(`followup-pick-${last}`)).toBeInTheDocument();
+  });
+
   it('Use my own footage instead and Cancel report back without clips', () => {
     const { onCreate, onUseOwnFootage, onCancel } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Use my own footage instead' }));

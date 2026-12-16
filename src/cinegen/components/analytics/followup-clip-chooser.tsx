@@ -3,7 +3,7 @@
 // include clips with a logo or watermark, or keep their own footage instead. Nothing is created here: it hands the choice back.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ModalShell } from '../ui/modal-shell';
-import { MAX_TEMPLATE_CLIPS, rankTemplateClips, type LibraryClip, type MatchOptions } from '@cinegen/lib/leads/followup-templates';
+import { CANDIDATE_LIMIT, MAX_TEMPLATE_CLIPS, rankTemplateClips, type LibraryClip, type MatchOptions } from '@cinegen/lib/leads/followup-templates';
 import '../../styles/followup-clip-chooser.css';
 
 export interface ClipChooserProps {
@@ -34,11 +34,13 @@ function ClipCard({ clip, action, label, onAction, testId, disabled }: { clip: L
 
 export function FollowupClipChooser({ brief, interestMap, orientation, library, onCreate, onUseOwnFootage, onCancel }: ClipChooserProps) {
   const [branded, setBranded] = useState(false);
-  const candidates = useMemo(() => rankTemplateClips(brief, interestMap, { orientation, allowBranded: branded, library }), [brief, interestMap, orientation, branded, library]);
+  // Every clip the current filter allows, best first. Only the top CANDIDATE_LIMIT are offered as alternates, but a pick stays valid
+  // (and shown) whenever the filter allows it, even when it ranks below that limit.
+  const pool = useMemo(() => rankTemplateClips(brief, interestMap, { orientation, allowBranded: branded, library, limit: Number.MAX_SAFE_INTEGER }), [brief, interestMap, orientation, branded, library]);
   const [pickIds, setPickIds] = useState<string[]>(() => top(rankTemplateClips(brief, interestMap, { orientation, library })));
-  const byId = new Map(candidates.map((c) => [c.id, c]));
+  const byId = new Map(pool.map((c) => [c.id, c]));
   const picks = pickIds.map((id) => byId.get(id)).filter((c): c is LibraryClip => !!c);
-  const alternates = candidates.filter((c) => !pickIds.includes(c.id));
+  const alternates = pool.slice(0, CANDIDATE_LIMIT).filter((c) => !pickIds.includes(c.id));
   const full = picks.length >= MAX_TEMPLATE_CLIPS;
   const focusAfter = useRef<string | null>(null); // the testid of the card whose button gets focus once the lists have re-rendered
   useEffect(() => {
@@ -49,7 +51,7 @@ export function FollowupClipChooser({ brief, interestMap, orientation, library, 
   const toggleBranded = (on: boolean) => {
     setBranded(on);
     // Keep the owner's picks the new filter still allows (in their order), then backfill from the new ranking.
-    const ranked = rankTemplateClips(brief, interestMap, { orientation, allowBranded: on, library }).map((c) => c.id);
+    const ranked = rankTemplateClips(brief, interestMap, { orientation, allowBranded: on, library, limit: Number.MAX_SAFE_INTEGER }).map((c) => c.id);
     const kept = pickIds.filter((id) => ranked.includes(id));
     setPickIds([...kept, ...ranked.filter((id) => !kept.includes(id))].slice(0, MAX_TEMPLATE_CLIPS));
   };
