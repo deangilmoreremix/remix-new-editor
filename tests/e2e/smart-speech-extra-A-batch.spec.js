@@ -79,7 +79,8 @@ class Session {
     }
   }
 }
-const newProfile = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `ss-${name}-`));
+import { managedDir } from '../../scripts/speech-live/tempDirs.mjs';
+const newProfile = (name) => managedDir(name);
 async function fill(page, panel, people, note) {
   if (people) {
     await panel.locator('[data-testid="batchvid-csv-text"]').fill(csvFor(people));

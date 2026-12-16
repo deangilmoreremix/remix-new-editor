@@ -12,6 +12,7 @@
  * Runs on the user's own MuAPI / OpenAI keys (BYOK); the logic lives in
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
+import { checkStorage } from './storagePreflight.js';
 import { buildTtsTiming, TIMING_MODEL_LABEL, TIMING_MODEL_MB } from './speechTiming.js';
 import { withSceneLock, describeFit, protectedPhrases, protectedCut } from './speechTarget.js';
 import { nativeTimingFor } from './speechNativeTiming.js';
@@ -604,7 +605,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         const detected = await detectLanguage(d.text);
         const from = detected && detected !== d.language && p0().languages?.some(([c]) => c === detected) ? detected : d.language;
         const terms = services.protectedTerms?.() || [];
-        const ask = (info) => (services.confirmModelDownload ?? ((x) => globalThis.confirm?.(`Translating on this device needs a one-time ${x.sizeMB} MB download (${x.label || 'translation model'}). Your text stays on your device. Download now?`)))(info);
+        const ask = async (info) => { const room = await checkStorage(info.sizeMB); if (!room.ok) throw new Error(room.message); return (services.confirmModelDownload ?? ((x) => globalThis.confirm?.(`Translating on this device needs a one-time ${x.sizeMB} MB download (${x.label || 'translation model'}). Your text stays on your device. Download now?`)))(info); };
         const text = await translateLine({ text: d.text, from, to: ui.xlang, terms, confirmDownload: ask, onStatus, signal: ui.trController.signal });
         const fallback = d.fallback && hasTokens(d.text) ? await translateLine({ text: d.fallback, from, to: ui.xlang, terms, confirmDownload: ask, onStatus, signal: ui.trController.signal }) : null;
         ui.trNote = [...(text.warnings || []), ...(text.attribution ? [text.attribution] : [])];
