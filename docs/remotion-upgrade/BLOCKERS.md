@@ -56,3 +56,7 @@ Merged from the "NOT done" lists of `slice-typo.md`, `slice-avcap.md`, `slice-fx
 - **Exports**: 8-bit `plus-lighter` blends differ slightly between preview and export. Batch outputs: only the first file per perf run decoded (not all 186). One blob URL leaked per render by `mediabunny` (third party, not fixed). Per-cue caption sizes can differ when `maxLines` is set. Animated WebP not decoded.
 - **Performance**: single runs, indicative only; no GPU; real video/audio in a batch not measured; batches above 100 not measured; about +12 MB heap after GC not investigated.
 - **Test suite**: see `test-run.json` for the last full run recorded in this folder.
+
+## Licensing decision (recorded by the owner)
+
+The owner states the company holds the correct Remotion licence for this use (one-person company). The code reads the key from `VITE_REMOTION_LICENSE_KEY` (see INV-005 in the feature matrix). No code change was needed. The remaining note is that the web renderer sends a fire-and-forget event to www.remotion.pro that includes the IP address, which the privacy policy may need to mention.
