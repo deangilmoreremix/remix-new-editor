@@ -49,6 +49,10 @@ export interface AIAssistContext {
     phone: string | null
     website: string | null
     brandDescription: string | null
+    address?: string | null
+    openingHours?: string | null
+    rating?: string | number | null
+    reviewCount?: string | number | null
   }
   business: {
     id: string
