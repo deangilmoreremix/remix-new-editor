@@ -23,7 +23,11 @@ import { Video, Audio } from '@remotion/media'
 import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
-import { entranceFor, exitFor, itemEntrance, usesWordEntrance, wordEntrance } from './motion'
+import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
+import { fxTransformParts, textRevealFor } from './motionFx'
+import { MotionText } from './MotionText'
+import { MainTransitionWrap, SceneTransitionSide } from './SceneTransition'
+import { sceneTransitionFrames, sceneTransitionProgress } from './sceneTransition'
 import { rotateCss, rotatedExtent } from './rotation'
 import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from './keyframes'
 import { layerEffectsFilter, lookFilter } from './effects'
@@ -64,6 +68,12 @@ const TEXT_LAYER_KINDS: PreviewLayer['kind'][] = [
 ]
 
 const PILL_TEXT_COLOR = '#000000'
+
+/** Draws a scene through the scene transition's presentation while it blends with the video; otherwise as-is. */
+function SceneBlend({ transition, blend, direction, progress, width, height, children }: { transition: import('./sceneTransition').SceneTransition | undefined; blend: number; direction: 'entering' | 'exiting'; progress: number; width: number; height: number; children: React.ReactNode }): React.JSX.Element {
+  if (!transition || blend <= 0) return <>{children}</>
+  return <SceneTransitionSide id={transition.id} direction={direction} progress={progress} durationFrames={blend} width={width} height={height}>{children}</SceneTransitionSide>
+}
 
 /**
  * The <Player> does not provide remotion's internal SequenceManager context and
@@ -538,11 +548,83 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   )
   const { start: endCardStart, length: endCardLen } = endCardFrames(settings.durationInFrames)
 
+  // Opening scenes are drawn BEFORE the video and closing scenes after it, so while a scene transition blends them the entering side
+  // (the video after an opening scene, the closing scene after the video) is always the one on top, as a presentation expects.
+  const renderScenes = (which: 'intro' | 'outro') => sceneLayers
+    .filter((layer) => (designSlotOf(layer) === 'intro') === (which === 'intro'))
+    .map((layer) => {
+          const design = layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
+          if (!design) {
+            warnMissingDesignOnce(layer.designId)
+            return null
+          }
+          const isIntro = designSlotOf(layer) === 'intro'
+          // With a scene transition the scene is held over the video for the transition's frames (the video keeps its own clock).
+          const transitionFrames = sceneTransitionFrames(settings.sceneTransition, { intro: introLen, outro: outroLen }, mainLen)
+          const blend = isIntro ? transitionFrames.intro : transitionFrames.outro
+          const length = (isIntro ? introLen : outroLen) + blend
+          const from = isIntro ? 0 : introLen + mainLen - blend
+          if (length <= blend) return null
+          const sceneProgress = blend > 0 && settings.sceneTransition
+            ? sceneTransitionProgress(settings.sceneTransition, blend, compFrame - (isIntro ? introLen : from), settings.fps)
+            : 0
+          const DesignComponent = design.component
+          const slots = resolveDesignTextSlots(design, layer, brand)
+          const primarySlot =
+            (Array.isArray(design.textSlots) ? design.textSlots : []).find((slot) => slot && slot.primary) ??
+            (Array.isArray(design.textSlots) ? design.textSlots : [])[0]
+          const designProps = (design.defaultProps ?? {}) as Partial<RemotionDesignComponentProps>
+          // A full-screen scene fills the frame; any other design keeps its own
+          // box and plays on a full-frame backdrop in the brand colour.
+          const isFullScene = design.role === 'scene'
+          const box = isFullScene
+            ? { leftPx: 0, topPx: 0, widthPx: compW, heightPx: compH, fontSizePx: 0 }
+            : toBox(layer, compW, compH)
+          return (
+            <Sequence key={layer.id} from={from} durationInFrames={length} name={isIntro ? 'Opening scene' : 'Closing scene'}>
+              <SceneBlend transition={settings.sceneTransition} blend={blend} direction={isIntro ? 'exiting' : 'entering'} progress={sceneProgress} width={compW} height={compH}>
+              <AbsoluteFill
+                data-remotion-scene={isIntro ? 'intro' : 'outro'}
+                style={{ background: isFullScene ? '#05070a' : darkenColor(settings.brandColors.primary, 0.14) }}
+              >
+                <AbsoluteFill
+                  data-remotion-design-id={design.id}
+                  style={{ left: box.leftPx, top: box.topPx, width: box.widthPx, height: box.heightPx ?? compH, pointerEvents: 'none' }}
+                >
+                  <DesignComponent
+                    {...designProps}
+                    text={primarySlot ? (slots[primarySlot.key] ?? '') : ''}
+                    textSlots={slots}
+                    colors={{
+                      primary: settings.brandColors.primary,
+                      accent: settings.brandColors.accent,
+                      text: settings.brandColors.text,
+                      backgroundDim: settings.brandColors.backgroundDim,
+                    }}
+                    media={resolveDesignMedia(design, layer, brand)}
+                    box={{ leftPx: box.leftPx, topPx: box.topPx, widthPx: box.widthPx, heightPx: box.heightPx ?? compH }}
+                    width={compW}
+                    height={compH}
+                    frame={Math.max(0, compFrame - from)}
+                    fps={settings.fps}
+                    opacity={1}
+                    color={layer.color ?? settings.brandColors.text}
+                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
+                    logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
+                  />
+                </AbsoluteFill>
+              </AbsoluteFill>
+              </SceneBlend>
+            </Sequence>
+          )
+        })
   return (
     <MaybeSequenceManager>
     <AbsoluteFill style={{ background: '#05070a' }}>
       {/* The opening scene plays first; the video and everything on it live on the video's own clock, which starts after it. */}
+      {renderScenes('intro')}
       <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
+      <MainTransitionWrap transition={settings.sceneTransition} intro={introLen} outro={outroLen} mainLen={mainLen} compFrame={compFrame} fps={settings.fps} width={compW} height={compH}>
       {renderBackground()}
       {(() => {
         // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
@@ -612,13 +694,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           }
 
           const box = toBox(layer, compW, compH, isText ? text : undefined, settings.brandFonts)
-          const entrance = entranceFor(layer, frame, settings.fps)
+          const entrance = entranceFor(layer, frame, settings.fps, Math.min(compW, compH) / 1080)
           // Text and CTA fade-and-lift out before their end frame (images have their own exit).
           const exit = isText ? exitFor(layer, frame) : { opacity: 1, translateY: 0 }
           const textColor =
             layer.color ??
             (layer.kind === 'cta' ? settings.brandColors.accent : settings.brandColors.text)
           const transformParts: string[] = []
+          // Effect animations (flip, glitch, pulse, shake, float) add their own transform in front of the entrance's.
+          if (entrance.fx) transformParts.push(...fxTransformParts(entrance.fx))
           if (entrance.translateX) transformParts.push(`translateX(${entrance.translateX}px)`)
           if (entrance.translateY + exit.translateY) transformParts.push(`translateY(${entrance.translateY + exit.translateY}px)`)
           if (entrance.scale !== 1) transformParts.push(`scale(${entrance.scale})`)
@@ -828,6 +912,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           const wordMode = usesWordEntrance(layer)
           const words = text.trim().split(/\s+/).filter(Boolean)
           const entryFrame = layer.startFrame + layer.animationDelay
+          const unitMode = staggerModeFor(layer)
+          const textReveal = textRevealFor(layer.animation, frame < entryFrame ? -1 : frame - entryFrame, settings.fps, layer.motion, box.fontSizePx)
           const shapeOpacity = layer.opacity * entrance.opacity * exit.opacity
           // The measured layout's own lines are drawn as-is (one nowrap row each), so the browser cannot re-wrap them differently from the
           // layout that sized the box, the selection box and the scrim. Justified text keeps natural wrapping, which it needs to justify.
@@ -848,9 +934,12 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 </React.Fragment>
               )
             })
+          // A staggered text (by character / word / line) fades its units itself, so the box keeps its own transform (and exit) but not the fade.
           const textBoxStyle: React.CSSProperties = wordMode
             ? { ...layerStyle, opacity: layer.opacity * exit.opacity, transform: exit.translateY ? `translateY(${exit.translateY}px)` : undefined }
-            : layerStyle
+            : unitMode
+              ? { ...layerStyle, opacity: layer.opacity * exit.opacity }
+              : layerStyle
           return (
             <React.Fragment key={layer.id}>
               {scrim ? (
@@ -863,17 +952,25 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               ) : null}
               <AbsoluteFill style={textBoxStyle}>
                 <div
-                  style={layerTextStyle(layer.kind as TextStyleKind, {
-                    fontSizePx: box.fontSizePx,
-                    color: textColor,
-                    ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight(layer.kind as TextStyleKind)),
-                    align,
-                    singleLine: isSingleLineBox(box.widthPx, compW),
-                    rotation: layer.rotation,
-                    rtl: isRtlText(text),
-                  })}
+                  style={{
+                    ...layerTextStyle(layer.kind as TextStyleKind, {
+                      fontSizePx: box.fontSizePx,
+                      color: textColor,
+                      ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight(layer.kind as TextStyleKind)),
+                      align,
+                      singleLine: isSingleLineBox(box.widthPx, compW),
+                      rotation: layer.rotation,
+                      rtl: isRtlText(text),
+                    }),
+                    // Blur / mask / wipe reveals clip or blur the text block itself (its transform is left alone: that carries its placement and rotation).
+                    ...(textReveal.clipPath ? { clipPath: textReveal.clipPath } : {}),
+                    ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
+                    ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
+                  }}
                 >
-                  {drawLines
+                  {unitMode
+                    ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} />
+                    : drawLines
                     ? drawLines.map((line, li) => (
                         <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>
                           {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0)) : line || '\u00A0'}
@@ -903,65 +1000,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             <EndCard settings={settings} brand={brand} />
           </Sequence>
         ) : null}
+      </MainTransitionWrap>
       </Sequence>
-        {sceneLayers.map((layer) => {
-          const design = layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
-          if (!design) {
-            warnMissingDesignOnce(layer.designId)
-            return null
-          }
-          const isIntro = designSlotOf(layer) === 'intro'
-          const length = isIntro ? introLen : outroLen
-          const from = isIntro ? 0 : introLen + mainLen
-          if (length <= 0) return null
-          const DesignComponent = design.component
-          const slots = resolveDesignTextSlots(design, layer, brand)
-          const primarySlot =
-            (Array.isArray(design.textSlots) ? design.textSlots : []).find((slot) => slot && slot.primary) ??
-            (Array.isArray(design.textSlots) ? design.textSlots : [])[0]
-          const designProps = (design.defaultProps ?? {}) as Partial<RemotionDesignComponentProps>
-          // A full-screen scene fills the frame; any other design keeps its own
-          // box and plays on a full-frame backdrop in the brand colour.
-          const isFullScene = design.role === 'scene'
-          const box = isFullScene
-            ? { leftPx: 0, topPx: 0, widthPx: compW, heightPx: compH, fontSizePx: 0 }
-            : toBox(layer, compW, compH)
-          return (
-            <Sequence key={layer.id} from={from} durationInFrames={length} name={isIntro ? 'Opening scene' : 'Closing scene'}>
-              <AbsoluteFill
-                data-remotion-scene={isIntro ? 'intro' : 'outro'}
-                style={{ background: isFullScene ? '#05070a' : darkenColor(settings.brandColors.primary, 0.14) }}
-              >
-                <AbsoluteFill
-                  data-remotion-design-id={design.id}
-                  style={{ left: box.leftPx, top: box.topPx, width: box.widthPx, height: box.heightPx ?? compH, pointerEvents: 'none' }}
-                >
-                  <DesignComponent
-                    {...designProps}
-                    text={primarySlot ? (slots[primarySlot.key] ?? '') : ''}
-                    textSlots={slots}
-                    colors={{
-                      primary: settings.brandColors.primary,
-                      accent: settings.brandColors.accent,
-                      text: settings.brandColors.text,
-                      backgroundDim: settings.brandColors.backgroundDim,
-                    }}
-                    media={resolveDesignMedia(design, layer, brand)}
-                    box={{ leftPx: box.leftPx, topPx: box.topPx, widthPx: box.widthPx, heightPx: box.heightPx ?? compH }}
-                    width={compW}
-                    height={compH}
-                    frame={Math.max(0, compFrame - from)}
-                    fps={settings.fps}
-                    opacity={1}
-                    color={layer.color ?? settings.brandColors.text}
-                    fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
-                    logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
-                  />
-                </AbsoluteFill>
-              </AbsoluteFill>
-            </Sequence>
-          )
-        })}
+        {renderScenes('outro')}
       </AbsoluteFill>
     </MaybeSequenceManager>
   )
