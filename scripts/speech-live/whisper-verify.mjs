@@ -8,11 +8,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pipeline } from '@huggingface/transformers'
+import { foldScript } from './scriptFold.mjs'
 
 const [dir, prefix = 'speech', samplesFile] = process.argv.slice(2)
 if (!dir || !samplesFile) { console.error('usage: whisper-verify.mjs <dir> <prefix> <samples.json>'); process.exit(2) }
 const EXPECT = JSON.parse(fs.readFileSync(samplesFile, 'utf8'))
-const LANG_NAME = { en: 'english', es: 'spanish', fr: 'french', de: 'german', ja: 'japanese', zh: 'chinese', hi: 'hindi', ar: 'arabic', ko: 'korean', it: 'italian', pt: 'portuguese', ru: 'russian', tr: 'turkish', nl: 'dutch', pl: 'polish', vi: 'vietnamese', id: 'indonesian', uk: 'ukrainian', el: 'greek', cs: 'czech', sv: 'swedish', fi: 'finnish', da: 'danish', hu: 'hungarian', ro: 'romanian', bg: 'bulgarian', hr: 'croatian', sk: 'slovak', sl: 'slovenian', et: 'estonian', lt: 'lithuanian', lv: 'latvian' }
+const LANG_NAME = { en: 'english', es: 'spanish', fr: 'french', de: 'german', ja: 'japanese', zh: 'chinese', hi: 'hindi', ar: 'arabic', ko: 'korean', it: 'italian', pt: 'portuguese', ru: 'russian', tr: 'turkish', nl: 'dutch', pl: 'polish', vi: 'vietnamese', id: 'indonesian', uk: 'ukrainian', el: 'greek', cs: 'czech', sv: 'swedish', fi: 'finnish', da: 'danish', hu: 'hungarian', ro: 'romanian', bg: 'bulgarian', hr: 'croatian', sk: 'slovak', sl: 'slovenian', et: 'estonian', lt: 'lithuanian', lv: 'latvian', is: 'icelandic', ka: 'georgian', sr: 'serbian', cy: 'welsh', ne: 'nepali', fa: 'persian', kk: 'kazakh', ca: 'catalan', no: 'norwegian', sw: 'swahili', lb: 'luxembourgish' }
 
 const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[\p{P}\p{S}\s\p{M}]+/gu, '')
 function similarity(a, b) {
@@ -51,8 +52,11 @@ for (const [lang, expected] of Object.entries(EXPECT)) {
   const f = path.join(dir, `${prefix}-${lang}.wav`)
   if (!fs.existsSync(f)) continue
   const lc = lang.split('__').pop() // keys may be `<id>__<lang>` so one run can check many files of one language
-  const out = await asr(readWav16k(fs.readFileSync(f)), { language: LANG_NAME[lc] ?? lc, task: 'transcribe' })
-  rows.push({ lang, similarity: +similarity(out.text, expected).toFixed(2), expected, heard: out.text.trim() })
+  const audio = readWav16k(fs.readFileSync(f))
+  let out = await asr(audio, { language: LANG_NAME[lc] ?? lc, task: 'transcribe' })
+  // Whisper-small can fall into a repetition loop on languages it knows little of: decode once more with a repetition guard (the listener failing, not the voice)
+  if (/(\S+)(\s+\1){5,}/u.test(out.text)) out = await asr(audio, { language: LANG_NAME[lc] ?? lc, task: 'transcribe', no_repeat_ngram_size: 3, repetition_penalty: 1.3 })
+  rows.push({ lang, similarity: +similarity(foldScript(lc, out.text), foldScript(lc, expected)).toFixed(2), expected, heard: out.text.trim() })
 }
 fs.writeFileSync(path.join(dir, `${prefix}-whisper.json`), JSON.stringify({ model, rows }, null, 2))
 for (const r of rows) console.log(`${r.lang}\t${r.similarity}\t${r.heard}`)

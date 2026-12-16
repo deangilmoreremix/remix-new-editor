@@ -1,0 +1,47 @@
+{
+  "voice": "ka_GE-natia-medium",
+  "lang": "ka",
+  "line": "გამარჯობა ალექს, ეს ვიდეო მხოლოდ შენთვის არის გაკეთებული.",
+  "genSeconds": 6.075,
+  "preview": {
+    "duration": 4.179592,
+    "mean": -34.4,
+    "max": -17.2
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "ka_GE-natia-medium",
+        "language": "ka",
+        "mode": "wasm",
+        "at": 1797449788609
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -37.3,
+    "max": -17.1
+  },
+  "whisper": {
+    "lang": "v__ka",
+    "similarity": 0.86,
+    "expected": "გამარჯობა ალექს, ეს ვიდეო მხოლოდ შენთვის არის გაკეთებული.",
+    "heard": "Gamar Joba Alex, ևs videon ḍkholot shentwi saris kakete buli.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

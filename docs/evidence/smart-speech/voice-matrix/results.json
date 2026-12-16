@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T17:47:13.801Z",
+ "generatedAt": "2026-12-16T18:35:56.105Z",
  "whisperModel": "onnx-community/whisper-small",
  "threshold": 0.7,
  "cases": [
@@ -1418,14 +1418,14 @@
    "voice": "ar_JO-kareem-low",
    "language": "ar",
    "scope": "voice",
-   "text": "مرحبا أليكس، تم إنشاء هذا الفيديو خصيصا لك ولشركة ABC Roofing.",
+   "text": "مرحبا أليكس، تم إنشاء هذا الفيديو خصيصا لك.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.5,
-   "heard": "محبا أليكس تم إن شاء هذا الفيديو خصيصا لك وشكت بي سيروفن",
-   "rms": 0.0672,
-   "durationSec": 6.19,
-   "similarity": 0.72
+   "genSec": 8.4,
+   "heard": "محبا أليكس تم إنشاء هذا الفيديو الصلكة",
+   "rms": 0.0683,
+   "durationSec": 4.5,
+   "similarity": 0.82
   },
   {
    "id": "piper:ca_ES-upc_ona-medium:ca",
@@ -1437,11 +1437,11 @@
    "text": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
-   "heard": "Hola, Àlex. Aquest vídeo s'ha fet només per a tu i per a a bé ser buòfin.",
-   "rms": 0.0383,
-   "durationSec": 4.42,
-   "similarity": 0.89
+   "genSec": 4.9,
+   "heard": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a a Béseboofi.",
+   "rms": 0.0386,
+   "durationSec": 4.44,
+   "similarity": 0.88
   },
   {
    "id": "piper:cs_CZ-jirka-low:cs",
@@ -1453,10 +1453,10 @@
    "text": "Ahoj Alexi, toto video bylo vytvořeno jen pro tebe a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Ahoj Alexi, toto video bylo vytvořeno jen pro tebe a ABC Rofink.",
-   "rms": 0.1559,
-   "durationSec": 6.05,
+   "genSec": 4.7,
+   "heard": "Ahoj Alexi, toto video bylo vytvořeno jen pro tebe a ABC Roffink.",
+   "rms": 0.1541,
+   "durationSec": 5.95,
    "similarity": 0.96
   },
   {
@@ -1466,11 +1466,20 @@
    "voice": "cy_GB-gwryw_gogleddol-medium",
    "language": "cy",
    "scope": "voice",
-   "text": "Helo Alex, gwnaed y fideo hwn i chi yn unig.",
-   "ok": false,
+   "text": "Helo Alex, mae'r fideo hwn wedi'i wneud i chi yn unig.",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "Unexpected token 'E', \"Entry not found\" is not valid JSON",
-   "genSec": 0.1
+   "genSec": 5.7,
+   "heard": "Helo Alex, mae'r fideo hon wedi uned i chi yn inni.",
+   "rms": 0.0698,
+   "durationSec": 4.2,
+   "similarity": 0.82,
+   "runs": [
+    0.76,
+    0.84,
+    0.82
+   ],
+   "passedRuns": 3
   },
   {
    "id": "piper:da_DK-talesyntese-medium:da",
@@ -1483,10 +1492,10 @@
    "ok": true,
    "ran": "browser: the app's own generateAudio",
    "genSec": 4.3,
-   "heard": "Hej Alex, denne video er lavet kun til dig og er besiget Rufing.",
-   "rms": 0.1096,
-   "durationSec": 4.06,
-   "similarity": 0.8
+   "heard": "Hej Alex, denne video er lavet kun til dig og er besejrufing.",
+   "rms": 0.1145,
+   "durationSec": 3.91,
+   "similarity": 0.83
   },
   {
    "id": "piper:de_DE-eva_k-x_low:de",
@@ -1496,10 +1505,13 @@
    "language": "de",
    "scope": "voice",
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129]",
-   "genSec": 1.9
+   "genSec": 2.6,
+   "heard": "Hallo, Alex, dieses Video wurde nur für dir und Abecebo Finn gemacht.",
+   "rms": 0.0872,
+   "durationSec": 4.64,
+   "similarity": 0.89
   },
   {
    "id": "piper:el_GR-rapunzelina-low:el",
@@ -1509,13 +1521,20 @@
    "language": "el",
    "scope": "voice",
    "text": "Γεια σου Άλεξ, αυτό το βίντεο φτιάχτηκε μόνο για εσένα και την ABC Roofing.",
-   "ok": true,
+   "ok": false,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.7,
-   "heard": "Γεια σου, ο Αλεξ. Ρολοβίντεοφ. Κοιάχτε και μόνο για εσένα και την A.B.C. Προυφή.",
-   "rms": 0.0381,
-   "durationSec": 4.51,
-   "similarity": 0.72
+   "genSec": 5,
+   "heard": "Γεσσο Άλεξ, θελω βίντεο φτιαχτη και μονογιες εσένα και την αιμπίση φούφη.",
+   "rms": 0.0382,
+   "durationSec": 4.53,
+   "error": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back)",
+   "similarity": 0.58,
+   "runs": [
+    0.79,
+    0.58,
+    0.5
+   ],
+   "passedRuns": 1
   },
   {
    "id": "piper:en_GB-alan-low:en",
@@ -1527,10 +1546,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
+   "genSec": 4.5,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.1324,
-   "durationSec": 4.53,
+   "rms": 0.1289,
+   "durationSec": 4.54,
    "similarity": 1
   },
   {
@@ -1543,10 +1562,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.6,
-   "heard": "Below Alex this video was made just for you and ABC Roofing.",
-   "rms": 0.0872,
-   "durationSec": 4.59,
+   "genSec": 4.3,
+   "heard": "below Alex this video was made just for you and ABC Roofing.",
+   "rms": 0.0877,
+   "durationSec": 4.46,
    "similarity": 0.94
   },
   {
@@ -1557,14 +1576,13 @@
    "language": "es",
    "scope": "voice",
    "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.1,
-   "heard": "este vídeo fue hecho solo para ti y para vez en vez de Rofi.",
-   "rms": 0.0881,
-   "durationSec": 4.11,
-   "similarity": 0.58,
-   "error": "Whisper heard something else (agreement 0.58, needs 0.7)"
+   "genSec": 2.9,
+   "heard": "Hola Alex, este video fue hecho solo para ti y para veces Roffin.",
+   "rms": 0.0892,
+   "durationSec": 3.94,
+   "similarity": 0.88
   },
   {
    "id": "piper:es_MX-ald-medium:es",
@@ -1577,10 +1595,10 @@
    "ok": true,
    "ran": "browser: the app's own generateAudio",
    "genSec": 3.7,
-   "heard": "Hola Alex, este video fue hecho solo para ti y para Avesen Rofi.",
-   "rms": 0.1487,
-   "durationSec": 4.33,
-   "similarity": 0.84
+   "heard": "Hola Alex, este video fue hecho solo para ti y para a veces Rofi.",
+   "rms": 0.1469,
+   "durationSec": 4.26,
+   "similarity": 0.86
   },
   {
    "id": "piper:fa_IR-amir-medium:fa",
@@ -1592,11 +1610,11 @@
    "text": "سلام الکس، این ویدیو فقط برای شما ساخته شده است.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "سلام علیکس، این video فقط برای شما ساختش ده.",
-   "rms": 0.0901,
-   "durationSec": 3.58,
-   "similarity": 0.7
+   "genSec": 3.6,
+   "heard": "سلام و عالیس، این ویدیو فقط برای شما ساختش ده",
+   "rms": 0.0998,
+   "durationSec": 3.16,
+   "similarity": 0.81
   },
   {
    "id": "piper:fi_FI-harri-low:fi",
@@ -1608,11 +1626,11 @@
    "text": "Hei Alex, tämä video tehtiin vain sinulle ja ABC Roofingille.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.9,
-   "heard": "Hei Alex, tämä video tehtiin vain sinulle ja ABCK-vinille.",
-   "rms": 0.0452,
-   "durationSec": 5.23,
-   "similarity": 0.9
+   "genSec": 4.2,
+   "heard": "Hei Alex, tänä video tehtiin vain sinulle ja ABC Roohtinille.",
+   "rms": 0.0417,
+   "durationSec": 4.98,
+   "similarity": 0.92
   },
   {
    "id": "piper:fr_FR-gilles-low:fr",
@@ -1622,10 +1640,13 @@
    "language": "fr",
    "scope": "voice",
    "text": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=141 must be within the inclusive range [-130,129]",
-   "genSec": 2.8
+   "genSec": 4.1,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à baisser vos films.",
+   "rms": 0.0645,
+   "durationSec": 5.44,
+   "similarity": 0.85
   },
   {
    "id": "piper:hu_HU-anna-medium:hu",
@@ -1637,11 +1658,11 @@
    "text": "Szia Alex, ez a videó csak neked és az ABC Roofingnak készült.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.5,
-   "heard": "Cia Alex, ez a videót csak neked és az ABC Roofing-nak készült.",
-   "rms": 0.0701,
-   "durationSec": 4.03,
-   "similarity": 0.94
+   "genSec": 7.9,
+   "heard": "C. Alex, ez a videót csak neked és az ABC Rolfinnak készült.",
+   "rms": 0.0704,
+   "durationSec": 3.98,
+   "similarity": 0.86
   },
   {
    "id": "piper:is_IS-bui-medium:is",
@@ -1651,10 +1672,19 @@
    "language": "is",
    "scope": "voice",
    "text": "Halló Alex, þetta myndband var gert bara fyrir þig.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129]",
-   "genSec": 3.1
+   "genSec": 3.4,
+   "heard": "Halló, Alex, þetta minnpant var gert bara þir þegh.",
+   "rms": 0.0377,
+   "durationSec": 2.98,
+   "similarity": 0.78,
+   "runs": [
+    0.88,
+    0.75,
+    0.78
+   ],
+   "passedRuns": 3
   },
   {
    "id": "piper:it_IT-paola-medium:it",
@@ -1664,10 +1694,13 @@
    "language": "it",
    "scope": "voice",
    "text": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "Unexpected token 'E', \"Entry not found\" is not valid JSON",
-   "genSec": 0.1
+   "genSec": 4,
+   "heard": "Ciao Alex, questo video è stato fatto solo per te e per Abicirofin.",
+   "rms": 0.0895,
+   "durationSec": 3.99,
+   "similarity": 0.92
   },
   {
    "id": "piper:ka_GE-natia-medium:ka",
@@ -1677,14 +1710,19 @@
    "language": "ka",
    "scope": "voice",
    "text": "გამარჯობა ალექს, ეს ვიდეო მხოლოდ შენთვის არის გაკეთებული.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.8,
-   "heard": "Gamar Jabba Alex, և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և և",
-   "rms": 0.0186,
-   "durationSec": 4.13,
-   "similarity": 0,
-   "error": "Whisper heard something else (agreement 0, needs 0.7)"
+   "genSec": 3.6,
+   "heard": "Gammar Jaba Alex և s-vide om ḍp hólo tshentwi saris kakete buli.",
+   "rms": 0.0193,
+   "durationSec": 4.19,
+   "similarity": 0.8,
+   "runs": [
+    0.81,
+    0.8,
+    0.73
+   ],
+   "passedRuns": 3
   },
   {
    "id": "piper:kk_KZ-iseke-x_low:kk",
@@ -1696,11 +1734,17 @@
    "text": "Сәлем Алекс, бұл бейне тек саған арналған.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 2.7,
-   "heard": "сәлін айес бұл бейнет ең саған ұлған.",
-   "rms": 0.0467,
-   "durationSec": 3.14,
-   "similarity": 0.74
+   "genSec": 3,
+   "heard": "Салем Олекс бол бенет ексі Қановналған.",
+   "rms": 0.0435,
+   "durationSec": 3.81,
+   "similarity": 0.76,
+   "runs": [
+    0.71,
+    0.79,
+    0.76
+   ],
+   "passedRuns": 3
   },
   {
    "id": "piper:lb_LU-marylux-medium:lb",
@@ -1712,11 +1756,17 @@
    "text": "Moien Alex, dëse Video gouf just fir dech gemaach.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Men ales, da se videogo frysfiddish gemach.",
-   "rms": 0.0421,
-   "durationSec": 2.28,
-   "similarity": 0.7
+   "genSec": 3.3,
+   "heard": "Meien Alex, dasu video, go flüst fiddish gemak.",
+   "rms": 0.0428,
+   "durationSec": 2.33,
+   "similarity": 0.72,
+   "runs": [
+    0.72,
+    0.8,
+    0.65
+   ],
+   "passedRuns": 2
   },
   {
    "id": "piper:ne_NP-google-medium:ne",
@@ -1728,11 +1778,11 @@
    "text": "नमस्ते एलेक्स, यो भिडियो तपाईंको लागि मात्र बनाइएको हो।",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.4,
-   "heard": "नमस्ते एलेक्स यो भीडियो तपा इंको लागी मात्र बनाए एकू",
-   "rms": 0.0763,
-   "durationSec": 4.2,
-   "similarity": 0.89
+   "genSec": 6.3,
+   "heard": "नमश्ते एल्एक्स यो भीडियो तबाइंको लागी मत्र बना एको हो",
+   "rms": 0.0765,
+   "durationSec": 4.24,
+   "similarity": 0.81
   },
   {
    "id": "piper:nl_BE-nathalie-medium:nl",
@@ -1744,11 +1794,11 @@
    "text": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.1,
-   "heard": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
-   "rms": 0.0408,
-   "durationSec": 4.62,
-   "similarity": 1
+   "genSec": 5.1,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en ABC Roof ingemaakt.",
+   "rms": 0.0411,
+   "durationSec": 4.63,
+   "similarity": 0.98
   },
   {
    "id": "piper:nl_NL-mls-medium:nl",
@@ -1760,10 +1810,10 @@
    "text": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.4,
-   "heard": "Hallo Alex, deze video is speciaal voor jou en Rovin gemaakt.",
-   "rms": 0.0338,
-   "durationSec": 6.68,
+   "genSec": 6.1,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en rovin gemaakt.",
+   "rms": 0.0301,
+   "durationSec": 6.57,
    "similarity": 0.89
   },
   {
@@ -1776,11 +1826,11 @@
    "text": "Hei Alex, denne videoen er laget bare for deg.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
-   "heard": "Hei allekst, denne videoen er laget bare for deg.",
-   "rms": 0.097,
-   "durationSec": 2.35,
-   "similarity": 0.9
+   "genSec": 4.2,
+   "heard": "Hei allekstene videoene er laget bare for deg.",
+   "rms": 0.0974,
+   "durationSec": 2.3,
+   "similarity": 0.84
   },
   {
    "id": "piper:pl_PL-darkman-medium:pl",
@@ -1792,11 +1842,11 @@
    "text": "Cześć Alex, ten film został stworzony tylko dla ciebie i ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.4,
-   "heard": "Cześć, Alex. Ten film został stworzony tylko dla Ciebie i ABC Roofing.",
-   "rms": 0.0668,
-   "durationSec": 4.46,
-   "similarity": 1
+   "genSec": 4.3,
+   "heard": "Cześć, Alex. Ten film został stworzony tylko dla Ciebie i ABC Rofing.",
+   "rms": 0.0639,
+   "durationSec": 4.38,
+   "similarity": 0.98
   },
   {
    "id": "piper:pt_BR-edresson-low:pt",
@@ -1808,11 +1858,11 @@
    "text": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
-   "heard": "Olá, Alex! Esse vídeo foi feito só para você para observar o fim.",
-   "rms": 0.019,
-   "durationSec": 4.86,
-   "similarity": 0.78
+   "genSec": 4.8,
+   "heard": "Olá, Alex! Esse vídeo foi feito só para você e para a BC Rolfine.",
+   "rms": 0.0181,
+   "durationSec": 4.69,
+   "similarity": 0.92
   },
   {
    "id": "piper:pt_PT-tugão-medium:pt",
@@ -1824,11 +1874,11 @@
    "text": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Olá Alex, este vídeo foi feito só para você e para a Apocia Lúfern.",
-   "rms": 0.1765,
-   "durationSec": 3.4,
-   "similarity": 0.83
+   "genSec": 5.1,
+   "heard": "O Alex, este vídeo foi feito só para você e para a BC Rufem.",
+   "rms": 0.1739,
+   "durationSec": 3.38,
+   "similarity": 0.84
   },
   {
    "id": "piper:ro_RO-mihai-medium:ro",
@@ -1840,11 +1890,11 @@
    "text": "Salut Alex, acest videoclip a fost făcut doar pentru tine și ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
-   "heard": "Salut Alex, acest videoclip a fost facut doar pentru tine si abrecer o ofinca.",
-   "rms": 0.0648,
-   "durationSec": 5.13,
-   "similarity": 0.92
+   "genSec": 8,
+   "heard": "Salut Alex, acest videoclip a fost făcut doar pentru tine și a BC Roofing.",
+   "rms": 0.0676,
+   "durationSec": 5.14,
+   "similarity": 1
   },
   {
    "id": "piper:ru_RU-denis-medium:ru",
@@ -1856,10 +1906,10 @@
    "text": "Привет, Алекс, это видео сделано только для тебя и ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.6,
-   "heard": "Привет, Алекс. Это видео сделано только для тебя и БСУ.",
-   "rms": 0.0722,
-   "durationSec": 4.27,
+   "genSec": 5.3,
+   "heard": "Привет, Алекс. Это видео сделано только для тебя и Бси Уфи.",
+   "rms": 0.0745,
+   "durationSec": 4.25,
    "similarity": 0.8
   },
   {
@@ -1872,9 +1922,9 @@
    "text": "Ahoj Alex, toto video bolo vytvorené len pre teba a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4,
-   "heard": "Ale Alex, toto video bylo vytvorené len v retiba a ABC rôvn.",
-   "rms": 0.1922,
+   "genSec": 4.9,
+   "heard": "Ale Alex, toto video bylo vytvorenia len pre tiba a a bc rofim.",
+   "rms": 0.1952,
    "durationSec": 3.75,
    "similarity": 0.8
   },
@@ -1888,11 +1938,11 @@
    "text": "Živjo Alex, ta video je narejen samo za tebe in ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Živjio Paleks, ta video je narejen samo za tebe in abc Rolfing.",
-   "rms": 0.071,
-   "durationSec": 4.89,
-   "similarity": 0.9
+   "genSec": 4.9,
+   "heard": "Živijo, Paleks, ta video je narejen samo za tebe in aby se v oven.",
+   "rms": 0.0693,
+   "durationSec": 5.19,
+   "similarity": 0.78
   },
   {
    "id": "piper:sr_RS-serbski_institut-medium:sr",
@@ -1902,14 +1952,13 @@
    "language": "sr",
    "scope": "voice",
    "text": "Здраво Алекс, овај видео је направљен само за тебе.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.1,
-   "heard": "Zdravo Alex, ovaj video je napaljen samo za tebe.",
-   "rms": 0.0615,
-   "durationSec": 4.93,
-   "similarity": 0,
-   "error": "Whisper heard something else (agreement 0, needs 0.7)"
+   "genSec": 7.6,
+   "heard": "zdravo Alex uvaj video je napravjen samo za tebe.",
+   "rms": 0.0592,
+   "durationSec": 5.03,
+   "similarity": 0.9
   },
   {
    "id": "piper:sv_SE-nst-medium:sv",
@@ -1921,10 +1970,10 @@
    "text": "Hej Alex, den här videon gjordes bara för dig och ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.9,
+   "genSec": 5.7,
    "heard": "Hej Alex, den här videon gjordes bara för dig och ABC Roofing.",
-   "rms": 0.1127,
-   "durationSec": 4.96,
+   "rms": 0.1159,
+   "durationSec": 4.67,
    "similarity": 1
   },
   {
@@ -1937,11 +1986,11 @@
    "text": "Habari Alex, video hii imetengenezwa kwa ajili yako tu.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Habari Alex, video hii imi tenginezokwa jiliyako tu.",
-   "rms": 0.0979,
-   "durationSec": 3.53,
-   "similarity": 0.89
+   "genSec": 3.9,
+   "heard": "Habari Alice, video hii mitinggene sukuad jili ya kutu.",
+   "rms": 0.0938,
+   "durationSec": 3.52,
+   "similarity": 0.71
   },
   {
    "id": "piper:tr_TR-dfki-medium:tr",
@@ -1953,11 +2002,11 @@
    "text": "Merhaba Alex, bu video sadece senin ve ABC Roofing için hazırlandı.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
-   "heard": "Merhaba Alex, bu video sadece seninle ABC Rolefing için hazırlandı.",
-   "rms": 0.0328,
-   "durationSec": 5.02,
-   "similarity": 0.95
+   "genSec": 4.7,
+   "heard": "Merhaba Alex, bu video sadece senin ve abiciye rofiyin için hazırlandı.",
+   "rms": 0.0329,
+   "durationSec": 4.91,
+   "similarity": 0.86
   },
   {
    "id": "piper:uk_UA-lada-x_low:uk",
@@ -1966,11 +2015,14 @@
    "voice": "uk_UA-lada-x_low",
    "language": "uk",
    "scope": "voice",
-   "text": "Привіт, Алекс, це відео створено лише для тебе та ABC Roofing.",
-   "ok": false,
+   "text": "Привіт, Алекс, це відео створено лише для тебе.",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=142 must be within the inclusive range [-130,129]",
-   "genSec": 2.2
+   "genSec": 4.4,
+   "heard": "Певід, Олекс, це відео створено лише для тебе.",
+   "rms": 0.1086,
+   "durationSec": 3.06,
+   "similarity": 0.89
   },
   {
    "id": "piper:vi_VN-25hours_single-low:vi",
@@ -1979,11 +2031,20 @@
    "voice": "vi_VN-25hours_single-low",
    "language": "vi",
    "scope": "voice",
-   "text": "Xin chào Alex, video này được làm riêng cho bạn và ABC Roofing.",
-   "ok": false,
+   "text": "Xin chào, đoạn phim này được làm riêng cho bạn.",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129]",
-   "genSec": 4.6
+   "genSec": 3.2,
+   "heard": "Xin chào và hôm phim này được làm dịu cho bạn.",
+   "rms": 0.1027,
+   "durationSec": 3.18,
+   "similarity": 0.75,
+   "runs": [
+    0.42,
+    0.75,
+    0.78
+   ],
+   "passedRuns": 2
   },
   {
    "id": "piper:zh_CN-huayan-medium:zh",
@@ -1992,15 +2053,20 @@
    "voice": "zh_CN-huayan-medium",
    "language": "zh",
    "scope": "voice",
-   "text": "你好，亚历克斯，这个视频是专门为你和ABC Roofing制作的。",
-   "ok": false,
+   "text": "你好，这个视频是专门为你制作的。",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.4,
-   "heard": "你好压力,可似这个是平视专门为你和ABS O-ROM制作的。",
-   "rms": 0.0876,
-   "durationSec": 4.7,
-   "similarity": 0.52,
-   "error": "Whisper heard something else (agreement 0.52, needs 0.7)"
+   "genSec": 5,
+   "heard": "你好,这个视频是专门为你制作的。",
+   "rms": 0.0977,
+   "durationSec": 2.87,
+   "similarity": 1,
+   "runs": [
+    1,
+    1,
+    0.36
+   ],
+   "passedRuns": 2
   },
   {
    "id": "piper:de_DE-karlsson-low:de",
@@ -2010,10 +2076,13 @@
    "language": "de",
    "scope": "voice",
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129]",
-   "genSec": 4.4
+   "genSec": 3.8,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und ABC Ruffin gemacht.",
+   "rms": 0.0841,
+   "durationSec": 5.23,
+   "similarity": 0.91
   },
   {
    "id": "piper:es_ES-davefx-medium:es",
@@ -2025,11 +2094,11 @@
    "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.1,
-   "heard": "por Alex, este video fue hecho solo para ti y para abecer Robin.",
-   "rms": 0.1675,
-   "durationSec": 3.6,
-   "similarity": 0.84
+   "genSec": 3.5,
+   "heard": "por Alex, este video fue hecho solo para ti y para a veces Roffin.",
+   "rms": 0.1697,
+   "durationSec": 3.62,
+   "similarity": 0.82
   },
   {
    "id": "piper:fr_FR-mls-medium:fr",
@@ -2041,11 +2110,11 @@
    "text": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4,
-   "heard": "Bonjour, Alex, cette vidéo a été réalisée rien que pour vous et à la re-fé-née.",
-   "rms": 0.0659,
-   "durationSec": 5.48,
-   "similarity": 0.88
+   "genSec": 10.3,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à vous avez fait les vrais fénés.",
+   "rms": 0.0632,
+   "durationSec": 5.63,
+   "similarity": 0.71
   },
   {
    "id": "piper:is_IS-salka-medium:is",
@@ -2055,10 +2124,13 @@
    "language": "is",
    "scope": "voice",
    "text": "Halló Alex, þetta myndband var gert bara fyrir þig.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129]",
-   "genSec": 2.9
+   "genSec": 6.1,
+   "heard": "Halló, Alex, þetta mindbant var gert bara fyrir þig.",
+   "rms": 0.0495,
+   "durationSec": 3.9,
+   "similarity": 0.95
   },
   {
    "id": "piper:it_IT-riccardo-x_low:it",
@@ -2070,11 +2142,11 @@
    "text": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Ciao Alex, questo video è stato fatto solo per te per abitirlo a film.",
-   "rms": 0.0935,
-   "durationSec": 4.29,
-   "similarity": 0.85
+   "genSec": 7.6,
+   "heard": "Ciao Alex, questo video è stato fatto solo per te per Abiciro Offim.",
+   "rms": 0.1014,
+   "durationSec": 4.03,
+   "similarity": 0.89
   },
   {
    "id": "piper:uk_UA-ukrainian_tts-medium:uk",
@@ -2083,15 +2155,14 @@
    "voice": "uk_UA-ukrainian_tts-medium",
    "language": "uk",
    "scope": "voice",
-   "text": "Привіт, Алекс, це відео створено лише для тебе та ABC Roofing.",
-   "ok": false,
+   "text": "Привіт, Алекс, це відео створено лише для тебе.",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.4,
-   "heard": "Мопезар, івдейп, рпи, взедал, стілок, ликти, диверді, гардів, вег, гезапизага і съедя.",
-   "rms": 0.1158,
-   "durationSec": 5.98,
-   "similarity": 0.2,
-   "error": "Whisper heard something else (agreement 0.2, needs 0.7)"
+   "genSec": 7,
+   "heard": "Привіт, Олекс. Це відостворено лише для тебе.",
+   "rms": 0.0597,
+   "durationSec": 4.26,
+   "similarity": 0.95
   },
   {
    "id": "piper:vi_VN-vais1000-medium:vi",
@@ -2100,15 +2171,14 @@
    "voice": "vi_VN-vais1000-medium",
    "language": "vi",
    "scope": "voice",
-   "text": "Xin chào Alex, video này được làm riêng cho bạn và ABC Roofing.",
-   "ok": false,
+   "text": "Xin chào, đoạn phim này được làm riêng cho bạn.",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Xin chào anh, video này được làm sim cho bạn và OZL.org.",
-   "rms": 0.1171,
-   "durationSec": 4.01,
-   "similarity": 0.69,
-   "error": "Whisper heard something else (agreement 0.69, needs 0.7)"
+   "genSec": 3.9,
+   "heard": "Xin chào, đoạn phíng này được làm xin cho bạn.",
+   "rms": 0.1153,
+   "durationSec": 2.25,
+   "similarity": 0.86
   },
   {
    "id": "piper:zh_CN-huayan-x_low:zh",
@@ -2117,11 +2187,21 @@
    "voice": "zh_CN-huayan-x_low",
    "language": "zh",
    "scope": "voice",
-   "text": "你好，亚历克斯，这个视频是专门为你和ABC Roofing制作的。",
+   "text": "你好，这个视频是专门为你制作的。",
    "ok": false,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129]",
-   "genSec": 1.9
+   "genSec": 2.3,
+   "heard": "你耗着个是平视专门,为你制作的。",
+   "rms": 0.1077,
+   "durationSec": 3.07,
+   "error": "Whisper heard something else (agreement 0.64, needs 0.7) (1 of 3 runs heard back)",
+   "similarity": 0.64,
+   "runs": [
+    0.43,
+    0.64,
+    0.79
+   ],
+   "passedRuns": 1
   },
   {
    "id": "piper:ar_JO-kareem-medium:ar",
@@ -2130,15 +2210,14 @@
    "voice": "ar_JO-kareem-medium",
    "language": "ar",
    "scope": "voice",
-   "text": "مرحبا أليكس، تم إنشاء هذا الفيديو خصيصا لك ولشركة ABC Roofing.",
-   "ok": false,
+   "text": "مرحبا أليكس، تم إنشاء هذا الفيديو خصيصا لك.",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.9,
-   "heard": "محباة ليفس تم إن شاء هذا الفيديو خصيصة الكالوشبتي بيسي عوفة",
-   "rms": 0.0599,
-   "durationSec": 6.41,
-   "similarity": 0.62,
-   "error": "Whisper heard something else (agreement 0.62, needs 0.7)"
+   "genSec": 4,
+   "heard": "محباة ليفس تم إن شاء هذا الفيديو خصيصا الكا",
+   "rms": 0.0604,
+   "durationSec": 4.78,
+   "similarity": 0.86
   },
   {
    "id": "piper:ca_ES-upc_ona-x_low:ca",
@@ -2150,11 +2229,11 @@
    "text": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 2.9,
-   "heard": "Hola Àlex, d'aquest vídeo s'ha fet només per a tu i per a Abassé Rufi.",
-   "rms": 0.0376,
-   "durationSec": 4.86,
-   "similarity": 0.83
+   "genSec": 3.6,
+   "heard": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Rooofins.",
+   "rms": 0.0381,
+   "durationSec": 5.04,
+   "similarity": 0.96
   },
   {
    "id": "piper:ca_ES-upc_pau-x_low:ca",
@@ -2166,11 +2245,11 @@
    "text": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
-   "heard": "Hola, Àlex, aquest vídeo s'ha fet només per a tu i per a B.C. Roofing.",
-   "rms": 0.0274,
-   "durationSec": 4.61,
-   "similarity": 0.98
+   "genSec": 3.5,
+   "heard": "Hola Àlex, aquest vídeo s'ha fet només per a tu i per a B.C.R.R.R.",
+   "rms": 0.0267,
+   "durationSec": 4.45,
+   "similarity": 0.86
   },
   {
    "id": "piper:cs_CZ-jirka-medium:cs",
@@ -2182,11 +2261,11 @@
    "text": "Ahoj Alexi, toto video bylo vytvořeno jen pro tebe a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.9,
-   "heard": "Ahoj Alexii, toto video bylo vytvořeno jen pro tebe a ABC Roffink.",
-   "rms": 0.1457,
-   "durationSec": 5.98,
-   "similarity": 0.94
+   "genSec": 5,
+   "heard": "Ahoj Alexii, toto video bylo vytvařenou jen pro tebe a ABC Roughing.",
+   "rms": 0.1449,
+   "durationSec": 5.97,
+   "similarity": 0.89
   },
   {
    "id": "piper:de_DE-kerstin-low:de",
@@ -2196,10 +2275,13 @@
    "language": "de",
    "scope": "voice",
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129]",
-   "genSec": 3.9
+   "genSec": 3.5,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und abc Rufing gemacht.",
+   "rms": 0.0523,
+   "durationSec": 4.7,
+   "similarity": 0.93
   },
   {
    "id": "piper:de_DE-mls-medium:de",
@@ -2211,11 +2293,11 @@
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.7,
-   "heard": "Hallo Alex, dieses Video wurde nur für dich und habe dich auf ihn gemacht.",
-   "rms": 0.0356,
-   "durationSec": 6.7,
-   "similarity": 0.85
+   "genSec": 8.2,
+   "heard": "Hallo Alex, dieses Video wurde nur für die Unterarbeiter aufhin gemacht.",
+   "rms": 0.0355,
+   "durationSec": 7.23,
+   "similarity": 0.77
   },
   {
    "id": "piper:de_DE-pavoque-low:de",
@@ -2225,10 +2307,13 @@
    "language": "de",
    "scope": "voice",
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129]",
-   "genSec": 2.9
+   "genSec": 3.7,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und ABC Roofing gemacht.",
+   "rms": 0.0119,
+   "durationSec": 4.78,
+   "similarity": 0.96
   },
   {
    "id": "piper:de_DE-ramona-low:de",
@@ -2238,10 +2323,13 @@
    "language": "de",
    "scope": "voice",
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129]",
-   "genSec": 3.2
+   "genSec": 3.5,
+   "heard": "Hallo, Alex. Dieses Video wurde nur für dich und Arbeit sehr offen gemacht.",
+   "rms": 0.0407,
+   "durationSec": 5.06,
+   "similarity": 0.83
   },
   {
    "id": "piper:de_DE-thorsten-high:de",
@@ -2253,11 +2341,11 @@
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 12.2,
-   "heard": "Hallo Alex, dieses Video wurde nur für dich und ABC Rove hingemacht.",
-   "rms": 0.0609,
-   "durationSec": 3.98,
-   "similarity": 0.93
+   "genSec": 12.5,
+   "heard": "Hallo Alex, dieses Video wurde nur für dir und abc Rofing gemacht.",
+   "rms": 0.0606,
+   "durationSec": 3.94,
+   "similarity": 0.95
   },
   {
    "id": "piper:de_DE-thorsten-low:de",
@@ -2267,10 +2355,13 @@
    "language": "de",
    "scope": "voice",
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129]",
-   "genSec": 2.6
+   "genSec": 3.3,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und ABC Roofing gemacht.",
+   "rms": 0.0584,
+   "durationSec": 4.05,
+   "similarity": 0.96
   },
   {
    "id": "piper:de_DE-thorsten-medium:de",
@@ -2282,11 +2373,11 @@
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.2,
-   "heard": "Hallo Alex, dieses Video wurde nur für Dich und ABC Roof hingemacht.",
-   "rms": 0.0648,
-   "durationSec": 4.04,
-   "similarity": 0.96
+   "genSec": 4.1,
+   "heard": "Hallo Alex, dieses Video wurde nur für die und ab zero fingen gemacht.",
+   "rms": 0.0638,
+   "durationSec": 3.87,
+   "similarity": 0.88
   },
   {
    "id": "piper:de_DE-thorsten_emotional-medium:de",
@@ -2298,11 +2389,11 @@
    "text": "Hallo Alex, dieses Video wurde nur für dich und ABC Roofing gemacht.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4,
-   "heard": "Hallo Alex, dieses Video wurde nur für dich und ABC Rufin gemacht.",
-   "rms": 0.1077,
-   "durationSec": 4.67,
-   "similarity": 0.95
+   "genSec": 5.4,
+   "heard": "Hallo Alex, dieses Video wurde nur für DIT und ABC Rufin gemacht.",
+   "rms": 0.107,
+   "durationSec": 4.63,
+   "similarity": 0.91
   },
   {
    "id": "piper:en_GB-alan-medium:en",
@@ -2314,10 +2405,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.6,
+   "genSec": 4.6,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.1145,
-   "durationSec": 4.66,
+   "rms": 0.1172,
+   "durationSec": 4.54,
    "similarity": 1
   },
   {
@@ -2330,10 +2421,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
+   "genSec": 4.9,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.045,
-   "durationSec": 4.26,
+   "rms": 0.043,
+   "durationSec": 4.34,
    "similarity": 1
   },
   {
@@ -2346,11 +2437,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0166,
-   "durationSec": 4.44,
-   "similarity": 1
+   "genSec": 4.8,
+   "heard": "Below Alex this video was made just for you and ABC Roofing.",
+   "rms": 0.0172,
+   "durationSec": 4.35,
+   "similarity": 0.94
   },
   {
    "id": "piper:en_GB-cori-high:en",
@@ -2362,10 +2453,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 11.8,
-   "heard": "Hello Alex. This video was made just for you and ABC Roofing.",
-   "rms": 0.0584,
-   "durationSec": 4.27,
+   "genSec": 14,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.056,
+   "durationSec": 4.5,
    "similarity": 1
   },
   {
@@ -2378,11 +2469,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.8,
-   "heard": "Hello Alex, this video is made just for you and ABC Roofing.",
-   "rms": 0.0512,
-   "durationSec": 4.27,
-   "similarity": 0.96
+   "genSec": 5.1,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.0545,
+   "durationSec": 4.38,
+   "similarity": 1
   },
   {
    "id": "piper:en_GB-jenny_dioco-medium:en",
@@ -2394,10 +2485,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.9,
+   "genSec": 4.4,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0563,
-   "durationSec": 4.85,
+   "rms": 0.056,
+   "durationSec": 4.48,
    "similarity": 1
   },
   {
@@ -2410,10 +2501,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
+   "genSec": 5.4,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0863,
-   "durationSec": 3.25,
+   "rms": 0.0845,
+   "durationSec": 3.27,
    "similarity": 1
   },
   {
@@ -2428,8 +2519,8 @@
    "ran": "browser: the app's own generateAudio",
    "genSec": 3.9,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0242,
-   "durationSec": 4.02,
+   "rms": 0.0219,
+   "durationSec": 3.83,
    "similarity": 1
   },
   {
@@ -2442,11 +2533,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.3,
-   "heard": "Hello Alex, this video was made just for you and ABC Rufain.",
-   "rms": 0.0412,
-   "durationSec": 3.98,
-   "similarity": 0.92
+   "genSec": 3.4,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.0367,
+   "durationSec": 3.63,
+   "similarity": 1
   },
   {
    "id": "piper:en_GB-vctk-medium:en",
@@ -2458,11 +2549,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4,
-   "heard": "Hello Alex, this idea was made just for you and ABC Roofing.",
-   "rms": 0.0622,
-   "durationSec": 2.95,
-   "similarity": 0.96
+   "genSec": 3.9,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.0628,
+   "durationSec": 2.91,
+   "similarity": 1
   },
   {
    "id": "piper:en_US-amy-medium:en",
@@ -2474,10 +2565,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
+   "genSec": 3.9,
    "heard": "Hello, Alex. This video was made just for you and ABC Roofing.",
-   "rms": 0.0768,
-   "durationSec": 4.74,
+   "rms": 0.076,
+   "durationSec": 4.63,
    "similarity": 1
   },
   {
@@ -2490,11 +2581,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4,
-   "heard": "Hello Alex, this video was made just for you and ABC Roofame.",
-   "rms": 0.0931,
-   "durationSec": 3.96,
-   "similarity": 0.94
+   "genSec": 4.1,
+   "heard": "Hello Alex this video was made just for you and ABC Roofing",
+   "rms": 0.0957,
+   "durationSec": 3.81,
+   "similarity": 1
   },
   {
    "id": "piper:en_US-bryce-medium:en",
@@ -2504,10 +2595,13 @@
    "language": "en",
    "scope": "voice",
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "Unexpected token 'E', \"Entry not found\" is not valid JSON",
-   "genSec": 0.1
+   "genSec": 4.3,
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing.",
+   "rms": 0.0716,
+   "durationSec": 5.35,
+   "similarity": 1
   },
   {
    "id": "piper:en_US-danny-low:en",
@@ -2519,10 +2613,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.1,
+   "genSec": 3.3,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
    "rms": 0.0528,
-   "durationSec": 3.71,
+   "durationSec": 3.6,
    "similarity": 1
   },
   {
@@ -2537,8 +2631,8 @@
    "ran": "browser: the app's own generateAudio",
    "genSec": 3.6,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0476,
-   "durationSec": 4.1,
+   "rms": 0.0502,
+   "durationSec": 3.85,
    "similarity": 1
   },
   {
@@ -2551,10 +2645,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
+   "genSec": 3.7,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0381,
-   "durationSec": 3.81,
+   "rms": 0.0378,
+   "durationSec": 3.7,
    "similarity": 1
   },
   {
@@ -2567,10 +2661,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.3,
-   "heard": "Hello, Alex. This video was made just for you and ABC Roofing.",
-   "rms": 0.0463,
-   "durationSec": 3.78,
+   "genSec": 3.6,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.0455,
+   "durationSec": 3.67,
    "similarity": 1
   },
   {
@@ -2581,10 +2675,13 @@
    "language": "en",
    "scope": "voice",
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "Unexpected token 'E', \"Entry not found\" is not valid JSON",
-   "genSec": 0.1
+   "genSec": 4,
+   "heard": "Hello Alex, this video was made just for you in ABC Roofing.",
+   "rms": 0.038,
+   "durationSec": 4.74,
+   "similarity": 0.96
   },
   {
    "id": "piper:en_US-kathleen-low:en",
@@ -2596,11 +2693,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.2,
-   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0334,
-   "durationSec": 4.11,
-   "similarity": 1
+   "genSec": 5.1,
+   "heard": "Aloha, Alex. This video was made just for you and ABC Roofing.",
+   "rms": 0.0346,
+   "durationSec": 4.29,
+   "similarity": 0.9
   },
   {
    "id": "piper:en_US-kristin-medium:en",
@@ -2612,9 +2709,9 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.9,
+   "genSec": 3.8,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.1081,
+   "rms": 0.1044,
    "durationSec": 4.13,
    "similarity": 1
   },
@@ -2628,10 +2725,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.6,
-   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0689,
-   "durationSec": 3.29,
+   "genSec": 3.5,
+   "heard": "Hello, Alex. This video was made just for you and ABC Roofing.",
+   "rms": 0.0692,
+   "durationSec": 3.25,
    "similarity": 1
   },
   {
@@ -2644,11 +2741,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.2,
-   "heard": "Hello Alex, this video was made just for you and I be seeing everything.",
-   "rms": 0.1502,
-   "durationSec": 4.62,
-   "similarity": 0.75
+   "genSec": 4.1,
+   "heard": "Hello, Alex. This video was made just for you and I'll be seeing you soon.",
+   "rms": 0.1442,
+   "durationSec": 4.61,
+   "similarity": 0.73
   },
   {
    "id": "piper:en_US-lessac-high:en",
@@ -2660,11 +2757,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 12.1,
-   "heard": "Aloha Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.1012,
-   "durationSec": 4.27,
-   "similarity": 0.9
+   "genSec": 12,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.1027,
+   "durationSec": 4.21,
+   "similarity": 1
   },
   {
    "id": "piper:en_US-lessac-low:en",
@@ -2676,10 +2773,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
+   "genSec": 3.3,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0926,
-   "durationSec": 3.84,
+   "rms": 0.0932,
+   "durationSec": 4.02,
    "similarity": 1
   },
   {
@@ -2692,10 +2789,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.6,
+   "genSec": 3.8,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0961,
-   "durationSec": 4.08,
+   "rms": 0.099,
+   "durationSec": 4.04,
    "similarity": 1
   },
   {
@@ -2708,11 +2805,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 11.8,
-   "heard": "Hello, Alex. This video was made just for you and to be sea-roofing.",
-   "rms": 0.0666,
-   "durationSec": 4.21,
-   "similarity": 0.88
+   "genSec": 13.6,
+   "heard": "Hello Alex. This video was made just for you and a B. C. Roofing.",
+   "rms": 0.0471,
+   "durationSec": 4.85,
+   "similarity": 1
   },
   {
    "id": "piper:en_US-libritts_r-medium:en",
@@ -2725,10 +2822,10 @@
    "ok": true,
    "ran": "browser: the app's own generateAudio",
    "genSec": 3.7,
-   "heard": "Hello Alex, this video was made just for you and AB. See you roofing.",
-   "rms": 0.1091,
-   "durationSec": 2.98,
-   "similarity": 0.89
+   "heard": "Hello Alex, this video was made just for you and A.B.C. Roofing.",
+   "rms": 0.1108,
+   "durationSec": 2.94,
+   "similarity": 1
   },
   {
    "id": "piper:en_US-ljspeech-high:en",
@@ -2740,10 +2837,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 12.3,
-   "heard": "Alo Alex. This video was made just for you and ABC Roofing.",
-   "rms": 0.0686,
-   "durationSec": 4.48,
+   "genSec": 12.4,
+   "heard": "Alo Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.0671,
+   "durationSec": 4.5,
    "similarity": 0.94
   },
   {
@@ -2756,10 +2853,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.4,
-   "heard": "Hello, Alex. This video was made just for you and ABC Roofing.",
-   "rms": 0.0697,
-   "durationSec": 4.21,
+   "genSec": 6.8,
+   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
+   "rms": 0.0701,
+   "durationSec": 4.1,
    "similarity": 1
   },
   {
@@ -2770,10 +2867,13 @@
    "language": "en",
    "scope": "voice",
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "Unexpected token 'E', \"Entry not found\" is not valid JSON",
-   "genSec": 0.1
+   "genSec": 3.8,
+   "heard": "Hello Alex, this video was made just for you and ABC Rooving.",
+   "rms": 0.0521,
+   "durationSec": 4.38,
+   "similarity": 0.98
   },
   {
    "id": "piper:en_US-ryan-high:en",
@@ -2785,10 +2885,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 10.6,
+   "genSec": 11.6,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.1051,
-   "durationSec": 3.54,
+   "rms": 0.105,
+   "durationSec": 3.89,
    "similarity": 1
   },
   {
@@ -2801,11 +2901,11 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.0965,
-   "durationSec": 3.44,
-   "similarity": 1
+   "genSec": 3.5,
+   "heard": "Hello Alex, this video is made just for you and ABC Roofing.",
+   "rms": 0.1005,
+   "durationSec": 3.41,
+   "similarity": 0.96
   },
   {
    "id": "piper:en_US-ryan-medium:en",
@@ -2817,10 +2917,10 @@
    "text": "Hello Alex, this video was made just for you and ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.4,
+   "genSec": 3.6,
    "heard": "Hello Alex, this video was made just for you and ABC Roofing.",
-   "rms": 0.1013,
-   "durationSec": 3.68,
+   "rms": 0.1,
+   "durationSec": 3.65,
    "similarity": 1
   },
   {
@@ -2833,11 +2933,11 @@
    "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
-   "heard": "Ahora, alés, este video fue hecho solo para ti y para ve, o fin.",
-   "rms": 0.0387,
-   "durationSec": 5.42,
-   "similarity": 0.82
+   "genSec": 3.6,
+   "heard": "Tole Alexe, este idea fue hecho solo para ti y para B. Dauphin.",
+   "rms": 0.0402,
+   "durationSec": 5.04,
+   "similarity": 0.76
   },
   {
    "id": "piper:es_ES-mls_9972-low:es",
@@ -2850,11 +2950,17 @@
    "ok": false,
    "ran": "browser: the app's own generateAudio",
    "genSec": 4.1,
-   "heard": "¡Bola!",
-   "rms": 0.0288,
-   "durationSec": 8.69,
-   "similarity": 0.06,
-   "error": "Whisper heard something else (agreement 0.06, needs 0.7)"
+   "heard": "Hola.",
+   "rms": 0.0292,
+   "durationSec": 8.66,
+   "error": "Whisper heard something else (agreement 0.08, needs 0.7) (1 of 3 runs heard back)",
+   "similarity": 0.08,
+   "runs": [
+    0.08,
+    0.08,
+    0.77
+   ],
+   "passedRuns": 1
   },
   {
    "id": "piper:es_ES-sharvard-medium:es",
@@ -2866,10 +2972,10 @@
    "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
+   "genSec": 3.9,
    "heard": "Hola Alex, este video fue hecho solo para ti y para ABC Roffin.",
-   "rms": 0.0635,
-   "durationSec": 4.09,
+   "rms": 0.0651,
+   "durationSec": 4.12,
    "similarity": 0.96
   },
   {
@@ -2882,11 +2988,11 @@
    "text": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
-   "heard": "Hola Alex, este video fue hecho solo para ti y para B.C. Roffin.",
-   "rms": 0.0961,
-   "durationSec": 5.12,
-   "similarity": 0.94
+   "genSec": 3.6,
+   "heard": "Hola Adalex, este video fue hecho solo para ti y para Bese Roffin.",
+   "rms": 0.0941,
+   "durationSec": 4.95,
+   "similarity": 0.85
   },
   {
    "id": "piper:fa_IR-gyro-medium:fa",
@@ -2898,10 +3004,10 @@
    "text": "سلام الکس، این ویدیو فقط برای شما ساخته شده است.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.4,
-   "heard": "سلام، الیکس، این ویدیو فقط برای شما ساختش دهست.",
-   "rms": 0.0746,
-   "durationSec": 3.23,
+   "genSec": 3.2,
+   "heard": "سلام، آلیکس، این ویدیو فقط برای شما ساختش دهست.",
+   "rms": 0.0755,
+   "durationSec": 2.96,
    "similarity": 0.92
   },
   {
@@ -2915,9 +3021,9 @@
    "ok": true,
    "ran": "browser: the app's own generateAudio",
    "genSec": 4,
-   "heard": "Hei Alex, tämä video tehtiin vain sinulle ja ABC Roopingille.",
-   "rms": 0.0503,
-   "durationSec": 5.03,
+   "heard": "Hei Alex, tämä video tehtiin vain sinulle ja ABC Roofinille.",
+   "rms": 0.0474,
+   "durationSec": 4.85,
    "similarity": 0.98
   },
   {
@@ -2928,10 +3034,13 @@
    "language": "fr",
    "scope": "voice",
    "text": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=141 must be within the inclusive range [-130,129]",
-   "genSec": 2.5
+   "genSec": 4.9,
+   "heard": "Bonjour, Alex, cette vidéo a été réalisée. Rien que pour vous et Habe de s'est refait.",
+   "rms": 0.0677,
+   "durationSec": 12.24,
+   "similarity": 0.8
   },
   {
    "id": "piper:fr_FR-siwis-low:fr",
@@ -2941,10 +3050,13 @@
    "language": "fr",
    "scope": "voice",
    "text": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=141 must be within the inclusive range [-130,129]",
-   "genSec": 3.8
+   "genSec": 3,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et A B Cerofig.",
+   "rms": 0.0974,
+   "durationSec": 4.3,
+   "similarity": 0.95
   },
   {
    "id": "piper:fr_FR-siwis-medium:fr",
@@ -2956,11 +3068,11 @@
    "text": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.1,
-   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à Besser au fig.",
-   "rms": 0.0723,
-   "durationSec": 4.28,
-   "similarity": 0.89
+   "genSec": 10.5,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à baisser au fig.",
+   "rms": 0.0733,
+   "durationSec": 4.35,
+   "similarity": 0.87
   },
   {
    "id": "piper:fr_FR-tom-medium:fr",
@@ -2972,11 +3084,11 @@
    "text": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.4,
-   "heard": "Bonjour, Alex. Cette vidéo a été réalisée rien que pour vous et Abbas Raufen.",
-   "rms": 0.0236,
-   "durationSec": 5.35,
-   "similarity": 0.89
+   "genSec": 9.6,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Ruffin.",
+   "rms": 0.0221,
+   "durationSec": 5.21,
+   "similarity": 0.95
   },
   {
    "id": "piper:fr_FR-upmc-medium:fr",
@@ -2988,11 +3100,11 @@
    "text": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.4,
-   "heard": "Bonjour Alice, cette vidéo a été réalisée rien que pour vous et Abécero Fil.",
-   "rms": 0.055,
-   "durationSec": 4.42,
-   "similarity": 0.87
+   "genSec": 4.8,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+   "rms": 0.0524,
+   "durationSec": 4.77,
+   "similarity": 1
   },
   {
    "id": "piper:hu_HU-berta-medium:hu",
@@ -3004,11 +3116,11 @@
    "text": "Szia Alex, ez a videó csak neked és az ABC Roofingnak készült.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.1,
-   "heard": "Pici Alex, ez a videót csak neked és az ABC Roofing-nak készült.",
-   "rms": 0.0313,
-   "durationSec": 3.99,
-   "similarity": 0.9
+   "genSec": 4.8,
+   "heard": "Cia Alex, ez a videót csak neked és az ABC Rolfingnak készült.",
+   "rms": 0.0303,
+   "durationSec": 3.97,
+   "similarity": 0.92
   },
   {
    "id": "piper:hu_HU-imre-medium:hu",
@@ -3020,11 +3132,11 @@
    "text": "Szia Alex, ez a videó csak neked és az ABC Roofingnak készült.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.2,
-   "heard": "Sziasztok, Alex! Ez a videót csak neked is az ABC Rófinnak készült.",
-   "rms": 0.0681,
-   "durationSec": 4.35,
-   "similarity": 0.83
+   "genSec": 4.4,
+   "heard": "Sziá, Alex, ez a videót, csak neked is az ABC Rófinnak készült.",
+   "rms": 0.0703,
+   "durationSec": 4.39,
+   "similarity": 0.92
   },
   {
    "id": "piper:is_IS-steinn-medium:is",
@@ -3034,10 +3146,13 @@
    "language": "is",
    "scope": "voice",
    "text": "Halló Alex, þetta myndband var gert bara fyrir þig.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129]",
-   "genSec": 3
+   "genSec": 6,
+   "heard": "Halló, Alex, þetta mindbant var gert bara fyrir þegh.",
+   "rms": 0.0464,
+   "durationSec": 3.49,
+   "similarity": 0.9
   },
   {
    "id": "piper:is_IS-ugla-medium:is",
@@ -3047,10 +3162,13 @@
    "language": "is",
    "scope": "voice",
    "text": "Halló Alex, þetta myndband var gert bara fyrir þig.",
-   "ok": false,
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129]",
-   "genSec": 3.8
+   "genSec": 4.5,
+   "heard": "Halló, að leks þetta minn pandvarkert bara fyrir þegh.",
+   "rms": 0.0419,
+   "durationSec": 3.03,
+   "similarity": 0.8
   },
   {
    "id": "piper:kk_KZ-issai-high:kk",
@@ -3062,11 +3180,11 @@
    "text": "Сәлем Алекс, бұл бейне тек саған арналған.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 10.7,
-   "heard": "Салым Алекс, бұ бені тексаған ұрналған.",
-   "rms": 0.0787,
-   "durationSec": 2.89,
-   "similarity": 0.82
+   "genSec": 14.9,
+   "heard": "Сален ғалекс болбенетек сағанар налған.",
+   "rms": 0.0876,
+   "durationSec": 2.74,
+   "similarity": 0.85
   },
   {
    "id": "piper:kk_KZ-raya-x_low:kk",
@@ -3078,11 +3196,11 @@
    "text": "Сәлем Алекс, бұл бейне тек саған арналған.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3,
-   "heard": "Серім Аликс Болбейнед тексағанарналған.",
-   "rms": 0.0298,
-   "durationSec": 2.72,
-   "similarity": 0.83
+   "genSec": 3.3,
+   "heard": "Салей Малекс болбені тексаған арналған.",
+   "rms": 0.0293,
+   "durationSec": 2.51,
+   "similarity": 0.85
   },
   {
    "id": "piper:ne_NP-google-x_low:ne",
@@ -3094,8 +3212,18 @@
    "text": "नमस्ते एलेक्स, यो भिडियो तपाईंको लागि मात्र बनाइएको हो।",
    "ok": false,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=145 must be within the inclusive range [-130,129]",
-   "genSec": 2.4
+   "genSec": 2.6,
+   "heard": "नमस्ति लेक्स यो भीरियो तब आप अप अप अनको लागी मात्र बनाए एको हो",
+   "rms": 0.0738,
+   "durationSec": 3.79,
+   "error": "Whisper heard something else (agreement 0.67, needs 0.7) (1 of 3 runs heard back)",
+   "similarity": 0.67,
+   "runs": [
+    0.67,
+    0.7,
+    0.57
+   ],
+   "passedRuns": 1
   },
   {
    "id": "piper:nl_BE-nathalie-x_low:nl",
@@ -3107,11 +3235,11 @@
    "text": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
-   "heard": "Hallo Alex, deze video is speciaal voor jou en ABC Roof ingemakt.",
-   "rms": 0.0399,
-   "durationSec": 4.96,
-   "similarity": 0.96
+   "genSec": 3.3,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en ABC Roof in gemaakt.",
+   "rms": 0.039,
+   "durationSec": 5.17,
+   "similarity": 0.98
   },
   {
    "id": "piper:nl_BE-rdh-medium:nl",
@@ -3123,11 +3251,11 @@
    "text": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.5,
-   "heard": "Hallo Alex, deze video is speciaal voor jou en abbe is er al van gemaakt.",
-   "rms": 0.0636,
-   "durationSec": 3.75,
-   "similarity": 0.82
+   "genSec": 6.7,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en aan BC Rovin gemaakt.",
+   "rms": 0.0585,
+   "durationSec": 3.84,
+   "similarity": 0.91
   },
   {
    "id": "piper:nl_BE-rdh-x_low:nl",
@@ -3139,11 +3267,11 @@
    "text": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 2.7,
-   "heard": "Hallo Alex, deze video is speciaal voor jou en abc Rof ingemaakt.",
-   "rms": 0.05,
-   "durationSec": 3.65,
-   "similarity": 0.96
+   "genSec": 3,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en abysserovien gemaakt.",
+   "rms": 0.0432,
+   "durationSec": 3.84,
+   "similarity": 0.86
   },
   {
    "id": "piper:nl_NL-mls_5809-low:nl",
@@ -3155,11 +3283,11 @@
    "text": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Hallo Alex, deze video is special voor jou en dan ben we vooroffin gemaakt.",
-   "rms": 0.083,
-   "durationSec": 4.5,
-   "similarity": 0.8
+   "genSec": 4.9,
+   "heard": "Hallo Alex, deze video is speciaal voor jou en heb mijn verlofding gemaakt.",
+   "rms": 0.0754,
+   "durationSec": 5.1,
+   "similarity": 0.84
   },
   {
    "id": "piper:nl_NL-mls_7432-low:nl",
@@ -3171,12 +3299,18 @@
    "text": "Hallo Alex, deze video is speciaal voor jou en ABC Roofing gemaakt.",
    "ok": false,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
-   "heard": "Allel Alex, deze free-load is voor jou, en dat is heet boven in gemerkt.",
-   "rms": 0.0221,
-   "durationSec": 3.97,
-   "similarity": 0.44,
-   "error": "Whisper heard something else (agreement 0.44, needs 0.7)"
+   "genSec": 3.8,
+   "heard": "Gaan we op Alex? Deze video is de shelf voor jou en had deze ik bovenin gemaakt.",
+   "rms": 0.0204,
+   "durationSec": 4.32,
+   "error": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back)",
+   "similarity": 0.58,
+   "runs": [
+    0.46,
+    0.71,
+    0.58
+   ],
+   "passedRuns": 1
   },
   {
    "id": "piper:pl_PL-gosia-medium:pl",
@@ -3188,10 +3322,10 @@
    "text": "Cześć Alex, ten film został stworzony tylko dla ciebie i ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.9,
+   "genSec": 4.6,
    "heard": "Cześć Alex, ten film został stworzony tylko dla ciebie i ABC Roofing.",
-   "rms": 0.0726,
-   "durationSec": 4.59,
+   "rms": 0.0716,
+   "durationSec": 4.68,
    "similarity": 1
   },
   {
@@ -3204,11 +3338,11 @@
    "text": "Cześć Alex, ten film został stworzony tylko dla ciebie i ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
-   "heard": "Cześć, Alex. Ten film został stworzony tylko dla ciebie, ja, Becero O'Fing.",
-   "rms": 0.0245,
-   "durationSec": 3.6,
-   "similarity": 0.95
+   "genSec": 4.1,
+   "heard": "Cześć, Alex. Ten film został stworzony tylko dla ciebie i abecer o Finch.",
+   "rms": 0.0218,
+   "durationSec": 3.78,
+   "similarity": 0.91
   },
   {
    "id": "piper:pl_PL-mls_6892-low:pl",
@@ -3220,10 +3354,10 @@
    "text": "Cześć Alex, ten film został stworzony tylko dla ciebie i ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.8,
-   "heard": "Cześć, Aleks ten film został stworzony tylko dla ciebie i abecerofim.",
-   "rms": 0.0484,
-   "durationSec": 4.88,
+   "genSec": 4.1,
+   "heard": "Cześć, Alex. Ten film został stworzony tylko za ciebie i ja w CRO film.",
+   "rms": 0.0438,
+   "durationSec": 5.97,
    "similarity": 0.88
   },
   {
@@ -3236,11 +3370,11 @@
    "text": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
-   "heard": "Olá Alex, este vídeo foi feito só para você ir para a ABC Rolfim.",
-   "rms": 0.0798,
-   "durationSec": 3.76,
-   "similarity": 0.9
+   "genSec": 3.7,
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a ABC Role Fim.",
+   "rms": 0.0796,
+   "durationSec": 3.8,
+   "similarity": 0.92
   },
   {
    "id": "piper:ru_RU-dmitri-medium:ru",
@@ -3252,11 +3386,11 @@
    "text": "Привет, Алекс, это видео сделано только для тебя и ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.5,
-   "heard": "Привет, Алекс, это видео сделано только для тебя и Бесевлуфи.",
-   "rms": 0.0632,
+   "genSec": 3.6,
+   "heard": "Привет, Алекс. Это видео сделано только для тебя и бессивулфим.",
+   "rms": 0.0669,
    "durationSec": 3.51,
-   "similarity": 0.8
+   "similarity": 0.78
   },
   {
    "id": "piper:ru_RU-irina-medium:ru",
@@ -3268,10 +3402,10 @@
    "text": "Привет, Алекс, это видео сделано только для тебя и ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 4.1,
-   "heard": "Привет, Алекс. Это видео сделано только для тебя и Басуууфень.",
-   "rms": 0.0451,
-   "durationSec": 5.39,
+   "genSec": 4.3,
+   "heard": "Привет, Алекс. Это видео сделано только для тебя и Босеуфи.",
+   "rms": 0.0514,
+   "durationSec": 5.03,
    "similarity": 0.8
   },
   {
@@ -3284,11 +3418,11 @@
    "text": "Привет, Алекс, это видео сделано только для тебя и ABC Roofing.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.7,
-   "heard": "Привет, Калекс, это видео сделано только для тебя и и бы силу Луфин.",
-   "rms": 0.0453,
-   "durationSec": 4.04,
-   "similarity": 0.75
+   "genSec": 4.3,
+   "heard": "Привет, Алекс, это видео сделано только для тебя и и бы сил Гуфин.",
+   "rms": 0.0484,
+   "durationSec": 4.02,
+   "similarity": 0.78
   },
   {
    "id": "piper:tr_TR-fahrettin-medium:tr",
@@ -3300,11 +3434,11 @@
    "text": "Merhaba Alex, bu video sadece senin ve ABC Roofing için hazırlandı.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 3.6,
-   "heard": "Merhaba Alex, bu video sadece senin ve abc Grophing için hazırlandı.",
-   "rms": 0.239,
-   "durationSec": 4.39,
-   "similarity": 0.95
+   "genSec": 5.3,
+   "heard": "Merhaba Alex, bu video sadece senin ve abc Profing için hazırlandı.",
+   "rms": 0.2419,
+   "durationSec": 4.48,
+   "similarity": 0.96
   },
   {
    "id": "piper:tr_TR-fettah-medium:tr",
@@ -3316,11 +3450,11 @@
    "text": "Merhaba Alex, bu video sadece senin ve ABC Roofing için hazırlandı.",
    "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "genSec": 5.7,
-   "heard": "Merhaba Alex. Bu video sadece senin ve ABG Rolefing için hazırlandı.",
-   "rms": 0.063,
-   "durationSec": 5.21,
-   "similarity": 0.95
+   "genSec": 3.8,
+   "heard": "Merhaba Alex. Bu video sadece abici ve cesenin RoFing için hazırlandı.",
+   "rms": 0.0636,
+   "durationSec": 5,
+   "similarity": 0.78
   },
   {
    "id": "piper:vi_VN-vivos-x_low:vi",
@@ -3329,11 +3463,14 @@
    "voice": "vi_VN-vivos-x_low",
    "language": "vi",
    "scope": "voice",
-   "text": "Xin chào Alex, video này được làm riêng cho bạn và ABC Roofing.",
-   "ok": false,
+   "text": "Xin chào, đoạn phim này được làm riêng cho bạn.",
+   "ok": true,
    "ran": "browser: the app's own generateAudio",
-   "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129]",
-   "genSec": 2.3
+   "genSec": 5.2,
+   "heard": "Xin chào đoán xim này được làm duyên cho bạn.",
+   "rms": 0.0841,
+   "durationSec": 3.55,
+   "similarity": 0.83
   },
   {
    "id": "local:jf_alpha:ja",

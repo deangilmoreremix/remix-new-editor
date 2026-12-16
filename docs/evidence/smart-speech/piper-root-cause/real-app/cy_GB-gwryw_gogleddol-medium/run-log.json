@@ -1,0 +1,164 @@
+[
+  {
+    "t": "2026-12-16T19:39:02.949Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T19:39:04.075Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:39:05.071Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:39:07.072Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:39:08.929Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T19:39:09.024Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T19:39:09.065Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T19:39:09.324Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T19:39:11.073Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:39:13.535Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:39:15.255Z",
+    "k": "dialog",
+    "v": "The Piper voice cy_GB-gwryw_gogleddol-medium needs a one-time 64 MB download (MIT runtime; the voice has its own licence) to this browser. T"
+  },
+  {
+    "t": "2026-12-16T19:39:15.280Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:39:21.318Z",
+    "k": "preview dispatched",
+    "v": {
+      "genSeconds": 6.108,
+      "prev": [
+        {
+          "provider": "piper",
+          "voice": "cy_GB-gwryw_gogleddol-medium",
+          "language": "cy",
+          "mode": "wasm",
+          "at": 1797449955254
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T19:39:21.719Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-16T19:39:21.754Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:39:30.575Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T19:39:32.125Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:39:41.782Z",
+    "k": "add dispatched (empty = reused the preview audio)",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T19:39:43.763Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:39:43.767Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T19:39:44.418Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T19:39:44.736Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T19:39:44.998Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/e14811e1-137e-4ee9-9742-3828da02ecba"
+  },
+  {
+    "t": "2026-12-16T19:39:45.302Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/ad7d6a1b-6735-4f6d-855e-291309507859"
+  },
+  {
+    "t": "2026-12-16T19:39:46.834Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:39:53.156Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/ad7d6a1b-6735-4f6d-855e-291309507859"
+  },
+  {
+    "t": "2026-12-16T19:39:53.247Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/e14811e1-137e-4ee9-9742-3828da02ecba"
+  },
+  {
+    "t": "2026-12-16T19:39:53.313Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 485723,
+      "renderSeconds": 8.577
+    }
+  },
+  {
+    "t": "2026-12-16T19:39:57.237Z",
+    "k": "whisper heard the MP4",
+    "v": {
+      "lang": "v__cy",
+      "similarity": 0.7,
+      "expected": "Helo Alex, mae'r fideo hwn wedi'i wneud i chi yn unig.",
+      "heard": "Helo Alex, barfyddi a hon, wedi wneud di chi yn inni.",
+      "id": "v"
+    }
+  }
+]

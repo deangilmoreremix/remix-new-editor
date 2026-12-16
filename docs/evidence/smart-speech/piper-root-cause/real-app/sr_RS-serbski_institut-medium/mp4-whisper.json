@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "v__sr",
+      "similarity": 0.9,
+      "expected": "Здраво Алекс, овај видео је направљен само за тебе.",
+      "heard": "zdravo Alex, uaj video je napravljen samo za tebe."
+    }
+  ]
+}

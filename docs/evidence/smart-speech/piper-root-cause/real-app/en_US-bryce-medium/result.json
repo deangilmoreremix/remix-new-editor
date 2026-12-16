@@ -1,0 +1,55 @@
+{
+  "voice": "en_US-bryce-medium",
+  "lang": "en",
+  "line": "Hello Alex, this video was made just for you and ABC Roofing.",
+  "genSeconds": 6.152,
+  "preview": {
+    "duration": 5.398639,
+    "mean": -23.2,
+    "max": -5.7
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "en_US-bryce-medium",
+        "language": "en",
+        "mode": "wasm",
+        "at": 1797450080425
+      }
+    ],
+    "add": [
+      {
+        "provider": "piper",
+        "voice": "en_US-bryce-medium",
+        "language": "en",
+        "mode": "wasm",
+        "at": 1797450094978
+      }
+    ]
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -25.3,
+    "max": -5.9
+  },
+  "whisper": {
+    "lang": "v__en",
+    "similarity": 1,
+    "expected": "Hello Alex, this video was made just for you and ABC Roofing.",
+    "heard": "Hello, Alex. This video was made just for you and ABC Roofing.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

@@ -1,5 +1,6 @@
 /* eslint-disable */
-/* Vendored from @diffusionstudio/vits-web 1.0.3 (MIT). Changes: uses the app's own onnxruntime-web files (globalThis.__ortPaths) instead of a CDN copy of another version, single-threaded unless cross-origin isolated, and a speed option (length_scale / speed). */
+import { splitSentences, sentencesToIds, textToIds } from "./phonemeIds.js";
+/* Vendored from @diffusionstudio/vits-web 1.0.3 (MIT). Changes: uses the app's own onnxruntime-web files (globalThis.__ortPaths) instead of a CDN copy of another version, single-threaded unless cross-origin isolated, a speed option (length_scale / speed), and ids from each voice's own phoneme_id_map (phonemeIds.js) instead of the phonemiser's one built-in table. */
 const u = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main", B = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/", x = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize", c = {
   "ar_JO-kareem-low": "ar/ar_JO/kareem/low/ar_JO-kareem-low.onnx",
   "ar_JO-kareem-medium": "ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
@@ -119,7 +120,12 @@ const u = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main", B 
   "vi_VN-vais1000-medium": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
   "vi_VN-vivos-x_low": "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx",
   "zh_CN-huayan-medium": "zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
-  "zh_CN-huayan-x_low": "zh/zh_CN/huayan/x_low/zh_CN-huayan-x_low.onnx"
+  "zh_CN-huayan-x_low": "zh/zh_CN/huayan/x_low/zh_CN-huayan-x_low.onnx",
+  "cy_GB-gwryw_gogleddol-medium": "cy/cy_GB/gwryw_gogleddol/medium/cy_GB-gwryw_gogleddol-medium.onnx",
+  "en_US-bryce-medium": "en/en_US/bryce/medium/en_US-bryce-medium.onnx",
+  "en_US-john-medium": "en/en_US/john/medium/en_US-john-medium.onnx",
+  "en_US-norman-medium": "en/en_US/norman/medium/en_US-norman-medium.onnx",
+  "it_IT-paola-medium": "it/it_IT/paola/medium/it_IT-paola-medium.onnx"
 };
 async function p(e, m) {
   if (e.match("https://huggingface.co"))
@@ -180,26 +186,31 @@ function b(e, m, n) {
 let h, _;
 async function N(e, m) {
   h = h ?? await import("./piper-DeOu3H9E.js"), _ = _ ?? await import("onnxruntime-web");
-  const n = c[e.voiceId], o = JSON.stringify([{ text: e.text.trim() }]);
+  const n = c[e.voiceId];
+  if (!n) throw new Error(`Unknown Piper voice: ${e.voiceId}`);
   _.env.allowLocalModels = !1, _.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1, _.env.wasm.wasmPaths = globalThis.__ortPaths ?? B;
-  const a = await f(`${u}/${n}.json`), i = JSON.parse(await a.text()), t = await new Promise(async (v) => {
-    (await h.createPiperPhonemize({
-      print: (l) => {
-        v(JSON.parse(l).phoneme_ids);
-      },
-      printErr: (l) => {
-        throw new Error(l);
-      },
-      locateFile: (l) => l.endsWith(".wasm") ? `${x}.wasm` : l.endsWith(".data") ? `${x}.data` : l
-    })).callMain([
-      "-l",
-      i.espeak.voice,
-      "--input",
-      o,
-      "--espeak_data",
-      "/espeak-ng-data"
-    ]);
-  }), r = 0, s = i.audio.sample_rate, d = i.inference.noise_scale, g = i.inference.length_scale / Math.max(0.5, Math.min(2, e.speed || 1)), U = i.inference.noise_w, k = await f(`${u}/${n}`, m), y = await _.InferenceSession.create(await k.arrayBuffer()), w = {
+  const a = await f(`${u}/${n}.json`), i = JSON.parse(await a.text());
+  // Ids come from THIS voice's own phoneme_id_map (see phonemeIds.js): the phonemiser's built-in table only fits the 256-symbol voices.
+  const sentences = splitSentences(e.text);
+  if (!sentences.length) throw new Error("Nothing to say: the text has no letters or digits.");
+  let t;
+  if (i.phoneme_type === "text") t = textToIds(e.text, i.phoneme_id_map).ids;
+  else {
+    const lines = await new Promise(async (v, rej) => {
+      const out = [];
+      const mod = await h.createPiperPhonemize({
+        print: (l) => { out.push(JSON.parse(l)); },
+        printErr: (l) => { rej(new Error(l)); },
+        locateFile: (l) => l.endsWith(".wasm") ? `${x}.wasm` : l.endsWith(".data") ? `${x}.data` : l
+      });
+      mod.callMain(["-l", i.espeak.voice, "--input", JSON.stringify(sentences.map((text) => ({ text }))), "--espeak_data", "/espeak-ng-data"]);
+      v(out);
+    });
+    t = sentencesToIds(lines.map((l) => l.phonemes), i.phoneme_id_map).ids;
+  }
+  if (!t.length) throw new Error("This voice has no sound for that text. Try other words.");
+  t = BigInt64Array.from(t, (v) => BigInt(v));
+  const r = 0, s = i.audio.sample_rate, d = i.inference.noise_scale, g = i.inference.length_scale / Math.max(0.5, Math.min(2, e.speed || 1)), U = i.inference.noise_w, k = await f(`${u}/${n}`, m), y = await _.InferenceSession.create(await k.arrayBuffer()), w = {
     input: new _.Tensor("int64", t, [1, t.length]),
     input_lengths: new _.Tensor("int64", [t.length]),
     scales: new _.Tensor("float32", [d, g, U])

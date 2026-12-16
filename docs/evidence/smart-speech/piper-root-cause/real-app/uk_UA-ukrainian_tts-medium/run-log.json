@@ -1,0 +1,164 @@
+[
+  {
+    "t": "2026-12-16T19:34:01.944Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T19:34:02.989Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:34:03.988Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:34:05.988Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:34:07.802Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T19:34:07.861Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T19:34:07.905Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T19:34:07.940Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T19:34:09.989Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:34:12.296Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:34:14.117Z",
+    "k": "dialog",
+    "v": "The Piper voice uk_UA-ukrainian_tts-medium needs a one-time 77 MB download (MIT runtime; the voice has its own licence) to this browser. The"
+  },
+  {
+    "t": "2026-12-16T19:34:14.138Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:34:21.811Z",
+    "k": "preview dispatched",
+    "v": {
+      "genSeconds": 7.715,
+      "prev": [
+        {
+          "provider": "piper",
+          "voice": "uk_UA-ukrainian_tts-medium",
+          "language": "uk",
+          "mode": "wasm",
+          "at": 1797449654116
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T19:34:22.283Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-16T19:34:22.360Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:34:35.298Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T19:34:36.918Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:34:42.405Z",
+    "k": "add dispatched (empty = reused the preview audio)",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T19:34:45.199Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:34:45.207Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T19:34:45.693Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T19:34:46.142Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T19:34:46.388Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/c85def2e-9e7f-4bc7-8f40-f1a234004d89"
+  },
+  {
+    "t": "2026-12-16T19:34:46.540Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/78198efd-d5d1-4ed5-bc5c-6e87bbd514c4"
+  },
+  {
+    "t": "2026-12-16T19:34:48.085Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:34:54.841Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/78198efd-d5d1-4ed5-bc5c-6e87bbd514c4"
+  },
+  {
+    "t": "2026-12-16T19:34:54.869Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/c85def2e-9e7f-4bc7-8f40-f1a234004d89"
+  },
+  {
+    "t": "2026-12-16T19:34:54.973Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 385468,
+      "renderSeconds": 8.831
+    }
+  },
+  {
+    "t": "2026-12-16T19:35:02.182Z",
+    "k": "whisper heard the MP4",
+    "v": {
+      "lang": "v__uk",
+      "similarity": 0.92,
+      "expected": "Привіт, Алекс, це відео створено лише для тебе.",
+      "heard": "Привіт, Олекс, та відео створено лише для тебе.",
+      "id": "v"
+    }
+  }
+]
