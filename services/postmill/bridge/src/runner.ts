@@ -1,0 +1,349 @@
+/**
+ * Host-side runner: verified bridge messages in, sequential personalized-video renders out.
+ *
+ * It is generic over the project type `P` (the host's `PreviewInputProps`) and takes every collaborator as a dependency, so
+ * this file is identical in both repos and testable with a fake exporter. `hostAdapters.ts` (the only per-repo file) binds the
+ * real `createBulkRenderQueue`, `buildFactoryProjects`, `exportPersonalizedVideo` (+ `settingsForAspect`, upload).
+ *
+ * Guarantees:
+ *  - Nothing runs unless the verifier accepted the message (origin allow-list, scoped token, nonce, expiry, content guard).
+ *  - Renders are strictly sequential: one `createBulkRenderQueue` per batch (which itself never runs two renders at once) and
+ *    only one batch renders at a time. Order is row order, then the requested aspect order.
+ *  - Free mode makes no paid calls. Hybrid/Full need the `generate` scope AND a spend authorization inside the verified token
+ *    AND a host-supplied `generate` hook; otherwise the batch is refused before anything renders.
+ *  - Results go back only as an https URL of the host's existing storage upload (`uploaded`) or, without an uploader, a
+ *    `blob:` URL that only the host window can open (`blob-url`). Never file bytes, never keys.
+ */
+import {
+  type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ErrorPayload, type PayloadByType,
+  type BridgeMessageType, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
+  MAX_BRIDGE_ROWS, VIDEO_ASPECTS, VIDEO_FIELDS, buildEnvelope, isRecord, parseEnvelope, urlSchemeOf,
+} from './protocol';
+import type { BridgeTokenClaims } from './token';
+import type { HostVerifier, VerifyResult } from './verifier';
+
+// ---- Structural views of the host engine (hostAdapters.ts proves the real functions satisfy them) -----------------------
+
+export type ExportFailureReason = 'unsupported-browser' | 'unsupported-codec' | 'render-failed' | 'cancelled' | 'busy';
+export type ExportResultLike =
+  | { ok: true; blob: Blob; mimeType: string; extension: string; warning: string | null }
+  | { ok: false; error: string; reason: ExportFailureReason };
+export interface ExportOptionsLike<P> { inputProps: P; signal: AbortSignal; onProgress: (p: number) => void }
+export interface QueueItemLike { id: string; label: string; status: 'queued' | 'rendering' | 'done' | 'failed' | 'cancelled'; progress: number; attempts: number; error: string | null }
+export interface QueueCountsLike { projects: number; videosRendered: number; queued: number; rendering: number; failed: number; cancelled: number }
+export interface QueueLike<P> {
+  add(items: Array<{ id: string; label: string; inputProps: P }>): void;
+  start(opts?: { ids?: string[]; limit?: number }): Promise<QueueCountsLike>;
+  cancel(): void;
+  retry(ids?: string[]): void;
+  isRunning(): boolean;
+  items(): QueueItemLike[];
+  counts(): QueueCountsLike;
+}
+export interface QueueFactoryOptions<P> {
+  render: (o: ExportOptionsLike<P>) => Promise<ExportResultLike>;
+  onChange: (items: QueueItemLike[], counts: QueueCountsLike) => void;
+  maxBusyRetries?: number;
+  busyDelayMs?: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+export interface ProjectLike<P> {
+  id: string; idempotencyKey: string; rowIndex: number; label: string; inputProps: P;
+  issues: Array<{ column: string; message: string }>; ready: boolean; duplicateOf: string | null;
+}
+export interface BuildResultLike<P> { projects: Array<ProjectLike<P>>; counts: { rows: number; ready: number; invalid: number; duplicates: number } }
+
+export interface IssuedToken { token: string; /** ms epoch */ expiresAt: number; spend?: PayloadByType['capabilities']['spendAuthorization'] }
+export interface GenerateContext { mode: 'hybrid' | 'full'; rows: Array<Record<string, string>>; fieldMap: Record<string, VideoFieldTarget | null>; spend: NonNullable<IssuedToken['spend']>; signal: AbortSignal }
+export type GenerateResult = { ok: true; rows: Array<Record<string, string>>; fieldMap: Record<string, VideoFieldTarget | null> } | { ok: false; error: string };
+export interface DeliverMeta { batchId: string; appId: BridgeAppId; rowIndex: number; aspect: VideoAspect; label: string; mimeType: string; extension: string }
+
+export interface ReplyTarget { source: unknown; origin: string }
+export interface HostRuntime<P> {
+  verifier: HostVerifier;
+  /** Host BACKEND call that mints the short-lived scoped token (private key never reaches the page). */
+  issueToken(req: { appId: BridgeAppId; origin: string; batchId: string }): Promise<IssuedToken>;
+  masters: Array<{ id: string; label: string }>;
+  resolveMaster(masterId: string, appId: BridgeAppId): Promise<P | null>;
+  buildProjects(masterId: string, master: P, rows: Array<Record<string, unknown>>, map: Record<string, VideoFieldTarget | null>): BuildResultLike<P>;
+  reshapeAspect(inputProps: P, aspect: VideoAspect): P;
+  createQueue(options: QueueFactoryOptions<P>): QueueLike<P>;
+  exportVideo(options: ExportOptionsLike<P>): Promise<ExportResultLike>;
+  /** The host's existing storage upload; return its https URL. Omit to fall back to blob URLs. */
+  upload?(blob: Blob, meta: DeliverMeta): Promise<{ url: string }>;
+  createObjectUrl?(blob: Blob): string;
+  revokeObjectUrl?(url: string): void;
+  /** Optional paid-generation hook (Hybrid / Full). Without it those modes are not offered and are refused. */
+  generate?(ctx: GenerateContext): Promise<GenerateResult>;
+  postTo(source: unknown, message: BridgeMessage, origin: string): void;
+  now?: () => number;
+  maxRows?: number;
+  queueOptions?: Pick<QueueFactoryOptions<P>, 'maxBusyRetries' | 'busyDelayMs' | 'sleep'>;
+  /** Diagnostics only. Receives codes, never payloads. */
+  onEvent?: (event: { kind: 'rejected' | 'dropped-outbound'; code: string; detail?: string; origin?: string }) => void;
+}
+
+interface Item { id: string; rowIndex: number; aspect: VideoAspect; label: string }
+interface BatchRec<P> {
+  batchId: string; appId: BridgeAppId; origin: string; target: ReplyTarget; queue: QueueLike<P>;
+  items: Map<string, Item>; byProps: Map<P, Item>;
+  base: { rows: number; ready: number; invalid: number; duplicates: number };
+  running: boolean; cancelled: boolean; reported: Set<string>; deliveries: Map<string, RowDelivery>; blobUrls: string[];
+  lastProgress: { id: string; value: number } | null; done: Promise<void>;
+}
+
+const HELLOS_PER_MINUTE = 30;
+
+export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
+  const now = rt.now ?? (() => Date.now());
+  const batches = new Map<string, BatchRec<P>>();
+  const helloLog = new Map<string, number[]>();
+  const maxRows = Math.min(rt.maxRows ?? MAX_BRIDGE_ROWS, MAX_BRIDGE_ROWS);
+
+  const send = <T extends BridgeMessageType>(to: { target: ReplyTarget; appId: BridgeAppId; batchId: string }, type: T, payload: PayloadByType[T]): boolean => {
+    let envelope = buildEnvelope(type, to.appId, to.batchId, payload, { now: now() });
+    let check = parseEnvelope(envelope, { direction: 'to-postmill', now: now() });
+    if (!check.ok && (type === 'row-done' || type === 'error')) {
+      // A render error text that trips the guard is replaced rather than leaked or dropped silently.
+      const safe = { ...(payload as Record<string, unknown>) };
+      if ('error' in safe) safe.error = 'The render failed.';
+      if ('message' in safe) safe.message = 'The request failed.';
+      if ('issues' in safe) delete safe.issues;
+      envelope = buildEnvelope(type, to.appId, to.batchId, safe as PayloadByType[T], { now: now() });
+      check = parseEnvelope(envelope, { direction: 'to-postmill', now: now() });
+    }
+    if (!check.ok) { rt.onEvent?.({ kind: 'dropped-outbound', code: check.code, detail: check.detail }); return false; }
+    rt.postTo(to.target.source, envelope as unknown as BridgeMessage, to.target.origin);
+    return true;
+  };
+  const sendError = (to: { target: ReplyTarget; appId: BridgeAppId; batchId: string }, code: string, message: string, fatal = false, rowIndex?: number) => {
+    const payload: ErrorPayload = { code, message, fatal, ...(rowIndex !== undefined ? { rowIndex } : {}) };
+    send(to, 'error', payload);
+  };
+
+  const countsFor = (rec: BatchRec<P>): BatchCounts => {
+    const q = rec.queue.counts();
+    return { ...rec.base, rendered: q.videosRendered, failed: q.failed, cancelled: q.cancelled, queued: q.queued + q.rendering };
+  };
+  const sendProgress = (rec: BatchRec<P>, state: BatchState, current?: { item: Item; progress: number }) => {
+    send(rec, 'progress', {
+      state, counts: countsFor(rec),
+      ...(current ? { current: { rowIndex: current.item.rowIndex, aspect: current.item.aspect, progress: Math.max(0, Math.min(1, current.progress)), label: current.item.label } } : {}),
+    });
+  };
+
+  const onQueueChange = (rec: BatchRec<P>, states: QueueItemLike[]) => {
+    for (const s of states) {
+      const item = rec.items.get(s.id);
+      if (!item) continue;
+      if (s.status === 'rendering') {
+        const last = rec.lastProgress;
+        if (!last || last.id !== s.id || s.progress - last.value >= 0.05 || s.progress === 0) {
+          rec.lastProgress = { id: s.id, value: s.progress };
+          sendProgress(rec, 'running', { item, progress: s.progress });
+        }
+        continue;
+      }
+      if (s.status !== 'done' && s.status !== 'failed' && s.status !== 'cancelled') continue;
+      const key = `${s.id}#${s.attempts}#${s.status}`;
+      if (rec.reported.has(key)) continue;
+      rec.reported.add(key);
+      const delivery = rec.deliveries.get(s.id);
+      if (s.status === 'done' && !delivery) continue; // cannot happen: render() stores the delivery before returning ok
+      send(rec, 'row-done', {
+        rowIndex: item.rowIndex, aspect: item.aspect, label: item.label, status: s.status,
+        ...(s.status === 'failed' ? { error: s.error ?? 'The render failed.' } : {}),
+        ...(s.status === 'done' && delivery ? { delivery } : {}),
+      });
+    }
+  };
+
+  const run = (rec: BatchRec<P>, ids?: string[]) => {
+    rec.running = true;
+    rec.cancelled = false;
+    rec.done = (async () => {
+      try {
+        sendProgress(rec, 'running');
+        await rec.queue.start(ids ? { ids } : {});
+      } catch {
+        sendError(rec, 'render-crashed', 'The batch stopped unexpectedly.', true);
+      } finally {
+        rec.running = false;
+        sendProgress(rec, rec.cancelled ? 'cancelled' : 'finished');
+      }
+    })();
+  };
+
+  const deliver = async (rec: BatchRec<P>, item: Item, result: Extract<ExportResultLike, { ok: true }>): Promise<RowDelivery> => {
+    const meta: DeliverMeta = { batchId: rec.batchId, appId: rec.appId, rowIndex: item.rowIndex, aspect: item.aspect, label: item.label, mimeType: result.mimeType, extension: result.extension };
+    const base = { mimeType: result.mimeType, extension: result.extension, bytes: result.blob.size };
+    if (rt.upload) {
+      const { url } = await rt.upload(result.blob, meta);
+      if (urlSchemeOf(url) !== 'https') throw new Error('the uploader must return an https URL');
+      return { kind: 'uploaded', url, ...base };
+    }
+    if (!rt.createObjectUrl) throw new Error('no way to hand the file back');
+    const url = rt.createObjectUrl(result.blob);
+    rec.blobUrls.push(url);
+    return { kind: 'blob-url', url, ...base };
+  };
+
+  const handleHello = async (v: Extract<VerifyResult, { ok: true }>, target: ReplyTarget) => {
+    const { message } = v;
+    const to = { target, appId: message.appId, batchId: message.batchId };
+    const log = (helloLog.get(v.origin) ?? []).filter((t) => t > now() - 60_000);
+    if (log.length >= HELLOS_PER_MINUTE) return sendError(to, 'rate-limited', 'Too many hello messages.');
+    helloLog.set(v.origin, [...log, now()]);
+    const existing = batches.get(message.batchId);
+    if (existing && existing.origin !== v.origin) return sendError(to, 'batch-exists', 'That batch belongs to another window.');
+    let issued: IssuedToken;
+    try { issued = await rt.issueToken({ appId: message.appId, origin: v.origin, batchId: message.batchId }); } catch { return sendError(to, 'token-unavailable', 'Could not issue a render token.', true); }
+    const paid = !!issued.spend && !!rt.generate;
+    send(to, 'capabilities', {
+      token: issued.token, tokenExpiresAt: issued.expiresAt,
+      aspectRatios: [...VIDEO_ASPECTS], modes: { free: true, hybrid: paid, full: paid },
+      fields: [...VIDEO_FIELDS], masters: rt.masters, maxRows,
+      ...(issued.spend ? { spendAuthorization: issued.spend } : {}),
+    });
+  };
+
+  const handleStart = async (v: Extract<VerifyResult, { ok: true }>, p: StartBatchPayload, target: ReplyTarget) => {
+    const { message } = v;
+    const to = { target, appId: message.appId, batchId: message.batchId };
+    if (batches.has(message.batchId)) return sendError(to, 'batch-exists', 'This batch was already started.');
+    if ([...batches.values()].some((b) => b.running)) return sendError(to, 'busy', 'Another batch is rendering. Wait for it to finish or cancel it.');
+    if (p.rows.length > maxRows) return sendError(to, 'too-many-rows', `At most ${maxRows} rows per batch.`);
+    if (!rt.masters.some((m) => m.id === p.masterId)) return sendError(to, 'unknown-master', 'That master video is not available.');
+
+    const master = await rt.resolveMaster(p.masterId, message.appId);
+    if (master === null) return sendError(to, 'unknown-master', 'That master video is not available.');
+    let rows: Array<Record<string, string>> = p.rows;
+    let fieldMap = p.fieldMap;
+    if (p.mode !== 'free') {
+      const claims = v.claims as BridgeTokenClaims;
+      if (!claims.scope.includes('generate') || !claims.spend) return sendError(to, 'spend-not-authorized', 'Paid generation needs an approved spend authorization.');
+      if (!rt.generate) return sendError(to, 'generation-unavailable', 'This host does not offer paid generation.');
+      const abort = new AbortController();
+      const generated = await rt.generate({ mode: p.mode, rows, fieldMap, spend: claims.spend, signal: abort.signal });
+      if (!generated.ok) return sendError(to, 'generation-failed', generated.error);
+      rows = generated.rows;
+      fieldMap = generated.fieldMap;
+    }
+
+    const built = rt.buildProjects(p.masterId, master, rows, fieldMap);
+
+    const rec: BatchRec<P> = {
+      batchId: message.batchId, appId: message.appId, origin: v.origin, target, queue: undefined as unknown as QueueLike<P>,
+      items: new Map(), byProps: new Map(), base: built.counts, running: false, cancelled: false,
+      reported: new Set(), deliveries: new Map(), blobUrls: [], lastProgress: null, done: Promise.resolve(),
+    };
+    rec.queue = rt.createQueue({
+      ...rt.queueOptions,
+      onChange: (states) => onQueueChange(rec, states),
+      render: async (o) => {
+        const item = rec.byProps.get(o.inputProps);
+        const result = await rt.exportVideo(o);
+        if (!item || !result.ok) return result;
+        if (o.signal.aborted) return { ok: false, reason: 'cancelled', error: 'Cancelled' };
+        try { rec.deliveries.set(item.id, await deliver(rec, item, result)); } catch { return { ok: false, reason: 'render-failed', error: 'The video was rendered but could not be saved.' }; }
+        return result;
+      },
+    });
+    const queued: Array<{ id: string; label: string; inputProps: P }> = [];
+    for (const project of built.projects) {
+      if (!project.ready) {
+        send(rec, 'row-done', {
+          rowIndex: project.rowIndex, aspect: null, label: project.label, status: 'invalid',
+          issues: project.duplicateOf && project.issues.length === 0 ? [{ column: '', message: 'Exact duplicate of an earlier row.' }] : project.issues.map((i) => ({ column: i.column, message: i.message })),
+        });
+        continue;
+      }
+      for (const aspect of p.aspectRatios) {
+        const item: Item = { id: `${project.id}@${aspect}`, rowIndex: project.rowIndex, aspect, label: project.label };
+        const inputProps = rt.reshapeAspect(project.inputProps, aspect);
+        rec.items.set(item.id, item);
+        rec.byProps.set(inputProps, item);
+        queued.push({ id: item.id, label: project.label, inputProps });
+      }
+    }
+    batches.set(message.batchId, rec);
+    rec.queue.add(queued);
+    sendProgress(rec, 'accepted');
+    if (queued.length === 0) { sendProgress(rec, 'finished'); return; }
+    run(rec);
+  };
+
+  const handleCancel = (v: Extract<VerifyResult, { ok: true }>, target: ReplyTarget) => {
+    const rec = batches.get(v.message.batchId);
+    const to = { target, appId: v.message.appId, batchId: v.message.batchId };
+    if (!rec || rec.origin !== v.origin) return sendError(to, 'unknown-batch', 'No such batch.');
+    rec.target = target;
+    rec.cancelled = true;
+    rec.queue.cancel();
+    if (!rec.running) sendProgress(rec, 'cancelled');
+  };
+
+  const handleRetry = (v: Extract<VerifyResult, { ok: true }>, p: PayloadByType['retry-row'], target: ReplyTarget) => {
+    const rec = batches.get(v.message.batchId);
+    const to = { target, appId: v.message.appId, batchId: v.message.batchId };
+    if (!rec || rec.origin !== v.origin) return sendError(to, 'unknown-batch', 'No such batch.');
+    rec.target = target;
+    if (rec.running) return sendError(rec, 'busy', 'The batch is still rendering.', false, p.rowIndex);
+    const retryable = new Set(['failed', 'cancelled']);
+    const ids = rec.queue.items()
+      .filter((s) => retryable.has(s.status) && rec.items.get(s.id)?.rowIndex === p.rowIndex && (!p.aspect || rec.items.get(s.id)?.aspect === p.aspect))
+      .map((s) => s.id);
+    if (ids.length === 0) return sendError(rec, 'nothing-to-retry', 'That row has nothing to retry.', false, p.rowIndex);
+    rec.queue.retry(ids);
+    run(rec, ids);
+  };
+
+  /** Feed a window `message` event. Never throws. */
+  async function handleEvent(event: { origin: string; data: unknown; source?: unknown }): Promise<void> {
+    let result: VerifyResult;
+    try { result = await rt.verifier.verify({ origin: event.origin, data: event.data }); } catch { return; }
+    const target: ReplyTarget = { source: event.source, origin: event.origin };
+    if (!result.ok) {
+      rt.onEvent?.({ kind: 'rejected', code: result.code, detail: result.detail, origin: event.origin });
+      // Answer only an allowed origin, and only when the envelope identifies itself well enough to address the reply.
+      const d = event.data;
+      if (rt.verifier.isOriginAllowed(event.origin) && result.code !== 'replay' && isRecord(d) && (d.appId === 'smartvid' || d.appId === 'go') && typeof d.batchId === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(d.batchId)) {
+        sendError({ target, appId: d.appId, batchId: d.batchId }, result.code, 'The message was refused.', false);
+      }
+      return;
+    }
+    try {
+      const m = result.message;
+      if (m.type === 'hello') await handleHello(result, target);
+      else if (m.type === 'start-batch') await handleStart(result, m.payload, target);
+      else if (m.type === 'cancel') handleCancel(result, target);
+      else if (m.type === 'retry-row') handleRetry(result, m.payload, target);
+    } catch {
+      sendError({ target, appId: result.message.appId, batchId: result.message.batchId }, 'internal-error', 'The request failed.', false);
+    }
+  }
+
+  return {
+    handleEvent,
+    /** Listen on a window (browser). Returns the detach function. */
+    attach(win: { addEventListener(type: 'message', fn: (e: MessageEvent) => void): void; removeEventListener(type: 'message', fn: (e: MessageEvent) => void): void }): () => void {
+      const fn = (e: MessageEvent) => { void handleEvent({ origin: e.origin, data: e.data, source: e.source }); };
+      win.addEventListener('message', fn);
+      return () => win.removeEventListener('message', fn);
+    },
+    /** Resolves when no batch is rendering (tests, shutdown). */
+    async whenIdle(): Promise<void> { await Promise.all([...batches.values()].map((b) => b.done)); },
+    /** Stop everything and release blob URLs. */
+    dispose(): void {
+      for (const rec of batches.values()) {
+        rec.cancelled = true;
+        if (rec.running) rec.queue.cancel();
+        for (const url of rec.blobUrls) rt.revokeObjectUrl?.(url);
+        rec.blobUrls.length = 0;
+      }
+    },
+    batchIds: () => [...batches.keys()],
+  };
+}
+
+export type RenderBridgeHost = ReturnType<typeof createRenderBridgeHost>;
