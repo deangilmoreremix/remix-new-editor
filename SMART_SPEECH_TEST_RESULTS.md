@@ -21,3 +21,6 @@ Note on the real-app run: two earlier attempts timed out. The cause was in my te
 
 ## Timeline Editor, real app (smart-speech-timeline.spec.js)
 PASSED (1 passed, 2.3 min). Uploaded 12 s video on V1 + Piper narration, Draft 720p export: h264 1280x720 + aac, 12.50 s, mean -25.6 dB / max -4.5 dB, Whisper-small heard the line, no paid inference host. Evidence: docs/evidence/smart-speech/real-app-timeline/. Draft preset and warm dev server only; default 1080p not proven.
+
+## Exported-MP4 cue timing (smart-speech-cues.spec.js test 1)
+PASSED (57 s). Whisper heard "book" at 2.36 s in the exported audio; the picture changed at 2.42 s (offset 0.06 s, planned 2.30 s). Evidence: docs/evidence/smart-speech/cues/. A run with the shorter headline "Appointment today" showed a 0.86 s lag; not investigated.
