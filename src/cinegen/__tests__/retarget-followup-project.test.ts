@@ -13,6 +13,7 @@ vi.mock('@cinegen/lib/leads/overview-deps', () => ({ OPEN_PROJECT_EVENT: 'remix:
 import { cinegenSource, openCinegenFollowup } from '@cinegen/lib/leads/followup-project';
 import { OPEN_PROJECT_EVENT } from '@cinegen/lib/leads/overview-deps';
 import { linkedProjectId } from '@cinegen/lib/leads/project-link';
+import { matchTemplateClips, rankTemplateClips } from '@cinegen/lib/leads/followup-templates';
 import { buildPublishState, countScenes } from '@cinegen/lib/leads/publish-state';
 
 const original = { id: 'row-orig', name: 'Roof promo — Timeline 1', settings: { source: 'cinegen', cinegenProjectId: 'cloud_orig', timelineId: 'tl-1', interestMap: [{ id: 's1' }] } };
@@ -159,6 +160,64 @@ describe('Create follow-up from the editor\'s real saved state (database rows)',
     expect(copy.timelines[0].clips).toHaveLength(3);
     expect(copy.timelines[0].duration).toBe(40);
     expect(copy.workflow.overlays.length).toBeGreaterThan(0);
+  });
+});
+
+describe('Create follow-up with clips chosen in the clip chooser', () => {
+  const clipRow = (id: string, start: number, dur: number) => ({
+    id, timeline_id: 'tl-1', track_id: 'trk-v', asset_id: 'a1', name: id, start_time: start, duration: dur, trim_start: 0, trim_end: 0,
+    speed: 1, opacity: 1, volume: 1, flip_h: 0, flip_v: 0, linked_clip_id: null, created_at: '', keyframes: [],
+  });
+  const rowSaved = () => ({
+    project: { id: 'cloud_orig', name: 'Roof promo' }, assets: [{ id: 'a1' }],
+    timelines: [{
+      id: 'tl-1', project_id: 'cloud_orig', name: 'Timeline 1', duration: 40, markers: '[]', master_volume: null, range_in: null, range_out: null,
+      tracks: [{ id: 'trk-v', timeline_id: 'tl-1', kind: 'video', name: 'V1', color: '#fff', muted: 0, solo: 0, locked: 0, visible: 1, volume: 1, sort_order: 0 }, { id: 'trk-a', timeline_id: 'tl-1', kind: 'audio', name: 'A1', color: '#fff', muted: 0, solo: 0, locked: 0, visible: 1, volume: 1, sort_order: 1 }],
+      clips: [clipRow('c1', 0, 10), clipRow('c2', 10, 10)], transitions: [],
+    }],
+    workflow: { overlays: [] }, exports: [],
+  });
+  const withMap = { ...original, settings: { ...original.settings, interestMap: [{ id: 's2', title: 'Pricing', start: 10, end: 20, interest: { type: 'pricing', label: 'Pricing' } }] } };
+  const brief = { interest: 'Pricing', interestType: 'pricing', ctaPurpose: 'request_quote' };
+  const templateIds = (copy: { assets: Array<{ metadata?: string }> }) => copy.assets.filter((a) => String(a.metadata).includes('template-videos')).map((a) => JSON.parse(String(a.metadata)).templateId);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    projects.loadAvailableProject.mockResolvedValue(rowSaved());
+    projects.createAvailableProject.mockResolvedValue({ project: { id: 'cloud_new' } });
+    projects.saveAvailableProject.mockResolvedValue(undefined);
+    store.createFollowupProject.mockResolvedValue({ id: 'row-new' });
+  });
+
+  it('builds the timeline from exactly the chosen clips, in that order', async () => {
+    const ranked = rankTemplateClips(brief, withMap.settings.interestMap, { orientation: 'landscape' });
+    expect(ranked.length).toBeGreaterThan(4);
+    const chosen = [ranked[4].id, ranked[0].id];
+    await openCinegenFollowup({ client: {}, original: withMap, followup: brief, clipIds: chosen });
+    const [, copy] = projects.saveAvailableProject.mock.calls[0];
+    expect(templateIds(copy)).toEqual(chosen);
+    const video = copy.timelines[0].clips.filter((c: { track_id: string }) => c.track_id === 'trk-v');
+    expect(video).toHaveLength(2);
+    expect(copy.timelines[0].duration).toBeLessThanOrEqual(12);
+  });
+
+  it('uses at most three chosen clips', async () => {
+    const ranked = rankTemplateClips(brief, withMap.settings.interestMap);
+    await openCinegenFollowup({ client: {}, original: withMap, followup: brief, clipIds: ranked.slice(0, 5).map((c) => c.id) });
+    expect(templateIds(projects.saveAvailableProject.mock.calls[0][1])).toHaveLength(3);
+  });
+
+  it('with no clipIds behaves as before (the automatic pick)', async () => {
+    await openCinegenFollowup({ client: {}, original: withMap, followup: brief });
+    const auto = matchTemplateClips(brief, withMap.settings.interestMap, { orientation: 'landscape' }).map((c) => c.id);
+    expect(templateIds(projects.saveAvailableProject.mock.calls[0][1])).toEqual(auto);
+  });
+
+  it('an empty list keeps the owner\'s own footage, cut to the mapped section', async () => {
+    await openCinegenFollowup({ client: {}, original: withMap, followup: brief, clipIds: [] });
+    const [, copy] = projects.saveAvailableProject.mock.calls[0];
+    expect(templateIds(copy)).toEqual([]);
+    expect(copy.timelines[0].clips).toHaveLength(1);
+    expect(copy.timelines[0]).toMatchObject({ duration: 10 });
   });
 });
 

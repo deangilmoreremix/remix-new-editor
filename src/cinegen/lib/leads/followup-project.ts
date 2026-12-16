@@ -5,7 +5,7 @@ import { createAvailableProject, loadAvailableProject, saveAvailableProject } fr
 import { assetToRow, clipToRow, timelineFromRows, trackToRow, transitionToRow } from '@cinegen/lib/db-converters';
 import { linkedProjectId } from './project-link';
 import { applyBriefToTimeline } from './followup-brief';
-import { buildTemplateTimeline, matchTemplateClips } from './followup-templates';
+import { buildTemplateTimeline, libraryClipsByIds, matchTemplateClips } from './followup-templates';
 import type { OverlayClip } from '@cinegen/types/workspace';
 import type { Timeline } from '@cinegen/types/timeline';
 import { OPEN_PROJECT_EVENT } from './overview-deps';
@@ -51,7 +51,7 @@ function timelineToRow(row: Record<string, unknown>, tl: Timeline): Record<strin
  * when nothing in the library fits, the sections the owner mapped to the interest are kept instead. Either way: a call-to-action card
  * for the brief's purpose and the brief as a marker at 0:00.
  */
-function applyBrief(state: SavedProject, timelineId: string, original: OriginalRow, followup: FollowupBrief): void {
+function applyBrief(state: SavedProject, timelineId: string, original: OriginalRow, followup: FollowupBrief, clipIds?: string[]): void {
   const list = state.timelines ?? [];
   const at = list.findIndex((t) => t.id === timelineId);
   if (at < 0 || !Array.isArray(list[at].clips)) return;
@@ -65,7 +65,10 @@ function applyBrief(state: SavedProject, timelineId: string, original: OriginalR
   const ownsOverlays = list.length === 1;
   const interestMap = original.settings?.interestMap;
   let mapForTrim = interestMap;
-  const picks = Array.isArray(tl.tracks) && tl.tracks.length ? matchTemplateClips(followup, interestMap, { orientation: aspectOrientation(tl.aspect ?? '16:9') }) : [];
+  // clipIds (the owner's choice in the clip chooser): exactly those library clips in that order; an empty list means "use my own footage" (the mapped sections).
+  const hasTracks = Array.isArray(tl.tracks) && tl.tracks.length;
+  const chosen = Array.isArray(clipIds) ? libraryClipsByIds(clipIds) : null;
+  const picks = !hasTracks ? [] : chosen ?? matchTemplateClips(followup, interestMap, { orientation: aspectOrientation(tl.aspect ?? '16:9') });
   if (picks.length) {
     const built = buildTemplateTimeline(tl, picks);
     if (built.assets.length) {
@@ -99,7 +102,7 @@ export function cinegenSource(original: OriginalRow): { cinegenProjectId: string
 }
 
 /** A video made elsewhere (settings.source = 'external') has no timeline to copy: its follow-up starts from the video itself as one clip. */
-async function openExternalFollowup({ client, original, followup }: { client: unknown; original: OriginalRow & { data?: { timelineSeconds?: number; tracks?: Array<{ items?: Array<{ src?: string }> }> } }; followup: FollowupBrief }): Promise<{ id: string }> {
+async function openExternalFollowup({ client, original, followup, clipIds }: { client: unknown; original: OriginalRow & { data?: { timelineSeconds?: number; tracks?: Array<{ items?: Array<{ src?: string }> }> } }; followup: FollowupBrief; clipIds?: string[] }): Promise<{ id: string }> {
   const src = original.data?.tracks?.find((t) => t.items?.length)?.items?.[0]?.src;
   const duration = Number(original.data?.timelineSeconds) || 0;
   if (!src || !duration) throw new Error('This video has no media to build a follow-up from.');
@@ -116,7 +119,7 @@ async function openExternalFollowup({ client, original, followup }: { client: un
   state.assets = [...(state.assets ?? []), { id: assetId, name: original.name || 'Original video', type: 'video', url: src, duration, createdAt: now }];
   timeline.clips = [{ id: `clip-${newId}`, assetId, trackId: track.id, name: original.name || 'Original video', startTime: 0, duration, trimStart: 0, trimEnd: 0, speed: 1, opacity: 1, volume: 1, flipH: false, flipV: false, keyframes: [] }];
   timeline.duration = duration;
-  applyBrief(state, timeline.id, original, followup);
+  applyBrief(state, timeline.id, original, followup, clipIds);
   await saveAvailableProject(newId, state, true);
   // From here on it is an ordinary CineGen video: it publishes, links and shows analytics like any other.
   const rowId = await linkedProjectId(newId, timeline.id);
@@ -125,9 +128,10 @@ async function openExternalFollowup({ client, original, followup }: { client: un
   return { id: newId };
 }
 
-export async function openCinegenFollowup({ client, original, followup }: { client: unknown; original: OriginalRow; followup: FollowupBrief }): Promise<{ id: string }> {
+/** clipIds is optional: the library clips chosen in the clip chooser, in order (an empty list keeps the owner's own footage); absent means the automatic pick. */
+export async function openCinegenFollowup({ client, original, followup, clipIds }: { client: unknown; original: OriginalRow; followup: FollowupBrief; clipIds?: string[] }): Promise<{ id: string }> {
   const source = cinegenSource(original);
-  if (!source && original.settings?.source === 'external') return openExternalFollowup({ client, original, followup });
+  if (!source && original.settings?.source === 'external') return openExternalFollowup({ client, original, followup, clipIds });
   if (!source) throw new Error('This video was not made in the CineGen editor, so its follow-up cannot be opened here.');
   const topic = String(followup.interest || 'follow-up').slice(0, 60);
 
@@ -144,7 +148,7 @@ export async function openCinegenFollowup({ client, original, followup }: { clie
     timelines: (saved.timelines ?? []).map((t) => ({ ...t, project_id: newId })),
     exports: [], // nothing rendered or published yet
   };
-  applyBrief(copy, source.timelineId, original, followup);
+  applyBrief(copy, source.timelineId, original, followup, clipIds);
   await saveAvailableProject(newId, copy, true);
 
   // The follow-up's own record is the new project's row, so its analytics, mapping and "Original vs follow-ups" line up.

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Timeline, Track } from '@cinegen/types/timeline';
 import { clipEffectiveDuration } from '@cinegen/types/timeline';
-import { buildTemplateTimeline, matchTemplateClips, interestTypeOf, MAX_CLIP_SECONDS, type LibraryClip } from '@cinegen/lib/leads/followup-templates';
+import { buildTemplateTimeline, matchTemplateClips, rankTemplateClips, libraryClipsByIds, CANDIDATE_LIMIT, interestTypeOf, MAX_CLIP_SECONDS, type LibraryClip } from '@cinegen/lib/leads/followup-templates';
 
 const clip = (id: string, over: Partial<LibraryClip> = {}): LibraryClip => ({
   id, title: id, videoSrc: `/cdn/${id}.webm`, posterSrc: null, duration: 8, aspectRatio: '16:9', category: 'Action', subcategory: 'Chases', group: 'Chases & Stunts', topics: [], tags: [], branding: 'none', orientation: 'landscape', ...over,
@@ -63,5 +63,33 @@ describe('buildTemplateTimeline', () => {
     tl.tracks = [{ ...track('v1', 'video'), muted: true, visible: false }, { ...track('a1', 'audio'), solo: true }];
     const { timeline: out } = buildTemplateTimeline(tl, [clip('a', { duration: 4 })]);
     for (const t of out.tracks) expect({ muted: t.muted, solo: t.solo, visible: t.visible }).toEqual({ muted: false, solo: false, visible: true });
+  });
+});
+
+describe('rankTemplateClips (the clip chooser\'s candidates)', () => {
+  const many = [
+    ...Array.from({ length: 15 }, (_, i) => clip(`s${String(i).padStart(2, '0')}`, { title: 'Sushi', duration: 6 + (i % 4) })),
+    clip('s-logo', { title: 'Sushi Bar', branding: 'logo' }),
+  ];
+  it('returns more than three, up to the candidate limit, in the same order as matchTemplateClips', () => {
+    const ranked = rankTemplateClips({ interest: 'Sushi' }, [], { library: many });
+    expect(ranked).toHaveLength(CANDIDATE_LIMIT);
+    expect(ranked.map((c) => c.id).slice(0, 3)).toEqual(matchTemplateClips({ interest: 'Sushi' }, [], { library: many }).map((c) => c.id));
+    expect(rankTemplateClips({ interest: 'Sushi' }, [], { library: many, limit: 5 })).toHaveLength(5);
+  });
+  it('leaves out logo clips unless allowBranded, and then they can rank first', () => {
+    expect(rankTemplateClips({ interest: 'Sushi' }, [], { library: many }).some((c) => c.id === 's-logo')).toBe(false);
+    expect(rankTemplateClips({ interest: 'Sushi bar' }, [], { library: many, allowBranded: true })[0].id).toBe('s-logo');
+  });
+  it('is empty when nothing matches', () => {
+    expect(rankTemplateClips({ interest: 'Zqxv' }, [], { library: many })).toEqual([]);
+  });
+});
+
+describe('libraryClipsByIds', () => {
+  const lib = ['a', 'b', 'c', 'd'].map((id) => clip(id));
+  it('keeps the given order, drops unknown and repeated ids, and stops at three', () => {
+    expect(libraryClipsByIds(['c', 'zzz', 'a', 'c', 'b', 'd'], lib).map((c) => c.id)).toEqual(['c', 'a', 'b']);
+    expect(libraryClipsByIds([], lib)).toEqual([]);
   });
 });
