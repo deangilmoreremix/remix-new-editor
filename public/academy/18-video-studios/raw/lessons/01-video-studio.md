@@ -82,9 +82,13 @@ On the result screen click 'Add AI Captions' and wait for the preview to update.
 
 ## What it is
 
-Video Studio is a prompt bar with a model picker. If you only type a prompt it runs a text-to-video model. If you attach a start-frame image it switches to an image-to-video model and animates your picture. If you attach a video it switches to a video-to-video tool (the default tool for an uploaded video is the AI Video Watermark Remover; you can pick others such as editing, extending, motion transfer, upscaling). Controls for aspect ratio, duration, resolution and quality appear and change depending on which model is selected, so not every control is available for every model. After a run you get a result screen with Regenerate, Download, Extend (when the model supports it), Open in Render, Publish to Social and Add AI Captions, and a History strip of your earlier results. The routes #/text-to-video, #/image-to-video, #/video-to-video and #/video-watermark are explanatory landing pages whose buttons send you into this same studio.
+Video Studio is a prompt bar with a model picker. If you only type a prompt, it runs a text-to-video model. If you attach a start-frame image, it switches to an image-to-video model and animates your picture. If you attach a video, it switches to a video-to-video tool. The default tool for an uploaded video is the AI Video Watermark Remover. You can pick others, such as editing, extending, motion transfer and upscaling.
 
-**Best for:** Beginners and creators who want to turn a prompt or a single picture into a short clip, try different video models side by side, extend a clip, or clean up an existing video (for example remove a watermark) without leaving one screen.
+Controls for aspect ratio, duration, resolution and quality appear and change depending on which model is selected. Not every control is available for every model.
+
+After a run you get a result screen with Regenerate, Download, Extend (when the model supports it), Open in Render, Publish to Social and Add AI Captions. A History strip shows your earlier results. The routes #/text-to-video, #/image-to-video, #/video-to-video and #/video-watermark are explanatory landing pages. Their buttons send you into this same studio.
+
+**Best for:** Beginners and creators who want to turn a prompt or a single picture into a short clip. It also suits those who want to try different video models side by side, extend a clip, or clean up an existing video (for example, remove a watermark) without leaving one screen.
 
 ## When to use it
 
@@ -99,9 +103,9 @@ Video Studio is a prompt bar with a model picker. If you only type a prompt it r
 
 - Three automatic modes: text-to-video (prompt only), image-to-video (an image is attached) and video-to-video (a video is attached). The studio switches model lists for you when you attach or clear media.
 - A workflow menu with these exact options: 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video', 'Motion transfer'.
-- A catalog model picker (button labelled with the current model name, tooltip 'Select AI video model') with a large list of text-to-video, image-to-video and video-to-video models.
+- A catalog model picker (button labeled with the current model name, tooltip 'Select AI video model') with a large list of text-to-video, image-to-video and video-to-video models.
 - Per-model controls: aspect ratio, duration (shown like '5s'), resolution (default label '720p' if the model gives none) and quality (default label 'basic'). Only the values the selected model supports are offered.
-- Attachment buttons for start frame, end frame, image, video; a button to browse stock photos for the reference image, one to browse stock videos for video-to-video, and a button that pulls the last frame out of a video file for image-to-video.
+- Attachment buttons for start frame, end frame, image and video. A button to browse stock photos for the reference image, one to browse stock videos for video-to-video, and a button that pulls the last frame out of a video file for image-to-video.
 - Advanced panel with 'Native Audio' and 'Character Lock' toggles plus extra model-specific controls such as negative prompt and seed when the model supports them.
 - Motion & Style panel with a 'Camera Speed' slider and a Style Preset row (None, Cinematic, Anime, Realistic, Watercolor, Noir).
 - Prompt helpers in a three-dot menu: GTM Boost, Recipes, Prompts. Also a Personalize button and a Thumbnail button.
@@ -185,7 +189,7 @@ Attach a video with the video button (tooltip 'Upload video to remove watermark'
 
 ### Extend / Upscale to 4K
 
-After a result appears, an Extend button shows when a compatible continuation model exists for the model you used. With one target it is labelled for that target (for example 'Upscale to 4K' or 'Extend (Seedance 2.0)'); with several it reads 'Extend / 4K' and opens a small menu. For Seedance 2.0 a banner reads 'Extending previous Seedance 2.0 generation - add an optional prompt to guide the continuation'.
+After a result appears, an Extend button shows when a compatible continuation model exists for the model you used. With one target it is labeled for that target (for example 'Upscale to 4K' or 'Extend (Seedance 2.0)'); with several it reads 'Extend / 4K' and opens a small menu. For Seedance 2.0 a banner reads 'Extending previous Seedance 2.0 generation - add an optional prompt to guide the continuation'.
 
 **Why use it:** Make a clip longer or higher resolution without starting over. Clicking Extend does not generate by itself: it puts the continuation model into the prompt bar (prompt placeholder 'Optional: describe how to continue the video...') and you press Generate. With several targets the menu is titled 'Continue this video'.
 
@@ -195,7 +199,9 @@ After a result appears, an Extend button shows when a compatible continuation mo
 
 ### Advanced: Native Audio and Character Lock
 
-Open the Advanced button to reveal two toggles. Native Audio asks audio-capable models to produce sound. Character Lock reuses a stored character reference so the same character carries across clips: switching it on while a start frame image is attached stores that image as the reference, and later runs send it along as a reference image. Native Audio is hidden for models without an audio input and in video-to-video mode; Character Lock is hidden for models without character or reference-image input.
+Open the Advanced button to reveal two toggles. Native Audio asks audio-capable models to produce sound. Character Lock reuses a stored character reference so the same character carries across clips.
+
+Switching Character Lock on while a start frame image is attached stores that image as the reference. Later runs send it along as a reference image. Native Audio is hidden for models without an audio input and in video-to-video mode. Character Lock is hidden for models without character or reference-image input.
 
 **Why use it:** Keep a character consistent or ask for generated sound.
 
@@ -215,7 +221,9 @@ The panel button reads 'Motion & Style' (and 'Less' while open). It opens with a
 
 ### Result actions
 
-Regenerate re-runs, Download (the 'Download MP4' button) saves the file, Get link saves it to your library and shows a File link, a Watch page and your link, with Copy and Open buttons, Create landing page opens the landing-page builder with the clip, Open in Render saves the video as an asset and opens Render, + New returns to the prompt bar, Publish to Social opens the social publish dialog, Add AI Captions adds captions and updates the preview ('Preview updated with captions').
+Regenerate re-runs the generation. Download (the 'Download MP4' button) saves the file. Get link saves it to your library and shows a File link, a Watch page and your link, with Copy and Open buttons. Create landing page opens the landing-page builder with the clip.
+
+Open in Render saves the video as an asset and opens Render. + New returns to the prompt bar. Publish to Social opens the social publish dialog. Add AI Captions adds captions and updates the preview ('Preview updated with captions').
 
 **Why use it:** Finish, share or continue editing your clip.
 
@@ -225,7 +233,7 @@ Regenerate re-runs, Download (the 'Download MP4' button) saves the file, Get lin
 
 ### Source button and model picker
 
-The pill labelled 'Source' (tooltip 'Video source / workflow') opens the menu titled 'Source' with the seven workflows. The model button (tooltip 'Select AI video model') opens a split-pane picker with category tabs All, Text to Video, Image to Video and Video Tools, an 'All Providers' filter and a 'Search models...' box. Choosing a model in another tab switches the studio between text, image and video modes and refreshes the ratio, duration, resolution and quality buttons.
+The pill labeled 'Source' (tooltip 'Video source / workflow') opens the menu titled 'Source' with the seven workflows. The model button (tooltip 'Select AI video model') opens a split-pane picker with category tabs All, Text to Video, Image to Video and Video Tools, an 'All Providers' filter and a 'Search models...' box. Choosing a model in another tab switches the studio between text, image and video modes and refreshes the ratio, duration, resolution and quality buttons.
 
 **Why use it:** Move between modes without leaving the page and find a model quickly.
 
@@ -235,7 +243,7 @@ The pill labelled 'Source' (tooltip 'Video source / workflow') opens the menu ti
 
 ### Aspect ratio, duration, resolution and quality buttons
 
-Up to four buttons next to the model button: aspect ratio (tooltip 'Change aspect ratio'), duration ('Set video duration', shown like '5s'), resolution ('Set output resolution', '720p' when the model gives none) and quality ('Set output quality', 'basic' by default). Each opens a small list of the values the selected model supports.
+Up to four buttons appear next to the model button. They are aspect ratio (tooltip 'Change aspect ratio'), duration ('Set video duration', shown like '5s'), resolution ('Set output resolution', '720p' when the model gives none) and quality ('Set output quality', 'basic' by default). Each opens a small list of the values the selected model supports.
 
 **Why use it:** Choose shape, length and sharpness before generating.
 
@@ -245,13 +253,13 @@ Up to four buttons next to the model button: aspect ratio (tooltip 'Change aspec
 
 ### Start frame helpers (stock photos, last frame, end frame)
 
-Next to the image picker are three helpers: a stock photo button (tooltip 'Browse stock photos for i2v reference'), a button that takes a video file and uses its last frame as the start image (tooltip 'Use last frame of a video as I2V source'; toast 'Last frame loaded for I2V'), and the end-frame button ('Upload end frame image for I2V'; toast 'End frame loaded'). A video button ('Browse stock videos for v2v input') offers stock clips for video-to-video.
+Next to the image picker are three helpers. The first is a stock photo button (tooltip 'Browse stock photos for i2v reference'). The second is a button that takes a video file and uses its last frame as the start image (tooltip 'Use last frame of a video as I2V source'; toast 'Last frame loaded for I2V'). The third is the end-frame button ('Upload end frame image for I2V'; toast 'End frame loaded'). A video button ('Browse stock videos for v2v input') offers stock clips for video-to-video.
 
 **Why use it:** Get a start image without leaving the studio, or chain clips by reusing the last frame.
 
 **You need:** An image or a video file, or a stock pick.
 
-**Watch out:** Frame extraction can fail with 'Failed to extract last frame: ...'; end-frame upload errors read 'Failed to upload end frame: ...'. Uploading these files needs an API key or sign-in; otherwise the sign-in window opens.
+**Watch out:** Frame extraction can fail with 'Failed to extract last frame: ...'. End-frame upload errors read 'Failed to upload end frame: ...'. Uploading these files needs an API key or sign-in. Otherwise the sign-in window opens.
 
 ### Generate, cost estimate, Cancel and Retry
 
@@ -285,7 +293,9 @@ Below the prompt bar, an Example Gallery ('Click any card to view the prompt or 
 
 ### Prefill and hand-offs
 
-Video Studio can open with things already filled in: a prompt and model chosen on the Text to Video / Image to Video / Video to Video pages or in GTM Boost, a sketch sent from Image Studio as the start frame, links with template, academy-template, prompt, style, aspect_ratio or duration, and 'Edit in Video Studio' hand-offs that can carry a start image, a 9:16 or 16:9 ratio and even start Generate automatically.
+Video Studio can open with things already filled in. This includes a prompt and model chosen on the Text to Video, Image to Video or Video to Video pages or in GTM Boost. It also includes a sketch sent from Image Studio as the start frame.
+
+Links with template, academy-template, prompt, style, aspect_ratio or duration also prefill the studio. So do 'Edit in Video Studio' hand-offs. These can carry a start image and a 9:16 or 16:9 ratio, and they can even start Generate automatically.
 
 **Why use it:** Continue work from another studio without retyping.
 

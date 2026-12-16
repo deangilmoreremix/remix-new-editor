@@ -22,7 +22,7 @@
 ## What you should see
 
 - A saved campaign (goal, direction, 4 concepts)
-- One asset per selected platform: picture, headline, body, CTA and an editable layout
+- One asset per selected platform: picture, headline, body, CTA and an editable layout.
 - Generation history entries for asset pictures
 - A campaign page listing the concepts and assets
 

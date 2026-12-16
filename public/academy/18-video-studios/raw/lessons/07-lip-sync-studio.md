@@ -82,7 +82,11 @@ Click '💬 Add AI Captions' on the best result and download it. History keeps o
 
 ## What it is
 
-Lip Sync Studio has two input modes. In Portrait Image mode you upload one clear face photo plus an audio file, and the studio produces a talking video of that person. In Video mode you upload an existing video plus new audio, and the studio changes the lip movement so it matches the new audio (useful for dubbing or replacing a voice-over). You choose from a list of lip sync and talking-avatar models, optionally set a resolution, optionally type a prompt for talking style, then click Generate. Finished videos play in a result canvas where you can download, regenerate, publish to social, or add AI captions, and a History panel keeps your recent results.
+Lip Sync Studio has two input modes. In Portrait Image mode, you upload one clear face photo plus an audio file, and the studio produces a talking video of that person. In Video mode, you upload an existing video plus new audio. The studio changes the lip movement so it matches the new audio. This is useful for dubbing or replacing a voice-over.
+
+You choose from a list of lip sync and talking-avatar models. You can optionally set a resolution and optionally type a prompt for talking style. Then click Generate.
+
+Finished videos play in a result canvas where you can download, regenerate, publish to social, or add AI captions. A History panel keeps your recent results.
 
 **Best for:** Beginners and creators who want a talking-head video from a photo and a voice recording, or who want to dub or replace the speech in a short video clip without re-filming.
 
@@ -192,7 +196,9 @@ After a video is ready you see it in a canvas with '+ New', '↻ Regenerate', '�
 
 ### Upload slots (IMAGE, VIDEO, AUDIO)
 
-Each source is a small square button: 'IMAGE' (title 'Upload portrait image'), 'VIDEO' (title 'Upload source video', shown only in Video mode) and 'AUDIO' (title 'Upload audio file'). While uploading, the slot shows a percentage; when done it shows READY and the status line shows a check mark with the file name. You can also drop a file on a slot ('Drop an image file here.', 'Drop a video file here.', 'Drop an audio file here.' if the file type is wrong). Clicking a slot that is READY clears it so you can pick another file. Switching between Portrait Image and Video mode clears the file of the other mode.
+Each source is a small square button. These are 'IMAGE' (title 'Upload portrait image'), 'VIDEO' (title 'Upload source video', shown only in Video mode) and 'AUDIO' (title 'Upload audio file'). While uploading, the slot shows a percentage. When done, it shows READY and the status line shows a check mark with the file name.
+
+You can also drop a file on a slot. If the file type is wrong, you see 'Drop an image file here.', 'Drop a video file here.' or 'Drop an audio file here.', depending on the slot. Clicking a slot that is READY clears it so you can pick another file. Switching between Portrait Image and Video mode clears the file of the other mode.
 
 **Why use it:** Add or swap the face, the video or the voice quickly.
 
@@ -232,7 +238,7 @@ A 'Native Audio' on/off switch appears only for models that list native audio su
 
 ### Create landing page and Retarget
 
-The result canvas also has 'Create landing page', which opens the landing page picker with the finished video loaded, and 'Retarget', which turns the video into a tracked video with a shareable link, switches Retarget on and opens its Retarget view in Analytics.
+The result canvas also has 'Create landing page' and 'Retarget'. 'Create landing page' opens the landing page picker with the finished video loaded. 'Retarget' turns the video into a tracked video with a shareable link, switches Retarget on and opens its Retarget view in Analytics.
 
 **Why use it:** Publish the clip on a page or follow up with people who watched it.
 
@@ -252,7 +258,9 @@ The History strip on the right shows one square video per result (the newest has
 
 ### Generate button and checks
 
-'Generate ✨' checks your plan, then that an audio file is uploaded ('Please upload an audio file first.') and that a portrait image ('Please upload a portrait image first.') or source video ('Please upload a source video first.') is there, and that you are signed in. While running the button reads 'Generating...' and on failure it briefly shows 'Error: ...' with the reason. If you picked a stock photo or video with the compass buttons, a Pexels attribution chip is shown under the upload row.
+'Generate ✨' runs several checks. It checks your plan. It checks that an audio file is uploaded ('Please upload an audio file first.'). It checks that a portrait image ('Please upload a portrait image first.') or source video ('Please upload a source video first.') is there. It also checks that you are signed in.
+
+While running, the button reads 'Generating...'. On failure, it briefly shows 'Error: ...' with the reason. If you picked a stock photo or video with the compass buttons, a Pexels attribution chip is shown under the upload row.
 
 **Why use it:** Tells you exactly what is missing before credits are used.
 

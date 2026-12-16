@@ -12,6 +12,7 @@
 //     and returns a URL carrying a 60-second signed token; the pod redeems it once and signs them in to their own tenant.
 //   - Deep links from Lead Finder, the personalization modal and Video Outreach arrive as `#/smartsales?intent=…&source=…` and are
 //     forwarded to the app as query params, so the app can prepare the right practice call.
+import { watchSmartSalesHelp } from '../lib/help/smartSalesHelp.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { parseLocation } from '../lib/routeUrl.js';
@@ -321,6 +322,7 @@ export function SmartSalesPage() {
 
   const root = el('div', 'ssai ss-theme');
   root.style.position = 'relative';
+  const stopHelp = watchSmartSalesHelp(root);
 
   let activeTab = 'free';
   const showTab = (id) => {
@@ -772,6 +774,7 @@ export function SmartSalesPage() {
 
   container.cleanup = () => {
     closed = true;
+    stopHelp();
     keySync?.stop();
     keySync = null;
     window.removeEventListener('message', onMessage);

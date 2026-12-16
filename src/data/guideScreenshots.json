@@ -758,5 +758,17 @@
       "whatsapp-campaigns": "/guides/smartagentsdr/whatsapp-campaigns.webp"
     },
     "overview": "/guides/smartagentsdr/overview.webp"
+  },
+  "smartsales": {
+    "features": {
+      "free-practice": "/guides/smartsales/free-practice.webp",
+      "local-ai": "/guides/smartsales/local-ai.webp",
+      "academy": "/guides/smartsales/academy.webp",
+      "practice-library": "/guides/smartsales/practice-library.webp",
+      "progress": "/guides/smartsales/progress.webp",
+      "this-device": "/guides/smartsales/this-device.webp",
+      "preferences": "/guides/smartsales/preferences.webp"
+    },
+    "overview": "/guides/smartsales/overview.webp"
   }
 }
