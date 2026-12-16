@@ -13,12 +13,14 @@ import { captureCompositionFrame } from '../../../src/features/personalization/s
 import * as TL from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 import * as PR from '../../../src/features/personalization/shared/personalization/preview/presets'
 import { recommendPlacement, buildPlacementInput } from '../../../src/features/personalization/shared/personalization/preview/placement'
-import { DEFAULT_CAPTION_STYLE } from '../../../src/features/personalization/shared/personalization/preview/captions'
+import { ALL_CAPTION_PRESETS, DEFAULT_CAPTION_STYLE, captionPreset } from '../../../src/features/personalization/shared/personalization/preview/captions'
+import { layerBlockers } from '../../../src/features/personalization/shared/personalization/captions/captionBlockers'
 import { plainCaptionBand } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
+import { addLibraryAnimationsToVideo } from '../../../src/features/personalization/shared/personalization/preview/libraryAnimations'
 import { exportPersonalizedVideo } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned' }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
@@ -32,13 +34,19 @@ function build(c: Case): PreviewInputProps {
     const style = { ...DEFAULT_CAPTION_STYLE, position: 'bottom' as const, ...(c.captions === 'plain-pinned' ? { keepClear: false as const } : {}) }
     settings = { ...settings, captions: { enabled: true, style, cues: [{ id: 'c1', start: 0, end: 6, text: 'We fix heating and cooling the same day you call us' }] } as never }
   }
+  if (c.capCues) {
+    const base = c.capPreset ? captionPreset(c.capPreset, { primary: '#29d3f2', accent: '#facc15', text: '#ffffff' }) : undefined
+    const style = { ...DEFAULT_CAPTION_STYLE, position: 'bottom' as const, ...(base ?? {}), ...(c.capStyle ?? {}), ...(c.capOffset ? { offsetY: c.capOffset } : {}), ...(c.capPositionY !== undefined ? { positionY: c.capPositionY } : {}) }
+    settings = { ...settings, captions: { enabled: true, style, cues: c.capCues, ...(c.language ? { language: c.language } : {}) } as never }
+  }
+  if (c.patch) settings = { ...settings, ...c.patch } as typeof settings
   if (c.reflow) {
     // What the editor does on load: run the placement engine (which ends with the text-reflow pass) and apply its moves.
     const r = { proposals: PL.reflowCollisions(buildPlacementInput({ settings, brand, imageAspects: c.images ? { [brand.logoUrl as string]: 3, [brand.productUrl as string]: 1, [brand.serviceUrl as string]: 1.5 } : undefined })) }
     const by = new Map(r.proposals.filter((p) => p.moved).map((p) => [p.layerId, p]))
     settings = { ...settings, layers: settings.layers.map((l) => { const p = by.get(l.id); return p ? { ...l, x: p.x, y: p.y, scale: p.scale, placementSource: 'recommended' as const } : l }) }
   }
-  return { videoUrl: null, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand }
+  return { videoUrl: c.videoUrl ?? null, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand }
 }
 
 const w = window as unknown as Record<string, unknown>
@@ -63,6 +71,7 @@ w.__capture = async (c: Case) => {
   let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
   return { ok: true, width: r.width, height: r.height, png: btoa(bin) }
 }
+w.__blockers = (c: Case) => { const p = build(c); const cs = p.settings.captions!; return layerBlockers(p.settings.layers, p.brand, p.settings.width, p.settings.height, [{ startFrame: 0, endFrame: 150 }]).map((r) => ({ ...r, kinds: p.settings.layers.length })) }
 w.__capband = (c: Case) => { const p = build(c); const cs = p.settings.captions!; const b = plainCaptionBand(cs, p.settings.width, p.settings.height); return b }
 // Real-browser (measured) geometry of every drawn layer, before and after the placement engine runs: overlap pairs between layers.
 w.__overlaps = (c: Case & { aspects?: Record<string, number> }) => {
@@ -101,6 +110,18 @@ w.__exportVideo = async (c: Case) => {
   let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
   return { ok: true, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, w: props.settings.width, h: props.settings.height, fps: props.settings.fps, frames: totalDurationInFrames(props.settings), b64: btoa(bin) }
 }
+// Second pass on its own: re-render a finished MP4 through the timeline runner (what library animations do), with no overlay
+// layers (the animation catalog is fetched from GitHub, which a sandbox may block). Proves the audio carries through that pass.
+w.__secondPass = async (b64: string, c: Case) => {
+  const props = build(c)
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  const r = await addLibraryAnimationsToVideo(new Blob([bytes], { type: 'video/mp4' }), { libraryAnimations: [], fps: props.settings.fps }, { width: props.settings.width, height: props.settings.height, durationInFrames: totalDurationInFrames(props.settings) }, { container: 'mp4' })
+  if (!r.ok) return { ok: false, error: r.error }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let out = ''; for (let i = 0; i < buf.length; i += 0x8000) out += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, b64: btoa(out) }
+}
+w.__capPresetIds = ALL_CAPTION_PRESETS.map((p) => p.id)
 w.__tl = TL
 w.__pr = PR
 

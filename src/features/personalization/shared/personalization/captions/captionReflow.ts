@@ -13,18 +13,14 @@
  * offset, nothing is covered, or no clear height exists (the quality check then keeps reporting it). Studio captions (Caption Studio pages)
  * and the plain caption lines are both handled. No browser code beyond the canvas measurer, which declines where there is none.
  */
-import type { CaptionCue, CaptionSettings } from '../preview/captions'
+import { MIN_CAPTION_SIZE, type CaptionCue, type CaptionSettings } from '../preview/captions'
 import type { PreviewInputProps, PreviewLayer } from '../preview/types'
 import type { BrandFonts } from '../templates/brandFont'
-import { displayScale } from './scripts'
-import { captionFontStack } from './capiteFonts'
-import { resolveCasing, resolveWeight } from './captionCustom'
-import { fontStackById } from '../preview/presets'
+import { fitCaptionLine } from './captionFit'
 import { layerBlockers } from './captionBlockers'
 import { clearStudioPosition, rectsOverlap, type Rect } from './studioClearance'
 import { studioMeasurer } from './studioMeasure'
 import { withPositionY } from './studioCaptions'
-import { layoutText } from '../preview/textLayout'
 
 const GAP = 0.012
 const SAFE_TOP = 0.02
@@ -51,23 +47,12 @@ export function plainCaptionBand(c: CaptionSettings, width: number, height: numb
   const cue = c.cues.reduce<CaptionCue | null>((a, x) => (!a || x.text.length > a.text.length ? x : a), null)
   if (!cue || !cue.text.trim()) return null
   const st = c.style
-  const fontPx = Math.max(10, Math.round(height * st.size * displayScale(c.language, cue.text)))
-  const padX = st.box ? 1.2 * fontPx : 0
-  const padY = st.box ? 0.5 * fontPx : 0
-  // The font, weight and casing the caption line is drawn with (see CaptionsLayer), so the band is the band on screen.
-  const casing = resolveCasing(st.casing, st.uppercase)
-  const drawn = casing === 'upper' ? cue.text.toUpperCase() : casing === 'title' ? cue.text.replace(/\b\p{L}/gu, (m) => m.toUpperCase()) : cue.text
-  const lay = layoutText({
-    text: drawn,
-    maxWidthPx: Math.max(fontPx, width * 0.9 - padX),
-    fontSizePx: fontPx,
-    font: { family: captionFontStack(st.fontFamily, fontStackById()), weight: resolveWeight(st.weight, st.bold), style: st.italic ? 'italic' : 'normal', letterSpacingEm: st.letterSpacing ?? (st.uppercase ? 0.02 : -0.005) },
-    lineHeight: 1.2,
-    // never shrinks (the caption draws at its size): a very long cue just wraps taller
-    autoFit: false,
-  })
-  const w = Math.min(width * 0.9, lay.widthPx + padX)
-  const h = lay.heightPx + padY
+  // The size, font, weight, casing and wrap the caption line is drawn with (see CaptionsLayer): one shared fit, so the band is the band on screen.
+  const fit = fitCaptionLine(cue.text, st, c.language, width, height)
+  const fontPx = fit.fontPx
+  const lay = fit.layout
+  const w = Math.min(width * 0.9, lay.widthPx + fit.padX)
+  const h = lay.heightPx + fit.padY
   const edge = Math.round(height * 0.07)
   let top: number
   if (centreY !== undefined) top = centreY * height - h / 2
@@ -111,5 +96,29 @@ export function clearCaptions(c: CaptionSettings | undefined, brand: PreviewInpu
   const now = plainCaptionBand(c, width, height)
   if (!now || !blockers.some((b) => rectsOverlap(now, b))) return c
   const y = nearestClearHeight(now, (yy) => plainCaptionBand(c, width, height, yy), blockers)
-  return y === null ? c : { ...c, style: { ...c.style, positionY: y } }
+  if (y !== null) return { ...c, style: { ...c.style, positionY: y } }
+  return shrinkToClear(c, blockers, width, height)
+}
+
+/** Sizes tried, as a share of the size asked for, when no height is clear at that size. */
+const SHRINK_STEPS = [0.92, 0.84, 0.76, 0.68, 0.6, 0.52, 0.45]
+
+/**
+ * No clear height exists at the size asked for (for example five wrapped lines in a tall frame next to a headline, an offer and a button):
+ * make the captions smaller, in steps, and look again, never below MIN_CAPTION_SIZE. The first size with a clear place wins, so the captions
+ * stay as large as the frame allows. When even the smallest does not fit, the captions are left exactly as they were.
+ */
+function shrinkToClear(c: CaptionSettings, blockers: readonly Rect[], width: number, height: number): CaptionSettings {
+  for (const step of SHRINK_STEPS) {
+    const size = Math.max(MIN_CAPTION_SIZE, Math.round(c.style.size * step * 10000) / 10000)
+    if (size >= c.style.size - 1e-6) continue
+    const smaller: CaptionSettings = { ...c, style: { ...c.style, size } }
+    const band = plainCaptionBand(smaller, width, height)
+    if (!band) continue
+    if (!blockers.some((b) => rectsOverlap(band, b))) return smaller
+    const y = nearestClearHeight(band, (yy) => plainCaptionBand(smaller, width, height, yy), blockers)
+    if (y !== null) return { ...smaller, style: { ...smaller.style, positionY: y } }
+    if (size <= MIN_CAPTION_SIZE + 1e-6) break
+  }
+  return c
 }

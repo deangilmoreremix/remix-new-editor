@@ -11,7 +11,7 @@ import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, TEXT_CHAR_WIDTH_RATIO as
 import { normalizeLibraryAnimations } from './libraryAnimations'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
-import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
+import { normalizeAudioDuck, normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
 import { normalizeFocusTrack } from './focusTrack'
 import { normalizeKeyframes } from './keyframes'
 import { normalizeLayerEffects, normalizeLook } from './effects'
@@ -1477,6 +1477,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (audioTracks) out.audioTracks = audioTracks
   const libraryAnimations = normalizeLibraryAnimations(raw.libraryAnimations)
   if (libraryAnimations) out.libraryAnimations = libraryAnimations
+  const audioDuck = normalizeAudioDuck(raw.audioDuck)
+  if (audioDuck) out.audioDuck = audioDuck
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true

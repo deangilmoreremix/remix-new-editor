@@ -568,7 +568,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             <Audio
               src={toPlayablePreviewMediaUrl(track.url)}
               trimBefore={w.trimFrames || undefined}
-              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame, settings.fps, settings.durationInFrames, settings.audioSolo)}
+              loop={track.loop === true}
+              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame, settings.fps, settings.durationInFrames, settings.audioSolo, { audioTracks: mixTracks, audioDuck: settings.audioDuck, audioSolo: settings.audioSolo })}
             />
           </Sequence>
         )

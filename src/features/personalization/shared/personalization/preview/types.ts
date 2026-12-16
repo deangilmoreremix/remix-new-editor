@@ -210,6 +210,8 @@ export interface PersonalizationPreviewSettings {
   /** Animations from the Timeline Editor's library, drawn over the video by the timeline's engine (see libraryAnimations.ts). */
   libraryAnimations?: import('./libraryAnimations').LibraryAnimation[]
   videoVolume?: number
+  /** Music ducks under voiceover tracks (see audioMix.ts). Absent = no ducking. */
+  audioDuck?: import('./audioMix').AudioDuck
   /**
    * Where the footage is anchored when the frame is narrower than the video (0..1 from the left/top; default centre).
    * Moves the crop toward the subject for 9:16, 1:1 and 4:5 versions; preview and export use the same value.
