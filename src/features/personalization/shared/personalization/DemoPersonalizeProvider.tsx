@@ -113,6 +113,7 @@ import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSi
 import { uploadPersonalizationAsset } from './assetUploadService'
 import { cancelActiveExport } from './webExport'
 import { getExportPrefs, resolveExportOptions } from './exportPrefs'
+import { convertFrameRate } from './preview/fpsRetime'
 import { ALL_ASPECT_RATIOS, exportAllAspects } from './exportAllAspects'
 import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 
@@ -6559,7 +6560,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles' | 'brandFonts' | 'shapes' | 'lotties' | 'sceneTransition'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
-        let next = { ...prev, ...patch }
+        // A new frame rate keeps every duration: the frame counts scale with it (see preview/fpsRetime.ts).
+        const rated = patch.fps !== undefined && patch.fps !== prev.fps ? convertFrameRate(prev, patch.fps) : prev
+        let next = { ...rated, ...patch }
         if (patch.aspectRatio) {
           const dimensions = getCompositionDimensions(patch.aspectRatio)
           next.width = dimensions.width
@@ -6857,7 +6860,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       downloadWebExportBlob(exported.blob, fileName)
 
       const brandedResult: GenerationResult = {
-        type: 'video',
+        // An animated GIF is shown and saved as a picture (a <video> cannot play it).
+        type: exported.extension === 'gif' ? 'image' : 'video',
         url: objectUrl,
         metadata: {
           source: 'branded-render',
@@ -6870,14 +6874,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       lastResultRef.current = brandedResult
       setResult(brandedResult)
-      setResultTab('videos')
+      setResultTab(exported.extension === 'gif' ? 'images' : 'videos')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'complete',
         progress: 100,
         progressMessage: 'Branded video ready',
       })
-      notice.complete({ kind: 'video', downloaded: true }) // the file was handed to the device above
+      notice.complete({ kind: exported.extension === 'gif' ? 'image' : 'video', downloaded: true }) // the file was handed to the device above
       // Hand the rendered result back to whoever opened the modal (studio
       // hand-off) and, when a return destination was requested, to that studio.
       completeRun(brandedResult, promptState.edited || promptState.personalized || promptState.original, {
@@ -7248,7 +7252,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (!lastResultRef.current?.url) return
     const link = document.createElement('a')
     link.href = lastResultRef.current.url
-    link.download = `personalized-${lastResultRef.current.type}-${Date.now()}.${lastResultRef.current.type === 'video' ? 'mp4' : 'png'}`
+    link.download = `personalized-${lastResultRef.current.type}-${Date.now()}.${typeof lastResultRef.current.metadata?.extension === 'string' ? lastResultRef.current.metadata.extension : lastResultRef.current.type === 'video' ? 'mp4' : 'png'}`
     link.click()
   }, [])
 

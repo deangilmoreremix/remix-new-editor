@@ -29,7 +29,7 @@ describe('exportPrefs', () => {
     for (const q of WEB_EXPORT_QUALITIES) expect(normalizeExportPrefs({ quality: q }).quality).toBe(q)
   })
   it('normalizes garbage and persists choices', () => {
-    expect(normalizeExportPrefs({ resolution: '8k', format: 'gif', quality: 3 })).toEqual(DEFAULT_EXPORT_PREFS)
+    expect(normalizeExportPrefs({ resolution: '8k', format: 'avi', quality: 3 })).toEqual(DEFAULT_EXPORT_PREFS)
     expect(normalizeExportPrefs(null)).toEqual(DEFAULT_EXPORT_PREFS)
     let n = 0
     const off = subscribeExportPrefs(() => { n++ })
@@ -53,5 +53,15 @@ describe('describeExportSupport (capability messages)', () => {
     const none = describeExportSupport({})
     expect(none.mp4.ok || none.webm.ok).toBe(false)
     expect(none.mp4.reason).toMatch(/cannot encode video/)
+  })
+})
+
+describe('animated GIF format', () => {
+  it('is accepted, resolves to the gif path and caps the width', async () => {
+    const m = await import('../exportPrefs')
+    const n = m.normalizeExportPrefs({ ...m.DEFAULT_EXPORT_PREFS, format: 'gif' } as never)
+    expect(n.format).toBe('gif')
+    expect(m.resolveExportOptions(n, { width: 1920, height: 1080 } as never)).toMatchObject({ gif: true })
+    expect(m.exportOutputSize(n, { width: 1920, height: 1080 })?.width).toBe(m.GIF_MAX_WIDTH)
   })
 })

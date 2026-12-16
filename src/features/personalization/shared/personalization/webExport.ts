@@ -82,8 +82,10 @@ export interface WebExportOptions {
    * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
    */
   scale?: number
-  /** OPTIONAL encoder quality (the renderer's own presets). Absent = the renderer's default (high). Not applied to the second pass of library animations. */
+  /** OPTIONAL encoder quality (the renderer's own presets). Absent = the renderer's default (high). With library animations it is applied to the final (second) pass. */
   videoBitrate?: WebExportQuality
+  /** Make an animated GIF instead of a video (see `gifExport.ts`): 480 px wide at most, no sound, same length as the video. Codec/quality/scale are ignored. */
+  gif?: boolean
 }
 
 /** The renderer's video quality presets, lowest to highest bitrate. */
@@ -425,14 +427,24 @@ export async function exportPersonalizedVideo(
     return { ok: false, reason: 'cancelled', error: 'Render cancelled before it started.' }
   }
 
+  if (options.gif) {
+    const { exportPersonalizedGif } = await import('./gifExport')
+    return exportPersonalizedGif({ inputProps: rawInputProps, onProgress, signal, applyViewerAdjustments: options.applyViewerAdjustments })
+  }
+
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
   // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
   const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
   const settings = inputProps.settings
-  // Library animations are drawn by a second pass at full size, so a smaller output size is not applied to a project that uses them.
-  const scale = settings && hasLibraryAnimations(settings) ? 1 : clampExportScale(options.scale)
-  const quality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
+  // Library animations are drawn by a second pass: the first pass stays full size (the animations are laid out on it), and the
+  // customer's size and quality are applied to the FINAL file by that second pass. Without animations they apply to the only pass.
+  const withLibrary = hasLibraryAnimations(settings)
+  const finalScale = clampExportScale(options.scale)
+  const scale = withLibrary ? 1 : finalScale
+  const chosenQuality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
+  // The first pass of a library export is an intermediate that gets encoded again: it keeps the renderer's default quality.
+  const quality = withLibrary ? null : chosenQuality
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
@@ -550,7 +562,6 @@ export async function exportPersonalizedVideo(
     signal.addEventListener('abort', forwardAbort, { once: true })
   }
 
-  const withLibrary = hasLibraryAnimations(settings)
   try {
     const result = await renderer.renderMediaOnWeb({
       composition: {
@@ -588,6 +599,8 @@ export async function exportPersonalizedVideo(
         videoCodec: plan.profile.videoCodec,
         audioCodec: plan.audioCodec,
         muted: plan.muted,
+        ...(finalScale < 1 ? { scale: finalScale } : {}),
+        ...(chosenQuality ? { videoQuality: chosenQuality } : {}),
         signal: controller.signal,
         onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
       })

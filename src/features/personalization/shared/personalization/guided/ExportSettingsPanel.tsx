@@ -7,7 +7,7 @@ import {
   EXPORT_FORMATS_CHOICES, EXPORT_QUALITY_LABELS, EXPORT_RESOLUTIONS, exportOutputSize, getExportPrefs, scaleForResolution, setExportPrefs, subscribeExportPrefs,
   type ExportFormatChoice, type ExportQualityChoice,
 } from '../exportPrefs'
-import { hasLibraryAnimations } from '../preview/libraryAnimations'
+import { gifBlocker } from '../gifPlan'
 import { STILL_FORMATS, pngBlobToJpeg, stillFileName, type StillFormat } from '../preview/stillFormats'
 import { captureCompositionFrame } from '../preview/webStill'
 import type { PreviewInputProps } from '../preview/types'
@@ -36,14 +36,17 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
 
   const size = exportOutputSize(prefs, settings)
   if (!settings || !size) return null // no project settings yet (nothing to export)
-  const libraryFullSize = hasLibraryAnimations(settings) && prefs.resolution !== 'source'
+  const gifReason = gifBlocker(settings)
+  const isGif = prefs.format === 'gif'
   const seconds = settings.durationInFrames / Math.max(1, settings.fps)
   const noEncoder = support && !support.mp4.ok && !support.webm.ok
-  const formatOk = (id: ExportFormatChoice) => !support || id === 'auto' || (id === 'mp4' ? support.mp4.ok : support.webm.ok)
-  const formatReason = (id: ExportFormatChoice) => (!support || id === 'auto' ? null : id === 'mp4' ? support.mp4.reason : support.webm.reason)
+  // GIF needs no video encoder (frames are drawn by the renderer and written by a small JavaScript encoder), only a project that fits in one.
+  const formatOk = (id: ExportFormatChoice) => (id === 'gif' ? !gifReason : !support || id === 'auto' || (id === 'mp4' ? support.mp4.ok : support.webm.ok))
+  const formatReason = (id: ExportFormatChoice) => (id === 'gif' ? gifReason : !support || id === 'auto' ? null : id === 'mp4' ? support.mp4.reason : support.webm.reason)
   const unsupported = (['mp4', 'webm'] as const).filter((id) => !formatOk(id)).map((id) => formatReason(id)).filter(Boolean) as string[]
   // An explicitly chosen format this browser cannot make: say so before the render, not after.
   const chosenMissing = prefs.format !== 'auto' && !formatOk(prefs.format)
+  const missingReason = prefs.format === 'gif' ? gifReason : null
 
   return (
     <div data-testid="export-settings" style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -58,7 +61,7 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
         </div>
         <p data-testid="export-size-note" style={{ ...hintStyle, margin: '4px 0 0' }}>
           File size in pixels: {size.width} × {size.height}.{prefs.resolution === '1080p' && size.width === settings.width ? ' (The project is already 1080p or smaller; it is never enlarged.)' : ''}
-          {libraryFullSize ? ' This project uses Timeline library animations, which are always drawn at full size, so the file stays full size.' : ''}
+          {isGif ? ' An animated GIF is at most 480 pixels wide, whatever size is chosen.' : ''}
         </p>
       </div>
 
@@ -69,7 +72,7 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
             <button key={f} id={f === 30 ? 'export-fps' : undefined} type="button" data-testid={`export-fps-${f}`} aria-pressed={settings.fps === f} disabled={disabled} onClick={() => updatePreviewComposition({ fps: f })} style={chipStyle(settings.fps === f)}>{f} fps</button>
           ))}
         </div>
-        <p style={{ ...hintStyle, margin: '4px 0 0' }}>The same setting as “Smoothness” in the project, so the preview matches the file. The video is {seconds.toFixed(1)} s long at {settings.fps} fps; changing the rate keeps the frame count, so the length in seconds changes with it.</p>
+        <p style={{ ...hintStyle, margin: '4px 0 0' }}>The same setting as “Smoothness” in the project, so the preview matches the file. The video is {seconds.toFixed(1)} s long at {settings.fps} fps; changing the rate keeps the length in seconds (the frame count scales with it){isGif ? '; a GIF always plays at 12.5 frames a second' : ''}.</p>
       </div>
 
       <div>
@@ -86,7 +89,9 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
         {support && unsupported.length > 0 && (
           <p data-testid="export-format-unsupported" role="status" style={{ ...hintStyle, margin: '4px 0 0', color: noEncoder ? C.danger : '#fcd34d' }}>{unsupported[0]}</p>
         )}
-        {chosenMissing && <p data-testid="export-format-missing" role="alert" style={{ ...hintStyle, margin: '4px 0 0', color: C.danger }}>The chosen format is not available in this browser. Choose Automatic or the other format.</p>}
+        {chosenMissing && <p data-testid="export-format-missing" role="alert" style={{ ...hintStyle, margin: '4px 0 0', color: C.danger }}>{missingReason ?? 'The chosen format is not available in this browser. Choose Automatic or the other format.'}</p>}
+        {!chosenMissing && gifReason && <p data-testid="export-gif-unavailable" style={{ ...hintStyle, margin: '4px 0 0' }}>Animated GIF: {gifReason}</p>}
+        {isGif && !gifReason && <p data-testid="export-gif-note" style={{ ...hintStyle, margin: '4px 0 0' }}>Animated GIF: no sound, 480 pixels wide at most, 12.5 frames a second, up to 32 seconds. Files are larger than MP4 for the same length.</p>}
         {support && !unsupported.length && <p style={{ ...hintStyle, margin: '4px 0 0' }}>Automatic gives MP4 (H.264) when this browser can encode it, otherwise WebM. Both formats are available here.</p>}
       </div>
 
@@ -95,11 +100,11 @@ export function ExportSettingsPanel({ inputProps, disabled = false }: { inputPro
         <select id="export-quality" data-testid="export-quality" value={prefs.quality} disabled={disabled} onChange={(e) => setExportPrefs({ quality: e.target.value as ExportQualityChoice })} style={{ ...softPanelStyle, width: '100%', maxWidth: 260, color: C.text, fontSize: 12, padding: '6px 8px' }}>
           {QUALITY_ORDER.map((q) => <option key={q} value={q}>{EXPORT_QUALITY_LABELS[q]}</option>)}
         </select>
-        <p style={{ ...hintStyle, margin: '4px 0 0' }}>Lower quality gives a smaller file. Not applied to the second pass of Timeline library animations.</p>
+        <p style={{ ...hintStyle, margin: '4px 0 0' }}>Lower quality gives a smaller file. {isGif ? 'Not used for an animated GIF.' : 'Timeline library animations follow the same size and quality.'}</p>
       </div>
 
       <StillExport inputProps={inputProps} disabled={disabled} />
-      <p style={{ ...hintStyle, margin: 0 }}>An animated GIF preview of a short section is made from the GIF button under the video preview. It is a preview, not a final export.</p>
+      <p style={{ ...hintStyle, margin: 0 }}>The GIF button under the video preview still makes a quick 2-second GIF preview of one section.</p>
     </div>
   )
 }

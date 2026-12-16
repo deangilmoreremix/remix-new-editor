@@ -21,6 +21,8 @@ export default defineConfig({
       })
     },
   }],
+  // Optional: serve the app's own /public (the vendored HyperFrames blocks the library animations load from /hyperframes).
+  ...(process.env.PZ_PUBLIC === '1' ? { publicDir: path.join(repo, 'public') } : {}),
   server: { cors: true, port: Number(process.env.PORT ?? 5199), strictPort: true, fs: { allow: [repo] } },
   resolve: { dedupe: ['react', 'react-dom', 'remotion'] },
   cacheDir: path.join(process.env.PZ_VITE_CACHE ?? '/tmp', 'pz-harness-vite'),

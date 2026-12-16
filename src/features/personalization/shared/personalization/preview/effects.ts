@@ -60,7 +60,19 @@ export interface LightLeakSettings {
   /** First frame of the main video it plays on, and how many frames it plays (it swells and fades over that time). */
   startFrame: number
   durationInFrames: number
+  /**
+   * Which renderer draws the leak. Absent or `classic` = the `@remotion/light-leaks` flare every saved project already uses.
+   * `effects` = the official `@remotion/effects` `lightLeak()` effect on a solid layer (verified in the real exporter, see
+   * `slice-export2.md`). Optional so saved projects restore unchanged.
+   */
+  engine?: LightLeakEngine
 }
+
+export type LightLeakEngine = 'classic' | 'effects'
+export const LIGHT_LEAK_ENGINES: { id: LightLeakEngine; label: string }[] = [
+  { id: 'classic', label: 'Classic film flare' },
+  { id: 'effects', label: 'Remotion effects light leak' },
+]
 
 export const DEFAULT_LIGHT_LEAK: LightLeakSettings = { seed: 3, hueShift: 0, strength: 0.6, startFrame: 0, durationInFrames: 60 }
 
@@ -157,6 +169,7 @@ export function normalizeLook(raw: unknown): LookSettings | undefined {
         strength,
         startFrame: Math.round(num(raw.lightLeak.startFrame, 0, 0, 360000)),
         durationInFrames: Math.round(num(raw.lightLeak.durationInFrames, DEFAULT_LIGHT_LEAK.durationInFrames, 2, 3600)),
+        ...(raw.lightLeak.engine === 'effects' ? { engine: 'effects' as const } : {}),
       }
     }
   }

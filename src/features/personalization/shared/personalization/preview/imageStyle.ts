@@ -377,7 +377,11 @@ export function shadowCss(style: ImageStyle, compH: number, factor = 1): string 
     const s = SHADOWS_SPEC[style.shadow]
     parts.push(`0 ${px(s.y)}px ${px(s.blur)}px rgba(0,0,0,${s.alpha})`)
   }
-  if (style.glow) parts.push(`0 0 ${px(0.04)}px ${px(0.008)}px ${hexToRgba(style.glow, 0.8)}`)
+  // The rim glow was `0 0 0.04H 0.008H rgba(glow, .8)`. @remotion/web-renderer 4.0.540 ignores the SPREAD of a box-shadow
+  // (it reads x, y and blur only), so the export drew it weaker and narrower than the preview (measured: 20,135 vs 25,972 changed
+  // pixels, mean excess 66 vs 91). Two stacked spread-free shadows give the same falloff (fitted to the spread profile, max error
+  // 0.05 of alpha) and render the same in the preview and in the export, because both read this one string.
+  if (style.glow) parts.push(`0 0 ${px(0.04)}px ${hexToRgba(style.glow, 0.9)}`, `0 0 ${px(0.028)}px ${hexToRgba(style.glow, 0.45)}`)
   return parts.length ? parts.join(', ') : undefined
 }
 

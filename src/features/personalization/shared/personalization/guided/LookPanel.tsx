@@ -3,8 +3,8 @@ import { Palette } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { ColorField } from './editor/ColorField'
 import { Tip } from './editor/Tip'
-import { C, chipStyle, hintStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
-import { DEFAULT_LIGHT_LEAK, LOOK_PRESETS, NEUTRAL_LOOK, applyLookPreset, isNeutralLook, type LookSettings } from '../preview/effects'
+import { C, chipStyle, hintStyle, labelStyle, panelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
+import { DEFAULT_LIGHT_LEAK, LIGHT_LEAK_ENGINES, LOOK_PRESETS, NEUTRAL_LOOK, applyLookPreset, isNeutralLook, type LookSettings } from '../preview/effects'
 import type { PreviewInputProps } from '../preview/types'
 
 /**
@@ -104,6 +104,12 @@ export function LookPanel({ inputProps }: { inputProps: PreviewInputProps }): Re
               const setLeak = (p: Partial<typeof leak>) => set({ lightLeak: { ...leak, ...p } })
               return (
                 <>
+                  <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6, margin: '6px 0' }}>
+                    Style
+                    <select data-testid="look-light-leak-engine" value={leak.engine ?? 'classic'} onChange={(e) => setLeak({ engine: e.target.value === 'effects' ? 'effects' : undefined })} style={{ ...softPanelStyle, color: C.text, fontSize: 11, padding: '4px 6px' }}>
+                      {LIGHT_LEAK_ENGINES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                    </select>
+                  </label>
                   {slider('look-light-leak-strength', 'Strength', leak.strength, 0.05, 1, 0.05, (v) => setLeak({ strength: v }))}
                   {slider('look-light-leak-hue', 'Color shift', leak.hueShift, 0, 360, 5, (v) => setLeak({ hueShift: v }))}
                   {slider('look-light-leak-seed', 'Variation', leak.seed, 0, 100, 1, (v) => setLeak({ seed: v }))}
