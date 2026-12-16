@@ -16,6 +16,7 @@ import { TOKEN_DEFS } from '../../../components/personalize/tokenSchema.js';
 import type { Clip } from '@cinegen/types/timeline';
 import { indexFromTimeline, type TimelineClip as SceneClip } from '../../../features/personalization/shared/personalization/localAI/analysis/timelineIndex';
 import { narrationForScenes } from '../../../features/personalization/shared/personalization/localAI/analysis/sceneScript';
+import { makeSceneRewriter } from '../../../features/personalization/shared/personalization/localAI/analysis/narrationLlmRun';
 
 export interface SmartSpeechHost {
   clips: () => Clip[];
@@ -58,7 +59,8 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '') {
       const s = host.scenes!();
       const index = indexFromTimeline(s.scenes, s.titles, s.duration);
       if (!index) return { scenes: [], note: 'Add a video or a picture to the timeline first; each clip becomes a scene.' };
-      return { scenes: narrationForScenes(index, { businessName: s.businessName }).map((n) => ({ ...n, recommendation: { action: 'unknown', reason: 'The timeline does not know whether this clip has speech.' } })), source: 'the clips and titles on your timeline' };
+      const facts = { businessName: s.businessName };
+      return { scenes: narrationForScenes(index, facts).map((n) => ({ ...n, recommendation: { action: 'unknown', reason: 'The timeline does not know whether this clip has speech.' } })), source: 'the clips and titles on your timeline', rewrite: makeSceneRewriter(index, facts) };
     } } : {}),
     ...(host.sourceVideo ? { transcribeSource: () => host.sourceVideo!() ?? { reason: 'Add a video to the timeline first (or select the clip to transcribe).' } } : {}),
     ...(host.setOriginalVolume ? { setOriginalVolume: (v: number) => host.setOriginalVolume!(v) } : {}),

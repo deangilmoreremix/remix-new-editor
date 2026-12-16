@@ -47,7 +47,7 @@ Generated numbers (languages, voices) come from the code in `src/lib/editor/agen
 | OPUS-MT (Helsinki-NLP) en/es/fr/de pairs | IMPLEMENTED AND VERIFIED | es, fr, de read by a person |
 | M2M100-418M | IMPLEMENTED AND VERIFIED for en to ja/zh/ar (quality gate unchanged) | 480 MB; excluded under 8 GB device memory; fluency not read by a native speaker |
 | Chrome Translator / Language Detector | CONNECTED BUT UNVERIFIED | exist in headless Chromium but return no translation / "unavailable" (translation/chrome-builtin-probe.json) |
-| Qwen / SmolLM local instruction models | NOT STARTED | only the deterministic template script generator exists |
+| Qwen / SmolLM local instruction models ("From the video" narration) | IMPLEMENTED, DISABLED, NOT VERIFIED | HuggingFaceTB/SmolLM2-360M-Instruct q4 (387.9 MB model_q4.onnx; alternatives on Hugging Face: SmolLM2-135M q4 182 MB, Qwen2.5-0.5B q4 786 MB) in a Transformers.js worker, behind an explicit size confirmation; prompt builder, fact-grounding post-check and template fallback are unit tested (19 tests). Switched off (`NARRATION_LLM_VERIFIED = false`) because it has not been run in a real browser: the build machine had 65 MB of free disk, so the model could not be downloaded. The deterministic template stays the default |
 
 ## Audio
 
