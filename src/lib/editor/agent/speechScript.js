@@ -84,10 +84,59 @@ export function formatPhones(text) {
   return String(text).replace(/(\+?\d{1,2}[\s.-])?\(?(\d{3})\)?[\s.-](\d{3})[\s.-](\d{4})\b/g, (_m, cc, a, b, c) => `${cc ? `${spellDigits(cc)}, ` : ''}${spellDigits(a)}, ${spellDigits(b)}, ${spellDigits(c)}`);
 }
 
-/** "https://www.acme.com/book-now" → "acme dot com slash book dash now". */
-export function formatUrls(text) {
+// Words a voice needs for the symbols in a link, an email or a percentage, per language. Anything not listed is left as written.
+const WORDS = {
+  en: { dot: 'dot', at: 'at', slash: 'slash', dash: 'dash', underscore: 'underscore', percent: 'percent' },
+  es: { dot: 'punto', at: 'arroba', slash: 'barra', dash: 'guion', underscore: 'guion bajo', percent: 'por ciento' },
+  fr: { dot: 'point', at: 'arobase', slash: 'barre oblique', dash: 'tiret', underscore: 'tiret bas', percent: 'pour cent' },
+  de: { dot: 'Punkt', at: 'at', slash: 'Schrägstrich', dash: 'Bindestrich', underscore: 'Unterstrich', percent: 'Prozent' },
+  pt: { dot: 'ponto', at: 'arroba', slash: 'barra', dash: 'hífen', underscore: 'sublinhado', percent: 'por cento' },
+  it: { dot: 'punto', at: 'chiocciola', slash: 'barra', dash: 'trattino', underscore: 'trattino basso', percent: 'per cento' },
+};
+const langOf = (language) => String(language || 'en').toLowerCase().split(/[-_]/)[0];
+/** The languages whose link, email and percentage wording is known. */
+export const spokenFormLanguages = () => Object.keys(WORDS);
+/** "AcmeDental" → "Acme Dental" (a brand glued together in a web address is said as two words). */
+const splitCamel = (w) => w.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+const hostWords = (host, w) => host.split('.').map((label) => splitCamel(label).replace(/-/g, ` ${w.dash} `)).join(` ${w.dot} `);
+
+/** "https://www.acme.com/book-now" → "acme dot com slash book dash now"; "AcmeDental.com" → "Acme Dental dot com". Wording follows the language. */
+export function formatUrls(text, language = 'en') {
+  const w = WORDS[langOf(language)] || WORDS.en;
   const re = new RegExp(`\\b(?:https?:\\/\\/)?(?:www\\.)?((?:[a-z0-9-]+\\.)+(?:${TLD}))(\\/[^\\s,;!?]*[^\\s,;!?.])?(?![a-z0-9-])`, 'gi');
-  return String(text).replace(re, (_m, host, path) => `${host.replace(/\./g, ' dot ').replace(/-/g, ' dash ')}${path ? path.replace(/\//g, ' slash ').replace(/[-_]/g, ' ').replace(/\./g, ' dot ') : ''}`.replace(/\s+/g, ' ').trim());
+  return String(text).replace(re, (_m, host, path) => `${hostWords(host, w)}${path ? path.replace(/\//g, ` ${w.slash} `).replace(/[-_]/g, ' ').replace(/\./g, ` ${w.dot} `) : ''}`.replace(/\s{2,}/g, ' '));
+}
+
+/** "info@acme.com" → "info at acme dot com". */
+export function formatEmails(text, language = 'en') {
+  const w = WORDS[langOf(language)] || WORDS.en;
+  return String(text).replace(/\b([A-Za-z0-9][\w.+-]*)@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})\b/g, (_m, local, host) => `${local.replace(/\./g, ` ${w.dot} `).replace(/_/g, ` ${w.underscore} `).replace(/-/g, ` ${w.dash} `)} ${w.at} ${hostWords(host, w)}`);
+}
+
+/** "20%" → "20 percent" (or the language's wording). */
+export function formatPercent(text, language = 'en') {
+  const w = WORDS[langOf(language)] || WORDS.en;
+  return String(text).replace(/(\d+(?:[.,]\d+)?)\s?%/g, (_m, n) => `${n} ${w.percent}`);
+}
+
+/** An ISO date "2026-03-14" in the language's long form ("March 14, 2026"). Other date shapes are left as written (day/month order is ambiguous). */
+export function formatDates(text, language = 'en') {
+  return String(text).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y, mo, d) => {
+    const t = Date.UTC(Number(y), Number(mo) - 1, Number(d));
+    const dt = new Date(t);
+    if (Number.isNaN(t) || dt.getUTCMonth() !== Number(mo) - 1 || dt.getUTCDate() !== Number(d)) return m;
+    try { return new Intl.DateTimeFormat(langOf(language) || 'en', { dateStyle: 'long', timeZone: 'UTC' }).format(dt); } catch { return m; }
+  });
+}
+
+/** "code SAVE20" → "code S A V E 20": a promo code is read character by character (English also says digits as words). */
+export function formatCodes(text, language = 'en') {
+  const en = langOf(language) === 'en';
+  return String(text).replace(/\b((?:promo |coupon |voucher |discount )?code|coupon|voucher)\s+([A-Z0-9][A-Z0-9-]{2,})\b/g, (_m, word, code) => {
+    if (!/[0-9]/.test(code) && !/^[A-Z-]+$/.test(code)) return _m;
+    const chars = code.replace(/-/g, ' ').split('').map((c) => (c === ' ' ? ',' : en && /\d/.test(c) ? DIGIT[Number(c)] : c));
+    return `${word} ${chars.join(' ').replace(/ , /g, ', ')}`;
+  });
 }
 
 /** "Name = how to say it" lines (also "Name: say" and "Name -> say"), into [[name, say]]. */
@@ -112,7 +161,9 @@ export function applyPronunciations(text, pairs) {
  */
 export function toSpoken(written, { pronunciations = [], language = 'en' } = {}) {
   let out = applyPronunciations(String(written ?? ''), pronunciations);
-  if (/^en/i.test(language || 'en')) out = formatCurrency(formatPhones(formatUrls(out)));
+  const lang = langOf(language);
+  if (WORDS[lang]) out = formatCodes(formatDates(formatPercent(formatUrls(formatEmails(out, lang), lang), lang), lang), lang);
+  if (lang === 'en') out = formatCurrency(formatPhones(out));
   return out.replace(/\s{2,}/g, ' ').trim();
 }
 

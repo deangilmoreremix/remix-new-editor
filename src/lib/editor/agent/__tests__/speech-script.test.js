@@ -161,3 +161,34 @@ describe('website facts (verified and approved only, untrusted text)', () => {
     expect(cueTriggers(segments)).toEqual([{ trigger: segments[0].id, layerId: 'https://acme.example/w.jpg', phrase: 'Teeth whitening' }].map((c) => ({ ...c, trigger: segments.find((s) => s.cue).id })));
   });
 });
+
+describe('spoken forms for links, emails, percentages, dates and promo codes', () => {
+  it('says a brand glued into a web address as two words, and keeps the written form out of it', async () => {
+    const { toSpoken } = await import('../speechScript.js');
+    expect(toSpoken('Visit AcmeDental.com today', { language: 'en' })).toBe('Visit Acme Dental dot com today');
+  });
+  it('emails, percentages, ISO dates and promo codes in English', async () => {
+    const { toSpoken } = await import('../speechScript.js');
+    expect(toSpoken('Mail info@acme-dental.com', { language: 'en' })).toBe('Mail info at acme dash dental dot com');
+    expect(toSpoken('Save 20% or 12.5%', { language: 'en' })).toBe('Save 20 percent or 12.5 percent');
+    expect(toSpoken('Until 2026-03-14.', { language: 'en' })).toBe('Until March 14, 2026.');
+    expect(toSpoken('Use code SAVE20 now', { language: 'en' })).toBe('Use code S A V E two zero now');
+  });
+  it('uses the language\'s own words for links, emails and percentages (Spanish, French, German, Portuguese, Italian)', async () => {
+    const { toSpoken } = await import('../speechScript.js');
+    expect(toSpoken('acme.com', { language: 'es' })).toBe('acme punto com');
+    expect(toSpoken('info@acme.com', { language: 'fr' })).toBe('info arobase acme point com');
+    expect(toSpoken('15%', { language: 'de' })).toBe('15 Prozent');
+    expect(toSpoken('acme.com', { language: 'pt-BR' })).toBe('acme ponto com');
+    expect(toSpoken('acme.com', { language: 'it' })).toBe('acme punto com');
+  });
+  it('leaves an invalid date and a language with no known wording as written', async () => {
+    const { toSpoken } = await import('../speechScript.js');
+    expect(toSpoken('2026-02-31', { language: 'en' })).toBe('2026-02-31');
+    expect(toSpoken('acme.com 20%', { language: 'ja' })).toBe('acme.com 20%');
+  });
+  it('does not touch prices or phone numbers outside English', async () => {
+    const { toSpoken } = await import('../speechScript.js');
+    expect(toSpoken('$19.99', { language: 'es' })).toBe('$19.99');
+  });
+});
