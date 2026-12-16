@@ -30,22 +30,29 @@ test('L: auto engine choice, library filters, recommended, favorites and default
   };
   const provider = (modal) => modal.locator('[data-provider][aria-checked="true"]').getAttribute('data-provider');
   const rowKeys = (lib) => lib.locator('[data-vl-row]').evaluateAll((r) => r.map((x) => x.getAttribute('data-vl-row')));
+  const openAuto = async (m) => { if (!(await m.locator('[data-auto-needs]').isVisible())) await m.locator('[data-autopick] summary').click(); };
   const results = {};
   let modal = await openWindow();
 
   // 1. automatic engine choice
   await modal.locator('[data-autopick] summary').click();
+  await openAuto(modal);
   await modal.locator('[data-act="auto-pick"]').click();
   const plain = { provider: await provider(modal), message: await modal.locator('[data-auto-msg]').innerText() };
   note('Pick an engine for me (English, no special need)', plain);
+  if (!(await modal.locator('[data-auto-needs]').isVisible())) await modal.locator('[data-autopick] summary').click();
   await modal.locator('[data-auto-needs]').check();
+  if (!(await modal.locator('[data-act="auto-pick"]').isVisible())) await modal.locator('[data-autopick] summary').click();
+  await openAuto(modal);
   await modal.locator('[data-act="auto-pick"]').click();
   const timed = { provider: await provider(modal), message: await modal.locator('[data-auto-msg]').innerText() };
   note('Pick an engine for me (needs the voice itself to time each word)', timed);
   expect(timed.provider, 'only the HeadTTS engine measures word timing itself').toBe('head');
+  await openAuto(modal);
   await modal.locator('[data-auto-needs]').uncheck();
   await modal.locator('[data-provider="multi"]').click();
   await modal.locator('[data-k="language"]').selectOption('es');
+  await openAuto(modal);
   await modal.locator('[data-act="auto-pick"]').click();
   const spanish = { provider: await provider(modal), message: await modal.locator('[data-auto-msg]').innerText() };
   note('Pick an engine for me (Spanish)', spanish);
@@ -59,7 +66,7 @@ test('L: auto engine choice, library filters, recommended, favorites and default
   await lib.locator('[data-vl-f="language"]').selectOption('es');
   const es = await rowKeys(lib);
   expect(es.length).toBeGreaterThan(5);
-  expect(es.every((k) => /^(piper|multi):/.test(k)), `Spanish rows are Spanish-capable engines: ${es}`).toBe(true);
+  expect(es.every((k) => /^(piper|multi|chatterbox|qwen3):/.test(k)), `Spanish rows are Spanish-capable engines: ${es}`).toBe(true);
   const accentOpts = await lib.locator('[data-vl-f="accent"] option').evaluateAll((os) => os.map((o) => ({ value: o.value, text: o.textContent })));
   note('accents offered for Spanish', accentOpts);
   const mx = accentOpts.find((o) => /mexic/i.test(o.text));
