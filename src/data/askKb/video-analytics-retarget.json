@@ -292,7 +292,7 @@
         "Publish the video and map the pricing section as pricing.",
         "Share the link.",
         "When the Retarget tab shows Pricing explained, read the Observed line.",
-        "Press Create follow-up to start a follow-up project. In the CineGen editor it keeps only the sections you mapped to that interest (the whole video if none are mapped), adds a call-to-action card for the suggested purpose, and leaves the suggested message as a marker at the start of the timeline."
+        "Press Create follow-up to start a follow-up project. In the CineGen editor it replaces the footage with up to three clips from the template video library that fit the interest (clips with a visible logo or watermark are skipped, and each is cut to at most 6 seconds), adds a call-to-action card for the suggested purpose, and leaves the suggested message as a marker at the start of the timeline. If the library has nothing that fits the interest, it keeps only the sections of your own video that you mapped to that interest instead (the whole video if none are mapped)."
       ]
     },
     {

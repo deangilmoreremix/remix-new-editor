@@ -2,9 +2,10 @@
 // original timeline with its media), linked to the original (parent_project_id + the brief) and opened in the timeline editor.
 // The copy is then edited to follow the brief (followup-brief.ts). The classic editor keeps its own flow (the Personalizer handoff in retarget/followup.js).
 import { createAvailableProject, loadAvailableProject, saveAvailableProject } from '@cinegen/lib/cloud/projects';
-import { clipToRow, timelineFromRows, transitionToRow } from '@cinegen/lib/db-converters';
+import { assetToRow, clipToRow, timelineFromRows, trackToRow, transitionToRow } from '@cinegen/lib/db-converters';
 import { linkedProjectId } from './project-link';
 import { applyBriefToTimeline } from './followup-brief';
+import { buildTemplateTimeline, matchTemplateClips } from './followup-templates';
 import type { OverlayClip } from '@cinegen/types/workspace';
 import type { Timeline } from '@cinegen/types/timeline';
 import { OPEN_PROJECT_EVENT } from './overview-deps';
@@ -12,17 +13,26 @@ import { OPEN_PROJECT_EVENT } from './overview-deps';
 import { createFollowupProject } from '../../../lib/editor/projectLibrary/projectStore.js';
 
 interface OriginalRow { id: string; name?: string; settings?: Record<string, unknown> | null }
-interface FollowupBrief { interest?: string | null; [key: string]: unknown }
+interface FollowupBrief { interest?: string | null; interestType?: string | null; [key: string]: unknown }
 interface SavedProject { project: Record<string, unknown>; timelines?: Array<Record<string, unknown>>; exports?: unknown[]; overlays?: unknown[]; workflow?: { overlays?: unknown[]; [key: string]: unknown } & Record<string, unknown> }
 
-/** The editor's SQLite save keeps timelines as database rows (snake_case clips, markers as a JSON string, overlays under workflow); the JSON-file save keeps the in-memory shape. */
-const isRowShaped = (t: Record<string, unknown>): boolean => typeof t.markers === 'string' || (Array.isArray(t.clips) && t.clips.length > 0 && typeof (t.clips[0] as Record<string, unknown>)?.start_time === 'number');
+/** The editor's SQLite save keeps timelines as database rows (snake_case clips, markers as a JSON string, overlays under workflow); the JSON-file save keeps the in-memory shape. The first clip decides; an empty timeline falls back to the markers. */
+const isRowShaped = (t: Record<string, unknown>): boolean => {
+  const first = Array.isArray(t.clips) ? (t.clips[0] as Record<string, unknown> | undefined) : undefined;
+  return first && typeof first === 'object' ? 'start_time' in first : typeof t.markers === 'string';
+};
 
-/** Back to the row shape persistWorkspace writes, keeping every other field of the original row. */
+/** Back to the row shape persistWorkspace writes, keeping every other field of the original row (and its track rows; a track the follow-up added gets a new one). */
 function timelineToRow(row: Record<string, unknown>, tl: Timeline): Record<string, unknown> {
+  const known = new Map(((row.tracks ?? []) as Array<Record<string, unknown>>).map((t) => [String(t.id), t]));
   return {
     ...row,
     duration: tl.duration,
+    // Keep the saved track row but take the playback flags from the rebuilt timeline (the follow-up resets mute/solo/hidden).
+    tracks: tl.tracks.map((t, i) => {
+      const saved = known.get(t.id);
+      return saved ? { ...saved, muted: t.muted ? 1 : 0, solo: t.solo ? 1 : 0, visible: t.visible ? 1 : 0 } : trackToRow(t, tl.id, i);
+    }),
     clips: tl.clips.map((clip) => ({
       ...clipToRow(clip, tl.id),
       created_at: '',
@@ -36,22 +46,49 @@ function timelineToRow(row: Record<string, unknown>, tl: Timeline): Record<strin
   };
 }
 
-/** Make the copy say what the brief says: only the sections mapped to the interest, a call-to-action card, the brief as a marker. */
+/**
+ * Make the copy say what the brief says. The picture is the template library clips that fit the interest (the original footage is replaced);
+ * when nothing in the library fits, the sections the owner mapped to the interest are kept instead. Either way: a call-to-action card
+ * for the brief's purpose and the brief as a marker at 0:00.
+ */
 function applyBrief(state: SavedProject, timelineId: string, original: OriginalRow, followup: FollowupBrief): void {
   const list = state.timelines ?? [];
   const at = list.findIndex((t) => t.id === timelineId);
   if (at < 0 || !Array.isArray(list[at].clips)) return;
   const row = list[at];
   const rows = isRowShaped(row);
-  const overlays = (rows ? state.workflow?.overlays : state.overlays) as OverlayClip[] | undefined;
-  const tl = rows
+  const found = (rows ? state.workflow?.overlays : state.overlays) as OverlayClip[] | undefined;
+  let overlays: OverlayClip[] = Array.isArray(found) ? found : [];
+  let tl = rows
     ? timelineFromRows(row, (row.tracks ?? []) as Record<string, unknown>[], row.clips as Array<Record<string, unknown>>, (row.transitions ?? []) as Record<string, unknown>[])
     : (row as unknown as Timeline);
-  const done = applyBriefToTimeline(tl, Array.isArray(overlays) ? overlays : [], followup, original.settings?.interestMap, { ownsOverlays: list.length === 1 });
+  const ownsOverlays = list.length === 1;
+  const interestMap = original.settings?.interestMap;
+  let mapForTrim = interestMap;
+  const picks = Array.isArray(tl.tracks) && tl.tracks.length ? matchTemplateClips(followup, interestMap, { orientation: aspectOrientation(tl.aspect ?? '16:9') }) : [];
+  if (picks.length) {
+    const built = buildTemplateTimeline(tl, picks);
+    if (built.assets.length) {
+      tl = built.timeline;
+      mapForTrim = []; // nothing of the original is left to cut
+      // Text and graphics belonged to the old footage; the registration wall (list-builder) covers the whole video, so it stays. With other timelines the overlays are shared, so they all stay.
+      if (ownsOverlays) overlays = overlays.filter((o) => o.type === 'list-builder');
+      const projectId = String(state.project?.id ?? '');
+      const add = rows ? built.assets.map((a) => assetToRow(a, projectId)) : built.assets;
+      const assets = (state as SavedProject & { assets?: unknown[] }).assets;
+      (state as SavedProject & { assets?: unknown[] }).assets = [...(Array.isArray(assets) ? assets : []), ...add];
+    }
+  }
+  const done = applyBriefToTimeline(tl, overlays, followup, mapForTrim, { ownsOverlays });
   list[at] = rows ? timelineToRow(row, done.timeline) : (done.timeline as unknown as Record<string, unknown>);
   if (rows) state.workflow = { ...(state.workflow ?? {}), overlays: done.overlays };
   else state.overlays = done.overlays;
 }
+
+const aspectOrientation = (aspect: string): 'landscape' | 'portrait' | 'square' => {
+  const [w, h] = aspect.split(':').map(Number);
+  return w > 0 && h > 0 ? (Math.abs(w / h - 1) < 0.12 ? 'square' : w > h ? 'landscape' : 'portrait') : 'landscape';
+};
 
 /** The CineGen project and timeline a published row was mirrored from (set when it was published or opened in Analytics). */
 export function cinegenSource(original: OriginalRow): { cinegenProjectId: string; timelineId: string } | null {
