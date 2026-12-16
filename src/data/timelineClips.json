@@ -1115,6 +1115,237 @@
       "featureIds": [
         "director-tab-script-to-generate"
       ]
+    },
+    {
+      "id": "edit-media-pool",
+      "title": "Edit: the media pool",
+      "summary": "Search, sort, make a folder, rename and move an asset, open the folder and go up, and see the right-click menu with the on-device transcription option. Transcribe is only pointed at; View Transcription needs a finished transcript and is not shown.",
+      "keywords": [
+        "media pool",
+        "rename asset",
+        "move to folder",
+        "sort",
+        "search assets",
+        "folders"
+      ],
+      "file": "edit-media-pool.mp4",
+      "poster": "edit-media-pool.poster.webp",
+      "seconds": 52,
+      "featureIds": [
+        "edit-tab-media-pool-and-viewers"
+      ]
+    },
+    {
+      "id": "edit-sync-audio",
+      "title": "Edit: Sync audio",
+      "summary": "Right-click a clip, open Sync Audio, pick a separate recording, see the waveform match, nudge by a few milliseconds, and choose Replace or Keep (muted) before applying.",
+      "keywords": [
+        "sync audio",
+        "audio offset",
+        "nudge",
+        "replace audio",
+        "keep muted",
+        "waveform"
+      ],
+      "file": "edit-sync-audio.mp4",
+      "poster": "edit-sync-audio.poster.webp",
+      "seconds": 35,
+      "featureIds": [
+        "edit-tab-media-pool-and-viewers"
+      ]
+    },
+    {
+      "id": "edit-batch-sync",
+      "title": "Edit: Create Timeline with Synced Audio",
+      "summary": "Select a video and an audio file in the pool, open Create Timeline with Synced Audio, name it and create the new synced timeline.",
+      "keywords": [
+        "batch sync",
+        "synced audio",
+        "create timeline",
+        "sync audio files"
+      ],
+      "file": "edit-batch-sync.mp4",
+      "poster": "edit-batch-sync.poster.webp",
+      "seconds": 24,
+      "featureIds": [
+        "edit-tab-media-pool-and-viewers"
+      ]
+    },
+    {
+      "id": "edit-mask-tool",
+      "title": "Edit: the mask tool",
+      "summary": "Open the mask tool on a clip, pick a backend, type what to mask, see Add and Remove, and open the cutoff, edge blur and edge feather settings. Preview, Auto and clicking the frame run a model, so they are not pressed and the object list, Accept and the mask result are not shown.",
+      "keywords": [
+        "mask tool",
+        "text prompt",
+        "cutoff",
+        "edge blur",
+        "feather",
+        "src mask"
+      ],
+      "file": "edit-mask-tool.mp4",
+      "poster": "edit-mask-tool.poster.webp",
+      "seconds": 42,
+      "featureIds": [
+        "mask-tool"
+      ]
+    },
+    {
+      "id": "edit-clip-properties",
+      "title": "Edit: clip properties",
+      "summary": "Change speed, opacity, fade in and out, position, scale and rotation, fit, crop and volume for a clip, add a keyframe and clear the keys.",
+      "keywords": [
+        "clip properties",
+        "speed",
+        "opacity",
+        "fade",
+        "transform",
+        "crop",
+        "volume",
+        "keyframe"
+      ],
+      "file": "edit-clip-properties.mp4",
+      "poster": "edit-clip-properties.poster.webp",
+      "seconds": 49,
+      "featureIds": [
+        "clip-properties-panel"
+      ]
+    },
+    {
+      "id": "edit-transitions-zoom",
+      "title": "Edit: transitions and zoom",
+      "summary": "Pick a transition between two clips, set its length and add it, then choose a zoom shape, set its amount and focus, and open Follow subject. Start tracking is not pressed.",
+      "keywords": [
+        "transition",
+        "transition length",
+        "zoom",
+        "zoom amount",
+        "zoom focus",
+        "follow subject"
+      ],
+      "file": "edit-transitions-zoom.mp4",
+      "poster": "edit-transitions-zoom.poster.webp",
+      "seconds": 50,
+      "featureIds": [
+        "clip-properties-panel"
+      ]
+    },
+    {
+      "id": "edit-captions",
+      "title": "Edit: captions on a clip",
+      "summary": "Import an .srt file, edit the cues, choose a caption style, see Add translation (not pressed, it sends text out), save a caption look, import your own font and export the captions as .srt, .vtt and .txt. The clip runs longer than most because it covers the whole Captions section.",
+      "keywords": [
+        "captions",
+        "import srt",
+        "caption style",
+        "caption look",
+        "import font",
+        "export srt",
+        "export vtt"
+      ],
+      "file": "edit-captions.mp4",
+      "poster": "edit-captions.poster.webp",
+      "seconds": 76,
+      "featureIds": [
+        "captions"
+      ]
+    },
+    {
+      "id": "edit-multicam",
+      "title": "Edit: multicam groups",
+      "summary": "Put a second camera on another track, select it, set the switch length, group the cameras, switch between them, and ungroup while keeping the cut. Cut to this camera is not shown.",
+      "keywords": [
+        "multicam",
+        "group cameras",
+        "ungroup",
+        "switch camera",
+        "length"
+      ],
+      "file": "edit-multicam.mp4",
+      "poster": "edit-multicam.poster.webp",
+      "seconds": 34,
+      "featureIds": [
+        "clip-properties-panel"
+      ]
+    },
+    {
+      "id": "edit-packs-health",
+      "title": "Edit: plugin packs, media health and local AI",
+      "summary": "Open the Effects library, show the Extensions tab with its install-from-file and install-from-URL fields (nothing is installed), then Media tools: Media health with Check media and Relink missing, and the Local AI model list. Download is not pressed.",
+      "keywords": [
+        "plugin packs",
+        "extensions",
+        "install pack",
+        "media health",
+        "relink",
+        "local ai",
+        "models"
+      ],
+      "file": "edit-packs-health.mp4",
+      "poster": "edit-packs-health.poster.webp",
+      "seconds": 52,
+      "featureIds": [
+        "library-and-add-to-timeline-browsers"
+      ]
+    },
+    {
+      "id": "edit-track-controls",
+      "title": "Edit: track and timeline controls",
+      "summary": "Rename and colour a track, change track height and the timeline zoom, set In and Out, turn Loop on, clear the range and delete empty tracks.",
+      "keywords": [
+        "rename track",
+        "track color",
+        "track height",
+        "timeline zoom",
+        "in out",
+        "loop",
+        "delete empty tracks"
+      ],
+      "file": "edit-track-controls.mp4",
+      "poster": "edit-track-controls.poster.webp",
+      "seconds": 39,
+      "featureIds": [
+        "tracks"
+      ]
+    },
+    {
+      "id": "edit-overlay-settings",
+      "title": "Edit: overlay settings",
+      "summary": "Add an overlay from the Library and open its settings: start and end, reset position, extend to the end of the video, and delete.",
+      "keywords": [
+        "overlay settings",
+        "start end",
+        "reset position",
+        "extend to end",
+        "delete overlay"
+      ],
+      "file": "edit-overlay-settings.mp4",
+      "poster": "edit-overlay-settings.poster.webp",
+      "seconds": 30,
+      "featureIds": [
+        "overlays-and-interactive-add-ons"
+      ]
+    },
+    {
+      "id": "spaces-sidebar-workflows",
+      "title": "Spaces: spaces list, models panel and workflows",
+      "summary": "Add and rename a space, open the Models panel and search it, click a model to place its node (Run Model is not pressed), save the space as a workflow and load it into a new space.",
+      "keywords": [
+        "spaces",
+        "new space",
+        "rename space",
+        "models panel",
+        "search models",
+        "workflows",
+        "save workflow",
+        "load workflow"
+      ],
+      "file": "spaces-sidebar-workflows.mp4",
+      "poster": "spaces-sidebar-workflows.poster.webp",
+      "seconds": 41,
+      "featureIds": [
+        "spaces-tab-sidebar-and-canvas"
+      ]
     }
   ]
 }

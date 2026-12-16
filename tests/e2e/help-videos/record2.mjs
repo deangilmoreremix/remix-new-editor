@@ -10,6 +10,11 @@
 // Batch 4 (Director tab, chapters director-*): OUT_NAME=out4. The Director tab calls a paid provider from Run breakdown, Shotlist, the script assistant, Draft it / Brainstorm,
 //   Generate, storyboard frames and Rewrite with LLM, and its Auto-sync runs breakdown + shotlist by itself after a script edit. So those chapters switch Auto-sync OFF
 //   before any script exists, only ever point at those controls, and run behind a guard that aborts (and prints) any request to a function or LLM/generation host.
+// Batch 5 (Edit tab chapters edit-*, Spaces chapter spaces-sidebar-workflows): OUT_NAME=out5. Edit chapters use two local fixtures (an mp3 cut from the demo video,
+//   a 3-cue .srt) and a DejaVu font file for the caption font import; the mp3 is uploaded by addAudio() and removed again by cleanup2.mjs. Nothing runs a model: the mask
+//   tool's Preview/Auto/frame click, Add translation, Follow subject's Start tracking, Download (local AI) and Install are only pointed at or never pressed. The guard also
+//   covers edit-, spaces-, sets- and assistant- chapters (own GET /assets/* chunks are let through). edit-captions hides the floating Ask SmartVideo bubble because it
+//   covers the Captions controls at the bottom of the inspector.
 // Env: CHAPTERS=id1,id2 records only those. Usage: node tests/e2e/help-videos/record2.mjs   (setup2.mjs first, cleanup2.mjs after)
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -28,6 +33,13 @@ if (!IMG.every((f) => fs.existsSync(f))) {
   const src = `${dir}/inputs/Fashion shoot.mp4`;
   IMG.forEach((f, i) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(3 + i * 6), '-i', src, '-frames:v', '1', '-vf', 'scale=640:-2', f]));
 }
+
+// Batch 5 fixtures (Edit tab): a second take of the same sound (so Sync audio finds a real match), a tiny .srt and a free font to import. All local files.
+const MP3 = `${dir}/inputs/Fashion shoot take 2.mp3`;
+if (!fs.existsSync(MP3)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${dir}/inputs/Fashion shoot.mp4`, '-t', '12', '-vn', '-c:a', 'libmp3lame', '-b:a', '96k', MP3]);
+const SRT = `${dir}/inputs/help-captions.srt`;
+fs.writeFileSync(SRT, '1\n00:00:00,500 --> 00:00:02,500\nBackstage at the photoshoot\n\n2\n00:00:02,800 --> 00:00:05,000\nThe red dress is the hero of the day\n\n3\n00:00:05,300 --> 00:00:08,000\nLights, camera, action\n');
+const FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf';
 
 const browser = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const NARROW = { width: 760, height: 1080 };
@@ -126,6 +138,58 @@ const tagWord = async (page, word, kind) => {
   await page.mouse.move(c.x, c.y, { steps: 24 }); await sleep(500); await page.mouse.dblclick(c.x, c.y); await sleep(900);
   return c;
 };
+
+// Edit tab helpers (batch 5). Nothing here presses Generate, Transcribe, Add translation, Download, Install, Relink, Follow subject's Analyze, Preview or any render.
+const editTab = async (page) => { await navTab(page, 'Edit').click(); await sleep(2500); await page.locator('.clip-card').first().waitFor({ timeout: 20000 }).catch(() => {}); await sleep(800); };
+const trackRow = (page, n) => page.locator('.track-row[data-track-id]').nth(n);
+const clipOn = (page, n, i = 0) => trackRow(page, n).locator('.clip-card').nth(i);
+const itemText = (page, text) => page.locator('.mp__asset-item[data-asset-id]').filter({ hasText: text });
+/** Prelude (not in the clip): the second take of the sound goes into the media pool (an upload, removed again by cleanup2.mjs). */
+async function addAudio(page) {
+  await page.locator("button[title='Add video (upload, drag and drop, or link)']").click(); await sleep(1000);
+  await page.locator('[data-testid="add-video-file"]').setInputFiles(MP3);
+  await page.getByText(/file added to the media pool/i).first().waitFor({ timeout: 60000 }); await sleep(1500);
+  await page.locator('button.element-modal__close').click(); await sleep(1500);
+}
+/** Real right-click with the visible cursor on it. */
+const rightClick = async (page, loc) => {
+  const el = loc.filter({ visible: true }).first();
+  await el.scrollIntoViewIfNeeded().catch(() => {});
+  const box = await el.boundingBox({ timeout: 4000 });
+  if (!box) throw new Error('nothing to right-click: ' + loc);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 24 }); await sleep(450);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' }); await sleep(700);
+};
+/** Click with Ctrl held (select several items). */
+const ctrlClick = async (page, loc) => {
+  const el = loc.filter({ visible: true }).first();
+  const box = await el.boundingBox({ timeout: 4000 });
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 24 }); await sleep(400);
+  await page.keyboard.down('Control'); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await page.keyboard.up('Control');
+};
+const menuItem = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true });
+/** A range slider: scroll it into view first (the inspector scrolls), then click at a fraction of its width. */
+/** Scroll an inspector control to the middle of the panel (the Ask SmartVideo bubble sits over the bottom right corner and would swallow a click there). */
+const centre = (loc) => loc.filter({ visible: true }).first().evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+const pointC = async (page, loc, o) => { await centre(loc); await sleep(250); return point(page, loc, o); };
+const pressC = async (page, loc, opts) => { await centre(loc); await sleep(300); return press(page, loc, opts); };
+const slideEdit = async (page, loc, frac) => { await centre(loc); await sleep(300); await slideTo(page, loc, frac); };
+const openInspector = async (page) => { const b = page.locator("button[title='Show inspector']"); if (await b.isVisible().catch(() => false)) await press(page, b); await sleep(1200); };
+const scrollInspector = (page, to) => page.evaluate((t) => { const e = document.querySelector('.clip-properties-panel'); if (e) e.scrollTop = t === 'end' ? e.scrollHeight : t; }, to);
+/** Playhead to a pixel on the ruler (2.5 s = 125 px at the default zoom; 0 s is at x = 432). */
+const rulerAt = async (page, x) => { await page.mouse.click(x, 551); await sleep(300); };
+/** Prelude: In at 10 s, Out at 15 s, Extract, so the clip is cut in two with spare footage on both sides of the cut (a transition needs that). */
+async function cutOutMiddle(page) {
+  await rulerAt(page, 930); await page.keyboard.press('i'); await sleep(300);
+  await rulerAt(page, 1180); await page.keyboard.press('o'); await sleep(300);
+  await page.locator('button', { hasText: /^Extract$/ }).click(); await sleep(1500);
+  await rulerAt(page, 700);
+}
+/** Prelude: the same video a second time on V2 (another camera over the same stretch). Local only. */
+async function secondCamera(page) {
+  await page.locator('.mp__asset-item[data-asset-id]').first().dragTo(trackRow(page, 0).locator('.track-row__clips').first(), { targetPosition: { x: 5, y: 10 }, timeout: 20000 });
+  await sleep(2500);
+}
 
 // ------------------------------------------------------------------------------------------------ chapter bodies
 // Each body gets { page, step }. `prep` runs before the clip starts. `viewport` narrows the window (clip is padded to 1920x1080).
@@ -472,6 +536,212 @@ const CHAPTERS = [
     await step('look-at-option', async () => { await point(page, H(page, 'director llm option').first(), { pause: 1800 }); });
     await step('close-picker', async () => { await page.keyboard.press('Escape'); await sleep(600); if (await H(page, 'director llm option').first().isVisible().catch(() => false)) await press(page, H(page, 'director llm picker').first()); await sleep(1000); });
   } },
+
+  // ---------------------------------------------------------------------------------------------- batch 5: Edit tab
+  { id: 'edit-media-pool', title: 'Edit: the media pool (search, sort, folders, rename, menu)', prep: async (page) => { await editTab(page); await addAudio(page); }, body: async ({ page, step }) => {
+    const search = page.getByPlaceholder('Search assets...');
+    await step('search', async () => { await typeIn(page, search, 'take', { delay: 90 }); await sleep(1200); });
+    await step('clear-search', async () => {
+      const x = H(page, 'edit media clear search');
+      if (await x.first().isVisible().catch(() => false)) await press(page, x); else { await search.press('Control+a'); await search.press('Backspace'); }
+      await sleep(1000);
+    });
+    await step('sort', async () => {
+      await press(page, page.locator("button[title='Sort by']")); await sleep(600);
+      await pressMenuItem(page, menuItem(page, 'Name')); await sleep(1200);
+      await press(page, page.locator("button[title='Sort by']")); await sleep(600);
+      await pressMenuItem(page, menuItem(page, 'Type')); await sleep(1200);
+    });
+    await step('new-folder', async () => { await press(page, page.locator("button[title='New folder']")); await sleep(600); await page.keyboard.type('Takes', { delay: 120 }); await page.keyboard.press('Enter'); await sleep(1000); });
+    await step('rename', async () => {
+      await rightClick(page, itemText(page, 'Fashion shoot.mp4'));
+      await pressMenuItem(page, menuItem(page, 'Rename')); await sleep(600);
+      await page.keyboard.press('Control+a'); await page.keyboard.type('Fashion shoot A', { delay: 70 }); await page.keyboard.press('Enter'); await sleep(900);
+    });
+    await step('move', async () => {
+      await rightClick(page, itemText(page, 'Fashion shoot A'));
+      await point(page, menuItem(page, 'Move to folder'), { pause: 700 });
+      const takes = page.locator('.mp__ctx-item', { hasText: /^Takes$/ }); await point(page, takes, { pause: 700 }); await takes.click(); await sleep(1500);
+    });
+    await step('open-folder', async () => {
+      const folder = page.locator('.mp__folder-tile', { hasText: 'Takes' });
+      await point(page, folder, { pause: 500 }); const fb = await folder.first().boundingBox(); await page.mouse.dblclick(fb.x + fb.width / 2, fb.y + fb.height / 2); await sleep(2000);
+      await press(page, H(page, 'edit media go up')); await sleep(1200);
+    });
+    await step('transcribe-menu', async () => {
+      await rightClick(page, itemText(page, 'take 2'));
+      await point(page, menuItem(page, 'On your device (Whisper)'), { pause: 1500 });
+      await page.keyboard.press('Escape'); await page.mouse.click(120, 700); await sleep(500);
+    });
+    await step('list-view', async () => { await press(page, page.locator("button[title='List view']")); await sleep(1500); await press(page, page.locator("button[title='Grid view']")); await sleep(600); });
+  } },
+
+  { id: 'edit-sync-audio', title: 'Edit: Sync audio and batch sync', prep: async (page) => { await editTab(page); await addAudio(page); }, body: async ({ page, step }) => {
+    await step('open-menu', async () => { await rightClick(page, clipOn(page, 1)); await point(page, menuItem(page, 'Sync Audio...'), { pause: 900 }); });
+    await step('open-sync', async () => { await pressMenuItem(page, menuItem(page, 'Sync Audio...')); await sleep(1200); });
+    await step('pick-audio', async () => { await selectBy(page, H(page, 'edit sync audio pick'), 'Fashion shoot take 2.mp3'); await page.getByText('WAVEFORM').first().waitFor({ timeout: 20000 }); await sleep(600); });
+    await step('result', async () => { await point(page, page.locator('.sync-dialog__result'), { pause: 1500 }); });
+    await step('nudge', async () => {
+      await press(page, H(page, 'edit sync nudge').nth(3)); await press(page, H(page, 'edit sync nudge').nth(3)); await sleep(500);
+      await press(page, H(page, 'edit sync nudge').nth(1)); await sleep(700);
+      await press(page, H(page, 'edit sync nudge reset')); await sleep(600);
+    });
+    await step('scratch', async () => { await press(page, H(page, 'edit sync scratch keep')); await sleep(900); await press(page, H(page, 'edit sync scratch replace')); await sleep(600); });
+    await step('apply', async () => { await press(page, H(page, 'edit sync apply')); await sleep(2500); });
+  } },
+
+  { id: 'edit-batch-sync', title: 'Edit: batch sync (Create Timeline with Synced Audio)', prep: async (page) => { await editTab(page); await addAudio(page); }, body: async ({ page, step }) => {
+    await step('select-both', async () => {
+      await press(page, itemText(page, 'Fashion shoot.mp4')); await sleep(500);
+      await ctrlClick(page, itemText(page, 'take 2')); await sleep(600);
+    });
+    await step('batch-menu', async () => { await rightClick(page, itemText(page, 'take 2')); await point(page, menuItem(page, 'Create Timeline with Synced Audio'), { pause: 1200 }); await menuItem(page, 'Create Timeline with Synced Audio').first().click(); await sleep(3500); });
+    await step('batch-dialog', async () => { await point(page, H(page, 'edit batch sync audio pick').first(), { pause: 1500 }); await typeIn(page, H(page, 'edit batch sync name'), 'Take 2 synced', { delay: 60 }); });
+    await step('batch-create', async () => { await press(page, H(page, 'edit batch sync create')); await sleep(3000); });
+  } },
+
+  { id: 'edit-mask-tool', title: 'Edit: Mask tool (describe, settings; Preview not pressed)', prep: async (page) => { await editTab(page); }, body: async ({ page, step }) => {
+    await step('pick-tool', async () => { await press(page, page.locator("button[title='Mask Tool (X)']")); await sleep(900); });
+    await step('open-clip', async () => { const b = await clipOn(page, 1).boundingBox(); await page.mouse.move(b.x + 400, b.y + 30, { steps: 24 }); await sleep(400); await page.mouse.dblclick(b.x + 400, b.y + 30); await sleep(3000); });
+    await step('backend', async () => { await point(page, page.locator("button[title='On-device SAM (runs in your browser)']"), { pause: 1500 }); await point(page, page.locator("button[title='Local SAM 3 (on-device frame preview + clip tracking)']"), { pause: 1000 }); });
+    await step('describe', async () => { await typeIn(page, H(page, 'edit mask text prompt'), 'the red dress', { delay: 70 }); });
+    await step('modes', async () => { await press(page, page.locator("button[title='Click to select']")); await sleep(1000); await press(page, page.locator("button[title='Box selection']")); await sleep(1000); await press(page, page.locator("button[title='Text prompt']")); await sleep(600); });
+    await step('settings', async () => {
+      await press(page, page.locator("button[title='Mask cutoff and edge settings']")); await sleep(900);
+      await slideEdit(page, H(page, 'edit mask cutoff'), 0.6); await sleep(500);
+      await slideEdit(page, H(page, 'edit mask edge blur'), 0.3); await sleep(500);
+      await slideEdit(page, H(page, 'edit mask edge feather'), 0.4); await sleep(800);
+    });
+    await step('src-mask', async () => { await point(page, H(page, 'edit mask view source'), { pause: 700 }); await point(page, H(page, 'edit mask view mask'), { pause: 1500 }); });
+    await step('preview', async () => { await point(page, page.locator('button', { hasText: /^Preview$/ }), { pause: 2500 }); });
+  } },
+
+  { id: 'edit-clip-properties', title: 'Edit: clip properties (speed, opacity, fade, volume, transform, crop)', prep: async (page) => {
+    await editTab(page); await addAudio(page);
+    // the second take of the sound goes on A2 as a clip of its own, so it has a Volume control (the video's own sound is linked to the picture)
+    await itemText(page, 'take 2').first().dragTo(trackRow(page, 3).locator('.track-row__clips').first(), { targetPosition: { x: 5, y: 10 }, timeout: 20000 }); await sleep(2500);
+    await rulerAt(page, 600); // playhead inside the clip, so the fade does not leave the viewer black
+  }, body: async ({ page, step }) => {
+    await step('select-clip', async () => { await press(page, clipOn(page, 1)); await sleep(500); await openInspector(page); });
+    await step('speed', async () => { await slideEdit(page, H(page, 'edit clip speed rate'), 0.22); await sleep(800); });
+    await step('opacity', async () => { await slideEdit(page, H(page, 'edit clip opacity level'), 0.8); await sleep(800); });
+    await step('fade', async () => { await slideEdit(page, H(page, 'edit clip fade').nth(0), 0.25); await slideEdit(page, H(page, 'edit clip fade').nth(1), 0.25); await sleep(600); });
+    await step('transform', async () => { await slideEdit(page, H(page, 'edit transform slider').nth(0), 0.62); await slideEdit(page, H(page, 'edit transform slider').nth(2), 0.4); await sleep(800); });
+    await step('fill', async () => { await pressC(page, page.locator('[data-testid="transform-fill"]')); await sleep(1200); });
+    await step('fit', async () => { await selectBy(page, H(page, 'edit transform fit'), 'Cover (fill frame)'); await sleep(800); });
+    await step('crop', async () => { await slideEdit(page, H(page, 'edit transform crop').nth(0), 0.25); await slideEdit(page, H(page, 'edit transform crop').nth(1), 0.25); await sleep(800); });
+    await step('keyframe', async () => { await pressC(page, page.locator('[data-testid="transform-key"]')); await sleep(1000); await pressC(page, H(page, 'edit transform clear keys')); await sleep(1000); });
+    await step('volume', async () => { await press(page, clipOn(page, 3)); await sleep(1200); await slideEdit(page, H(page, 'edit clip volume level'), 0.4); await sleep(800); });
+  } },
+
+  { id: 'edit-transitions-zoom', title: 'Edit: transitions, zoom and Follow subject', prep: async (page) => {
+    await editTab(page); await cutOutMiddle(page);
+    await clipOn(page, 1, 0).click(); await sleep(500); await openInspector(page);
+  }, body: async ({ page, step }) => {
+    const idxSelect = async (loc, i) => { await point(page, loc, { pause: 500 }); await loc.filter({ visible: true }).first().selectOption({ index: i }); await page.mouse.move(1500, 800, { steps: 12 }); await sleep(400); };
+    await step('select-clip', async () => { await press(page, clipOn(page, 1, 0)); await sleep(600); await scrollInspector(page, 'end'); await sleep(600); await point(page, page.locator('[data-testid="clip-transition"]'), { pause: 900 }); });
+    await step('pick-transition', async () => { await press(page, page.locator('[data-testid="clip-transition"]').getByText('Dip to Black', { exact: true })); await sleep(900); });
+    await step('length', async () => { await slideEdit(page, H(page, 'edit transition length'), 0.75); await sleep(800); });
+    await step('add-transition', async () => { await press(page, H(page, 'edit transition add')); await sleep(1500); });
+    await step('zoom-shape', async () => { await scrollInspector(page, 'end'); await sleep(500); await idxSelect(page.locator('select[aria-label="Zoom shape"]'), 1); await sleep(800); });
+    await step('zoom-amount', async () => { await slideEdit(page, H(page, 'edit zoom amount'), 0.2); await sleep(800); });
+    await step('zoom-focus', async () => { await slideEdit(page, H(page, 'edit zoom focus').nth(0), 0.7); await slideEdit(page, H(page, 'edit zoom focus').nth(1), 0.3); await sleep(800); });
+    await step('follow-open', async () => { await press(page, page.getByRole('button', { name: 'Follow subject…' })); await sleep(2500); });
+    await step('follow-box', async () => {
+      const r = await page.locator('.cc-tracking-body main').boundingBox();
+      const x0 = r.x + r.width * 0.42, y0 = r.y + r.height * 0.12, x1 = r.x + r.width * 0.68, y1 = r.y + r.height * 0.62;
+      await page.mouse.move(x0, y0, { steps: 20 }); await sleep(400); await page.mouse.down(); await page.mouse.move(x1, y1, { steps: 30 }); await page.mouse.up(); await sleep(1000);
+      await slideTo(page, H(page, 'edit follow zoom amount'), 0.4); await sleep(800);
+    });
+    await step('follow-close', async () => { await press(page, page.locator('.cc-tracking-header button')); await sleep(1500); });
+  } },
+
+  { id: 'edit-captions', title: 'Edit: captions (import .srt, look, font, export)', prep: async (page) => {
+    await editTab(page); await clipOn(page, 1).click(); await sleep(500); await openInspector(page);
+    await page.addStyleTag({ content: '[aria-label="Ask SmartVideo"]{visibility:hidden!important}' }); // the floating help bubble sits over the Captions controls at the bottom of the inspector
+  }, body: async ({ page, step }) => {
+    page.removeAllListeners('dialog'); page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('Bold serif') : d.dismiss()).catch(() => {})); // "Name this caption look" is a browser prompt
+    await step('open-captions', async () => { await scrollInspector(page, 'end'); await sleep(400); const hb = await page.getByText(/^Captions$/i).filter({ visible: true }).last().boundingBox({ timeout: 5000 }); await page.mouse.move(hb.x + 6, hb.y + hb.height / 2, { steps: 24 }); await sleep(500); await page.mouse.click(hb.x + 6, hb.y + hb.height / 2); await sleep(1200); await scrollInspector(page, 'end'); await sleep(600); }); /* the header sits next to the Ask SmartVideo bubble: click its left end */
+    await step('import-srt', async () => {
+      const chooser = page.waitForEvent('filechooser', { timeout: 8000 }); chooser.catch(() => {});
+      await pressC(page, page.getByRole('button', { name: 'Import .srt' }));
+      await (await chooser).setFiles(SRT); await sleep(2000);
+    });
+    await step('cues', async () => { await pointC(page, page.locator('[data-testid="caption-cue-editor"]'), { pause: 2500 }); });
+    await step('style', async () => { const sel = page.locator('select[aria-label="Caption style"]'); await pointC(page, sel, { pause: 500 }); await sel.selectOption({ index: 3 }); await page.mouse.move(1500, 800, { steps: 12 }); await sleep(900); });
+    await step('translation', async () => { await pointC(page, H(page, 'edit caption add translation'), { pause: 2500 }); });
+    await step('save-look', async () => { await pressC(page, H(page, 'edit caption save look').first()); await sleep(1500); await pointC(page, page.locator('[data-testid="caption-preset"]'), { pause: 1200 }); });
+    await step('import-font', async () => {
+      const chooser = page.waitForEvent('filechooser', { timeout: 8000 }); chooser.catch(() => {});
+      await pressC(page, page.getByRole('button', { name: 'Import font…' }));
+      await (await chooser).setFiles(FONT); await sleep(2000);
+      const sel = page.locator('[data-testid="caption-font"]'); await pointC(page, sel, { pause: 500 });
+      await sel.selectOption({ label: 'DejaVu Serif (imported)' }).catch(async () => { await sel.selectOption({ index: 1 }); }); await page.mouse.move(1500, 800, { steps: 12 }); await sleep(800);
+    });
+    await step('export', async () => {
+      for (const t of ['caption-export-srt', 'caption-export-vtt']) { await pressC(page, page.locator(`[data-testid="${t}"]`)); await sleep(900); }
+      await pressC(page, H(page, 'edit caption export txt')); await sleep(1200);
+    });
+  } },
+
+  { id: 'edit-multicam', title: 'Edit: multicam (cut to this camera, group, ungroup)', prep: async (page) => {
+    await editTab(page); await secondCamera(page);
+    await clipOn(page, 0).click().catch(() => {}); await sleep(500); await openInspector(page);
+  }, body: async ({ page, step }) => {
+    await step('two-cameras', async () => { await point(page, clipOn(page, 0), { pause: 800 }); await point(page, clipOn(page, 1), { pause: 1200 }); });
+    await step('select', async () => { await press(page, clipOn(page, 0)); await sleep(600); await scrollInspector(page, 'end'); await sleep(500); await point(page, page.locator('[data-testid="clip-multicam"]'), { pause: 900 }); });
+    await step('length', async () => { await slideEdit(page, H(page, 'edit multicam length'), 0.3); await sleep(800); });
+    await step('group', async () => { await scrollInspector(page, 'end'); await press(page, page.locator('[data-testid="create-multicam-group"]')); await sleep(2500); });
+    await step('group-panel', async () => { await press(page, clipOn(page, 0)); await sleep(1000); await scrollInspector(page, 'end'); await sleep(700); await point(page, H(page, 'edit multicam ungroup').first(), { pause: 1200 }); const cams = page.locator('.clip-properties-panel button').filter({ hasText: /^Fashion shoot\.mp4$/ }); await press(page, cams.nth(1)); await sleep(1500); });
+    await step('ungroup', async () => { await press(page, clipOn(page, 1)); await sleep(900); await scrollInspector(page, 'end'); await sleep(600); await press(page, H(page, 'edit multicam ungroup').first()); await sleep(2000); });
+  } },
+
+  { id: 'edit-packs-health', title: 'Edit: plugin packs, media health and local AI models', prep: async (page) => { await editTab(page); }, body: async ({ page, step }) => {
+    await step('open-library', async () => { await point(page, clipOn(page, 1), { pause: 600 }); await press(page, clipOn(page, 1)); await sleep(600); await openInspector(page); await pressC(page, page.getByRole('button', { name: /Browse library/ })); await sleep(2500); });
+    await step('extensions', async () => { await press(page, page.getByRole('tab', { name: /^Extensions/ })); await sleep(1500); });
+    await step('install-fields', async () => {
+      await point(page, H(page, 'edit pack file').last(), { pause: 900 });
+      await typeIn(page, H(page, 'edit pack url'), 'https://example.com/my-pack.json', { delay: 45 });
+      await point(page, H(page, 'edit pack install url'), { pause: 1800 });
+    });
+    await step('close-library', async () => { await page.keyboard.press('Escape'); await sleep(800); if (await H(page, 'edit pack url').first().isVisible().catch(() => false)) await press(page, page.getByRole('button', { name: /^(Close|×)$/ })); await sleep(800); });
+    await step('media-health', async () => { await press(page, page.getByText('Media tools', { exact: true })); await sleep(800); await press(page, page.locator('button', { hasText: /^Media health$/ })); await sleep(1800); });
+    await step('check-media', async () => { await press(page, H(page, 'edit health check')); await sleep(2500); await point(page, H(page, 'edit health relink all'), { pause: 1500 }); });
+    await step('local-ai', async () => { await press(page, page.locator('button', { hasText: /^Local AI$/ })); await sleep(2000); await point(page, page.getByRole('button', { name: /^Download/ }).first(), { pause: 2500 }); });
+  } },
+
+  { id: 'edit-track-controls', title: 'Edit: track controls, track height and zoom, In/Out and Loop', prep: async (page) => { await editTab(page); }, body: async ({ page, step }) => {
+    const label = () => trackRow(page, 0).locator('.track-row__label');
+    await step('rename-track', async () => { await rightClick(page, label()); await pressMenuItem(page, menuItem(page, 'Rename Track')); await sleep(600); await page.keyboard.press('Control+a'); await page.keyboard.type('B-roll', { delay: 90 }); await page.keyboard.press('Enter'); await sleep(900); });
+    await step('track-colour', async () => { await rightClick(page, label()); await point(page, menuItem(page, 'Track Color'), { pause: 900 }); await press(page, H(page, 'edit track color swatch').nth(3)); await sleep(1200); await page.keyboard.press('Escape'); await page.mouse.click(1100, 640); await sleep(500); });
+    await step('track-height', async () => { await slideEdit(page, H(page, 'edit timeline track height'), 0.85); await sleep(1000); });
+    await step('timeline-zoom', async () => { await slideEdit(page, H(page, 'edit timeline zoom'), 0.9); await sleep(1000); });
+    await step('set-in', async () => { await rulerAt(page, 640); await press(page, page.locator('button', { hasText: /^In$/ })); await sleep(700); });
+    await step('set-out', async () => { await rulerAt(page, 1100); await press(page, page.locator('button', { hasText: /^Out$/ })); await sleep(900); });
+    await step('loop', async () => { await press(page, H(page, 'edit range loop')); await sleep(900); await press(page, H(page, 'edit range clear')); await sleep(900); });
+    await step('delete-empty', async () => { await rightClick(page, label()); await press(page, menuItem(page, 'Delete Empty Tracks')); await sleep(1500); });
+  } },
+
+  { id: 'edit-overlay-settings', title: 'Edit: overlay settings (start, end, position, extend, delete)', prep: async (page) => { await editTab(page); }, body: async ({ page, step }) => {
+    await step('open-library', async () => { await press(page, page.locator('button', { hasText: /^Library$/ })); await sleep(2500); await press(page, page.locator('button', { hasText: /^Headlines/ }).first()); await sleep(1500); });
+    await step('add-overlay', async () => { await point(page, page.locator('button[aria-label*="Add"], button[title*="Add"]').nth(0), { pause: 500 }); const b = await page.locator('button:has-text("+")').filter({ visible: true }).first().boundingBox(); if (!b) throw new Error('no visible + button to add the overlay'); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await sleep(3500); });
+    await step('start-end', async () => { await typeIn(page, H(page, 'edit overlay start'), '1', { delay: 90 }); await page.keyboard.press('Tab'); await typeIn(page, H(page, 'edit overlay end'), '5', { delay: 90 }); await page.keyboard.press('Tab'); await sleep(900); });
+    await step('position', async () => { await point(page, page.locator('.overlay-settings-panel, [data-testid="overlay-settings"]').first().or(H(page, 'edit overlay reset position')), { pause: 600 }); await press(page, H(page, 'edit overlay reset position')); await sleep(900); });
+    await step('extend', async () => { await press(page, H(page, 'edit overlay extend end')); await sleep(1500); });
+    await step('delete', async () => { await press(page, H(page, 'edit overlay delete')); await sleep(1800); });
+  } },
+  { id: 'spaces-sidebar-workflows', title: 'Spaces: spaces list, models panel, workflows', prep: async (page) => { await page.locator('button.top-nav__tab').filter({ hasText: /^\s*Spaces\s*$/i }).click(); await sleep(5500); }, body: async ({ page, step }) => {
+    const tool = (n) => H(page, 'spaces sidebar tool').nth(n);
+    await step('new-space', async () => { await press(page, H(page, 'spaces new space')); await sleep(1500); });
+    await step('rename', async () => { const t = H(page, 'spaces space tab').last(); await point(page, t, { pause: 500 }); await t.dblclick(); await sleep(600); await page.keyboard.press('Control+a'); await page.keyboard.type('Product shots', { delay: 80 }); await page.keyboard.press('Enter'); await sleep(1200); });
+    await step('models', async () => { await press(page, tool(1)); await sleep(1500); });
+    await step('search', async () => { await typeIn(page, H(page, 'spaces panel search models'), 'flux 2 dev', { delay: 90 }); await page.mouse.move(1000, 600, { steps: 14 }); await sleep(1500); });
+    await step('add-node', async () => { await press(page, H(page, 'spaces panel model card').first()); await sleep(2500); });
+    await step('workflows', async () => { await press(page, tool(0)); await sleep(1500); });
+    await step('save-workflow', async () => { await press(page, H(page, 'spaces workflow save')); await sleep(1200); await page.keyboard.press('Control+a'); await page.keyboard.type('Flux still', { delay: 90 }); await page.keyboard.press('Enter'); await sleep(1500); });
+    await step('load-workflow', async () => { await rightClick(page, page.getByText('Flux still', { exact: true }).first()); await press(page, H(page, 'spaces workflow load').first()); await sleep(3000); });
+    await step('close-panel', async () => { await press(page, H(page, 'spaces close side panel')); await sleep(1200); });
+  } },
 ];
 
 // ------------------------------------------------------------------------------------------------ runner
@@ -512,7 +782,7 @@ for (const [index, chapter] of CHAPTERS.entries()) {
   if (chapter.capTop) await ctx.addInitScript(() => { const s = document.createElement('style'); s.textContent = '#__cap{bottom:auto!important;top:6px!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
   // Director chapters: abort (and say so) any request to a function or to an LLM / generation host. None is expected; this is the safety net.
   if (chapter.id.startsWith('director-')) await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: SITE }); // Copy Claude prompt only fills the clipboard
-  if (chapter.id.startsWith('director-')) await ctx.route(/\/functions\/v1\/|api\.openai\.com|api\.anthropic\.com|fal\.(run|ai)|muapi|runpod|higgsfield|elevenlabs|replicate\.com|generativelanguage\.googleapis/i, (route) => { console.log(`    BLOCKED ${route.request().method()} ${new URL(route.request().url()).host}${new URL(route.request().url()).pathname.slice(0, 60)}`); return route.abort(); });
+  if (/^(director|edit|sets|spaces|assistant)-/.test(chapter.id)) await ctx.route(/\/functions\/v1\/|api\.openai\.com|api\.anthropic\.com|fal\.(run|ai)|muapi|runpod|higgsfield|elevenlabs|replicate\.com|generativelanguage\.googleapis/i, (route) => { const u = new URL(route.request().url()); if (u.host === new URL(SITE).host && route.request().method() === 'GET' && /^\/assets\//.test(u.pathname)) return route.continue(); /* the app's own script chunks (some have "muapi" in their file name) are not provider calls */ console.log(`    BLOCKED ${route.request().method()} ${u.host}${u.pathname.slice(0, 60)}`); return route.abort(); });
   const page = await ctx.newPage();
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
   if (process.env.LOG_NET) page.on('request', (r) => { if (r.method() !== 'GET' && r.method() !== 'OPTIONS') console.log(`    net ${r.method()} ${new URL(r.url()).host}${new URL(r.url()).pathname.slice(0, 60)}`); });

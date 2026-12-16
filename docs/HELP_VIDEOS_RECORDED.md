@@ -57,3 +57,25 @@ These 10 clips were recorded on smartvid.app as the QA account, SILENT (no audio
 - director-llm-picker (partial): picker open; only OpenAI is greyed out.
 
 Not recorded (cards stay text-only, they need a generation): Director's notes, Generate, Set as frame, Storyboard viewer.
+
+# Batch 5: silent clips (Edit tab, Spaces)
+
+These 12 clips were recorded on smartvid.app as the QA account, SILENT (no audio track), 1280x720 H.264, captions held about 60 ms per character and at least 2.5 s, by the same recorder (`tests/e2e/help-videos/record2.mjs`, `OUT_NAME=out5`). Nothing was generated or sent to a provider or third party, and nothing was downloaded except local caption exports (the captions chapter presses the .srt and .vtt export buttons, which save files in the browser): Preview, Auto and a click on the frame in the mask tool, Add translation, Follow subject's Start tracking, Download for local AI models, Install from file or URL, Run Model and render are only pointed at or not pressed. A guard blocks (and prints `BLOCKED` for) any `/functions/v1/` or LLM/generation request in `edit-`, `spaces-`, `sets-` and `assistant-` chapters; none was blocked. Edit clips use a small mp3 (cut from the demo video) added through the Add video button, which is deleted again by `cleanup2.mjs`, a three-cue .srt and a DejaVu font file; everything else is the browser-local "Help Clips Demo" project. The captions clip is 76 s because it walks the whole Captions section, and several others run 40-55 s.
+
+- edit-media-pool (partial): search, sort by Name and Type, new folder, rename, Move to folder, open a folder and go up, right-click menu with the on-device Transcribe option (only pointed at). View Transcription is not shown (the demo transcripts have no text).
+- edit-sync-audio: right-click, Sync Audio, pick the audio, waveform match, nudge and reset, Replace or Keep (muted), Apply.
+- edit-batch-sync: select a video and an audio file, Create Timeline with Synced Audio, name, create.
+- edit-mask-tool (partial): backend choice, text prompt typed, Add and Remove, cutoff, edge blur and edge feather, Src and Mask views. The object list, Accept and a real mask are text-only because they need a model run.
+- edit-clip-properties: speed, opacity, fade, position/scale/rotation, fit, background fill, crop, keyframe and Clear keys, volume.
+- edit-transitions-zoom (partial): transition picked, length, added; zoom shape, amount, focus; Follow subject window opened and a box drawn, then closed. Start tracking is not shown: on production it fails with a canvas "tainted by cross-origin data" error (see below).
+- edit-captions (partial): import .srt, cues, style, translation (not pressed), save look, import font, export .srt/.vtt/.txt.
+- edit-multicam (partial): second camera, select, length, group, switch camera, ungroup (keep cut). Cut to this camera is not in the clip (after a cut the cameras no longer overlap, so group would not be offered).
+- edit-packs-health (partial): Effects library > Extensions (file and URL fields, nothing installed), Media tools > Media health (Check media, Relink missing), Local AI model list (Download not pressed, delete is text-only).
+- edit-track-controls: rename and colour a track, track height, timeline zoom, In and Out, Loop, Clear, Delete Empty Tracks.
+- edit-overlay-settings: Library > Headlines, add an overlay, start and end, reset position, extend to end of video, delete.
+- spaces-sidebar-workflows (partial): new space, rename (double-click), Models panel and search, click a model to place a node (not run), save as workflow, right-click Load into New Space, close panel. Find nodes and the Studio and Sets views are not shown.
+
+Not recorded (cards stay text-only): the rest of Spaces (Studio composer, references and frames, clip viewer, clip grid, Canvas Run Model, Segment and Track, Voice node, Storyboarder and Shot board, Music prompt and Composition plan: all need a generation; the Spaces "Settings window" with the Provider switch is not reachable in the live app, the settings button opens the app settings page already shown by settings-api-keys), all four Sets items (Import scan needs a scan file and the app provides no sample), and the Assistant Voice Director (opening it starts a provider voice session).
+
+Possible app bug seen while recording: Follow subject > Start tracking on a clip uploaded to storage fails with "Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The canvas has been tainted by cross-origin data."
+

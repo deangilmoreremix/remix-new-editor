@@ -388,4 +388,12 @@ export const ENTRIES: Record<string, HelpEntry> = {
 
 export const CLIPS: Record<string, string> = {
   'assistant message box': 'frame-chat-and-assistant',
+  'spaces new space': 'spaces-sidebar-workflows',
+  'spaces space tab': 'spaces-sidebar-workflows',
+  'spaces sidebar tool': 'spaces-sidebar-workflows',
+  'spaces panel search models': 'spaces-sidebar-workflows',
+  'spaces panel model card': 'spaces-sidebar-workflows',
+  'spaces workflow save': 'spaces-sidebar-workflows',
+  'spaces workflow load': 'spaces-sidebar-workflows',
+  'spaces close side panel': 'spaces-sidebar-workflows',
 };
