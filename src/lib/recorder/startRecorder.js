@@ -11,11 +11,12 @@ export const MEDIA_RECORDER_OPTIONS = {
 };
 export const SAVE_EVERY_MS = 10_000;
 
-export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage }) {
+export async function startMediaRecorder({ prefix, timestamp, stream, audioOnly = false, Recorder = globalThis.MediaRecorder, storage, recorderOptions = {} }) {
   const mimeType = findGoodSupportedCodec(stream.getAudioTracks().length > 0, { audioOnly, Recorder });
   const extension = audioOnly ? 'webm' : getExtension(mimeType);
   const filename = `${prefix}${timestamp}.${extension}`;
-  const options = audioOnly ? { audioBitsPerSecond: MEDIA_RECORDER_OPTIONS.audioBitsPerSecond, mimeType } : { ...MEDIA_RECORDER_OPTIONS, mimeType };
+  // recorderOptions lets a caller with a size budget (e.g. a visitor's video reply) lower the bitrates.
+  const options = audioOnly ? { audioBitsPerSecond: MEDIA_RECORDER_OPTIONS.audioBitsPerSecond, mimeType, ...recorderOptions } : { ...MEDIA_RECORDER_OPTIONS, mimeType, ...recorderOptions };
   const recorder = new Recorder(stream, options);
   const writer = await createFileStorage(filename, mimeType, { storage });
 
