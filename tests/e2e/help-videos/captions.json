@@ -1,0 +1,104 @@
+{
+  "elements-new-element": {
+    "open-elements": "Elements is your library of characters, locations, props and vehicles",
+    "new-element": "Press New Element to open the element window",
+    "name": "Give it a name the crew and script will recognise",
+    "type": "Choose what it is: a character, location, prop or vehicle",
+    "description": "Describe it in the casting brief: age, look, build and defining features",
+    "upload-images": "Add reference images from your computer. One picture or a full set",
+    "create": "Press Create. The new element is saved in your library and shows as a card"
+  },
+  "elements-folders": {
+    "folder-bar": "Folders keep a big library tidy. Every project also gets a folder of its own",
+    "new-folder": "Press New folder to add one",
+    "rename-folder": "Double-click a folder to rename it, then press Enter",
+    "open-menu": "Right-click an element to open its menu",
+    "move-to-folder": "Choose a folder under Move to folder",
+    "open-folder": "Open the folder to see what is inside. The counts update"
+  },
+  "elements-llm-write": {
+    "new-element": "Start a new element and give it a name",
+    "open-assistant": "Press Open assistant under Write with an LLM",
+    "describe-idea": "Describe the idea in your own words, as you would to a colleague",
+    "point-at-send": "Send asks the chosen LLM for a description. We stop here: it replies, then Use this description fills the brief"
+  },
+  "elements-casting-setup": {
+    "new-element": "Name the character and write a short casting brief",
+    "generate-tab": "Under Reference images, choose Generate instead of Upload",
+    "character-steps": "A character takes three steps: Cast actor, Choose wardrobe, then Build sheet",
+    "model": "Pick the image provider and model that will draw the options",
+    "option-count": "Choose how many options to cast at once: 1, 3 or 5",
+    "point-at-generate": "Generate creates the actors and uses credits, so we stop here. Next you pick one and build wardrobe looks"
+  },
+  "elements-continuity-looks": {
+    "open-element": "Open an element from the library",
+    "open-studio": "Press Continuity looks to open the element studio",
+    "open-looks": "Step 3 is Continuity looks: the same identity in different story states",
+    "add-look": "Press Add scripted look and choose a kind, such as Wardrobe",
+    "name-and-story": "Name the look and write what changes in the story",
+    "create-look": "Create look moves on to building its reference images",
+    "references-stop": "Generate would draw the look and uses credits, so we stop here",
+    "make-default": "Back on step 3, press Make default to use this look whenever the element is used"
+  },
+  "elements-voice": {
+    "open-studio": "Open an element and its studio. Every character can have a voice",
+    "voice-direction": "Write a voice direction: tone, pace, accent and manner",
+    "choose-voice": "Open Create or choose a voice. It uses ElevenLabs",
+    "sample-line": "Write a sample line you want to hear in this voice",
+    "language": "Pick the language for voice design",
+    "point-at-design": "Design voices makes previews from your description. It needs ElevenLabs connected and uses credits, so we stop here"
+  },
+  "elements-web-kinds": {
+    "open-elements": "Besides pictures, Elements holds web forms for your video",
+    "pick-kind": "Pick List Builder, the email form shown before the video plays",
+    "colour": "Choose an accent colour for the designs",
+    "browse-designs": "Browse ready-made layouts and animations",
+    "add-design": "Press a design to add it to your video as an overlay"
+  },
+  "export-format-fit-bitrate": {
+    "open-export": "Export: set how the finished file is made before you render",
+    "output-format": "Output format: MP4, MOV, MKV or WebM video, or audio only",
+    "picture-fit": "Picture fit: Contain keeps the whole picture, Cover fills the frame",
+    "bitrate-presets": "Video bitrate: Compact for small files, High for larger, sharper ones",
+    "custom-bitrate": "Choose Custom to type your own. The size in Mbps is shown next to it",
+    "point-at-render": "Render makes the file. It takes a while, so we do not press it here"
+  },
+  "export-fcpxml": {
+    "open-export": "Export FCPXML saves your timeline as a project file for other editors",
+    "press-export": "Press the button. A .fcpxml file downloads at once, with no render",
+    "other-editors": "Open it in Final Cut Pro, Premiere or DaVinci Resolve, then relink the media"
+  },
+  "settings-api-keys": {
+    "open-settings": "Press the gear to open settings. App Settings holds your keys",
+    "muapi-key": "Paste your MuAPI key here. It powers video, music and effects",
+    "reveal-key": "The eye button shows or hides a key you have pasted",
+    "openai-key": "Paste your OpenAI key here. It powers chat, the Director and images",
+    "preferences": "Below the keys are your preferences, such as transcription and animation",
+    "project-settings": "Project Settings is the second tab: resolution, frame rate and aspect ratio",
+    "back-to-app-settings": "Keys stay in this browser. Switch between the two tabs any time"
+  },
+  "settings-project-defaults": {
+    "open-project-settings": "Settings, then Project Settings: the defaults for new timelines",
+    "resolution": "Resolution: pick a preset such as HD, or type your own width and height",
+    "frame-rate": "Frame rate: 24, 30 or 60 frames per second",
+    "aspect-ratio": "Aspect ratio: 16:9, 4:3, 21:9, 1:1 or 9:16 for vertical video",
+    "put-it-back": "Changed your mind? Press the old values again"
+  },
+  "workspace-menu-recovery": {
+    "recovery-banner": "If the editor closes before saving, this banner offers your unsaved edits when you come back",
+    "recover": "Recover applies them to the saved project. Discard throws them away",
+    "page-menu": "On a narrow window the tabs fold into the page menu",
+    "pick-llm": "It lists every page with a short line about it. Choose LLM",
+    "page-menu-again": "On the LLM page the menu gains a Skill builder entry",
+    "skill-builder": "Skill builder opens the window where you create and edit skills for the assistant"
+  },
+  "home-published-import-export": {
+    "project-grid": "The project manager lists your saved projects as cards",
+    "select-project": "Click a project to select it",
+    "export-project": "Export saves the selected project as a file you can keep or share",
+    "import-button": "Import brings a project file back in. We only point at it here",
+    "published-and-analytics": "Published & analytics shows how your published videos are doing",
+    "scroll-stats": "Totals for plays, leads and alerts sit above your projects",
+    "back-to-projects": "All projects takes you back to the grid"
+  }
+}

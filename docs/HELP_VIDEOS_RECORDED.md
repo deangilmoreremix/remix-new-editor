@@ -16,3 +16,16 @@ These 12 clips were recorded on smartvid.app as the QA account with sample data 
 - alert-preferences (partial): alert and push per type, quiet hours, thresholds, digest, Save. Push stays off in a headless browser, so the test notification is only explained.
 
 Still without a clip, so those help cards link to the closest older clip or to none: custom domain, MailerLite connect and send, merge repeat sign-ups, Send test notification, and the other areas below.
+
+# Batch 2: silent clips (elements, export, settings, workspace, home)
+
+These 13 clips were recorded on smartvid.app as the QA account, SILENT (no voice-over, no audio track), each step with an on-screen caption held about 60 ms per character and at least 2.5 s (`tests/e2e/help-videos/hold.mjs`). Recorder: `tests/e2e/help-videos/record2.mjs` (set up by `setup2.mjs`, undone by `cleanup2.mjs`); captions: `tests/e2e/help-videos/captions.json`; publish with `SILENT=1 TIMELINE_DEMO_DIR=<dir>/out2 node scripts/timeline-demo/publish-clips.mjs`. Clips are 20 to 40 s because of the caption hold times. The project is browser-local, so a demo project was made in the recorder's own browser and the only things left in the account's storage were uploads, which cleanup2 removed.
+
+- elements-new-element, elements-folders, elements-web-kinds: complete.
+- elements-llm-write (partial): stops before Send. elements-casting-setup (partial): stops before Generate. elements-continuity-looks (partial): scripted look created and made default; no references built. elements-voice (partial): direction, sample line, language; Design voices is disabled and is only pointed at.
+- export-format-fit-bitrate: format, picture fit, bitrate and a custom Mbps value; Render is not pressed. export-fcpxml: downloads the .fcpxml file.
+- settings-api-keys: empty key fields only. settings-project-defaults: values changed, then put back.
+- workspace-menu-recovery: a real Recover banner after a closed tab, the page menu on a narrow window, the Skill builder window.
+- home-published-import-export (partial): project grid and the Published & analytics view; Import and Export are greyed out there.
+
+Not recorded (card stays text-only): Check the finished export, because it needs a real render.
