@@ -39,7 +39,8 @@ export async function openVideoPages(latest = null, extra = {}) {
     // the next five wait in the editor's content tray
     // `extra` is what the calling studio knows beyond the video (for Outreach: the campaign's contacts); the video and tray stay the picker's own.
     openLandingPagePicker({ ...extra, video: main, items: await recentItems({ exclude: [main?.url], load: async () => history }) });
-  } catch {
+  } catch (err) {
+    console.warn('[Video Pages] opening with the video and history failed; opening without them:', err);
     const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
     openLandingPagePicker({ ...extra });
   }

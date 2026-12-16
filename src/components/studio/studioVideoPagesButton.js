@@ -49,7 +49,7 @@ export function createStudioVideoPagesButton({ studioId = '', getResult, getAsse
     try { url = (typeof getResult === 'function' ? getResult() : '') || ''; } catch { url = ''; }
     const { openVideoPages } = await import('../VideoPagesButton.js');
     let extra = {};
-    try { extra = (typeof getExtra === 'function' ? await getExtra() : {}) || {}; } catch { extra = {}; }
+    try { extra = (typeof getExtra === 'function' ? await getExtra() : {}) || {}; } catch (err) { console.warn('[Video Pages] the studio could not supply its contacts; opening without them:', err); extra = {}; }
     if (!url && sessionLatest) { openVideoPages(sessionLatest, extra); return; }
     // the studio's own output type first (a signed storage URL has no file extension), the extension only when it is unknown
     let assetType;
