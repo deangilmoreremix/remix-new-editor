@@ -64,7 +64,8 @@ test('I1: Smart Speech window -> project list -> exported MP4, each listens with
     // (b) Listen and check: asks first (a real browser confirm naming the size), then the real Whisper model hears the real audio
     const t0 = Date.now();
     await modal.locator('[data-act="listen"]').click();
-    await modal.locator('[data-listen-results]').waitFor({ timeout: 15 * 60000 });
+    await (expect.poll(async () => (await modal.locator('[data-listen-results]').count()) || ((await modal.locator('[data-listen-note]').innerText().catch(() => '')).startsWith('The check could not run') ? -1 : 0), { timeout: 10 * 60000, intervals: [2000], message: 'listen finishes with rows' }).not.toBe(0)).catch(async (e) => { note('window: listen note at failure', await modal.locator('[data-listen-note]').innerText().catch(() => '(none)')); throw e; });
+    expect(await modal.locator('[data-listen-results]').count(), 'listen produced rows, note: ' + await modal.locator('[data-listen-note]').innerText().catch(() => '')).toBeGreaterThan(0);
     note('window: first listen', { seconds: (Date.now() - t0) / 1000, dialogs: sink.dialogs });
     expect(sink.dialogs.some((m) => /80 MB/.test(m) && /downloaded once/.test(m) && /what is actually spoken/.test(m)), 'a confirmation that names the size and the purpose came first').toBe(true);
     const first = await rowsOf(modal.locator('[data-listen-results] li'));
@@ -87,7 +88,12 @@ test('I1: Smart Speech window -> project list -> exported MP4, each listens with
     // back to the real line, speak it again, add it to the mix
     await modal.locator('[data-k="text"]').fill(LINE);
     await modal.locator('[data-act="add"]').click();
-    await modal.waitFor({ state: 'detached', timeout: 120000 }).catch(() => {});
+    // the app's own timing guard may ask for a second Add ("was not found in the timed words ... Press Add again to add the line anyway")
+    await expect.poll(async () => (await modal.count()) === 0 || /Press Add again/.test(await modal.innerText().catch(() => '')), { timeout: 120000, intervals: [1000] }).toBe(true);
+    if (await modal.count()) { note('timing guard', 'pressed Add a second time, as the message says'); await modal.locator('[data-act="add"]').click(); }
+    const closed = await modal.waitFor({ state: 'detached', timeout: 120000 }).then(() => true, () => false);
+    if (!closed) { await page.screenshot({ path: path.join(dir, 'x-add-did-not-close.png') }); note('add did not close the window', (await modal.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 900)); }
+    expect(closed, 'Add to timeline closed the window').toBe(true);
     note('added to the mix');
     // (d) step 4: the project list names the voiceover as not listened to; its own button listens
     const r = await renderFromStep3(page, root, path.join(dir, 'i1.mp4'), note, OUT);

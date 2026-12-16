@@ -30,6 +30,8 @@ const PEOPLE = [['Sarah', 'Maple Dental'], ['Marcus', 'Blue Lake, Veterinary'], 
 
 async function open(browser, note, sink) {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
+  // a browser without the File System Access picker (Firefox, Safari): the ZIP takes the plain download path, which Playwright can save
+  await ctx.addInitScript(() => { try { delete window.showSaveFilePicker; } catch { /* keep */ } });
   await disableTours(ctx); await warmDevServer(ctx, APP);
   const net = watchNetwork(ctx);
   const page = await ctx.newPage();
@@ -56,6 +58,7 @@ async function until(panel, page, re, ms) {
   for (;;) {
     const s = await panel.locator('[data-testid="batchvid-summary"]').innerText({ timeout: 8000 }).catch(() => '');
     if (re.test(s)) return s;
+    if (Date.now() - t0 > 25000 && /^Finished ·/.test(s)) throw new Error(`the run ended without the expected result: ${s}; errors: ${(await panel.locator('[data-testid^="batchvid-job"]').allInnerTexts().catch(() => [])).join(' | ').slice(0, 400)}`);
     if (Date.now() - t0 > ms) throw new Error(`timeout waiting for ${re}; last: ${s}`);
     await page.waitForTimeout(1500);
   }
@@ -85,7 +88,7 @@ test('J1: hostile CSV through the file chooser; per-recipient quality check; iso
     await S.panel.locator('[data-testid="batchvid-mapping"]').waitFor({ timeout: 30000 });
     const warnings = await S.panel.innerText();
     note('csv warnings', warnings.replace(/\s+/g, ' ').slice(0, 500));
-    expect(warnings, 'the panel tells the person about formula-like cells').toMatch(/formula|spreadsheet/i);
+    expect(warnings, 'the panel tells the person about formula-like cells').toMatch(/start with = \+ - or @|plain text/i);
     await S.page.screenshot({ path: path.join(dir, 'a-csv-read.png') });
     await ready(S.panel, 3);
     await S.panel.locator('[data-testid="batchvid-start"]').click();
