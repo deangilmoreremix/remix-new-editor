@@ -32,9 +32,10 @@ const ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke
  * @param {() => string} [opts.getResult] the finished output URL ('' when there is none)
  * @param {() => ({type?: string}|null)} [opts.getAsset] the studio's output type ('video' | 'image')
  * @param {() => (HTMLTextAreaElement|null)} [opts.getTextarea] supplies the prompt
+ * @param {() => (object|Promise<object>)} [opts.getExtra] more picker options the studio knows (Outreach passes its contacts as `customers`)
  * @returns {HTMLButtonElement}
  */
-export function createStudioVideoPagesButton({ studioId = '', getResult, getAsset, getTextarea } = {}) {
+export function createStudioVideoPagesButton({ studioId = '', getResult, getAsset, getTextarea, getExtra } = {}) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.dataset.studioVideoPages = '';
@@ -47,13 +48,15 @@ export function createStudioVideoPagesButton({ studioId = '', getResult, getAsse
     let url = '';
     try { url = (typeof getResult === 'function' ? getResult() : '') || ''; } catch { url = ''; }
     const { openVideoPages } = await import('../VideoPagesButton.js');
-    if (!url && sessionLatest) { openVideoPages(sessionLatest); return; }
+    let extra = {};
+    try { extra = (typeof getExtra === 'function' ? await getExtra() : {}) || {}; } catch { extra = {}; }
+    if (!url && sessionLatest) { openVideoPages(sessionLatest, extra); return; }
     // the studio's own output type first (a signed storage URL has no file extension), the extension only when it is unknown
     let assetType;
     try { assetType = typeof getAsset === 'function' ? getAsset()?.type : undefined; } catch { assetType = undefined; }
     const isVideo = assetType === 'video' || (assetType !== 'image' && /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url));
     const entry = { type: isVideo ? 'video' : 'image', url, prompt: getTextarea?.()?.value || '', studio: studioId };
-    openVideoPages(latestFromSaved(entry) || localResult(entry));
+    openVideoPages(latestFromSaved(entry) || localResult(entry), extra);
   };
   return btn;
 }

@@ -222,7 +222,17 @@ export function OutreachStudio() {
 
   const stepper = el('div', 'flex flex-wrap gap-2 px-4 md:px-8 pt-5');
   // Video Pages sits in the step bar, after the steps (renderStepper re-adds it on every render).
-  const videoPagesBtn = createStudioVideoPagesButton({ studioId: 'outreach', getAsset: () => ({ type: 'video' }) });
+  // This campaign's own recording goes into Video Pages (not the newest thing in the history), with the campaign's contacts listed first.
+  const videoPagesBtn = createStudioVideoPagesButton({
+    studioId: 'outreach',
+    getAsset: () => ({ type: 'video' }),
+    getResult: () => draft.video?.url || '',
+    getExtra: async () => {
+      const { normalizeCustomer } = await import('../lib/landingPages/customerProfile.js');
+      const customers = (draft.contacts || []).map((c) => normalizeCustomer({ ...c, ...research.landingTokensFor(c) }, 'contact')).filter(Boolean);
+      return customers.length ? { customers } : {};
+    },
+  });
   const scroll = el('div', 'studio-short-body flex-1 overflow-y-auto');
   // Bottom padding keeps the footer buttons clear of the floating Ask SmartVideo button.
   const inner = el('div', 'max-w-[1400px] mx-auto w-full px-4 md:px-8 pt-5 pb-4 flex flex-col gap-5');
