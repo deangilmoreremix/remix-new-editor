@@ -221,7 +221,7 @@ export function SettingsModal(onClose) {
     title.className = 'text-lg font-black text-white mb-1 pr-8';
 
     const subtitle = document.createElement('p');
-    subtitle.textContent = 'Add your provider API keys to create content. Each key is stored separately on this device. You can change these anytime from Settings.';
+    subtitle.textContent = 'Add your provider API keys to create content. Each key is saved to your account, so it is still here the next time you sign in, until you remove it. You can change these anytime from Settings.';
     subtitle.className = 'text-[12px] text-muted mb-4';
 
     const muapiForm = buildProviderForm({
@@ -233,13 +233,14 @@ export function SettingsModal(onClose) {
         clearKey: () => apiKeyManager.clearMuapiKey(),
         placeholder: 'sk-... (Muapi key)',
         // Muapi is server-proxied, so we can't ping it from the browser. We
-        // verify the key is accepted by the manager (format + persistence).
+        // verify the key is accepted by the manager (format + storage). Test only
+        // holds it for this tab (persist = false): "Save" is what keeps it, so say so.
         testConnection: async (key) => {
             await apiKeyManager.setMuapiKey(key, false);
             const stored = apiKeyManager.getMuapiKey();
             return {
                 ok: !!stored && stored === key,
-                message: stored ? 'Muapi key saved and ready (validated on first API call).' : 'Muapi key could not be stored.',
+                message: stored ? 'Muapi key looks valid (checked on first API call). Press Save to keep it.' : 'Muapi key could not be stored.',
             };
         },
     });
@@ -257,7 +258,7 @@ export function SettingsModal(onClose) {
             const stored = apiKeyManager.getOpenAIKey();
             return {
                 ok: !!stored && stored === key,
-                message: stored ? 'OpenAI key saved and ready (validated on first API call).' : 'OpenAI key could not be stored.',
+                message: stored ? 'OpenAI key looks valid (checked on first API call). Press Save to keep it.' : 'OpenAI key could not be stored.',
             };
         },
     });

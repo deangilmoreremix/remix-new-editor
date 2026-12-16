@@ -7,7 +7,7 @@
  */
 
 // Storage keys for the supported providers.
-const KEY_STORAGE = {
+export const KEY_STORAGE = {
   muapi: 'muapi_key',
   openai: 'openai_key',
   videodb: 'videodb_key',
@@ -72,9 +72,30 @@ export class ApiKeyManager {
             pixabay: { key: null, hash: null },
         };
         this._listeners = new Set();
+        // Optional account store ({ save(kind, key), remove(kind) }) installed by src/lib/apiKeySync.js. Keys
+        // that are saved (persist = true) or removed here are mirrored to it, so every window that saves or
+        // clears a key goes through the one place. Its failures never block saving in this browser.
+        this._remote = null;
     }
 
-    async _setKeyFor(kind, key, persist = true) {
+    setRemote(remote) { this._remote = remote || null; }
+
+    _tellRemote(action, ...args) {
+        try {
+            Promise.resolve(this._remote?.[action]?.(...args)).catch(() => {});
+        } catch {
+            // The account store is best-effort; the key is already saved in this browser.
+        }
+    }
+
+    /** Apply a key that came FROM the account: store it here without sending it back. `null` clears it. */
+    applyRemoteKey(kind, key) {
+        return key ? this._setKeyFor(kind, key, true, { fromRemote: true }) : this._clearKeyFor(kind, { fromRemote: true });
+    }
+
+    getKeyFor(kind) { return KEY_STORAGE[kind] ? this._getKeyFor(kind) : null; }
+
+    async _setKeyFor(kind, key, persist = true, { fromRemote = false } = {}) {
         if (!KEY_STORAGE[kind]) throw new Error(`Unknown key kind: ${kind}`);
         if (!key || typeof key !== 'string') {
             throw new Error('Invalid API key');
@@ -107,6 +128,7 @@ export class ApiKeyManager {
             }
         }
 
+        if (persist && !fromRemote) this._tellRemote('save', kind, trimmedKey);
         this._notifyListeners();
     }
 
@@ -175,7 +197,7 @@ export class ApiKeyManager {
         }
     }
 
-    _clearKeyFor(kind) {
+    _clearKeyFor(kind, { fromRemote = false } = {}) {
         this._cache[kind].key = null;
         this._cache[kind].hash = null;
         try {
@@ -190,6 +212,7 @@ export class ApiKeyManager {
         } catch {
             // Storage may be disabled.
         }
+        if (!fromRemote) this._tellRemote('remove', kind);
         this._notifyListeners();
     }
 
