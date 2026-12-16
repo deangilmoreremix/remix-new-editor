@@ -18,3 +18,6 @@ Status vocabulary as in the brief. Only rows with evidence are above AUDITED. Ma
 | 21 Performance | **Partly** | Layout timing measured (`PERFORMANCE_REPORT.md`). |
 | 22 Compatibility | **Partly** | Full personalization suite (532 files / 5,463 tests) passes. No saved-project migration needed (optional fields). |
 | 23–25 Testing/certification | **Partly** | New unit tests, real-browser harness, matrix validator. |
+
+
+**Phase 1:** package-level classification DONE (`REMOTION_FEATURE_MATRIX.md`, `audit-packages.mjs`, `package-usage.json`). Per-API classification and the docs review (remotion.dev) are NOT done.
