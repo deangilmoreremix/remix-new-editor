@@ -7,7 +7,7 @@ import type { AssetProbe } from '../localAI/qa/projectQa'
 import { DEFAULT_CAPTION_STYLE } from '../preview/captions'
 import { useSpokenLine } from './useSpokenLine'
 // @ts-ignore -- untyped JS module
-import { buildTtsTiming } from '../../../../../lib/editor/agent/speechTiming.js'
+import { buildTtsTiming, transcribeAudioUrl } from '../../../../../lib/editor/agent/speechTiming.js'
 
 /** Event the panels listen to, so a "Open ..." action expands and scrolls to the place where the thing is edited. */
 export const QA_OPEN_EVENT = 'personalization-qa-open'
@@ -23,7 +23,7 @@ export function openQaTarget(target: string): boolean {
  * What the buttons in the quality list do. Each one changes the real project (or opens the real place to change it) and says what it
  * did. Nothing is applied that the person did not press.
  */
-export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>>; refreshTiming?: () => void; renderAgain?: () => void }) {
+export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>>; refreshTiming?: () => void; renderAgain?: () => void; setHeard?: (trackId: string, text: string) => void }) {
   const { previewSettings, updatePreviewComposition, updatePreviewLayer, removeAudioTrack } = useDemoPersonalize()
   const { openSpeech } = useSpokenLine()
   const live = useRef(previewSettings)
@@ -86,6 +86,16 @@ export function useQaActions(deps: { probes: Readonly<Record<string, AssetProbe>
         return `${plan.patches.length} on-screen item${plan.patches.length === 1 ? '' : 's'} now appear when spoken.`
       }
       case 'speakAgain': { const t = trackOf(a.target); openSpeech(t?.speech?.script); return 'Opened Smart Speech.' }
+      case 'listenCheck': {
+        const t = trackOf(a.target)
+        if (!t?.speech || !deps.setHeard) return ''
+        // pressing this button is the consent: its label named the size before the click
+        const res = await transcribeAudioUrl(t.url, { language: (t.speech.language || 'en').split('-')[0], confirmDownload: async () => true })
+        deps.refreshTiming?.()
+        if (!res) return 'Nothing was checked: the speech recogniser was not downloaded.'
+        deps.setHeard(t.id, res.text)
+        return res.text ? `Listened: the recogniser wrote "${res.text.slice(0, 80)}${res.text.length > 80 ? '…' : ''}". The result is in the list above.` : 'The recogniser heard no words in this audio.'
+      }
       case 'verifyTiming': {
         const t = trackOf(a.target)
         if (!t?.speech) return ''

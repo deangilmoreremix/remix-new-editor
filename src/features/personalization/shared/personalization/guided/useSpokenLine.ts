@@ -117,7 +117,7 @@ export function useSpokenLine() {
       },
       cueControls: true,
       // Word timing needs a speech recogniser. It is only downloaded after a yes.
-      confirmTimingDownload: ({ sizeMB, model }: { sizeMB: number; model?: string }) => !!globalThis.confirm?.(`To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
+      confirmTimingDownload: ({ sizeMB, model, purpose }: { sizeMB: number; model?: string; purpose?: string }) => !!globalThis.confirm?.(purpose === 'listen' ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
       listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
       tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
       resolveTokens: (text: string) => resolveTokensInText(text, profile),

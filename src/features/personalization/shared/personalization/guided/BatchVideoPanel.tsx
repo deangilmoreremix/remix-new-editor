@@ -365,6 +365,12 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <strong>{j.label}</strong> <span style={{ color: j.status === 'failed' ? '#fca5a5' : C.muted2 }}>{STATUS_LABEL[j.status]}{j.error ? `: ${j.error}` : ''}{j.progress ? ` · ${j.progress}` : ''}</span>
                       {j.result && <div style={hintStyle}>{j.result.output.durationSec}s · {(j.result.bytes / 1048576).toFixed(2)} MB · {j.result.output.videoCodec}/{j.result.output.audioCodec}{j.result.speechCacheHit ? ' · speech from cache' : ''}</div>}
+                      {j.result?.qa && (
+                        <details data-testid="batchvid-job-qa" data-ok={j.result.qa.ok ? 'true' : 'false'} style={{ ...hintStyle, color: j.result.qa.ok ? C.muted2 : '#fca5a5' }}>
+                          <summary style={{ cursor: 'pointer' }}>Quality check: {j.result.qa.ok ? 'no failure' : 'something to fix'} · {j.result.qa.summary.pass} passed{j.result.qa.summary.fail ? ` · ${j.result.qa.summary.fail} to fix` : ''}{j.result.qa.summary.warn ? ` · ${j.result.qa.summary.warn} to look at` : ''}{j.result.qa.summary.review ? ` · ${j.result.qa.summary.review} to listen to` : ''}{j.result.qa.summary.notChecked ? ` · ${j.result.qa.summary.notChecked} not checked` : ''}</summary>
+                          <ul style={{ margin: '3px 0 0', paddingLeft: 16 }}>{j.result.qa.checks.filter((c) => c.status !== 'pass').map((c) => <li key={c.id} data-testid={`batchvid-qa-${c.id}`} data-status={c.status}><strong>{c.label}.</strong> {c.detail}{c.fix ? ` ${c.fix}` : ''}</li>)}</ul>
+                        </details>
+                      )}
                     </span>
                     {j.status === 'done' && <button type="button" data-testid="batchvid-save" onClick={() => void downloadOne(j)} style={{ ...secondaryButtonStyle, minHeight: 22, fontSize: 10, padding: '0 8px' }}>Download MP4</button>}
                   </li>

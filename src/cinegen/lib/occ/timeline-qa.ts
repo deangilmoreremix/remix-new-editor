@@ -12,7 +12,7 @@ import type { PaidReport } from '../../../features/personalization/shared/person
 
 const FPS = 30;
 /** Operations this editor can carry out itself. Any other action is dropped so the panel never shows a button that does nothing. */
-export const TIMELINE_QA_OPS = ['moveAfter', 'moveToStart', 'removeTrack', 'lowerVolume', 'verifyTiming', 'speakAgain'] as const;
+export const TIMELINE_QA_OPS = ['moveAfter', 'moveToStart', 'removeTrack', 'lowerVolume', 'verifyTiming', 'speakAgain', 'listenCheck'] as const;
 
 const TEXT_KEYS = ['text', 'title', 'headline', 'heading', 'caption', 'label', 'buttonText', 'name1', 'line1', 'subtitle', 'body', 'cta'];
 
@@ -37,6 +37,9 @@ export interface TimelineQaSource {
   paid?: PaidReport | null;
   timingCached?: boolean;
   timingMB?: number;
+  /** What the recogniser heard in each narration clip (by clip id), after "Listen and check". */
+  heard?: Readonly<Record<string, string>>;
+  expectedSpoken?: ProjectQaInput['expectedSpoken'];
 }
 
 const ttsOf = (c: Clip) => (c.tts ?? {}) as { text?: string; fallback?: string; personalized?: boolean; language?: string; timing?: { source?: string; verified?: boolean; confidence?: number; words?: SpeechTrackInfo['words'] } };
@@ -67,6 +70,7 @@ export function timelineQaInput(s: TimelineQaSource): ProjectQaInput {
     fps: FPS, durationInFrames: Math.max(1, Math.round(videoSec * FPS)), layers, tracks,
     media: pictureClips.map((c) => ({ id: c.id, label: c.name || assetOf(c)?.name || 'a clip', url: assetOf(c)?.url ?? '' })),
     assets: s.assetProbes, recipient: s.recipient, paid: s.paid, timingCached: s.timingCached, timingMB: s.timingMB,
+    heard: s.heard, expectedSpoken: s.expectedSpoken, listenCached: s.timingCached,
   };
 }
 

@@ -17,7 +17,7 @@ import { buildTtsTiming, TIMING_MODEL_LABEL, TIMING_MODEL_MB } from './speechTim
 import { withSceneLock, describeFit, protectedPhrases, protectedCut } from './speechTarget.js';
 import { nativeTimingFor } from './speechNativeTiming.js';
 import { planSpeechFit, shiftTiming } from './speechFit.js';
-import { qaForLine } from './speechQaRun.js';
+import { qaForLine, listenLine } from './speechQaRun.js';
 import { translateLine, detectLanguage } from './speechTranslate.js';
 import {
   speechProviders, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
@@ -201,6 +201,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <button type="button" class="speech-modal__arrow" data-step="1" aria-label="Next voice">▶</button>
           </div>
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
+          ${hardwareNoteHtml()}
           ${workerPanelHtml(storage, esc)}
           <p class="speech-modal__byok">${p.worker ? 'Runs on your own GPU worker (Beam): the line is sent to it, each job is paid compute that you approve first, and the audio is deleted from the worker when it arrives. Built-in voices only. Voices are AI-generated; shared videos tell viewers so.' : d.provider === 'local'
             || d.provider === 'multi' || d.provider === 'head' || d.provider === 'piper'
@@ -330,12 +331,54 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   function qaHtml() {
     const qa = ui.qa;
     if (!qa) return '';
-    const shown = qa.checks.filter((c) => c.status !== 'pass');
+    const shown = qa.checks.filter((c) => c.status !== 'pass' && c.id !== 'paid');
     const s = qa.summary;
     return `<section class="speech-modal__qa" aria-label="Quality check" data-qa>
       <h4>Quality check <small>${s.pass} passed${s.fail ? `, ${s.fail} to fix` : ''}${s.warn ? `, ${s.warn} to look at` : ''}${s.review ? `, ${s.review} to listen to` : ''}</small></h4>
       <ul>${shown.map((c) => `<li class="is-${esc(c.status)}" data-qa-id="${esc(c.id)}"><b aria-hidden="true">${QA_ICON[c.status]}</b> <span><strong>${esc(c.label)}.</strong> ${esc(c.detail)}${c.fix ? ` <em>${esc(c.fix)}</em>` : ''}</span></li>`).join('') || '<li class="is-pass"><b aria-hidden="true">✓</b> <span>Every check passed.</span></li>'}</ul>
+      ${paidHtml(qa)}
+      ${listenHtml()}
     </section>`;
+  }
+  /**
+   * The free voices that can use a graphics card (Local, Timed, Multilingual) fall back to WASM (the processor) without one. Say so
+   * in advance and what it means, so a slow first line is not mistaken for a hang. Piper is WASM only and needs no note.
+   */
+  function hardwareNoteHtml() {
+    if (ui.gpu !== false || !['local', 'head', 'multi'].includes(d.provider)) return '';
+    return `<p class="speech-modal__hw" role="note" data-hw-note>This browser has no WebGPU, so this voice runs on the processor (WASM). It still finishes, but a line can take several times longer than on a computer with a graphics card. For faster voices use a current Chrome or Edge with hardware acceleration on, or pick the Piper voices (made for the processor).</p>`;
+  }
+  /** The paid-request detector, always shown (a pass is information here: nothing paid was contacted). */
+  function paidHtml(qa) {
+    const c = qa.checks.find((x) => x.id === 'paid');
+    if (!c) return '';
+    return `<p class="speech-modal__paid is-${esc(c.status)}" data-qa-paid data-status="${esc(c.status)}"><b aria-hidden="true">${QA_ICON[c.status]}</b> <strong>${esc(c.label)}.</strong> ${esc(c.detail)}${c.fix ? ` <em>${esc(c.fix)}</em>` : ''}</p>`;
+  }
+  /** "Listen and check": what an independent recogniser heard in this audio, compared with the script. Never downloads without asking. */
+  function listenHtml() {
+    if (!last) return '';
+    const mine = ui.listen && ui.listen.key === last.key ? ui.listen : null;
+    const rows = (mine?.checks || []).map((c) => `<li class="is-${esc(c.status)}" data-qa-id="${esc(c.id)}"><b aria-hidden="true">${QA_ICON[c.status]}</b> <span><strong>${esc(c.label)}.</strong> ${esc(c.detail)}${c.fix ? ` <em>${esc(c.fix)}</em>` : ''}</span></li>`).join('');
+    return `<div class="speech-modal__listen" data-listen>
+      <button type="button" class="speech-modal__ghost" data-act="listen"${ui.listening ? ' disabled' : ''}>${ui.listening ? 'Listening…' : mine ? 'Listen and check again' : 'Listen and check'}</button>
+      <small>Uses ${esc(TIMING_MODEL_LABEL)} (about ${TIMING_MODEL_MB} MB, downloaded once) to write down what is heard and compare it with the line. It asks before downloading anything.</small>
+      ${ui.listenNote ? `<p role="status" data-listen-note>${esc(ui.listenNote)}</p>` : ''}
+      ${rows ? `<ul data-listen-results>${rows}</ul>` : ''}
+    </div>`;
+  }
+  async function listenAndCheck() {
+    if (!last || ui.listening) return;
+    ui.listening = true; ui.listenNote = ''; draw();
+    const key = last.key;
+    try {
+      const tts = ttsMeta(d);
+      const script = previewLine(d, services.resolveTokens);
+      const res = await listenLine({ url: last.url, script, language: tts.language || 'en', expected: { ...expectedWords() },
+        confirmDownload: services.confirmTimingDownload ? (info) => services.confirmTimingDownload({ ...info, model: TIMING_MODEL_LABEL, purpose: 'listen' }) : undefined });
+      if (closed) return;
+      if (!res) { ui.listenNote = 'Nothing was checked: the speech recogniser was not downloaded, so no result is shown as passed.'; ui.listen = null; }
+      else { ui.listen = { key, heard: res.heard, checks: res.checks }; ui.listenNote = `The recogniser heard: "${res.heard.slice(0, 160)}${res.heard.length > 160 ? '…' : ''}"`; }
+    } catch (e) { ui.listenNote = `The check could not run: ${e?.message || 'unknown error'}.`; } finally { ui.listening = false; if (!closed) draw(); }
   }
   /** The words this line must say for this recipient: each {{token}} in the text, as resolved. */
   function expectedWords() {
@@ -427,6 +470,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   }
 
   let closed = false;
+  // Is a graphics adapter really available? (navigator.gpu can exist while requestAdapter() gives nothing.)
+  Promise.resolve().then(async () => { try { ui.gpu = !!(await globalThis.navigator?.gpu?.requestAdapter?.()); } catch { ui.gpu = false; } if (!closed) draw(); });
   function close() {
     closed = true;
     ui.controller?.abort();
@@ -583,6 +628,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       return;
     }
     if (act === 'verify') { await verifyTiming(); return; }
+    if (act === 'listen') { await listenAndCheck(); return; }
     if (act === 'add' && hasTokens(d.text)) {
       const errors = validateSpeech(d);
       if (errors.length) { setErrors(errors); return; }

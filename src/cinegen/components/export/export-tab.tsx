@@ -14,6 +14,7 @@ import { exportClipsFromTimeline, exportTracksFromTimeline, exportTransitionsFro
 import { applyExportRange, applyRangeToOverlays, resolveTimelineRange } from '@cinegen/lib/editor/range/timeline-range'; // [remix] Fix B2: export range
 import { exportBlockers, describeBlockers } from '@cinegen/lib/export-blockers';
 import { PersonalizedOutput } from './personalized-output';
+import { ExportFileQa } from './export-file-qa'; // [remix] quality check of the finished file
 import { exportNotifier } from '@cinegen/lib/export/export-notify'; // [remix] notifications
 
 export function ExportTab() {
@@ -149,6 +150,7 @@ export function ExportTab() {
         {latestJob && (
           <div className="export-tab__progress">
             <RenderProgress job={latestJob} />
+            <ExportFileQa job={latestJob} timeline={activeTimeline} assets={state.assets} planSec={totalDuration} />
           </div>
         )}
 

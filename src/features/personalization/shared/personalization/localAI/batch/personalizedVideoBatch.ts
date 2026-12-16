@@ -20,6 +20,7 @@ import { planVisualSync, speechCaptionCues } from '../speech/applySpeech'
 import { resolveTemplate } from '../../registry/variableRegistry'
 import type { WebExportResult } from '../../webExport'
 import { runSpeechQa, audioStats, type ProbeResult, type QaCheck } from '../qa/speechQa'
+import { qaForRecipient, type RecipientQa } from '../qa/batchQa'
 import type { BatchRecord, Processor } from './BatchPersonalizationQueue'
 import type { AudioBlobStore } from './speechBatch'
 import { applyPronunciations, parsePronunciationPairs, type Recipient } from './recipients'
@@ -70,6 +71,16 @@ export interface OutputChecks {
   checks: Array<Pick<QaCheck, 'id' | 'status' | 'detail'>>
 }
 
+/** What the batch list and the manifest keep of a recipient's quality check (no audio, no more text than the recipient's own line). */
+export interface BatchRowQa {
+  /** False when something failed that must be fixed before this video is sent. */
+  ok: boolean
+  summary: RecipientQa['summary']
+  firstProblem?: string
+  checks: Array<{ id: string; label: string; status: QaCheck['status']; detail: string; fix?: string }>
+}
+export const rowQa = (q: RecipientQa): BatchRowQa => ({ ok: !q.blocked, summary: q.summary, ...(q.firstProblem ? { firstProblem: q.firstProblem } : {}), checks: q.checks.map((c) => ({ id: c.id, label: c.label, status: c.status, detail: c.detail, ...(c.fix ? { fix: c.fix } : {}) })) })
+
 export interface VideoJobResult {
   videoKey: string
   fileName: string
@@ -90,6 +101,8 @@ export interface VideoJobResult {
   /** The text laid on the picture for this recipient. */
   onScreen: Partial<Record<VisualKind, string>>
   output: OutputChecks
+  /** The quality check of this recipient's own video: its text, spoken line, timing and the finished file (qa/batchQa.ts). */
+  qa: BatchRowQa
   ms: { speech: number; render: number; verify: number; total: number }
   warnings: string[]
 }
@@ -324,6 +337,15 @@ export function personalizedVideoProcessor(o: ProcessorOptions): Processor<Video
       if (Math.abs(probe.durationSec - plannedSec) > tol) checks.push({ id: 'durationTolerance', status: 'fail', detail: `The file is ${probe.durationSec.toFixed(2)} s; ${plannedSec.toFixed(2)} s was expected.` })
       const failed = checks.filter((k) => k.status === 'fail')
       if (failed.length) throw new Error(`The finished video failed its check: ${failed.map((f) => f.detail).join(' ')}`)
+      // The same quality check the editor shows, run on this recipient's own text, line, timing and finished file; kept with the job.
+      const v = profile.variables as Record<string, unknown> | undefined
+      const str = (...keys: string[]) => { for (const k of keys) { const x = v?.[k]; if (typeof x === 'string' && x.trim()) return x.trim() } return undefined }
+      const rq = qaForRecipient({
+        id: record.id, label: record.label ?? record.id, name: str('firstName', 'fullName'), business: str('businessName', 'company', 'companyName'),
+        texts: [spokenText, ...Object.values(built.onScreen).filter((t): t is string => !!t)], script: readAloud, language: parts.language,
+        ...(info ? { timing: info } : {}), startSec: c.startSec, videoSec: plannedSec, probe, planSec: plannedSec,
+      })
+      const rowQaResult = rowQa(rq)
       const msVerify = o.deps.now() - tVerify
 
       // 7. Keep it.
@@ -336,6 +358,7 @@ export function personalizedVideoProcessor(o: ProcessorOptions): Processor<Video
         timingSource: tm?.source ?? 'estimated', timingVerified: !!tm?.verified,
         provider: c.provider, voice: parts.voice, language: parts.language, speed: parts.speed, modelRevision: revision,
         onScreen: built.onScreen,
+        qa: rowQaResult,
         output: { hasVideo: probe.hasVideo, hasAudio: probe.hasAudio, videoCodec: probe.videoCodec, audioCodec: probe.audioCodec, durationSec: +probe.durationSec.toFixed(2), plannedSec: +plannedSec.toFixed(2), outputRms: out ? +out.rms.toFixed(4) : null, outputPeak: out ? +out.peak.toFixed(3) : null, checks },
         ms: { speech: Math.round(msSpeech), render: Math.round(msRender), verify: Math.round(msVerify), total: Math.round(o.deps.now() - t0) },
         warnings,
