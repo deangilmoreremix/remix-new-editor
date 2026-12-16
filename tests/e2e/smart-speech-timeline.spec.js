@@ -28,6 +28,8 @@ test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whos
   const source = makeTestVideo(OUT);
   const context = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
   await disableTours(context);
+  // Diagnostics only: keep what the sandboxed export runner posts back (type and progress) so a stall can be read, not guessed.
+  await context.addInitScript(() => { window.__runnerMsgs = []; window.addEventListener('message', (e) => { const d = e.data; if (d && typeof d === 'object' && d.type && window.__runnerMsgs.length < 400) window.__runnerMsgs.push({ t: Date.now(), type: String(d.type), progress: d.progress, message: d.message ? String(d.message).slice(0, 160) : undefined }); }); });
   const { seen, paid } = watchNetwork(context);
   const page = await context.newPage();
   page.on('dialog', (d) => { note('dialog', d.message().slice(0, 140)); d.accept(); });
@@ -100,12 +102,21 @@ test(`Smart Speech (${PROVIDER}) in the real Timeline Editor exports an MP4 whos
   const render = page.locator('.export-settings__render-btn');
   await render.waitFor({ timeout: 30000 });
   await expect(render, `Render is enabled (blocked reason: ${await page.locator('[data-testid="export-blocked-hint"]').innerText().catch(() => 'none')})`).toBeEnabled({ timeout: 30000 });
+  if (process.env.SS_DRAFT) await page.getByRole('button', { name: /Draft/ }).click();
   await page.screenshot({ path: path.join(OUT, 'tl-export-tab.png') });
   await render.click();
   note('render started');
   const open = page.locator('.render-progress__download-btn');
   const t1 = Date.now();
+  let lastSig = ''; let lastChange = Date.now(); let stallDumped = false;
   for (;;) {
+    const sig = JSON.stringify(await page.evaluate(() => (window.__runnerMsgs || []).slice(-1)).catch(() => []));
+    if (sig !== lastSig) { lastSig = sig; lastChange = Date.now(); }
+    if (!stallDumped && Date.now() - lastChange > 90000) {
+      stallDumped = true;
+      await page.screenshot({ path: path.join(OUT, 'tl-render-stall.png') });
+      note('runner messages at stall', await page.evaluate(() => (window.__runnerMsgs || []).slice(-8)).catch(() => []));
+    }
     if (await open.isVisible().catch(() => false)) break;
     const failed = await page.locator('.render-progress').innerText().catch(() => '');
     if (/failed|error/i.test(failed)) { await page.screenshot({ path: path.join(OUT, 'tl-render-failed.png') }); throw new Error('render failed: ' + failed.replace(/\s+/g, ' ').slice(0, 300)); }
