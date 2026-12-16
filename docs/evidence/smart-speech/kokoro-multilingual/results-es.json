@@ -1,22 +1,13 @@
 {
-  "at": "2026-12-16T16:46:46.362Z",
+  "at": "2026-12-16T19:30:02.251Z",
   "app": "http://127.0.0.1:3208",
-  "failures": [
-    {
-      "lang": "fr",
-      "error": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#remix-personalization-root').locator('[data-testid=\"free-content-toggle\"]') to be visible\u001b[22m\n"
-    },
-    {
-      "lang": "hi",
-      "error": "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#remix-personalization-root').locator('[data-testid=\"free-content-toggle\"]') to be visible\u001b[22m\n"
-    }
-  ],
+  "failures": [],
   "results": [
     {
       "lang": "es",
       "voice": "ef_dora",
       "line": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
-      "genSeconds": 24.449,
+      "genSeconds": 20.535,
       "preview": {
         "duration": 3.97,
         "mean": -23.4,
@@ -42,7 +33,7 @@
           "voice": "ef_dora",
           "language": "es",
           "mode": "wasm",
-          "at": 1797439377480
+          "at": 1797449369292
         }
       ],
       "dialogs": [
@@ -54,20 +45,20 @@
       "workers": [
         "http://127.0.0.1:3208/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
         "http://127.0.0.1:3208/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module",
-        "blob:http://127.0.0.1:3208/a9e15730-bcaa-4e84-844b-40a2db1d645f",
-        "blob:http://127.0.0.1:3208/9a13d4d2-2952-4610-9ba4-fad62b85076d"
+        "blob:http://127.0.0.1:3208/473af2ae-734d-4ab2-b7bf-a3559c4c1f4c",
+        "blob:http://127.0.0.1:3208/492eed8a-3b9e-4a30-b06b-37a576634171"
       ]
     }
   ],
   "consent": {
     "firstPrompt": {
-      "ms": 23967,
+      "ms": 19213,
       "kind": "dialog",
       "message": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
     },
-    "firstPhonemizerRequestMs": 33411,
+    "firstPhonemizerRequestMs": 28438,
     "modelPrompt": {
-      "ms": 23996,
+      "ms": 19316,
       "kind": "dialog",
       "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
     }

@@ -16,7 +16,7 @@ describe('one registry', () => {
     const langs = R.languageList({ kinds: ['free'] });
     expect(langs.find((l) => l.code === 'ar')).toMatchObject({ name: 'Arabic', rtl: true });
     expect(langs.find((l) => l.code === 'en').providers).toEqual(['local', 'head', 'piper', 'multi']);
-    expect(langs.find((l) => l.code === 'ja').providers).toEqual(['multi']);
+    expect(langs.find((l) => l.code === 'ja').providers).toEqual(['local', 'multi']);
   });
   it('voices per provider and language, with accent, gender and download size', () => {
     expect(R.voicesFor('piper', 'ar').every(([id]) => id.startsWith('ar_'))).toBe(true);
@@ -61,8 +61,8 @@ describe('automatic selection', () => {
     expect(r).toMatchObject({ ok: true, provider: 'head' });
     expect(r.reasons.join(' ')).toMatch(/measures word timing itself/);
   });
-  it('picks by language: Japanese has one free engine, German several', () => {
-    expect(R.selectProvider({ language: 'ja', caps: caps(), storage: store() })).toMatchObject({ ok: true, provider: 'multi' });
+  it('picks by language: Japanese has two free engines (local first), German several', () => {
+    expect(R.selectProvider({ language: 'ja', caps: caps(), storage: store() })).toMatchObject({ ok: true, provider: 'local' });
     expect(R.selectProvider({ language: 'de', caps: caps(), storage: store() }).provider).toBe('piper');
   });
   it('prefers an engine that is already downloaded over a larger one', () => {

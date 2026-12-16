@@ -6,7 +6,7 @@
 //   -> speechRegistry.dispatchSpeech -> localSpeech -> Kokoro runtime -> kokoroPhonemizer.worker.js (eSpeak NG WASM) -> model -> WAV
 //   -> preview (audio element) -> Add to timeline -> Personalization Modal step 3/4 -> rendered MP4.
 // For Spanish, French and Hindi (SS_LANGS picks others): the dispatch log shows provider/voice/language, ffprobe + level of the MP4, Whisper hears the
-// line back in that language, and no paid inference host is contacted. Japanese and Mandarin voices must be shown off with their exact reason.
+// line back in that language, and no paid inference host is contacted. SS_LANGS=ja,zh also runs the Japanese / Mandarin voices of the same Local provider (their own front end and download).
 //
 // Run:  APP=http://127.0.0.1:3208 SS_LANGS=es,fr,hi SS_LOCKED=1 node scripts/speech-live/run-locked.mjs kokoro-multilingual npx playwright test -c playwright.smart-speech.config.js tests/e2e/smart-speech-extra-M-kokoro-multilingual.spec.js
 //   (without run-locked.mjs and SS_LOCKED the spec takes the lock itself, like the other extra specs)
@@ -15,13 +15,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { withBrowserLock } from '../../scripts/speech-live/browserLock.mjs';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
-import { KOKORO_BLOCKED } from '../../src/lib/editor/agent/localVoices.js';
+import { JAZH_TEST_LINES } from '../../src/lib/editor/agent/kokoroJaZhVoices.js';
+// Japanese / Mandarin: character similarity (1 - CER), punctuation removed, digits as numerals, Chinese normalised to Simplified (same metric as spec N)
+const simplify = async (t) => { const { Converter } = await import('opencc-js'); return Converter({ from: 't', to: 'cn' })(t); };
+const norm = async (t, l) => (l === 'zh' ? await simplify(t) : t).normalize('NFKC').replace(/\d/g, (d) => '〇一二三四五六七八九'[+d]).toLowerCase().replace(/[\p{P}\p{S}\s\p{M}]+/gu, '');
+const cer = (a, b) => { let p = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
+const charSimilarity = async (a, b, l) => { const x = await norm(a, l), y = await norm(b, l); return 1 - cer(x, y) / Math.max(x.length, y.length, 1); };
 import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, renderFromStep3, probeFile, volume, whisperFiles, warmDevServer } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3208';
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'docs/evidence/smart-speech/kokoro-multilingual');
 // language -> the voice used (first of that language unless set)
-const PICKS = { es: 'ef_dora', fr: 'ff_siwis', hi: 'hf_alpha', it: 'if_sara', pt: 'pf_dora' };
+const PICKS = { es: 'ef_dora', fr: 'ff_siwis', hi: 'hf_alpha', it: 'if_sara', pt: 'pf_dora', ja: 'jf_alpha', zh: 'zm_yunxi' };
+// es/fr/hi/it/pt go through the eSpeak NG phonemizer (24 MB); ja/zh through their own front end (own download); both on the same Kokoro model (93 MB)
+const ESPEAK = new Set(['es', 'fr', 'hi', 'it', 'pt']);
+const EXTRA_MB = { es: 24, fr: 24, hi: 24, it: 24, pt: 24, ja: 19, zh: 5 };
 const LANGS = (process.env.SS_LANGS || 'es,fr,hi').split(',');
 test.setTimeout(90 * 60 * 1000);
 
@@ -42,7 +50,7 @@ test('Kokoro multilingual: Spanish, French and Hindi voices from the window to a
     for (const lang of LANGS) {
      try {
       const voice = PICKS[lang];
-      const line = SAMPLE_LINES[lang];
+      const line = ESPEAK.has(lang) ? SAMPLE_LINES[lang] : JAZH_TEST_LINES[lang];
       const page = await ctx.newPage();
       const dialogs = [];
       watchPage(page, note);
@@ -71,8 +79,7 @@ test('Kokoro multilingual: Spanish, French and Hindi voices from the window to a
       await expect(modal.locator('[data-provider="local"]')).toHaveAttribute('aria-checked', 'true');
       const langs = await modal.locator('[data-k="language"] option').evaluateAll((o) => o.map((x) => x.value));
       note('language dropdown (Local)', langs);
-      expect(langs, 'the dropdown offers the Kokoro languages').toEqual(expect.arrayContaining(['en', 'es', 'fr', 'hi', 'it', 'pt']));
-      expect(langs, 'Japanese and Mandarin are not offered (no JavaScript text front end)').not.toEqual(expect.arrayContaining(['ja']));
+      expect(langs, 'the dropdown offers the Kokoro languages').toEqual(expect.arrayContaining(['en', 'es', 'fr', 'hi', 'it', 'pt', 'ja', 'zh']));
       await modal.locator('[data-k="language"]').selectOption(lang);
       const voiceIds = await modal.locator('[data-k="voice"] option').evaluateAll((o) => o.map((x) => x.value));
       note('voices for the language', voiceIds);
@@ -92,24 +99,9 @@ test('Kokoro multilingual: Spanish, French and Hindi voices from the window to a
       expect(rows.length).toBeGreaterThan(0);
       expect(rows.every((r) => r.key.startsWith('local:') && r.key.split(':')[1][0] === voice[0]), 'library filter shows only that language').toBe(true);
       const mine = rows.find((r) => r.key === `local:${voice}`);
-      expect(mine.text, 'the row shows the download size: model plus the 24 MB phonemizer').toMatch(/117 MB/);
+      expect(mine.text, 'the row shows the download size: model plus the text front end').toContain(`${93 + EXTRA_MB[lang]} MB`);
       expect(mine.text).toMatch(/Needs download|Downloaded/);
       await page.screenshot({ path: path.join(OUT, `${lang}-library.png`) });
-      if (lang === LANGS[0]) {
-        // Japanese and Mandarin: shown only when turned-off voices are asked for, with the exact reason, and cannot be used
-        await lib.locator('[data-vl-f="language"]').selectOption('');
-        await lib.locator('[data-vl="showoff"]').check();
-        await lib.locator('[data-vl="q"]').fill('Japanese');
-        const ja = lib.locator('[data-vl-row="local:jf_alpha"]');
-        await expect(ja.locator('.speech-vlib__off')).toContainText(KOKORO_BLOCKED.ja.slice(0, 60));
-        expect(await ja.locator('[data-vl-act="use"]').isDisabled()).toBe(true);
-        await lib.locator('[data-vl="q"]').fill('Mandarin');
-        await expect(lib.locator('[data-vl-row="local:zf_xiaobei"] .speech-vlib__off')).toContainText(KOKORO_BLOCKED.zh.slice(0, 60));
-        await page.screenshot({ path: path.join(OUT, 'blocked-ja-zh.png') });
-        await lib.locator('[data-vl="showoff"]').uncheck();
-        await lib.locator('[data-vl="q"]').fill('');
-        await lib.locator('[data-vl-f="language"]').selectOption(lang);
-      }
       const useBtn = lib.locator(`[data-vl-row="local:${voice}"] [data-vl-act="use"]`);
       note('use button', await page.evaluate((v) => { const b = document.querySelector(`[data-vl-row="local:${v}"] [data-vl-act="use"]`); return b ? { disabled: b.disabled, box: b.getBoundingClientRect().toJSON(), rows: document.querySelectorAll('[data-vl-row]').length } : null; }, voice).catch((e) => String(e)));
       await useBtn.click({ timeout: 30000 }).catch(async (e) => { await page.screenshot({ path: path.join(OUT, `${lang}-use-fail.png`) }).catch(() => {}); throw e; });
@@ -134,7 +126,7 @@ test('Kokoro multilingual: Spanish, French and Hindi voices from the window to a
       const dispatched = await page.evaluate((n) => window.__smartSpeechDispatchLog.slice(n), beforeLog);
       note('dispatch log', dispatched);
       expect(dispatched.at(-1), 'the registry dispatched exactly what the controls showed').toMatchObject({ provider: 'local', voice, language: lang });
-      expect(workers.some((u) => /kokoroPhonemizer\.worker/.test(u)), `the phonemizer worker started. Workers: ${workers}`).toBe(true);
+      expect(workers.some((u) => (ESPEAK.has(lang) ? /kokoroPhonemizer\.worker/ : /kokoroJaZh\.worker/).test(u)), `the text front end worker started. Workers: ${workers}`).toBe(true);
       const wav = path.join(OUT, `${lang}-${voice}-preview.wav`);
       const b64 = await modal.locator('audio.speech-modal__audio').evaluate(async (el) => { const b = await (await fetch(el.src)).blob(); return await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(b); }); });
       fs.writeFileSync(wav, Buffer.from(b64, 'base64'));
@@ -157,6 +149,7 @@ test('Kokoro multilingual: Spanish, French and Hindi voices from the window to a
       expect(mvol.mean, 'MP4 audio is not silent').toBeGreaterThan(-50);
       expect(mvol.max, 'MP4 audio does not clip').toBeLessThan(-0.05);
       const heard = whisperFiles(OUT, `kml-${lang}`, [{ id: voice, file: mp4, text: line, lang }])[0];
+      if (!ESPEAK.has(lang)) heard.similarity = +(await charSimilarity(heard.heard, line, lang)).toFixed(3);
       note('whisper on the MP4', heard);
       expect(heard.similarity, `Whisper (${lang}) hears the line back in the exported MP4: "${heard.heard}"`).toBeGreaterThanOrEqual(0.7);
       results.push({ lang, voice, line, genSeconds, preview: { duration: pv.duration, ...vol }, mp4: { video: `${probe.v.codec_name} ${probe.v.width}x${probe.v.height}`, audio: probe.a.codec_name, duration: probe.duration, ...mvol }, whisper: heard, dispatched, dialogs: dialogs.map((d) => d.message), workers });
@@ -176,23 +169,24 @@ test('Kokoro multilingual: Spanish, French and Hindi voices from the window to a
       first = events.find((e) => e.kind === 'dialog');
       firstData = events.find((e) => e.kind === 'espeak-request');
       note('events', events.slice(0, 12));
-      expect(first?.message, 'the first prompt is the phonemizer download, with its size').toMatch(/24 MB/);
-      expect(first.message).toMatch(/phonemizer/i);
-      expect(firstData, 'the phonemizer data was fetched').toBeTruthy();
-      expect(firstData.ms, 'no phonemizer byte was requested before the person agreed').toBeGreaterThan(first.ms);
+      const firstLang = results[0].lang;
+      expect(first?.message, 'the first prompt is the text front end download, with its size').toMatch(new RegExp(`${EXTRA_MB[firstLang]} MB`));
+      if (ESPEAK.has(firstLang)) {
+        expect(first.message).toMatch(/phonemizer/i);
+        expect(firstData, 'the phonemizer data was fetched').toBeTruthy();
+        expect(firstData.ms, 'no phonemizer byte was requested before the person agreed').toBeGreaterThan(first.ms);
+        expect(events.filter((e) => e.kind === 'dialog' && /phonemizer/i.test(e.message)).length, 'asked once: later languages reuse the stored data').toBe(1);
+      }
       modelPrompt = events.find((e) => e.kind === 'dialog' && /93 MB/.test(e.message));
       expect(modelPrompt, 'the Kokoro model prompt follows').toBeTruthy();
       expect(modelPrompt.ms).toBeGreaterThan(first.ms);
-      const phonemizerPrompts = events.filter((e) => e.kind === 'dialog' && /phonemizer/i.test(e.message));
-      expect(phonemizerPrompts.length, 'asked once: later languages reuse the stored data').toBe(1);
-
     }
 
     // ---- no paid host --------------------------------------------------------------------------------------------------------------------------------
     const hosts = [...net.seen].sort();
     expect(net.paid, `paid inference hosts contacted: ${net.paid}`).toEqual([]);
     expect(hosts.filter((h) => /openai|minimax|elevenlabs|^api\.muapi|beam\.cloud/i.test(h)), 'no paid voice host').toEqual([]);
-    fs.writeFileSync(path.join(OUT, `results-${LANGS.join('-')}.json`), JSON.stringify({ at: new Date().toISOString(), app: APP, failures, results, consent: results.length ? { firstPrompt: first, firstPhonemizerRequestMs: firstData.ms, modelPrompt } : null, hosts, paid: net.paid }, null, 2));
+    fs.writeFileSync(path.join(OUT, `results-${LANGS.join('-')}.json`), JSON.stringify({ at: new Date().toISOString(), app: APP, failures, results, consent: results.length ? { firstPrompt: first, firstPhonemizerRequestMs: firstData?.ms ?? null, modelPrompt } : null, hosts, paid: net.paid }, null, 2));
     fs.writeFileSync(path.join(OUT, `run-log-${LANGS.join('-')}.json`), JSON.stringify(log, null, 2));
     await ctx.close();
     expect(failures, `languages that failed: ${JSON.stringify(failures)}`).toEqual([]);

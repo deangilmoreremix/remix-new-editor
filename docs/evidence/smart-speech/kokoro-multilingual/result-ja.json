@@ -1,0 +1,47 @@
+{
+  "lang": "ja",
+  "voice": "jf_alpha",
+  "line": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。",
+  "genSeconds": 116.077,
+  "preview": {
+    "duration": 5.44,
+    "mean": -20.7,
+    "max": -5.2
+  },
+  "mp4": {
+    "video": "h264 1080x1080",
+    "audio": "aac",
+    "duration": 6.250667,
+    "mean": -21.8,
+    "max": -4.5
+  },
+  "whisper": {
+    "lang": "jf_alpha__ja",
+    "similarity": 1,
+    "expected": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。",
+    "heard": "こんにちは田中さん今日は3時に東京駅で会いましょう",
+    "id": "jf_alpha"
+  },
+  "dispatched": [
+    {
+      "provider": "local",
+      "voice": "jf_alpha",
+      "language": "ja",
+      "mode": "wasm",
+      "at": 1797449422314
+    }
+  ],
+  "dialogs": [
+    "This voice needs a one-time 19 MB download to this browser: Japanese text dictionary (kuromoji IPADIC, Apache-2.0, 17.7 MB) and word list (0.5 MB). The text you type stays on your device. Download now?",
+    "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?",
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+    "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+    "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  ],
+  "workers": [
+    "http://127.0.0.1:3208/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
+    "http://127.0.0.1:3208/src/lib/editor/ml/kokoroJaZh.worker.js?worker_file&type=module",
+    "blob:http://127.0.0.1:3208/058950cb-47e0-4539-af5f-a5ff77255c4d",
+    "blob:http://127.0.0.1:3208/63d38858-4e12-47e5-86f9-9b52e6a264b8"
+  ]
+}

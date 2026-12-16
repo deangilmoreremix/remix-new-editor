@@ -1288,6 +1288,8 @@ export default defineConfig({
             'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
             // Smart Speech audio tools (src/lib/audio): loaded on first use, so pre-bundle them or the first use reloads the page.
             'soundtouchjs', '@jitsi/rnnoise-wasm/dist/rnnoise-sync.js',
+            // Japanese / Mandarin Kokoro voices: the text front end loads on first use (kokoroJaZh.worker.js), so pre-bundle its CommonJS / ESM packages.
+            '@sglkc/kuromoji', 'pinyin-pro',
         ],
         // Some legacy app modules (e.g. components/common/ImglyImageEditor*.js)
         // are authored as .js but contain JSX. Vite's dep scanner otherwise

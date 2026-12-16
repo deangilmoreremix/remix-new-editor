@@ -164,12 +164,23 @@ export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Prom
         io.onProgress(`Speaking part ${i + 1} of ${parts.length}…`, i / parts.length);
         let a: KokoroAudio;
         if (kokoroLanguageOf(req.voice) === 'en') a = await tts.generate(part, { voice: req.voice, speed: req.speed });
-        else {
-          // non-English voice: kokoro-js only knows English text, so the eSpeak NG phonemizer (lazy chunk, asked before its download) makes the phonemes and the model runs from them
+        else if (!/^[jz][fm]_/.test(req.voice)) {
+          // es / fr / hi / it / pt voice: kokoro-js only knows English text, so the eSpeak NG phonemizer (lazy chunk, asked before its download) makes the phonemes and the model runs from them
           if (!tts.tokenizer || !tts.generate_from_ids) throw new ManagerError('failed', 'This Kokoro build cannot speak from phonemes.');
           const { phonemize } = await import('../../../lib/editor/agent/kokoroPhonemizer.js');
           const ph = await phonemize(part, req.voice, { signal: io.signal });
           a = await tts.generate_from_ids(tts.tokenizer(ph, { truncation: true }).input_ids, { voice: req.voice, speed: req.speed });
+        } else {
+          // Japanese / Mandarin voice: the JavaScript front end (lazy worker + dictionary, asked before its download) makes the phonemes
+          if (!tts.tokenizer || !tts.generate_from_ids) throw new ManagerError('failed', 'This Kokoro build cannot speak from phonemes.');
+          const { phonemizeJaZh } = await import('../../../lib/editor/agent/kokoroJaZh.js');
+          const pieces: Float32Array[] = []; let rate = 24000;
+          for (const ph of await phonemizeJaZh(part, req.voice, { signal: io.signal })) {
+            if (io.signal.aborted) throw aborted();
+            const r = await tts.generate_from_ids(tts.tokenizer(ph, { truncation: true }).input_ids, { voice: req.voice, speed: req.speed });
+            rate = r.sampling_rate; pieces.push(r.audio, new Float32Array(Math.round(rate * 0.12)));
+          }
+          a = { audio: concatSamples(pieces), sampling_rate: rate };
         }
         if (!a.audio?.length) throw new ManagerError('failed', 'The voice returned no audio for part ' + (i + 1) + '.');
         sr = a.sampling_rate; out.push(a.audio);

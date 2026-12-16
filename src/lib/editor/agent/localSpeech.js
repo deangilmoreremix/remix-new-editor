@@ -7,6 +7,7 @@
  */
 import { LOCAL_MODEL_MB, kokoroLanguageOf } from './localVoices.js';
 import { ensurePhonemizerConsent, espeakVoiceFor } from './kokoroPhonemizer.js';
+import { kokoroJaZhLang } from './kokoroJaZhVoices.js';
 
 /** "Nguyen = win" per line -> { Nguyen: 'win' }. */
 export function parsePronunciations(text) {
@@ -42,10 +43,13 @@ const defaultConfirm = ({ sizeMB }) => (typeof globalThis.confirm === 'function'
 export async function generateLocalSpeech(request, { signal, confirmDownload = defaultConfirm, exec } = {}) {
   const abort = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
   if (signal?.aborted) throw abort();
-  // A non-English voice needs the eSpeak NG phonemizer (24 MB). It is asked first and nothing is fetched until the person agrees; Japanese and Mandarin are refused with their reason.
-  if (kokoroLanguageOf(request.voice) !== 'en') {
+  // A Japanese / Mandarin voice needs its text front end (dictionary); any other non-English voice needs the eSpeak NG phonemizer (24 MB). Asked first: nothing is fetched until the person agrees.
+  const confirm = confirmDownload === defaultConfirm ? undefined : confirmDownload;
+  const jaZh = kokoroJaZhLang(request.voice);
+  if (jaZh) await (await import('./kokoroJaZh.js')).ensureJaZhConsent(jaZh, { confirmDownload: confirm });
+  else if (kokoroLanguageOf(request.voice) !== 'en') {
     espeakVoiceFor(request.voice);
-    await ensurePhonemizerConsent({ confirmDownload: confirmDownload === defaultConfirm ? undefined : confirmDownload });
+    await ensurePhonemizerConsent({ confirmDownload: confirm });
   }
   const engine = await getEngine();
   if (!engine.modelState().consent && !(await confirmDownload({ sizeMB: LOCAL_MODEL_MB }))) {

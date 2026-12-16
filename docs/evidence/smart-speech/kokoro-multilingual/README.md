@@ -2,8 +2,7 @@
 
 Spanish, French, Hindi, Italian and Brazilian Portuguese Kokoro voices run in the browser through the existing free "Local" provider.
 The text goes through the eSpeak NG phonemizer (`@echogarden/espeak-ng-emscripten` 0.3.5, GPL-3.0, 24 MB data, own lazy chunk `vendor-espeak`, own worker),
-and the resulting phonemes go to the Kokoro model (kokoro-js 1.2.1, 93 MB, main thread as before). Japanese (5 voices) and Mandarin (8 voices) are BLOCKED: their text front ends
-(pyopenjtalk, pypinyin) exist only in Python. They are listed in the voice library, turned off, with the exact reason; they are never generated or faked.
+and the resulting phonemes go to the Kokoro model (kokoro-js 1.2.1, 93 MB, main thread as before). Japanese and Mandarin Kokoro voices (merged from the kokoro-ja-zh work) run on the same Local provider through their own JavaScript front end and download (kokoroJaZh.js; evidence in `../kokoro-ja-zh`); both paths share the 93 MB Kokoro model. In the merged build the language dropdown offers en, es, fr, hi, it, pt, ja, zh.
 
 ## Results (real Chromium, real app on port 3208, no mocks)
 
@@ -12,6 +11,7 @@ and the resulting phonemes go to the Kokoro model (kokoro-js 1.2.1, 93 MB, main 
 | Spanish | ef_dora | 3.97 s, mean -23.4 dB | h264 1080x1080 + aac, 6.25 s, 271,018 B | 0.98 ("Hola Alex, este video fue hecho solo para ti y para B.C. Roofing.") | ef_dora 0.98, em_alex 0.98, em_santa 0.92 |
 | French | ff_siwis | 5.42 s, mean -20.2 dB | h264 1080x1080 + aac, 6.25 s, 285,184 B | 1.00 | ff_siwis 1.00 |
 | Hindi | hf_alpha | 6.97 s, mean -16.3 dB | h264 1080x1080 + aac, 6.25 s, 283,100 B | 0.83 (Devanagari, small spelling differences in the borrowed name "ABC Roofing") | hf_alpha 0.84, hf_beta 0.78, hm_omega 0.78, hm_psi 0.81 |
+| Japanese (merged build) | jf_alpha | - | h264 1080x1080 + aac, 6.25 s | 1.00 (character similarity) | see ../kokoro-ja-zh |
 | Italian | not driven through the window | - | - | - | if_sara 0.96, im_nicola 0.96 |
 | Brazilian Portuguese | not driven through the window | - | - | - | pf_dora 0.96, pm_alex 0.96, pm_santa 0.94 |
 
@@ -20,7 +20,7 @@ All 13 working non-English voices pass (threshold 0.7), so none is turned off. D
 Consent and network (`results-es.json`, first language run): the first prompt was "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) ... Download now?" at 23.97 s,
 the 93 MB model prompt followed at 23.99 s, and the first request for the phonemizer data came at 33.41 s, after the person agreed. No paid speech host was contacted
 (hosts seen: the app, huggingface.co and its CDN for the model, cdn.jsdelivr.net, fonts, www.remotion.pro licence check, cdn.muapi.ai static images; `paid` is empty in every `results-*.json`).
-The language dropdown lists en, es, fr, hi, it, pt (never ja or zh), and `blocked-ja-zh.png` shows the two turned-off languages with their reason.
+The language dropdown lists en, es, fr, hi, it, pt, ja, zh. The Spanish and Japanese runs were repeated on the merged build (Spanish Whisper 0.98; Japanese: first prompt "19 MB ... Japanese text dictionary", then the 93 MB model prompt, worker `kokoroJaZh.worker.js`, dispatch `{provider:'local', voice:'jf_alpha', language:'ja'}`, no paid host).
 
 ## Connection path (UI control to exported MP4)
 

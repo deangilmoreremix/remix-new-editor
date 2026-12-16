@@ -2,7 +2,7 @@
 // phonemizer into the model. Unit level only: the real browser proof is tests/e2e/smart-speech-extra-M-kokoro-multilingual.spec.js.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as R from '../speechRegistry.js';
-import { LOCAL_VOICES, KOKORO_BLOCKED, KOKORO_ESPEAK_VOICE, PHONEMIZER_MB, LOCAL_MODEL_MB, kokoroLanguageOf } from '../localVoices.js';
+import { LOCAL_VOICES, KOKORO_ESPEAK_VOICE, PHONEMIZER_MB, LOCAL_MODEL_MB, kokoroLanguageOf } from '../localVoices.js';
 import { toKokoroPhonemes, phonemizeClauses } from '../kokoroPhonemes.js';
 import { espeakVoiceFor, ensurePhonemizerConsent, phonemize, PHONEMIZER_FLAG } from '../kokoroPhonemizer.js';
 import { kokoroRuntime } from '../../../../cinegen/lib/local-ai/audio-runtime';
@@ -23,22 +23,17 @@ describe('registry: Kokoro languages', () => {
     expect(by('pt')).toEqual(['pf_dora', 'pm_alex', 'pm_santa']);
     expect(LOCAL_VOICES).toHaveLength(54); // all 54 Kokoro v1.0 voices
   });
-  it('offers the language in the dropdown only when a working voice exists; Japanese and Mandarin are not offered', () => {
-    expect(R.providerLanguages('local')).toEqual(['en', 'es', 'fr', 'hi', 'it', 'pt']);
+  it('offers the language in the dropdown only when a working voice exists, Japanese and Mandarin included', () => {
+    expect(R.providerLanguages('local')).toEqual(['en', 'es', 'fr', 'hi', 'it', 'pt', 'ja', 'zh']);
     expect(R.languageList({ kinds: ['free'] }).find((l) => l.code === 'hi').providers).toContain('local');
     expect(R.languageName('hi')).toBe('Hindi');
   });
-  it('Japanese and Mandarin voices stay listed but off, with the exact reason, and are never run', () => {
-    for (const id of ['jf_alpha', 'jm_kumo', 'zf_xiaobei', 'zm_yunxi']) {
-      const lang = kokoroLanguageOf(id);
-      expect(R.voiceDisabledReason('local', id)).toBe(KOKORO_BLOCKED[lang]);
-      expect(R.checkChoice({ provider: 'local', voice: id, language: lang }).ok).toBe(false);
-      expect(R.voicesFor('local', lang)).toEqual([]);
-    }
-    expect(KOKORO_BLOCKED.ja).toMatch(/pyopenjtalk/);
-    expect(KOKORO_BLOCKED.zh).toMatch(/pypinyin/);
-    expect(R.listVoices({ provider: 'local', includeDisabled: true }).filter((v) => v.disabledReason && /^[jz]/.test(v.id))).toHaveLength(13);
-    expect(R.listVoices({ provider: 'local' }).some((v) => /^[jz]/.test(v.id))).toBe(false);
+  it('Japanese and Mandarin voices run through their own front end, not eSpeak, and show their own download size', () => {
+    expect(R.voicesFor('local', 'ja').length).toBe(5);
+    expect(R.voicesFor('local', 'zh').length).toBeGreaterThanOrEqual(7);
+    expect(R.modelStatus('local', 'jf_alpha', memory()).sizeMB).toBe(LOCAL_MODEL_MB + 19);
+    expect(R.modelStatus('local', 'zf_xiaobei', memory()).sizeMB).toBe(LOCAL_MODEL_MB + 5);
+    expect(R.modelStatus('local', 'ef_dora', memory()).sizeMB).toBe(LOCAL_MODEL_MB + PHONEMIZER_MB);
   });
   it('a voice is never swapped across languages: wrong language or unknown voice is an error', () => {
     expect(R.checkChoice({ provider: 'local', voice: 'ef_dora', language: 'es' })).toEqual({ ok: true });
@@ -71,7 +66,6 @@ describe('registry: Kokoro languages', () => {
     const r = R.selectProvider({ language: 'fr', provider: 'local', caps: { wasm: true, webgpu: false, wasmSimd: true }, storage: memory() });
     expect(r).toMatchObject({ ok: true, provider: 'local', voice: 'ff_siwis' });
     expect(r.sizeMB).toBe(LOCAL_MODEL_MB + PHONEMIZER_MB);
-    expect(R.selectProvider({ language: 'ja', provider: 'local', caps: { wasm: true }, storage: memory() }).ok).toBe(false);
   });
 });
 
@@ -79,10 +73,10 @@ describe('CSV Voice column and per-line voices', () => {
   const rec = (id, language, voice) => ({ id, label: id, variables: { first_name: 'Ana' }, language, voice, source: 'csv' });
   const cfg = { script: 'Hola {{first_name}}', visualTemplates: [], maxChars: 300, defaultLanguage: 'en', provider: 'local', languages: R.providerLanguages('local') };
   it('the voice column accepts a Kokoro voice of the row language and refuses a mismatch or a turned-off voice, never swapping it', () => {
-    const [ok, wrongLang, off, unknown] = checkRecipients([rec('a', 'es', 'ef_dora'), rec('b', 'es', 'af_heart'), rec('c', 'ja', 'jf_alpha'), rec('d', 'fr', 'nope')], cfg);
+    const [ok, wrongLang, off, unknown] = checkRecipients([rec('a', 'es', 'ef_dora'), rec('b', 'es', 'af_heart'), rec('c', 'fr', 'ef_dora'), rec('d', 'fr', 'nope')], cfg);
     expect(ok.problems).toEqual([]);
     expect(wrongLang.problems.join(' ')).toMatch(/does not speak Spanish/);
-    expect(off.problems.join(' ')).toMatch(/cannot speak|pyopenjtalk/);
+    expect(off.problems.join(' ')).toMatch(/does not speak French/);
     expect(unknown.problems.join(' ')).toMatch(/not one of/);
   });
   it('a per-line voice is the same check: the Spanish voice list holds only Spanish Kokoro voices', () => {
@@ -102,13 +96,13 @@ describe('phonemes', () => {
     expect(phonemizeClauses('  ... ', ipa)).toBe('...');
     expect(phonemizeClauses('Wait!!! Really?!', ipa)).toBe('<Wait>!!! <Really>?!');
   });
-  it('picks the eSpeak voice per language and refuses what has no JavaScript front end', () => {
+  it('picks the eSpeak voice per language and refuses what the phonemizer does not serve', () => {
     expect(espeakVoiceFor('ef_dora')).toBe('es');
     expect(espeakVoiceFor('ff_siwis')).toBe('fr');
     expect(espeakVoiceFor('pm_alex')).toBe('pt-br');
     expect(Object.keys(KOKORO_ESPEAK_VOICE).sort()).toEqual(['es', 'fr', 'hi', 'it', 'pt']);
-    expect(() => espeakVoiceFor('jf_alpha')).toThrow(/pyopenjtalk/);
-    expect(() => espeakVoiceFor('zf_xiaobei')).toThrow(/pypinyin/);
+    expect(() => espeakVoiceFor('jf_alpha')).toThrow(/does not need the phonemizer/);
+    expect(() => espeakVoiceFor('zf_xiaobei')).toThrow(/does not need the phonemizer/);
     expect(() => espeakVoiceFor('af_heart')).toThrow(/English/);
   });
   it('Hindi sentences are split at the danda', () => {
@@ -151,8 +145,6 @@ describe('consent first, then the worker', () => {
     expect(asked[0]).toMatchObject({ sizeMB: 24 });
     await expect(generateLocalSpeech({ text: 'Hi', voice: 'af_heart' }, { confirmDownload })).rejects.toMatchObject({ name: 'AbortError' });
     expect(asked.filter((i) => i.what === 'phonemizer')).toHaveLength(1); // English voice: only the model prompt
-    await expect(generateLocalSpeech({ text: 'こんにちは', voice: 'jf_alpha' }, { confirmDownload })).rejects.toThrow(/pyopenjtalk/);
-    expect(asked).toHaveLength(2); // Japanese is refused with its reason before any prompt
     vi.doUnmock('../../../../features/personalization/shared/personalization/localAI/voice/LocalVoiceEngine');
   });
 });
@@ -169,7 +161,5 @@ describe('Kokoro runtime routing', () => {
     const en = await rt.generate({ kind: 'tts', text: 'Hello there.', voice: 'af_heart', speed: 1 }, io);
     expect(tts.generate).toHaveBeenCalledTimes(1); expect(tts.generate_from_ids).not.toHaveBeenCalled();
     expect(en.sampleRate).toBe(24000);
-    await expect(rt.generate({ kind: 'tts', text: 'Hola.', voice: 'jf_alpha', speed: 1 }, io)).rejects.toThrow(/pyopenjtalk/);
-    expect(tts.generate_from_ids).not.toHaveBeenCalled();
   });
 });

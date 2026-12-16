@@ -78,9 +78,9 @@ describe('the library in the window', () => {
     expect(rows(el)).toEqual(['local:bf_emma']);
     type(el, '[data-vl="q"]', '');
     pick(el, '[data-vl-f="language"]', 'ja');
-    expect(rows(el).every((k) => k.startsWith('multi:') || k.startsWith('chatterbox:') || k.startsWith('qwen3:'))).toBe(true);
+    expect(rows(el).every((k) => k.startsWith('local:j') || k.startsWith('multi:') || k.startsWith('chatterbox:') || k.startsWith('qwen3:'))).toBe(true);
     pick(el, '[data-vl-f="execution"]', 'local');
-    expect(new Set(rows(el).map((k) => k.split(':')[0]))).toEqual(new Set(['multi']));
+    expect(new Set(rows(el).map((k) => k.split(':')[0]))).toEqual(new Set(['local', 'multi']));
   });
   it('previews with your own text through the voice\'s own engine, without changing the line', async () => {
     const { el, generate, m } = kit();
@@ -220,6 +220,6 @@ describe('voice and language for each line (modes)', () => {
     click(el, '[data-act="preview"]');
     await wait(20);
     expect(generate).not.toHaveBeenCalled();
-    expect(el.querySelector('.speech-modal__errors').textContent).toMatch(/does not speak Spanish/);
+    expect(el.querySelector('.speech-modal__errors').textContent).toMatch(/does not (speak|offer) Spanish/);
   });
 });

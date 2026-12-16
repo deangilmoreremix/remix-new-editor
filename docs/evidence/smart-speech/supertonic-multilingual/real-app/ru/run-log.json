@@ -1,0 +1,88 @@
+[
+  {
+    "t": "2026-12-16T17:29:16.029Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T17:29:24.654Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-16T17:29:25.180Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797442165178_0fnlmdym.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-16T17:29:26.120Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3210/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-16T17:29:35.025Z",
+    "k": "library rows for the language (all providers)",
+    "v": {
+      "count": 24,
+      "providers": [
+        "piper",
+        "multi",
+        "chatterbox",
+        "qwen3"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T17:29:35.333Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T17:29:43.128Z",
+    "k": "library preview dispatched",
+    "v": [
+      {
+        "provider": "multi",
+        "voice": "M5",
+        "language": "ru",
+        "mode": "wasm",
+        "at": 1797442175318
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T17:29:49.635Z",
+    "k": "add dispatched",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T17:29:54.988Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T17:29:55.549Z",
+    "k": "worker",
+    "v": "blob:null/86791639-6458-41b2-b738-9a068031f462"
+  },
+  {
+    "t": "2026-12-16T17:29:55.621Z",
+    "k": "worker",
+    "v": "blob:null/956e690a-48b2-400a-9b3f-6a582d718115"
+  },
+  {
+    "t": "2026-12-16T17:30:02.800Z",
+    "k": "worker closed",
+    "v": "blob:null/956e690a-48b2-400a-9b3f-6a582d718115"
+  },
+  {
+    "t": "2026-12-16T17:30:02.838Z",
+    "k": "worker closed",
+    "v": "blob:null/86791639-6458-41b2-b738-9a068031f462"
+  },
+  {
+    "t": "2026-12-16T17:30:03.000Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_fi"
+  }
+]

@@ -3,9 +3,9 @@
  * (it only does English). eSpeak NG (WebAssembly, GPL-3.0) runs in kokoroPhonemizer.worker.js and is never loaded unless a non-English voice is used.
  * Its 24 MB language data is downloaded only after the person agrees (`confirmDownload` is asked with the size first), then kept in the browser.
  *
- * Japanese and Mandarin have no JavaScript front end (misaki uses pyopenjtalk and pypinyin): they are refused here with that reason, never faked.
+ * Japanese and Mandarin use their own front end (kokoroJaZh.js) and are refused here.
  */
-import { KOKORO_ESPEAK_VOICE, KOKORO_BLOCKED, PHONEMIZER_MB, kokoroLanguageOf } from './localVoices.js';
+import { KOKORO_ESPEAK_VOICE, PHONEMIZER_MB, kokoroLanguageOf } from './localVoices.js';
 
 export const PHONEMIZER_FLAG = 'remix.smartSpeech.kokoroPhonemizerOk';
 
@@ -13,12 +13,11 @@ const defaultConfirm = ({ sizeMB }) => (typeof globalThis.confirm === 'function'
   ? globalThis.confirm(`This voice needs a one-time ${sizeMB} MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?`)
   : false);
 
-/** The eSpeak voice for a Kokoro voice id; throws the exact reason for Japanese / Mandarin or an unknown language. */
+/** The eSpeak voice for a Kokoro voice id; throws for Japanese / Mandarin (own front end) or an English voice. */
 export function espeakVoiceFor(voiceId) {
   const lang = kokoroLanguageOf(voiceId);
-  if (KOKORO_BLOCKED[lang]) throw new Error(KOKORO_BLOCKED[lang]);
   const v = KOKORO_ESPEAK_VOICE[lang];
-  if (!v) throw new Error(`The voice "${voiceId}" does not need the phonemizer (it is English).`);
+  if (!v) throw new Error(`The voice "${voiceId}" does not need the phonemizer (it is English, Japanese or Mandarin).`);
   return v;
 }
 

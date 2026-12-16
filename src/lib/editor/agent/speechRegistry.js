@@ -14,11 +14,12 @@
  *   - automatic selection (selectProvider) only ever chooses free in-browser engines, and tells the person what it chose and why.
  */
 import { VOICES, OPENAI_VOICES, TTS_PROVIDERS } from './cloudVoices.js';
-import { LOCAL_VOICES, LOCAL_LANGUAGES, KOKORO_BLOCKED, kokoroLanguageOf, PHONEMIZER_MB, MULTI_VOICES, MULTI_LANGUAGES, HEAD_VOICES, LOCAL_MODEL_MB, MULTI_MODEL_MB, HEAD_MODEL_MB } from './localVoices.js';
+import { LOCAL_VOICES, LOCAL_LANGUAGES, kokoroLanguageOf, PHONEMIZER_MB, MULTI_VOICES, MULTI_LANGUAGES, HEAD_VOICES, LOCAL_MODEL_MB, MULTI_MODEL_MB, HEAD_MODEL_MB } from './localVoices.js';
 import { PIPER_VOICES, PIPER_LANGUAGES, PIPER_VOICE_ROWS, piperLanguageOf, piperVoiceMB } from './piperVoices.js';
 import { CHATTERBOX_LANGUAGES, CHATTERBOX_VOICES, CHATTERBOX_EXTRAS, QWEN3_LANGUAGES, QWEN3_VOICES } from './workerVoices.js';
 import { workerEngineReady } from './workerSpeech.js';
 import { PHONEMIZER_FLAG } from './kokoroPhonemizer.js';
+import { KOKORO_JAZH_LANGUAGES, JAZH_DOWNLOAD, JAZH_FLAG, kokoroJaZhLang } from './kokoroJaZhVoices.js';
 import { VOICE_STATUS } from './speechVoiceStatus.js';
 
 export const FALLBACK_POLICY = Object.freeze({
@@ -48,7 +49,7 @@ const DEFS = {
     label: 'Local', title: 'Local voice (free, in your browser)', kind: 'free', paid: false, envs: ['webgpu', 'wasm'], modelMB: LOCAL_MODEL_MB, modelName: 'Kokoro 82M (Apache-2.0)', dictionary: true, nativeLanguages: ['en'], phonemizerMB: PHONEMIZER_MB,
     load: () => import('./localSpeech.js').then((m) => m.generateLocalSpeech),
     capabilities: { wordTimestamps: 'aligned', phonemeTimestamps: false, visemes: false, speed: true, pitch: false, instructions: false, pronunciation: true },
-    settings: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', languages: LOCAL_LANGUAGES, defaultLanguage: 'en', voiceLanguage: kokoroLanguageOf, speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
+    settings: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', languages: [...LOCAL_LANGUAGES, ...KOKORO_JAZH_LANGUAGES], defaultLanguage: 'en', voiceLanguage: kokoroLanguageOf, speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
   },
   head: {
     label: 'Timed', title: 'Timed voice (free, in your browser)', kind: 'free', paid: false, envs: ['wasm'], modelMB: HEAD_MODEL_MB, modelName: 'HeadTTS (Kokoro with timing)', dictionary: true, nativeLanguages: ['en'],
@@ -102,7 +103,7 @@ export const speechProviderList = (storage) => [...FREE_AND_CLOUD, ...WORKER_LIS
 // ---- languages -------------------------------------------------------------------------------------------------------------------------
 
 const NAMES = new Map();
-for (const list of [LOCAL_LANGUAGES, PIPER_LANGUAGES, MULTI_LANGUAGES, CHATTERBOX_LANGUAGES, QWEN3_LANGUAGES]) for (const [c, n] of list) NAMES.set(c, n);
+for (const list of [LOCAL_LANGUAGES, KOKORO_JAZH_LANGUAGES, PIPER_LANGUAGES, MULTI_LANGUAGES, CHATTERBOX_LANGUAGES, QWEN3_LANGUAGES]) for (const [c, n] of list) NAMES.set(c, n);
 NAMES.set('en', 'English');
 export const languageName = (code) => NAMES.get(code) || String(code).toUpperCase();
 export const isRtl = (code) => ['ar', 'he', 'fa', 'ur'].includes(code);
@@ -186,8 +187,8 @@ export function providerVoices(provider) {
   return catalogCache.get(provider);
 }
 
-/** Why a voice is off: what the voice matrix recorded, or (Kokoro Japanese / Mandarin) the fixed reason there is no JavaScript text front end. */
-export const voiceDisabledReason = (provider, id) => VOICE_STATUS.disabled[voiceKey(provider, id)] || (provider === 'local' ? KOKORO_BLOCKED[kokoroLanguageOf(id)] || null : null);
+/** Why a voice is off: what the voice matrix recorded,  */
+export const voiceDisabledReason = (provider, id) => VOICE_STATUS.disabled[voiceKey(provider, id)] || null;
 export const voiceVerified = (provider, id) => VOICE_STATUS.verified[voiceKey(provider, id)] || null;
 
 /** All voices (or one provider's). Voices the verification run disabled are left out unless `includeDisabled`. */
@@ -272,12 +273,15 @@ export function modelStatus(provider, voice, storage = globalThis.localStorage) 
   if (!def) return { state: 'unknown', sizeMB: 0, requirement: '' };
   if (def.kind === 'cloud') return { state: 'not-needed', sizeMB: 0, requirement: `Cloud voice: needs your own ${def.keyName} key, billed to that account` };
   if (def.kind === 'worker') return { state: 'not-needed', sizeMB: 0, requirement: 'Runs on your own GPU worker (Beam): paid compute, asked every job' };
-  // a non-English Kokoro voice also needs the eSpeak NG phonemiser (its own 24 MB download, asked before it starts)
-  const needsPhonemizer = provider === 'local' && kokoroLanguageOf(voice) !== 'en';
-  const sizeMB = (def.perVoiceModel ? piperVoiceMB(voice) : def.modelMB) + (needsPhonemizer ? PHONEMIZER_MB : 0);
+  // a non-English Kokoro voice also needs a text front end, each its own download asked before it starts: eSpeak NG (24 MB) for es/fr/hi/it/pt, a dictionary for ja/zh
+  const klang = provider === 'local' ? kokoroLanguageOf(voice) : 'en';
+  const jaZh = provider === 'local' ? kokoroJaZhLang(voice) : null;
+  const needsPhonemizer = provider === 'local' && klang !== 'en' && !jaZh;
+  const extraMB = jaZh ? JAZH_DOWNLOAD[jaZh].mb : needsPhonemizer ? PHONEMIZER_MB : 0;
+  const sizeMB = (def.perVoiceModel ? piperVoiceMB(voice) : def.modelMB) + extraMB;
   let done = false;
-  if (provider === 'local') { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); done = !!raw && /kokoro/i.test(raw) && (!needsPhonemizer || read(storage, PHONEMIZER_FLAG) === '1'); } else done = read(storage, FLAGS[provider](voice)) === '1';
-  const detail = needsPhonemizer ? ` (${def.modelMB} MB voice model + ${PHONEMIZER_MB} MB eSpeak NG phonemizer, GPL-3.0)` : '';
+  if (provider === 'local') { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); done = !!raw && /kokoro/i.test(raw) && (!needsPhonemizer || read(storage, PHONEMIZER_FLAG) === '1') && (!jaZh || read(storage, JAZH_FLAG(jaZh)) === '1'); } else done = read(storage, FLAGS[provider](voice)) === '1';
+  const detail = jaZh ? ` (${def.modelMB} MB voice model + ${JAZH_DOWNLOAD[jaZh].mb} MB text front end: ${JAZH_DOWNLOAD[jaZh].what})` : needsPhonemizer ? ` (${def.modelMB} MB voice model + ${PHONEMIZER_MB} MB eSpeak NG phonemizer, GPL-3.0)` : '';
   return { state: done ? 'downloaded' : 'not-downloaded', sizeMB, requirement: `${def.modelName}: one-time ${sizeMB} MB download to this browser${detail}, then offline` };
 }
 export const DOWNLOAD_STATES = [['downloaded', 'Downloaded'], ['not-downloaded', 'Needs download'], ['not-needed', 'No download (cloud / worker)']];
