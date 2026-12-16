@@ -12,6 +12,7 @@
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createStudioHeader, demoteBannerHeading } from '../lib/thumbnails.js';
 import { installPersonalizationApiAuth } from '../features/personalization/lib/apiAuth.ts';
+import { openLeadPractice } from '../lib/smartsalesLinks.js';
 
 const STAGES = ['New', 'Qualified', 'Shortlisted', 'Demo Created', 'Contacted', 'Responded', 'Converted', 'Not Interested'];
 
@@ -47,7 +48,7 @@ function safeHref(url) {
 
 function renderLeadRow(lead) {
   const business = lead?.business || {};
-  const row = el('div', 'grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto] gap-2 md:gap-4 items-start md:items-center px-4 py-3 border-b border-white/5 last:border-b-0');
+  const row = el('div', 'grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto_auto] gap-2 md:gap-4 items-start md:items-center px-4 py-3 border-b border-white/5 last:border-b-0');
 
   const nameCol = el('div', 'min-w-0');
   const name = el('div', 'text-sm font-bold text-white truncate', business.name || 'Unnamed business');
@@ -79,7 +80,15 @@ function renderLeadRow(lead) {
   else if (stage === 'Not Interested') badge.className += ' border-white/10 text-muted';
   else badge.className += ' border-primary/40 bg-primary/10 text-primary';
 
-  row.append(nameCol, contactCol, badge);
+  // Practice Sales Call: rehearse the pitch for this exact business before real outreach. Opens SmartSales AI with the record's
+  // id and name only; the lead stays owned by Lead Finder.
+  const practiceBtn = el('button', 'justify-self-start md:justify-self-end inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-[11px] font-bold text-primary hover:bg-primary/20 transition-colors whitespace-nowrap', 'Practice sales call');
+  practiceBtn.type = 'button';
+  practiceBtn.setAttribute('data-practice-call', '');
+  practiceBtn.title = 'Rehearse a sales call for this business in SmartSales AI';
+  practiceBtn.addEventListener('click', (e) => { e.stopPropagation(); openLeadPractice(lead); });
+
+  row.append(nameCol, contactCol, badge, practiceBtn);
   return row;
 }
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
-import { DiscoveryDepthControl, depthScopeHint, clampPageLimit } from '../DiscoveryDepthControl'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { DiscoveryDepthControl, depthScopeHint, clampPageLimit, clampAssetLimit } from '../DiscoveryDepthControl'
 
 afterEach(cleanup)
 const colors = { cyan: '#0ff', muted: '#999', border: '#333' }
@@ -83,5 +83,26 @@ describe('page limit', () => {
     fireEvent.change(input(), { target: { value: '1' } })
     fireEvent.blur(input())
     expect(input().value).toBe('2')
+  })
+})
+
+describe('photo limit', () => {
+  it('keeps the typed number inside 6-200 and treats empty or unusable input as the default', () => {
+    expect(clampAssetLimit(3)).toBe(6)
+    expect(clampAssetLimit(40.9)).toBe(40)
+    expect(clampAssetLimit(9999)).toBe(200)
+    expect(clampAssetLimit(null)).toBeNull()
+    expect(clampAssetLimit(Number.NaN)).toBeNull()
+  })
+  it('shows the field only for deep or complete, and reports what was typed', () => {
+    const seen: Array<number | null> = []
+    const { rerender } = render(<DiscoveryDepthControl value="quick" onChange={() => {}} colors={colors} maxAssets={null} onMaxAssetsChange={(n) => seen.push(n)} />)
+    expect(screen.queryByTestId('discovery-max-assets')).toBeNull()
+    rerender(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} maxAssets={null} onMaxAssetsChange={(n) => seen.push(n)} />)
+    const input = screen.getByTestId('discovery-max-assets') as HTMLInputElement
+    fireEvent.change(input, { target: { value: '30' } })
+    expect(seen.at(-1)).toBe(30)
+    fireEvent.change(input, { target: { value: '' } })
+    expect(seen.at(-1)).toBeNull()
   })
 })

@@ -12,7 +12,7 @@ interface Sourced { value?: Maybe<string> }
 interface NamedItem { name?: Maybe<string> }
 
 /** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
-export interface Sourcing { source_url: string; method?: string; confidence?: number }
+export interface Sourcing { source_url: string; method?: string; confidence?: number; /** The customer corrected this row by hand. `edited_from` is the website's own wording. */ edited?: boolean; edited_from?: string }
 export interface ProfileProduct extends NamedItem, Sourcing {
   description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string>
   /** Only what the page published; absent means not published. */
@@ -21,9 +21,26 @@ export interface ProfileProduct extends NamedItem, Sourcing {
   area_served?: Maybe<string>
   /** Named properties the page lists as structured data (a product's features, a service's stated outputs). Never read from prose. */
   features?: Maybe<string[]>; benefits?: Maybe<string[]>
+  /** Demonstration videos the item's own page publishes (never searched for). */
+  video_urls?: Maybe<string[]>
+  /** Where the item's page lets a shopper buy it / a customer book it. Only what the page published. */
+  purchase_url?: Maybe<string>; booking_url?: Maybe<string>
 }
-export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
-export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
+/** `season`: the season or holiday the offer's own words name ("black friday", "winter"); absent when it names none. */
+export interface ProfileOffer extends Sourcing {
+  text: string; valid_until?: Maybe<string>; season?: Maybe<string>
+  /** What the offer's own words state; a part it does not state is absent. */
+  discount?: Maybe<string>; promo_code?: Maybe<string>; conditions?: Maybe<string>; limited?: Maybe<boolean>
+}
+/** A person the business itself publishes (owner, founder, team member). Listed only; never placed on a video without consent. */
+export interface ProfilePerson extends Sourcing { name: string; role?: Maybe<string>; image_url?: Maybe<string> }
+/** What the site says about its own history, word for word ("Founded in 1987"). */
+export interface ProfileHistory extends Sourcing { text: string; year?: Maybe<number> }
+export interface ProfileCta extends Sourcing {
+  url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other'
+  /** The kind of link, from its own words and address: reservation, appointment, booking, shopping, quote or contact. */
+  detail?: Maybe<string>
+}
 export interface ProfileTestimonial extends Sourcing {
   text: string; author?: Maybe<string>
   /** Only when the page marked it up as a rated Review. */
@@ -47,6 +64,9 @@ export interface BeamBusinessProfile {
   name?: Maybe<string>
   category?: Maybe<string>
   address?: Maybe<string>
+  website?: Maybe<string>
+  /** How the worker read the profile (static page, rendered page, structured data...). Saved with the business so its origin stays known. */
+  extraction_method?: Maybe<string>
   phone?: Maybe<Sourced>
   email?: Maybe<Sourced>
   social_profiles?: Maybe<Record<string, string>>
@@ -60,17 +80,23 @@ export interface BeamBusinessProfile {
   faqs?: Maybe<ProfileFaq[]>
   events?: Maybe<ProfileEvent[]>
   opening_hours?: Maybe<ProfileHours[]>
+  history?: Maybe<ProfileHistory[]>
+  people?: Maybe<ProfilePerson[]>
+  /** Which top-level facts the customer corrected by hand (about_text, slogan, headline). */
+  edited_fields?: Maybe<string[]>
+  /** The website's own wording for the description, slogan and headline when the customer corrected them, so a second edit still targets the right wording. */
+  edited_originals?: Maybe<{ about?: string; slogan?: string; headline?: string }>
   locations?: Maybe<ProfileLocation[]>
   videos?: Maybe<string[]>
   about_text?: Maybe<string>
   about_source_url?: Maybe<string>
   content_hash?: Maybe<string>
   brand?: Maybe<{
-    messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>
-    primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>; heading_font?: Maybe<string>; body_font?: Maybe<string>
+    messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>; tagline?: Maybe<string>
+    primary_color?: Maybe<string>; secondary_color?: Maybe<string>; accent_color?: Maybe<string>; background_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>; heading_font?: Maybe<string>; body_font?: Maybe<string>
     /** Only what the site's own CSS states for headings and body text. */
     heading_weight?: Maybe<number>; body_weight?: Maybe<number>; heading_style?: Maybe<string>; body_style?: Maybe<string>
-    logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>; differentiators?: Maybe<string[]>
+    logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>
   }>
 }
 
@@ -120,6 +146,11 @@ export function isExpired(validUntil: Maybe<string>, now: Date = new Date()): bo
   if (!validUntil) return false
   const t = Date.parse(validUntil)
   return Number.isFinite(t) && t < now.getTime()
+}
+
+/** The terms an offer states, as one short line: discount, code, conditions and whether it says it is limited. Empty when it states none. */
+export function offerTerms(o: ProfileOffer): string {
+  return [o.discount, o.promo_code ? `code ${o.promo_code}` : '', o.conditions, o.limited ? 'limited' : ''].filter((x): x is string => Boolean(x && x.trim())).join(' · ')
 }
 
 /** Hours as readable lines, grouped when consecutive days share the same times. Never invents a closed day. */

@@ -4,6 +4,7 @@ import { createNotificationsBell } from '../lib/notificationsBell.js';
 import { initNotifications } from '../lib/notifications/index.js';
 import { installMuapiNotifications } from '../lib/notifications/muapiHooks.js';
 import { createNotificationCenter } from './notifications/NotificationCenter.js';
+import { focusAnchorFor } from './studio/StudioFocusBell.js'; // full screen hides this bar: the center then returns focus to the studio's mirror bell
 import { showToast, dismissToast } from '../lib/loading.js';
 import { supabase, rawClient, primeSupabaseIdentity, getSupabaseAccessToken, getClerkUserId } from '../lib/supabase.js';
 import { createChecklistChip } from './ChecklistChip.js';
@@ -93,7 +94,7 @@ export function Header(navigate) {
   // Unread alerts (owner-only; hidden when signed out). The bell opens the notification center.
   const bell = createNotificationsBell({
     navigate,
-    onOpen: (btn) => center.toggle(btn),
+    onOpen: (btn) => center.toggle(() => focusAnchorFor(btn)),
     // A new alert arrived live (this or another device / a server event): refresh the counts and present it once.
     onInsertRow: (row) => {
       notifications.store.refresh();

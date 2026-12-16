@@ -94,12 +94,16 @@ import { DiscoveryDepthControl } from './DiscoveryDepthControl'
 import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
 import { BusinessPreview } from './guided/BusinessPreview'
 import { diffProfiles, isProfileStale } from './savedProfile'
+import { discoveryJobNote } from './discoveryJobNotes'
 import { rolesOfPreview } from './roleSuggestions'
 import { personalizationRunNotice } from './runNotice'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
+import { VideoPracticeAction } from './guided/VideoPracticeAction'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested with the action
+import { videoPracticeProfile } from '../../../../lib/smartsalesLinks.js'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
@@ -825,6 +829,14 @@ export default function PersonalizationModal() {
   // step 2 lets the person pick one.
   const hasGuidedWizard = source?.mediaType !== 'prompt-only' || source?.sourceType === 'studio-project'
   const simpleModeActive = viewMode === 'simple' && guidedApiAvailable && hasGuidedWizard
+
+  // Practice selling this video: the business's own id and the saved project row, when this session has them.
+  // Partial test contexts have no loadedProject; the helper omits anything that is not a real id.
+  const practiceProfile = videoPracticeProfile({
+    clientId: clientForm?.id || selectedClientId || ctx.loadedProject?.clientId || null,
+    videoId: ctx.loadedProject?.id || null,
+    businessName: clientForm?.businessName || clientForm?.name || null,
+  })
 
   // Access mode for this session ('anonymous' on the free landing surface).
   // The server remains the authority; this decides which paid/AI affordances
@@ -1713,6 +1725,7 @@ export default function PersonalizationModal() {
               eligibleModes={eligibleModes}
               mode={mode}
               setMode={setMode}
+              practiceProfile={practiceProfile}
             />
           ) : generation.status === 'error' ? (
             <ErrorView
@@ -1960,6 +1973,7 @@ export function ResultView(props: any) {
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
     canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
+    practiceProfile = null,
   } = props
   // The captions the video was made with become the viewer's transcript (none if it has no captions).
   const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
@@ -2147,6 +2161,8 @@ export function ResultView(props: any) {
               Back to editing
             </button>
           </div>
+          {/* Practice this finished video for the business it was made for. No email, no project change. */}
+          <VideoPracticeAction profile={practiceProfile} />
         </div>
       )}
 
@@ -2339,10 +2355,14 @@ function ConfigurationView(props: any) {
     setDiscoveryCategories,
     discoveryMaxPages,
     setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
     setDiscoveryDepth,
     discoveryPagesCrawled,
+    discoveryJobFlags,
     discoveredProfile,
     applyProfileFact,
+    editProfileFact,
     savedProfile,
     updateClient,
     refreshClients,
@@ -3927,7 +3947,7 @@ function ConfigurationView(props: any) {
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
               {access !== 'anonymous' && (
-                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} maxAssets={discoveryMaxAssets} onMaxAssetsChange={setDiscoveryMaxAssets} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               <button data-help="find business assets"
                 type="button"
@@ -3955,6 +3975,9 @@ function ConfigurationView(props: any) {
                   Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
                 </button>
               )}
+              {discoveryStatus === 'discovering' && discoveryJobNote(discoveryJobFlags) && (
+                <p data-testid="discovery-job-note-advanced" className="mt-2 text-[11px]" style={{ color: C.muted }}>{discoveryJobNote(discoveryJobFlags)}</p>
+              )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}
                 {discoveryStatus === 'reviewing' && `Discovery complete. ${discoveredAssets.filter((a) => !a.rejected).length} assets found.`}
@@ -3965,7 +3988,7 @@ function ConfigurationView(props: any) {
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
               {access !== 'anonymous' && (
-                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} onEdit={editProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
               )}
               {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
                 <SuggestedReplacementsPanel
@@ -4931,6 +4954,7 @@ function ConfigurationView(props: any) {
           )}
 
           <DiscoveredAssetGrid
+            filterable
             assets={discoveredAssets}
             onToggle={toggleDiscoveredAssetSelection}
             onRemove={rejectDiscoveredAsset}

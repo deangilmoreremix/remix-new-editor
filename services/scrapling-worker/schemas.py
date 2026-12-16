@@ -120,6 +120,9 @@ class ProductCatalogItem(BaseModel):
     featured: Optional[bool] = None
     image_urls: list[str] = Field(default_factory=list)  # more photos of the same item
     features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
+    video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one product (a demonstration), never guessed
+    benefits: list[str] = Field(default_factory=list)  # the product page's own "Benefits" / "Why you'll love it" list, read only on a page about this one product
+    purchase_url: Optional[str] = None  # where the page lets a shopper buy it (an offer's own address, or an add-to-cart / buy link on its page), never guessed
 
 
 class ServiceCatalogItem(BaseModel):
@@ -135,7 +138,11 @@ class ServiceCatalogItem(BaseModel):
     area_served: Optional[str] = None
     item_url: Optional[str] = None  # the service's own page
     image_urls: list[str] = Field(default_factory=list)
-    benefits: list[str] = Field(default_factory=list)  # named properties or stated outputs the page lists as structured data
+    features: list[str] = Field(default_factory=list)  # named properties the page lists as structured data
+    benefits: list[str] = Field(default_factory=list)  # what the service states it delivers (serviceOutput), or its page's own "Benefits" list
+    featured: Optional[bool] = None
+    booking_url: Optional[str] = None  # where the page lets a customer book it (a reserve action, an offer address, or a booking link on its page), never guessed
+    video_urls: list[str] = Field(default_factory=list)  # videos published on the page about this one service (a demonstration), never guessed
 
 
 class Testimonial(BaseModel):
@@ -164,6 +171,12 @@ class RatingSummary(BaseModel):
 class Offer(BaseModel):
     text: str
     valid_until: Optional[str] = None  # ISO date when the page states one; None = unknown
+    season: Optional[str] = None  # a named season or holiday the offer text itself mentions (e.g. "black friday"); None = not stated
+    # What the offer's own words state, kept as written; a part the text does not state is left empty.
+    discount: Optional[str] = None  # "20% off", "$50 off", "free shipping"
+    promo_code: Optional[str] = None
+    conditions: Optional[str] = None  # "on orders over $50; new customers only"
+    limited: Optional[bool] = None  # True only when the text itself says it is limited ("limited time", "while supplies last")
     source_url: str
     method: str  # json-ld | page-text
     confidence: float
@@ -171,7 +184,7 @@ class Offer(BaseModel):
 
 class SellingPoint(BaseModel):
     text: str
-    kind: str  # guarantee | credential | experience | ownership | award | other
+    kind: str  # guarantee | credential | experience | ownership | award | specialty | service_area | reason | other
     source_url: str
     method: str  # page-text
     confidence: float
@@ -200,13 +213,16 @@ class CallToAction(BaseModel):
     url: str
     text: str
     intent: str  # booking | purchase | contact | quote | other
+    detail: Optional[str] = None  # reservation | appointment | booking | shopping | quote | contact: the kind of link, from its own words
     source_url: str
     confidence: float
 
 
 class BrandProfile(BaseModel):
     primary_color: Optional[str] = None
+    background_color: Optional[str] = None  # the colour the site's own CSS gives the page (body / html); greys and white included
     accent_color: Optional[str] = None
+    secondary_color: Optional[str] = None  # a colour the CSS names secondary, else the next-most-used colour after the primary and accent
     palette: list[str] = Field(default_factory=list)
     typography: Optional[str] = None
     heading_font: Optional[str] = None
@@ -218,16 +234,32 @@ class BrandProfile(BaseModel):
     body_style: Optional[str] = None
     logo_variants: list[str] = Field(default_factory=list)
     slogan: Optional[str] = None
+    tagline: Optional[str] = None  # a short line the site marks as its tagline (class or id "tagline" / "strapline"); a slogan comes from structured data
     headline: Optional[str] = None
     messaging: Optional[str] = None
     personality: Optional[str] = None
     tone_of_voice: Optional[str] = None
-    differentiators: list[str] = Field(default_factory=list)
-    selling_points: list[str] = Field(default_factory=list)
-    offers: list[str] = Field(default_factory=list)
-    cta_links: list[str] = Field(default_factory=list)
-    booking_links: list[str] = Field(default_factory=list)
     source_url: str
+    confidence: float
+
+
+class HistoryFact(BaseModel):
+    """A statement about the company's history the site itself makes (founded, established, "since 1998", "over 20 years")."""
+    text: str
+    year: Optional[int] = None  # the founding year when the statement gives one
+    source_url: str
+    method: str  # json-ld | page-text
+    confidence: float
+
+
+class PersonFact(BaseModel):
+    """A person the business itself publishes (owner, founder, team member): name and role as the page words them, and their photo
+    when the same card shows one. Never used on a video without the person's consent; the editor only ever lists them."""
+    name: str
+    role: Optional[str] = None
+    image_url: Optional[str] = None
+    source_url: str
+    method: str  # json-ld | page-markup
     confidence: float
 
 
@@ -241,6 +273,8 @@ class BusinessProfile(BaseModel):
     website: Optional[str] = None
     social_profiles: dict[str, str] = Field(default_factory=dict)
     opening_hours: list[BusinessHours] = Field(default_factory=list)
+    history: list[HistoryFact] = Field(default_factory=list)
+    people: list[PersonFact] = Field(default_factory=list)
     products: list[ProductCatalogItem] = Field(default_factory=list)
     services: list[ServiceCatalogItem] = Field(default_factory=list)
     testimonials: list[Testimonial] = Field(default_factory=list)

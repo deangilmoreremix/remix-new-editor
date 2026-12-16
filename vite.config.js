@@ -1286,6 +1286,8 @@ export default defineConfig({
             // Pulled in lazily by the HyperFrames / Remotion animations in the timeline's Add to timeline window: without these the first
             // animation a session adds discovers one, Vite re-optimizes and reloads the whole page (a flaky mid-test reload in the e2e spec).
             'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
+            // Loaded only when "Edit on the picture" is turned on in the Outreach thumbnail designer (components/outreach/ThumbnailOverlayEditor.js).
+            'konva',
         ],
         // Some legacy app modules (e.g. components/common/ImglyImageEditor*.js)
         // are authored as .js but contain JSX. Vite's dep scanner otherwise

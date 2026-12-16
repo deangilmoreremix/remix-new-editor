@@ -39,6 +39,8 @@ import { useNativeTimelineVideo } from './use-native-timeline-video';
 import { isHtmlOnlyAsset } from '@cinegen/lib/editor/visual-playback-state';
 import {
   calculateTimelineDuration,
+  paddedSequenceDuration,
+  viewerEndTime,
   addTrack,
   createDefaultTimeline,
   updateClipProperties,
@@ -355,7 +357,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   }, [layout.sourceViewerVisible, nativeVideoAvailable]);
 
   // Add padding past last clip so playhead can seek beyond
-  const sequenceDuration = Math.max(timeline.duration + Math.max(10, timeline.duration * 0.5), 1);
+  const sequenceDuration = paddedSequenceDuration(timeline.duration);
 
   // Mute/solo for UI display only (dimming muted track headers)
   const mutedTrackIds = useMemo(() => {
@@ -1198,7 +1200,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
           activeClip={activeClip ? (timeline.clips.find((c) => c.id === activeClip.id) ?? activeClip) : null}
           currentTime={currentTime}
           onSeek={seek}
-          duration={sequenceDuration}
+          duration={viewerEndTime(timeline, state.overlays)}
           isPlaying={isPlaying}
           onPlayPause={togglePlayPause}
           proxyMode={proxyMode}

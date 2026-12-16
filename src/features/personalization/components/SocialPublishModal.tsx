@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Share2, CalendarDays } from 'lucide-react';
 import { mergeCopy } from './social-publishing/mergeCopy';
 import { publishOrchestrator, publishOne } from '@ohb/shared/api/publishOrchestrator';
 import { PLATFORM_ORDER, PLATFORM_SPECS, buildPublishPayload, isPublicMediaUrl, pickThumbnailUrl, type PlatformId } from '@ohb/shared/api/socialPayloads';
 import { uploadPublishMedia } from '@ohb/lib/muapi';
+import { goTo } from '../../../lib/routeUrl.js';
 import { prepareThumbnailFile } from '@ohb/lib/thumbnailUpload';
 import SocialPublishStepper from './social-publishing/SocialPublishStepper';
 import { WriteStep } from './social-publishing/steps/WriteStep';
@@ -348,6 +349,15 @@ export default function SocialPublishModal({
               <SocialPublishStepper currentStep={currentStep} />
             </div>
           </div>
+          <button
+            type="button"
+            data-action="open-calendar"
+            onClick={() => { onClose(); goTo('smart-video-scheduler'); }}
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white hover:bg-white/10 transition-all flex-shrink-0"
+          >
+            <CalendarDays size={14} />
+            Scheduled posts
+          </button>
           <button
             type="button"
             onClick={onClose}

@@ -26,7 +26,7 @@ export interface PlanPorts {
    */
   captureLayerText?: (layer: LayerKey) => () => void
   /** Imports one discovered photo into a section. Resolves to the library ids it created. */
-  importAsset: (assetId: string, section: SuggestedSection) => Promise<string[]>
+  importAsset: (assetId: string, section: SuggestedSection | 'person') => Promise<string[]>
   removeLibraryAsset: (libraryId: string) => void
   brandColors: { primary?: string; accent?: string } | null | undefined
   setBrandColors: (patch: { primary?: string; accent?: string }) => void

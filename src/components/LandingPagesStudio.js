@@ -120,7 +120,16 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
       openLandingPagePicker({ zIndex: 2200 });   // above this window
     });
-    head.append(titleWrap, newBtn);
+    const fromSiteBtn = el('button', BTN, '+ From a website');
+    fromSiteBtn.type = 'button';
+    fromSiteBtn.title = 'Read a business website and prepare an editable draft page from what it publishes';
+    fromSiteBtn.addEventListener('click', async () => {
+      const { openBusinessPageModal } = await import('../lib/landingPages/businessPageModal.js');
+      openBusinessPageModal({ zIndex: 2200, onCreated: (page) => showEditor(page) });
+    });
+    const btnRow = el('div', 'flex flex-wrap gap-2');
+    btnRow.append(fromSiteBtn, newBtn);
+    head.append(titleWrap, btnRow);
 
     const grid = el('div', 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3');
     if (!state.pages.length) {
@@ -249,8 +258,10 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
         if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
+        return true;
       } catch (err) {
         showToast(err.message || 'Could not save', 'error', 4000);
+        return false;
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
       }
@@ -258,13 +269,14 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     saveBtn.addEventListener('click', () => save());
     // one publish path for the top-bar button (toggles) and the embedded editor's own Publish button (always publishes)
     const setPublished = async (want) => {
-      if (publishBtn.disabled) return;
+      if (publishBtn.disabled) { showToast('Saving. Try again in a moment.', 'info', 2500); return; }
       const wasPublished = current.published;
       if (want && !wasPublished && current.config.editor) {
         const tpl = getTemplate(current.config.template);
         const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
-          showToast('Not published. Replace the sample content, then publish.', 'info', 3500);
+          // Declined: keep their edits as a draft (published unchanged, so a live page is never taken offline) and never publish.
+          if (await save({})) showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
           return;
         }
       }

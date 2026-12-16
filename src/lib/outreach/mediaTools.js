@@ -9,6 +9,8 @@
 //   - finishing: FFmpeg.wasm for "make it louder" (EBU R128 loudness) and file size presets
 // The pure parts (sharpen kernel, crop box, FFmpeg arguments) are exported for tests.
 
+import { finishFilters, finishWanted } from './finishFilters.js';
+
 const abortError = () => Object.assign(new Error('Stopped'), { name: 'AbortError' });
 
 // ---------------------------------------------------------------- audio
@@ -160,22 +162,27 @@ const FFMPEG_CORE_BASE = (typeof import.meta !== 'undefined' && import.meta.env?
 export const QUALITY_CRF = { small: 30, high: 19 };
 
 /** Does the rendered video need an FFmpeg pass? */
-export const needsFinish = ({ louder = false, quality = 'standard' } = {}) => !!louder || quality === 'small' || quality === 'high';
+export const needsFinish = ({ louder = false, quality = 'standard', finish = null } = {}) => !!louder || quality === 'small' || quality === 'high' || finishWanted(finish);
 
 /** FFmpeg arguments: loudness to -16 LUFS (speech for the web) and/or a re-encode at `crf` (null = keep the video as is). */
-export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4' } = {}) {
+export function finishArgs({ louder = false, crf = null, input = 'in.mp4', output = 'out.mp4', finish = null, duration = 0 } = {}) {
+  const { af, vf } = finishFilters(finish, { duration });
+  if (louder) af.push('loudnorm=I=-16:TP=-1.5:LRA=11'); // loudness last, so it settles what the other filters did
+  // A filtered picture has to be re-encoded; a copy only works when the picture is not touched.
+  const reencode = crf || (vf.length ? 23 : null);
   return [
     '-i', input,
-    ...(crf ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf), '-pix_fmt', 'yuv420p'] : ['-c:v', 'copy']),
-    ...(louder ? ['-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '160k'] : ['-c:a', crf ? 'aac' : 'copy']),
+    ...(vf.length ? ['-vf', vf.join(',')] : []),
+    ...(reencode ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(reencode), '-pix_fmt', 'yuv420p'] : ['-c:v', 'copy']),
+    ...(af.length ? ['-af', af.join(','), '-c:a', 'aac', '-b:a', '160k'] : ['-c:a', reencode ? 'aac' : 'copy']),
     '-movflags', '+faststart',
     output,
   ];
 }
 
 /** Run the finishing pass. Returns an MP4 Blob. */
-export async function finishVideo(blob, { louder = false, quality = 'standard', onProgress, signal, deps = {} } = {}) {
-  if (!needsFinish({ louder, quality })) return blob;
+export async function finishVideo(blob, { louder = false, quality = 'standard', finish = null, duration = 0, onProgress, signal, deps = {} } = {}) {
+  if (!needsFinish({ louder, quality, finish })) return blob;
   const ff = deps.ffmpeg || await loadFfmpeg(signal);
   const onAbort = () => { try { ff.terminate(); } catch { /* gone */ } };
   signal?.addEventListener('abort', onAbort, { once: true });
@@ -185,7 +192,7 @@ export async function finishVideo(blob, { louder = false, quality = 'standard', 
     ff.on?.('progress', ({ progress }) => onProgress?.(Math.max(0, Math.min(1, progress))));
     await ff.writeFile(input, new Uint8Array(await blob.arrayBuffer()));
     // WebM's VP8/VP9 can't be copied into MP4: re-encode at a standard quality when no preset asks for one.
-    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4' }));
+    const code = await ff.exec(finishArgs({ louder, crf: QUALITY_CRF[quality] ?? (webm ? 23 : null), input, output: 'out.mp4', finish, duration }));
     if (code) throw new Error('The finishing step (FFmpeg) failed.');
     const out = await ff.readFile('out.mp4');
     return new Blob([out], { type: 'video/mp4' });

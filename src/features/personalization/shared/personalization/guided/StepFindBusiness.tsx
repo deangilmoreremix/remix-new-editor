@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { rolesOfPreview } from '../roleSuggestions'
+import { discoveryJobNote } from '../discoveryJobNotes'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -16,12 +17,14 @@ import { BusinessPreview } from './BusinessPreview'
 import { FoundBusinessCard, type ReadyItem } from './FoundBusinessCard'
 import { FoundBusinessRow } from './FoundBusinessRow'
 import { isExpired } from '../beamProfileContent'
+import { PhotoCheck } from './PhotoCheck'
 import { FoundContentTabs } from './FoundContentTabs'
 import { requestFullscreenOnce } from '../modalFullscreen'
 import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
 import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { foundSocialLinks } from './foundSocialLinks'
+import { verifyBusinessIdentity } from '../businessIdentity'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
@@ -81,6 +84,7 @@ export function StepFindBusiness({
     importBusinessRecords,
     businessSearchError,
     selectedBusiness,
+    editProfileFact,
     businessResearch,
     contactSources,
     findBusinesses,
@@ -106,6 +110,7 @@ export function StepFindBusiness({
     discoveryCategories = [],
     setDiscoveryCategories,
     discoveryPagesCrawled = 0,
+    discoveryJobFlags,
     discoveredProfile = null,
     applyProfileFact,
     savedProfile = null,
@@ -413,6 +418,9 @@ export function StepFindBusiness({
                 Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
               </button>
             )}
+            {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && discoveryJobNote(discoveryJobFlags) && (
+              <p data-testid="discovery-job-note" style={hintStyle}>{discoveryJobNote(discoveryJobFlags)}</p>
+            )}
           </>
         )}
         <p style={hintStyle}>
@@ -535,6 +543,8 @@ export function StepFindBusiness({
             {showFoundTabs && (
               <div style={{ ...panelStyle, border: `1px solid ${C.cyanBorder}`, minWidth: 0 }}>
                 <FoundContentTabs
+                  onEdit={isAnonymous ? undefined : editProfileFact}
+                  identity={!isAnonymous && selectedBusiness && discoveredProfile ? verifyBusinessIdentity({ name: selectedBusiness.name, phone: selectedBusiness.phone, address: selectedBusiness.address, city: selectedBusiness.city }, discoveredProfile) : null}
                   profile={isAnonymous ? null : discoveredProfile}
                   photoCount={discoveredCount}
                   photosTabAlways={discoveredAssets.length > 0}
@@ -556,7 +566,7 @@ export function StepFindBusiness({
                         onEdit={onEditAsset}
                         onRevert={revertDiscoveredAssetEdit}
                         onCrop={isAnonymous ? undefined : cropDiscoveredAsset}
-                        cropLabel={`Crop to ${ctx.previewSettings.aspectRatio}`}
+                        cropLabel={`Crop to ${ctx.previewSettings?.aspectRatio ?? "the video shape"}`}
                         cutout={autoCutout}
                         onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
                         onRemoveFromSection={removeDiscoveredAssetFromSection}
@@ -567,6 +577,7 @@ export function StepFindBusiness({
                           void importDiscoveredAssets({ ids: [id], section })
                         }}
                       />
+                      {!isAnonymous && <PhotoCheck assets={discoveredAssets} onCategoryChange={updateDiscoveredAssetCategory} />}
                       <AssetIntelligencePanel />
                       {signInNeeded && (
                         <p data-testid="sign-in-note" style={{ margin: '12px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>

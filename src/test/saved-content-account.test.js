@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, insertGate: null, deleteGate: null, deleted: [], tokenReady: undefined };
+  const state = { user: null, rows: [], failInsert: false, failDelete: false, hangInsert: false, insertGate: null, deleteGate: null, deleted: [], tokenReady: undefined, beforeInsert: null };
   let n = 0;
   // A tiny owner-scoped stand-in for content_library, enforcing the table's owner-only policies.
   const query = () => {
@@ -20,6 +20,13 @@ const h = vi.hoisted(() => {
         if (state.failInsert) return { data: null, error: { message: 'network' } };
         const list = Array.isArray(payload) ? payload : [payload];
         if (list.some((r) => r.uploaded_by !== state.user)) return { data: null, error: { message: 'row-level security' } };
+        // beforeInsert lets a test act as another browser writing first, between this tab's check and its insert.
+        if (state.beforeInsert) { const f = state.beforeInsert; state.beforeInsert = null; f(); }
+        // The unique index content_library_saved_owner_url: one saved row per account and link (a batch is all or nothing).
+        const taken = (r) => r.source === 'saved' && state.rows.some((x) => x.source === 'saved' && x.uploaded_by === r.uploaded_by && x.url === r.url);
+        if (list.some(taken) || new Set(list.filter((r) => r.source === 'saved').map((r) => r.url)).size < list.filter((r) => r.source === 'saved').length) {
+          return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "content_library_saved_owner_url"' } };
+        }
         const added = list.map((r) => ({ id: `row-${++n}`, created_at: new Date(Date.now() + n).toISOString(), ...r }));
         state.rows.push(...added);
         return { data: added, error: null };
@@ -71,7 +78,7 @@ const urls = (list) => list.map((i) => i.url).sort();
 
 beforeEach(() => {
   localStorage.clear();
-  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.insertGate = null; h.state.deleteGate = null; h.state.deleted = []; h.state.tokenReady = undefined;
+  h.state.user = null; h.state.rows = []; h.state.failInsert = false; h.state.failDelete = false; h.state.hangInsert = false; h.state.insertGate = null; h.state.deleteGate = null; h.state.deleted = []; h.state.tokenReady = undefined; h.state.beforeInsert = null;
   delete window.Clerk;
   h.deleteUploadedFiles.mockClear();
 });
@@ -491,5 +498,30 @@ describe('review fixes, round 4 (#524)', () => {
     restore();
     for (let i = 0; i < 5; i += 1) await settle();
     expect(h.state.rows).toEqual([]);
+  });
+});
+
+describe('two browsers saving the same link at once (unique index)', () => {
+  const otherBrowserSaves = (url) => () => h.state.rows.push({ id: 'row-other', created_at: new Date().toISOString(), url, source: 'saved', storage_path: '', uploaded_by: h.state.user });
+
+  it('the second write counts as already saved: one row, nothing left waiting', async () => {
+    h.state.user = 'user_U';
+    h.state.beforeInsert = otherBrowserSaves('https://cdn.test/u.mp4');
+    saveToContent({ url: 'https://cdn.test/u.mp4' });
+    await settle(); await settle();
+    expect(h.state.rows.filter((r) => r.url === 'https://cdn.test/u.mp4')).toHaveLength(1);
+    expect(localStorage.getItem(`${SAVED_KEY}:user_U`)).toBeNull();
+    expect(isSavedToContent('https://cdn.test/u.mp4')).toBe(true);
+  });
+
+  it('one link of a batch already saved elsewhere: the others are still saved', async () => {
+    saveToContent({ url: 'https://cdn.test/v1.mp4' });
+    saveToContent({ url: 'https://cdn.test/v2.mp4' });
+    await settle();
+    h.state.user = 'user_V';
+    h.state.beforeInsert = otherBrowserSaves('https://cdn.test/v1.mp4');
+    expect(urls(await listContentLibrary())).toEqual(['https://cdn.test/v1.mp4', 'https://cdn.test/v2.mp4']);
+    expect(urls(h.state.rows)).toEqual(['https://cdn.test/v1.mp4', 'https://cdn.test/v2.mp4']);
+    expect(localStorage.getItem(`${SAVED_KEY}:user_V`)).toBeNull();
   });
 });

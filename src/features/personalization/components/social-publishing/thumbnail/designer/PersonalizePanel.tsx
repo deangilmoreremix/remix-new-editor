@@ -7,6 +7,8 @@ import { renderProject, type DrawableImage } from './render';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
 import { ensureTemplateFonts, templateFontsLoaded } from './personalized/templateFonts';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
+import { PUBLIC_DOWNLOAD_ROUTE, downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
+import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
 import {
   CATEGORIES, SAMPLE_DATA, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
@@ -18,6 +20,9 @@ const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
   { key: 'photo', label: 'Business photo', tip: 'photo' }, { key: 'contactPhotoUrl', label: 'Contact photo', tip: 'contactPhoto' },
 ];
+
+/** Which kind of found picture usually belongs in each slot, so the likely choice is highlighted. */
+const SLOT_SUGGEST: Record<PicKey, PictureSlot['suggestFor']> = { screenshotUrl: ['reference', 'other'], logoUrl: ['logo'], photo: ['product'], presenterUrl: [], contactPhotoUrl: [] };
 
 export interface PersonalizePanelProps {
   width: number;
@@ -138,15 +143,46 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const list = useMemo(() => searchTemplates(query, { category }), [query, category]);
   const suggestions = useMemo(() => recommendTemplates(previewData, { aspect: width / height > 1.2 ? 'wide' : width / height < 0.8 ? 'tall' : 'square', channel: 'email' }, 4), [previewData, width, height]);
 
+  // The latest choice for each slot wins: a slow import must not land on top of a picture chosen after it started.
+  const slotOps = useRef<Record<string, number>>({});
+  const beginSlotOp = (key: PicKey) => { slotOps.current[key] = (slotOps.current[key] ?? 0) + 1; return slotOps.current[key]; };
+
   const upload = async (key: PicKey, file: File) => {
     setError(null);
+    const mine = beginSlotOp(key);
     try {
       if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) throw new Error('Use a PNG, JPEG or WebP picture.');
       const src = await fileToDataUrl(file);
       const img = await loadImage(src);
       const s = naturalSize(img);
+      if (slotOps.current[key] !== mine) return;
       setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
+  };
+
+  /**
+   * Brings a found picture (a website image or one from the asset library) into a slot. It must be safe to export: a picture
+   * the browser can read is used as it is; one the site will not share with the browser comes through the app's own
+   * download route (the same one the Personalization Modal uses, which refuses private addresses) as a copy.
+   */
+  const useFoundPicture = async (url: string, key: PicKey) => {
+    const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? 'picture';
+    const mine = beginSlotOp(key);
+    let src = url;
+    let img: Awaited<ReturnType<typeof loadImage>>;
+    try {
+      img = await loadImage(url);
+    } catch {
+      const out = await downloadImagesForImport([url]);
+      // A copy from the public (signed-out) route is for the session only: it must not end up inside a saved design.
+      const copy = out.results.find((r) => r.ok !== false && r.dataUrl && r.route !== PUBLIC_DOWNLOAD_ROUTE)?.dataUrl;
+      if (!copy) throw new Error(`That picture could not be brought in as the ${label} (the site may not share it, or no copy could be made that is safe to save). Upload it instead.`);
+      src = copy;
+      img = await loadImage(copy);
+    }
+    if (slotOps.current[key] !== mine) throw new Error(`A newer picture was chosen for the ${label}, so this one was not used.`);
+    const s = naturalSize(img);
+    setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
   };
 
   /** Text is fitted with the template's own fonts, so wait for them if they are still loading. */
@@ -236,6 +272,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         </label><span className="absolute right-0 top-0"><Hint tip={TIPS.brandColor} /></span></div>
         {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
       </div>
+      <WebsitePictures website={form.website} slots={PIC_FIELDS.map((f) => ({ key: f.key, label: f.label, filled: !!pics[f.key], suggestFor: SLOT_SUGGEST[f.key] }))} onUse={(url, key) => useFoundPicture(url, key as PicKey)} />
       <div className="flex flex-wrap gap-1.5">
         <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${fontFamily ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
           <Upload size={11} />{fontFamily ? 'Brand font ✓' : 'Brand font'}

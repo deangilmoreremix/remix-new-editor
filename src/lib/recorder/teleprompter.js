@@ -59,6 +59,14 @@ export function readingPosition(lines, elapsedMs, wpm) {
   return { index: lines.length, progress: 0 };
 }
 
+/** Where line `index` starts, in ms of reading time at `wpm` (the end of the script for an index past the last line). */
+export function lineStartMs(lines, index, wpm) {
+  const msPerWord = 60000 / Math.max(1, wpm);
+  let t = 0;
+  for (let i = 0; i < Math.min(index, lines.length); i += 1) t += Math.max(1, wordsIn(lines[i])) * msPerWord;
+  return t;
+}
+
 /** How long the whole script takes to read, in seconds. */
 export const readingSeconds = (lines, wpm) => lines.reduce((n, l) => n + Math.max(1, wordsIn(l)), 0) * (60 / Math.max(1, wpm));
 
@@ -78,6 +86,8 @@ export function createTeleprompterClock({ now = () => globalThis.performance.now
     start() { if (startedAt != null) return; startedAt = now(); if (id == null) id = raf(tick); },
     pause() { if (startedAt == null) return; carried = elapsed(); startedAt = null; if (id != null) { caf(id); id = null; } listener?.(carried); },
     reset() { carried = 0; startedAt = null; if (id != null) { caf(id); id = null; } listener?.(0); },
+    /** Jump to `ms` of reading time, keeping it running or paused as it was. */
+    seek(ms) { carried = Math.max(0, Number(ms) || 0); if (startedAt != null) startedAt = now(); listener?.(elapsed()); },
     elapsed,
   };
 }

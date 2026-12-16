@@ -64,3 +64,21 @@ export async function clearSpeechModel(id, { cacheStorage = globalThis.caches, s
   try { storage?.removeItem(consentKey(id)); } catch { /* ignore */ }
   return { removed };
 }
+
+const sizeText = (bytes) => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`);
+
+/**
+ * How much of this browser's storage this site is using (checklist section 14), in plain words. The numbers are the browser's own
+ * estimate. Returns null when the browser does not give one.
+ * @returns {Promise<{ usage:number, quota:number, percent:number, text:string }|null>}
+ */
+export async function storageSummary({ nav = globalThis.navigator } = {}) {
+  try {
+    const est = await nav?.storage?.estimate?.();
+    const usage = Number(est?.usage);
+    const quota = Number(est?.quota);
+    if (!Number.isFinite(usage) || !Number.isFinite(quota) || quota <= 0 || usage < 0) return null;
+    const percent = Math.min(100, Math.round((usage / quota) * 100));
+    return { usage, quota, percent, text: `This site is using about ${sizeText(usage)} of the ${sizeText(quota)} this browser allows it (${percent}%). Recordings, saved drafts and downloaded models all count.` };
+  } catch { return null; }
+}

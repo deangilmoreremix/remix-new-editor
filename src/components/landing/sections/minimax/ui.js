@@ -484,7 +484,59 @@ export function createViewPromptButton(demo, onOpen, options = {}) {
 
   button.addEventListener('click', () => onOpen(demo, button, options));
 
+  registerDemo(button, demo, options);
+
   return button;
+}
+
+/* ------------------------------------------------- demo detail (click the video) */
+
+// Every card's View Prompt button registers its demo here. That gives the detail view the list of
+// demos on the page for "Related demos", and lets a click on a card's video open that card's detail
+// view with the same options (prompt loader, model, create target) its buttons already use.
+const demoEntries = new Map(); // `${source}|${slug}` -> { demo, options }
+const buttonEntries = new WeakMap(); // View Prompt button -> { demo, options }
+let clickThroughInstalled = false;
+
+export const getRegisteredDemos = () => [...demoEntries.values()];
+
+function registerDemo(button, demo, options) {
+  const entry = { demo, options };
+  demoEntries.set(`${demo._source || demo.sourceRepo || ''}|${demo.slug}`, entry);
+  buttonEntries.set(button, entry);
+  installDemoClickThrough();
+}
+
+// Taps on these keep doing what they do: the sound button, links, the personalize rail and its stage.
+const CLICK_THROUGH_SKIP = 'button, a, input, textarea, select, label, [data-pz-rail], [data-pz-stage-root], [role="dialog"]';
+
+function entryForClick(target) {
+  if (!(target instanceof Element) || target.closest(CLICK_THROUGH_SKIP)) return null;
+  const card = target.closest('.mmx-frame')?.closest('.mmx-card');
+  const trigger = card?.querySelector('[data-mmx-cta="view-prompt"]');
+  const entry = trigger && buttonEntries.get(trigger);
+  return entry ? { entry, trigger } : null;
+}
+
+function installDemoClickThrough() {
+  if (clickThroughInstalled || typeof document === 'undefined') return;
+  clickThroughInstalled = true;
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const hit = entryForClick(event.target);
+    if (!hit) return;
+    import('./DemoDetailView.js')
+      .then((m) => m.openDemoDetail(hit.entry.demo, hit.trigger, hit.entry.options))
+      .catch(() => {});
+  });
+
+  // A pointer cursor on the videos that open the detail view, set the first time one is hovered.
+  document.addEventListener('pointerover', (event) => {
+    const hit = entryForClick(event.target);
+    const frame = hit && event.target.closest('.mmx-frame');
+    if (frame && frame.style.cursor !== 'pointer') frame.style.cursor = 'pointer';
+  });
 }
 
 /* --------------------------------------------------------------------- atoms */

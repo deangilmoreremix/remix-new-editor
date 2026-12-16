@@ -267,6 +267,11 @@ export function getSchemaControls(tool, modelId = tool.id) {
   return controls;
 }
 
+// The banner counts what the gallery really lists (the tools and the apps), so it stays right when either set grows.
+export function editBannerSubtitle() {
+  return `${EDIT_TOOLS.length} AI tools and ${EDIT_APPS.length} one-click apps: remove objects, swap backgrounds, reframe, restyle and more`;
+}
+
 export function getEditToolBySlug(slug) {
   return EDIT_TOOLS.find(tool => tool.slug === slug) || null;
 }
@@ -367,7 +372,7 @@ export function EditStudio({ embed = false } = {}) {
   const galleryView = document.createElement('div');
   galleryView.className = 'px-4 md:px-8 pt-6 pb-10';
   galleryView.dataset.editView = 'gallery';
-  galleryView.appendChild(createStudioHeader('edit', 'Edit Studio', '16 AI editing tools: remove objects, backgrounds, reframe, effects and more', 'mb-5'));
+  galleryView.appendChild(createStudioHeader('edit', 'Edit Studio', editBannerSubtitle(), 'mb-5'));
   // Video Pages on the tool gallery too (the tool view has its own in its header; only one view shows at a time).
   const galleryActions = document.createElement('div');
   galleryActions.className = 'flex mb-5';

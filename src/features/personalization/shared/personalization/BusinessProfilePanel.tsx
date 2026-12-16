@@ -7,6 +7,7 @@
  */
 import { isSeasonalOffer, videoIdeas } from './videoIdeas'
 import { useMemo, useState } from 'react'
+import { originalOf, type EditKind, type ProfileEdit } from './profileEdits'
 import type { ProfileDiff } from './savedProfile'
 import { COMPLETENESS_LABEL, evaluateCompleteness } from './discoveryCompleteness'
 import type { DiscoveredAsset } from './types'
@@ -34,6 +35,8 @@ interface Props {
   onApplyClient?: (patch: Record<string, string>) => void
   onRefresh?: () => void
   onSave?: () => void
+  /** Correct a found fact by hand (Advanced Editing). */
+  onEdit?: (edit: ProfileEdit) => void
   /** Colour tokens come from the modal so this panel matches its styling. */
   colors: { cyan: string; muted: string; border: string; text?: string }
 }
@@ -55,9 +58,12 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function BusinessProfilePanel({ profile, saved, onApply, assets, client, onApplyClient, onRefresh, onSave, colors }: Props) {
+export function BusinessProfilePanel({ profile, saved, onApply, assets, client, onApplyClient, onRefresh, onSave, onEdit, colors }: Props) {
   const [showExpired, setShowExpired] = useState(false)
   const [applied, setApplied] = useState<Set<string>>(new Set())
+  /** Which row is being corrected by hand, and the text typed so far (kept here: rows are rebuilt every render). */
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [draft, setDraft] = useState('')
   const [picked, setPicked] = usePlanSelection()
   const offers = useMemo(() => (profile?.offers ?? []).filter((o) => showExpired || !isExpired(o.valid_until)), [profile, showExpired])
   const completeness = useMemo(() => (assets && profile ? evaluateCompleteness({ profile, assets }) : []), [assets, profile])
@@ -70,15 +76,26 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
     const cur = picked[kind]
     setPicked({ ...picked, [kind]: cur.includes(name) ? cur.filter((n) => n !== name) : [...cur, name] })
   }
-  const Row = ({ id, label, src, item, note, pick }: { id: string; label: string; src: Sourcing; item?: ApplicableFact; note?: string; pick?: { kind: 'products' | 'services'; name: string } }) => {
+  const Row = ({ id, label, src, item, note, pick, edit }: { id: string; label: string; src: Sourcing; item?: ApplicableFact; note?: string; pick?: { kind: 'products' | 'services'; name: string }; edit?: { kind: EditKind; text: string } }) => {
     const featured = Boolean(pick && picked[pick.kind].includes(pick.name))
     const small = { border: `1px solid ${colors.border}`, borderRadius: 8, padding: '2px 10px', fontSize: 11, background: 'transparent', flexShrink: 0 } as const
     return (
       <li style={{ display: 'flex', gap: 8, alignItems: 'baseline', justifyContent: 'space-between', padding: '4px 0' }}>
         <span style={{ fontSize: 12, minWidth: 0, overflowWrap: 'anywhere' }}>
-          {label} {note && <em style={{ color: colors.muted, fontSize: 10 }}>({note})</em>} <Source s={src} color={colors.cyan} />
+          {editingId === id && edit ? (
+            <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+              <input autoFocus aria-label={`Edit ${edit.kind.replace('_', ' ')}`} data-testid="profile-edit-input" value={draft} onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { onEdit?.({ kind: edit.kind, original: originalOf(src, edit.text), value: draft }); setEditingId(null) } if (e.key === 'Escape') setEditingId(null) }}
+                style={{ fontSize: 12, minWidth: 200, padding: '2px 6px', borderRadius: 6, border: `1px solid ${colors.border}`, background: 'transparent', color: 'inherit' }} />
+              <button type="button" data-testid="profile-edit-save" onClick={() => { onEdit?.({ kind: edit.kind, original: originalOf(src, edit.text), value: draft }); setEditingId(null) }} style={{ ...small, color: colors.cyan }}>Save</button>
+              <button type="button" onClick={() => setEditingId(null)} style={{ ...small, color: colors.muted }}>Cancel</button>
+            </span>
+          ) : <>{label}{src.edited ? <em style={{ color: colors.cyan, fontSize: 10 }}> (edited by you)</em> : null}</>} {note && <em style={{ color: colors.muted, fontSize: 10 }}>({note})</em>} <Source s={src} color={colors.cyan} />
         </span>
         <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          {onEdit && edit && edit.text && editingId !== id && (
+            <button type="button" data-testid="profile-edit" aria-label={`Edit: ${label}`} onClick={() => { setDraft(edit.text); setEditingId(id) }} style={{ ...small, color: colors.muted }}>Edit</button>
+          )}
           {pick && pick.name && (
             <button type="button" onClick={() => feature(pick.kind, pick.name)} aria-label={`Feature ${pick.name}`} aria-pressed={featured}
               style={{ ...small, color: featured ? colors.muted : colors.cyan }}>
@@ -148,18 +165,18 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
       )}
       <Section title="Products" count={(profile.products ?? []).length}>
         {(profile.products ?? []).slice(0, 12).map((p, i) => (
-          <Row key={`p${i}`} id={`p${i}`} label={`${p.name}${p.price ? ` — ${p.price}` : ''}`} src={p}
+          <Row key={`p${i}`} id={`p${i}`} edit={{ kind: 'product', text: p.name ?? '' }} label={`${p.name}${p.price ? ` — ${p.price}` : ''}`} src={p}
             item={{ kind: 'product', fact: p }} note={p.price ? 'price as published' : undefined} pick={{ kind: 'products', name: (p.name ?? '').trim() }} />
         ))}
       </Section>
       <Section title="Services" count={(profile.services ?? []).length}>
         {(profile.services ?? []).slice(0, 12).map((p, i) => (
-          <Row key={`s${i}`} id={`s${i}`} label={p.name ?? ''} src={p} item={{ kind: 'product', fact: p }} pick={{ kind: 'services', name: (p.name ?? '').trim() }} />
+          <Row key={`s${i}`} id={`s${i}`} edit={{ kind: 'service', text: p.name ?? '' }} label={p.name ?? ''} src={p} item={{ kind: 'product', fact: p }} pick={{ kind: 'services', name: (p.name ?? '').trim() }} />
         ))}
       </Section>
       <Section title="Offers" count={offers.length}>
         {offers.slice(0, 8).map((o, i) => (
-          <Row key={`o${i}`} id={`o${i}`} label={o.text} src={o} item={{ kind: 'offer', fact: o }}
+          <Row key={`o${i}`} id={`o${i}`} edit={{ kind: 'offer', text: o.text }} label={o.text} src={o} item={{ kind: 'offer', fact: o }}
             note={`${isSeasonalOffer(o.text) ? 'seasonal; ' : ''}${o.valid_until ? (isExpired(o.valid_until) ? `expired ${o.valid_until}` : `until ${o.valid_until}`) : 'validity unknown — confirm'}`} />
         ))}
         {hidden > 0 && (
@@ -170,7 +187,7 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
       </Section>
       <Section title="Why choose them" count={(profile.selling_points ?? []).length}>
         {(profile.selling_points ?? []).slice(0, 8).map((p, i) => (
-          <Row key={`w${i}`} id={`w${i}`} label={p.text} src={p} item={{ kind: 'selling_point', fact: p }} note={`${p.kind}; stated by the business`} />
+          <Row key={`w${i}`} id={`w${i}`} edit={{ kind: 'selling_point', text: p.text }} label={p.text} src={p} item={{ kind: 'selling_point', fact: p }} note={`${p.kind}; stated by the business`} />
         ))}
       </Section>
       <Section title="Questions they answer" count={(profile.faqs ?? []).length}>
@@ -185,7 +202,7 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
       </Section>
       <Section title="Calls to action" count={(profile.ctas ?? []).length}>
         {(profile.ctas ?? []).slice(0, 8).map((c, i) => (
-          <Row key={`c${i}`} id={`c${i}`} label={`${c.text} → ${host(c.url)}`} src={c} item={{ kind: 'cta', fact: c }} note={c.intent} />
+          <Row key={`c${i}`} id={`c${i}`} edit={{ kind: 'cta', text: c.text }} label={`${c.text} → ${host(c.url)}`} src={c} item={{ kind: 'cta', fact: c }} note={c.intent} />
         ))}
       </Section>
       <Section title="Customer quotes" count={(profile.testimonials ?? []).length}>

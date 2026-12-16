@@ -35,6 +35,8 @@ export interface TemplateSignal {
   businessName: string
   /** The business's own words about what it is (industry, category, product and service names). */
   text: string
+  /** Only what the business says it IS (its industry and category), without its product and service names. It decides the kind of business first. */
+  identity?: string
   productNames: string[]
   serviceNames: string[]
   offerTexts: string[]
@@ -142,6 +144,7 @@ export function templateSignal(input: {
   return {
     businessName: clean(client.businessName) || clean(profile?.name),
     text,
+    identity: [clean(client.industry), clean(profile?.category)].filter(Boolean).join(' '),
     productNames,
     serviceNames,
     offerTexts,
@@ -176,7 +179,9 @@ export function recommendTemplates(
   const subs = primary ? businessSubcategoryIds(signal.text, primary) : []
   const itemWords = new Set([...signal.productNames, ...signal.serviceNames].flatMap(words))
   const hasOffer = signal.offerTexts.length > 0
-  const industry = resolveIndustry(signal.text)
+  // What the business says it is decides the kind of business; its service names only decide when that says nothing. A plumber whose service
+  // is "drain cleaning" is a plumber, not a cleaning company.
+  const industry = (signal.identity ? resolveIndustry(signal.identity) : null) ?? resolveIndustry(signal.text)
   const promoting = hasOffer || signal.serviceNames.length > 0
 
   const out: TemplateMatch[] = []

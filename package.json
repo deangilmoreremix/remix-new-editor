@@ -9,6 +9,7 @@
     "apps/openthorn"
   ],
   "scripts": {
+    "check:personalization-tracker": "node scripts/completion-tracker.mjs check",
     "dev": "vite --port 3100",
     "dev:ui-check": "node scripts/dev-ui-check.mjs",
     "dev:all": "concurrently -n root,video-agent-studio -c magenta,cyan \"npm run dev\" \"npm run dev:video-agent-studio\"",
@@ -74,6 +75,8 @@
     "docs:studios": "node scripts/generate-studio-docs.mjs",
     "audit:timeline-help": "node scripts/audit-timeline-help.mjs --write --check",
     "check:docs": "node scripts/generate-studio-docs.mjs --check",
+    "check:font-export": "node scripts/check-font-export.mjs",
+    "check:image-prep": "node scripts/check-image-prep.mjs",
     "capture:videos": "playwright test --config=playwright.guide-videos.config.js --trace off --output=node_modules/.cache/guide-video-capture",
     "capture:timeline-demo": "playwright test --config=playwright.timeline-demo.config.js",
     "cut:timeline-demo": "node scripts/timeline-demo/cut-clips.mjs",
@@ -103,6 +106,7 @@
     "@vitest/ui": "^4.1.2",
     "@vue/test-utils": "^2.4.11",
     "autoprefixer": "^10.5.2",
+    "axe-core": "4.14.1",
     "canvas": "^3.2.3",
     "concurrently": "^9.0.0",
     "eslint": "^10.6.0",
@@ -245,6 +249,7 @@
     "jquery": "^3.7.1",
     "jquery-textfill": "^0.6.0",
     "kokoro-js": "^1.2.1",
+    "konva": "10.14.0",
     "lodash": "^4.18.1",
     "lottie-web": "^5.6.6",
     "lucide": "^1.24.0",

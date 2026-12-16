@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Make a video for each business in four guided steps, with help on every control.",
-        "features": 13,
+        "features": 20,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -332,7 +332,7 @@
         "slug": "smart-video-scheduler",
         "name": "Smart Video Scheduler",
         "route": "smart-video-scheduler",
-        "shortDescription": "Schedule posts to YouTube, TikTok and Instagram and see them on a calendar.",
+        "shortDescription": "Plan, move and manage scheduled posts to YouTube, TikTok, Instagram and Facebook on a calendar.",
         "features": 4,
         "thumbnail": "/guides/smart-video-scheduler/overview.webp"
       },
@@ -365,7 +365,7 @@
         "name": "Timeline Editor",
         "route": "timeline",
         "shortDescription": "Multi-track timeline for editing and rendering your videos, with built-in AI tools.",
-        "features": 47,
+        "features": 48,
         "thumbnail": "/guides/timeline-editor/overview.webp"
       },
       {
@@ -373,7 +373,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 58,
+        "features": 66,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -381,7 +381,7 @@
         "name": "Video Pages",
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
-        "features": 3,
+        "features": 4,
         "thumbnail": "/guides/video-pages/overview.webp"
       },
       {
@@ -475,7 +475,7 @@
         "name": "Library",
         "route": "library",
         "shortDescription": "Everything you generated and uploaded, in one place.",
-        "features": 7,
+        "features": 8,
         "thumbnail": "/guides/library/overview.webp"
       },
       {

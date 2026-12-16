@@ -69,6 +69,14 @@ beforeEach(() => {
 });
 
 describe('Edit Studio gallery with apps', () => {
+  test('the header banner counts both the tools and the apps, not just the 16 tools', () => {
+    const el = mount();
+    const head = [...el.querySelectorAll('h2')].find((h) => h.textContent === 'Edit Studio');
+    const sub = head.parentElement.querySelector('p').textContent;
+    expect(sub).toContain(`${EDIT_TOOLS.length} AI tools`);
+    expect(sub).toContain(`${EDIT_APPS.length} one-click apps`);
+  });
+
   test('keeps the 16 tools and adds every app as a second set of cards', () => {
     const el = mount();
     expect(el.querySelectorAll('[data-edit-tool]')).toHaveLength(16);

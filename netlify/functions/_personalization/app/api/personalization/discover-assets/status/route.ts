@@ -61,6 +61,9 @@ export async function GET(req: NextRequest) {
         pagesDiscovered: beam.pages_discovered,
         pagesCompleted: beam.pages_completed,
         pagesCrawled: beam.pages_completed,
+        partialResults: beam.partial_results === true,
+        checkpointAvailable: beam.checkpoint_available === true,
+        sharedCrawl: beam.shared_crawl === true,
       }
       if (beam.status === 'complete' || beam.status === 'error') {
         const updated = await updateDiscoveryJob(job.id, {

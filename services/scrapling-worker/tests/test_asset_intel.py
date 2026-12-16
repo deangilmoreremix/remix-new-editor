@@ -64,3 +64,24 @@ def test_url_classification_matches_whole_words_only():
     assert crawler._classify_by_url("/img/advantage.jpg", "", "") == "brand"
     assert crawler._classify_by_url("/img/products/tea.jpg", "", "") == "product"
     assert crawler._classify_by_url("/img/our-fleet.jpg", "", "") == "branded_vehicle"
+
+
+def test_a_storefront_file_named_for_the_inside_or_a_plant_is_not_called_an_exterior():
+    from asset_intel import subtype_for
+    assert subtype_for("storefront", {"front", "building"}, None) == "exterior"
+    assert subtype_for("storefront", {"interior"}, None) == "interior"
+    assert subtype_for("storefront", {"showroom"}, None) == "interior"
+    assert subtype_for("storefront", {"warehouse"}, None) == "facility"
+
+
+def test_ordinary_pictures_on_a_gallery_page_are_gallery_but_specific_kinds_and_logos_keep_theirs():
+    from asset_intel import describe_asset
+    g = "https://a.example/gallery/"
+    assert describe_asset("https://a.example/i/1.jpg", None, None, "office", 800, 600, g)["subtype"] == "gallery"
+    assert describe_asset("https://a.example/i/2.jpg", None, None, "service", 800, 600, g)["subtype"] == "gallery"
+    assert describe_asset("https://a.example/i/lobby.jpg", None, None, "office", 800, 600, g)["subtype"] == "interior"
+    assert describe_asset("https://a.example/i/before-after.jpg", None, None, "completed_work", 800, 600, g)["subtype"] == "before_after"
+    assert describe_asset("https://a.example/i/logo.png", None, None, "logo", 300, 100, g)["subtype"] != "gallery"
+    other = describe_asset("https://a.example/i/1.jpg", None, None, "office", 800, 600, "https://a.example/contact")
+    assert other["subtype"] == "office" and "gallery" not in other["reason"]
+    assert "gallery or portfolio page" in describe_asset("https://a.example/i/1.jpg", None, None, "office", 800, 600, g)["reason"]

@@ -103,4 +103,18 @@ describe('BusinessProfilePanel reviews', () => {
     expect(screen.getByText(/published review, rated 5/)).toBeTruthy()
     expect(screen.getByTestId('rating-summary').textContent).toMatch(/4\.6 out of 5 from 128 reviews/)
   })
+  it('lets Advanced Editing correct a found fact by hand', () => {
+    const onEdit = vi.fn()
+    render(<BusinessProfilePanel profile={profile} onApply={vi.fn()} onEdit={onEdit} colors={colors} />)
+    fireEvent.click(screen.getAllByTestId('profile-edit')[0])
+    const input = screen.getByTestId('profile-edit-input') as HTMLInputElement
+    expect(input.value).toBe('Faucet')
+    fireEvent.change(input, { target: { value: 'Brass faucet' } })
+    fireEvent.click(screen.getByTestId('profile-edit-save'))
+    expect(onEdit).toHaveBeenCalledWith({ kind: 'product', original: 'Faucet', value: 'Brass faucet' })
+  })
+  it('shows no Edit control when editing is not offered', () => {
+    render(<BusinessProfilePanel profile={profile} onApply={vi.fn()} colors={colors} />)
+    expect(screen.queryByTestId('profile-edit')).toBeNull()
+  })
 })
