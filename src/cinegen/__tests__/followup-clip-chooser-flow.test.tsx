@@ -15,7 +15,10 @@ vi.mock('@cinegen/components/leads/use-publish', () => ({
 vi.mock('@cinegen/components/overview/published-overview', () => ({ PublishedOverview: () => null }));
 vi.mock('@cinegen/lib/leads/publish-state', () => ({ buildPublishState: () => ({}) }));
 vi.mock('@cinegen/lib/leads/thumbnail', () => ({ captureRowThumbnail: async () => undefined }));
-vi.mock('@cinegen/lib/leads/followup-project', () => ({ openCinegenFollowup: open }));
+vi.mock('@cinegen/lib/leads/followup-project', () => ({
+  openCinegenFollowup: open,
+  cinegenSource: (o: { settings?: { cinegenProjectId?: string; timelineId?: string } }) => (o.settings?.cinegenProjectId ? { cinegenProjectId: o.settings.cinegenProjectId, timelineId: o.settings.timelineId ?? 'tl-1' } : null),
+}));
 vi.mock('@cinegen/lib/leads/project-link', () => ({
   linkedProjectId: async () => 'row-1', rowName: async () => 'My video', ensureProjectRow: async () => undefined, linkVideoToProject: async () => undefined,
 }));
@@ -28,7 +31,7 @@ vi.mock('../../lib/editor/projectLibrary/analytics/mountAnalyticsTab.jsx', () =>
 import { AnalyticsTab } from '@cinegen/components/analytics/analytics-tab';
 
 const store = new Map<string, string>([['remix_open_projects', 'retarget']]);
-const original = { id: 'row', settings: { interestMap: [] } };
+const original = { id: 'row', settings: { interestMap: [], cinegenProjectId: 'proj-1', timelineId: 'tl-1' } };
 const start = async () => {
   vi.stubGlobal('sessionStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, String(v)); }, removeItem: (k: string) => { store.delete(k); } });
   render(<AnalyticsTab />);
@@ -67,6 +70,14 @@ describe('Create follow-up opens the clip chooser in the Analytics tab', () => {
   it('skips the chooser and creates as before when the library has nothing for the interest', async () => {
     await start();
     await hooks.openFollowup!({ client: {}, original, followup: { interest: 'Zqxvw' } });
+    await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('followup-clip-chooser')).not.toBeInTheDocument();
+    expect((open.mock.calls[0] as unknown as [Record<string, unknown>])[0]).not.toHaveProperty('clipIds');
+  });
+
+  it('does not offer clips for a video that was not made in the CineGen editor; it fails at once as before', async () => {
+    await start();
+    await hooks.openFollowup!({ client: {}, original: { id: 'row', settings: { interestMap: [] } }, followup: { interest: 'Pricing', interestType: 'pricing' } });
     await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('followup-clip-chooser')).not.toBeInTheDocument();
     expect((open.mock.calls[0] as unknown as [Record<string, unknown>])[0]).not.toHaveProperty('clipIds');

@@ -12,7 +12,7 @@ import { AccountAlerts } from './account-alerts';
 import { DemoVideos, DemoRestore, useDemosHidden } from './demo-videos';
 import { captureRowThumbnail } from '@cinegen/lib/leads/thumbnail';
 import { ensureProjectRow, linkVideoToProject, linkedProjectId, rowName } from '@cinegen/lib/leads/project-link';
-import { openCinegenFollowup } from '@cinegen/lib/leads/followup-project';
+import { openCinegenFollowup, cinegenSource } from '@cinegen/lib/leads/followup-project';
 import { rankTemplateClips } from '@cinegen/lib/leads/followup-templates';
 import { FollowupClipChooser } from './followup-clip-chooser';
 import { OPEN_RETARGET_EVENT } from '@cinegen/lib/leads/open-retarget';
@@ -157,7 +157,9 @@ export function AnalyticsTab() {
       openFollowup: (args: FollowupArgs) => {
         const orientation = aspectOrientation(latest.current.tl?.aspect ?? '16:9');
         const interestMap = args.original?.settings?.interestMap;
-        if (!rankTemplateClips(args.followup, interestMap, { orientation, limit: 1 }).length) return openCinegenFollowup(args);
+        // A video that cannot be turned into a CineGen follow-up fails straight away, as before, instead of after the owner has picked clips.
+        const supported = !!cinegenSource(args.original as Parameters<typeof cinegenSource>[0]) || (args.original as { settings?: { source?: string } })?.settings?.source === 'external';
+        if (!supported || !rankTemplateClips(args.followup, interestMap, { orientation, limit: 1 }).length) return openCinegenFollowup(args);
         return new Promise<{ id: string }>((resolve, reject) => setChooser({ args, orientation, interestMap, resolve, reject }));
       },
     };
