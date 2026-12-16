@@ -49,6 +49,7 @@ export class PlaybackEngine {
   private _isPlaying = false;
   private _speed = 1;
   private _loop = false;
+  private _rangeLoop = false; // [remix] the range loop wraps playback itself, so the stop must not pause first
   private _playbackEnd: number | null = null; // [remix] where playback stops (the end the viewer shows); null = the old padded stop
 
   // RAF
@@ -316,7 +317,10 @@ export class PlaybackEngine {
     this._playbackEnd = end != null && Number.isFinite(end) && end > 0 ? end : null;
   }
 
-  get playbackEnd(): number | null { return this._playbackEnd; }
+  /** [remix] While the range loop is on, play keeps running past the end so the loop can wrap it (the stop would pause before the loop could seek back). */
+  setRangeLoop(on: boolean): void { this._rangeLoop = on; }
+
+  get playbackEnd(): number | null { return this._rangeLoop ? null : this._playbackEnd; }
 
   setTimeline(timeline: Timeline): void {
     this.timeline = timeline;
@@ -1206,7 +1210,7 @@ export class PlaybackEngine {
     const duration = this.timeline?.duration ?? 0;
     let nextTime = this._currentTime + dt;
 
-    const maxPlayback = playbackStopTime(duration, this._playbackEnd);
+    const maxPlayback = playbackStopTime(duration, this.playbackEnd);
     if (nextTime >= maxPlayback) {
       if (this._loop) {
         nextTime = 0;

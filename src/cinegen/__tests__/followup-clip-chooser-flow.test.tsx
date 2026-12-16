@@ -126,4 +126,34 @@ describe('Create follow-up opens the clip chooser in the Analytics tab', () => {
     fireEvent.click(screen.getByTestId('followup-clips-cancel'));
     await expect(done).rejects.toMatchObject({ cancelled: true });
   });
+
+  it('an older click whose source lookup finishes last does not replace the newer chooser', async () => {
+    let releaseFirst: (v: string) => void = () => {};
+    orient.mockImplementationOnce(() => new Promise<string>((r) => { releaseFirst = r; }));
+    await start();
+    const first = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
+    const firstFailed = expect(first).rejects.toMatchObject({ cancelled: true });
+    const second = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Free quote', interestType: 'offer' } });
+    expect(await screen.findByTestId('followup-clip-chooser')).toBeInTheDocument();
+    releaseFirst('landscape'); // the older lookup now completes
+    await firstFailed;
+    expect(screen.getAllByTestId('followup-clip-chooser')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('followup-clips-create'));
+    await second;
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ followup: expect.objectContaining({ interest: 'Free quote' }) }));
+  });
+
+  it('a lookup still pending when the tab closes opens no chooser and creates nothing', async () => {
+    let release: (v: string) => void = () => {};
+    orient.mockImplementationOnce(() => new Promise<string>((r) => { release = r; }));
+    await start();
+    const pending = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
+    const failed = expect(pending).rejects.toMatchObject({ cancelled: true });
+    cleanup(); // the owner switched tabs: the Analytics tab unmounts
+    release('landscape');
+    await failed;
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('followup-clip-chooser')).not.toBeInTheDocument();
+  });
 });

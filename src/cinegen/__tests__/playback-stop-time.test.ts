@@ -1,6 +1,6 @@
 // Playback stops where the viewer shows the end, not 30 s of empty tail later.
 import { describe, expect, it } from 'vitest';
-import { playbackStopTime } from '@cinegen/lib/editor/playback-engine';
+import { PlaybackEngine, playbackStopTime } from '@cinegen/lib/editor/playback-engine';
 
 describe('playbackStopTime', () => {
   it('stops at the viewer end when one is set', () => {
@@ -25,5 +25,21 @@ describe('playbackStopTime', () => {
   it('copes with an empty or invalid timeline duration', () => {
     expect(playbackStopTime(0, null)).toBe(30);
     expect(playbackStopTime(Number.NaN, 12)).toBe(12);
+  });
+});
+
+describe('range loop', () => {
+  const make = () => new PlaybackEngine({ onTimeUpdate() {}, onPlay() {}, onPause() {}, onActiveClipsChange() {}, onProxyFallbackRequest() {} });
+
+  it('keeps the padded stop while the range loop is on, so the loop can wrap before playback pauses', () => {
+    const engine = make();
+    engine.setPlaybackEnd(18);
+    expect(engine.playbackEnd).toBe(18);
+    engine.setRangeLoop(true);
+    expect(engine.playbackEnd).toBeNull();
+    expect(playbackStopTime(18, engine.playbackEnd)).toBe(48);
+    engine.setRangeLoop(false);
+    expect(engine.playbackEnd).toBe(18);
+    engine.destroy();
   });
 });

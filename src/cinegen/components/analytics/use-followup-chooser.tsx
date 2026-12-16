@@ -21,15 +21,19 @@ export function useFollowupChooser(fallbackAspect?: () => string | undefined) {
   const pendingRef = useRef<Pending | null>(null); // the same entry as `chooser`, so a replaced or unmounted one can still be settled
   const keyRef = useRef(0); // a new key per open: a new brief never inherits the previous picks or checkbox
   const fallbackRef = useRef(fallbackAspect); fallbackRef.current = fallbackAspect;
-  useEffect(() => () => { pendingRef.current?.reject(cancelledError()); pendingRef.current = null; }, []);
+  const latestRef = useRef(0); // the newest request: an older one still looking up its source must not open (or create) anything once a newer one exists
+  // Unmounting also bumps it, so a lookup still in flight cannot register a chooser on a host that is gone.
+  useEffect(() => () => { latestRef.current += 1; pendingRef.current?.reject(cancelledError()); pendingRef.current = null; }, []);
 
   const openFollowup = useCallback(async (args: FollowupArgs): Promise<{ id: string }> => {
+    const request = ++latestRef.current;
     const interestMap = args.original?.settings?.interestMap;
     // A video that cannot be turned into a CineGen follow-up fails straight away, as before, instead of after the owner has picked clips.
     const supported = !!cinegenSource(args.original as Parameters<typeof cinegenSource>[0]) || (args.original as { settings?: { source?: string } })?.settings?.source === 'external';
     if (!supported) return openCinegenFollowup(args);
     // Rank for the shape of the timeline the follow-up is copied from, the same one the automatic pick uses.
     const own = await sourceOrientation(args.original as Parameters<typeof sourceOrientation>[0]).catch(() => undefined);
+    if (request !== latestRef.current) throw cancelledError(); // superseded by a newer click, or the host unmounted, while the source was loading
     const fallback = fallbackRef.current?.();
     const orientation = own ?? (fallback ? aspectOrientation(fallback) : undefined);
     if (!rankTemplateClips(args.followup, interestMap, { orientation, limit: 1 }).length) return openCinegenFollowup(args);
