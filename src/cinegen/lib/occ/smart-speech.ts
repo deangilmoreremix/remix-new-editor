@@ -51,7 +51,8 @@ export function openSmartSpeech(host: SmartSpeechHost, initialText = '') {
     tokens: (TOKEN_DEFS as Array<{ key: string; label: string }>).map((d) => [d.key, d.label]),
     resolveTokens: (text: string) => text,
     toast: host.toast,
-    ...(host.target ? { getTarget: () => host.target!() } : {}),
+    // the older playhead-only `target` is used only when the host gives no `getTarget` (it carries the voiceover windows)
+    ...(!host.getTarget && host.target ? { getTarget: () => host.target!() } : {}),
     // "From the video" / "Scene by scene": every clip on the timeline is a scene, and a title over it is its on-screen text.
     ...(host.scenes ? { sceneLines: () => {
       const s = host.scenes!();
