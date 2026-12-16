@@ -20,7 +20,7 @@ import { DesignStage, TRANSPARENT, slotText, slotValue, truncateText, type Desig
 import { ScopedUpstream, brandPalette, fitFontSize, scopeSelector, useScopeId } from './batch3aShared'
 import { useWebExportCompat } from '../webExportCompat/compat'
 
-const MAX_HEADLINE_LENGTH = 32
+const MAX_HEADLINE_LENGTH = 48
 const MAX_SUBLINE_LENGTH = 28
 
 export const GradientTextSweepDesign: React.FC<DesignAdapterProps> = (props) => {

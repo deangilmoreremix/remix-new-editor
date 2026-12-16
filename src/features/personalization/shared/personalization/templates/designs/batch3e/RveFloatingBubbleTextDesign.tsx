@@ -30,6 +30,7 @@ import {
   brandText,
   darkenColor,
   fitChars,
+  GLYPH_WIDTH_RATIO,
   lightenColor,
   px,
   remUnitForCentred,
@@ -45,14 +46,15 @@ const ZOOM = 1.5
 export const RveFloatingBubbleTextDesign: React.FC<DesignAdapterProps> = (props) => {
   const rem = remUnitForCentred(props, ZOOM)
   const unit = rem / 16
-  const fontPx = 4.5 * rem
   // Half the canvas minus the pill's 3.5rem horizontal padding on each side.
   const inner = props.width * 0.48 - 7 * rem
 
-  const copy = truncateText(
-    slotText(props, 'headline', ['offer', 'businessName']),
-    fitChars(inner, fontPx, 2, 28),
-  )
+  const raw = slotText(props, 'headline', ['offer', 'businessName'])
+  // A long headline shrinks the type (down to 2.2rem, over two lines) instead of being cut at an early character cap; only copy beyond 48
+  // characters, or beyond what two lines of 2.2rem hold, is truncated.
+  const wanted = Math.min(Math.max(raw.length, 1), 48)
+  const fontPx = Math.max(2.2 * rem, Math.min(4.5 * rem, (inner * 2 * 0.8) / (GLYPH_WIDTH_RATIO * 1.05 * wanted)))
+  const copy = truncateText(raw, fitChars(inner, fontPx, 2, 48))
 
   const primary = brandPrimary(props)
   // Export only: the web renderer ignores negative z-index, which would paint the (normally hidden) rim over the pill's fill.

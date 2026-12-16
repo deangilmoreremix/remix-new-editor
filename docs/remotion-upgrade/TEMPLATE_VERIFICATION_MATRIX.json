@@ -33,7 +33,7 @@
  "run": {
   "designs": 146,
   "jobs": 1752,
-  "seconds": 348
+  "seconds": 372
  },
  "assertions": [
   "renders non-empty (real export still differs from the empty frame)",

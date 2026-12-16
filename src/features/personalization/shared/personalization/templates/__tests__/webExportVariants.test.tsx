@@ -24,7 +24,7 @@ const Host: React.FC<{ id: string; at: number; headline?: string }> = ({ id, at,
   const t = getRemotionDesignTemplate(id)!
   const C = t.component
   const props: RemotionDesignComponentProps = {
-    text: headline ?? 'Acme', textSlots: { headline: headline ?? 'Acme', title: headline ?? 'Acme', businessName: 'Acme', cta: 'Book', offer: 'Deal' },
+    text: headline ?? 'Acme', textSlots: { headline: headline ?? 'Acme', title: headline ?? 'Acme', text: headline ?? 'Acme', businessName: 'Acme', cta: 'Book', offer: 'Deal' },
     colors: { primary: '#29d3f2', accent: '#28c98b', text: '#ffffff', backgroundDim: 0.18 },
     media: { logo: null, product: null, service: null },
     box: { leftPx: 0, topPx: 0, widthPx: 1920, heightPx: 1080 }, width: 1920, height: 1080, frame: at, fps: 30, opacity: 1, color: '#ffffff',
@@ -196,5 +196,33 @@ describe('slice designs2: the 19 designs that differed more than 5% from their p
     expect(preview).not.toContain('data-render-error')
     expect(preview).toContain(headline)
     expect(preview).not.toContain('can tr…')
+  })
+})
+
+// ---- slice designs3 ----
+describe('slice designs3 export-only variants and headline caps', () => {
+  const LONG = 'Same-day plumbing repairs you can trust' // 39 characters
+
+  it('rve-title-split: the outlined line carries an export-only blurred glow copy, the preview markup has none', async () => {
+    const preview = await html('rve-title-split', 60, false)
+    const exp = await html('rve-title-split', 60, true)
+    expect(preview).not.toContain('aria-hidden="true"')
+    expect(exp).toMatch(/aria-hidden="true"[^>]*style="[^"]*blur\(/)
+    expect(preview).toContain('-webkit-text-stroke')
+    expect(exp).toContain('-webkit-text-stroke')
+  })
+
+  it('social-reel, gradient-text-sweep, floating-bubble-text and shatter-reveal show a 39-character headline in full', async () => {
+    for (const [id, frame] of [['social-reel', 40], ['gradient-text-sweep', 120], ['rve-floating-bubble-text', 120], ['shatter-reveal', 140]] as const) {
+      const text = (await html(id, frame, false, LONG)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+      expect(text, id).not.toContain('...')
+      expect(text.toLowerCase(), id).toContain('same-day')
+      expect(text.toLowerCase(), id).toContain('trust')
+    }
+  })
+
+  it('scramble-text scopes its font-size rule to the headline span only (the renderer wraps text nodes in its own spans)', async () => {
+    const preview = await html('scramble-text', 120, false, LONG)
+    expect(preview).toMatch(/> div:last-child > span \{ font-size:/)
   })
 })
