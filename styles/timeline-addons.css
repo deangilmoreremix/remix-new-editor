@@ -1755,3 +1755,30 @@
 .speech-modal__trstatus { display: block; margin-top: 4px; opacity: .85; }
 
 .speech-modal__trnote { display: block; margin-top: 4px; opacity: .85; }
+
+/* Smart Speech voice library (speechVoiceLibrary.js) and engine panel */
+.speech-modal__engine { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--border-soft, rgba(255,255,255,.08)); border-radius: 8px; font-size: 12px; }
+.speech-modal__engine details { font-size: 12px; }
+.speech-modal__engine summary { cursor: pointer; color: var(--cyan, #22d3ee); }
+.speech-modal__check { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 6px 0; }
+.speech-vlib { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.speech-vlib__bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.speech-vlib__bar input[type="text"] { flex: 1 1 220px; }
+.speech-vlib__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.speech-vlib__f { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--text-muted, rgba(255,255,255,.6)); }
+.speech-vlib__f--wide { flex: 1; }
+.speech-vlib__try { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.speech-vlib__ab, .speech-vlib__defaults { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border: 1px dashed var(--border, rgba(255,255,255,.12)); border-radius: 8px; font-size: 12px; }
+.speech-vlib__ab em { font-style: normal; color: var(--text-strong, #fff); }
+.speech-vlib__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 42vh; overflow: auto; }
+.speech-vlib__row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-soft, rgba(255,255,255,.06)); background: var(--surface-1, rgba(255,255,255,.03)); }
+.speech-vlib__row.is-off { opacity: .6; }
+.speech-vlib__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; }
+.speech-vlib__main strong { font-size: 13px; color: var(--text-strong, #fff); }
+.speech-vlib__main em { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--cyan, #22d3ee); }
+.speech-vlib__main span { color: var(--text-muted, rgba(255,255,255,.6)); }
+.speech-vlib__off { color: var(--amber-bright, #fbbf24) !important; }
+.speech-vlib__btns { display: flex; gap: 4px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.speech-vlib__audio { width: 100%; }
+.speech-seg__voice { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; }
+.speech-seg__voice select { width: auto; max-width: 48%; }
