@@ -6,7 +6,8 @@
  * every x/y pair describes the CENTER of a layer box.
  */
 
-import { brandFontStack, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
+import { brandFontStack, effectiveLayerTypography, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
+import { ROLE_TEXT_METRICS, TEXT_CHAR_WIDTH_RATIO as ESTIMATED_CHAR_WIDTH_RATIO, blockTop, layoutText, normalizeHorizontalAlign, normalizeVerticalAlign, type TextLayoutResult, type TextRole } from './textLayout'
 import { normalizeLibraryAnimations } from './libraryAnimations'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
@@ -1122,7 +1123,7 @@ function clampTopToSafeArea(topPx: number, heightPx: number, frameHeight: number
  * against the bundled bold face: 0.55 was too narrow, so short two-word names
  * like "SmartVideo GO" wrapped onto a second line and ran into the next layer.
  */
-export const TEXT_CHAR_WIDTH_RATIO = 0.55
+export const TEXT_CHAR_WIDTH_RATIO = ESTIMATED_CHAR_WIDTH_RATIO
 
 /**
  * Converts normalized center coordinates plus scale into pixels. `brandFonts` widens a text box for a wide brand font (see `layerWidthFactor`).
@@ -1137,7 +1138,7 @@ export function toBox(
   compH: number,
   resolvedText?: string,
   brandFonts?: BrandFonts,
-): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number } {
+): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[] } {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
   const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
@@ -1170,16 +1171,57 @@ export function toBox(
   // shows the brand's name/headline/etc.; sizing from `layer.text` alone made
   // those boxes ~4 characters wide and wrapped long names mid-word.
   const drawn = resolvedText ?? layer.text ?? ''
+  const layout = layerTextLayout(layer, width, height, drawn, brandFonts)
+  const measured = layout.source === 'measured'
   // A wide brand font (Cinzel, Orbitron, ...) draws wider than the bundled face this ratio was measured on; its box grows by the same factor,
   // so it keeps one line where the bundled face would. Absent a brand font the factor is 1 and the box is what it always was.
   const chars = Math.max(4, (drawn.length || 8) * TEXT_CHAR_WIDTH_RATIO * layerWidthFactor(layer, brandFonts))
-  const widthPx = Math.round(Math.min(width * 0.9, fontSizePx * chars))
+  const legacyWidthPx = Math.round(Math.min(width * 0.9, fontSizePx * chars))
+  // The box keeps its historical width so saved projects place and align exactly as before (a short name in a left-margin column is still
+  // clamped to the margin and left-aligned). Measurement only ever WIDENS it, for text the estimate under-sized, and decides the lines.
+  const widthPx = measured
+    ? layout.lineCount > 1
+      ? Math.round(width * 0.9)
+      : Math.min(Math.round(width * 0.9), Math.max(legacyWidthPx, Math.ceil(layout.widthPx + layout.fontSizePx * 0.08)))
+    : legacyWidthPx
   const rawLeft = Math.round(x * width - widthPx / 2)
   const leftPx = contractFor(roleForLayer(layer)).clampToSafeArea
     ? clampLeftToSafeArea(rawLeft, widthPx, width)
     : rawLeft
-  const topPx = Math.max(0, Math.round(y * height - fontSizePx / 2))
-  return { leftPx, topPx, widthPx, fontSizePx }
+  const drawnSize = measured ? layout.fontSizePx : fontSizePx
+  const topPx = measured
+    ? blockTop(y * height, layout.heightPx, drawnSize / 2, layer.verticalAlign)
+    : Math.max(0, Math.round(y * height - fontSizePx / 2))
+  return measured
+    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines }
+    : { leftPx, topPx, widthPx, fontSizePx }
+}
+
+const TEXT_ROLES: ReadonlySet<string> = new Set(['headline', 'businessName', 'offer', 'tagline', 'cta'])
+
+/**
+ * The ONE text layout of a text layer: font, size, line breaks, block size. `toBox`, the composition, the editor's selection box and the
+ * scrim all read this, so they cannot disagree. `resolvedText` is the text actually drawn (tokens already substituted).
+ */
+export function layerTextLayout(layer: PreviewLayer, compW: number, compH: number, resolvedText?: string, brandFonts?: BrandFonts): TextLayoutResult {
+  const width = Math.max(1, finiteNumber(compW, 1920))
+  const height = Math.max(1, finiteNumber(compH, 1080))
+  const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
+  const role = (TEXT_ROLES.has(layer.kind) ? layer.kind : 'headline') as TextRole
+  const metrics = ROLE_TEXT_METRICS[role]
+  const typo = effectiveLayerTypography(layer, brandFonts, metrics.fontWeight)
+  const drawn = resolvedText ?? layer.text ?? ''
+  return layoutText({
+    text: drawn,
+    maxWidthPx: width * 0.9,
+    fontSizePx: Math.round(scale * height),
+    font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: metrics.letterSpacingEm },
+    lineHeight: metrics.lineHeight,
+    maxLines: layer.maxLines,
+    // Room below the layer's own top: the frame minus the top inset (the safe-area margin is applied again when the box is clamped).
+    maxHeightPx: Math.max(height * 0.12, height * 0.96 - Math.max(0, finiteNumber(layer.y, 0)) * height + Math.round(scale * height) / 2),
+    widthFactor: layerWidthFactor(layer, brandFonts),
+  })
 }
 
 function normalizeLayer(raw: unknown): PreviewLayer | null {
@@ -1208,6 +1250,11 @@ function normalizeLayer(raw: unknown): PreviewLayer | null {
     normalized.endFrame = Math.max(0, Math.round(raw.endFrame))
   }
   if (typeof raw.text === 'string') normalized.text = raw.text
+  const textAlign = normalizeHorizontalAlign(raw.textAlign)
+  if (textAlign) normalized.textAlign = textAlign
+  const verticalAlign = normalizeVerticalAlign(raw.verticalAlign)
+  if (verticalAlign) normalized.verticalAlign = verticalAlign
+  if (typeof raw.maxLines === 'number' && Number.isFinite(raw.maxLines) && raw.maxLines >= 1) normalized.maxLines = Math.min(12, Math.round(raw.maxLines))
   const color = nonEmptyString(raw.color)
   if (color) normalized.color = color
   const fontFamily = nonEmptyString(raw.fontFamily)

@@ -59,6 +59,7 @@ import {
   sceneLengths,
 } from '../preview/presets'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, textAlignFor } from '../preview/textStyle'
+import { isRtlText } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
 import { getRemotionDesignTemplate } from '../templates'
 import type {
@@ -799,7 +800,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   )
                 : null
               const textMetrics = isTextStyleKind(layer.kind) && layer.kind !== 'cta' ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
-              const stageAlign = textMetrics ? textAlignFor(layer, textMetrics, compW) : 'center'
+              const stageAlign = textMetrics ? textAlignFor(layer, textMetrics, compW, text) : 'center'
               const stageRule = scrimMetrics
                 ? accentRuleStyle(
                     layer.kind, layer.animation,
@@ -860,13 +861,21 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           fontFamily: layer.fontFamily,
                           align: stageAlign,
                           singleLine: isSingleLineBox(box.width, compW * factor),
+                          rtl: isRtlText(text),
                         }),
                         pointerEvents: 'none',
                         ...(repeatsName ? { opacity: 0.45, fontStyle: 'italic', fontSize: Math.max(10, box.fontSize * 0.55) } : {}),
                       }}
                       data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}
                     >
-                      {text}
+                      {/* The measured layout's own rows, exactly what the render draws, so the stage never wraps differently from the video. */}
+                      {box.lines && !repeatsName && stageAlign !== 'justify'
+                        ? box.lines.map((line, i) => (
+                            <div key={i} style={{ whiteSpace: 'nowrap' }}>
+                              {line || '\u00A0'}
+                            </div>
+                          ))
+                        : text}
                     </div>
                   )}
                 </>
@@ -1327,6 +1336,56 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         </optgroup>
                       </select>
                     </div>
+                    )}
+                    {/* Text alignment: automatic keeps a layout's own choice (centered, or left in a margin column); the rest are explicit. */}
+                    {isTextStyleKind(selected.kind) && selected.kind !== 'cta' && (
+                      <>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('text-align')}>Text alignment</label>
+                          <select
+                            id={controlId('text-align')}
+                            aria-label="Text alignment"
+                            value={selected.textAlign || ''}
+                            onChange={(event) => updatePreviewLayer(selected.id, { textAlign: (event.target.value || undefined) as PreviewLayer['textAlign'] })}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          >
+                            <option value="">Automatic</option>
+                            <option value="left">Left</option>
+                            <option value="center">Center</option>
+                            <option value="right">Right</option>
+                            <option value="justify">Justified</option>
+                            <option value="start">Start (follows text direction)</option>
+                            <option value="end">End (follows text direction)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('vertical-align')}>Vertical anchor</label>
+                          <select
+                            id={controlId('vertical-align')}
+                            aria-label="Vertical anchor"
+                            value={selected.verticalAlign || ''}
+                            onChange={(event) => updatePreviewLayer(selected.id, { verticalAlign: (event.target.value || undefined) as PreviewLayer['verticalAlign'] })}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          >
+                            <option value="">Top (default)</option>
+                            <option value="middle">Middle</option>
+                            <option value="bottom">Bottom</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={labelStyle} htmlFor={controlId('max-lines')}>Most lines</label>
+                          <select
+                            id={controlId('max-lines')}
+                            aria-label="Most lines"
+                            value={selected.maxLines ?? ''}
+                            onChange={(event) => updatePreviewLayer(selected.id, { maxLines: event.target.value ? Number(event.target.value) : undefined })}
+                            style={{ ...inputStyle, minHeight: 34 }}
+                          >
+                            <option value="">Any (fit automatically)</option>
+                            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+                          </select>
+                        </div>
+                      </>
                     )}
                   </div>
                   )}

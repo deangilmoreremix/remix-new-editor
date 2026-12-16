@@ -1,6 +1,7 @@
 import type React from 'react'
 import { fontStackById } from './presets'
 import { rotateCss } from './rotation'
+import { ROLE_TEXT_METRICS, isRtlText, resolvePhysicalAlign } from './textLayout'
 import type { PreviewLayer } from './types'
 
 /**
@@ -28,13 +29,13 @@ interface RoleStyle {
   letterSpacing: string
 }
 
-const ROLE_STYLE: Record<TextStyleKind, RoleStyle> = {
-  headline: { fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em' },
-  businessName: { fontWeight: 800, lineHeight: 1.12, letterSpacing: '-0.01em' },
-  offer: { fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.01em' },
-  tagline: { fontWeight: 500, lineHeight: 1.25, letterSpacing: '0.03em' },
-  cta: { fontWeight: 800, lineHeight: 1.15, letterSpacing: '0.01em' },
-}
+/** Weight, line height and tracking come from `textLayout.ts`, the same numbers layout measures with, so drawing and measuring cannot drift. */
+const ROLE_STYLE: Record<TextStyleKind, RoleStyle> = Object.fromEntries(
+  (Object.keys(ROLE_TEXT_METRICS) as TextStyleKind[]).map((kind) => {
+    const m = ROLE_TEXT_METRICS[kind]
+    return [kind, { fontWeight: m.fontWeight, lineHeight: m.lineHeight, letterSpacing: `${m.letterSpacingEm}em` }]
+  }),
+) as Record<TextStyleKind, RoleStyle>
 
 /** The weight a text role is drawn at when the brand sets none. */
 export const roleFontWeight = (kind: TextStyleKind): number => ROLE_STYLE[kind].fontWeight
@@ -43,7 +44,7 @@ export function isTextStyleKind(kind: PreviewLayer['kind']): kind is TextStyleKi
   return kind in ROLE_STYLE
 }
 
-export type TextAlign = 'left' | 'center'
+export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 
 /** Anchors at or left of this are an intentional left-margin column, not a centered column. */
 export const LEFT_COLUMN_MAX_X = 0.15
@@ -56,10 +57,13 @@ export const LEFT_COLUMN_MAX_X = 0.15
  * wide box is nudged by the margin, so its lines stay centered on one another.
  */
 export function textAlignFor(
-  layer: { x: number },
+  layer: { x: number; textAlign?: import('./textLayout').HorizontalAlign },
   box: { leftPx: number; widthPx: number },
   compW: number,
+  drawnText = '',
 ): TextAlign {
+  // An explicit choice always wins; start/end follow the text's own direction (Arabic and Hebrew start on the right).
+  if (layer.textAlign) return resolvePhysicalAlign(layer.textAlign, isRtlText(drawnText))
   if (layer.x > LEFT_COLUMN_MAX_X) return 'center'
   const unclampedLeft = Math.round(layer.x * compW - box.widthPx / 2)
   return box.leftPx > unclampedLeft ? 'left' : 'center'
@@ -78,7 +82,7 @@ export function isSingleLineBox(widthPx: number, compW: number): boolean {
 /** Style for a plain text layer (headline, tagline, business name, offer). */
 export function layerTextStyle(
   kind: TextStyleKind,
-  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number },
+  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean },
 ): React.CSSProperties {
   const role = ROLE_STYLE[kind]
   const align = opts.align ?? 'center'
@@ -88,11 +92,12 @@ export function layerTextStyle(
     ? {
         whiteSpace: 'nowrap',
         width: 'max-content',
-        ...(align === 'center' ? { position: 'relative', left: '50%' } : {}),
+        ...(align === 'center' ? { position: 'relative', left: '50%' } : align === 'right' ? { position: 'relative', left: '100%' } : {}),
       }
     : { width: '100%' }
-  // One transform: centering first (single-line, centered text), then the layer's rotation about the text's own center.
-  const transform = [opts.singleLine && align === 'center' ? 'translateX(-50%)' : '', rotateCss(opts.rotation)].filter(Boolean).join(' ')
+  // One transform: placement first (single-line text centered or pinned right on the box), then the layer's rotation about the text's own center.
+  const placeX = opts.singleLine ? (align === 'center' ? 'translateX(-50%)' : align === 'right' ? 'translateX(-100%)' : '') : ''
+  const transform = [placeX, rotateCss(opts.rotation)].filter(Boolean).join(' ')
   return {
     fontFamily: fontStackById(opts.fontFamily),
     color: opts.color,
@@ -101,7 +106,9 @@ export function layerTextStyle(
     ...(opts.fontStyle === 'italic' ? { fontStyle: 'italic' as const } : {}),
     lineHeight: role.lineHeight,
     letterSpacing: role.letterSpacing,
-    textAlign: align,
+    textAlign: align === 'justify' && opts.singleLine ? 'left' : align,
+    // Right-to-left text (Arabic, Hebrew): without this the per-word entrance spans, each an inline-block, are laid out left to right.
+    ...(opts.rtl ? { direction: 'rtl' as const } : {}),
     ...single,
     // Only break a word that cannot fit on a line by itself.
     overflowWrap: 'break-word',
@@ -154,7 +161,7 @@ export function accentRuleStyle(
     const width = Math.round(Math.min(box.widthPx * 0.35, compW * 0.12))
     placed = {
       ...base,
-      left: align === 'left' ? Math.round(box.leftPx) : Math.round(box.leftPx + box.widthPx / 2 - width / 2),
+      left: align === 'left' || align === 'justify' ? Math.round(box.leftPx) : align === 'right' ? Math.round(box.leftPx + box.widthPx - width) : Math.round(box.leftPx + box.widthPx / 2 - width / 2),
       top: Math.round(box.topPx + box.heightPx + compH * 0.012),
       width,
       height: thickness,

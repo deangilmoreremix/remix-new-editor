@@ -58,18 +58,22 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   const shown = words.map((w, i) => ({ w, i })).slice(from, to)
   const { opacity, rise } = cueEntrance(cue, frame, fps)
   const edge = Math.round(compH * 0.07)
+  // Placement and the manual offset live on two nested elements: the outer one places (and, for a dragged height, centers with
+  // translateY(-50%)), the inner caption line shifts by the offset. Two transforms on ONE element used to overwrite each other.
+  const offsetPx = st.offsetY ? Math.round(-st.offsetY * compH * 100) / 100 : 0
   const place: React.CSSProperties =
     typeof st.positionY === 'number'
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
     <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
-      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place, ...(st.offsetY ? { transform: `translateY(${Math.round(-st.offsetY * compH * 100) / 100}px)` } : {}) }}>
+      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place }}>
         <div
           data-testid="caption-line"
           style={{
             maxWidth: '100%',
             textAlign: 'center',
+            ...(offsetPx ? { transform: `translateY(${offsetPx}px)` } : {}),
             fontFamily: withScriptFonts(captionFontStack(st.fontFamily, fontStackById(fontFamily)), script),
             ...(script.rtl ? { direction: 'rtl' as const } : {}),
             fontSize,

@@ -43,6 +43,7 @@
  */
 
 import { TEXT_CHAR_WIDTH_RATIO, isImageLayerKind, toBox } from '../preview/presets'
+import { ROLE_TEXT_METRICS, type TextRole } from '../preview/textLayout'
 import { layerWidthFactor, type BrandFonts } from '../templates/brandFont'
 import { isRotated, rotatedExtent } from '../preview/rotation'
 import type { PreviewLayer, PreviewLayerKind } from '../preview/types'
@@ -61,7 +62,10 @@ export const MAX_LAYER_SCALE = 1
 export const NUDGE_STEP = 0.01
 export const NUDGE_STEP_LARGE = 0.05
 
-/** Line height used by the composition's text boxes. */
+/**
+ * Legacy generic line height. Text boxes now use each role's own line height (`ROLE_TEXT_METRICS`: headline 1.08, name 1.12, offer 1.10,
+ * tagline 1.25, CTA 1.15), the numbers the renderer draws with. Kept only as the fallback for a layer kind that is not a text role.
+ */
 export const TEXT_LINE_HEIGHT = 1.15
 
 /** Character-width ratio shared with toBox's own width estimate. */
@@ -92,6 +96,8 @@ export interface LayerBoxMetrics {
    */
   anchorHeightPx: number
   fontSizePx: number
+  /** The measured layout's own line breaks (text layers, when a layout engine measured them). The stage draws exactly these rows. */
+  lines?: string[]
   isImage: boolean
   /** Design layers have an explicit box (the video's own shape, scaled). */
   isDesign: boolean
@@ -104,6 +110,8 @@ export interface StageBoxPx {
   /** Omitted for text layers, exactly like the composition (auto height). */
   height?: number
   fontSize: number
+  /** Measured line breaks to draw as-is (see LayerBoxMetrics.lines). */
+  lines?: string[]
 }
 
 export interface ImageAssetOption {
@@ -190,8 +198,23 @@ export function layerBoxMetrics(
       isDesign: false,
     }
   }
-  // Same width estimate toBox makes, kept unrounded so the wrap count is exact.
+  // The measured layout the composition draws with: same font, size, wrap and role line height, so the selection box matches the text.
   const drawn = resolvedText ?? layer.text ?? ''
+  const lineHeight = ROLE_TEXT_METRICS[layer.kind as TextRole]?.lineHeight ?? TEXT_LINE_HEIGHT
+  if (box.lineCount !== undefined && box.heightPx !== undefined) {
+    return {
+      leftPx: box.leftPx,
+      topPx: box.topPx,
+      widthPx: box.widthPx,
+      heightPx: box.heightPx,
+      anchorHeightPx: box.fontSizePx,
+      fontSizePx: box.fontSizePx,
+      lines: box.lines,
+      isImage: false,
+      isDesign: false,
+    }
+  }
+  // No layout engine here (tests, SSR): the historical estimate, with the role's real line height. Width estimate kept unrounded so the wrap count is exact.
   const widthFactor = layerWidthFactor(layer, brandFonts)
   const chars = Math.max(4, (drawn.length || 8) * APPROX_CHAR_WIDTH_RATIO * widthFactor)
   const unroundedWidthPx = Math.min(width * 0.9, box.fontSizePx * chars)
@@ -200,7 +223,7 @@ export function layerBoxMetrics(
     leftPx: box.leftPx,
     topPx: box.topPx,
     widthPx: box.widthPx,
-    heightPx: Math.round(box.fontSizePx * TEXT_LINE_HEIGHT * lines),
+    heightPx: Math.round(box.fontSizePx * lineHeight * lines),
     anchorHeightPx: box.fontSizePx,
     fontSizePx: box.fontSizePx,
     isImage: false,
@@ -399,6 +422,7 @@ export function toStageBox(
         ? box.heightPx * factor
         : undefined,
     fontSize: box.fontSizePx * factor,
+    ...(box.lines ? { lines: box.lines } : {}),
   }
 }
 

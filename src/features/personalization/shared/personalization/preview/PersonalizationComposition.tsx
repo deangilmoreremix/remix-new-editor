@@ -2,6 +2,8 @@ import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
 import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
 import { endCardFrames } from './endCard'
+import { fitEndCardText } from './endCardFit'
+import { isRtlText, type TextLayoutResult } from './textLayout'
 import { exitFactors, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
@@ -163,6 +165,20 @@ function resolveDesignMedia(
   return media
 }
 
+/** A measured end-card text drawn as the layout's own lines (nowrap rows), so the browser cannot break it differently; plain text when there was nothing to measure. */
+const FitLines: React.FC<{ fit: TextLayoutResult; text: string }> = ({ fit, text }) =>
+  fit.source === 'measured' ? (
+    <>
+      {fit.lines.map((line, i) => (
+        <div key={i} style={{ whiteSpace: 'nowrap' }}>
+          {line || '\u00A0'}
+        </div>
+      ))}
+    </>
+  ) : (
+    <>{text}</>
+  )
+
 const EndCard: React.FC<{
   settings: PersonalizationPreviewSettings
   brand: PreviewInputProps['brand']
@@ -179,6 +195,11 @@ const EndCard: React.FC<{
   // Dark text on a light brand color, white on a dark one (was always dark).
   const onPrimary = readableTextOn(settings.brandColors.primary, PILL_TEXT_COLOR)
   const rise = Math.round(settings.height * 0.03)
+  // Measured fit per element (see endCardFit.ts): the design size when it fits, smaller when a long name, URL or offer would not.
+  const fitName = fitEndCardText('name', brand.businessName ?? '', settings.width, settings.height, settings.brandFonts)
+  const fitContact = fitEndCardText('contact', contactLine, settings.width, settings.height, settings.brandFonts)
+  const fitExtra = fitEndCardText('extra', brand.contactExtra ?? '', settings.width, settings.height, settings.brandFonts)
+  const fitCta = fitEndCardText('cta', ctaText, settings.width, settings.height, settings.brandFonts)
   const item = (index: number): React.CSSProperties => {
     const e = itemEntrance(index, frame, settings.fps, rise)
     return { opacity: e.opacity, transform: e.translateY ? `translateY(${e.translateY}px)` : undefined }
@@ -213,7 +234,7 @@ const EndCard: React.FC<{
           style={{
             fontFamily: fontStackById(settings.brandFonts?.heading),
             color: onPrimary,
-            fontSize: Math.round(settings.height * 0.055),
+            fontSize: fitName.fontSizePx,
             fontWeight: 800,
             ...brandRoleTypography(settings.brandFonts, 'heading', 800),
             lineHeight: 1.12,
@@ -224,7 +245,7 @@ const EndCard: React.FC<{
             ...item(1),
           }}
         >
-          {brand.businessName}
+          <FitLines fit={fitName} text={brand.businessName} />
         </div>
       ) : null}
       {contactLine ? (
@@ -232,7 +253,8 @@ const EndCard: React.FC<{
           style={{
             fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
-            fontSize: Math.round(settings.height * 0.032),
+            fontSize: fitContact.fontSizePx,
+            width: '90%',
             fontWeight: 600,
             ...brandRoleTypography(settings.brandFonts, 'body', 600),
             lineHeight: 1.2,
@@ -241,7 +263,7 @@ const EndCard: React.FC<{
             ...item(2),
           }}
         >
-          {contactLine}
+          <FitLines fit={fitContact} text={contactLine} />
         </div>
       ) : null}
       {brand.contactExtra ? (
@@ -250,7 +272,7 @@ const EndCard: React.FC<{
           style={{
             fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
-            fontSize: Math.round(settings.height * 0.028),
+            fontSize: fitExtra.fontSizePx,
             fontWeight: 600,
             ...brandRoleTypography(settings.brandFonts, 'body', 600),
             lineHeight: 1.2,
@@ -261,7 +283,7 @@ const EndCard: React.FC<{
             ...item(2),
           }}
         >
-          {brand.contactExtra}
+          <FitLines fit={fitExtra} text={brand.contactExtra} />
         </div>
       ) : null}
       {ctaText ? (
@@ -270,7 +292,7 @@ const EndCard: React.FC<{
             style={ctaPillStyle({
               background: settings.brandColors.accent,
               color: readableTextOn(settings.brandColors.accent, PILL_TEXT_COLOR),
-              fontSizePx: Math.round(settings.height * 0.036),
+              fontSizePx: fitCta.fontSizePx,
               fontFamily: settings.brandFonts?.heading,
               ...brandRoleTypography(settings.brandFonts, 'heading', 800),
             })}
@@ -781,7 +803,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // Strength adapts to the measured brightness of the footage behind this text at this moment.
           const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, ((cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame : trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
-          const align = textAlignFor(layer, box, compW)
+          const align = textAlignFor(layer, box, compW, text)
           const ruleStyle = metrics
             ? accentRuleStyle(
                 layer.kind, layer.animation,
@@ -795,6 +817,25 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           const words = text.trim().split(/\s+/).filter(Boolean)
           const entryFrame = layer.startFrame + layer.animationDelay
           const shapeOpacity = layer.opacity * entrance.opacity * exit.opacity
+          // The measured layout's own lines are drawn as-is (one nowrap row each), so the browser cannot re-wrap them differently from the
+          // layout that sized the box, the selection box and the scrim. Justified text keeps natural wrapping, which it needs to justify.
+          const drawLines = box.lines && align !== 'justify' ? box.lines : null
+          const wordsOf = (segment: string) => segment.split(/\s+/).filter(Boolean)
+          const renderWords = (segment: string, offset: number) =>
+            wordsOf(segment).map((word, i) => {
+              const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
+              return (
+                <React.Fragment key={offset + i}>
+                  {i > 0 ? ' ' : null}
+                  <span
+                    data-testid="entrance-word"
+                    style={{ display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
+                  >
+                    {word}
+                  </span>
+                </React.Fragment>
+              )
+            })
           const textBoxStyle: React.CSSProperties = wordMode
             ? { ...layerStyle, opacity: layer.opacity * exit.opacity, transform: exit.translateY ? `translateY(${exit.translateY}px)` : undefined }
             : layerStyle
@@ -817,24 +858,18 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     align,
                     singleLine: isSingleLineBox(box.widthPx, compW),
                     rotation: layer.rotation,
+                    rtl: isRtlText(text),
                   })}
                 >
-                  {wordMode
-                    ? words.map((word, i) => {
-                        const w = wordEntrance(i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
-                        return (
-                          <React.Fragment key={i}>
-                            {i > 0 ? ' ' : null}
-                            <span
-                              data-testid="entrance-word"
-                              style={{ display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
-                            >
-                              {word}
-                            </span>
-                          </React.Fragment>
-                        )
-                      })
-                    : text}
+                  {drawLines
+                    ? drawLines.map((line, li) => (
+                        <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>
+                          {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0)) : line || '\u00A0'}
+                        </div>
+                      ))
+                    : wordMode
+                      ? renderWords(text, 0)
+                      : text}
                 </div>
               </AbsoluteFill>
               {ruleStyle ? (

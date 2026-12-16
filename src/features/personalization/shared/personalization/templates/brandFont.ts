@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useDelayRender } from 'remotion'
 import { embeddedFont, fontStack, loadEmbeddedFont } from '../captions/studioFonts'
 import { fontWidthFactor } from './fontWidth'
+import { invalidateTextLayoutCache } from '../preview/textLayout'
 import { MAX_BRAND_WEIGHT, ROLE_DEFAULT_WEIGHTS, isBrandStyle, isCssWeight, snapTypography, type BrandFontStyle } from './fontFaces'
 
 export const BRAND_FONT_PREFIX = 'brand:'
@@ -169,6 +170,7 @@ export function useBrandFonts(ids: ReadonlyArray<string | null | undefined>, bra
     .join('|')
   const [first] = useState(() => (wanted ? delayRender(`Loading the brand font ${wanted}`) : null))
   const pending = useRef<number | null>(first)
+  const [, setLoadedTick] = useState(0)
 
   useEffect(() => {
     const handle = pending.current ?? (wanted ? delayRender(`Loading the brand font ${wanted}`) : null)
@@ -183,7 +185,15 @@ export function useBrandFonts(ids: ReadonlyArray<string | null | undefined>, bra
         const weights = spec.replace(/i$/, '').split(',').filter(Boolean).map(Number)
         return loadBrandFont(`${BRAND_FONT_PREFIX}${name}`, { weights, italic })
       }),
-    ).then(done, done)
+    ).then(
+      () => {
+        // Widths measured before the face loaded used the fallback face: forget them and draw again with the real one.
+        invalidateTextLayoutCache()
+        if (wanted) setLoadedTick((n) => n + 1)
+        done()
+      },
+      done,
+    )
     return done
   }, [wanted, delayRender, continueRender])
 }

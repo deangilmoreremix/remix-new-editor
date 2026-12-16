@@ -67,6 +67,12 @@ export interface PreviewLayer {
   color?: string
   /** Optional font family stack for text layers. */
   fontFamily?: string
+  /** Horizontal text alignment inside the layer's box. Absent = automatic (centered, or left in a left-margin column), as before. */
+  textAlign?: import('./textLayout').HorizontalAlign
+  /** Where the layer's y anchors its text block: top (default, as before), middle or bottom. */
+  verticalAlign?: import('./textLayout').VerticalAlign
+  /** Most lines the text may wrap to; the font is reduced to honor it. Absent = unlimited. */
+  maxLines?: number
   /** Anchor image URL for image layers (resolved by the caller). */
   imageUrl?: string
   /**
