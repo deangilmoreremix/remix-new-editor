@@ -22,6 +22,12 @@ export interface FitInput {
   sceneLocked: boolean
   /** Highest playback rate that still sounds natural. */
   maxSpeed: number
+  /**
+   * Highest pitch-preserving time-stretch of the finished audio (see lib/audio/timeStretch.js). Used by the 'stretch' strategy, which
+   * only runs after 'speed-up' has used what the voice itself can do. Undefined or 1 = never stretch (the default for callers that
+   * do not ask for it, so existing fits are unchanged).
+   */
+  maxStretch?: number
   /** Longest extension allowed for the scene. */
   maxExtendSec: number
   /** Can the visual be frozen / held on its last frame (false for talking-head). */
@@ -38,6 +44,8 @@ export interface FitStep { strategy: FitStrategy; detail: string }
 export interface FitResult {
   fits: boolean
   playbackRate: number
+  /** Pitch-preserving stretch to apply to the finished audio (1 = none). Separate from `playbackRate`, which re-speaks the line faster. */
+  stretchRate: number
   sceneSec: number
   extendSec: number
   steps: FitStep[]
@@ -46,8 +54,6 @@ export interface FitResult {
   /** Use the shorter script. */
   useShorterScript: boolean
   silenceTrimmedSec: number
-  /** Rate the finished audio must be stretched by (pitch preserved) when the stretch step was used; 1 otherwise. */
-  stretchRate: number
   /** Steps that were in the order but could not run, with why (for example the stretcher is not installed). */
   skipped: FitStep[]
   /** What a person can do about an unresolved overflow; empty when it fits. */
@@ -60,7 +66,7 @@ export function fitNarration(i: FitInput): FitResult {
   const order = i.order ?? DEFAULT_FIT_ORDER
   let speech = i.speechSec
   let scene = i.sceneSec
-  const r: FitResult = { fits: speech <= scene + EPS, playbackRate: 1, sceneSec: scene, extendSec: 0, steps: [], useShorterScript: false, silenceTrimmedSec: 0, stretchRate: 1, skipped: [], advice: [] }
+  const r: FitResult = { fits: speech <= scene + EPS, playbackRate: 1, stretchRate: 1, sceneSec: scene, extendSec: 0, steps: [], useShorterScript: false, silenceTrimmedSec: 0, skipped: [], advice: [] }
   if (r.fits) return r
 
   for (const s of order) {
@@ -80,11 +86,13 @@ export function fitNarration(i: FitInput): FitResult {
         r.steps.push({ strategy: s, detail: `Speed ${rate.toFixed(2)}x (limit ${i.maxSpeed}x).` })
       }
     } else if (s === 'stretch') {
-      if (!i.stretch?.available) { r.skipped.push({ strategy: s, detail: 'Pitch-preserving stretch is not available here, so it was skipped.' }); continue }
-      const rate = Math.min(i.stretch.maxRate, speech / scene)
+      // Limit: the window's own maxStretch (lib/audio/timeStretch.js), else a stretcher registered through stretch.ts.
+      const lim = (i.maxStretch ?? 1) > 1 ? (i.maxStretch as number) : i.stretch?.available ? i.stretch.maxRate : 1
+      if (lim <= 1) { r.skipped.push({ strategy: s, detail: 'Pitch-preserving stretch is not available here, so it was skipped.' }); continue }
+      const rate = Math.min(lim, speech / scene)
       if (rate > 1.001) {
         r.stretchRate = rate; speech = speech / rate
-        r.steps.push({ strategy: s, detail: `Stretched ${rate.toFixed(2)}x with the pitch kept (limit ${i.stretch.maxRate}x).` })
+        r.steps.push({ strategy: s, detail: `Stretched ${rate.toFixed(2)}x with the pitch kept (limit ${lim}x).` })
       }
     } else if (s === 'extend-scene' && !i.sceneLocked && i.maxExtendSec > 0) {
       const add = Math.min(i.maxExtendSec, speech - scene)
@@ -115,7 +123,7 @@ export function fitNarration(i: FitInput): FitResult {
 function adviceFor(i: FitInput, overSec: number, speechSec: number, sceneSec: number, appliedRate: number): string[] {
   const out: string[] = []
   const needRate = (speechSec * appliedRate) / Math.max(0.01, sceneSec)
-  const used = Math.max(1, i.maxSpeed) * (i.stretch?.available ? i.stretch.maxRate : 1)
+  const used = Math.max(1, i.maxSpeed) * ((i.maxStretch ?? 1) > 1 ? (i.maxStretch as number) : i.stretch?.available ? i.stretch.maxRate : 1)
   if (needRate > used + 0.005 && needRate <= 1.6) out.push(`raise the fastest speech speed to about ${(Math.ceil(needRate * 20 - 1e-9) / 20).toFixed(2)}x (it is ${used.toFixed(2)}x now; faster than 1.4x starts to sound hurried).`)
   if (i.sceneLocked) out.push(`unlock the scene so it may run about ${(Math.ceil(overSec * 10 - 1e-9) / 10).toFixed(1)}s longer (the length is fixed now).`)
   else if (i.maxExtendSec > 0 || overSec > 0) out.push(`allow the scene to run at least ${(Math.ceil(overSec * 10 - 1e-9) / 10).toFixed(1)}s longer${i.maxExtendSec > 0 ? ` (the limit is ${i.maxExtendSec.toFixed(1)}s)` : ''}.`)

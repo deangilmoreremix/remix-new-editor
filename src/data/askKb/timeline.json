@@ -62,9 +62,13 @@
     "Retarget status on the Publish card, a scene hint for videos with fewer than two scenes, and Turn on Retarget for videos you already published.",
     "Smart Speech voices: MiniMax and OpenAI (your own keys), a free English Local voice with 28 voices, and a free Multilingual voice in 31 languages that runs in your browser",
     "Audio mix panel (personalized video editor): a Narration level in dB per voiceover, a Normalize to -16 LUFS (speech) button, loudness / peak / clipping / silence readouts per track, music ducking (amount, fade down, fade back) and a final-mix safety limiter that keeps narration plus music from clipping in the preview and the exported MP4",
+    "Smart Speech fits a line into its room: it removes silence, asks the voice to speak a little faster, and, when the voice cannot go faster, stretches the finished audio with the pitch kept (SoundTouch, open source LGPL-2.1, up to 1.25x by default; choose 1.10x, 1.40x or never in the Fit panel). The stretched file is what is added to the timeline, so the preview and the exported video play the same sound, and no protected name, price or call to action is ever cut",
+    "Reduce background noise (RNNoise, runs on this device, free): tick it in Smart Speech > Recorded or uploaded narration before adding, or press it on a voiceover track in the Audio mix panel (with Undo). It lowers hiss, hum and room noise; other voices and music stay",
     "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video",
     "Quality check (the tick button in the Overlays lane): reads the real timeline and every audio, picture and video file it uses, and reports raw {{placeholders}} for the previewed contact, missing files, narration that runs past the video or overlaps, silent or clipped narration, estimated word timing (with a Verify timing button that shows the Whisper download size first) and any paid AI service contacted this session. It also opens by itself after a Smart Speech line is added when something needs attention.",
     "Personalize window, step 3, 'Batch personalized MP4 videos': one real MP4 per recipient from a CSV, saved clients or saved contacts, with a free local voice, pause/resume/cancel/retry, and ZIP plus manifest downloads",
+    "Smart Speech From the video / Scene by scene can now read your uploaded clip: Look at the video to find its scenes finds the scene cuts from the pictures on this device and, if you agree to a one-time 7 MB download, the text on screen; the lines then come from what the picture shows (on-screen text, never invented offers or prices)",
+    "Smart Speech word times: Align to script fits the exact script to the audio letter by letter (English 91 MB, Spanish 339 MB, downloaded once after you say yes) and gives a confidence for every word; each timing is labelled native, forced, transcribed or estimated, and a word time can be corrected by hand",
     "Smart Speech fit panel: Fixed or Flexible video length, fastest natural speech speed, optional shorter wording with Undo, and intro/outro clips that never overlap existing voiceovers"
   ],
   "featureExplanations": [
@@ -431,6 +435,20 @@
       "whyToUse": "To send each person or business a video that greets them by name and speaks their own details, without rendering each one by hand.",
       "inputRequired": "A template video or design from steps 1 and 2, a script with tokens such as {{firstName}} and {{businessName}}, and recipients with a value for every token used.",
       "restrictions": "Only free local voices are used in batches; paid voices are not used here. The first use of a voice may ask before it downloads its model. Up to 500 rows and 2 MB per CSV, 60 columns. One video renders at a time in the page and rendering is slow and memory heavy on large sizes; a very large batch may take a long time and keep the tab busy. Spoken timing is estimated unless the Head voice is used, so on-screen captions that follow words are only added when timing is verified. The list of finished videos lives in this browser only: clearing site data removes it, so download what you need."
+    },
+    {
+      "feature": "Look at the video to find its scenes (Smart Speech)",
+      "explanation": "In the Smart Speech window choose From the video or Scene by scene, then Look at the video to find its scenes. The Timeline Editor reads the selected video clip (or the first one) in your browser: scene cuts come from the pictures and need no download. Tick Also read the text on screen to read titles and signs; you are asked first and the text reader (about 7 MB) downloads once. The scene lines then replace the ones made from the clips and titles. Other clips stay one scene each and titles stay on-screen text.",
+      "whyToUse": "Narrate an uploaded video scene by scene without typing what each scene shows.",
+      "inputRequired": "A video clip on the timeline.",
+      "restrictions": "Prices and offers read from the picture are held for you to confirm, never added automatically. The text reader reads English. Scenes are found on the clip's own file and then cut to the part of it you left on the timeline."
+    },
+    {
+      "feature": "Align to script and word times (Smart Speech)",
+      "explanation": "After a voice line is generated, Align to script fits the script to the audio with a small speech model that runs in your browser (English about 91 MB, Spanish about 339 MB, downloaded once, after you agree). Every word gets a start, an end and a confidence. The word times can be opened and edited by hand; an edited word is marked and the timing keeps its label (native, forced, transcribed or estimated). Estimated timing is never shown as verified.",
+      "whyToUse": "Captions and on-screen text that appear exactly when the words are spoken, including in Spanish.",
+      "inputRequired": "A generated voice line in English or Spanish.",
+      "restrictions": "Only English and Spanish have a model so far. Numbers and symbols in the script have no letters the model knows, so their times are interpolated and say so. A low confidence means the audio may not say the script there."
     },
     {
       "feature": "Smart Speech: video length, speed limit and shorter wording",

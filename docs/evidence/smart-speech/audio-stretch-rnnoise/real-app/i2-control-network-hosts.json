@@ -1,0 +1,10 @@
+{
+  "hosts": [
+    "",
+    "127.0.0.1:3201",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

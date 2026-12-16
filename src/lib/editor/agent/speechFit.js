@@ -4,18 +4,23 @@
  *
  * Speed-up here means generating the line again at a faster speed (the voice models speed up natively, so pitch is kept),
  * not time-stretching the finished audio. That is the pitch-preserving method: no resampling and no playback-rate change of the
- * file, so there is no "chipmunk" shift. Trimming only removes silence before and after the words, using MEASURED timing:
+ * file, so there is no "chipmunk" shift. When the voice cannot go any faster (no speed control, or already at its own ceiling), the chain may
+ * then stretch the finished audio with a pitch-preserving time-stretch (lib/audio/timeStretch.js, SoundTouch) within `maxStretch`
+ * (default 1 here = off; the Smart Speech window passes DEFAULT_MAX_STRETCH, 1.25). The stretched file is the one added to the
+ * timeline, so the preview and the export play the same audio. Trimming only removes silence before and after the words, using MEASURED timing:
  * estimated timing is a guess at where words are, so with it nothing is trimmed (a wrong guess would cut a word).
  */
 import { fitNarration } from '../../../features/personalization/shared/personalization/localAI/fitting/durationFit';
 
+/** Longest pitch-preserving stretch the Smart Speech window applies unless the person lowers it (1 = never). */
+export const DEFAULT_MAX_STRETCH = 1.25;
 const MARGIN_BEFORE = 0.05;
 const MARGIN_AFTER = 0.12;
 
 /**
- * @param {{ audioSec: number, timing?: {speechStartSec:number, speechEndSec:number}|null, target: {availableSec:number, canTrim?:boolean, canExtend?:boolean}, speed: number, speedMax: number, maxSpeedUp?: number, allowExtendSec?: number }} i
+ * @param {{ audioSec: number, timing?: {speechStartSec:number, speechEndSec:number}|null, target: {availableSec:number, canTrim?:boolean, canExtend?:boolean}, speed: number, speedMax: number, maxSpeedUp?: number, maxStretch?: number, allowExtendSec?: number }} i
  */
-export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSpeedUp = 1.25, allowExtendSec = 0, manualRate = null }) {
+export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSpeedUp = 1.25, maxStretch = 1, allowExtendSec = 0, manualRate = null }) {
   const measured = !!timing && timing.verified !== false && timing.source !== 'estimated';
   const lead = measured ? Math.max(0, timing.speechStartSec - MARGIN_BEFORE) : 0;
   const tail = measured ? Math.max(0, audioSec - (timing.speechEndSec + MARGIN_AFTER)) : 0;
@@ -26,13 +31,14 @@ export function planSpeechFit({ audioSec, timing, target, speed, speedMax, maxSp
   const forced = manualRate && manualRate > 0 ? Math.min(manualRate, Math.max(0.5, speedMax / Math.max(0.01, speed))) : null;
   const r = fitNarration({
     speechSec: forced ? audioSec / forced : audioSec, trimmableSilenceSec: trimmable, sceneSec: target.availableSec, sceneLocked: extend <= 0,
-    maxSpeed: forced ? 1 : headroom, maxExtendSec: extend, canFreeze: false, canLoopBroll: false,
-    order: ['trim-silence', 'speed-up', 'extend-scene', 'flag'],
+    maxSpeed: forced ? 1 : headroom, maxStretch, maxExtendSec: extend, canFreeze: false, canLoopBroll: false,
+    order: ['trim-silence', 'speed-up', 'stretch', 'extend-scene', 'flag'],
   });
   const trimmed = r.silenceTrimmedSec > 0;
   return {
     fits: r.fits,
     rate: forced ?? r.playbackRate,
+    stretchRate: r.stretchRate,
     ...(forced ? { manual: true } : {}),
     extendSec: r.extendSec,
     ...(trimmed ? { trimStartSec: lead, lengthSec: Math.max(0.1, audioSec - lead - tail) } : {}),
@@ -50,5 +56,17 @@ export function shiftTiming(timing, trimStartSec) {
     speechStartSec: sh(timing.speechStartSec), speechEndSec: sh(timing.speechEndSec),
     words: timing.words.map((w) => ({ ...w, startSec: sh(w.startSec), endSec: sh(w.endSec) })),
     captions: timing.captions.map((c) => ({ ...c, startSec: sh(c.startSec), endSec: sh(c.endSec) })),
+  };
+}
+
+/** Word and caption times after the audio was stretched by `rate` (2 = twice as fast): every time is divided by the rate. */
+export function scaleTiming(timing, rate) {
+  if (!timing || !(rate > 0) || Math.abs(rate - 1) < 1e-6) return timing;
+  const sc = (v) => Number((v / rate).toFixed(3));
+  return {
+    ...timing,
+    speechStartSec: sc(timing.speechStartSec), speechEndSec: sc(timing.speechEndSec),
+    words: timing.words.map((w) => ({ ...w, startSec: sc(w.startSec), endSec: sc(w.endSec) })),
+    captions: timing.captions.map((c) => ({ ...c, startSec: sc(c.startSec), endSec: sc(c.endSec) })),
   };
 }

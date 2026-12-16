@@ -143,6 +143,19 @@ export function useHostTimelineActions(d: HostActionDeps) {
         }).filter((o) => o.text && o.text !== 'Enter Text Here');
         return { scenes: visual, titles, duration: Math.max(1, ...tl.clips.map((c) => clipEndTime(c))) };
       },
+      analysisSource: () => {
+        const tl = timelineRef.current;
+        const videos = tl.clips.filter((c) => tl.tracks.find((t) => t.id === c.trackId)?.kind === 'video');
+        const chosen = videos.find((c) => selectedRef.current.includes(c.id)) ?? videos[0];
+        const asset = chosen && assetsRef.current.find((a) => a.id === chosen.assetId);
+        if (!chosen || !asset?.url || asset.type === 'image') return null;
+        const titles = overlaysRef.current.filter((o) => o.type === 'overlay-text').map((o) => {
+          const addon = (o.addon ?? {}) as { text?: string };
+          return { startSec: o.start, endSec: o.end, text: String(addon.text ?? o.text ?? '').replace(/\{\{[^}]*\}\}/g, '').trim() };
+        }).filter((o) => o.text && o.text !== 'Enter Text Here');
+        const others = videos.filter((c) => c.id !== chosen.id).map((c) => ({ id: c.id, name: c.name, startSec: c.startTime, endSec: clipEndTime(c) }));
+        return { url: asset.url, clip: { id: chosen.id, name: chosen.name, startTime: chosen.startTime, duration: chosen.duration, trimStart: chosen.trimStart ?? 0, speed: chosen.speed }, others, titles, duration: Math.max(1, ...tl.clips.map((c) => clipEndTime(c))) };
+      },
       sourceVideo: () => {
         const tl = timelineRef.current;
         const videos = tl.clips.filter((c) => tl.tracks.find((t) => t.id === c.trackId)?.kind === 'video');

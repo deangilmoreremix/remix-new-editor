@@ -1,0 +1,118 @@
+[
+  {
+    "t": "2026-12-16T07:31:50.026Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T07:31:50.965Z",
+    "k": "lazy chunk requested",
+    "v": "/src/cinegen/vendor-soundtouch/time-stretch.ts"
+  },
+  {
+    "t": "2026-12-16T07:31:58.489Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797406318486_myzeds6n.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-16T07:32:06.707Z",
+    "k": "timeline ready"
+  },
+  {
+    "t": "2026-12-16T07:32:07.049Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-16T07:32:14.571Z",
+    "k": "room",
+    "v": "Fit to the scene 5.5 s of room the whole video"
+  },
+  {
+    "t": "2026-12-16T07:32:15.105Z",
+    "k": "fit before Add",
+    "v": "Fitted: Stretched 1.24× (pitch kept) · 5.5 s of room the whole video."
+  },
+  {
+    "t": "2026-12-16T07:32:15.442Z",
+    "k": "lazy chunk requested",
+    "v": "/node_modules/.vite/deps/soundtouchjs.js?v=de42f8d5"
+  },
+  {
+    "t": "2026-12-16T07:32:18.188Z",
+    "k": "speech clip on the timeline",
+    "v": "Speech: Hi Sarah, welcome to Acme Dental. Schedu…"
+  },
+  {
+    "t": "2026-12-16T07:32:18.397Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T07:32:24.401Z",
+    "k": "render complete",
+    "v": {
+      "seconds": 6.039
+    }
+  },
+  {
+    "t": "2026-12-16T07:32:24.547Z",
+    "k": "downloaded",
+    "v": 1612121
+  },
+  {
+    "t": "2026-12-16T07:32:24.609Z",
+    "k": "probe",
+    "v": {
+      "video": "h264 1920x1080",
+      "audio": "aac",
+      "duration": "5.504000"
+    }
+  },
+  {
+    "t": "2026-12-16T07:32:24.776Z",
+    "k": "audio level",
+    "v": {
+      "mean": -22.4,
+      "max": -3.2
+    }
+  },
+  {
+    "t": "2026-12-16T07:32:30.904Z",
+    "k": "whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation and cleaning.",
+          "heard": "Hi Sarah, welcome to Acme Dental, schedule your appointment today and get a free whitening consultation and cleaning."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T07:32:33.549Z",
+    "k": "measured",
+    "v": {
+      "room": "Fit to the scene 5.5 s of room the whole video",
+      "planned": "Fitted: Stretched 1.24× (pitch kept) · 5.5 s of room the whole video.",
+      "stretchRate": 1.24,
+      "unstretchedGenerationSec": 6.803,
+      "spokenSecUnstretched": 6.46,
+      "spokenSecInExport": 5.22,
+      "measuredSpeechRatio": 0.808,
+      "expectedRatio": 0.806,
+      "medianF0HzUnstretched": 189.7,
+      "medianF0HzExport": 192,
+      "f0ShiftSemitones": 0.207,
+      "exportDurationSec": 5.504,
+      "levels": {
+        "rmsDb": -22.409971,
+        "peakDb": -3.226153,
+        "noiseFloorDb": -84.265691
+      }
+    }
+  }
+]

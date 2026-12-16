@@ -1286,6 +1286,8 @@ export default defineConfig({
             // Pulled in lazily by the HyperFrames / Remotion animations in the timeline's Add to timeline window: without these the first
             // animation a session adds discovers one, Vite re-optimizes and reloads the whole page (a flaky mid-test reload in the e2e spec).
             'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
+            // Smart Speech audio tools (src/lib/audio): loaded on first use, so pre-bundle them or the first use reloads the page.
+            'soundtouchjs', '@jitsi/rnnoise-wasm/dist/rnnoise-sync.js',
         ],
         // Some legacy app modules (e.g. components/common/ImglyImageEditor*.js)
         // are authored as .js but contain JSX. Vite's dep scanner otherwise
@@ -1573,6 +1575,9 @@ export default defineConfig({
                     if (id.includes('node_modules')) {
                         if (id.includes('@supabase')) return 'vendor';
                         if (id.includes('mp4box')) return 'vendor-mp4box';
+                        // LGPL-2.1 SoundTouch stays in its own file so it can be swapped (public/licenses/third-party-audio.txt); RNNoise's 2 MB wasm too.
+                        if (id.includes('/soundtouchjs/')) return 'vendor-soundtouch';
+                        if (id.includes('/@jitsi/rnnoise-wasm/')) return 'vendor-rnnoise';
                     }
                     return undefined; // everything else: let Rollup decide
                 },

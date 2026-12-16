@@ -169,7 +169,9 @@ export function websiteSegments(facts, approved, typed = {}, now = Date.now()) {
     const place = clean(typed.location);
     const biz = good.find((f) => f.kind === 'business');
     const gen = { type: 'intro', variant: 0, args: { name, ...(place ? { place } : {}) } };
-    segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'intro', provenance: biz ? prov(biz) : [{ key: 'typed:businessName', kind: 'typed' }] }));
+    // the logo (approved like any fact) rides on the introduction: planBusinessCues shows it when the business name is spoken
+    const logo = good.find((f) => f.kind === 'logo');
+    segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'intro', provenance: [...(biz ? prov(biz) : [{ key: 'typed:businessName', kind: 'typed' }]), ...(logo ? prov(logo) : [])] }));
   }
   for (const f of good) {
     if (f.kind === 'product' || f.kind === 'service') {

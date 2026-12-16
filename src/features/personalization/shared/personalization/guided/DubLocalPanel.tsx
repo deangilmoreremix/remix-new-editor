@@ -13,6 +13,11 @@ import { probeExport } from '../localAI/qa/probeExport'
 import { toPlayablePreviewMediaUrl } from '../preview/remoteMedia'
 import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
 import type { DubSegment } from '../localAI/dubbing/segments'
+import { registerStretcher } from '../localAI/fitting/stretch'
+import { stretchMono } from '../../../../../lib/audio/timeStretch'
+
+// Pitch-preserving stretch (SoundTouch, lib/audio/timeStretch.js) for the 'stretch' step of the dub fitting chain; the chain only uses it after the voice's own faster speed.
+registerStretcher({ id: 'soundtouch', maxRate: 1.25, stretch: (samples, rate, sampleRate) => stretchMono(samples, rate, { sampleRate }) })
 
 /**
  * Free, local dubbing: replace a video's speech with the same words in another language, spoken by a free voice that runs in this browser.
