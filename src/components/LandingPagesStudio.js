@@ -18,6 +18,8 @@ import { sampleSections } from '../lib/landingPages/sampleContent.js';
 import { ownPages } from '../lib/outreach/landingPage.js';
 import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.js';
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
+import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
+import { createAutosave } from '../lib/landingPages/autosave.js';
 import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, listContacts,
 } from '../lib/landingPages/client.js';
@@ -181,6 +183,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     back.type = 'button';
     back.addEventListener('click', () => {
       if (dirty && !window.confirm('Discard unsaved changes?')) return;
+      if (dirty) pageDrafts.clearDraft(current.id); // an explicit discard also drops the copy kept on this device
+      autosave.stop();
+      clearTimeout(draftTimer);
       editorHandle?.destroy();
       editorHandle = null;
       showList();
@@ -190,9 +195,12 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     titleInput.setAttribute('aria-label', 'Page title');
     const dirtyTag = el('span', 'text-xs text-secondary', '');
     const saveBtn = el('button', BTN, 'Save');
+    const historyBtn = el('button', BTN, 'History');
+    historyBtn.title = 'Restore an earlier save of this page (kept on this device)';
     const publishBtn = el('button', BTN_PRIMARY, current.published ? 'Unpublish' : 'Publish');
-    [saveBtn, publishBtn].forEach((b) => { b.type = 'button'; });
-    top.append(back, titleInput, dirtyTag, saveBtn, publishBtn);
+    [saveBtn, historyBtn, publishBtn].forEach((b) => { b.type = 'button'; });
+    top.append(back, titleInput, dirtyTag, saveBtn, historyBtn, publishBtn);
+    const historyBox = el('div', 'hidden flex-col gap-1 rounded-lg border border-white/10 p-3 text-xs');
 
     const tabs = el('div', 'flex gap-1 border-b border-white/10');
     const body = el('div', '');
@@ -242,27 +250,64 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       if (rt) shareRow.append(rt);
     };
 
-    const markDirty = () => { dirty = true; dirtyTag.textContent = 'Unsaved changes'; };
+    let editSeq = 0; // counts edits, so a save that finishes after newer edits never marks them saved
+    let draftTimer = null;
+    // Autosave: a draft page saves itself after a quiet moment. A LIVE page never saves itself, because that
+    // would change what visitors see without a Publish or Save click; its edits are kept on this device instead.
+    const STATUS_TEXT = {
+      pending: () => (current.published ? 'Unsaved changes (kept on this device)' : 'Unsaved changes'),
+      saving: () => 'Saving…',
+      saved: () => (dirty ? 'Unsaved changes' : 'Saved'),
+      retrying: () => 'Could not save. Retrying…',
+      failed: () => 'Could not autosave. Your edits are kept on this device. Press Save to retry.',
+    };
+    const autosave = createAutosave({
+      run: () => autoRun(),
+      onStatus: (st) => { if (STATUS_TEXT[st]) dirtyTag.textContent = STATUS_TEXT[st](); },
+    });
+    const markDirty = () => {
+      dirty = true;
+      editSeq += 1;
+      dirtyTag.textContent = STATUS_TEXT.pending();
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => { pageDrafts.saveDraft(current.id, { title: titleInput.value, config: current.config }); }, 600);
+      if (!current.published) autosave.schedule();
+    };
     let mediaPatch = {}; // a changed video / picture / poster, saved with the next Save
-    const save = async (patch = {}) => {
+    const save = async (patch = {}, { quiet = false } = {}) => {
       saveBtn.disabled = publishBtn.disabled = true;
+      let ok = false;
       try {
         const sent = mediaPatch;
-        const saved = await updatePage(await ownerClient(), current.id, { title: titleInput.value, config: current.config, ...sent, ...patch });
+        const seq = editSeq;
+        const savedTitle = titleInput.value;
+        const savedConfig = current.config;
+        const saved = await updatePage(await ownerClient(), current.id, { title: savedTitle, config: savedConfig, ...sent, ...patch });
         // clear only what was sent: a video or picture picked while this was saving stays pending (and the page stays unsaved)
         mediaPatch = Object.fromEntries(Object.entries(mediaPatch).filter(([k, v]) => sent[k] !== v));
-        const newer = Object.keys(mediaPatch).length > 0;
-        current = { ...current, ...saved, config: sanitizeConfig(saved.config) };
+        const editedMeanwhile = editSeq !== seq;
+        const newer = Object.keys(mediaPatch).length > 0 || editedMeanwhile;
+        // edits made while this was saving stay in the editor; only the server fields are taken from the reply
+        current = { ...current, ...saved, config: editedMeanwhile ? current.config : sanitizeConfig(saved.config) };
         dirty = newer;
         dirtyTag.textContent = newer ? 'Unsaved changes' : 'Saved';
+        if (!newer) pageDrafts.clearDraft(current.id);
+        pageDrafts.pushRevision(current.id, { title: savedTitle, config: savedConfig }, patch.published === true ? 'Published' : (quiet ? 'Autosaved' : 'Saved'));
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
         if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
+        ok = true;
       } catch (err) {
-        showToast(err.message || 'Could not save', 'error', 4000);
+        if (!quiet) showToast(err.message || 'Could not save', 'error', 4000);
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
       }
+      return ok;
+    };
+    // The autosave step: nothing to do for a live page (its edits stay a local draft) or a page with no changes.
+    const autoRun = async () => {
+      if (current.published || !dirty) return true;
+      return save({}, { quiet: true });
     };
     saveBtn.addEventListener('click', () => save());
     // one publish path for the top-bar button (toggles) and the embedded editor's own Publish button (always publishes)
@@ -948,9 +993,49 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       return holder;
     }
 
+    // ---- version history (kept on this device) and recovery of unsaved edits
+    const when = (t) => { try { return new Date(t).toLocaleString(); } catch { return ''; } };
+    const applySnapshot = (snap) => {
+      titleInput.value = snap.title || titleInput.value;
+      current = { ...current, config: sanitizeConfig(snap.config) };
+      markDirty();
+      draw(); // the visual editor is rebuilt from the restored page
+    };
+    const drawHistory = async () => {
+      const list = await pageDrafts.listRevisions(current.id);
+      historyBox.replaceChildren(el('div', 'font-bold text-secondary', 'Earlier saves of this page (kept in this browser, newest first)'));
+      if (!list.length) { historyBox.appendChild(el('div', 'text-muted', 'Nothing yet. A version is kept each time the page is saved.')); return; }
+      list.forEach((r) => {
+        const row = el('div', 'flex flex-wrap items-center gap-2');
+        row.append(el('span', 'flex-1 min-w-[10rem]', `${when(r.at)} · ${r.label}${r.title ? ` · ${r.title}` : ''}`));
+        const restore = el('button', BTN, 'Restore');
+        restore.type = 'button';
+        restore.addEventListener('click', async () => {
+          if (!window.confirm('Restore this version? Your current edits are kept in the history first.')) return;
+          await pageDrafts.pushRevision(current.id, { title: titleInput.value, config: current.config }, 'Before restore');
+          applySnapshot(r);
+          historyBox.classList.add('hidden'); historyBox.classList.remove('flex');
+          showToast('Version restored. Press Save to keep it.', 'success', 3500);
+        });
+        row.appendChild(restore);
+        historyBox.appendChild(row);
+      });
+    };
+    historyBtn.addEventListener('click', async () => {
+      const open = historyBox.classList.contains('hidden');
+      historyBox.classList.toggle('hidden', !open);
+      historyBox.classList.toggle('flex', open);
+      if (open) await drawHistory();
+    });
+    // Unsaved edits from an earlier visit (a refresh, a crash, or a live page's local draft).
+    pageDrafts.loadDraft(page.id).then((d) => {
+      if (!draftIsNewer(d, page)) { if (d) pageDrafts.clearDraft(page.id); return; }
+      if (window.confirm(`You have unsaved edits to this page from ${when(d.savedAt)}. Restore them?`)) { applySnapshot(d); showToast('Unsaved edits restored.', 'success', 3000); } else pageDrafts.clearDraft(page.id);
+    });
+
     drawShare();
     draw();
-    inner.replaceChildren(top, shareRow, tabs, body);
+    inner.replaceChildren(top, shareRow, historyBox, tabs, body);
   }
 
   showList();
