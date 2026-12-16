@@ -40,3 +40,20 @@ These 5 clips were recorded on smartvid.app as the QA account, SILENT (no audio 
 - llm-chat-history (partial): hide and show the list, New chat. The account has no past chats, so reopening and deleting are not shown.
 
 Not recorded (the cards stay text-only, they need a sent message): Work mode badge, Project index and Analyze entire project, Humanize cut, Editorial brief and Generate variants, Cut plan views and Create Timeline, Shot list follow-up buttons, Delete chat.
+
+# Batch 4: silent clips (Director tab)
+
+These 10 clips were recorded on smartvid.app as the QA account, SILENT (no audio track), captions held about 60 ms per character and at least 2.5 s, by the same recorder (`tests/e2e/help-videos/record2.mjs`, `OUT_NAME=out4`). Nothing was sent to an LLM and nothing was generated: Run breakdown, Script assistant send, Draft it, Brainstorm, Shotlist, Generate, Generate frames, Rewrite with LLM, Generate ref and the Import button are only pointed at. The recorder blocks (and would print `BLOCKED` for) any `/functions/v1/` or LLM request during a Director chapter; none was blocked. Auto-sync is switched off first, because it would start a breakdown 2.5 s after a script edit. The sample script is four local lines in the app's own editor and lives in the browser-local demo project, not on the account.
+
+- director-stages (partial): stage tabs and Auto-sync shown off; later stages are empty.
+- director-start-script (partial): screenplay, beat sheet and idea box; stops before Draft it and Brainstorm; Upload only pointed at.
+- director-script-assistant (partial): line selection, typed request, stops before send; Accept and Decline need an answer and are text-only.
+- director-tag-as (partial): Tag as on a selected word, kind filter; Run breakdown only pointed at.
+- director-breakdown-cards (partial): assigning an element to a card, Create new element window opened then cancelled; Generate ref not shown.
+- director-scene-coverage (partial): coverage, line of action, camera move and Life; shotlist buttons only pointed at; grammar chips and Match size are text-only.
+- director-import-json (partial): dialog, Copy Claude prompt (clipboard only), empty-import check; nothing pasted.
+- director-look-bible (partial): genre, film reference chip, mood still (uploaded, then removed by cleanup2), notes; Rewrite with LLM only pointed at.
+- director-setup: complete (duration, aspect, resolution, audio switch).
+- director-llm-picker (partial): picker open; only OpenAI is greyed out.
+
+Not recorded (cards stay text-only, they need a generation): Director's notes, Generate, Set as frame, Storyboard viewer.
