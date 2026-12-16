@@ -4,6 +4,8 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../speechTiming.js', () => ({
+  TIMING_MODEL_LABEL: 'Whisper tiny',
+  TIMING_MODEL_MB: 40,
   // timing the way a recognizer would report it: one word every 0.4 s
   buildTtsTiming: vi.fn(async ({ script }) => ({ source: 'transcribed', verified: true, confidence: 0.8, words: String(script).split(/\s+/).filter(Boolean).map((w, i) => ({ word: w, startSec: i * 0.4, endSec: i * 0.4 + 0.35 })), captions: [] })),
   transcribeAudioUrl: vi.fn(async () => ({ text: 'Welcome to the shop. We sell shoes.', words: ['Welcome', 'to', 'the', 'shop.', 'We', 'sell', 'shoes.'].map((word, i) => ({ word, startSec: i * 0.5, endSec: i * 0.5 + 0.4 })) })),
