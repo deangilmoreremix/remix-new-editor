@@ -1036,7 +1036,7 @@ export function plan({ target = APP } = {}) {
   for (const rel of files) {
     const to = join(target, rel);
     const from = join(OVERLAY, rel);
-    if (!existsSync(to) || readFileSync(to, 'utf8') !== readFileSync(from, 'utf8')) {
+    if (!existsSync(to) || !readFileSync(to).equals(readFileSync(from))) {
       copies.push({ from, to, rel });
     }
   }

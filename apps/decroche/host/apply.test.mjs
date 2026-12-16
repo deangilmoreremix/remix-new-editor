@@ -63,7 +63,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 54, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 60, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -374,6 +374,11 @@ test('every customer-facing page says SmartSales AI, and nothing else was rename
     assert.match(readFileSync(join(dir, 'translations/messages.fr.yaml'), 'utf8'), /pick_up_name: 'Décrocher'/, 'the French verb must survive');
     assert.match(readFileSync(join(dir, 'public/site.webmanifest'), 'utf8'), /"name": "SmartSales AI"/);
     assert.doesNotMatch(readFileSync(join(dir, 'public/brand/logo.svg'), 'utf8'), /f2542d|aria-label="Décroche"/);
+    // The raster icons, favicon and social card are this app's own too (binary files compared byte for byte, no orange left).
+    for (const rel of ['public/brand/icon-512.png', 'public/brand/icon-192.png', 'public/brand/apple-touch-icon.png', 'public/brand/favicon-32.png', 'public/brand/og-image.png', 'public/favicon.ico']) {
+      assert.ok(existsSync(join(dir, rel)), `${rel} missing`);
+      assert.notDeepEqual(readFileSync(join(dir, rel)), readFileSync(join(APP, rel)), `${rel} is still the upstream image`);
+    }
     // The upstream tree itself stays pristine: the rename only exists in the build copy.
     assert.match(readFileSync(join(APP, 'templates/base.html.twig'), 'utf8'), /Décroche/);
   } finally {
