@@ -122,6 +122,7 @@ Personalizer opens the personalization window, where you make a video for one bu
 - Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show
 - Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos
 - Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo
+- Text styling and arrange tools in Advanced Editing: letter and line spacing, upper/lower/title case, text opacity, outline, shadow, gradient and a rounded text background box, a manual font size with a fit-text switch, a nine-point text anchor, and align, distribute, match-size, fit-text and automatic layout tools for the layers you select
 
 ## Modes
 
