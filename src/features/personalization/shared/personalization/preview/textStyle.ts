@@ -1,7 +1,7 @@
 import type React from 'react'
 import { fontStackById } from './presets'
 import { rotateCss } from './rotation'
-import { ROLE_TEXT_METRICS, isRtlText, resolvePhysicalAlign } from './textLayout'
+import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, isRtlText, resolvePhysicalAlign } from './textLayout'
 import type { PreviewLayer } from './types'
 
 /**
@@ -219,7 +219,8 @@ export function ctaPillStyle(opts: {
   return {
     background: lit ? `linear-gradient(to bottom, ${lit}, ${opts.background})` : opts.background,
     color: opts.color,
-    padding: '0.4em 1.1em',
+    padding: `${CTA_PAD_Y_EM}em ${CTA_PAD_X_EM}em`,
+    textAlign: 'center',
     // Exactly half the pill's height (line-height 1.15em + 2 x 0.4em padding = 1.95em). A huge
     // radius like 999px is clamped by browsers but NOT by the browser exporter, which draws an ellipse.
     borderRadius: '0.975em',

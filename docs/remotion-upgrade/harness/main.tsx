@@ -12,15 +12,21 @@ import { captureCompositionFrame } from '../../../src/features/personalization/s
 import * as TL from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 import * as PR from '../../../src/features/personalization/shared/personalization/preview/presets'
 import { recommendPlacement, buildPlacementInput } from '../../../src/features/personalization/shared/personalization/preview/placement'
+import { DEFAULT_CAPTION_STYLE } from '../../../src/features/personalization/shared/personalization/preview/captions'
+import { plainCaptionBand } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; captions?: 'plain' | 'plain-pinned' }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
   let settings = createDefaultPreviewSettings({ aspectRatio: c.aspect, showEndCard: c.endCard ?? false })
   if (c.layout) settings = applyLayoutPreset(settings, c.layout as never, { businessName: brand.businessName, headline: brand.headline, offer: brand.offer, cta: brand.cta, tagline: brand.tagline } as never)
   if (c.layerPatch) settings = { ...settings, layers: settings.layers.map((l) => ({ ...l, ...(c.layerPatch![l.kind] ?? {}) })) }
+  if (c.captions) {
+    const style = { ...DEFAULT_CAPTION_STYLE, position: 'bottom' as const, ...(c.captions === 'plain-pinned' ? { keepClear: false as const } : {}) }
+    settings = { ...settings, captions: { enabled: true, style, cues: [{ id: 'c1', start: 0, end: 6, text: 'We fix heating and cooling the same day you call us' }] } as never }
+  }
   if (c.reflow) {
     // What the editor does on load: run the placement engine (which ends with the text-reflow pass) and apply its moves.
     const r = recommendPlacement(buildPlacementInput({ settings, brand }))
@@ -35,6 +41,7 @@ const frameOf = (c: Case, s: PreviewInputProps['settings']) => (c.frame === 999 
 w.__mount = (c: Case) => new Promise<void>((resolve) => {
   const props = build(c)
   const s = props.settings
+  w.__lastProps = props
   document.getElementById('root')!.innerHTML = ''
   const el = document.createElement('div'); document.getElementById('root')!.appendChild(el)
   const frame = frameOf(c, s)
@@ -51,6 +58,7 @@ w.__capture = async (c: Case) => {
   let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
   return { ok: true, width: r.width, height: r.height, png: btoa(bin) }
 }
+w.__capband = (c: Case) => { const p = build(c); const cs = p.settings.captions!; const b = plainCaptionBand(cs, p.settings.width, p.settings.height); return b }
 w.__tl = TL
 w.__pr = PR
 

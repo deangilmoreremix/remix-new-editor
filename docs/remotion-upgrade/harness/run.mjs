@@ -27,6 +27,7 @@ cases.push(
   { id: 'maxlines-2', aspect: '16:9', brand: { businessName: 'Acme', headline: MULTI }, layerPatch: { headline: { maxLines: 2, x: 0.5 } } },
 )
 for (const id of ['long-169', 'long-916']) { const b = cases.find((x) => x.id === id); cases.push({ ...b, id: `${id}-reflow`, reflow: true }) }
+for (const [id, aspect] of [['cap-cta-169', '16:9'], ['cap-cta-916', '9:16']]) for (const mode of ['plain-pinned', 'plain']) cases.push({ id: `${id}-${mode}`, aspect, layout: 'special-offer', captions: mode, brand: { businessName: 'Acme', headline: 'Reliable comfort for every home', offer: 'Save $250 on any new system', cta: 'Request your free in-home estimate today' } })
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 1000, height: 1800 }, deviceScaleFactor: 1 })
@@ -61,7 +62,14 @@ for (const c of cases.filter((x) => !only || only.includes(x.id))) {
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
       if (w > 1 && h > 3) lineOverlaps++
     }
-    return { lineOverlaps, lineCount: lines.length, frame: { w: +fr.width.toFixed(1), h: +fr.height.toFixed(1) }, texts: out }
+    // Captions drawn over any overlay text line or the CTA pill.
+    const caps = [...player.querySelectorAll('[data-testid="caption-line"]')].map((e) => e.getBoundingClientRect())
+    let capOverlaps = 0
+    for (const c of caps) for (const l of lines) {
+      const w = Math.min(c.right - fr.left, l.right) - Math.max(c.left - fr.left, l.left), h = Math.min(c.bottom - fr.top, l.bottom) - Math.max(c.top - fr.top, l.top)
+      if (w > 1 && h > 3) capOverlaps++
+    }
+    return { capOverlaps, capCount: caps.length, lineOverlaps, lineCount: lines.length, frame: { w: +fr.width.toFixed(1), h: +fr.height.toFixed(1) }, texts: out }
   })
   const fw = m.frame.w, fh = m.frame.h
   // Text blocks drawn on top of each other: any two text runs whose boxes share more than 4 px2.
@@ -76,8 +84,8 @@ for (const c of cases.filter((x) => !only || only.includes(x.id))) {
   const cap = await page.evaluate((cc) => window.__capture(cc), c)
   let exportNote = cap.ok ? `${cap.width}x${cap.height}` : `FAILED: ${cap.error}`
   if (cap.ok) fs.writeFileSync(path.join(outDir, `${label}-${c.id}-export.png`), Buffer.from(cap.png, 'base64'))
-  report.push({ id: c.id, aspect: c.aspect, frame: m.frame, overflowCount: overflow.length, lineOverlaps: m.lineOverlaps, lineCount: m.lineCount, overflow, texts: m.texts, export: exportNote })
-  console.log(c.id.padEnd(14), 'texts', m.texts.length, 'overflowing', overflow.length, 'overlay-line-overlaps', m.lineOverlaps, 'of', m.lineCount, 'export', exportNote)
+  report.push({ id: c.id, aspect: c.aspect, frame: m.frame, overflowCount: overflow.length, lineOverlaps: m.lineOverlaps, lineCount: m.lineCount, capOverlaps: m.capOverlaps, capCount: m.capCount, overflow, texts: m.texts, export: exportNote })
+  console.log(c.id.padEnd(14), 'texts', m.texts.length, 'overflowing', overflow.length, 'overlay-line-overlaps', m.lineOverlaps, 'of', m.lineCount, 'caption-overlaps', m.capOverlaps, 'captions', m.capCount, 'export', exportNote)
 }
 fs.writeFileSync(path.join(outDir, `${label}-report.json`), JSON.stringify(report, null, 2))
 await browser.close()

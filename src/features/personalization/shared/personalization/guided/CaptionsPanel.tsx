@@ -7,6 +7,7 @@ import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, cuesToVtt, t
 import { captionsToStudioInput, studioToCaptionSettings } from '../preview/captionsFromStudio'
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
 import { transcriptText } from '../captions/textTools'
+import { clearCaptions } from '../captions/captionReflow'
 import { captionAvoid, clearOf, coveredNow, coversSubject } from './captionAvoid'
 import { CAPTION_LANGUAGES, applyTranslation, switchCaptionLanguage, translatableUnits, variantLabel } from '../captions/captionTranslate'
 import { translateTexts } from '../localAI/engine'
@@ -94,7 +95,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
     return captionSubjectRect(track, previewSettings, studio.pages.map((p) => ({ startMs: p.startMs, endMs: p.startMs + p.durationMs })))
   }, [track, caps, previewSettings])
   // What the captions cover: other layers that are on screen while a caption is, and the followed subject.
-  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps, brandFonts: previewSettings.brandFonts }, inputProps.brand, subject) : null
+  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: clearCaptions(caps, inputProps.brand, { width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, layers: previewSettings.layers, brandFonts: previewSettings.brandFonts }) ?? caps, brandFonts: previewSettings.brandFonts }, inputProps.brand, subject) : null
   const covered = avoid ? coveredNow(avoid) : 0
   const onSubject = avoid ? coversSubject(avoid) : false
   const clear = avoid && (covered > 0 || onSubject) ? clearOf(avoid) : null

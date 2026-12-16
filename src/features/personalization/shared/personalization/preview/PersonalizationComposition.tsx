@@ -3,11 +3,11 @@ import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
 import { endCardFrames } from './endCard'
 import { fitEndCardText } from './endCardFit'
-import { isRtlText, type TextLayoutResult } from './textLayout'
+import { isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
 import { exitFactors, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useBrandFonts } from '../templates/brandFont'
 import {
   AbsoluteFill,
@@ -37,6 +37,7 @@ import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
 import { CaptionsLayer } from './CaptionsLayer'
+import { clearCaptions } from '../captions/captionReflow'
 import { composePictureFilter, coverRect } from './viewerOverride'
 import {
   clearPreviewMediaFailure,
@@ -333,6 +334,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   const compW = settings.width > 0 ? settings.width : videoConfig.width
   const compH = settings.height > 0 ? settings.height : videoConfig.height
   const [mediaFailed, setMediaFailed] = useState(false)
+  // Captions the customer has not placed are kept off the layers they would cover (a pure function of the settings, so preview, editor and export agree).
+  const clearedCaptions = useMemo(
+    () => clearCaptions(settings.captions, brand, { width: compW, height: compH, fps: settings.fps, layers: settings.layers, brandFonts: settings.brandFonts }),
+    [settings.captions, brand, compW, compH, settings.fps, settings.layers, settings.brandFonts, textLayoutEpoch()],
+  )
 
   // The design catalog registers itself on import. Re-render when the registry
   // changes so a design that lands after the first paint is picked up.
@@ -631,6 +637,9 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             top: box.topPx,
             width: box.widthPx,
             transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
+            // The wrapper runs from the layer's top to the bottom of the frame, so the default pivot (its centre) would be far below the
+            // layer: a looping scale (pulse, pop) would drift it. Pivot about the layer's own centre instead.
+            ...(isText && box.heightPx ? { transformOrigin: `50% ${Math.round(box.heightPx / 2)}px` } : {}),
             opacity: layer.opacity * entrance.opacity * exit.opacity,
             pointerEvents: 'none',
             filter: layerEffectsFilter(layer.effects),
@@ -782,7 +791,10 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       rotation: layer.rotation,
                     })}
                   >
-                    {text}
+                    {/* The measured rows, so the pill is exactly as wide/tall as its box and never leaves the frame. */}
+                    {box.lines && box.lines.length > 0
+                      ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                      : text}
                   </span>
                 </div>
               </AbsoluteFill>
@@ -883,7 +895,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             </React.Fragment>
           )
         })()))}
-        <CaptionsLayer captions={settings.captions} compH={compH} viewerCaptions={viewerOverride?.captions} />
+        <CaptionsLayer captions={clearedCaptions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so
           // the end card needs a higher level to stay on top of layers that run to the end.

@@ -7,7 +7,7 @@
  */
 
 import { brandFontStack, effectiveLayerTypography, layerWidthFactor, normalizeBrandFonts, type BrandFonts } from '../templates/brandFont'
-import { ROLE_TEXT_METRICS, TEXT_CHAR_WIDTH_RATIO as ESTIMATED_CHAR_WIDTH_RATIO, blockTop, layoutText, normalizeHorizontalAlign, normalizeVerticalAlign, type TextLayoutResult, type TextRole } from './textLayout'
+import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, TEXT_CHAR_WIDTH_RATIO as ESTIMATED_CHAR_WIDTH_RATIO, blockTop, layoutText, normalizeHorizontalAlign, normalizeVerticalAlign, type TextLayoutResult, type TextRole } from './textLayout'
 import { normalizeLibraryAnimations } from './libraryAnimations'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
@@ -1179,7 +1179,12 @@ export function toBox(
   const legacyWidthPx = Math.round(Math.min(width * 0.9, fontSizePx * chars))
   // The box keeps its historical width so saved projects place and align exactly as before (a short name in a left-margin column is still
   // clamped to the margin and left-aligned). Measurement only ever WIDENS it, for text the estimate under-sized, and decides the lines.
-  const widthPx = measured
+  const isCta = layer.kind === 'cta'
+  // The pill is bigger than its text (side and top/bottom padding); the box is the pill, so selection, collision checks and drawing agree.
+  const pillW = measured && isCta ? Math.min(Math.round(width * 0.9), Math.ceil(layout.widthPx + layout.fontSizePx * (2 * CTA_PAD_X_EM + 0.08))) : 0
+  const widthPx = measured && isCta
+    ? pillW
+    : measured
     ? layout.lineCount > 1
       ? Math.round(width * 0.9)
       : Math.min(Math.round(width * 0.9), Math.max(legacyWidthPx, Math.ceil(layout.widthPx + layout.fontSizePx * 0.08)))
@@ -1193,7 +1198,7 @@ export function toBox(
     ? blockTop(y * height, layout.heightPx, drawnSize / 2, layer.verticalAlign)
     : Math.max(0, Math.round(y * height - fontSizePx / 2))
   return measured
-    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines }
+    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines }
     : { leftPx, topPx, widthPx, fontSizePx }
 }
 
@@ -1211,13 +1216,17 @@ export function layerTextLayout(layer: PreviewLayer, compW: number, compH: numbe
   const metrics = ROLE_TEXT_METRICS[role]
   const typo = effectiveLayerTypography(layer, brandFonts, metrics.fontWeight)
   const drawn = resolvedText ?? layer.text ?? ''
+  const fontPx = Math.round(scale * height)
+  // The call-to-action is a pill: its text gets what is left of the frame width after the pill's own side padding (and wraps onto a
+  // second line before the pill would leave the frame).
+  const isCta = layer.kind === 'cta'
   return layoutText({
     text: drawn,
-    maxWidthPx: width * 0.9,
-    fontSizePx: Math.round(scale * height),
+    maxWidthPx: isCta ? Math.max(fontPx, width * 0.9 - 2 * CTA_PAD_X_EM * fontPx) : width * 0.9,
+    fontSizePx: fontPx,
     font: { family: fontStackById(typo.fontFamily), weight: typo.fontWeight ?? metrics.fontWeight, style: typo.fontStyle === 'italic' ? 'italic' : 'normal', letterSpacingEm: metrics.letterSpacingEm },
     lineHeight: metrics.lineHeight,
-    maxLines: layer.maxLines,
+    maxLines: layer.maxLines ?? (isCta ? 2 : undefined),
     // Room below the layer's own top: the frame minus the top inset (the safe-area margin is applied again when the box is clamped).
     maxHeightPx: Math.max(height * 0.12, height * 0.96 - Math.max(0, finiteNumber(layer.y, 0)) * height + Math.round(scale * height) / 2),
     widthFactor: layerWidthFactor(layer, brandFonts),

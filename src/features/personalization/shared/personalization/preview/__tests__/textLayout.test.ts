@@ -144,3 +144,26 @@ describe('empty and whitespace text', () => {
     expect(toBox(empty, 1920, 1080).widthPx).toBeGreaterThan(100)
   })
 })
+
+describe('call-to-action pill geometry', () => {
+  const cta = (over: object = {}) => ({ ...createLayer('cta'), x: 0.5, y: 0.78, scale: 0.07, ...over })
+  it('the box is the pill: text plus its side padding and top/bottom padding', () => {
+    const box = toBox(cta(), 1920, 1080, 'Book now')
+    const lay = layerTextLayout(cta(), 1920, 1080, 'Book now')
+    expect(box.widthPx).toBeGreaterThanOrEqual(Math.ceil(lay.widthPx + lay.fontSizePx * 2.2))
+    expect(box.heightPx).toBeCloseTo(lay.heightPx + lay.fontSizePx * 0.8, 0)
+  })
+  it('a long label wraps/shrinks so the pill stays inside the frame', () => {
+    for (const [w, h] of [[1920, 1080], [1080, 1920], [1080, 1080]]) {
+      const box = toBox(cta({ scale: 0.05 }), w, h, 'Request your free in-home estimate today and save')
+      expect(box.leftPx).toBeGreaterThanOrEqual(0)
+      expect(box.leftPx + box.widthPx).toBeLessThanOrEqual(w)
+      expect(box.lineCount).toBeLessThanOrEqual(2)
+    }
+  })
+  it('layerBoxMetrics reports the same pill box the composition draws', () => {
+    const m = layerBoxMetrics(cta(), 1080, 1920, 'Request your free in-home estimate today')
+    const b = toBox(cta(), 1080, 1920, 'Request your free in-home estimate today')
+    expect([m.widthPx, m.heightPx]).toEqual([b.widthPx, b.heightPx])
+  })
+})

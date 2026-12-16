@@ -26,6 +26,10 @@ export const ROLE_TEXT_METRICS: Record<TextRole, { fontWeight: number; lineHeigh
   cta: { fontWeight: 800, lineHeight: 1.15, letterSpacingEm: 0.01 },
 }
 
+/** The call-to-action pill's padding, in em of its font size (horizontal each side, vertical each side). Drawing and measuring both read these. */
+export const CTA_PAD_X_EM = 1.1
+export const CTA_PAD_Y_EM = 0.4
+
 export type HorizontalAlign = 'left' | 'center' | 'right' | 'justify' | 'start' | 'end'
 export type VerticalAlign = 'top' | 'middle' | 'bottom'
 export const HORIZONTAL_ALIGNS: readonly HorizontalAlign[] = ['left', 'center', 'right', 'justify', 'start', 'end']
@@ -129,6 +133,9 @@ export function setTextMeasurer(next: TextMeasurer | null): TextMeasurer {
 }
 
 /** Forget every cached layout: call when a font finishes loading, since widths measured before then used the fallback face. */
+/** Changes every time cached layouts are discarded (a font finished loading): a dependency for anything memoised on measured text. */
+export const textLayoutEpoch = (): number => cacheEpoch
+
 export function invalidateTextLayoutCache(): void {
   cacheEpoch += 1
   cache.clear()
