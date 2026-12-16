@@ -676,7 +676,7 @@ export function OutreachStudio() {
           busyText('Finishing with FFmpeg…');
           blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`) });
         }
-        duration = seconds;
+        duration = seconds / (edit.finish?.speed || 1); // a speed change makes the finished video shorter or longer
       }
       // Captions and chapters stay on the original's timeline; these segments map them onto the new video.
       const videoSegs = segs.map((x) => ({ ...x, src: x.src === main.src ? 'source' : 'clip' }));

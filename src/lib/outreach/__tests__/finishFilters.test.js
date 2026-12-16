@@ -67,3 +67,37 @@ describe('finishing in the FFmpeg arguments and the edit', () => {
     expect(normalizeEdit({ ...e, finish: 'junk' }).finish).toEqual(normalizeFinish({}));
   });
 });
+
+describe('speed, bass and treble', () => {
+  it('keeps speed inside 0.5 to 2 and treats 1 as no change', () => {
+    expect(normalizeFinish({ speed: 9 }).speed).toBe(2);
+    expect(normalizeFinish({ speed: 0.1 }).speed).toBe(0.5);
+    expect(normalizeFinish({ speed: 'x' }).speed).toBe(1);
+    expect(finishWanted({ speed: 1 })).toBe(false);
+    expect(finishWanted({ speed: 1.5 })).toBe(true);
+    expect(audioWanted({ speed: 1.5 }) && pictureWanted({ speed: 1.5 })).toBe(true);
+  });
+
+  it('speeds the sound and the picture together, and runs speed first', () => {
+    const { af, vf } = finishFilters({ speed: 1.5, fadeOut: 2, mute: [[1, 2]] }, { duration: 30 });
+    expect(af[0]).toBe('atempo=1.5');
+    expect(vf[0]).toBe('setpts=PTS/1.5');
+    // the finished video is 30 / 1.5 = 20 s long, so a 2 s fade starts at 18 s
+    expect(af.some((x) => x === 'afade=t=out:st=18:d=2')).toBe(true);
+    expect(af.indexOf("volume=enable='between(t,1,2)':volume=0")).toBeGreaterThan(0);
+  });
+
+  it('adds bass and treble as shelf filters scaled to about 8 dB', () => {
+    const { af } = finishFilters({ bass: 0.5, treble: -1 });
+    expect(af).toContain('bass=g=4:f=120');
+    expect(af).toContain('treble=g=-8:f=5000');
+    expect(finishFilters({ bass: 0, treble: 0 }).af).toEqual([]);
+  });
+
+  it('puts the speed change into the FFmpeg arguments', () => {
+    const args = finishArgs({ finish: { speed: 2 }, duration: 10 }).join(' ');
+    expect(args).toContain('atempo=2');
+    expect(args).toContain('setpts=PTS/2');
+    expect(args).toContain('libx264');
+  });
+});

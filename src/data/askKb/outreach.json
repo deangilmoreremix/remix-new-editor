@@ -97,8 +97,8 @@
     "Browser storage readout: the speech-model panel shows how much of your browser's storage the site is using, so you know before downloading a model.",
     "Sound check goes further: it also says how steady your voice is and marks any stretch that is much quieter than the rest, and you can download your original recording or just the sound as a .wav, all made in your browser.",
     "Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together.",
-    "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, and turning the sound off for chosen seconds. They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
-    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots. These are ordinary filters, not AI, and skin smoothing is not offered."
+    "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, turning the sound off for chosen seconds, and Bass and Treble sliders (about 8 dB either way). They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
+    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots, and a Playback speed from half to double (sound and picture stay together; a fade out and the muted seconds count from the finished, faster or slower, video). These are ordinary filters, not AI, and skin smoothing is not offered."
   ],
   "featureExplanations": [
     {
@@ -518,7 +518,7 @@
     },
     {
       "feature": "Finishing touches",
-      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain and steady. Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
+      "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, Bass and Treble sliders, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain, steady and Playback speed (half to double, sound and picture together). Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
       "whyToUse": "Tidy a recording's sound and picture, or bleep a slip of the tongue, without leaving the studio or paying for anything."
     },
     {

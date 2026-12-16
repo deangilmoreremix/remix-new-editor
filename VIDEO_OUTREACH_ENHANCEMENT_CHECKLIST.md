@@ -15,9 +15,9 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 357 |
+| Complete and verified | 359 |
 | PARTIAL — Requires additional implementation | 84 |
-| Missing or not verified | 125 |
+| Missing or not verified | 123 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
 | PRODUCTION VERIFIED | 0 |
@@ -195,7 +195,7 @@ OpenCV.js is not installed and was not needed for what exists.
 | Background music mixing; Adjustable background music volume; Export enhanced audio (3) | Complete and verified | editTools.js AUDIO.music, videoEdit.jsx | Remotion renderer | Browser | None | Tests: editTools. |
 | Preview enhanced audio (1) | PARTIAL — Requires additional implementation | voiceLeveler.js | - | - | None | The leveler gates noise and normalizes level; no clarity or true compressor setting, and no before/after listen. |
 | Advanced background noise removal (1) | PARTIAL — Requires additional implementation | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm afftdn | Browser | None | Mild steady-noise reduction only: about 2 to 3 dB on test noise in native FFmpeg, speech level unchanged. Not RNNoise (a trained model), so it will not remove a TV or other voices. |
-| Audio equalizer; Voice clarity enhancement (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm highpass, equalizer | Browser | None | One "clearer voice" curve (rumble out, mud down, presence up), not a user-adjustable equalizer. Accepted by the real wasm core; the sound was not judged by ear. |
+| Audio equalizer; Voice clarity enhancement (2) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm highpass, equalizer, bass, treble | Browser | None | A "clearer voice" curve plus Bass and Treble sliders (about 8 dB either way). Run through a real FFmpeg and decoded; the sound was not judged by ear. |
 | Audio compression (1) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm acompressor | Browser | None | Measured: speech level rose about 9 dB on a test clip (native FFmpeg). |
 | Audio fade-in; Audio fade-out; Mute selected sections (3) | Complete and verified | lib/outreach/finishFilters.js, mediaTools.js finishArgs, EditorTools.js (Audio tab) | FFmpeg.wasm afade, volume | Browser | None | Real wasm core in Chromium: a muted 1.5 s section measured silent, the first and last 0.3 s with 1 s fades were over 15 dB below the middle, the duration was unchanged. Controls save into the edit in the real studio. Seconds are on the finished video. |
 | Automatic music ducking during speech (1) | Missing or not verified | - | - | - | None | Not built. |
@@ -231,7 +231,8 @@ Reuses the studio's existing editor; no second editor was added.
 |---|---|---|---|---|---|---|
 | Timeline seeking; Video trimming; Remove unwanted sections; Video cropping; Video rotation; Video flipping; Landscape format; Portrait format; Square format; Text overlays; Image overlays; Logo overlays; Presenter overlays; Video transitions; Non-destructive editing; Save editing settings; Extract still images from video (17) | Complete and verified | lib/outreach/{editTools,videoEdit,thumbnail}.js, components/outreach/EditorTools.js | HTML video, Canvas, Remotion renderer | Browser | None | Tests: editTools, videoEdit, EditorTools. The original recording is kept; edits are a recipe. |
 | Advanced video playback controls; Custom aspect ratios; CTA overlays; Background overlays; Undo and redo (5) | PARTIAL — Requires additional implementation | editTools.js | - | - | None | Native video controls; five fixed shapes; each cut can be undone from the cut list but there is no general undo/redo. |
-| Playback speed adjustment; Frame-by-frame playback; Video splitting; Reorder video sections; Video resizing; Video speed adjustment; Freeze frames; Before-and-after preview (8) | Missing or not verified | - | - | - | None | Not built. React Easy Crop was not added. |
+| Playback speed adjustment; Video speed adjustment (2) | Complete and verified | lib/outreach/finishFilters.js (atempo + setpts), EditorTools.js (Look tab), OutreachStudio.js (finished duration) | FFmpeg.wasm atempo, setpts | Browser | None | Half to double, sound and picture together; the fade out and muted seconds count from the finished video. Unit tests, and a real FFmpeg run: 6 s became 3.08 s at 2x and 12 s at 0.5x with sound and picture the same length. |
+| Frame-by-frame playback; Video splitting; Reorder video sections; Video resizing; Freeze frames; Before-and-after preview (6) | Missing or not verified | - | - | - | None | Not built. React Easy Crop was not added. |
 
 ## 14. Part B: recording recovery and local storage
 

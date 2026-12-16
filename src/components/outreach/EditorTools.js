@@ -211,6 +211,7 @@ function pictureFinish(body, o) {
   const set = (key) => (v, soft) => o.update((e) => { e.finish[key] = v; }, { soft });
   body.append(
     heading('Finishing touches (FFmpeg, when you apply)'),
+    slider('Playback speed (sound and picture)', f.speed, { min: 0.5, max: 2, step: 0.25, show: (v) => `${v.toFixed(2).replace(/0$/, '')}×`, attr: 'data-finish-speed' }, set('speed')),
     slider('Sharpen', f.sharpen, { min: 0, max: 1, show: (v) => `${Math.round(v * 100)}%`, attr: 'data-finish-sharpen' }, set('sharpen')),
     slider('Shadows', f.shadows, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-shadows' }, set('shadows')),
     slider('Highlights', f.highlights, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-highlights' }, set('highlights')),
@@ -224,11 +225,14 @@ function pictureFinish(body, o) {
 /** Sound finishing: fades, a mute for chosen sections, and light clean-up, run by FFmpeg in the browser when you apply. */
 function soundFinish(body, o) {
   const f = o.edit.finish;
+  const set = (key) => (v, soft) => o.update((e) => { e.finish[key] = v; }, { soft });
   body.append(
     heading('Finishing touches (FFmpeg, when you apply)'),
     check('Reduce steady background noise (mild: a hum or fan, not a voice)', f.noise, (on) => o.update((e) => { e.finish.noise = on; }), 'data-finish-noise'),
     check('Clearer voice (thins rumble and mud, lifts the presence)', f.voice, (on) => o.update((e) => { e.finish.voice = on; }), 'data-finish-voice'),
     check('Even out loud and quiet words', f.compress, (on) => o.update((e) => { e.finish.compress = on; }), 'data-finish-compress'),
+    slider('Bass', f.bass, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-bass' }, set('bass')),
+    slider('Treble', f.treble, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-treble' }, set('treble')),
     slider('Fade in', f.fadeIn, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadein' }, (v, soft) => o.update((e) => { e.finish.fadeIn = v; }, { soft })),
     slider('Fade out', f.fadeOut, { min: 0, max: 10, step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-finish-fadeout' }, (v, soft) => o.update((e) => { e.finish.fadeOut = v; }, { soft })),
   );

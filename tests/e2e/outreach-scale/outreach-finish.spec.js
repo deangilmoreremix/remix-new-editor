@@ -52,6 +52,33 @@ test('the finishing filters run in the real FFmpeg.wasm core and change the soun
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('a playback speed change runs in the real FFmpeg.wasm core, with sound and picture the same new length', async ({ page, baseURL }) => {
+  test.setTimeout(240_000);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'outreach-speed-'));
+  const input = path.join(tmp, 'in.mp4');
+  execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=25:duration=6', '-f', 'lavfi', '-i', 'sine=f=220:duration=6', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', input]);
+  const b64 = fs.readFileSync(input).toString('base64');
+  try {
+    await page.goto(`${baseURL}/robots.txt`);
+    const out = await page.evaluate(async (data) => {
+      const media = await import('/src/lib/outreach/mediaTools.js');
+      const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      const blob = await media.finishVideo(new Blob([bytes], { type: 'video/mp4' }), { finish: { speed: 2, bass: 0.5, treble: -0.5, fadeOut: 0.5 }, duration: 6, louder: false, quality: 'standard' });
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return { b64: btoa(s) };
+    }, b64);
+    const file = path.join(tmp, 'out.mp4');
+    fs.writeFileSync(file, Buffer.from(out.b64, 'base64'));
+    const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,duration', '-of', 'json', file]).toString());
+    const v = Number(probe.streams.find((x) => x.codec_type === 'video').duration);
+    const a = Number(probe.streams.find((x) => x.codec_type === 'audio').duration);
+    expect(v).toBeGreaterThan(2.8); expect(v).toBeLessThan(3.3);   // 6 s at double speed
+    expect(Math.abs(v - a)).toBeLessThan(0.3);                     // sound and picture stay together
+    expect(level(file, 2.6, 0.3)).toBeLessThan(level(file, 1, 0.6) - 3); // the fade out starts from the new end
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test.describe('the finishing controls in the real studio', () => {
   let tmp; let recording; let renderer;
   test.beforeAll(async () => { tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'outreach-finish-ui-')); recording = makeRecording(tmp); renderer = await startSiteRenderer(); });
@@ -76,9 +103,12 @@ test.describe('the finishing controls in the real studio', () => {
       await page.locator('[data-tools-tab="look"]').click();
       await page.locator('[data-finish-autolight]').check();
       await page.locator('[data-finish-steady]').check();
+      await page.locator('[data-finish-speed]').fill('1.5');
       f = (await savedDraft(page)).edit.finish;
-      expect(f).toMatchObject({ noise: true, autoLight: true, steady: true, mute: [[1, 2]] });
+      expect(f).toMatchObject({ noise: true, autoLight: true, steady: true, speed: 1.5, mute: [[1, 2]] });
       await page.locator('[data-tools-tab="audio"]').click();
+      await page.locator('[data-finish-bass]').fill('0.5'); await page.locator('[data-finish-treble]').fill('-0.5');
+      expect((await savedDraft(page)).edit.finish).toMatchObject({ bass: 0.5, treble: -0.5 });
       await page.locator('[data-finish-mute-remove="0"]').click();
       expect((await savedDraft(page)).edit.finish.mute).toEqual([]);
       expect(errors).toEqual([]); expect(dialogs).toEqual([]);
