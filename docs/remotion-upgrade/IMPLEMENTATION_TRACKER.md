@@ -1,25 +1,34 @@
 # Implementation tracker
 
-Status vocabulary as in the brief. Only rows with evidence are above AUDITED. Machine-checked claims: `REMOTION_FEATURE_MATRIX.json` + `node docs/remotion-upgrade/validate-matrix.mjs`.
+Status vocabulary as in the brief (NOT_STARTED, AUDITED, IMPLEMENTED, UNIT_VERIFIED, BROWSER_VERIFIED, EXPORT_VERIFIED, BLOCKED). Counts are the matrix rows per phase from `REMOTION_FEATURE_MATRIX.json`; machine check: `node docs/remotion-upgrade/validate-matrix.mjs`. Open items: `BLOCKERS.md`. "Complete" is not claimed for any phase that has a NOT DONE item.
 
-| Phase | Status | Notes |
+| Phase | Status | Evidence pointer |
 |---|---|---|
-| 0 Baseline audit/reproduction | **Partly done** | Text pipeline reproduced in real Chromium (preview + export still). Source-video flow, MP4, audio, batch not run. |
-| 1 Official feature inventory | **Partly done** | Installed versions and usage audited (matrix PKG rows). Official docs were not fetched (no outbound access to remotion.dev from this environment was attempted/verified). |
-| 2 Shared layout engine | **IMPLEMENTED, EXPORT_VERIFIED (still)** | See `TEXT_ALIGNMENT_FIXES.md`. Missing inputs: rotation-aware layout, anchors, padding, safe-area result field, text direction override. |
-| 3 Alignment/typography controls | **Partly** | Horizontal, vertical, max lines. Not done: anchors, spacing, case, outline/shadow/background/gradient, align/distribute/snap/match actions. |
-| 4 Fonts/multilingual | **Partly** | Cache invalidation on load; RTL direction; CJK wrapping unit-tested and DOM-checked. Not done: font-loading APIs, per-language export verification (Arabic shaping, Hindi, Korean, emoji in export). |
-| 5 Business layout | **Partly** | End card and text layers fit. Duplicate-text handling pre-existed. |
-| 6 Collision/quality | **Partly** | Measured geometry feeds quality checks. Text/text and text-vs-picture/logo collision reflow (ink-box based), CTA pill geometry/fitting and caption clearance IMPLEMENTED + browser-verified (still export). Not done: score/apply-all UI, contrast/scrim/caption/CTA corrections, animation-aware geometry. See `BLOCKERS.md`. |
-| 7 Responsive/aspect ratios | **Partly** | 16:9 and 9:16 exercised; 1:1, 4:5, 4:3, 21:9 not. |
-| 8–16 animation, transitions, effects, shapes/paths, Lottie, media, audio, captions (beyond placement fix), catalog | **NOT_STARTED** | |
-| 18 Batch | **NOT_STARTED** | |
-| 19/20 Export parity/enhancements | **Partly** | Still-frame preview≈export checked (`evidence/preview-vs-export-parity.txt`). No MP4 decode. |
-| 21 Performance | **Partly** | Layout timing measured (`PERFORMANCE_REPORT.md`). |
-| 22 Compatibility | **Partly** | Full personalization suite (532 files / 5,463 tests) passes. No saved-project migration needed (optional fields). |
-| 23–25 Testing/certification | **Partly** | New unit tests, real-browser harness, matrix validator. |
+| 0 Baseline audit and reproduction | Done for text pipeline (AUDITED) | `BASELINE_AUDIT.md`, `TEXT_ALIGNMENT_ROOT_CAUSES.md`, `evidence/baseline-dom-report.json`. No source-video flow in baseline. |
+| 1 Official feature inventory / per-API audit | Done from installed .d.ts; docs review BLOCKED | `REMOTION_API_AUDIT.md`, `api-audit.json`, `slice-cert.md`; INV-002 BLOCKED (remotion.dev unreachable) |
+| 2 Shared text layout engine | EXPORT_VERIFIED (still) | `TEXT_ALIGNMENT_FIXES.md`, TXT-001..007; official fitText not called |
+| 3 Alignment and typography controls | Mostly EXPORT_VERIFIED; TYP-009 NOT_STARTED | `slice-typo.md`, `evidence/typography/`; saved text styles, justified box open |
+| 4 Fonts and multilingual | Partly (BROWSER/UNIT); FONT-003 NOT_STARTED | FONT-001..003, `evidence/rtl-*`, `evidence/cjk-*` |
+| 5 Business layout | EXPORT_VERIFIED (still) | `slice-biz.md`, BIZ-002..005, `evidence/biz/` |
+| 6 Collision and layout quality | EXPORT_VERIFIED text/picture/caption; score UI UNIT_VERIFIED (jsdom only) | `TEXT_ALIGNMENT_FIXES.md`, `slice-avcap.md`, `slice-biz.md`, `slice-layers.md`, COL-001..007 |
+| 7 Responsive / aspect ratios | 16:9, 9:16, 1:1, 4:5 done; 4:3 and 21:9 NOT_STARTED | ASP-001..004, `EXPORT_VERIFICATION.md` |
+| 8 Animation | EXPORT_VERIFIED (still frames) | `slice-motion.md`, `animation-transition-matrix.md`, `evidence/motion/`, ANI-001..005 |
+| 9 Transitions | Scene transitions EXPORT_VERIFIED; designs BROWSER_VERIFIED with 5 known mismatches; 3D BLOCKED | `slice-motion.md`, TRN-001..003 |
+| 10 Effects and looks | Mostly EXPORT_VERIFIED; FX-010 NOT_STARTED | `slice-fx.md`, `effects-export-matrix.md`, `slice-layers.md`, FX-001..011 |
+| 11 Shapes and paths | EXPORT_VERIFIED draw; layer integration BROWSER_VERIFIED (harness page) | `slice-fx.md`, `slice-layers.md`, SHP-001..004 |
+| 12 Lottie | Import/render verified for one sample; layer item BROWSER_VERIFIED; third-party features NOT_STARTED | LOT-001..004 |
+| 13 Media | UNIT_VERIFIED only | MED-001..003; no real footage |
+| 14 Audio | EXPORT_VERIFIED (tone based); real-audio sync NOT_STARTED; audible playback BLOCKED | `audio-verification.md`, `slice-avcap.md`, AUD-001..008 |
+| 15 Captions | EXPORT_VERIFIED plain captions; Studio maxLines NOT_STARTED | `slice-avcap.md`, CAPT-001..009 |
+| 16 Template catalog | BROWSER_VERIFIED audit, 37 failing cases remain | `TEMPLATE_VERIFICATION_MATRIX.md`, `slice-catbatch.md`, CAT-001..003 |
+| 17 Workflow integration | NOT DONE | WF-001 NOT_STARTED; no slice covered it |
+| 18 Batch | Engine EXPORT_VERIFIED; UI NOT_STARTED | `PERFORMANCE_REPORT.md`, `slice-catbatch.md`, BAT-001..004 |
+| 19 Export parity | EXPORT_VERIFIED (still + MP4) | `EXPORT_VERIFICATION.md`, EXP-001, EXP-002 |
+| 20 Export enhancements | Formats EXPORT_VERIFIED; resolution UI, GIF/WebP/JPEG NOT_STARTED | `EXPORT_VERIFICATION.md`, `BROWSER_COMPATIBILITY_MATRIX.md`, EXP-003..007 |
+| 21 Performance | Measured (single runs, indicative) | `PERFORMANCE_REPORT.md`, PERF-001, PERF-002 |
+| 22 Compatibility | Back-compat corpus and scans UNIT_VERIFIED; CMP-003 AUDITED (regex scan) | `slice-cert.md`, `compat-scan.json`, CMP-001..004 |
+| 23 Testing | IMPLEMENTED: unit tests + real-browser harness | `test-run.json`, CERT-001, CERT-002 |
+| 24 Certification tooling | IMPLEMENTED | CERT-003, `build-matrix.mjs`, `build-final-report.mjs` |
+| 25 Browser compatibility / certification | Chromium only; Firefox and Safari BLOCKED | `BROWSER_COMPATIBILITY_MATRIX.md`, CERT-004 |
 
-
-**Phase 1:** package-level classification DONE (`REMOTION_FEATURE_MATRIX.md`, `audit-packages.mjs`, `package-usage.json`). Per-API classification and the docs review (remotion.dev) are NOT done.
-
-**Update (slice cert):** Phase 1 per-API classification DONE (`REMOTION_API_AUDIT.md`, `audit-apis.mjs`); the online docs are still not reviewed (remotion.dev unreachable). Phase 22 back-compat corpus test and gating/network scans DONE (`slice-cert.md`). The capability matrix is now 113 rows generated from `matrix-rows.json` (`build-matrix.mjs`).
+Not started anywhere in the repo as a product feature: overlay batch UI, resolution picker UI, 4:3/21:9, workflow integration (Phase 17). Not deployed.
