@@ -11,15 +11,22 @@ import { createDefaultPreviewSettings, applyLayoutPreset, totalDurationInFrames 
 import { captureCompositionFrame } from '../../../src/features/personalization/shared/personalization/preview/webStill'
 import * as TL from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 import * as PR from '../../../src/features/personalization/shared/personalization/preview/presets'
+import { recommendPlacement, buildPlacementInput } from '../../../src/features/personalization/shared/personalization/preview/placement'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
   let settings = createDefaultPreviewSettings({ aspectRatio: c.aspect, showEndCard: c.endCard ?? false })
   if (c.layout) settings = applyLayoutPreset(settings, c.layout as never, { businessName: brand.businessName, headline: brand.headline, offer: brand.offer, cta: brand.cta, tagline: brand.tagline } as never)
   if (c.layerPatch) settings = { ...settings, layers: settings.layers.map((l) => ({ ...l, ...(c.layerPatch![l.kind] ?? {}) })) }
+  if (c.reflow) {
+    // What the editor does on load: run the placement engine (which ends with the text-reflow pass) and apply its moves.
+    const r = recommendPlacement(buildPlacementInput({ settings, brand }))
+    const by = new Map(r.proposals.filter((p) => p.moved).map((p) => [p.layerId, p]))
+    settings = { ...settings, layers: settings.layers.map((l) => { const p = by.get(l.id); return p ? { ...l, x: p.x, y: p.y, scale: p.scale, placementSource: 'recommended' as const } : l }) }
+  }
   return { videoUrl: null, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand }
 }
 

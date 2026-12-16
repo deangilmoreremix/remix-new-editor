@@ -16,3 +16,11 @@ New fields are optional; absent = previous behavior. Box *width* keeps its histo
 ## Known deviations from the brief
 * Official `fitText`/`fitTextOnNLines`/`fillTextBox` are not called; `layoutText` provides the equivalent on `measureText`.
 * Anchors (nine-point), letter/paragraph spacing, case transforms, outline/shadow/background controls, rotation-aware layout and "align/distribute" editor actions were **not** built.
+
+
+## Text/text collision reflow (follow-up)
+- `preview/placement/textReflow.ts` `reflowTextCollisions(input)`: on the MEASURED boxes, text layers visible at the same time that overlap are separated. Locked, hand-placed and non-auto-placeable layers are fixed obstacles; the later (lower) layer moves down or up (smaller move inside the safe area wins), then shrinks (to 80%) if neither fits; unresolved layers are left for the quality check. Non-colliding layers are never touched.
+- Runs as the last pass of `recommendPlacement` (so "Fix"/"Apply recommended" use it) and automatically in `useLayoutQuality` when the copy, layout or shape changes (no subject zone needed). Moves are stored as `placementSource: 'recommended'`.
+- `quality.ts` text-overflow line count now uses the measured line count.
+- Real Chromium (`harness/run.mjs`, overlay lines drawn on top of each other): long-169 2 -> 0, long-916 6 -> 0; short and medium unchanged at 0. Images: `evidence/reflow-long-*-export.png`.
+- jsdom unit tests (`placement.test.ts`, "text reflow") use the estimated path; they check no-op on clean layouts, overlap removal in 16:9/9:16/1:1/4:5, and that locked/manual layers never move.

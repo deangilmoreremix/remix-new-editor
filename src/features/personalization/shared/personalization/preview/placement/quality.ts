@@ -103,7 +103,7 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
     }
     if (l.text) {
       const m = layerBoxMetrics(l.layer, width, height, l.text, input.brandFonts)
-      const lines = Math.round(m.heightPx / Math.max(1, m.fontSizePx * 1.15))
+      const lines = m.lines?.length ?? Math.round(m.heightPx / Math.max(1, m.fontSizePx * 1.15))
       if (lines > MAX_TEXT_LINES) {
         issues.push({ code: 'text-overflow', severity: 'adjust', layerId: l.layer.id, ...dur(l), fixable: false,
           message: `${contract.label} wraps onto ${lines} lines. Shorten the text.` })

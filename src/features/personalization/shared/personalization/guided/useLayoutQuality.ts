@@ -13,6 +13,7 @@ import {
   evaluateLayoutQuality,
   measureImageAspects,
   recommendPlacement,
+  reflowTextCollisions,
   recommendRestoredPlacement,
   sampleFrames,
   getCachedSamples,
@@ -222,6 +223,20 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoKey])
+
+  // Stacked text that collides because of THIS business's copy (a long name wrapping into the headline under it) is reflowed
+  // automatically, with or without a marked subject. Only layers the customer has not placed or locked move, and only when
+  // they actually overlap, so a clean layout is never touched. Runs again when the copy, layout or shape changes.
+  const reflowKeyRef = useRef<string>('')
+  const reflowKey = [settings.layout, settings.aspectRatio, settings.width, settings.height,
+    input.layers.filter((l) => l.role === 'text' && l.text).map((l) => `${l.layer.id}:${l.text}:${l.layer.scale}`).join('\u0001')].join('|')
+  useEffect(() => {
+    if (reflowKeyRef.current === reflowKey) return
+    reflowKeyRef.current = reflowKey
+    const items = reflowTextCollisions(input)
+    if (items.length) applyPreviewPlacements(items)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reflowKey])
 
   const show = useCallback((layerId: string | undefined, t: number | undefined) => {
     if (typeof t === 'number' && Number.isFinite(t)) seekPreviewTo(Math.round(t * settings.fps))

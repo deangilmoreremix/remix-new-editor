@@ -26,6 +26,7 @@ cases.push(
   { id: 'vertical-bottom', aspect: '16:9', brand: { businessName: 'Acme', headline: MULTI }, layerPatch: { headline: { verticalAlign: 'bottom', y: 0.5, x: 0.5 } } },
   { id: 'maxlines-2', aspect: '16:9', brand: { businessName: 'Acme', headline: MULTI }, layerPatch: { headline: { maxLines: 2, x: 0.5 } } },
 )
+for (const id of ['long-169', 'long-916']) { const b = cases.find((x) => x.id === id); cases.push({ ...b, id: `${id}-reflow`, reflow: true }) }
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 1000, height: 1800 }, deviceScaleFactor: 1 })
@@ -52,16 +53,31 @@ for (const c of cases.filter((x) => !only || only.includes(x.id))) {
       const cs = getComputedStyle(n.parentElement)
       out.push({ text: t.slice(0, 40), left: +(l - fr.left).toFixed(1), right: +(r - fr.left).toFixed(1), top: +(tp - fr.top).toFixed(1), bottom: +(b - fr.top).toFixed(1), lines: rects.length, fontSize: cs.fontSize, textAlign: cs.textAlign, color: cs.color })
     }
-    return { frame: { w: +fr.width.toFixed(1), h: +fr.height.toFixed(1) }, texts: out }
+    // Overlay text only (not the harness placeholder): one rect per drawn line, so two layers drawn on top of each other show up as overlapping lines.
+    const lines = [...player.querySelectorAll('[data-testid="text-line"]')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left - fr.left, right: r.right - fr.left, top: r.top - fr.top, bottom: r.bottom - fr.top } })
+    let lineOverlaps = 0
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const a = lines[i], b = lines[j]
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+      if (w > 1 && h > 3) lineOverlaps++
+    }
+    return { lineOverlaps, lineCount: lines.length, frame: { w: +fr.width.toFixed(1), h: +fr.height.toFixed(1) }, texts: out }
   })
   const fw = m.frame.w, fh = m.frame.h
+  // Text blocks drawn on top of each other: any two text runs whose boxes share more than 4 px2.
+  let textOverlaps = 0
+  for (let i = 0; i < m.texts.length; i++) for (let j = i + 1; j < m.texts.length; j++) {
+    const a = m.texts[i], b = m.texts[j]
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+    if (w > 1 && h > 2 && w * h > 4) textOverlaps++
+  }
   const overflow = m.texts.filter((t) => t.left < -0.5 || t.right > fw + 0.5 || t.top < -0.5 || t.bottom > fh + 0.5)
   await page.screenshot({ path: path.join(outDir, `${label}-${c.id}-preview.png`), clip: { x: 0, y: 0, width: 1000, height: Math.ceil(fh) + 10 } })
   const cap = await page.evaluate((cc) => window.__capture(cc), c)
   let exportNote = cap.ok ? `${cap.width}x${cap.height}` : `FAILED: ${cap.error}`
   if (cap.ok) fs.writeFileSync(path.join(outDir, `${label}-${c.id}-export.png`), Buffer.from(cap.png, 'base64'))
-  report.push({ id: c.id, aspect: c.aspect, frame: m.frame, overflowCount: overflow.length, overflow, texts: m.texts, export: exportNote })
-  console.log(c.id.padEnd(14), 'texts', m.texts.length, 'overflowing', overflow.length, 'export', exportNote)
+  report.push({ id: c.id, aspect: c.aspect, frame: m.frame, overflowCount: overflow.length, lineOverlaps: m.lineOverlaps, lineCount: m.lineCount, overflow, texts: m.texts, export: exportNote })
+  console.log(c.id.padEnd(14), 'texts', m.texts.length, 'overflowing', overflow.length, 'overlay-line-overlaps', m.lineOverlaps, 'of', m.lineCount, 'export', exportNote)
 }
 fs.writeFileSync(path.join(outDir, `${label}-report.json`), JSON.stringify(report, null, 2))
 await browser.close()

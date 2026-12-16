@@ -449,3 +449,46 @@ describe('image overlay presets in the quality check', () => {
     expect(l.presetId).toBe('polaroid')
   })
 })
+
+describe('text reflow (stacked text collisions)', () => {
+  const LONG = 'Northwind Heating, Cooling, Plumbing and Electrical Services of Greater Metropolitan Springfield'
+  const longBrand = { ...BRAND, businessName: LONG, headline: 'Reliable comfort for every home and every season' }
+  const textBoxes = (s: PersonalizationPreviewSettings, brand = longBrand) => {
+    const inp = buildPlacementInput({ settings: s, brand, imageAspects: ASPECTS })
+    return inp.layers.filter((l) => l.role === 'text' && l.text).map((l) => ({ id: l.layer.id, box: boxOf(l.layer, l.text, l.layer.x, l.layer.y, inp.width, inp.height, undefined, inp.brandFonts) }))
+  }
+  const overlaps = (bs: ReturnType<typeof textBoxes>) => {
+    let n = 0
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i].box, b = bs[j].box
+      if (Math.min(a.left + a.width, b.left + b.width) > Math.max(a.left, b.left) && Math.min(a.top + a.height, b.top + b.height) > Math.max(a.top, b.top) + 1) n++
+    }
+    return n
+  }
+
+  it('leaves non-colliding text exactly where it is', () => {
+    const s = settingsFor('business-introduction')
+    const r = recommendPlacement(buildPlacementInput({ settings: s, brand: { ...BRAND, businessName: 'Acme', headline: 'Hello' }, imageAspects: ASPECTS }))
+    expect(r.proposals.filter((p) => p.reasons.includes('stacked text overlap'))).toHaveLength(0)
+  })
+
+  it('removes text/text overlaps for a very long name, in every aspect ratio', () => {
+    for (const ratio of ['16:9', '9:16', '1:1', '4:5'] as const) {
+      let s = settingsFor('business-introduction', ratio)
+      const before = overlaps(textBoxes(s))
+      const r = recommendPlacement(buildPlacementInput({ settings: s, brand: longBrand, imageAspects: ASPECTS }))
+      for (const p of r.proposals.filter((x) => x.moved)) s = move(s, p.layerId, { x: p.x, y: p.y, scale: p.scale })
+      const after = overlaps(textBoxes(s))
+      expect(after, ratio).toBeLessThanOrEqual(before)
+      if (before > 0) expect(after, `${ratio} still overlapping`).toBe(0)
+    }
+  })
+
+  it('never moves locked or hand-placed text', () => {
+    let s = settingsFor('business-introduction')
+    s = move(s, 'businessName', { locked: true })
+    s = move(s, 'headline', { placementSource: 'manual' })
+    const r = recommendPlacement(buildPlacementInput({ settings: s, brand: longBrand, imageAspects: ASPECTS }))
+    expect(r.proposals.some((p) => (p.layerId === 'businessName' || p.layerId === 'headline') && p.moved)).toBe(false)
+  })
+})

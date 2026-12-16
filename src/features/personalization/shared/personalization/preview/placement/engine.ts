@@ -28,6 +28,7 @@ import {
   splitPanelRect,
   zoneToPx,
 } from './geometry'
+import { reflowTextCollisions } from './textReflow'
 import type {
   LumaSample,
   PlacementInput,
@@ -302,6 +303,24 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
       reasons: chosen.reasons,
     })
     placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf({ ...l.layer, scale }, l.text, x, y, width, height, l.imageAspect, input.brandFonts) })
+  }
+
+  // Final pass: text that still collides with other text (a long name wrapping into the headline under it) is reflowed on the
+  // measured boxes, on top of whatever the scoring above chose.
+  const byId = new Map(proposals.map((p) => [p.layerId, p]))
+  const reflowed = reflowTextCollisions({
+    ...input,
+    layers: input.layers.map((l) => {
+      const p = byId.get(l.layer.id)
+      return p ? { ...l, layer: { ...l.layer, x: p.x, y: p.y, scale: p.scale } } : l
+    }),
+  })
+  for (const r of reflowed) {
+    const prev = byId.get(r.layerId)
+    const orig = input.layers.find((l) => l.layer.id === r.layerId)!.layer
+    const merged = { ...r, reasons: [...(prev?.reasons ?? []), ...r.reasons], moved: Math.abs(r.x - orig.x) > 1e-3 || Math.abs(r.y - orig.y) > 1e-3 || Math.abs(r.scale - orig.scale) > 1e-6 }
+    if (prev) proposals[proposals.indexOf(prev)] = merged
+    else proposals.push(merged)
   }
 
   return {

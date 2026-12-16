@@ -1,6 +1,6 @@
 # Blockers and open items
 
-1. **Cross-layer collisions.** With a very long business name the name's block (now fitted to the frame) still overlaps the headline stacked below it in the default layout (`evidence/long-169-after-export.png`). Needs collision-aware reflow (Phase 6): move/resize neighbours within lock and manual-placement rules. Not attempted.
+1. **Cross-layer collisions - text/text resolved, other pairs not.** Stacked text collisions (a long name wrapping into the headline) are now reflowed by `preview/placement/textReflow.ts` (see `TEXT_ALIGNMENT_FIXES.md`). Still open: text vs. logo/picture reflow beyond the existing candidate scoring, balancing text/image columns, adaptive scrims and CTA repositioning, and reflow of end-card/captions against overlays.
 2. **No MP4 decode / audio sync.** Only still-frame export (`captureCompositionFrame`) was compared. A full `renderMediaOnWeb` run with frame decoding and audio check was not done.
 3. **No video source in the harness.** Overlays were verified over the placeholder frame, not over bright/dark/busy footage.
 4. **`www.remotion.pro` is blocked by this sandbox's proxy** (Remotion licence telemetry); harmless to rendering but noisy in logs.
