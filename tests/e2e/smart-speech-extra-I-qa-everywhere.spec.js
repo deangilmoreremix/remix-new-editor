@@ -243,7 +243,7 @@ test('I2: Timeline Editor quality dialog and Export tab check the finished file'
     note('export tab after listen', after);
     await page.screenshot({ path: path.join(dir, 'd-export-tab-listened.png') });
     expect(after.some((x) => /heard-agree/.test(x.id))).toBe(true);
-    expect((await ex.innerText())).toMatch(/File can be opened/);
+    expect(after.some((x) => /pass-container/.test(x.id) && /File can be opened/.test(x.text)), 'the exported file was read back').toBe(true);
     fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
     expect(net.paid).toEqual([]);
     noScriptInConsole(sink, note);

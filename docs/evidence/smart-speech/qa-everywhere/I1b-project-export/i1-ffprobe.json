@@ -34,7 +34,7 @@
       "start_time": "0.000000",
       "duration_ts": 192,
       "duration": "8.000000",
-      "bit_rate": "484439",
+      "bit_rate": "495160",
       "bits_per_raw_sample": "8",
       "nb_frames": "192",
       "extradata_size": 39,
@@ -59,7 +59,7 @@
         "still_image": 0
       },
       "tags": {
-        "creation_time": "2026-12-16T12:35:33.000000Z",
+        "creation_time": "2026-12-16T12:56:34.000000Z",
         "language": "und",
         "handler_name": "MediabunnyVideoHandler",
         "vendor_id": "[0][0][0][0]",
@@ -88,7 +88,7 @@
       "start_time": "0.000000",
       "duration_ts": 384000,
       "duration": "8.000000",
-      "bit_rate": "80216",
+      "bit_rate": "80719",
       "nb_frames": "376",
       "extradata_size": 5,
       "disposition": {
@@ -112,7 +112,7 @@
         "still_image": 0
       },
       "tags": {
-        "creation_time": "2026-12-16T12:35:33.000000Z",
+        "creation_time": "2026-12-16T12:56:34.000000Z",
         "language": "und",
         "handler_name": "MediabunnySoundHandler",
         "vendor_id": "[0][0][0][0]"
@@ -127,14 +127,14 @@
     "format_long_name": "QuickTime / MOV",
     "start_time": "0.000000",
     "duration": "8.000000",
-    "size": "615992",
-    "bit_rate": "615992",
+    "size": "627218",
+    "bit_rate": "627218",
     "probe_score": 100,
     "tags": {
       "major_brand": "isom",
       "minor_version": "512",
       "compatible_brands": "isomavc1mp41",
-      "creation_time": "2026-12-16T12:35:33.000000Z",
+      "creation_time": "2026-12-16T12:56:34.000000Z",
       "comment": "Made with Remotion 4.0.540"
     }
   }
