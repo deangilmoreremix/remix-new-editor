@@ -1,0 +1,171 @@
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { gradeOf, normalizeUrl, runAudit } from '../src/audit.mjs';
+import { parseRobots, parseSitemap } from '../src/crawl.mjs';
+import { flesch, topKeywords } from '../src/util.mjs';
+import { bareSite, goodSite, listen } from './fixture.mjs';
+
+const NOW = Date.parse('2026-06-01T12:00:00Z');
+const fakes = {
+  now: () => NOW,
+  probeTls: async () => ({ authorized: true, protocol: 'TLSv1.3', validTo: new Date(NOW + 90 * 86_400_000).toISOString(), issuer: 'Test CA' }),
+  rdap: async () => ({ registered: '2019-01-01T00:00:00Z', expires: new Date(NOW + 200 * 86_400_000).toISOString() }),
+  resolver: {
+    resolveMx: async () => [{ exchange: 'mail.test', priority: 10 }],
+    resolveTxt: async (n) => (n === '_dmarc.127.0.0.1' ? [['v=DMARC1; p=reject']] : n === '127.0.0.1' ? [['v=spf1 include:_spf.test -all']] : n.startsWith('google._domainkey') ? [['v=DKIM1; k=rsa; p=abc']] : []),
+  },
+};
+const find = (report, id) => report.categories.find((c) => c.id === id);
+const texts = (report, id) => find(report, id).findings.map((f) => `${f.severity}: ${f.text}`).join('\n');
+
+describe('normalizeUrl', () => {
+  it('adds https and cleans the address', () => {
+    assert.equal(normalizeUrl('example.com'), 'https://example.com/');
+    assert.equal(normalizeUrl('  http://example.com/a#x '), 'http://example.com/a');
+  });
+  it('rejects things that are not websites', () => {
+    for (const bad of ['', 'localhost', 'javascript:alert(1)', 'ftp://example.com', 'exa mple.com', 'x'.repeat(3000)]) assert.throws(() => normalizeUrl(bad), (e) => e.code === 'BAD_URL', bad);
+  });
+});
+
+describe('crawl helpers', () => {
+  it('parseRobots honours our group, wildcards and allow overrides', () => {
+    const r = parseRobots('User-agent: *\nDisallow: /private\nDisallow: /*.pdf$\nAllow: /private/open\nSitemap: https://x.test/s.xml');
+    assert.equal(r.allows('/'), true);
+    assert.equal(r.allows('/private/data'), false);
+    assert.equal(r.allows('/private/open'), true);
+    assert.equal(r.allows('/a.pdf'), false);
+    assert.deepEqual(r.sitemaps, ['https://x.test/s.xml']);
+    assert.equal(parseRobots('User-agent: *\nDisallow: /').disallowAll, true);
+    assert.equal(parseRobots('').allows('/anything'), true);
+  });
+  it('parseSitemap reads locations and spots an index', () => {
+    assert.deepEqual(parseSitemap('<urlset><url><loc>https://a.test/x?a=1&amp;b=2</loc></url></urlset>').urls, ['https://a.test/x?a=1&b=2']);
+    assert.equal(parseSitemap('<sitemapindex><sitemap><loc>https://a.test/s1.xml</loc></sitemap></sitemapindex>').isIndex, true);
+  });
+  it('text helpers behave', () => {
+    assert.ok(flesch('The cat sat on the mat. The dog ran in the sun. We like to play all day long and then we go home to eat our food and sleep.') > 80);
+    assert.equal(flesch('too short'), null);
+    assert.equal(topKeywords('plumber austin plumber austin plumber the and boiler repair boiler repair').at(0).word.includes('plumber'), true);
+  });
+  it('gradeOf', () => { assert.deepEqual([95, 85, 75, 65, 10, null].map(gradeOf), ['A', 'B', 'C', 'D', 'F', '–']); });
+});
+
+describe('a reasonably built site', () => {
+  let site; let report;
+  before(async () => {
+    const { server, port } = await listen(goodSite);
+    site = server;
+    const stages = [];
+    report = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'], onProgress: (s, f) => stages.push([s, f]) });
+    report.stages = stages;
+  });
+  after(() => site.close());
+
+  it('produces the whole report and survives JSON (no parsed pages leak out)', () => {
+    assert.equal(report.categories.length, 10);
+    assert.doesNotThrow(() => JSON.stringify(report));
+    assert.ok(JSON.stringify(report).length < 250_000);
+    assert.ok(report.overall >= 60 && report.overall <= 100, `overall ${report.overall}`);
+    assert.match(report.grade, /[A-D]/);
+    assert.ok(report.stages.length >= 10 && report.stages.every(([, f]) => f >= 0 && f <= 1));
+  });
+  it('crawls the homepage and key pages but not what robots.txt forbids', () => {
+    const urls = report.pages.map((p) => new URL(p.url).pathname);
+    assert.ok(urls.includes('/') && urls.includes('/about') && urls.includes('/contact'), urls.join());
+    assert.ok(!urls.includes('/private'), 'robots.txt disallows /private');
+    assert.ok(report.notes.some((n) => /robots/.test(n)));
+  });
+  it('seo: reads title, description, h1, schema, sitemap', () => {
+    const t = texts(report, 'seo');
+    assert.match(t, /pass: The homepage title is a good length/);
+    assert.match(t, /pass: The meta description/);
+    assert.match(t, /pass: The homepage has one clear h1/);
+    assert.match(t, /pass: Structured data found \(Plumber/);
+    assert.match(t, /pass: A sitemap is present/);
+    assert.match(t, /pass: The page declares a mobile viewport/);
+  });
+  it('links: finds the dead page and the dead external link, not the working ones', () => {
+    const l = find(report, 'links').data;
+    const broken = l.broken.map((b) => new URL(b.url).pathname + new URL(b.url).hostname).join(' ');
+    assert.match(broken, /\/missing/);
+    assert.match(broken, /example\.invalid/);
+    assert.ok(!/\/about/.test(broken));
+    assert.match(texts(report, 'links'), /proper “not found” page/);
+  });
+  it('social, conversion, content, local and brand read what is there', () => {
+    assert.deepEqual(find(report, 'social').data.profiles.map((p) => p.platform).sort(), ['Facebook', 'Instagram']);
+    assert.match(texts(report, 'social'), /Open Graph tags are complete/);
+    const c = find(report, 'conversion').data;
+    assert.ok(c.trackers.includes('Google Analytics'));
+    assert.ok(c.ctas.some((x) => /free quote/i.test(x)));
+    assert.match(texts(report, 'conversion'), /tap-to-call/);
+    assert.match(texts(report, 'conversion'), /social proof/);
+    assert.match(texts(report, 'content'), /The site uses video/);
+    assert.match(texts(report, 'content'), /blog is active/);
+    const loc = find(report, 'local').data;
+    assert.equal(loc.name, 'Acme Plumbing');
+    assert.match(loc.address, /1 Main St, Austin/);
+    assert.ok(loc.phones.length >= 1);
+    assert.ok(find(report, 'brand').data.palette.some((p) => p.hex === '#0057b8'));
+  });
+  it('domain: mail authentication and registration use the injected lookups', () => {
+    const t = texts(report, 'domain');
+    assert.match(t, /pass: An SPF record/);
+    assert.match(t, /pass: DMARC is enforced \(p=reject\)/);
+    assert.match(t, /pass: A DKIM key/);
+    assert.match(t, /registered for about 7 years/);
+  });
+  it('security: http is flagged, and the check does not crash without https', () => {
+    assert.match(texts(report, 'security'), /fail: The site is served over plain http/);
+    assert.match(texts(report, 'security'), /X-Content-Type-Options is set/);
+  });
+  it('accessibility ran axe-core without executing the page', () => {
+    const a = find(report, 'accessibility');
+    assert.ok(a.data.passes > 5, `passes ${a.data.passes}`);
+    assert.ok(a.score >= 0 && a.score <= 100);
+  });
+  it('ranks the fixes, worst first, each saying what to do', () => {
+    assert.ok(report.priorityFixes.length > 0);
+    assert.ok(report.priorityFixes.every((x) => x.text && ['high', 'medium', 'low'].includes(x.impact)));
+    assert.equal(report.priorityFixes[0].impact, 'high');
+  });
+});
+
+describe('a bare shell of a site', () => {
+  let site; let report;
+  before(async () => {
+    const { server, port } = await listen(bareSite);
+    site = server;
+    report = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'], resolver: { resolveMx: async () => [], resolveTxt: async () => [] }, rdap: async () => null });
+  });
+  after(() => site.close());
+
+  it('scores low and says why', () => {
+    assert.ok(report.overall < 50, `overall ${report.overall}`);
+    assert.equal(report.grade, 'F');
+    const seo = texts(report, 'seo');
+    assert.match(seo, /fail: The homepage has no title tag/);
+    assert.match(seo, /fail: The homepage has no meta description/);
+    assert.match(seo, /fail: The homepage has no main heading/);
+    assert.match(seo, /seems to draw its content with JavaScript/);
+    assert.match(texts(report, 'links'), /soft 404/);
+    assert.match(texts(report, 'conversion'), /fail: No clear call to action/);
+    assert.match(texts(report, 'content'), /No video/);
+    assert.equal(find(report, 'content').data.videoOpportunity, true);
+    assert.match(texts(report, 'security'), /announces its software/);
+  });
+  it('a failing probe cannot sink the audit', async () => {
+    const { server, port } = await listen(goodSite);
+    try {
+      const r = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'], resolver: { resolveMx: async () => { throw new Error('dns down'); }, resolveTxt: async () => { throw new Error('dns down'); } }, rdap: async () => { throw new Error('rdap down'); } });
+      assert.equal(r.categories.length, 10);
+      assert.ok(r.overall > 0);
+    } finally { server.close(); }
+  });
+  it('refuses a private address typed by a user', async () => {
+    await assert.rejects(runAudit('http://127.0.0.1:3001/'), (e) => e.code === 'BLOCKED_PORT');
+    await assert.rejects(runAudit('http://169.254.169.254/'), (e) => e.code === 'BLOCKED_ADDRESS');
+    await assert.rejects(runAudit('localhost'), (e) => e.code === 'BAD_URL');
+  });
+});

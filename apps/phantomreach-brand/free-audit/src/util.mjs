@@ -1,0 +1,75 @@
+// Small helpers shared by the checks.
+export const finding = (severity, text, fix, weight = 1) => ({ severity, text, ...(fix ? { fix } : {}), weight });
+
+const VALUE = { pass: 1, warn: 0.5, fail: 0 };
+
+/** 0 to 100 from the pass / warn / fail findings (info findings do not count); null when nothing was measured. */
+export function scoreOf(findings) {
+  let got = 0;
+  let max = 0;
+  for (const f of findings) {
+    if (!(f.severity in VALUE)) continue;
+    max += f.weight;
+    got += f.weight * VALUE[f.severity];
+  }
+  return max ? Math.round((100 * got) / max) : null;
+}
+
+export const result = (id, title, findings, data = {}) => ({ id, title, score: scoreOf(findings), findings, data });
+
+export const clip = (s, n = 80) => (String(s).length > n ? `${String(s).slice(0, n - 1)}…` : String(s));
+
+export const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
+export const bare = (h) => String(h).replace(/^www\./, '');
+export const sameSite = (a, b) => bare(hostOf(a)) === bare(hostOf(b));
+
+/** An absolute http(s) address without its #fragment, or null. */
+export function abs(href, base) {
+  try {
+    const u = new URL(href, base);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    u.hash = '';
+    return u.href;
+  } catch { return null; }
+}
+
+/** The readable text of a page: no scripts, styles, navigation, footer or forms. */
+export function pageText($) {
+  const body = $('body').clone();
+  body.find('script,style,noscript,svg,template,nav,footer,header,aside,form').remove();
+  return body.text().replace(/\s+/g, ' ').trim();
+}
+
+export const wordsOf = (t) => t.match(/[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'’-]*/g) || [];
+
+export function syllables(word) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return 0;
+  const groups = w.replace(/e$/, '').match(/[aeiouy]+/g);
+  return Math.max(1, groups ? groups.length : 1);
+}
+
+/** Flesch reading ease: higher is easier. 60 to 70 is plain English, below 30 is very hard. */
+export function flesch(text) {
+  const words = wordsOf(text);
+  if (words.length < 30) return null;
+  const sentences = Math.max(1, (text.match(/[.!?]+(\s|$)/g) || []).length);
+  const syl = words.reduce((n, w) => n + syllables(w), 0);
+  return Math.round(206.835 - 1.015 * (words.length / sentences) - 84.6 * (syl / words.length));
+}
+
+const STOP = new Set(('a about above after again all also am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers him his how i if in into is it its just me more most my no nor not now of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up us very was we were what when where which while who whom why will with would you your yours get got one two new').split(' '));
+
+/** The most used words (and word pairs) of a text, most used first. */
+export function topKeywords(text, n = 10) {
+  const counts = new Map();
+  const ws = wordsOf(text.toLowerCase()).map((w) => w.replace(/^['’-]+|['’-]+$/g, '')).filter((w) => w.length > 2);
+  const bump = (k) => counts.set(k, (counts.get(k) || 0) + 1);
+  ws.forEach((w, i) => {
+    if (STOP.has(w)) return;
+    bump(w);
+    const next = ws[i + 1];
+    if (next && !STOP.has(next)) bump(`${w} ${next}`);
+  });
+  return [...counts.entries()].filter(([k, c]) => c >= 2 || !k.includes(' ')).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length).slice(0, n).map(([word, count]) => ({ word, count }));
+}

@@ -325,7 +325,7 @@
         "name": "Phantom Reach",
         "route": "phantomreach",
         "shortDescription": "Audit a local business and export the report.",
-        "features": 3,
+        "features": 4,
         "thumbnail": "/thumbnails/pages/placeholder.webp"
       },
       {

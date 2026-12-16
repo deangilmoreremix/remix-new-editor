@@ -21,6 +21,7 @@
 //   PORT                      this gateway's port, default 3000
 //   INSECURE_COOKIES=1        local testing over http only: omit the Secure flag
 //   THEME_FILE                the stylesheet to inject, default ./theme.css next to this file (missing: the UI is left as upstream draws it)
+//   FREE_AUDIT=0              turn the free site audit (../free-audit) off; FREE_AUDIT_DIR is where its finished audits are kept (default /data/free-audits)
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
@@ -74,7 +75,7 @@ export function injectTheme(html, link) {
 }
 
 /** The request handler: gate, then forward to the Phantom Reach server. */
-export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null }) {
+export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null }) {
   const target = new URL(upstream);
   const configured = typeof secret === 'string' && secret.length >= MIN_SECRET_LENGTH;
   const used = new Map(); // jti -> exp (seconds)
@@ -108,6 +109,9 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
 
     const session = verifySession(cookieValue(req.headers.cookie), secret, now());
     if (!session) { refuse(req, res, 401, 'SIGN_IN_REQUIRED', frameAncestors); return; }
+
+    // The free site audit (../free-audit) lives under /_gate/free-audit, behind the same session as everything else.
+    if (freeAudit && freeAudit.handle(req, res, session)) return;
 
     if (theme && url.pathname === '/_gate/theme.css' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'private, max-age=3600', 'Content-Length': Buffer.byteLength(theme.css) });
@@ -148,18 +152,32 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
   };
 }
 
-export function createGatewayFromEnv(env = process.env) {
+/** freeAudit: optional function (frameAncestors) => routes from ../free-audit/src/routes.mjs; left out, the gateway runs without the free audit. */
+export function createGatewayFromEnv(env = process.env, { freeAudit = null } = {}) {
   const origins = String(env.HOST_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const frameAncestors = ["'self'", ...origins].join(' ');
+  let theme = loadTheme(env.THEME_FILE || new URL('./theme.css', import.meta.url));
+  const audit = freeAudit ? freeAudit(frameAncestors) : null;
+  // Every upstream page also gets the script that adds the sidebar link to the free audit.
+  if (audit) theme = { css: theme ? theme.css : '', link: (theme ? theme.link : '') + '<script src="/_gate/free-audit/nav.js" defer></script>' };
   return http.createServer(createHandler({
     secret: env.PHANTOMREACH_SSO_SECRET,
     upstream: env.UPSTREAM_URL || 'http://127.0.0.1:3001',
-    frameAncestors: ["'self'", ...origins].join(' '),
+    frameAncestors,
     secureCookies: env.INSECURE_COOKIES !== '1',
-    theme: loadTheme(env.THEME_FILE || new URL('./theme.css', import.meta.url)),
+    theme,
+    freeAudit: audit,
   }));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT || 3000);
-  createGatewayFromEnv().listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}`));
+  let freeAudit = null;
+  if (process.env.FREE_AUDIT !== '0') {
+    try {
+      const { createFreeAuditRoutes } = await import('../free-audit/src/routes.mjs');
+      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors });
+    } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
+  }
+  createGatewayFromEnv(process.env, { freeAudit }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ' (free site audit on)' : ''}`));
 }

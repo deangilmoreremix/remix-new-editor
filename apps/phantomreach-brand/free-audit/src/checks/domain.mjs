@@ -1,0 +1,49 @@
+import { finding as f, result } from '../util.mjs';
+
+const DKIM_SELECTORS = ['default', 'google', 'selector1', 'selector2', 'k1', 's1', 's2', 'mail', 'dkim'];
+
+const txt = async (r, name) => { try { return (await r.resolveTxt(name)).map((c) => c.join('')); } catch { return []; } };
+
+/** Email-domain health (MX, SPF, DMARC, DKIM) and how old the domain is. DNS lookups are public and need no key. */
+export async function domain(ctx) {
+  const out = [];
+  let name = ctx.host;
+  const r = ctx.resolver;
+  let mx = [];
+  try { mx = await r.resolveMx(name); } catch { /* none */ }
+  // A site on a subdomain usually sends mail from the parent domain.
+  if (!mx.length && name.split('.').length > 2) {
+    const parent = name.split('.').slice(1).join('.');
+    try { const m = await r.resolveMx(parent); if (m.length) { mx = m; name = parent; } } catch { /* none */ }
+  }
+  out.push(mx.length ? f('pass', `Email is set up for ${name} (${mx.length} mail server${mx.length > 1 ? 's' : ''}).`, undefined, 2) : f('warn', `${name} has no mail servers (MX records), so it cannot receive email at this address.`, 'Add MX records from your email provider.', 2));
+
+  const spf = (await txt(r, name)).find((t) => /^v=spf1/i.test(t));
+  if (!spf) out.push(f(mx.length ? 'fail' : 'info', 'No SPF record, so anyone can send email that claims to come from this domain and receivers cannot tell the difference.', 'Publish a TXT record such as "v=spf1 include:_spf.google.com ~all" for your email provider.', 2));
+  else if (/\s\+all\b|\s\?all\b/i.test(spf)) out.push(f('fail', 'The SPF record allows anyone to send as this domain.', 'End the record with -all or ~all.', 2));
+  else out.push(f('pass', `An SPF record is published (${/-all\b/.test(spf) ? 'strict' : 'soft'} policy).`, undefined, 2));
+
+  const dmarc = (await txt(r, `_dmarc.${name}`)).find((t) => /^v=DMARC1/i.test(t));
+  const policy = dmarc ? (/;\s*p=(none|quarantine|reject)/i.exec(dmarc) || [])[1] : null;
+  if (!dmarc) out.push(f(mx.length ? 'fail' : 'info', 'No DMARC record, so spoofed email from this domain is not blocked and some providers now reject unauthenticated mail.', 'Publish a TXT record at _dmarc with "v=DMARC1; p=quarantine; rua=mailto:you@yourdomain".', 2));
+  else if (policy === 'none') out.push(f('warn', 'DMARC is set to monitor only (p=none), so spoofed mail is still delivered.', 'Move to p=quarantine, then p=reject, once reports look clean.'));
+  else out.push(f('pass', `DMARC is enforced (p=${policy}).`, undefined, 2));
+
+  let dkim = null;
+  for (const s of DKIM_SELECTORS) if ((await txt(r, `${s}._domainkey.${name}`)).some((t) => /v=DKIM1|k=rsa|p=/i.test(t))) { dkim = s; break; }
+  out.push(dkim ? f('pass', `A DKIM key is published (selector “${dkim}”).`) : f('info', 'No DKIM key found at the common selectors. Providers use their own selector names, so this may only mean it is not one we try.'));
+
+  let age = null;
+  try {
+    const info = await ctx.rdap(name);
+    if (info) {
+      const years = info.registered ? (ctx.now() - new Date(info.registered).getTime()) / 31_557_600_000 : null;
+      const days = info.expires ? Math.floor((new Date(info.expires).getTime() - ctx.now()) / 86_400_000) : null;
+      age = { registered: info.registered || null, expires: info.expires || null, years: years === null ? null : Math.round(years * 10) / 10 };
+      if (years !== null) out.push(years >= 2 ? f('pass', `The domain has been registered for about ${Math.floor(years)} years.`) : f('info', `The domain was registered recently (about ${Math.max(0, Math.round(years * 12))} months ago), which gives it less search history.`));
+      if (days !== null) out.push(days < 0 ? f('fail', 'The domain registration has expired.', 'Renew the domain immediately.', 3) : days < 30 ? f('warn', `The domain registration expires in ${days} days.`, 'Renew it, and turn on auto-renew.', 2) : f('pass', `The domain is paid up for another ${days} days.`));
+    } else out.push(f('info', 'The domain registration record could not be looked up for this domain ending.'));
+  } catch { out.push(f('info', 'The domain registration record could not be looked up right now.')); }
+
+  return result('domain', 'Email and domain health', out, { domain: name, mx: mx.length, spf: Boolean(spf), dmarc: policy, dkimSelector: dkim, age });
+}

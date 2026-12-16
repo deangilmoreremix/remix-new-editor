@@ -57,6 +57,7 @@
     "cinegen:start": "NODE_ENV=production npm --prefix apps/cinegen/web run start",
     "build:workbench": "npm --prefix apps/shotcraft/workbench ci --no-audit --no-fund && cd apps/shotcraft/workbench && node scripts/gen-index.mjs && npx vite build --base=/workbench-app/ && rm -rf ../../../public/workbench-app && cp -rL dist ../../../public/workbench-app",
     "verify:phantomreach": "node apps/phantomreach-brand/verify-upstream.mjs",
+    "test:phantomreach-free-audit": "cd apps/phantomreach-brand/free-audit && npm install --no-audit --no-fund && npm test",
     "test:phantomreach-gateway": "cd apps/phantomreach-brand/gateway && npm test && node ../theme/build-theme.mjs --check",
     "build:smartwarmupai": "npm run build:smartwarmupai-app && npm run build:smartwarmupai-help",
     "build:smartwarmupai-app": "npx --yes pnpm@10.28.0 --dir apps/warmbly-web install --frozen-lockfile && cd apps/warmbly-web && VITE_DEMO=1 VITE_BASE=/smartwarmupai-app/ npx --yes pnpm@10.28.0 exec vite build && rm -rf ../../public/smartwarmupai-app && cp -r dist ../../public/smartwarmupai-app && rm -f ../../public/smartwarmupai-app/_headers ../../public/smartwarmupai-app/_redirects ../../public/smartwarmupai-app/404.html && cp ../smartwarmupai-brand/live-config.js ../../public/smartwarmupai-app/config.js",

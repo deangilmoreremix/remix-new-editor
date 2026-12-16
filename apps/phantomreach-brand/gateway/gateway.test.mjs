@@ -157,3 +157,28 @@ test('theme: with no theme file nothing is rewritten and the stylesheet path goe
     assert.equal(r.body.toString(), 'audit page', 'passed through to the service, not served by the gateway');
   });
 });
+
+// ---- the free site audit mounted under /_gate/free-audit ----
+test('free audit: its page and API need the session, are never forwarded to the service, and see who is signed in', async () => {
+  const seen = [];
+  const upstream = http.createServer((req, res) => { seen.push(req.url); res.writeHead(200, { 'content-type': 'text/plain' }); res.end('upstream'); });
+  const upPort = await listen(upstream);
+  const handled = [];
+  const freeAudit = { handle(req, res, session) { if (!req.url.startsWith('/_gate/free-audit')) return false; handled.push(session.sub); res.writeHead(200, { 'content-type': 'text/plain' }); res.end('free audit'); return true; } };
+  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, theme: THEME, freeAudit }));
+  const port = await listen(gw);
+  try {
+    for (const path of ['/_gate/free-audit', '/_gate/free-audit/api/jobs', '/_gate/free-audit/app.js']) {
+      const r = await get(port, path, {});
+      assert.equal(r.status, 401, `${path} without a session`);
+      assert.ok(!handled.length, 'the audit code never ran for an unauthenticated request');
+    }
+    assert.equal((await get(port, '/_gate/free-audit/api/jobs', { cookie: `${COOKIE}=${signSession({ sub: 'user_1', exp: t - 5 }, SECRET)}` })).status, 401, 'an expired session');
+    const cookie = `${COOKIE}=${signSession({ sub: 'user_7', exp: t + 100 }, SECRET)}`;
+    const r = await get(port, '/_gate/free-audit/api/jobs', { cookie });
+    assert.equal(r.body.toString(), 'free audit');
+    assert.deepEqual(handled, ['user_7']);
+    assert.ok(!seen.some((u) => u.startsWith('/_gate/free-audit')), 'never forwarded to the Phantom Reach service');
+    assert.equal((await get(port, '/audits', { cookie })).body.toString(), 'upstream', 'everything else still goes to the service');
+  } finally { gw.close(); upstream.close(); }
+});

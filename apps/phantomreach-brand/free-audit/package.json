@@ -1,0 +1,19 @@
+{
+  "name": "phantomreach-free-audit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Phantom Reach free site audit: crawls a public website and checks it with no API keys. Runs inside the Beam pod behind the sign-in gateway.",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "cheerio": "^1.2.0",
+    "jsdom": "^26.1.0"
+  }
+}

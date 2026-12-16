@@ -13,7 +13,7 @@ smartvid.app  / go.smartvid.app  --(Clerk + paid check, 60 s signed token)-->  i
 3. The frame loads it. The gateway in the pod verifies signature, audience, expiry and that the token was not used before, sets its own `HttpOnly` session cookie (12 hours) and redirects to `/audits`.
 4. Every other request to the pod needs that cookie. Without it the pod answers 401. When the session ends, the frame asks the page for a new one (at most 3 times a minute).
 
-The pod holds **no Clerk keys**. Its only secret is `PHANTOMREACH_SSO_SECRET`. Upstream's own Google and AI keys are entered once in Phantom Reach's **Settings** page and kept on the durable disk.
+The pod holds **no Clerk keys**. Its only secret is `PHANTOMREACH_SSO_SECRET`. Upstream's Google and other data-source keys are entered once in Phantom Reach's **Settings** page and kept on the durable disk. Its **AI narrative is the exception**: it reads only environment variables on the pod (`LLM_PROVIDER`, default `anthropic`, plus `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`); keys typed into Settings are tested but never used by it. Without one, audits still complete, with no written summary.
 
 ## 1. Create the Beam secret
 Run on a machine where you are logged in to Beam (`beam login`; the Beam CLI talks gRPC to `gateway.beam.cloud`, which the Claude Code sandbox cannot reach). Generate the value once and **keep a copy: both sites' Netlify/Next servers need the same value** (step 4).
@@ -45,7 +45,7 @@ Without them the page says "Phantom Reach is not set up on this site yet" and no
 1. `curl -sI https://phantomreach.smartvid.app/_gate/health` is `200` with a `content-security-policy` naming `frame-ancestors` and the SmartVideo sites.
 2. `curl -s -o /dev/null -w '%{http_code}\n' https://phantomreach.smartvid.app/audits` is `401`.
 3. Signed in as a buyer, open `#/phantomreach`: Audits opens. Signed out or without access: the Unlock button, never the service.
-4. In Phantom Reach **Settings**, add upstream's keys (Google Places, an AI provider), run one audit, and download a PDF.
+4. In Phantom Reach **Settings**, add upstream's data-source keys (Google Places is the main one) and run one audit. Then open **Free site audit** in the sidebar, audit a real business site (it needs no keys), and download a PDF with Print. Set an AI key as a Beam secret only if you want the written summary (see above).
 
 ## Cost and sleeping
 Beam bills compute only while the pod runs (check Beam's pricing page; the AgentSDR doc quotes about $0.044 an hour on the shared tier at the time). The pod sleeps after 10 idle minutes and wakes on the next request in a few seconds. Nothing else wakes it.
@@ -58,8 +58,11 @@ Beam bills compute only while the pod runs (check Beam's pricing page; the Agent
 ## Look and feel
 The service is shown in the SmartVideo scheme (dark, lime accent, Inter) by a stylesheet the gateway injects into every page, so nothing in `apps/phantomreach` is edited. Details and how to refresh it after an upstream update: `apps/phantomreach-brand/README.md` ("The look"). Exported PDF, Word, PowerPoint and Excel reports are not themed; they use the colors under Settings > Report Branding (default: upstream's purple).
 
+## Free site audit
+The pod also serves a keyless website audit at `/_gate/free-audit` (a "Free site audit" sidebar entry), from `apps/phantomreach-brand/free-audit`. It crawls a few pages of any public site and checks search visibility, security, accessibility, broken links, email domain setup, conversion, content and video, brand and local details (list and safety notes in `apps/phantomreach-brand/README.md`). It adds no secret and no Beam setting; finished audits are kept 60 days in `/data/free-audits` on the durable disk. Set `FREE_AUDIT=0` to turn it off. First-deploy checks: run an audit of a real site and confirm the TLS and email-domain sections fill in (they use DNS, port 443 and rdap.org from the pod, none of which could be exercised from the sandbox).
+
 ## Status
-**Not deployed.** What has been checked from the sandbox: the gateway, token and theme tests, the session functions' tests, the page's tests, the app's lint and build, and a browser run (Chromium) of the built upstream behind the real gateway: sign-in handoff, an audit with no keys, the report, DOCX / PPTX / XLSX / PDF exports, Settings, and audits and saved keys surviving a restart. That run found and fixed two defects in upstream as shipped: the PDF export failed in a production build, and its data folder was outside the mounted disk (both fixed in the Dockerfile). **Not checked:** the Docker build (no Docker daemon in the sandbox), whether Beam honors `apps/.dockerignore`, the Beam deploy itself, the Netlify proxy, and a real Clerk sign-in handoff. Treat the first deploy as the test of those.
+**Not deployed.** What has been checked from the sandbox: the gateway, token and theme tests, the session functions' tests, the page's tests, the app's lint and build, and a browser run (Chromium) of the built upstream behind the real gateway: sign-in handoff, an audit with no keys, the report, DOCX / PPTX / XLSX / PDF exports, Settings, and audits and saved keys surviving a restart. That run found and fixed two defects in upstream as shipped: the PDF export failed in a production build, and its data folder was outside the mounted disk (both fixed in the Dockerfile). The free site audit was also run end to end in Chromium (sidebar entry, refused private addresses, a full audit of a fixture site, history, reload, print layout, a hostile site that tried to inject script, mobile width) and its 70 tests pass. **Not checked:** the free audit against real sites on the internet (the sandbox cannot reach them), the Docker build (no Docker daemon in the sandbox), whether Beam honors `apps/.dockerignore`, the Beam deploy itself, the Netlify proxy, and a real Clerk sign-in handoff. Treat the first deploy as the test of those.
 
 ## Local
 ```bash

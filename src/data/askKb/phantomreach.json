@@ -2,7 +2,7 @@
   "id": "phantomreach",
   "name": "Phantom Reach",
   "route": "#/phantomreach",
-  "description": "Local business audits: type a business name and get a report on its Google Business Profile, reviews, competitors, website speed, tech stack and social presence, with an optional AI-written summary, exported as PDF, Word, PowerPoint or Excel.",
+  "description": "Local business audits: type a business name and get a report on its Google Business Profile, reviews, competitors, website speed, tech stack and social presence, with an optional AI-written summary, exported as PDF, Word, PowerPoint or Excel. Also includes a free site audit that needs no API keys.",
   "shortDescription": "Audit a local business and export the report.",
   "fullDescription": "Phantom Reach (#/phantomreach, under Marketing & Outreach in the side menu) is a local business audit tool. You enter a business name, and optionally a city and state. It collects public data (Google Business Profile, reviews, competitors, PageSpeed, tech stack, social presence and business details) and shows one report. An AI model can write a consultant-style narrative on top. A module whose key is missing is marked unavailable. It never fills the gap with made-up data.\n\nThe studio frames the Phantom Reach service, which runs on its own address (a Beam pod shared with the go.smartvid.app site) and opens on the Audits page. Its own menu has Audits and Settings. It is shown in the SmartVideo look (dark, lime accent) rather than upstream's own light purple one. Reports can be downloaded as PDF, DOCX, PPTX or XLSX. The service keeps its reports and saved keys in its own database, which is shared by everyone who can open it, on both sites.\n\nIt is included with SmartVideo full access. Anyone can open the page; people who have not bought it see an Unlock button instead of the service. The service is open-source (AGPL-3.0) and the page links to its source code.",
   "bestFor": "Agencies and freelancers who want a quick, data-backed audit of a local business to use in a pitch or a review.",
@@ -17,6 +17,7 @@
     "Use Personalizer (#/personalizer) to build a personalized page for a prospect."
   ],
   "keyFeatures": [
+    "Free site audit: enter any business website and get a scored report on search visibility, security, accessibility, broken links, email setup, conversion, content, video and brand with no API keys",
     "Audit from a business name (and optional city and state)",
     "Google Business Profile, reviews, competitors, PageSpeed, tech stack and social presence in one report",
     "Optional AI-written narrative",
@@ -25,6 +26,10 @@
     "'Source code (AGPL-3.0)' link in the top row"
   ],
   "featureExplanations": [
+    {
+      "feature": "Free site audit",
+      "explanation": "Choose Free site audit in the sidebar, type a business website and run it. Phantom Reach reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and the TLS certificate, accessibility, broken links, email domain setup (SPF, DMARC), conversion, content, video use, brand colours and local business details. It needs no API keys. Print the page to save a PDF, or download the JSON."
+    },
     {
       "feature": "Run an audit",
       "explanation": "Open Audits, choose New audit, type the business name (and city and state if you know them) and start it. The report opens when it is ready and is also kept in the audit history."
@@ -43,7 +48,8 @@
     "Open #/phantomreach.",
     "Choose New audit and enter the business.",
     "Wait for the report to finish.",
-    "Review the report and download it in the format you need."
+    "Review the report and download it in the format you need.",
+    "For a quick check that needs no keys, choose Free site audit in the sidebar and enter the business website."
   ],
   "gettingStarted": [
     "Open Settings > Data Sources first and check which sources show as available; an audit only uses sources that have a key.",
@@ -77,7 +83,8 @@
   "outputs": [
     "An audit report page",
     "PDF, DOCX, PPTX and XLSX downloads",
-    "Audit history"
+    "Audit history",
+    "Free site audit report (printable, JSON download)"
   ],
   "limitations": [
     "Sections whose data-source key is missing are marked unavailable.",
@@ -85,7 +92,9 @@
     "The service runs on its own address, so it can be unavailable even when the rest of the site works.",
     "The overall score is still calculated when most sources are unavailable (an audit with no keys scores about 71/100). Check the Audit Coverage section before trusting a score or sending a report.",
     "A few labels come from upstream's hosted edition and do not apply here, for example 'Custom Research Direction (Pro/Agency)' and 'Uses 1 audit credit'. There are no credits or plans in this deployment.",
-    "The default report branding colors in Settings are upstream's purple (#8b5cf6 and #d8b4fe); exported PDF, Word, PowerPoint and Excel reports use them until you change them under Report Branding."
+    "The default report branding colors in Settings are upstream's purple (#8b5cf6 and #d8b4fe); exported PDF, Word, PowerPoint and Excel reports use them until you change them under Report Branding.",
+    "The free site audit reads the pages a site serves without running its JavaScript, so sites that draw their content in the browser are only partly visible; it does not measure colour contrast, take screenshots or include Google reviews and competitors.",
+    "The written AI summary is only available when whoever runs the service has set an AI key on it; a key typed into Settings is tested but not used for the summary."
   ],
   "limitationDetails": [
     {
@@ -97,6 +106,11 @@
       "limitation": "Score with missing data",
       "impact": "A report can show a healthy-looking score even though Google Business Profile, reviews and competitors were not checked.",
       "workaround": "Add the Google Places key in Settings before running audits you plan to share."
+    },
+    {
+      "limitation": "Free audit covers public website facts only",
+      "impact": "No reviews, competitor data or private analytics, and no screenshots or browser-measured performance.",
+      "workaround": "Run the main audit (Audits) with the Google keys set for reviews and competitors."
     }
   ],
   "troubleshooting": [
@@ -158,6 +172,10 @@
     {
       "question": "Is it open source?",
       "answer": "Yes, it is AGPL-3.0 licensed and the source is linked from the top row of the studio."
+    },
+    {
+      "question": "Does the free site audit need any API key?",
+      "answer": "No. It reads the website itself and public DNS and registration records. Addresses that point to private or internal networks are refused."
     }
   ],
   "glossary": {
@@ -170,7 +188,8 @@
   "bestPractices": [
     "Set the data-source keys before the first audit.",
     "Download reports you want to keep.",
-    "Read Audit Coverage first: it lists which sources were checked, sampled or not checked, and the score is only as good as that coverage."
+    "Read Audit Coverage first: it lists which sources were checked, sampled or not checked, and the score is only as good as that coverage.",
+    "Run the free site audit first on a prospect: it works with no setup, and its Fix these first list makes a good pitch outline."
   ],
   "relatedStudios": [
     "leadfinder",
@@ -187,7 +206,8 @@
   ],
   "notConfirmed": [
     "Which data sources are configured on the live deployment.",
-    "How long an audit takes on the live deployment."
+    "How long an audit takes on the live deployment.",
+    "How the free site audit behaves on real client sites from the live deployment (checked here only against local test sites)."
   ],
   "sourceFiles": [
     "src/components/PhantomReachPage.js",
@@ -202,11 +222,14 @@
     "apps/phantomreach-brand/beam/app.py",
     "docs/PHANTOMREACH_DEPLOYMENT.md",
     "apps/phantomreach-brand/theme/build-theme.mjs",
-    "apps/phantomreach-brand/next.config.js"
+    "apps/phantomreach-brand/next.config.js",
+    "apps/phantomreach-brand/free-audit/src/audit.mjs",
+    "apps/phantomreach-brand/free-audit/src/safeFetch.mjs",
+    "apps/phantomreach-brand/free-audit/src/routes.mjs"
   ],
   "verification": {
     "status": "tested-locally",
-    "evidence": "Run in Chromium against a local production build of the vendored app behind the real access gateway: sign-in handoff, a keyless audit end to end, the report, DOCX, PPTX, XLSX and PDF downloads (checked as valid files), Settings key save and test (a fake key is reported as denied), audits and saved keys surviving a restart, and screenshots of every page in the SmartVideo theme. Not tested: audits with real Google, PageSpeed or AI keys; the Beam deployment; a real SmartVideo sign-in.",
+    "evidence": "Run in Chromium against a local production build of the vendored app behind the real access gateway: sign-in handoff, a keyless audit end to end, the report, DOCX, PPTX, XLSX and PDF downloads (checked as valid files), Settings key save and test (a fake key is reported as denied), audits and saved keys surviving a restart, and screenshots of every page in the SmartVideo theme. Not tested: audits with real Google, PageSpeed or AI keys; the Beam deployment; a real SmartVideo sign-in. The free site audit was run in Chromium behind the real gateway against local fixture sites (sidebar entry, refused private addresses, full audit, history, reload, print layout, a hostile site, mobile width) and its 70 tests pass; it was not run against real internet sites.",
     "verifiedAt": "2026-12-16",
     "verifiedBy": "Claude Code"
   }

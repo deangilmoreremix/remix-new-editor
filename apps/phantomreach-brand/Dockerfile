@@ -20,10 +20,14 @@ RUN npm run build && npm prune --omit=dev && npm install --no-save --omit=dev --
 FROM node:22-bookworm-slim
 # tini reaps child processes and passes signals on; setpriv (util-linux) lets start.sh drop root after it has fixed the /data disk's owner.
 RUN apt-get update && apt-get install -y --no-install-recommends tini && rm -rf /var/lib/apt/lists/*
-ENV NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000
+ENV NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000 FREE_AUDIT_DIR=/data/free-audits
 WORKDIR /app
 COPY --from=build /app/phantomreach /app/service
 COPY phantomreach-brand/gateway/gateway.mjs phantomreach-brand/gateway/ssoToken.mjs phantomreach-brand/gateway/package.json /app/gateway/
+# The free site audit (no API keys): its dependencies first, so editing its code does not reinstall them. The gateway loads it from ../free-audit.
+COPY phantomreach-brand/free-audit/package.json phantomreach-brand/free-audit/package-lock.json /app/free-audit/
+RUN cd /app/free-audit && npm ci --omit=dev --no-audit --no-fund
+COPY phantomreach-brand/free-audit/src/ /app/free-audit/src/
 # The SmartVideo look for the vendored UI, injected into every page by the gateway (built by theme/build-theme.mjs).
 COPY phantomreach-brand/theme/theme.css /app/gateway/theme.css
 COPY phantomreach-brand/start.sh /app/start.sh

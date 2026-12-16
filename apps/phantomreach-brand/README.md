@@ -9,9 +9,40 @@ This folder holds everything around it, so the vendored sources never change:
 | `gateway/gateway.mjs`, `gateway/ssoToken.mjs` | The access gate and the signed-token format. The gate lets a request through only with a session it set after verifying a 60-second token that SmartVideo's servers signed (tests: `npm run test:phantomreach-gateway`) |
 | `Dockerfile`, `start.sh`, `next.config.js` | Builds the upstream app and runs it behind the gateway in one container (build context: `apps/`). `next.config.js` wraps upstream's (see "Build-time adjustments") |
 | `theme/build-theme.mjs`, `theme/theme.css` | The SmartVideo look for the vendored UI. The generator reads the vendored sources and writes `theme.css`; the gateway injects it into every page (`npm run test:phantomreach-gateway` fails if it is out of date) |
+| `free-audit/` | The **free site audit**: crawls a public website and checks it with no API keys (see "Free site audit" below). Its own `package.json` (cheerio, axe-core, jsdom); the gateway loads it |
 | `beam/app.py` | The Beam pod: `beam deploy apps/phantomreach-brand/beam/app.py:pod` |
 | `proxy/` | The Netlify proxy that serves `phantomreach.smartvid.app` in front of the pod |
 | `verify-upstream.mjs` | `npm run verify:phantomreach -- <upstream clone>` fails on any difference from upstream |
+
+## Free site audit (no API keys)
+
+Upstream's audit needs Google keys for most of its data. The free site audit does not: enter any business website at **`/_gate/free-audit`** (a "Free site audit" entry is added to the sidebar) and the
+pod reads its public pages and checks them. The gateway serves it behind the same session as the rest of Phantom Reach; the vendored sources are untouched.
+
+| Category | What it checks |
+|---|---|
+| Search visibility | title, description, h1/h2, canonical, language, mobile viewport, noindex, image alt text, structured data, word count, robots.txt, sitemap, favicon |
+| Social presence | Open Graph and Twitter tags, the social profiles the site links to |
+| Security and trust | https and the http-to-https redirect, security headers, the TLS certificate (validity, protocol), mixed content, version disclosure |
+| Email and domain health | MX, SPF, DMARC, DKIM (common selectors) over public DNS; domain age and expiry from RDAP |
+| Broken links | up to 45 links across the crawled pages, soft-404 detection |
+| Accessibility | axe-core on the homepage inside jsdom (page scripts are never run); colour contrast is not measured |
+| Conversion | calls to action, tap-to-call, forms, contact page, chat/booking widgets, social proof, analytics and ad pixels |
+| Content and video | thin pages, reading ease, keyword/title match, blog activity from the feed, copyright year, video present or not |
+| Brand | logo, icons, share image, colour palette and fonts read from the site's CSS |
+| Local business | name, phone, email, address, hours, map, LocalBusiness structured data |
+
+The result is a 0 to 100 score with a letter grade, a ranked "Fix these first" list (each with how to fix it), a printable report (browser Print saves a PDF) and a JSON download.
+Audits run as background jobs (the Netlify proxy cuts requests at about 26 seconds) and the page polls; finished audits are kept 60 days under `FREE_AUDIT_DIR`, and each person sees only their own.
+At most 12 audits an hour and 2 running at once per person, 2 at once overall.
+
+**Safety.** The pod fetches addresses people type in, so `free-audit/src/safeFetch.mjs` is the only way it touches the network: only http/https on web ports, no credentials in the address,
+every address a host name resolves to must be public (loopback, private, link-local, the cloud metadata address and the Phantom Reach server on `127.0.0.1:3001` are refused), the connection is made to
+the address that was checked, every redirect is checked again, and time and size are capped. Whatever an audited site says is shown as text, never as HTML, under a strict content policy.
+`robots.txt` is honoured for every page after the homepage.
+
+**Not included yet** (needs Chromium, a bigger image or model downloads): screenshots and Lighthouse, in-browser colour contrast, local AI summaries (Transformers.js / Ollama), OCR, video reports.
+Tests: `npm run test:phantomreach-free-audit` (70 tests: the fetch guard, every check against two fixture sites, the job store and routes).
 
 ## Why a separate service behind a gateway
 
@@ -58,7 +89,8 @@ docker run -p 3000:3000 -v phantomreach-data:/data \
 | `PHANTOMREACH_SSO_SECRET` | Verifies the sign-in token and signs the session cookie. At least 32 characters; the same value as on the sites. Without it the gate answers 503 and lets nothing through |
 | `HOST_ORIGINS` | Comma-separated origins that may frame the service |
 | `/data` volume | The SQLite databases (audits, saved keys) and the encryption key. Without a volume, everything is lost on restart |
-| `GOOGLE_PLACES_API_KEY`, `OPENAI_API_KEY`, … | Upstream's own data-source and AI keys (`apps/phantomreach/.env.example`). They can also be set in the service's Settings page |
+| `GOOGLE_PLACES_API_KEY`, … | Upstream's data-source keys (`apps/phantomreach/.env.example`); they can also be entered in the service's Settings page. **The AI narrative is different:** upstream's AI provider reads only environment variables (`LLM_PROVIDER`, default `anthropic`, with `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`). A key typed into Settings is tested there but never reaches it (checked in the sources). Without an environment key an audit still completes, without the written summary |
+| `FREE_AUDIT=0`, `FREE_AUDIT_DIR` | Turn the free site audit off, or move where its finished audits are kept (default `/data/free-audits`, on the durable disk) |
 
 ## Updating upstream
 

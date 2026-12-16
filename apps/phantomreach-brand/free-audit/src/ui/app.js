@@ -1,0 +1,164 @@
+// The free site audit page. Everything an audited website says (titles, addresses, link text) is untrusted, so the page is built with
+// textContent and createElement only, never innerHTML.
+(function () {
+  'use strict';
+  var API = '/_gate/free-audit/api/jobs';
+  var app = document.getElementById('app');
+  var timer = null;
+
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var kids = Array.prototype.slice.call(arguments, 2);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === 'class') el.className = props[k];
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), props[k]);
+      else if (props[k] !== false && props[k] != null) el.setAttribute(k, props[k]);
+    });
+    kids.flat(Infinity).forEach(function (c) { if (c != null && c !== false) el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
+    return el;
+  }
+  function svg(tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    return el;
+  }
+  function call(method, url, body) {
+    return fetch(url, {
+      method: method, credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'phantomreach', 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong.'); return j; }); });
+  }
+  var tone = function (n) { return n === null || n === undefined ? 'none' : n >= 80 ? 'good' : n >= 55 ? 'ok' : 'bad'; };
+  var ICON = { pass: '✓', warn: '!', fail: '✕', info: 'i' };
+  var date = function (s) { try { return new Date(s).toLocaleString(); } catch (e) { return s; } };
+
+  function ring(score, grade) {
+    var r = 52; var c = 2 * Math.PI * r;
+    var box = svg('svg', { viewBox: '0 0 120 120', class: 'ring ' + tone(score), role: 'img', 'aria-label': 'Overall score ' + score + ' out of 100' });
+    box.appendChild(svg('circle', { cx: 60, cy: 60, r: r, class: 'ring-bg' }));
+    var arc = svg('circle', { cx: 60, cy: 60, r: r, class: 'ring-fg', 'stroke-dasharray': ((score || 0) / 100 * c).toFixed(1) + ' ' + c.toFixed(1), transform: 'rotate(-90 60 60)' });
+    box.appendChild(arc);
+    var t = svg('text', { x: 60, y: 62, class: 'ring-n', 'text-anchor': 'middle' }); t.textContent = score === null ? '–' : String(score); box.appendChild(t);
+    var g = svg('text', { x: 60, y: 84, class: 'ring-g', 'text-anchor': 'middle' }); g.textContent = 'Grade ' + grade; box.appendChild(g);
+    return box;
+  }
+
+  function pill(score, grade) { return h('span', { class: 'pill ' + tone(score) }, score === null ? 'not scored' : score + ' · ' + grade); }
+
+  function findings(list) {
+    return h('ul', { class: 'findings' }, list.map(function (f) {
+      return h('li', { class: 'f ' + f.severity }, h('span', { class: 'ico', 'aria-label': f.severity }, ICON[f.severity] || 'i'),
+        h('div', null, h('span', null, f.text), f.fix ? h('div', { class: 'fix' }, 'How to fix: ' + f.fix) : null));
+    }));
+  }
+
+  function category(c) {
+    var d = h('details', { class: 'card cat', open: c.score !== null && c.score < 80 ? '' : false },
+      h('summary', null, h('span', { class: 'cat-t' }, c.title), pill(c.score, c.grade)), findings(c.findings));
+    return d;
+  }
+
+  function snapshot(r) {
+    var b = r.business || {};
+    var social = ((r.categories.filter(function (c) { return c.id === 'social'; })[0] || {}).data || {}).profiles || [];
+    var rows = [['Business', b.name], ['Phone', (b.phones || []).join(', ')], ['Email', (b.emails || []).join(', ')], ['Address', b.address], ['Structured data', b.schema], ['Pages read', String(r.pages.length)]]
+      .filter(function (x) { return x[1]; });
+    return h('div', { class: 'card' }, h('h3', null, 'Business snapshot'),
+      h('dl', { class: 'kv' }, rows.map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })),
+      social.length ? h('p', { class: 'muted' }, 'Social profiles: ' + social.map(function (s) { return s.platform; }).join(', ')) : h('p', { class: 'muted' }, 'No social profiles linked.'));
+  }
+
+  function palette(r) {
+    if (!r.palette || !r.palette.length) return null;
+    return h('div', { class: 'card' }, h('h3', null, 'Brand colours found'),
+      h('div', { class: 'swatches' }, r.palette.map(function (p) {
+        var s = h('span', { class: 'sw' }); s.style.background = /^#[0-9a-f]{6}$/i.test(p.hex) ? p.hex : '#000';
+        return h('div', { class: 'swatch' }, s, h('code', null, p.hex));
+      })));
+  }
+
+  function report(r, id) {
+    var top = r.priorityFixes || [];
+    return h('section', { class: 'report' },
+      h('div', { class: 'card hero' }, ring(r.overall, r.grade),
+        h('div', { class: 'hero-t' }, h('h2', null, r.host), h('p', { class: 'muted' }, r.finalUrl),
+          h('p', null, h('strong', null, r.counts.fail + ' problems'), ' and ', h('strong', null, r.counts.warn + ' improvements'), ' found. Audited ' + date(r.startedAt) + ' in ' + Math.round(r.durationMs / 1000) + ' seconds.'),
+          h('div', { class: 'actions noprint' },
+            h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),
+            h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON')))),
+      top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
+        h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
+          return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);
+        }))) : h('div', { class: 'card' }, h('h3', null, 'Nothing urgent to fix'), h('p', { class: 'muted' }, 'This site passes every check that needs no API key.')),
+      h('div', { class: 'grid2' }, snapshot(r), palette(r)),
+      h('h3', { class: 'sect' }, 'Every check'),
+      r.categories.map(category),
+      h('div', { class: 'card' }, h('h3', null, 'Pages read'), h('table', { class: 'pages' },
+        h('thead', null, h('tr', null, ['Page', 'Status', 'Size', 'Time'].map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, r.pages.map(function (p) { return h('tr', null, h('td', null, p.title ? p.title + ' — ' : '', h('span', { class: 'muted' }, p.url)), h('td', null, String(p.status || p.error || '–')), h('td', null, Math.round(p.bytes / 1024) + ' KB'), h('td', null, p.ms + ' ms')); })))),
+      h('div', { class: 'card notes' }, h('h3', null, 'How to read this'), r.notes.map(function (n) { return h('p', { class: 'muted' }, n); }),
+        h('p', { class: 'muted' }, 'No API keys were used. Google reviews, competitor data and private analytics are not part of this audit; the Audits page covers those once its keys are set.')));
+  }
+
+  function download(r) {
+    var a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' })), download: 'site-audit-' + r.host + '.json' });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  var out = h('div', { id: 'out' });
+  var status = h('div', { class: 'status', role: 'status', 'aria-live': 'polite' });
+  var input = h('input', { type: 'text', id: 'url', placeholder: 'Enter a business website, e.g. acmeplumbing.com', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Website address' });
+  var go = h('button', { class: 'btn primary', type: 'submit' }, 'Run free audit');
+  var history = h('div', { class: 'card noprint' });
+
+  function setStatus(text, kind, progress) {
+    status.className = 'status ' + (kind || '');
+    status.textContent = '';
+    if (!text) return;
+    status.appendChild(h('span', null, text));
+    if (typeof progress === 'number') { var bar = h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill' })); bar.firstChild.style.width = Math.round(progress * 100) + '%'; status.appendChild(bar); }
+  }
+
+  function poll(id) {
+    clearTimeout(timer);
+    call('GET', API + '/' + id).then(function (j) {
+      if (j.status === 'done') { go.disabled = false; setStatus(''); out.textContent = ''; out.appendChild(report(j.report, id)); location.hash = id; loadHistory(); return; }
+      if (j.status === 'error') { go.disabled = false; setStatus(j.error || 'The audit failed.', 'error'); loadHistory(); return; }
+      setStatus(j.stage || 'Working…', '', j.progress || 0);
+      timer = setTimeout(function () { poll(id); }, 1200);
+    }).catch(function (e) { go.disabled = false; setStatus(e.message, 'error'); });
+  }
+
+  function open(id) { out.textContent = ''; go.disabled = true; setStatus('Loading…'); poll(id); }
+
+  function loadHistory() {
+    call('GET', API).then(function (j) {
+      history.textContent = '';
+      history.appendChild(h('h3', null, 'Recent audits'));
+      if (!j.jobs.length) { history.appendChild(h('p', { class: 'muted' }, 'Audits you run appear here for 60 days.')); return; }
+      history.appendChild(h('ul', { class: 'hist' }, j.jobs.map(function (x) {
+        return h('li', null,
+          h('button', { class: 'link', onclick: function () { open(x.id); } }, x.host || x.url),
+          ' ', x.status === 'done' ? pill(x.overall, x.grade) : h('span', { class: 'chip ' + (x.status === 'error' ? 'high' : 'low') }, x.status),
+          h('span', { class: 'muted' }, ' ' + date(x.createdAt)), ' ',
+          x.status === 'done' || x.status === 'error' ? h('button', { class: 'link danger', onclick: function () { call('DELETE', API + '/' + x.id).then(loadHistory).catch(function () {}); }, 'aria-label': 'Delete audit of ' + (x.host || x.url) }, 'Delete') : null);
+      })));
+    }).catch(function () {});
+  }
+
+  var form = h('form', { class: 'card start noprint', onsubmit: function (e) {
+    e.preventDefault();
+    var v = input.value.trim();
+    if (!v) { setStatus('Enter a website address.', 'error'); return; }
+    out.textContent = ''; go.disabled = true; setStatus('Starting…');
+    call('POST', API, { url: v }).then(function (j) { poll(j.id); }).catch(function (err) { go.disabled = false; setStatus(err.message, 'error'); });
+  } },
+    h('h1', null, 'Free site audit'),
+    h('p', { class: 'muted' }, 'Enter any business website. Phantom Reach reads its public pages and checks search visibility, security, accessibility, broken links, email setup, conversion, content, video and brand. No API keys needed.'),
+    h('div', { class: 'row' }, input, go), status);
+
+  app.appendChild(form); app.appendChild(out); app.appendChild(history);
+  loadHistory();
+  if (/^#[a-f0-9]{32}$/.test(location.hash)) open(location.hash.slice(1));
+})();
