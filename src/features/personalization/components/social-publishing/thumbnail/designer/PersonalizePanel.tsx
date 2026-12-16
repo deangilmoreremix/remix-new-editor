@@ -9,6 +9,8 @@ import { ensureTemplateFonts, templateFontsLoaded } from './personalized/templat
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { PUBLIC_DOWNLOAD_ROUTE, downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
 import WebsitePictures, { type PictureSlot } from './WebsitePictures';
+import { businessScope, foreignSlots, sameBusiness, scopeLabel, SHARED_SLOTS } from './personalized/assetScope';
+import { runFreeTool } from './pictureTools';
 import { Hint, chip, inputStyle } from './designerUi';
 import { applyBranding, BRANDING_MODES, type BrandingMode, type SenderBrand } from './personalized/branding';
 import { CO_LOGO_POSITIONS, isHex, paletteFromImage, type BrandPalette, type CoLogoPos } from './personalized/brandKit';
@@ -21,7 +23,7 @@ import {
   CATEGORIES, SAMPLE_DATA, TEMPLATES, TIPS, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
-type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo' | 'senderLogoUrl';
+type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo' | 'senderLogoUrl' | 'backgroundPhoto';
 type Pic = { src: string; w: number; h: number; img: DrawableImage };
 const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
@@ -41,10 +43,11 @@ const FOUND_SLOTS: Array<{ key: string; label: string; role: AssetRole; suggestF
   { key: 'photo:service', label: 'Service photo', role: 'service' },
   { key: 'photo:storefront', label: 'Storefront photo', role: 'storefront' },
   { key: 'photo:team', label: 'Team photo', role: 'team' },
+  { key: 'backgroundPhoto', label: 'Background photo', role: 'background', suggestFor: ['reference'] },
 ];
 
 /** Which kind of found picture usually belongs in each slot, so the likely choice is highlighted. */
-const SLOT_SUGGEST: Record<PicKey, PictureSlot['suggestFor']> = { screenshotUrl: ['reference', 'other'], logoUrl: ['logo'], photo: ['product'], presenterUrl: [], contactPhotoUrl: [], senderLogoUrl: [] };
+const SLOT_SUGGEST: Record<PicKey, PictureSlot['suggestFor']> = { screenshotUrl: ['reference', 'other'], logoUrl: ['logo'], photo: ['product'], presenterUrl: [], contactPhotoUrl: [], senderLogoUrl: [], backgroundPhoto: ['reference'] };
 
 export interface PersonalizePanelProps {
   width: number;
@@ -76,7 +79,7 @@ function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: Th
 export default function PersonalizePanel({ width, height, measure, initialData, onApply, editStamp }: PersonalizePanelProps) {
   const [logoColorNote, setLogoColorNote] = useState<string | null>(null);
   const [brandNote, setBrandNote] = useState<string | null>(null);
-  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', secondaryColor: initialData?.secondaryColor ?? '', accentColor: initialData?.accentColor ?? '', landingUrl: '' });
+  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', headline: '', subtitle: '', location: initialData?.location ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', secondaryColor: initialData?.secondaryColor ?? '', accentColor: initialData?.accentColor ?? '', landingUrl: '' });
   const [qr, setQr] = useState('');
   const [mode, setMode] = useState<BrandingMode>('prospect');
   const [photoRole, setPhotoRole] = useState<PhotoRole>('photo');
@@ -98,7 +101,30 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     setError(null);
     try { setFontFamily(await loadBrandFont(file)); } catch (e) { setError(e instanceof Error ? e.message : 'That font could not be loaded.'); }
   };
-  const [pics, setPics] = useState<Partial<Record<PicKey, Pic>>>({});
+  const [allPics, setPics] = useState<Partial<Record<PicKey, Pic>>>({});
+  /** The business each picture was placed for (see personalized/assetScope.ts). The sender's own pictures are shared. */
+  const [owners, setOwners] = useState<Record<string, string>>({});
+  const scope = businessScope({ website: form.website, businessName: form.businessName });
+  const initialScope = businessScope({ website: initialData?.website, businessName: initialData?.businessName });
+  const foreign = useMemo(() => foreignSlots(owners, scope), [owners, scope]);
+  /** Only this business's pictures reach the design, the previews and every export. A picture placed for another business is held back. */
+  const pics = useMemo(() => Object.fromEntries(Object.entries(allPics).filter(([k]) => !foreign.includes(k))) as Partial<Record<PicKey, Pic>>, [allPics, foreign]);
+  // A picture that finishes loading after the business was changed belongs to the business now shown, not the one when it started.
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  // Wording and colours taken from a website belong to that business. Each is remembered with its owner, and dropped if the design is switched to another business. Anything the person edits by hand is theirs and stays.
+  const factOwner = useRef<Partial<Record<'headline' | 'subtitle' | 'offer' | 'location' | 'brandColor', string>>>({});
+  const FACT_NAMES = { headline: 'headline', subtitle: 'subtitle', offer: 'offer', location: 'city', brandColor: 'brand colour' } as const;
+  useEffect(() => {
+    const stale = (Object.entries(factOwner.current) as Array<[keyof typeof FACT_NAMES, string]>).filter(([, owner]) => !sameBusiness(owner, scope));
+    if (!stale.length) return;
+    const from = scopeLabel(stale[0][1]);
+    setForm((f) => { const next = { ...f }; for (const [k] of stale) next[k] = ''; return next; });
+    for (const [k] of stale) delete factOwner.current[k];
+    setNotice(`Cleared the ${stale.map(([k]) => FACT_NAMES[k]).join(', ')} that came from ${from}, so ${stale.length === 1 ? 'it is' : 'they are'} not used for ${scopeLabel(scope) || 'this business'}.`);
+  }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  const place = (key: PicKey, pic: Pic, forScope: string = scopeRef.current) => { setPics((p) => ({ ...p, [key]: pic })); setOwners((o) => ({ ...o, [key]: SHARED_SLOTS.has(key) ? '' : forScope })); };
+  const [cutBusy, setCutBusy] = useState<PicKey | null>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'All'>('All');
   const [error, setError] = useState<string | null>(null);
@@ -143,7 +169,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       try {
         const img = await loadImage(src as string);
         const sz = naturalSize(img);
-        if (live) setPics((p) => (p[key] ? p : { ...p, [key]: { src: src as string, w: sz.w, h: sz.h, img } }));
+        if (live) { setPics((p) => (p[key] ? p : { ...p, [key]: { src: src as string, w: sz.w, h: sz.h, img } })); setOwners((o) => (o[key] ? o : { ...o, [key]: SHARED_SLOTS.has(key) ? '' : initialScope })); }
         return null;
       } catch { return label; }
     })).then((failed) => {
@@ -160,7 +186,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     const hex = isHex(f.brandColor) ? f.brandColor : '';
     return applyBranding({
       ...base, firstName: f.firstName.trim(), fullName: f.firstName.trim(), businessName: f.businessName.trim(), website: f.website.trim(), domain,
-      industry: f.industry.trim(), offer: f.offer.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : '', brandFont: fontFamily,
+      industry: f.industry.trim(), offer: f.offer.trim(), location: f.location.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : '', brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
       photoUrls: pics.photo && photoRole !== 'product' && photoRole !== 'service' ? [pics.photo.src] : [], productUrls: pics.photo && photoRole === 'product' ? [pics.photo.src] : [], serviceUrls: pics.photo && photoRole === 'service' ? [pics.photo.src] : [], qrUrl: qr,
     }, m, sb);
@@ -194,7 +220,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       const img = await loadImage(src);
       const s = naturalSize(img);
       if (slotOps.current[key] !== mine) return;
-      setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
+      place(key, { src, w: s.w, h: s.h, img });
     } catch (e) { setError(e instanceof Error ? e.message : 'That picture could not be used.'); }
   };
 
@@ -203,24 +229,56 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
    * the browser can read is used as it is; one the site will not share with the browser comes through the app's own
    * download route (the same one the Personalization Modal uses, which refuses private addresses) as a copy.
    */
-  const useFoundPicture = async (url: string, key: PicKey) => {
-    const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? 'picture';
-    const mine = beginSlotOp(key);
-    let src = url;
-    let img: Awaited<ReturnType<typeof loadImage>>;
+  const bringIn = async (url: string, what: string): Promise<{ src: string; img: Awaited<ReturnType<typeof loadImage>> }> => {
     try {
-      img = await loadImage(url);
+      return { src: url, img: await loadImage(url) };
     } catch {
       const out = await downloadImagesForImport([url]);
       // A copy from the public (signed-out) route is for the session only: it must not end up inside a saved design.
       const copy = out.results.find((r) => r.ok !== false && r.dataUrl && r.route !== PUBLIC_DOWNLOAD_ROUTE)?.dataUrl;
-      if (!copy) throw new Error(`That picture could not be brought in as the ${label} (the site may not share it, or no copy could be made that is safe to save). Upload it instead.`);
-      src = copy;
-      img = await loadImage(copy);
+      if (!copy) throw new Error(`That picture could not be brought in as the ${what} (the site may not share it, or no copy could be made that is safe to save). Upload it instead.`);
+      return { src: copy, img: await loadImage(copy) };
     }
+  };
+  const useFoundPicture = async (url: string, key: PicKey) => {
+    const label = PIC_FIELDS.find((f) => f.key === key)?.label.toLowerCase() ?? (key === 'backgroundPhoto' ? 'background photo' : 'picture');
+    const mine = beginSlotOp(key);
+    const { src, img } = await bringIn(url, label);
     if (slotOps.current[key] !== mine) throw new Error(`A newer picture was chosen for the ${label}, so this one was not used.`);
     const s = naturalSize(img);
-    setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
+    place(key, { src, w: s.w, h: s.h, img });
+  };
+  /** A picture already cropped here (a data URL, so it is safe to export). */
+  const useCroppedPicture = async (dataUrl: string, key: PicKey) => {
+    const mine = beginSlotOp(key);
+    const img = await loadImage(dataUrl);
+    if (slotOps.current[key] !== mine) throw new Error('A newer picture was chosen for this spot, so the cropped one was not used.');
+    const s = naturalSize(img);
+    place(key, { src: dataUrl, w: s.w, h: s.h, img });
+  };
+  /** Removes the background around a person, on this device. Free: no credits. */
+  const cutOut = async (key: PicKey) => {
+    const pic = allPics[key];
+    if (!pic || cutBusy) return;
+    setCutBusy(key); setError(null);
+    const mine = beginSlotOp(key);
+    try {
+      const src = await runFreeTool('cutout_person', pic.img);
+      const img = await loadImage(src);
+      if (slotOps.current[key] !== mine) return;
+      const s = naturalSize(img);
+      setPics((p) => ({ ...p, [key]: { src, w: s.w, h: s.h, img } }));
+      setNotice('Background removed. It runs on your device and spends no credits.');
+    } catch (e) { setError(e instanceof Error ? `The background could not be removed: ${e.message}` : 'The background could not be removed.'); }
+    finally { setCutBusy(null); }
+  };
+  /** A fact the deep read found goes into the design's own text. Nothing is applied until a layout is applied. */
+  const useFact = (kind: 'headline' | 'offer' | 'location' | 'testimonial' | 'color', value: string, attribution?: string) => {
+    const own = scopeRef.current;
+    if (kind === 'color') { factOwner.current.brandColor = own; setForm((f) => ({ ...f, brandColor: value })); return; }
+    if (kind === 'testimonial') { factOwner.current.headline = own; factOwner.current.subtitle = own; setForm((f) => ({ ...f, headline: `“${value.replace(/^[“"]|[”"]$/g, '')}”`, subtitle: attribution ? `— ${attribution}` : '' })); return; }
+    factOwner.current[kind] = own;
+    setForm((f) => ({ ...f, [kind]: value }));
   };
 
   /** Text is fitted with the template's own fonts, so wait for them if they are still loading. */
@@ -242,8 +300,11 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     setRecent(noteRecent(tpl.id));
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name under Contact details to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const used: ThumbData = { ...(opts.data ?? data), isSample: false };
-    const c = compileThumbnail(tpl, used, { width, height, measure, assetSizes: sizes });
-    onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: used, sizes, ...(opts.keepLocked ? { keepLocked: true } : {}) });
+    const c = compileThumbnail(tpl, used, { width, height, measure, assetSizes: sizes, ...(form.headline.trim() ? { headline: form.headline, subtitle: form.subtitle } : {}) });
+    const branded = applyBrandFont(c.project, fontFamily);
+    // A brand photo chosen as the background replaces the layout's own backdrop, dimmed a little so the lettering stays readable.
+    const project = pics.backgroundPhoto ? { ...branded, background: { ...branded.background, mode: 'image' as const, imageSrc: pics.backgroundPhoto.src, brightness: 70 } } : branded;
+    onApply(project, { template: tpl, missing: c.missing, data: used, sizes, ...(opts.keepLocked ? { keepLocked: true } : {}) });
     setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (add it under Contact details and apply again).` : ''}`);
   };
 
@@ -258,7 +319,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     setPaletteNote((n) => ({ ...n, [side]: made.length ? `The logo has fewer colours, so the ${made.join(' and ')} colour ${made.length > 1 ? 'were' : 'was'} made from the main one. Change ${made.length > 1 ? 'them' : 'it'} if you like.` : null }));
     return { primary: found.primary, secondary: found.secondary, accent: found.accent };
   };
-  const setThem = (c: Partial<BrandPalette>) => setForm((f) => ({ ...f, brandColor: c.primary ?? '', secondaryColor: c.secondary ?? '', accentColor: c.accent ?? '' }));
+  const setThem = (c: Partial<BrandPalette>) => { delete factOwner.current.brandColor; setForm((f) => ({ ...f, brandColor: c.primary ?? '', secondaryColor: c.secondary ?? '', accentColor: c.accent ?? '' })); };
   const setMe = (c: Partial<BrandPalette>) => { setSenderColor(c.primary ?? ''); setSenderSecond(c.secondary ?? ''); setSenderAccent(c.accent ?? ''); };
 
   /**
@@ -311,7 +372,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const field = (label: string, key: keyof typeof form, ph: string, tip?: TipKey) => (
     <div className="relative">
       <label className="block text-[10px] text-white/50">{label}
-        <input value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} placeholder={ph} maxLength={120} className="mt-0.5 w-full rounded-lg px-2 py-1.5 text-[11px]" style={inputStyle} />
+        <input value={form[key]} onChange={(e) => { delete factOwner.current[key as keyof typeof factOwner.current]; setForm((f) => ({ ...f, [key]: e.target.value })); }} placeholder={ph} maxLength={120} className="mt-0.5 w-full rounded-lg px-2 py-1.5 text-[11px]" style={inputStyle} />
       </label>
       {tip && <span className="absolute right-0 top-0"><Hint tip={TIPS[tip]} /></span>}
     </div>
@@ -381,6 +442,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         {field('Website', 'website', 'nairdental.com', 'website')}
         {field('Industry', 'industry', 'e.g. dental, restaurant', 'industry')}
         {field('Offer', 'offer', 'e.g. Free first consult', 'offer')}
+        {field('Headline (optional)', 'headline', 'Leave empty for the layout\u2019s own wording')}
+        {field('City or area', 'location', 'e.g. Austin, TX')}
         {field('Call to action', 'cta', 'e.g. Watch your video', 'cta')}
         {field('Landing page link (makes a QR code)', 'landingUrl', 'https://…', 'landingUrl')}
         <div className="col-span-full">
@@ -430,7 +493,30 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         <button type="button" data-testid="apply-branding" onClick={() => { void applyBusinessBranding().catch(() => setBrandNote('The logo could not be read, so the colour was not changed.')); }} className="rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(true)}>Apply business branding</button>
         {brandNote && <p role="status" data-testid="branding-note" className="text-[10px] text-emerald-300">{brandNote}</p>}
       </div>
-      <WebsitePictures website={form.website} slots={FOUND_SLOTS.map((f) => ({ key: f.key, label: f.label, role: f.role, filled: !!pics[f.key.split(':')[0] as PicKey], suggestFor: f.suggestFor }))} onUse={(url, key) => { const [pk, role] = key.split(':'); setPhotoRole((role as PhotoRole) || 'photo'); return useFoundPicture(url, pk as PicKey); }} />
+      {foreign.length > 0 && (
+        <div role="alert" className="space-y-1 rounded-lg p-2 text-[11px] text-amber-100" style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)' }} data-testid="foreign-assets">
+          <p>These pictures were added for another business, so they are left off this design: {foreign.map((k) => FOUND_SLOTS.find((f) => f.key.split(':')[0] === k)?.label.toLowerCase() ?? k).filter((v, i, a) => a.indexOf(v) === i).join(', ')} (from {[...new Set(foreign.map((k) => scopeLabel(owners[k])))].join(', ')}). This design is for {scopeLabel(scope)}.</p>
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" data-testid="foreign-remove" onClick={() => { setPics((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !foreign.includes(k))) as typeof p); setOwners((o) => Object.fromEntries(Object.entries(o).filter(([k]) => !foreign.includes(k)))); }} className="rounded-lg px-2 py-1 text-[11px] font-medium" style={chip(true)}>Remove them</button>
+            <button type="button" data-testid="foreign-keep" onClick={() => setOwners((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, foreign.includes(k) ? scope : v])))} className="rounded-lg px-2 py-1 text-[11px] text-white/80 hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>They are for this business</button>
+          </div>
+        </div>
+      )}
+      <WebsitePictures website={form.website} scope={scope} slots={FOUND_SLOTS.map((f) => ({ key: f.key, label: f.label, role: f.role, filled: !!pics[f.key.split(':')[0] as PicKey], suggestFor: f.suggestFor }))}
+        onUse={(url, key) => { const [pk, role] = key.split(':'); setPhotoRole((role as PhotoRole) || 'photo'); return useFoundPicture(url, pk as PicKey); }}
+        prepare={async (url) => { const { img } = await bringIn(url, 'picture'); const sz = naturalSize(img); return { image: img, w: sz.w, h: sz.h }; }}
+        onUseCropped={(dataUrl, key) => { const [pk, role] = key.split(':'); setPhotoRole((role as PhotoRole) || 'photo'); return useCroppedPicture(dataUrl, pk as PicKey); }}
+        onFact={useFact} />
+      {(['presenterUrl', 'contactPhotoUrl', 'photo'] as PicKey[]).some((k) => allPics[k]) && (
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="cutouts">
+          {(['presenterUrl', 'contactPhotoUrl', 'photo'] as PicKey[]).filter((k) => allPics[k]).map((k) => (
+            <button key={k} type="button" disabled={!!cutBusy} data-testid={`cutout-${k}`} onClick={() => void cutOut(k)} className="rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10 disabled:opacity-50" style={{ border: '1px solid rgba(255,255,255,0.12)' }}>
+              {cutBusy === k ? 'Removing background…' : `Remove background: ${PIC_FIELDS.find((f) => f.key === k)?.label.toLowerCase()}`}
+            </button>
+          ))}
+          <Hint tip={TIPS.cutout} />
+        </div>
+      )}
       <div className="flex flex-wrap gap-1.5">
         <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${fontFamily ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
           <Upload size={11} />{fontFamily ? 'Brand font ✓' : 'Brand font'}

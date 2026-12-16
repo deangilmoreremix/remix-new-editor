@@ -264,3 +264,18 @@ In **Personalize**, the branding block lets one design wear the prospect's look,
 - **Bulk.** Choose the mode once and every contact follows it. In *Both* mode a contact with a logo gets the colours of their own logo, never yours.
 
 Limits: presets are stored in this browser only; the prospect's logo position is set by the template; tested in Chromium only.
+
+## Finding pictures and facts from a website
+
+Open **Find pictures** in the Personalize panel and type the business's website.
+
+- **Quick** uses the picture search the designer already had. **Deep** reads many more pages through the research service and also finds the headline, offer, city and brand colours. Deep needs a sign-in, takes a few minutes and uses research-worker time; Quick does not.
+- Each picture shows what the scan called it (for example "Product picture"), the page it was found on, how well it matched and its description. **Open the page** goes to that page.
+- **Suggested for this design** names the best picture for each empty spot. One click places it and approves it.
+- **Not this one: hide it** takes a picture out of the list. **Hidden pictures** brings it back. Approvals and hidden pictures are kept per business, so Smile Co never sees what you approved for Nair Dental.
+- **Crop** lets you drag the part of the picture to keep, or use the arrow keys, before it is placed. **Upload a picture to choose from** adds your own.
+- **Remove background** (under the picture slots) cuts a person out on your device. It uses no credits.
+- **What the website says** offers the headline, offer, city and brand colours, each with its page. An offer is read from the site, so check it is still current. A public review is only offered whole, and only after you confirm you may use it.
+- If you change the website to another business, pictures, headline, offer, city and colour taken from the old business are held back or cleared, and a note says so. Anything you typed yourself stays.
+
+Not checked: Deep against the live research worker (needs a signed-in session), and Firefox or Safari.

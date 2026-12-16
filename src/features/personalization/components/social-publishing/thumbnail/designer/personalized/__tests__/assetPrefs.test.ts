@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { MAX_REMEMBERED, REJECTED_KEY, ROLES_KEY, getRejected, getRoles, rejectAndForget, rejectAsset, restoreAsset, setRole } from '../assetPrefs'
+import { MAX_REMEMBERED, MAX_SCOPES, REJECTED_KEY, ROLES_KEY, getRejected, getRoles, prefsFor, rejectAndForget, rejectAsset, restoreAsset, setRole } from '../assetPrefs'
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) }, m } }
 let s: ReturnType<typeof mem>
@@ -33,5 +33,31 @@ describe('asset preferences', () => {
     expect(getRejected(s)).toEqual([]); expect(getRoles(s)).toEqual({ 'https://a/2.png': 'logo' })
     const blocked = { getItem: () => { throw new Error('x') }, setItem: () => { throw new Error('x') } }
     expect(getRejected(blocked)).toEqual([]); expect(() => rejectAsset('u', blocked)).not.toThrow()
+  })
+})
+
+describe('choices kept for each business', () => {
+  it('keeps one business\'s approvals and hidden pictures out of another\'s', () => {
+    const a = prefsFor('site:nairdental.com', s); const b = prefsFor('site:smileco.com', s)
+    a.approve('https://x/1.png', 'logo'); a.reject('https://x/2.png')
+    expect(a.getRoles()).toEqual({ 'https://x/1.png': 'logo' }); expect(a.getRejected()).toEqual(['https://x/2.png'])
+    expect(b.getRoles()).toEqual({}); expect(b.getRejected()).toEqual([])
+    expect(getRoles(s)).toEqual({}); expect(getRejected(s)).toEqual([])
+  })
+  it('approving restores a hidden picture, hiding forgets the role, and approval can be taken back', () => {
+    const p = prefsFor('site:a.com', s)
+    p.reject('u'); p.approve('u', 'product'); expect(p.getRejected()).toEqual([])
+    p.reject('u'); expect(p.getRoles()).toEqual({})
+    p.approve('v', 'team'); p.unapprove('v'); expect(p.getRoles()).toEqual({}); expect(p.getRejected()).toEqual(['u'])
+  })
+  it('keeps the newest businesses and clears the oldest when full', () => {
+    for (let i = 0; i < MAX_SCOPES + 3; i++) prefsFor(`site:b${i}.com`, s).approve('u', 'logo')
+    expect(prefsFor('site:b0.com', s).getRoles()).toEqual({})
+    expect(prefsFor(`site:b${MAX_SCOPES + 2}.com`, s).getRoles()).toEqual({ u: 'logo' })
+  })
+  it('never throws on blocked storage and the unscoped list is still the older shared one', () => {
+    const blocked = { getItem: () => { throw new Error('x') }, setItem: () => { throw new Error('x') } }
+    const p = prefsFor('site:a.com', blocked); expect(() => p.reject('u')).not.toThrow(); expect(p.getRejected()).toEqual([])
+    prefsFor('', s).reject('shared'); expect(getRejected(s)).toEqual(['shared'])
   })
 })
