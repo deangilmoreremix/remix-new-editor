@@ -23,16 +23,22 @@ export function useFollowupChooser(fallbackAspect?: () => string | undefined) {
   const fallbackRef = useRef(fallbackAspect); fallbackRef.current = fallbackAspect;
   const latestRef = useRef(0); // the newest request: an older one still looking up its source must not open (or create) anything once a newer one exists
   // Unmounting also bumps it, so a lookup still in flight cannot register a chooser on a host that is gone.
-  useEffect(() => () => { latestRef.current += 1; pendingRef.current?.reject(cancelledError()); pendingRef.current = null; }, []);
+  const lookupsRef = useRef(new Map<number, (e: unknown) => void>()); // requests still reading their source: cancelled at once, not when (if ever) the lookup answers
+  const cancelLookups = (below = Infinity) => { for (const [id, cancel] of lookupsRef.current) if (id < below) { lookupsRef.current.delete(id); cancel(cancelledError()); } };
+  useEffect(() => () => { latestRef.current += 1; cancelLookups(); pendingRef.current?.reject(cancelledError()); pendingRef.current = null; }, []);
 
   const openFollowup = useCallback(async (args: FollowupArgs): Promise<{ id: string }> => {
     const request = ++latestRef.current;
+    cancelLookups(request); // a newer click supersedes older lookups straight away
     const interestMap = args.original?.settings?.interestMap;
     // A video that cannot be turned into a CineGen follow-up fails straight away, as before, instead of after the owner has picked clips.
     const supported = !!cinegenSource(args.original as Parameters<typeof cinegenSource>[0]) || (args.original as { settings?: { source?: string } })?.settings?.source === 'external';
     if (!supported) return openCinegenFollowup(args);
     // Rank for the shape of the timeline the follow-up is copied from, the same one the automatic pick uses.
-    const own = await sourceOrientation(args.original as Parameters<typeof sourceOrientation>[0]).catch(() => undefined);
+    const own = await new Promise<Orientation | undefined>((resolve, reject) => {
+      lookupsRef.current.set(request, reject);
+      sourceOrientation(args.original as Parameters<typeof sourceOrientation>[0]).catch(() => undefined).then(resolve);
+    }).finally(() => { lookupsRef.current.delete(request); });
     if (request !== latestRef.current) throw cancelledError(); // superseded by a newer click, or the host unmounted, while the source was loading
     const fallback = fallbackRef.current?.();
     const orientation = own ?? (fallback ? aspectOrientation(fallback) : undefined);
