@@ -75,7 +75,8 @@ import {
   sceneLengths,
 } from '../preview/presets'
 import { TextBackgroundBox } from '../preview/TextBackgroundBox'
-import { applyTextCase, patchTypography } from '../preview/textTypography'
+import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, patchTypography, textGroupOpacity } from '../preview/textTypography'
+import { TextOpacityGroup } from '../preview/TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, textAlignFor } from '../preview/textStyle'
 import { isRtlText } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
@@ -969,9 +970,11 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           pointerEvents: 'none',
                         }}
                       >
-                        {box.lines && box.lines.length > 0
-                          ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
-                          : text}
+                        <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
+                          {box.lines && box.lines.length > 0
+                            ? box.lines.map((line, li) => <div key={li} style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                            : text}
+                        </TextOpacityGroup>
                       </span>
                     </div>
                   ) : (
@@ -979,8 +982,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     {textMetrics && layer.typography?.background && !repeatsName ? (
                       <TextBackgroundBox background={layer.typography.background} metrics={textMetrics} align={stageAlign} factor={factor} origin={{ leftPx: textMetrics.leftPx, topPx: textMetrics.topPx }} />
                     ) : null}
-                    <div
-                      style={{
+                    {(() => {
+                      const stageStyle: React.CSSProperties = {
                         ...layerTextStyle(isTextStyleKind(layer.kind) ? layer.kind : 'headline', {
                           typography: repeatsName ? undefined : layer.typography,
                           ink: textMetrics ? { offsetLeftPx: (textMetrics.inkLeftPx ?? textMetrics.leftPx) - textMetrics.leftPx, widthPx: textMetrics.inkWidthPx ?? textMetrics.widthPx, heightPx: textMetrics.heightPx, scale: factor } : undefined,
@@ -993,18 +996,25 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                         }),
                         pointerEvents: 'none',
                         ...(repeatsName ? { opacity: 0.45, fontStyle: 'italic', fontSize: Math.max(10, box.fontSize * 0.55) } : {}),
-                      }}
-                      data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}
-                    >
-                      {/* The measured layout's own rows, exactly what the render draws, so the stage never wraps differently from the video. */}
-                      {box.lines && !repeatsName && stageAlign !== 'justify'
-                        ? box.lines.map((line, i) => (
-                            <div key={i} style={{ whiteSpace: 'nowrap' }}>
-                              {line || '\u00A0'}
+                      }
+                      const rows = (decorative: boolean) =>
+                        box.lines && !repeatsName && stageAlign !== 'justify'
+                          ? box.lines.map((line, i) => <div key={i} style={{ whiteSpace: 'nowrap' }}>{line || '\u00A0'}</div>)
+                          : decorative ? text : text
+                      return (
+                        <TextOpacityGroup opacity={repeatsName ? undefined : textGroupOpacity(layer.typography)}>
+                          {!repeatsName && layer.typography && needsOutlineUnderlay(layer.typography) ? (
+                            <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
+                              <div style={{ ...stageStyle, ...(outlineUnderlayCss(layer.typography, box.fontSize) as React.CSSProperties) }}>{rows(true)}</div>
                             </div>
-                          ))
-                        : text}
-                    </div>
+                          ) : null}
+                          <div style={stageStyle} data-testid={repeatsName ? 'overlay-repeat-placeholder' : undefined}>
+                            {/* The measured layout's own rows, exactly what the render draws, so the stage never wraps differently from the video. */}
+                            {rows(false)}
+                          </div>
+                        </TextOpacityGroup>
+                      )
+                    })()}
                     </>
                   )}
                 </>

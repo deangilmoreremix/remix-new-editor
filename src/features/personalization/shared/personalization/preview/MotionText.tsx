@@ -20,9 +20,11 @@ export interface MotionTextProps {
   motion: LayerMotion | undefined
   animation: string
   fontSizePx: number
+  /** Drawn only as a decoration (the outline underlay): no test ids, so measurements and tests see the text once. */
+  decorative?: boolean
 }
 
-export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx }: MotionTextProps): React.JSX.Element {
+export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, animation, fontSizePx, decorative }: MotionTextProps): React.JSX.Element {
   const plan = staggerPlan(lines, mode)
   const renderLine = (units: (typeof plan.lines)[number]['units']) =>
     units.map((u, i) => {
@@ -32,7 +34,7 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
       return (
         <span
           key={i}
-          data-testid="motion-unit"
+          data-testid={decorative ? undefined : 'motion-unit'}
           style={{ display: 'inline-block', whiteSpace: 'pre', opacity: m.opacity, transform, filter: m.blurPx > 0.05 ? `blur(${m.blurPx}px)` : undefined }}
         >
           {u.text}
@@ -43,7 +45,7 @@ export function MotionText({ lines, rows, mode, frame, startFrame, fps, motion, 
     return (
       <>
         {plan.lines.map((l, li) => (
-          <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>
+          <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
             {l.units.length ? renderLine(l.units) : ' '}
           </div>
         ))}

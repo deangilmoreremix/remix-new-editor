@@ -17,12 +17,13 @@ import * as PR from '../../../src/features/personalization/shared/personalizatio
 import { recommendPlacement, buildPlacementInput } from '../../../src/features/personalization/shared/personalization/preview/placement'
 import { ALL_CAPTION_PRESETS, DEFAULT_CAPTION_STYLE, captionPreset } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { layerBlockers } from '../../../src/features/personalization/shared/personalization/captions/captionBlockers'
-import { plainCaptionBand } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
+import { plainCaptionBand, clearCaptions } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
 import { addLibraryAnimationsToVideo } from '../../../src/features/personalization/shared/personalization/preview/libraryAnimations'
 import { exportPersonalizedVideo, exportScaleForResolution } from '../../../src/features/personalization/shared/personalization/webExport'
+import { cleanStudioCaptions } from '../../../src/features/personalization/shared/personalization/captions/studioCaptions'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number; capStudio?: { text: string; style?: Record<string, unknown>; pages?: number; pinned?: boolean } }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
@@ -40,6 +41,14 @@ function build(c: Case): PreviewInputProps {
     const base = c.capPreset ? captionPreset(c.capPreset, { primary: '#29d3f2', accent: '#facc15', text: '#ffffff' }) : undefined
     const style = { ...DEFAULT_CAPTION_STYLE, position: 'bottom' as const, ...(base ?? {}), ...(c.capStyle ?? {}), ...(c.capOffset ? { offsetY: c.capOffset } : {}), ...(c.capPositionY !== undefined ? { positionY: c.capPositionY } : {}) }
     settings = { ...settings, captions: { enabled: true, style, cues: c.capCues, ...(c.language ? { language: c.language } : {}) } as never }
+  }
+  if (c.capStudio) {
+    const words = c.capStudio.text.split(' ')
+    const pages = Math.max(1, c.capStudio.pages ?? 1), per = Math.ceil(words.length / pages)
+    const ps = Array.from({ length: pages }, (_, p) => ({ startMs: p * 3000, durationMs: 3000, tokens: words.slice(p * per, (p + 1) * per).map((t, i) => ({ text: (i ? ' ' : '') + t, fromMs: p * 3000 + i * 400, toMs: p * 3000 + i * 400 + 400 })) }))
+    const studio = cleanStudioCaptions({ pages: ps, style: { fontSize: 7, position: 'bottom', ...(c.capStudio.style ?? {}) } })
+    settings = { ...settings, captions: { enabled: true, style: { ...DEFAULT_CAPTION_STYLE }, cues: [], studio } as never }
+    if (c.capStudio.pinned) settings = { ...settings, captions: { ...settings.captions!, style: { ...settings.captions!.style, keepClear: false } } as never }
   }
   if (c.patch) settings = { ...settings, ...c.patch } as typeof settings
   if (c.reflow) {
@@ -74,6 +83,7 @@ w.__capture = async (c: Case) => {
   return { ok: true, width: r.width, height: r.height, png: btoa(bin) }
 }
 w.__blockers = (c: Case) => { const p = build(c); const cs = p.settings.captions!; return layerBlockers(p.settings.layers, p.brand, p.settings.width, p.settings.height, [{ startFrame: 0, endFrame: 150 }]).map((r) => ({ ...r, kinds: p.settings.layers.length })) }
+w.__studioClear = (c: Case) => { const p = build(c); const out = clearCaptions(p.settings.captions, p.brand, { width: p.settings.width, height: p.settings.height, fps: p.settings.fps, layers: p.settings.layers }); return { in: p.settings.captions?.studio?.style, out: out?.studio?.style } }
 w.__capband = (c: Case) => { const p = build(c); const cs = p.settings.captions!; const b = plainCaptionBand(cs, p.settings.width, p.settings.height); return b }
 // Real-browser (measured) geometry of every drawn layer, before and after the placement engine runs: overlap pairs between layers.
 w.__overlaps = (c: Case & { aspects?: Record<string, number> }) => {

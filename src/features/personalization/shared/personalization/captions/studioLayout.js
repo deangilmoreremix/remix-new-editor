@@ -54,27 +54,58 @@ export function layoutWords(tokens, measure, maxWidth, uppercase) {
   return { lines, space };
 }
 
+/** The smallest font a line limit may shrink the captions to (percent of the frame height), the same floor as the plain captions. */
+export const MIN_FONT_PCT = 3;
+/** A fit exactly on the edge wraps one more line in the browser on a 1% difference between canvas and DOM text width, so a limited page fits in 96%. */
+const FIT_SAFETY = 0.96;
+
+/**
+ * The font size and wrapped lines of a page. Without a line limit: the size asked for. With `maxLines`: the largest size, not below
+ * MIN_FONT_PCT, whose lines number at most that many. Text width is linear in the font size, so `measure` (taken at the requested size)
+ * is scaled instead of measuring again.
+ */
+export function fitToMaxLines(tokens, measure, maxWidth, uppercase, requestedPx, H, maxLines) {
+  const limit = Number.isFinite(maxLines) && maxLines >= 1 ? Math.round(maxLines) : 0;
+  const natural = layoutWords(tokens, measure, maxWidth, uppercase);
+  if (!limit || natural.lines.length <= limit) return { fontPx: requestedPx, layout: natural };
+  const floor = Math.min(requestedPx, (MIN_FONT_PCT / 100) * H);
+  const at = (px) => layoutWords(tokens, (t) => measure(t) * (px / requestedPx), maxWidth * FIT_SAFETY, uppercase);
+  let lo = floor, hi = requestedPx, best = null;
+  if (at(floor).lines.length > limit) return { fontPx: floor, layout: at(floor) };
+  for (let i = 0; i < 14; i += 1) {
+    const mid = (lo + hi) / 2;
+    const l = at(mid);
+    if (l.lines.length <= limit) { best = { fontPx: mid, layout: l }; lo = mid; } else hi = mid;
+  }
+  const px = Math.floor((best ? best.fontPx : floor) * 100) / 100;
+  return { fontPx: px, layout: at(px) };
+}
+
 /**
  * Lay out one frame.
  * @param {object} o
  * @param {{ tokens: { text: string, fromMs: number, toMs: number }[] }} o.page  the page to show (see activePageAt)
  * @param {object} o.style  caption style: fontSize (% of height), position | positionY, color, highlightColor, strokeColor, backgroundColor,
- *   uppercase, stroke, background, highlightActive, animation ('highlight' | 'scale' | 'pop' | 'bounce' | 'glow' | 'box' | 'karaoke')
+ *   uppercase, stroke, background, highlightActive, animation ('highlight' | 'scale' | 'pop' | 'bounce' | 'glow' | 'box' | 'karaoke'),
+ *   maxLines (optional, 1-6: the font shrinks, not below MIN_FONT_PCT of the height, until the page wraps into that many lines)
  * @param {number} o.ms  time since the start of the video
  * @param {number} o.width @param {number} o.height  frame size in px
  * @param {(text: string) => number} o.measure  text width in px at the caption font size (`fontPx` of the returned frame)
- * @returns {null | { fontPx: number, lineH: number, anim: string, lineBoxes: object[], words: object[] }}
+ * @returns {null | { fontPx: number, requestedPx: number, lineH: number, anim: string, lineBoxes: object[], words: object[] }} fontPx is the size
+ *   the words are drawn at (smaller than requestedPx when maxLines made the page shrink); `measure` is at requestedPx and is scaled linearly.
  */
 export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, measure }) {
   if (!page?.tokens?.length) return null;
-  const fontPx = (Math.max(1, Number(style.fontSize) || 6) / 100) * H;
+  const requestedPx = (Math.max(1, Number(style.fontSize) || 6) / 100) * H;
   const anim = style.animation || 'highlight';
   const boxed = anim === 'box';
   const lineBgColor = style.background && !boxed ? (style.backgroundColor || 'rgba(0,0,0,0.6)') : null;
   const base = style.color || '#FFFFFF';
   const hi = style.highlightColor || '#FFE14D';
+  const fit = fitToMaxLines(page.tokens, measure, W * 0.88, !!style.uppercase, requestedPx, H, style.maxLines);
+  const fontPx = fit.fontPx;
   const lineH = fontPx * 1.25;
-  const { lines, space } = layoutWords(page.tokens, measure, W * 0.88, !!style.uppercase);
+  const { lines, space } = fit.layout;
   if (!lines.length) return null;
 
   const blockH = lines.length * lineH;
@@ -124,5 +155,5 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
       });
     });
   });
-  return { fontPx, lineH, anim, lineBoxes, words };
+  return { fontPx, requestedPx, lineH, anim, lineBoxes, words };
 }

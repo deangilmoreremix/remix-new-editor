@@ -143,13 +143,15 @@ describe('CaptionsPanel: subtitle files and line limit', () => {
     expect((await screen.findByTestId('captions-notice')).textContent).toContain('No subtitle lines')
     expect(updatePreviewComposition).not.toHaveBeenCalled()
   })
-  it('sets and clears the longest line for plain captions, and hides it for Studio captions', () => {
+  it('sets and clears the longest line for plain and Studio captions', () => {
     open(input(), { enabled: true, cues: [{ id: 'c', start: 0, end: 2, text: 'Hello' }], style: {} as never } as CaptionSettings)
     fireEvent.change(screen.getByTestId('captions-max-lines'), { target: { value: '2' } })
     expect((updatePreviewComposition.mock.calls.at(-1)![0] as { captions: CaptionSettings }).captions.style.maxLines).toBe(2)
     cleanup(); vi.clearAllMocks()
     open(input(), withStudio())
-    expect(screen.queryByTestId('captions-max-lines')).toBeNull()
+    fireEvent.change(screen.getByTestId('captions-max-lines'), { target: { value: '3' } })
+    const studio = (updatePreviewComposition.mock.calls.at(-1)![0] as { captions: CaptionSettings }).captions.studio!
+    expect(studio.style.maxLines).toBe(3)
   })
 })
 

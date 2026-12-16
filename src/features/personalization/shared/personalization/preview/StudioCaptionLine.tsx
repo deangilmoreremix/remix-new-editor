@@ -45,8 +45,9 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
   if (!measure) return null
   const frame = layoutCaptionFrame({ page, style: st, ms, width, height, measure })
   if (!frame) return null
+  // frame.fontPx is the size the words are laid out at: smaller than `fontPx` when the style limits the lines (maxLines).
   const text: React.CSSProperties = {
-    position: 'absolute', left: 0, top: 0, whiteSpace: 'nowrap', fontFamily: stack, fontSize: fontPx, fontWeight: weight, fontStyle: italic ? 'italic' : 'normal', lineHeight: `${frame.lineH}px`, height: frame.lineH,
+    position: 'absolute', left: 0, top: 0, whiteSpace: 'nowrap', fontFamily: stack, fontSize: frame.fontPx, fontWeight: weight, fontStyle: italic ? 'italic' : 'normal', lineHeight: `${frame.lineH}px`, height: frame.lineH,
   }
   return (
     <AbsoluteFill style={{ zIndex, pointerEvents: 'none' }}>

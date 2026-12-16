@@ -4,7 +4,7 @@ import { createLayer, layerTextLayout, normalizePreviewSettings, createDefaultPr
 import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { layerTextStyle, ctaPillStyle, textAlignFor, TEXT_SHADOW } from '../textStyle'
 import {
-  applyTextCase, backgroundPaddingPx, isNeutralTypography, normalizeTypography, patchTypography, textBackgroundShape, typographyCss, titleCase,
+  applyTextCase, backgroundPaddingPx, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity, isNeutralTypography, normalizeTypography, patchTypography, textBackgroundShape, typographyCss, titleCase,
   type LayerTypography,
 } from '../textTypography'
 import { alignToComposition, alignToEachOther, distribute, fitScaleFor, fitSelectedText, matchTextSizes, resetAlignment, type ArrangeContext } from '../../guided/editor/arrange'
@@ -178,7 +178,7 @@ describe('nine-point anchor', () => {
 })
 
 describe('drawing CSS', () => {
-  it('outline is a ring of round hard shadows (no stroke miters); a custom shadow replaces the default; opacity applies to the text only', () => {
+  it('outline is a ring of round hard shadows (no stroke miters); a custom shadow replaces the default; opacity is a group fade done by TextOpacityGroup, never a css opacity', () => {
     const css = typographyCss({ outline: { color: '#ff0000', width: 0.05 }, shadow: { color: '#00ff00', distance: 0.1, softness: 0.2 } }, 100, TEXT_SHADOW)
     expect(css.opacity).toBeUndefined()
     expect(css.WebkitTextStroke).toBeUndefined()
@@ -191,15 +191,18 @@ describe('drawing CSS', () => {
     expect(typographyCss({ letterSpacing: 0.1 }, 100, TEXT_SHADOW).textShadow).toBe(TEXT_SHADOW)
     expect(typographyCss({ shadow: { color: '#000000', distance: 0, softness: 0 } }, 100, TEXT_SHADOW).textShadow).toBe('none')
   })
-  it('translucent text carries its shadow as a filter and has no outline (the exporter cannot draw either as a text-shadow without over-brightening the text)', () => {
-    const css = typographyCss({ textOpacity: 0.5, outline: { color: '#ff0000', width: 0.05 }, shadow: { color: '#00ff00', distance: 0.1, softness: 0.2 } }, 100, TEXT_SHADOW)
-    expect(css.opacity).toBe(0.5)
-    expect(css.textShadow).toBe('none')
-    expect(css.WebkitTextStroke).toBeUndefined()
-    expect(css.filter).toBe('drop-shadow(7.07px 7.07px 20.00px #00ff00)')
-    expect(String(typographyCss({ textOpacity: 0.5 }, 100, TEXT_SHADOW).filter)).toContain('drop-shadow')
+  it('translucent text draws the same ring and shadow as opaque text (the group fade is done by TextOpacityGroup) and exposes its group opacity', () => {
+    const t = { textOpacity: 0.5, outline: { color: '#ff0000', width: 0.05 }, shadow: { color: '#00ff00', distance: 0.1, softness: 0.2 } }
+    const css = typographyCss(t, 100, TEXT_SHADOW)
+    expect(css.opacity).toBeUndefined()
+    expect(css.filter).toBeUndefined()
+    expect(String(css.textShadow).split(/, (?=-?\d)/)).toHaveLength(17)
+    expect(typographyCss({ outline: t.outline, shadow: t.shadow }, 100, TEXT_SHADOW).textShadow).toBe(css.textShadow)
+    expect(textGroupOpacity(t)).toBe(0.5)
+    expect(textGroupOpacity({ textOpacity: 1 })).toBeUndefined()
+    expect(textGroupOpacity(undefined)).toBeUndefined()
   })
-  it('gradient text carries its shadow as a filter (a text-shadow would paint over the gradient) and has no outline', () => {
+  it('gradient text carries its shadow as a filter (a text-shadow would paint over the gradient); its outline comes from the underlay copy', () => {
     const css = typographyCss({ gradient: { from: '#ff0000', to: '#0000ff', angle: 0 }, outline: { color: '#000000', width: 0.03 }, shadow: { color: '#000000', distance: 0.05, softness: 0.1 } }, 100, TEXT_SHADOW)
     expect(css.textShadow).toBe('none')
     expect(css.WebkitTextStroke).toBeUndefined()
@@ -302,5 +305,49 @@ describe('arrange actions', () => {
     expect((m.inkWidthPx ?? m.widthPx)).toBeLessThanOrEqual(W * 0.9 + 1)
     expect(fitSelectedText([{ ...small, locked: true }], ctx())).toEqual([])
     expect(fitScaleFor(createLayer('logo', { id: 'logo' }), ctx())).toBeNull()
+  })
+})
+
+describe('outline underlay for opaque gradient text', () => {
+  const g = { from: '#ff0000', to: '#0000ff', angle: 90 }
+  it('is needed for an outline on gradient text (opaque or not: the group fade covers the underlay)', () => {
+    expect(needsOutlineUnderlay({ gradient: g, outline: { color: '#000000', width: 0.05 } })).toBe(true)
+    expect(needsOutlineUnderlay({ gradient: g })).toBe(false)
+    expect(needsOutlineUnderlay({ outline: { color: '#000000', width: 0.05 } })).toBe(false)
+    expect(needsOutlineUnderlay({ gradient: g, outline: { color: '#000000', width: 0.05 }, textOpacity: 0.5 })).toBe(true)
+    expect(needsOutlineUnderlay(undefined)).toBe(false)
+  })
+  it('the ring copy is plain text in the outline color with a ring of hard shadows of the outline width', () => {
+    const css = outlineUnderlayCss({ gradient: g, outline: { color: '#00ff00', width: 0.05 } }, 100)
+    expect(css.backgroundImage).toBe('none')
+    expect(css.WebkitTextFillColor).toBe('#00ff00')
+    const shadows = String(css.textShadow).split('), ').length
+    expect(shadows === 1 ? String(css.textShadow).split(' 0px #00ff00').length - 1 : shadows).toBeGreaterThanOrEqual(16)
+    expect(String(css.textShadow)).toContain('5.00px 0.00px 0px #00ff00')
+  })
+  it('the main gradient copy still draws no text-shadow ring (its shadow stays a filter)', () => {
+    const css = typographyCss({ gradient: g, outline: { color: '#00ff00', width: 0.05 } }, 100, TEXT_SHADOW)
+    expect(css.textShadow).toBe('none')
+  })
+})
+
+describe('call-to-action pill typography', () => {
+  const pill = (typography?: LayerTypography) => ctaPillStyle({ fontSizePx: 60, background: '#22c55e', color: '#000000', typography })
+  it('gets the outline ring and custom shadow as a label text-shadow (the pill itself keeps its own box shadow)', () => {
+    const plain = pill()
+    expect(plain.textShadow).toBeUndefined()
+    const s = pill({ outline: { color: '#ff0000', width: 0.05 }, shadow: { color: '#0000ff', distance: 0.1, softness: 0.2 } })
+    expect(String(s.textShadow).split(/, (?=-?\d)/)).toHaveLength(17)
+    expect(String(s.textShadow)).toContain('#ff0000')
+    expect(s.boxShadow).toBe(plain.boxShadow)
+  })
+  it('an outline alone (no custom shadow, no role default shadow) is a valid ring without a stray "none"', () => {
+    const s = String(pill({ outline: { color: '#ff0000', width: 0.04 } }).textShadow)
+    expect(s).not.toContain('none')
+    expect(s.split(/, (?=-?\d)/)).toHaveLength(16)
+  })
+  it('letter spacing and line spacing still apply; typography without outline or shadow changes no shadow', () => {
+    expect(pill({ letterSpacing: 0.1 }).letterSpacing).not.toBe(pill().letterSpacing)
+    expect(pill({ letterSpacing: 0.1 }).textShadow).toBeUndefined()
   })
 })

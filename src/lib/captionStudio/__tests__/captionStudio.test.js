@@ -228,6 +228,19 @@ describe('layout core', () => {
     const page = activePageAt(modelPages(caps, { combineMs: 5000 }), ms);
     return layoutCaptionFrame({ page, style: { fontSize: 6, ...st }, ms, width: W, height: H, measure: meas });
   };
+  it('maxLines shrinks the text until the page fits in that many lines, and never goes under the floor', () => {
+    const f = (st) => frameAt(500, { fontSize: 20, ...st }, 150, 1000);
+    const free = f({});
+    const capped = f({ maxLines: 1 });
+    const lineCount = (fr) => new Set(fr.words.map((w) => w.y ?? w.top ?? 0)).size;
+    expect(free.requestedPx).toBe(200);
+    expect(capped.fontPx).toBeLessThan(capped.requestedPx);
+    expect(capped.fontPx).toBeGreaterThanOrEqual(30);
+    expect(lineCount(capped)).toBeLessThanOrEqual(1);
+    expect(f({ maxLines: 6 }).fontPx).toBeGreaterThanOrEqual(capped.fontPx);
+    const tiny = frameAt(500, { fontSize: 20, maxLines: 1 }, 20, 1000);
+    expect(tiny.fontPx).toBeGreaterThanOrEqual(30 - 1e-6);
+  });
   it('is pure data: no canvas or DOM needed', () => {
     const f = frameAt(500);
     expect(f.words.map((w) => w.text)).toEqual(['hello', 'brave', 'new', 'world']);
