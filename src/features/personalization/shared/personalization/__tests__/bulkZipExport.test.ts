@@ -147,7 +147,7 @@ describe('exportBatch', () => {
 })
 
 describe('describeMp4', () => {
-  it('reads duration and size from a real MP4 header (needs ffmpeg), and returns nulls for non-MP4 bytes', async () => {
+  it('reads duration and size from a real MP4 header, same as ffprobe (needs ffmpeg), and returns nulls for non-MP4 bytes', async () => {
     expect(await describeMp4(new Blob(['not an mp4 at all, just text']))).toEqual({ durationSec: null, width: null, height: null })
     let has = true; try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }) } catch { has = false }
     if (!has) return
@@ -155,7 +155,7 @@ describe('describeMp4', () => {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=s=320x180:d=2.5:r=25', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', join(dir, 'a.mp4')])
     const { readFileSync } = await import('node:fs')
     const info = await describeMp4(new Blob([readFileSync(join(dir, 'a.mp4'))]))
-    expect(info).toEqual({ durationSec: 2.5, width: 320, height: 180 })
+    expect(info).toEqual({ durationSec: 2.52, width: 320, height: 180 })
     rmSync(dir, { recursive: true })
   })
 })

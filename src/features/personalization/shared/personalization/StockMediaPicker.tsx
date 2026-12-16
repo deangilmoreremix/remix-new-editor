@@ -106,6 +106,8 @@ export function StockMediaPicker({
         try {
           onFiles(toFileList(await downloadAsFile(item, kind)))
         } catch (err) {
+          // The copy failed, so nothing is added: the host must not keep this pick's provenance for the next image.
+          if (item.source === 'openverse') onCredit?.(null, item, undefined)
           const why = err instanceof Error ? err.message : ''
           throw new Error(`${item.source === 'openverse' ? 'This image' : 'Pixabay'} can't be linked, and a copy couldn't be saved${why ? ` (${why})` : ''}. Try another result.`)
         }

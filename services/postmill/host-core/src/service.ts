@@ -6,7 +6,8 @@
  *   - contentHash            = recomputed here from the exact content (a client hash is only compared, and a mismatch is refused)
  *   - planHash / cost / jobs = recomputed here by MuAPI's planner (a client planHash is only compared)
  *   - times                  = this server's clock, publish <= 1 h, spend <= 24 h
- * Documents are signed with Ed25519 and recorded for single-use redemption.
+ * Documents are signed with Ed25519 and recorded for single-use redemption. `handle` THROWS on a persistence failure (the host
+ * answers 503): nothing is ever reported approved unless it was recorded.
  */
 import { assertValidApproval, DEFAULT_MAX_APPROVAL_TTL_MS } from '../../muapi/src/publish/approval'
 import { DEFAULT_MAX_AUTH_TTL_MS, isHumanPrincipal, validateSpendAuthorization, type SpendAuthorization } from '../../muapi/src/spend'
@@ -53,6 +54,7 @@ export interface ApprovalServiceDeps {
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const err = (status: number, code: string, message: string, extra: Record<string, unknown> = {}): HttpResult => ({ status, body: { ok: false, error: { code, message, ...extra } } })
 const iso = (ms: number) => new Date(ms).toISOString()
+const isDuplicate = (e: unknown) => e instanceof Error && e.message === 'approval_already_issued'
 const cents = (usd: number) => Math.ceil(Math.round(usd * 1e8) / 1e6) / 100
 
 export function createApprovalService(deps: ApprovalServiceDeps) {
@@ -95,6 +97,7 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
     try {
       await deps.store.issue('publish', approval, approval.signature)
     } catch (e) {
+      if (!isDuplicate(e)) throw e
       return err(409, 'approval_already_issued', 'An identical approval was just issued. Try again.')
     }
     return { status: 200, body: { ok: true, approval, summary: built.summary } }
@@ -155,7 +158,8 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
     const signature = deps.signer.sign('spend', authorization as unknown as Record<string, unknown>)
     try {
       await deps.store.issue('spend', authorization, signature)
-    } catch {
+    } catch (e) {
+      if (!isDuplicate(e)) throw e
       return err(409, 'approval_already_issued', 'An identical authorization was just issued. Try again.')
     }
     return { status: 200, body: { ok: true, authorization, signature, plan: summary } }
@@ -187,9 +191,9 @@ export function createApprovalService(deps: ApprovalServiceDeps) {
         else if (action === 'redeem') res = await redeem(userId, body)
         else res = err(400, 'unknown_action', 'Unknown action.')
       } catch (e) {
-        res = err(500, 'server_error', 'The approval could not be completed.')
-        deps.audit?.({ action, userId, outcome: 'refused', code: 'server_error' })
-        return res
+        // Persistence / infrastructure failure: nothing was approved. The host maps a throw to 503; no detail is returned.
+        deps.audit?.({ action, userId, outcome: 'refused', code: 'store_error' })
+        throw e
       }
       const okBody = res.body.ok === true
       const errCode = !okBody ? String((res.body.error as { code?: string } | undefined)?.code ?? '') : undefined

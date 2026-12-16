@@ -138,6 +138,8 @@ const pageLoaders = {
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
   // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),
+  // Social: the shared Postmill service framed from its own origin, plus the host side of its Bulk Create video output (render bridge). No menu entry yet.
+  social: () => import('../components/SocialPage.js').then(m => m.SocialPage()),
   // Deep links into the studio: #/smartwarmupai/<view> and #/smartwarmupai/help[/<docs path>].
   ...Object.fromEntries(['dashboard', 'campaigns', 'inbox', 'contacts', 'pipeline', 'mailboxes', 'deliverability', 'automations', 'integrations', 'settings', 'help']
     .map(v => [`smartwarmupai/${v}`, () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio())])),

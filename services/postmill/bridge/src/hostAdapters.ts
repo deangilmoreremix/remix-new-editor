@@ -50,8 +50,8 @@ export function createHostBridge(o: HostBridgeOptions): RenderBridgeHost {
     exportVideo: ({ inputProps, signal, onProgress }) => exportPersonalizedVideo({ inputProps, signal, onProgress }),
     upload: o.getApiKey
       ? async (blob, meta) => {
-        const apiKey = o.getApiKey?.();
-        if (!apiKey) throw new Error('no storage key');
+        // uploadPersonalizationAsset accepts an empty key (the app calls it that way elsewhere); a customer with no MuAPI key saved must still get durable https URLs.
+        const apiKey = o.getApiKey?.() ?? '';
         const file = new File([blob], `${meta.batchId}-row${meta.rowIndex + 1}-${meta.aspect.replace(':', 'x')}.${meta.extension}`, { type: meta.mimeType });
         const { url } = await uploadPersonalizationAsset(apiKey, { file, workspaceId: o.workspaceId });
         return { url };
