@@ -11,11 +11,12 @@ import {
 import { exportProject, type ExportFormat } from './exportImage';
 import { renderProject, type RenderAssets } from './render';
 import { MAX_UPLOAD_BYTES, canvasSizeFor, fileToDataUrl, loadImage, makeMeasure, naturalSize, plannedBackdrop, plannedLook } from './designerAssets';
-import { chip, Hint } from './designerUi';
+import { chip, Hint, inputStyle } from './designerUi';
 import DesignerStage from './DesignerStage';
 import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
 import { alignLayer, alignMany, distributeMany, removeMany, copyLayer, copiedLayer, flipLayer, pasteLayer, type AlignTo } from './layerOps';
+import { duplicateMany, expandToGroups, groupLayers, groupsIn, renameGroup, reorderMany, setHiddenMany, setLockedMany, ungroup } from './groupOps';
 import type { PictureTool } from './PictureTools';
 import { runAiTool, runFreeTool } from './pictureTools';
 import BackgroundControls from './BackgroundControls';
@@ -269,7 +270,20 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   }, [commit]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
   useEffect(() => { setGroupIds((g) => { const keep = g.filter((id) => project.layers.some((l) => l.id === id)); return keep.length === g.length ? g : keep; }); }, [project]);
-  const onGroupToggle = useCallback((id: string) => setGroupIds((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id])), []);
+  /** Ticking a layer that is in a group ticks the whole group. */
+  const onGroupToggle = useCallback((id: string) => setGroupIds((g) => {
+    const members = expandToGroups(projectRef.current, [id]);
+    return g.includes(id) ? g.filter((x) => !members.includes(x)) : Array.from(new Set([...g, ...members]));
+  }), []);
+  const [handTool, setHandTool] = useState(false);
+  /** Group actions work on whole groups: a ticked member brings its group with it. */
+  const setIds = expandToGroups(project, groupIds);
+  const setLayers = project.layers.filter((l) => setIds.includes(l.id));
+  const sharedGroup = setLayers.length > 0 && setLayers.every((l) => l.groupId && l.groupId === setLayers[0].groupId) ? setLayers[0].groupId as string : null;
+  const anyGrouped = setLayers.some((l) => !!l.groupId);
+  const allLocked = setLayers.length > 0 && setLayers.every((l) => l.locked);
+  const allHidden = setLayers.length > 0 && setLayers.every((l) => l.hidden);
+  const onDeleteMany = useCallback((ids: string[]) => { commit(removeMany(projectRef.current, ids)); setGroupIds([]); setSelectedId(null); }, [commit]);
   const onAlign = useCallback((id: string, to: AlignTo) => commit(alignLayer(projectRef.current, id, to)), [commit]);
   const onFlip = useCallback((id: string, axis: 'x' | 'y') => commit(flipLayer(projectRef.current, id, axis)), [commit]);
   const onMove = useCallback((id: string, dir: MoveDirection) => commit(moveLayer(projectRef.current, id, dir)), [commit]);
@@ -496,13 +510,43 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       <div className={compact ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'}>
         {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll (side by side only). */}
         <div ref={stageRef} data-testid="designer-stage-wrap" className={compact ? `min-w-0 scroll-mt-2 space-y-2${templatesFirst ? ' order-2' : ''}` : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
-          <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} />
+          <DesignerStage project={project} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={apply} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} onZoomChange={setZoom} multiIds={groupIds} onMulti={setGroupIds} onDeleteMany={onDeleteMany} handTool={handTool} />
           <div className="flex items-center justify-center gap-1" role="group" aria-label="Zoom" data-testid="designer-zoom">
             {[1, 1.5, 2].map((z) => (
               <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: zoom === z ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>{z === 1 ? 'Fit' : `${z * 100}%`}</button>
             ))}
+            <button type="button" data-testid="hand-tool" aria-pressed={handTool} onClick={() => setHandTool((v) => !v)} title="Hand tool: drag to move around a zoomed canvas. Holding Space or the middle mouse button does the same." className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: handTool ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Hand</button>
+            <button type="button" data-testid="reset-view" disabled={zoom === 1} onClick={() => { setZoom(1); setHandTool(false); }} title="Fit the whole canvas and go back to the start position" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>Reset view</button>
           </div>
-          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Arrow keys nudge, Delete removes. Hold Shift to keep proportions or snap the angle.</p>
+          {setIds.length > 0 && (
+            <div className="space-y-1.5 rounded-lg p-2" style={{ background: 'rgba(217,255,0,0.06)', border: '1px solid rgba(217,255,0,0.2)' }} data-testid="group-actions">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className="text-[11px] text-white/70">{setIds.length} selected{setIds.length < 2 ? ': drag a box round more layers, or Shift-click, to select several' : ''}</p>
+                {sharedGroup && (
+                  <label className="flex items-center gap-1 text-[10px] text-white/50">Group name
+                    <input data-testid="group-name" value={setLayers[0].groupName ?? ''} maxLength={40} onChange={(e) => commit(renameGroup(projectRef.current, sharedGroup, e.target.value), `group-name-${sharedGroup}`)} className="w-28 rounded-md px-1.5 py-0.5 text-[11px]" style={inputStyle} />
+                  </label>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {([
+                  ['Group', 'group', setIds.length >= 2 && !sharedGroup, () => { const g = groupLayers(projectRef.current, setIds); if (g.groupId) commit(g.project); }],
+                  ['Ungroup', 'ungroup', anyGrouped, () => { let q = projectRef.current; for (const g of groupsIn(q)) if (g.ids.some((id) => setIds.includes(id))) q = ungroup(q, g.id); commit(q); }],
+                  ['Duplicate', 'duplicate', true, () => { const d = duplicateMany(projectRef.current, setIds); if (d.ids.length) { commit(d.project); setGroupIds(d.ids.length >= 2 ? d.ids : []); setSelectedId(d.ids[d.ids.length - 1]); } }],
+                  [allLocked ? 'Unlock' : 'Lock', 'lock', true, () => commit(setLockedMany(projectRef.current, setIds, !allLocked))],
+                  [allHidden ? 'Show' : 'Hide', 'hide', true, () => commit(setHiddenMany(projectRef.current, setIds, !allHidden))],
+                  ['Forward', 'forward', true, () => commit(reorderMany(projectRef.current, setIds, 'forward'))],
+                  ['Backward', 'backward', true, () => commit(reorderMany(projectRef.current, setIds, 'backward'))],
+                  ['To front', 'front', true, () => commit(reorderMany(projectRef.current, setIds, 'front'))],
+                  ['To back', 'back', true, () => commit(reorderMany(projectRef.current, setIds, 'back'))],
+                ] as Array<[string, string, boolean, () => void]>).map(([label, id, on, run]) => (
+                  <button key={id} type="button" data-testid={`group-${id}`} disabled={!on} onClick={run} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>{label}</button>
+                ))}
+                <button type="button" onClick={() => { setGroupIds([]); setSelectedId(null); }} className="rounded-lg px-2 py-1 text-[11px] text-white/60 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Clear selection</button>
+              </div>
+            </div>
+          )}
+          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Drag a box round several layers to select them; Shift-click adds and Ctrl-click toggles. Hold Space to move the view, Ctrl and the wheel zooms. Arrow keys nudge, Delete removes.</p>
         </div>
 
         <div data-testid="designer-panels" className={`min-w-0 space-y-3 rounded-xl p-3${templatesFirst ? ' order-1' : ''}`} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -523,7 +567,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               <PlayButtonPanel project={project} brand={applied.current?.data.brandColor} onChange={(n) => commit(n, 'play-button')} />
               <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} onCopy={onCopy} groupIds={groupIds} onGroupToggle={onGroupToggle} />
               {groupIds.length > 0 && (
-                <div className="space-y-1.5 rounded-lg p-2" style={{ background: 'rgba(217,255,0,0.06)', border: '1px solid rgba(217,255,0,0.2)' }} data-testid="group-actions">
+                <div className="space-y-1.5 rounded-lg p-2" style={{ background: 'rgba(217,255,0,0.06)', border: '1px solid rgba(217,255,0,0.2)' }} data-testid="align-actions">
                   <p className="text-[11px] text-white/70">{groupIds.length} ticked{groupIds.length < 2 ? ': tick another to align or spread them' : ''}</p>
                   {groupIds.length >= 2 && (
                     <div className="flex flex-wrap gap-1">

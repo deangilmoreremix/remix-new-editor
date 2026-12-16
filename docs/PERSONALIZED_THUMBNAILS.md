@@ -204,3 +204,9 @@ Under Contact details, "Whose brand?" has three choices. **Their brand** (defaul
 ## Approve, hide and give roles to found pictures
 
 In "Find pictures", pick a picture and choose where it goes: business logo, your logo, website screenshot, presenter, contact photo, or a business, product, service, storefront or team photo. The role is remembered and shown on the picture. Product and service photos are handed to the layouts as products and services, so industry layouts pick the right one. "Not this one: hide it" hides a picture from every later search; "Hidden pictures" brings it back. These choices are saved in this browser only.
+
+## Select, group and move around the canvas
+
+- **Select several layers**: drag a box on empty canvas (anything it touches is selected, turned layers by their turned outline), Shift-click to add, Ctrl or Cmd-click to toggle, Escape to clear. Locked and hidden layers are not selected by the box. This is the same selection as the ticks in Layers.
+- **Groups**: with two or more selected, Group (under the canvas) makes a named group. Clicking any member selects the whole group; dragging moves it, the corner squares scale it with its proportions (text size scales too) and the round knob turns it as one. Duplicate, Lock, Hide, Forward, Backward, To front and To back act on the whole group; Ungroup frees the layers; the name can be changed. Groups are one level: no groups inside groups.
+- **Move around a zoomed canvas**: Ctrl or Cmd with the wheel (or a trackpad pinch) zooms about the pointer, up to 4 times. Hold Space and drag, use the Hand button, or drag with the middle mouse button to move the view; Reset view returns to Fit.

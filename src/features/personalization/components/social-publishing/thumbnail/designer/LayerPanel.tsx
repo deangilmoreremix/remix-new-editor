@@ -39,6 +39,7 @@ function Row({ layer, index, count, selected, ...p }: { layer: Layer; index: num
         <button type="button" onClick={() => p.onSelect(layer.id)} aria-label={`Select ${layer.name}`} aria-pressed={selected} className="flex min-w-[96px] flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] text-white/80">
           <Icon size={13} className="shrink-0 text-white/40" />
           <span className="truncate">{layer.name}</span>
+          {layer.groupId && <span data-testid="layer-group-tag" className="ml-auto shrink-0 rounded bg-white/10 px-1 text-[9px] text-[#d9ff00]" title="This layer is in a group">{layer.groupName || 'Group'}</span>}
         </button>
         <div className="flex flex-wrap items-center">
           <button type="button" className={iconBtn} onClick={() => p.onToggle(layer.id, 'locked')} aria-label={`${layer.locked ? 'Unlock' : 'Lock'} ${layer.name}`} aria-pressed={layer.locked} title={layer.locked ? 'Unlock' : 'Lock'}>

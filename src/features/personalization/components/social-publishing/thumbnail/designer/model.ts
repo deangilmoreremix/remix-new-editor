@@ -23,6 +23,9 @@ interface LayerBase {
   opacity: number
   locked: boolean
   hidden: boolean
+  /** Layers that share a groupId move, scale, turn, lock and hide together (one level; no nesting). */
+  groupId?: string
+  groupName?: string
 }
 
 export interface ImageLayer extends LayerBase {
