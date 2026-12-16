@@ -11,7 +11,7 @@ import { SavedStylesBar } from './SavedStylesBar'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
 import { planLibraryTimeline } from '../preview/libraryAnimations'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Unlock } from 'lucide-react'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from '../preview/StyledBusinessImage'
 import type { ImageStyle } from '../preview/imageStyle'
@@ -41,6 +41,8 @@ import { PersonalizationTypePicker } from './PersonalizationTypePicker'
 import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
 import { CaptionsPanel } from './CaptionsPanel'
 import { LayerEffectsControls } from './editor/LayerEffectsControls'
+import { TextTypographyControls } from './editor/TextTypographyControls'
+import { ArrangePanel } from './editor/ArrangePanel'
 import { CutoutPanel } from './CutoutPanel'
 import { HANDLES, cursorForHandle, resizeFromHandle, rotationFromPointer, type HandleId, type TransformBox } from './editor/transform'
 import { isRotated, normalizeAngle, rotateCss, rotatedExtent } from '../preview/rotation'
@@ -60,6 +62,8 @@ import {
   isSceneLayer,
   sceneLengths,
 } from '../preview/presets'
+import { TextBackgroundBox } from '../preview/TextBackgroundBox'
+import { applyTextCase, patchTypography } from '../preview/textTypography'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, textAlignFor } from '../preview/textStyle'
 import { isRtlText } from '../preview/textLayout'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
@@ -270,6 +274,8 @@ export interface OverlayEditorProps {
   showOptionPanels?: boolean
   /** Step 4 shows its own one-click fixes and safe-zone guides under the editor, so it leaves the editor's copies out. */
   showReviewPanels?: boolean
+  /** Advanced mode: show the typography controls (spacing, case, outline, shadow, background, gradient, anchor...) and the arrange tools. Defaults to `showOptionPanels`, which Simple Mode's step 4 turns off. */
+  advancedTypography?: boolean
 }
 
 /**
@@ -299,7 +305,7 @@ const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
   { id: 'timing', label: 'Timing' },
 ]
 
-export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true, showReviewPanels = true }: OverlayEditorProps): React.JSX.Element {
+export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true, showReviewPanels = true, advancedTypography = showOptionPanels }: OverlayEditorProps): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -389,6 +395,21 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   // Opening/closing scenes fill the whole frame and have no handles to drag; they are managed from the layer list.
   const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
+  // Shift/Ctrl/Cmd-click adds layers to the selection for the Arrange tools (Advanced mode); the inspector always edits the primary one.
+  const [extraIds, setExtraIds] = useState<string[]>([])
+  const multiSelectIds = useMemo(
+    () => (selected ? [selected.id, ...extraIds.filter((id) => id !== selected.id && settings.layers.some((l) => l.id === id))] : []),
+    [selected, extraIds, settings.layers],
+  )
+  const clickLayer = (id: string, event?: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean }): boolean => {
+    if (advancedTypography && event && (event.shiftKey || event.metaKey || event.ctrlKey) && selected && id !== selected.id) {
+      setExtraIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+      return true
+    }
+    setExtraIds([])
+    setSelectedId(id)
+    return false
+  }
   const selectedDesign =
     selected?.kind === 'design' && selected.designId
       ? getRemotionDesignTemplate(selected.designId)
@@ -435,7 +456,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const commitScale = useCallback(
     (layerId: string, next: PreviewLayer) => {
       // A resize can also pull a layer back inside the safe area.
-      updatePreviewLayer(layerId, { x: round(next.x), y: round(next.y), scale: round(next.scale) })
+      // A manual font size would hide the resize, so resizing hands the size back to the layer's scale.
+      const dropManualSize = next.typography?.fontSizePx !== undefined ? { typography: patchTypography(next.typography, { fontSizePx: null }) } : {}
+      updatePreviewLayer(layerId, { x: round(next.x), y: round(next.y), scale: round(next.scale), ...dropManualSize })
     },
     [updatePreviewLayer],
   )
@@ -527,6 +550,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const startDrag = (event: React.PointerEvent, layer: PreviewLayer, mode: 'move' | 'resize' | 'rotate', handle?: HandleId) => {
     event.preventDefault()
     event.stopPropagation()
+    if (mode === 'move' && clickLayer(layer.id, event)) return
     setSelectedId(layer.id)
     // Editing a moving picture is hard: stop playback while a layer is grabbed.
     try { playerRef.current?.pause() } catch { /* no player */ }
@@ -765,7 +789,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               // screen isn't drawn in the video, so here it's a faded "add
               // your text" placeholder you can still grab and move.
               const repeatsName = isRepeatedBusinessName(layer, brand, editableLayers)
-              const text = repeatsName ? `${layerLabel(layer)} — add your text` : layerText(layer, brand)
+              const text = repeatsName ? `${layerLabel(layer)} — add your text` : applyTextCase(layerText(layer, brand), layer.typography?.textCase)
               const box = toStageBox(layer, compW, compH, stageWidth, isDesign || isImageLayerKind(layer.kind) ? undefined : text, settings.brandFonts)
               const imageUrl = layerImageUrl(layer, brand)
               if (!isDesign && !isImageLayerKind(layer.kind) && !text.trim()) return null
@@ -849,6 +873,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                             color: '#000000',
                             fontSizePx: box.fontSize,
                             fontFamily: layer.fontFamily,
+                            typography: layer.typography,
                           }),
                           pointerEvents: 'none',
                         }}
@@ -859,9 +884,15 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       </span>
                     </div>
                   ) : (
+                    <>
+                    {textMetrics && layer.typography?.background && !repeatsName ? (
+                      <TextBackgroundBox background={layer.typography.background} metrics={textMetrics} align={stageAlign} factor={factor} origin={{ leftPx: textMetrics.leftPx, topPx: textMetrics.topPx }} />
+                    ) : null}
                     <div
                       style={{
                         ...layerTextStyle(isTextStyleKind(layer.kind) ? layer.kind : 'headline', {
+                          typography: repeatsName ? undefined : layer.typography,
+                          ink: textMetrics ? { offsetLeftPx: (textMetrics.inkLeftPx ?? textMetrics.leftPx) - textMetrics.leftPx, widthPx: textMetrics.inkWidthPx ?? textMetrics.widthPx, heightPx: textMetrics.heightPx, scale: factor } : undefined,
                           fontSizePx: box.fontSize,
                           color,
                           fontFamily: layer.fontFamily,
@@ -883,6 +914,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           ))
                         : text}
                     </div>
+                    </>
                   )}
                 </>
               )
@@ -1148,7 +1180,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                 role="button"
                 tabIndex={0}
                 aria-label={`Select ${layerLabel(layer)}`}
-                aria-pressed={selected?.id === layer.id}
+                aria-pressed={selected?.id === layer.id || multiSelectIds.includes(layer.id)}
                 onKeyDown={(event) => {
                   // Keys aimed at the row's own buttons (show/hide) are theirs.
                   if (event.target !== event.currentTarget) return
@@ -1157,13 +1189,13 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     setSelectedId(layer.id)
                   }
                 }}
-                onClick={() => setSelectedId(layer.id)}
+                onClick={(event) => { clickLayer(layer.id, event) }}
                 style={{
                   ...softPanelStyle,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  border: `1px solid ${selected?.id === layer.id ? C.cyanBorder : C.border}`,
+                  border: `1px solid ${selected?.id === layer.id || multiSelectIds.includes(layer.id) ? C.cyanBorder : C.border}`,
                   cursor: 'pointer',
                 }}
               >
@@ -1195,6 +1227,22 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           })}
           </SortableContext>
           </DndContext>
+
+          {advancedTypography && selected && (
+            <div style={{ ...softPanelStyle, marginTop: 4 }}>
+              <ArrangePanel
+                layers={settings.layers}
+                selectedIds={multiSelectIds}
+                primaryId={selected.id}
+                width={compW}
+                height={compH}
+                brandFonts={settings.brandFonts}
+                textOf={(l) => (isImageLayerKind(l.kind) || l.kind === 'design' ? undefined : applyTextCase(layerText(l, brand), l.typography?.textCase))}
+                onApply={(patches) => { for (const p of patches) updatePreviewLayer(p.id, p.patch) }}
+                inputProps={inputProps}
+              />
+            </div>
+          )}
 
           {selected && selected.kind !== 'endCard' && (
             <div style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
@@ -1394,6 +1442,15 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                       </>
                     )}
                   </div>
+                  )}
+                  {/* Advanced mode only: Simple Mode keeps its short list of controls. */}
+                  {advancedTypography && isTextStyleKind(selected.kind) && (
+                    <TextTypographyControls
+                      layer={selected}
+                      onChange={(typography) => updatePreviewLayer(selected.id, { typography })}
+                      brand={settings.brandColors}
+                      posterUrl={inputProps.posterUrl}
+                    />
                   )}
                 </>
               )}

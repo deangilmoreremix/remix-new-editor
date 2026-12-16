@@ -2,6 +2,7 @@ import type React from 'react'
 import { fontStackById } from './presets'
 import { rotateCss } from './rotation'
 import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, isRtlText, resolvePhysicalAlign } from './textLayout'
+import { anchorH, effectiveLetterSpacingEm, effectiveLineHeight, typographyCss, type LayerTypography } from './textTypography'
 import type { PreviewLayer } from './types'
 
 /**
@@ -57,13 +58,16 @@ export const LEFT_COLUMN_MAX_X = 0.15
  * wide box is nudged by the margin, so its lines stay centered on one another.
  */
 export function textAlignFor(
-  layer: { x: number; textAlign?: import('./textLayout').HorizontalAlign },
+  layer: { x: number; textAlign?: import('./textLayout').HorizontalAlign; typography?: { anchor?: import('./textTypography').TextAnchor } },
   box: { leftPx: number; widthPx: number },
   compW: number,
   drawnText = '',
 ): TextAlign {
   // An explicit choice always wins; start/end follow the text's own direction (Arabic and Hebrew start on the right).
   if (layer.textAlign) return resolvePhysicalAlign(layer.textAlign, isRtlText(drawnText))
+  // A left/right anchor pins that edge of the text to x, so the text reads from that edge unless the customer chose otherwise.
+  const pinned = anchorH(layer.typography?.anchor)
+  if (pinned !== 'center') return pinned
   if (layer.x > LEFT_COLUMN_MAX_X) return 'center'
   const unclampedLeft = Math.round(layer.x * compW - box.widthPx / 2)
   return box.leftPx > unclampedLeft ? 'left' : 'center'
@@ -82,7 +86,7 @@ export function isSingleLineBox(widthPx: number, compW: number): boolean {
 /** Style for a plain text layer (headline, tagline, business name, offer). */
 export function layerTextStyle(
   kind: TextStyleKind,
-  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean },
+  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean; typography?: LayerTypography; /** Glyph extent for a gradient fill (px, in the units the text is drawn in) when the element is wider than its text. */ ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number } },
 ): React.CSSProperties {
   const role = ROLE_STYLE[kind]
   const align = opts.align ?? 'center'
@@ -104,8 +108,8 @@ export function layerTextStyle(
     fontSize: opts.fontSizePx,
     fontWeight: opts.fontWeight ?? role.fontWeight,
     ...(opts.fontStyle === 'italic' ? { fontStyle: 'italic' as const } : {}),
-    lineHeight: role.lineHeight,
-    letterSpacing: role.letterSpacing,
+    lineHeight: effectiveLineHeight(role.lineHeight, opts.typography),
+    letterSpacing: `${effectiveLetterSpacingEm(ROLE_TEXT_METRICS[kind].letterSpacingEm, opts.typography)}em`,
     textAlign: align === 'justify' && opts.singleLine ? 'left' : align,
     // Right-to-left text (Arabic, Hebrew): without this the per-word entrance spans, each an inline-block, are laid out left to right.
     ...(opts.rtl ? { direction: 'rtl' as const } : {}),
@@ -116,6 +120,8 @@ export function layerTextStyle(
     textWrap: 'balance',
     textShadow: TEXT_SHADOW,
     ...(transform ? { transform, transformOrigin: 'center center' } : {}),
+    // Opacity, outline, shadow and gradient. Comes last so a customer's shadow replaces the default one.
+    ...(opts.typography ? (typographyCss(opts.typography, opts.fontSizePx, TEXT_SHADOW, opts.singleLine ? undefined : opts.ink) as React.CSSProperties) : {}),
   }
 }
 
@@ -210,8 +216,10 @@ export function ctaPillStyle(opts: {
   fontWeight?: number
   fontStyle?: 'normal' | 'italic'
   rotation?: number
+  typography?: LayerTypography
 }): React.CSSProperties {
   const role = ROLE_STYLE.cta
+  const lineHeight = effectiveLineHeight(role.lineHeight, opts.typography)
   // A top-lit gradient from a lighter shade to the exact layer color. It is opaque on
   // purpose: the browser exporter draws a gradient INSTEAD of the background color, so a
   // translucent highlight over a solid color would lose the color in exported videos.
@@ -223,7 +231,7 @@ export function ctaPillStyle(opts: {
     textAlign: 'center',
     // Exactly half the pill's height (line-height 1.15em + 2 x 0.4em padding = 1.95em). A huge
     // radius like 999px is clamped by browsers but NOT by the browser exporter, which draws an ellipse.
-    borderRadius: '0.975em',
+    borderRadius: `${(lineHeight + 2 * CTA_PAD_Y_EM) / 2}em`,
     display: 'inline-block',
     // The box width is an estimate; never let the label wrap inside the pill.
     whiteSpace: 'nowrap',
@@ -231,8 +239,8 @@ export function ctaPillStyle(opts: {
     fontSize: opts.fontSizePx,
     fontWeight: opts.fontWeight ?? role.fontWeight,
     ...(opts.fontStyle === 'italic' ? { fontStyle: 'italic' as const } : {}),
-    lineHeight: role.lineHeight,
-    letterSpacing: role.letterSpacing,
+    lineHeight,
+    letterSpacing: `${effectiveLetterSpacingEm(ROLE_TEXT_METRICS.cta.letterSpacingEm, opts.typography)}em`,
     boxShadow: PILL_SHADOW,
     ...(rotateCss(opts.rotation) ? { transform: rotateCss(opts.rotation), transformOrigin: 'center center' } : {}),
   }
