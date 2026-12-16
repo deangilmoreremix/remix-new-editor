@@ -65,6 +65,16 @@ describe('image and logo check', () => {
     assert.match(t, /fail: 1 picture on the homepage fails to load/);
   });
 
+  it('treats an empty og:image as "no share picture", not as the homepage being a broken picture', async () => {
+    const s = await listen(site({ '/logo.png': { type: 'image/png', body: await solid(400, 120, '#0057b8') } }, { og: '', pics: [] }));
+    try {
+      const t = text(find(await runAudit(`http://127.0.0.1:${s.port}/`, fakes), 'images'));
+      assert.match(t, /info: No share picture is set/);
+      assert.doesNotMatch(t, /share picture (is not|answers|fails)/i);
+      assert.doesNotMatch(t, /not a picture/i);
+    } finally { s.server.close(); }
+  });
+
   it('reports an address that does not answer', async () => {
     const s = await listen(site({}, { og: '/gone.png', logo: '/nologo.png', pics: [] }));
     try { const t = text(find(await runAudit(`http://127.0.0.1:${s.port}/`, fakes), 'images')); assert.match(t, /fail: The social share picture answers 404/); } finally { s.server.close(); }

@@ -21,7 +21,7 @@ describe('per-person OpenAI patch', () => {
   it('applies to the vendored upstream files and changes nothing in the vendored copy', () => {
     const before = Object.keys(FILES).map((f) => read(vendored, f));
     const root = copy();
-    assert.equal(applyTo(root), 2);
+    assert.equal(applyTo(root), 4); // two edited files and two new ones
     assert.deepEqual(Object.keys(FILES).map((f) => read(vendored, f)), before);
     const provider = read(root, 'src/lib/ai/providers/openai.ts');
     const route = read(root, 'src/app/api/audit/route.ts');
@@ -45,7 +45,7 @@ describe('per-person OpenAI patch', () => {
   it('refuses to apply twice, and changes nothing when it refuses', () => {
     const root = copy(); applyTo(root);
     const snapshot = Object.keys(FILES).map((f) => read(root, f));
-    assert.throws(() => applyTo(root), /already patched/);
+    assert.throws(() => applyTo(root), /already exists|already patched/);
     assert.deepEqual(Object.keys(FILES).map((f) => read(root, f)), snapshot);
   });
 
@@ -56,6 +56,18 @@ describe('per-person OpenAI patch', () => {
     const providerBefore = read(root, 'src/lib/ai/providers/openai.ts');
     assert.throws(() => applyTo(root), /matched 0 places.*Upstream changed/);
     assert.equal(read(root, 'src/lib/ai/providers/openai.ts'), providerBefore, 'the first file must not be half-patched');
+  });
+
+  it('adds the public-only fetch files and never overwrites an instrumentation file upstream ships itself', () => {
+    const root = copy(); applyTo(root);
+    assert.match(read(root, 'src/instrumentation.ts'), /installPublicOnlyFetch/);
+    assert.match(read(root, 'src/lib/public-only-fetch.ts'), /SmartVideo patch: public-only fetch/);
+    const other = copy();
+    fs.writeFileSync(path.join(other, 'src/instrumentation.ts'), 'export async function register() { /* upstream */ }\n');
+    const route = read(other, 'src/app/api/audit/route.ts');
+    assert.throws(() => applyTo(other), /src\/instrumentation\.ts already exists/);
+    assert.equal(read(other, 'src/app/api/audit/route.ts'), route, 'nothing may be half-patched');
+    assert.equal(read(other, 'src/instrumentation.ts'), 'export async function register() { /* upstream */ }\n');
   });
 
   it('fails when a file is missing', () => {

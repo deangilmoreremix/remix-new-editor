@@ -271,3 +271,63 @@ test('key hand-over: with no key saved, the audit still goes through, without on
   assert.equal(await send('user_1', 'POST', '/api/audit'), 200);
   assert.equal(seen[0].headers['x-pr-openai-key'], undefined);
 }));
+
+// ---- hardening: malformed targets, body limits, public-only audit addresses ----
+async function withProxy(run, opts = {}) {
+  const seen = [];
+  const upstream = http.createServer((req, res) => { const parts = []; req.on('data', (c) => parts.push(c)); req.on('end', () => { seen.push({ method: req.method, url: req.url, body: Buffer.concat(parts).toString('utf8') }); res.writeHead(200); res.end('ok'); }); });
+  const upPort = await listen(upstream);
+  const lookup = async (host) => (host === 'public.example' ? [{ address: '93.184.216.34', family: 4 }] : host === 'rebind.example' ? [{ address: '10.0.0.5', family: 4 }] : Promise.reject(Object.assign(new Error('ENOTFOUND'), { code: 'ENOTFOUND' })));
+  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, lookup, ...opts }));
+  const port = await listen(gw);
+  const cookie = `${COOKIE}=${signSession({ sub: 'user_1', exp: t + 100 }, SECRET)}`;
+  const send = (method, path, body, headers = {}) => new Promise((resolve, reject) => {
+    const r = http.request({ port, path, method, headers: { cookie, ...headers } }, (res) => { let b = ''; res.on('data', (c) => (b += c)); res.on('end', () => resolve({ status: res.statusCode, body: b })); });
+    r.on('error', (e) => resolve({ status: 0, error: e.code }));
+    r.end(body);
+  });
+  try { await run({ send, seen, port }); } finally { gw.closeAllConnections?.(); gw.close(); upstream.close(); }
+}
+
+test('hardening: a malformed request target is a 400 and the gateway keeps serving', () => withProxy(async ({ send, port }) => {
+  for (const path of ['//[', '//[::1', '/%']) {
+    const r = await send('GET', path);
+    assert.ok(r.status === 400 || r.status === 200 || r.status === 401, `${path} -> ${r.status}`); // never a crash; anything but a dropped socket
+    assert.notEqual(r.status, 0, `${path} must get an answer`);
+  }
+  assert.equal((await request(port, '/_gate/health')).status, 200); // still alive afterwards
+  const unauth = await new Promise((resolve) => { http.get({ port, path: '//[' }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); }).on('error', () => resolve(0)); });
+  assert.equal(unauth, 400); // even with no session at all
+}));
+
+test('hardening: starting an audit refuses private, loopback, metadata and rebinding addresses before anything reaches the service', () => withProxy(async ({ send, seen }) => {
+  const audit = (b) => send('POST', '/api/audit', JSON.stringify(b), { 'content-type': 'application/json' });
+  for (const url of ['http://127.0.0.1:3001/', 'http://localhost/', 'http://169.254.169.254/latest/meta-data/', 'http://[::1]/', 'http://10.1.2.3/', 'http://rebind.example/', 'ftp://public.example/', 'http://user:pw@public.example/', 'http://public.example:3001/', 'http://missing.example/']) {
+    const r = await audit({ businessName: 'X', url });
+    assert.equal(r.status, 400, url);
+    assert.ok(JSON.parse(r.body).details.fieldErrors.url, url);
+  }
+  const maps = await audit({ businessName: 'X', googleMapsUrl: 'http://127.0.0.1/' });
+  assert.equal(maps.status, 400);
+  assert.ok(JSON.parse(maps.body).details.fieldErrors.googleMapsUrl);
+  assert.equal(seen.length, 0, 'nothing was forwarded');
+}));
+
+test('hardening: a public address, an empty one, or none at all goes through unchanged', () => withProxy(async ({ send, seen }) => {
+  const body = JSON.stringify({ businessName: 'Harbor Dental', city: 'Portland', url: 'https://public.example/about', googleMapsUrl: '' });
+  assert.equal((await send('POST', '/api/audit', body, { 'content-type': 'application/json' })).status, 200);
+  assert.equal(seen[0].body, body);
+  assert.equal((await send('POST', '/api/audit', '{"businessName":"X"}')).status, 200);
+  assert.equal((await send('POST', '/api/audit', 'not json')).status, 200); // upstream rejects what it cannot read
+  assert.equal(seen.length, 3);
+}));
+
+test('hardening: bodies over the limits are refused (audit start 64 KB, everything else 10 MB)', () => withProxy(async ({ send, seen }) => {
+  const big = await send('POST', '/api/audit', JSON.stringify({ businessName: 'x'.repeat(70 * 1024) }));
+  assert.equal(big.status, 413);
+  const huge = await send('POST', '/api/settings', Buffer.alloc(11 * 1024 * 1024, 97));
+  assert.equal(huge.status, 413);
+  const ok = await send('POST', '/api/settings', Buffer.alloc(1024 * 1024, 97));
+  assert.equal(ok.status, 200);
+  assert.equal(seen.filter((s) => s.url === '/api/audit').length, 0);
+}));

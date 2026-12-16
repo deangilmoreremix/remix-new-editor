@@ -6,7 +6,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { applyTo, FILES as PATCHED_FILES } from "./patches/per-person-openai.mjs";
+import { applyTo, FILES as PATCHED_FILES, NEW_FILES as ADDED_FILES } from "./patches/per-person-openai.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ours = path.resolve(here, "../phantomreach");
@@ -43,8 +43,10 @@ let patchBad = 0;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pr-patch-"));
   try {
     for (const rel of Object.keys(PATCHED_FILES)) { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.copyFileSync(path.join(upstream, rel), path.join(tmp, rel)); }
+    // Files the patch adds must not exist upstream yet (if they do, the patch would overwrite upstream's own).
+    for (const rel of Object.keys(ADDED_FILES)) if (fs.existsSync(path.join(upstream, rel))) { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.copyFileSync(path.join(upstream, rel), path.join(tmp, rel)); }
     applyTo(tmp);
-    console.log("ok   per-person OpenAI patch still applies cleanly to upstream.");
-  } catch (e) { patchBad = 1; console.log(`FAIL per-person OpenAI patch: ${e.message}`); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    console.log("ok   build-time patches (per-person OpenAI key, public-only fetch) still apply cleanly to upstream.");
+  } catch (e) { patchBad = 1; console.log(`FAIL build-time patch: ${e.message}`); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 process.exit(bad || patchBad ? 1 : 0);

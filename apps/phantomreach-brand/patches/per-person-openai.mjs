@@ -3,11 +3,15 @@
 //
 // Why a patch at all: upstream reads one OpenAI credential from the process environment (or a Codex login), in a process that has no idea who is
 // signed in. The vendored copy in apps/phantomreach stays byte-for-byte upstream (verify-upstream.mjs proves it); this script is applied to a COPY
-// inside the Docker build, before `next build`. It changes two upstream files:
+// inside the Docker build, before `next build`. It changes two upstream files (and adds two, see "public-only fetch" below):
 //   src/lib/ai/providers/openai.ts   the provider takes its key from a per-request scope instead of the environment
 //   src/app/api/audit/route.ts       POST /api/audit opens that scope with the key the gateway put in the x-pr-openai-key request header
 // The gateway (../gateway/gateway.mjs) deletes every x-pr-* header a browser sends, then adds x-pr-openai-key only for the signed-in person's own
 // stored key, on POST /api/audit only. The key lives in memory in both processes and travels only over loopback inside the container.
+//
+// public-only fetch (files/public-only-fetch.ts, files/instrumentation.ts): two NEW files, src/lib/public-only-fetch.ts and src/instrumentation.ts, that make the
+// server's global fetch refuse private, loopback and metadata addresses on every request and every redirect. Nothing existing is edited for it. If upstream ever
+// ships its own src/instrumentation.ts the patch refuses to overwrite it and fails, which is the signal to merge the two by hand.
 //
 // Each edit must match exactly one place. If an upstream update moves the code, this script fails loudly (and so does verify-upstream.mjs), which is
 // the signal to re-check the patch; it never half-applies.
@@ -18,6 +22,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const MARK = 'SmartVideo patch: per-person OpenAI key';
+export const FETCH_MARK = 'SmartVideo patch: public-only fetch';
+
+// New files: path under the service root -> contents (kept as real, type-checked TypeScript next to this script).
+const read = (name) => fs.readFileSync(new URL(`./files/${name}`, import.meta.url), 'utf8');
+export const NEW_FILES = {
+  'src/lib/public-only-fetch.ts': read('public-only-fetch.ts'),
+  'src/instrumentation.ts': read('instrumentation.ts'),
+};
 
 export const FILES = {
   'src/lib/ai/providers/openai.ts': [
@@ -120,8 +132,13 @@ import { runWithPersonOpenAIKey } from "@/lib/ai/providers/openai";
 };
 
 /** Applies every edit to the files under `root`. Throws, changing nothing on disk, if any file is missing, already patched or does not match. */
-export function applyTo(root, files = FILES) {
+export function applyTo(root, files = FILES, newFiles = NEW_FILES) {
   const pending = [];
+  for (const [rel, text] of Object.entries(newFiles)) {
+    const file = path.join(root, rel);
+    if (fs.existsSync(file)) throw new Error(`per-person-openai: ${rel} already exists. Upstream added it: merge the SmartVideo version by hand.`);
+    pending.push([file, text, true]);
+  }
   for (const [rel, edits] of Object.entries(files)) {
     const file = path.join(root, rel);
     if (!fs.existsSync(file)) throw new Error(`per-person-openai: ${rel} not found under ${root}`);
@@ -134,7 +151,10 @@ export function applyTo(root, files = FILES) {
     });
     pending.push([file, text]);
   }
-  for (const [file, text] of pending) fs.writeFileSync(file, text);
+  for (const [file, text, isNew] of pending) {
+    if (isNew) fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
   return pending.length;
 }
 

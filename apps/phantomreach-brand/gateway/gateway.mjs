@@ -26,11 +26,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
+import { MAX_AUDIT_BODY, checkAuditBody } from './auditInput.mjs';
 import { MIN_SECRET_LENGTH, signSession, verifyKeyPush, verifySession, verifyToken } from './ssoToken.mjs';
 
 export const COOKIE = 'pr_session';
 const SESSION_SECONDS = 12 * 60 * 60;
 const USED_MAX = 5000; // single-use token ids remembered at once (one instance, so memory is enough)
+const MAX_BODY = 10 * 1024 * 1024; // the largest request body handed to Phantom Reach (a logo upload is the biggest thing it takes)
+const UPSTREAM_IDLE_MS = 5 * 60 * 1000; // a request to Phantom Reach that goes this long without any traffic is abandoned (the person gets a 502)
 const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
 
 export function cookieValue(header, name = COOKIE) {
@@ -76,7 +79,7 @@ export function injectTheme(html, link) {
 }
 
 /** The request handler: gate, then forward to the Phantom Reach server. */
-export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null, keys = null }) {
+export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null, keys = null, lookup }) {
   const target = new URL(upstream);
   const configured = typeof secret === 'string' && secret.length >= MIN_SECRET_LENGTH;
   const used = new Map(); // jti -> exp (seconds)
@@ -90,7 +93,13 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
   };
 
   return (req, res) => {
-    const url = new URL(req.url, 'http://gateway');
+    // A request target that is not a valid URL (for example "//[") is a plain 400, not an exception that takes the whole pod down.
+    let url;
+    try { url = new URL(req.url, 'http://gateway'); } catch {
+      res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end('{"error":"BAD_REQUEST"}');
+      return;
+    }
     if (url.pathname === '/_gate/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
     if (!configured) { refuse(req, res, 503, 'NOT_CONFIGURED', frameAncestors); return; }
 
@@ -153,25 +162,60 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
       if (personal) headers['x-pr-openai-key'] = personal;
     }
 
-    const out = http.request({ hostname: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers }, (up) => {
-      const h = {};
-      for (const [k, v] of Object.entries(up.headers)) if (!HOP.has(k) && k !== 'x-frame-options') h[k] = v;
-      h['content-security-policy'] = [].concat(h['content-security-policy'] || [], `frame-ancestors ${frameAncestors}`).join('; ');
-      const isPage = wantsPage && /^text\/html/i.test(String(h['content-type'] || '')) && !h['content-encoding'] && ![204, 304].includes(up.statusCode) && req.method !== 'HEAD';
-      if (!isPage) { res.writeHead(up.statusCode || 502, h); up.pipe(res); return; }
-      const parts = [];
-      up.on('data', (c) => parts.push(c));
-      up.on('end', () => {
-        const body = Buffer.from(injectTheme(Buffer.concat(parts).toString('utf8'), theme.link));
-        delete h['content-length'];
-        h['content-length'] = String(body.length);
-        res.writeHead(up.statusCode || 502, h);
-        res.end(body);
+    const forward = (buffered) => {
+      const out = http.request({ hostname: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers }, (up) => {
+        const h = {};
+        for (const [k, v] of Object.entries(up.headers)) if (!HOP.has(k) && k !== 'x-frame-options') h[k] = v;
+        h['content-security-policy'] = [].concat(h['content-security-policy'] || [], `frame-ancestors ${frameAncestors}`).join('; ');
+        const isPage = wantsPage && /^text\/html/i.test(String(h['content-type'] || '')) && !h['content-encoding'] && ![204, 304].includes(up.statusCode) && req.method !== 'HEAD';
+        if (!isPage) { res.writeHead(up.statusCode || 502, h); up.pipe(res); return; }
+        const parts = [];
+        up.on('data', (c) => parts.push(c));
+        up.on('end', () => {
+          const body = Buffer.from(injectTheme(Buffer.concat(parts).toString('utf8'), theme.link));
+          delete h['content-length'];
+          h['content-length'] = String(body.length);
+          res.writeHead(up.statusCode || 502, h);
+          res.end(body);
+        });
+        up.on('error', () => res.destroy());
       });
-      up.on('error', () => res.destroy());
-    });
-    out.on('error', () => { if (!res.headersSent) { res.writeHead(502, { 'Content-Type': 'application/json' }); res.end('{"error":"UPSTREAM_UNAVAILABLE"}'); } else res.destroy(); });
-    req.pipe(out);
+      out.on('error', () => { if (!res.headersSent) { res.writeHead(502, { 'Content-Type': 'application/json' }); res.end('{"error":"UPSTREAM_UNAVAILABLE"}'); } else res.destroy(); });
+      // Slow or stuck upstream: give up after a quiet spell instead of holding the person's connection (and ours) open for ever.
+      out.setTimeout(UPSTREAM_IDLE_MS, () => out.destroy(new Error('UPSTREAM_TIMEOUT')));
+      if (buffered) { out.end(buffered); return; }
+      // Anything bigger than MAX_BODY is cut off before it fills Phantom Reach's memory or disk.
+      let size = 0;
+      req.on('data', (c) => {
+        size += c.length;
+        if (size <= MAX_BODY) return;
+        req.unpipe(out);
+        out.destroy();
+        if (!res.headersSent) { res.writeHead(413, { 'Content-Type': 'application/json', Connection: 'close' }); res.end('{"error":"TOO_LARGE"}'); }
+      });
+      req.pipe(out);
+    };
+
+    // Starting an audit: the typed website and Google Maps addresses must be public before anything is forwarded.
+    if (req.method === 'POST' && url.pathname === '/api/audit') {
+      const chunks = []; let size = 0; let over = false;
+      req.on('data', (c) => {
+        if (over) return;
+        size += c.length;
+        if (size > MAX_AUDIT_BODY) { over = true; res.writeHead(413, { 'Content-Type': 'application/json', Connection: 'close' }); res.end('{"error":"TOO_LARGE"}'); return; }
+        chunks.push(c);
+      });
+      req.on('end', async () => {
+        if (over) return;
+        const body = Buffer.concat(chunks);
+        const verdict = await checkAuditBody(body.toString('utf8'), { lookup });
+        if (!verdict.ok) { res.writeHead(verdict.status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(verdict.body)); return; }
+        headers['content-length'] = String(body.length);
+        forward(body);
+      });
+      return;
+    }
+    forward(null);
   };
 }
 

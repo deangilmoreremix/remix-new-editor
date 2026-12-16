@@ -11,10 +11,11 @@ RUN npm ci --no-audit --no-fund
 ENV PR_REACT=19.3.1
 RUN npm install --no-save --no-audit --no-fund react@$PR_REACT react-dom@$PR_REACT
 COPY phantomreach/ ./
-# Per-person AI key: patch this COPY of upstream (apps/phantomreach stays byte-identical to it) so its AI writing uses the signed-in person's own
-# OpenAI key and never one of the pod's. Fails the build if upstream has changed enough that the patch no longer fits.
-COPY phantomreach-brand/patches/per-person-openai.mjs /tmp/per-person-openai.mjs
-RUN node /tmp/per-person-openai.mjs /app/phantomreach && rm /tmp/per-person-openai.mjs
+# Build-time patches (per-person AI key; public-only fetch): patch this COPY of upstream (apps/phantomreach stays byte-identical to it) so its AI writing uses the signed-in person's own
+# OpenAI key and never one of the pod's, and so its fetches refuse private addresses. Fails the build if upstream has changed enough that the patch no longer fits.
+COPY phantomreach-brand/patches/per-person-openai.mjs /tmp/patches/per-person-openai.mjs
+COPY phantomreach-brand/patches/files/ /tmp/patches/files/
+RUN node /tmp/patches/per-person-openai.mjs /app/phantomreach && rm -rf /tmp/patches
 # Our next.config.js wraps upstream's (serves the PDF renderer as an external package); upstream's own file is kept alongside.
 RUN mv next.config.js next.config.upstream.js
 COPY phantomreach-brand/next.config.js ./next.config.js
@@ -39,7 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tini chromium f
 ENV LLM_PROVIDER=openai NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000 FREE_AUDIT_DIR=/data/free-audits CHROMIUM_PATH=/usr/bin/chromium
 WORKDIR /app
 COPY --from=build /app/phantomreach /app/service
-COPY phantomreach-brand/gateway/gateway.mjs phantomreach-brand/gateway/ssoToken.mjs phantomreach-brand/gateway/package.json /app/gateway/
+COPY phantomreach-brand/gateway/gateway.mjs phantomreach-brand/gateway/auditInput.mjs phantomreach-brand/gateway/ssoToken.mjs phantomreach-brand/gateway/package.json /app/gateway/
 # The free site audit (no API keys): its dependencies first, so editing its code does not reinstall them. The gateway loads it from ../free-audit.
 COPY phantomreach-brand/free-audit/package.json phantomreach-brand/free-audit/package-lock.json /app/free-audit/
 RUN cd /app/free-audit && npm ci --omit=dev --no-audit --no-fund

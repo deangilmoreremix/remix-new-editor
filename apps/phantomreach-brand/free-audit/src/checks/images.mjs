@@ -46,7 +46,9 @@ export async function images(ctx) {
   const out = [];
   const data = { share: null, logo: null, sampled: 0, heavy: 0, modern: 0, colours: [] };
 
-  const ogUrl = abs(($('meta[property="og:image"]').attr('content') || '').trim(), home.url);
+  // An empty or missing og:image means "no share picture": resolving '' would point at the homepage itself and score the page as a broken picture.
+  const ogRaw = ($('meta[property="og:image"]').attr('content') || '').trim();
+  const ogUrl = ogRaw ? abs(ogRaw, home.url) : null;
   const logoEl = $('img[src*="logo" i],img[alt*="logo" i],img[class*="logo" i],a[class*="logo" i] img,header img,.logo img').first();
   const logoUrl = logoEl.length ? abs(logoEl.attr('src') || '', home.url) : null;
   const seen = new Set([ogUrl, logoUrl]);
