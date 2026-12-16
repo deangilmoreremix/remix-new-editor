@@ -18,7 +18,7 @@ What each free media source requires of us. Every statement is tagged **Observed
 
 ## Wikimedia Commons
 
-Integration: `src/lib/wikimediaCommonsApi.js` (MediaWiki Action API at `https://commons.wikimedia.org/w/api.php`).
+Integration: `src/lib/openMediaApi.js` (through `netlify/functions/wikimedia.js`) (MediaWiki Action API at `https://commons.wikimedia.org/w/api.php`).
 
 - **Identifying header (Recalled).** Wikimedia's User-Agent policy (https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) asks every client to identify itself with a descriptive User-Agent and contact information. Browsers cannot set User-Agent, so browser code sends `Api-User-Agent` instead. We send `SmartVideoStockBrowser/1.0 (https://smartvid.app)`. Add a contact address if Wikimedia ever asks for one.
 - **Rate limits (Observed).** From this session's shared network address the API answered HTTP 429 (`x-envoy-ratelimited: true`, `retry-after: 36`, body pointing to https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits ) on every call, with and without the header. The client reports 429 plainly and never retries in a loop. Page size is capped at 20 and requests are made one at a time. Exact anonymous quotas are **Not verified**; read the rate-limits page.
@@ -27,7 +27,7 @@ Integration: `src/lib/wikimediaCommonsApi.js` (MediaWiki Action API at `https://
 
 ## Openverse
 
-Integration: `src/lib/openverseApi.js` (`https://api.openverse.org/v1/images/`).
+Integration: `src/lib/openMediaApi.js` (through `netlify/functions/openverse.js`) (`https://api.openverse.org/v1/images/`).
 
 - **Rate limits (Observed).** Response headers on an anonymous request: `x-ratelimit-limit-anon_burst: 100/min` and `x-ratelimit-limit-anon_sustained: 1000/day`. This session's shared address had used up the daily allowance (`x-ratelimit-available-anon_sustained: 0`, HTTP 429, `retry-after: 41005`). Per-visitor browser traffic is not shared like this, but a busy page can still hit it.
 - **Credentials (Recalled).** Registering for an API key raises the limits; anonymous use is allowed. We use anonymous calls, so nothing secret is in the browser.
