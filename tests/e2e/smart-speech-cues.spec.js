@@ -40,7 +40,7 @@ async function openModalToStep3(page, root, btn, note = () => {}) {
   await btn(/^continue/i).click();
   // step 3 (StepPersonalize) holds the headline field
   note('step 3');
-  await root.locator('#guided-headline').fill('Schedule your appointment today', { timeout: 60000 });
+  await root.locator('#guided-headline').fill('Appointment today', { timeout: 60000 });
   await root.locator('[data-testid="free-content-toggle"]').waitFor({ timeout: 60000 });
 }
 
@@ -146,7 +146,7 @@ test('target, fit result, Verify timing, cue length -> a rendered MP4 whose pict
   expect(probe.streams.find((s) => s.codec_type === 'video')?.codec_name).toBe('h264');
   expect(probe.streams.find((s) => s.codec_type === 'audio')?.codec_name).toBe('aac');
   // the real output: when is "Schedule" HEARD in the exported audio (Whisper word times), and when does the exported picture change?
-  const check = run('node', ['scripts/speech-live/cue-check.mjs', file, 'Schedule', OUT, cueMatch[1]]);
+  const check = run('node', ['scripts/speech-live/cue-check.mjs', file, 'appointment', OUT, cueMatch[1]]);
   note('cue-check', check.replace(/\s+/g, ' ').slice(0, 400));
   const cc = JSON.parse(fs.readFileSync(path.join(OUT, 'cue-check.json'), 'utf8'));
   expect(cc.heard, 'Whisper heard the word in the exported audio').toBeTruthy();
