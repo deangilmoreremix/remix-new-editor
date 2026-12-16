@@ -378,6 +378,10 @@ export function animationFrames(c: Compiled, count: number, opts: { backgrounds?
       if (kind === 'presenter-bob' && (c.slotLayers.presenter === l.id)) return { ...l, y: l.y - c.project.height * 0.02 * phase }
       if (kind === 'website-pan' && c.slotLayers.screenshot === l.id) return { ...l, y: l.y - c.project.height * 0.015 * phase }
       if (kind === 'greeting-sweep' && l.kind === 'text' && l.name === 'Headline') return { ...l, opacity: 1 - 0.12 * phase }
+      // These start from the plain, fully readable design (phase 0), so the first frame is still the static fallback.
+      if (kind === 'headline-pop' && l.kind === 'text' && l.name === 'Headline') { const k = 1 + 0.06 * phase; return { ...l, fontSize: l.fontSize * k, w: l.w * k, h: l.h * k } as Layer }
+      if (kind === 'headline-drift' && l.kind === 'text' && (l.name === 'Headline' || l.name === 'Subtitle')) return { ...l, x: l.x + c.project.width * 0.012 * phase }
+      if (kind === 'badge-bounce' && l.name === 'Badge') return { ...l, y: l.y - c.project.height * 0.025 * phase }
       return l
     }) }
   })

@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Loader2, Mail } from 'lucide-react';
 import type { DesignProject } from './model';
 import type { RenderAssets } from './render';
 import { Hint, chip, inputStyle } from './designerUi';
-import { OUTPUT_FORMATS, TIPS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, exportMp4, canExportMp4, recordExport, isUniformScale, type AnimationKind, type GifExportResult, type Mp4Result, type OutputFormat } from './personalized';
+import { OUTPUT_FORMATS, TIPS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, exportMp4, canExportMp4, applicableEffects, recordExport, isUniformScale, type AnimationKind, type GifExportResult, type Mp4Result, type OutputFormat } from './personalized';
 
-const ANIMS: { id: AnimationKind; label: string }[] = [
-  { id: 'play-pulse', label: 'Pulsing play button' }, { id: 'presenter-bob', label: 'Moving presenter' }, { id: 'website-pan', label: 'Drifting website' }, { id: 'greeting-sweep', label: 'Greeting fade' },
-];
 const MIN_SIDE = 200;
 const MAX_SIDE = 4096;
 const mb = (n: number) => `${(n / 1048576).toFixed(2)} MB`;
@@ -47,6 +44,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   const [width, setWidth] = useState(EMAIL_GIF_DEFAULT.width);
   const [maxMb, setMaxMb] = useState(EMAIL_GIF_MAX_BYTES / 1048576);
   const [anim, setAnim] = useState<AnimationKind>(defaultAnimation ?? 'play-pulse');
+  const effects = useMemo(() => applicableEffects(project), [project]);
   const [auto, setAuto] = useState(true);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -59,6 +57,8 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => { abort.current?.abort(); }, []);
+  // Keep the chosen movement to one this design can really show.
+  useEffect(() => { if (effects.length && !effects.some((e) => e.id === anim)) setAnim(effects[0].id); }, [effects, anim]);
   // A template that moves something (for example the presenter) sets its own movement; a later manual choice stays until another template is applied.
   useEffect(() => { if (defaultAnimation) setAnim(defaultAnimation); }, [defaultAnimation]);
   useEffect(() => () => { if (gifUrl) URL.revokeObjectURL(gifUrl); }, [gifUrl]);
@@ -146,7 +146,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
             </label>
             <div>{num('Max size (MB)', maxMb, setMaxMb, 0.2, 10, 0.1)}<span className="text-[10px] text-white/40">Why a limit?<Hint tip={TIPS.gifLimit} /></span></div>
             <label className="block text-[10px] text-white/50">Movement
-              <select value={anim} onChange={(e) => setAnim(e.target.value as AnimationKind)} className="mt-0.5 w-full rounded-lg px-2 py-1 text-[11px]" style={inputStyle}>{ANIMS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select>
+              <select value={anim} onChange={(e) => setAnim(e.target.value as AnimationKind)} className="mt-0.5 w-full rounded-lg px-2 py-1 text-[11px]" style={inputStyle}>{effects.length === 0 && <option value={anim}>Nothing to move in this design</option>}{effects.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select>
             </label>
           </div>
           <label className="flex items-center gap-1.5 text-[10px] text-white/60"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />Make it smaller automatically if it is over the limit</label>

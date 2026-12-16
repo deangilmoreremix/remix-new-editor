@@ -218,3 +218,7 @@ Under "Animated GIF and email-ready picture" there is a **Make MP4** button. It 
 - The MP4 plays once; the GIF is the one that loops, and email apps cannot play MP4, so keep using the GIF and JPEG for email.
 - Length and width come from the Seconds and Width boxes. Sides are made even because H.264 needs that.
 - If the browser cannot encode H.264 (it needs WebCodecs on a secure page), the button says "MP4 not supported here". A WebM is never renamed to .mp4.
+
+## Movement choices
+
+The Movement box lists only effects that would change your design: pulsing play button, moving presenter, drifting website, greeting fade, headline pop, text drifting sideways and bouncing badge. A design with nothing to move says so. Every effect starts from your full design, so the first frame (and the JPEG for email) is exactly the still. The animation library's motion graphics are for the personalized video, not the thumbnail.
