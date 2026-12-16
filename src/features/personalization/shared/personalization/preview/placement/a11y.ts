@@ -14,6 +14,7 @@ import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { endCardFrames } from '../endCard'
 import { resolveLayerText } from '../layerContent'
 import type { PersonalizationPreviewSettings, PreviewInputProps, PreviewLayer } from '../types'
+import { layoutQualityScore } from './layoutQa'
 import type { QualityIssue, QualityReport } from './types'
 
 /** WCAG large-text minimum; the overlay type is large and bold, so this is the fair bar. */
@@ -95,7 +96,7 @@ export function withAccessibility(report: QualityReport, extra: QualityIssue[]):
   const issues = [...report.issues, ...extra]
   const hasAdjust = issues.some((i) => i.severity === 'adjust' || i.severity === 'critical')
   const status = hasAdjust ? 'needs-adjustment' : 'review-required'
-  return { ...report, issues, status: report.status === 'needs-adjustment' ? 'needs-adjustment' : status }
+  return { ...report, issues, status: report.status === 'needs-adjustment' ? 'needs-adjustment' : status, score: layoutQualityScore(issues) }
 }
 
 /**

@@ -1,0 +1,11 @@
+Audio continuity across scene transitions (real MP4 exports in Chromium via exportPersonalizedVideo, harness/audio.mjs).
+Project: opening scene (90 frames) + 4 s video with a steady 440 Hz tone + closing scene; 1920x1080 @ 30 fps; same project exported three times.
+  hardcut  : no scene transition
+  fade24   : fade, 24 frames, linear
+  iris24   : iris, 24 frames, spring
+Results (ffmpeg decode, mono 48 kHz f32):
+  all three files: video 360 frames / 12.000 s, audio 12.011 s
+  tone RMS in 50 ms windows over the video (3.2 s .. 6.8 s): min 0.1243, max 0.1256 in every file (no dip across the 3.0-3.8 s transition window)
+  RMS at 2.9 s = 0.0 (opening scene, silent), 3.0 s = 0.1263 (video starts), 7.0 s = 0.0001 (video ends)
+  max abs sample difference fade24 vs hardcut: 0.0 ; iris24 vs hardcut: 0.0  (the soundtracks are bit-identical)
+Frame 102 (mid-transition) decoded from each MP4: mp4-fade24-f102.png, mp4-iris24-f102.png, mp4-hardcut-f102.png

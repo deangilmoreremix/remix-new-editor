@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { DEFAULT_FONTS, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model';
+import type { AlignTo } from './layerOps';
 import PictureTools, { type PictureTool } from './PictureTools';
 import { CheckField, ColorField, Field, Section, SliderField, ToggleGroup, TRANSPARENT, inputStyle, isTransparent, withAlpha } from './designerUi';
 
@@ -10,6 +11,10 @@ export interface InspectorProps {
   onChange: (patch: Partial<Layer>) => void;
   onTool?: (tool: PictureTool) => void;
   toolBusy?: string | null;
+  /** Moves the layer to an edge or the middle of the canvas. */
+  onAlign?: (to: AlignTo) => void;
+  /** Mirrors a picture (not shown for text or shapes). */
+  onFlip?: (axis: 'x' | 'y') => void;
 }
 
 const fontName = (f: string) => f.split(',')[0].trim();
@@ -157,7 +162,7 @@ function ShapeInspector({ layer, onChange }: { layer: ShapeLayer; onChange: (pat
 }
 
 /** Edits for the selected layer: name, opacity and rotation for all, then the controls of its kind. */
-export default function Inspector({ layer, onChange, onTool, toolBusy }: InspectorProps) {
+export default function Inspector({ layer, onChange, onTool, toolBusy, onAlign, onFlip }: InspectorProps) {
   const patch = onChange as (patch: Partial<Layer>) => void;
   return (
     <div className="space-y-3" data-testid="designer-inspector" key={layer.id}>
@@ -168,6 +173,23 @@ export default function Inspector({ layer, onChange, onTool, toolBusy }: Inspect
       {layer.kind === 'text' && <TextInspector layer={layer} onChange={patch as (p: Partial<TextLayer>) => void} />}
       {layer.kind === 'image' && <ImageInspector layer={layer} onChange={patch as (p: Partial<ImageLayer>) => void} onTool={onTool} toolBusy={toolBusy} />}
       {layer.kind === 'shape' && <ShapeInspector layer={layer} onChange={patch as (p: Partial<ShapeLayer>) => void} />}
+      {onAlign && (
+        <Section title="Align to canvas">
+          <div className="flex flex-wrap gap-1" data-testid="inspector-align">
+            {([['left', 'Left'], ['center', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']] as const).map(([to, label]) => (
+              <button key={to} type="button" disabled={layer.locked} onClick={() => onAlign(to)} className="rounded-lg px-2 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>{label}</button>
+            ))}
+          </div>
+        </Section>
+      )}
+      {layer.kind === 'image' && onFlip && (
+        <Section title="Flip picture">
+          <div className="flex gap-1" data-testid="inspector-flip">
+            <button type="button" disabled={layer.locked} aria-pressed={!!(layer as ImageLayer).flipX} onClick={() => onFlip('x')} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: (layer as ImageLayer).flipX ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Left ↔ right</button>
+            <button type="button" disabled={layer.locked} aria-pressed={!!(layer as ImageLayer).flipY} onClick={() => onFlip('y')} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: (layer as ImageLayer).flipY ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Top ↕ bottom</button>
+          </div>
+        </Section>
+      )}
       <Section title="Position">
         <SliderField label="Opacity" value={Math.round(layer.opacity * 100)} min={0} max={100} onChange={(v) => patch({ opacity: v / 100 })} unit="%" />
         <SliderField label="Rotation" value={Math.round(layer.rotation)} min={-180} max={180} onChange={(rotation) => patch({ rotation })} unit="°" />

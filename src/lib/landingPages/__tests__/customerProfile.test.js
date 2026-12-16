@@ -204,3 +204,11 @@ describe('personal image ordering', () => {
     expect(byId.c2).toBe('https://cdn.test/b.png');
   });
 });
+
+describe('a contact row carrying research industry', () => {
+  it('keeps the industry so {{industry}} resolves on their page', async () => {
+    const { normalizeCustomer, customerTokens } = await import('../customerProfile.js');
+    const c = normalizeCustomer({ name: 'Ann Tester', company: 'Acme Plumbing', city: 'Leeds', industry: 'Plumbing' }, 'contact');
+    expect(customerTokens(c).industry).toBe('Plumbing');
+  });
+});

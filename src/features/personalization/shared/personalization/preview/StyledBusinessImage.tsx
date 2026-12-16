@@ -1,5 +1,6 @@
 import React from 'react'
 import { collageTiles } from './imagePresets'
+import { softMaskStyle } from './softMask'
 import {
   borderPx,
   borderRadiusCss,
@@ -103,7 +104,8 @@ export const StyledBusinessImage: React.FC<StyledBusinessImageProps> = ({
     const outer = { left: frame.left - pad, top: frame.top - pad, width: frame.width + 2 * pad, height: frame.height + pad + padBottom }
     const outerRadius = polaroid ? `${Math.round(short * 0.02)}px` : radius
     const soft = imageStyle.mask === 'soft'
-    const mask = soft ? 'radial-gradient(ellipse at center, #000 38%, rgba(0,0,0,0) 98%)' : undefined
+    // The feathered edge is a raster URL mask (the exporter ignores a radial-gradient mask-image): see softMask.ts.
+    const maskCss = soft ? softMaskStyle() : undefined
     const wipe = reveal === 'wipe'
     const diagonal = reveal === 'diagonal'
     // Diagonal wipe: the edge slants by SKEW % and travels from 0 to 100 + SKEW; clip-path polygon, frame-driven.
@@ -168,8 +170,7 @@ export const StyledBusinessImage: React.FC<StyledBusinessImageProps> = ({
               background: polaroid ? '#ffffff' : imageStyle.fill ?? undefined,
               padding: polaroid ? `${pad}px ${pad}px ${padBottom}px` : undefined,
               border: !polaroid && border ? `${border}px solid ${resolveBorderColor(imageStyle.borderColor, brand)}` : undefined,
-              WebkitMaskImage: mask,
-              maskImage: mask,
+              ...maskCss,
               clipPath: clip,
             }}
           >

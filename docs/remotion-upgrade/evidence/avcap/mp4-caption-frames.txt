@@ -1,0 +1,9 @@
+MP4 frame at t=3.0 s (decoded with ffmpeg) vs preview caption box (DOM) and vs export-still ink box; export px, 1920x1080
+clean                DOM=[219, 933, 1701, 1004] still=[220, 943, 1699, 1001] mp4=[220, 943, 1699, 1001] mp4-vs-still delta=[0, 0, 0, 0] px=31750
+karaoke              DOM=[96, 843, 1824, 1004] still=[152, 857, 1766, 988] mp4=[152, 857, 1766, 989] mp4-vs-still delta=[0, 0, 0, 1] px=51950
+boxed                DOM=[250, 912, 1670, 1004] still=[283, 935, 1636, 988] mp4=[283, 935, 1636, 988] mp4-vs-still delta=[0, 0, 0, 0] px=26120
+brand                DOM=[223, 909, 1697, 1004] still=[223, 909, 1696, 1003] mp4=[223, 909, 1696, 1003] mp4-vs-still delta=[0, 0, 0, 0] px=139042
+headline             DOM=[96, 448, 1824, 669] still=[112, 468, 1803, 646] mp4=[112, 468, 1803, 646] mp4-vs-still delta=[0, 0, 0, 0] px=96511
+capite-hormozi       DOM=[416, 933, 1504, 1004] still=[418, 944, 1503, 991] mp4=[420, 947, 1501, 989] mp4-vs-still delta=[2, 3, -2, -2] px=25194
+capite-neon-cyber    DOM=[397, 937, 1523, 1004] still=[400, 873, 1519, 1073] mp4=[400, 893, 1519, 1052] mp4-vs-still delta=[0, 20, 0, -21] px=60931
+capite-bounce        DOM=[631, 930, 1289, 1004] still=[628, 914, 1299, 998] mp4=[630, 916, 1296, 991] mp4-vs-still delta=[2, 2, -3, -7] px=26264

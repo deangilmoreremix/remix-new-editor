@@ -125,3 +125,31 @@ describe('CaptionsPanel: keeping the Studio captions off other text', () => {
     expect(screen.queryByTestId('captions-clear-now')).toBeNull()
   })
 })
+
+describe('CaptionsPanel: subtitle files and line limit', () => {
+  const file = (name: string, text: string) => new File([text], name, { type: 'text/plain' })
+  it('imports an .srt file (BOM, CRLF) as caption lines and keeps the look already chosen', async () => {
+    open(input(), { ...withStudio(), studio: undefined })
+    const srt = '\uFEFF1\r\n00:00:01,000 --> 00:00:02,500\r\nHello there\r\n\r\n2\r\n00:00:03,000 --> 00:00:04,000\r\nSecond\r\n'
+    fireEvent.change(screen.getByTestId('captions-import-file'), { target: { files: [file('a.srt', srt)] } })
+    await waitFor(() => expect(updatePreviewComposition).toHaveBeenCalled())
+    const caps = (updatePreviewComposition.mock.calls.at(-1)![0] as { captions: CaptionSettings }).captions
+    expect(caps.enabled).toBe(true)
+    expect(caps.cues.map((c) => [c.start, c.end, c.text])).toEqual([[1, 2.5, 'Hello there'], [3, 4, 'Second']])
+  })
+  it('says so, and changes nothing, for a file with no subtitles', async () => {
+    open(input())
+    fireEvent.change(screen.getByTestId('captions-import-file'), { target: { files: [file('a.txt', 'just prose')] } })
+    expect((await screen.findByTestId('captions-notice')).textContent).toContain('No subtitle lines')
+    expect(updatePreviewComposition).not.toHaveBeenCalled()
+  })
+  it('sets and clears the longest line for plain captions, and hides it for Studio captions', () => {
+    open(input(), { enabled: true, cues: [{ id: 'c', start: 0, end: 2, text: 'Hello' }], style: {} as never } as CaptionSettings)
+    fireEvent.change(screen.getByTestId('captions-max-lines'), { target: { value: '2' } })
+    expect((updatePreviewComposition.mock.calls.at(-1)![0] as { captions: CaptionSettings }).captions.style.maxLines).toBe(2)
+    cleanup(); vi.clearAllMocks()
+    open(input(), withStudio())
+    expect(screen.queryByTestId('captions-max-lines')).toBeNull()
+  })
+})
+

@@ -6,7 +6,7 @@ import { Tip } from './editor/Tip'
 import { LocalAINotice } from './LocalAINotice'
 import { C, badgeStyle, hintStyle, panelStyle, secondaryButtonStyle } from './tokens'
 import type { LayoutQualityState } from './useLayoutQuality'
-import type { QualityIssue, QualityStatus } from '../preview/placement'
+import { issueHelp, scoreBand, type QualityIssue, type QualityStatus } from '../preview/placement'
 import type { PreviewLayer } from '../preview/types'
 
 const STATUS: Record<QualityStatus, { label: string; tone: 'green' | 'cyan' | 'muted'; color: string; text: string }> = {
@@ -67,6 +67,7 @@ function LayoutQualityBar({ quality, layers }: { quality: LayoutQualityState; la
               Layout check{adjust > 0 ? ` · ${adjust} to fix` : review > 0 ? ` · ${review} to review` : ''}
             </span>
             <span data-testid="layout-quality-bar-status" data-status={report.status} style={badgeStyle(s.tone)}>{s.label}</span>
+            <ScoreBadge score={report.score} testId="layout-quality-bar-score" />
           </div>
           <div style={{ ...hintStyle, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {first ? first.message : s.text}
@@ -78,6 +79,12 @@ function LayoutQualityBar({ quality, layers }: { quality: LayoutQualityState; la
           {open ? 'Hide details' : 'Review'}
         </button>
         </Tip>
+        {quality.applyAllSafe && report.issues.some((i) => i.layerId && quality.canFixIssue?.(i)) && (
+          <button type="button" data-testid="layout-quality-bar-apply-safe" onClick={() => quality.applyAllSafe?.()}
+            style={{ ...secondaryButtonStyle, minHeight: 30, padding: '0 12px', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <Wand2 size={12} /> Apply all safe corrections
+          </button>
+        )}
         {fixable && (
           <Tip id="qualityFixAll">
           <button type="button" data-testid="layout-quality-fix-all" onClick={() => quality.applyRecommended()}
@@ -105,6 +112,7 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
         {report.status === 'ready' ? <CheckCircle2 size={15} color={s.color} /> : report.status === 'needs-adjustment' ? <AlertTriangle size={15} color={s.color} /> : <HelpCircle size={15} color={s.color} />}
         <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Layout quality check</h3>
         <span data-testid="layout-quality-status" data-status={report.status} style={badgeStyle(s.tone)}>{s.label}</span>
+        <ScoreBadge score={report.score} testId="layout-quality-score" />
         {report.blocksExport && <span data-testid="layout-quality-blocks" style={{ ...badgeStyle('muted'), color: C.danger, borderColor: C.danger }}>Blocks export</span>}
       </div>
       <p style={{ ...hintStyle, marginBottom: 8 }}>{s.text}</p>
@@ -125,6 +133,9 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
               </span>
               <span style={{ flex: 1, fontSize: 12, color: C.text, lineHeight: 1.4 }}>
                 {i.message}
+                <span data-testid="layout-quality-help" style={{ display: 'block', color: C.muted, fontSize: 11, marginTop: 2 }}>
+                  {issueHelp(i.code).why} <strong style={{ fontWeight: 700 }}>Suggested fix:</strong> {issueHelp(i.code).fix}
+                </span>
                 {(i.layerId || i.tStart != null) && (
                   <span style={{ color: C.muted, marginLeft: 6 }}>
                     {layerName(i.layerId)}{when(i) ? ` · ${when(i)} s` : ''}
@@ -138,12 +149,12 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
               )}
               {!i.fixable && i.layerId && quality.canFixIssue?.(i) && (
                 <button type="button" data-testid="layout-quality-fix-issue" onClick={() => quality.applyIssueFix(i)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 10px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Wand2 size={11} /> Fix
+                  <Wand2 size={11} /> Apply correction
                 </button>
               )}
               {i.fixable && i.layerId && (
                 <button type="button" data-testid="layout-quality-fix" onClick={() => quality.applyRecommended(i.layerId)} style={{ ...secondaryButtonStyle, minHeight: 28, padding: '0 10px', fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Wand2 size={11} /> Fix
+                  <Wand2 size={11} /> Apply correction
                 </button>
               )}
             </li>
@@ -159,6 +170,11 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
         <button type="button" data-testid="layout-quality-apply" onClick={() => quality.applyRecommended()} style={{ ...secondaryButtonStyle, minHeight: 32, fontSize: 11 }}>
           Apply recommended placement
         </button>
+        {quality.applyAllSafe && (
+          <button type="button" data-testid="layout-quality-apply-safe" onClick={() => quality.applyAllSafe?.()} style={{ ...secondaryButtonStyle, minHeight: 32, fontSize: 11 }}>
+            Apply all safe corrections
+          </button>
+        )}
         <button type="button" data-testid="layout-quality-restore" onClick={() => quality.restoreRecommended()} style={{ ...secondaryButtonStyle, minHeight: 32, fontSize: 11 }}>
           Restore recommended placement
         </button>
@@ -173,6 +189,17 @@ function FullPanel({ quality, layers }: { quality: LayoutQualityState; layers: P
         Recommendations never move a layer you placed by hand or locked; “Restore” replaces hand placement (locked layers stay).
       </p>
     </div>
+  )
+}
+
+/** The 0-100 layout quality score. Absent on reports without one. */
+function ScoreBadge({ score, testId }: { score?: number; testId: string }): React.JSX.Element | null {
+  if (typeof score !== 'number') return null
+  const band = scoreBand(score)
+  return (
+    <span data-testid={testId} data-score={score} data-band={band} title="Layout quality score, 0 to 100. Each unresolved problem lowers it." style={badgeStyle(band === 'poor' || band === 'fair' ? 'cyan' : 'green')}>
+      Score {score}/100
+    </span>
   )
 }
 

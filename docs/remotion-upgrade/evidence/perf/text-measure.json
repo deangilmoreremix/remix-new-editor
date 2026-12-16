@@ -1,0 +1,16 @@
+{
+ "opts": {
+  "tag": "text-measure"
+ },
+ "seconds": 0.099,
+ "1920x1080": {
+  "layouts": 300,
+  "coldMsEach": 0.175,
+  "warmMsEach": 0.00167
+ },
+ "1080x1920": {
+  "layouts": 300,
+  "coldMsEach": 0.139,
+  "warmMsEach": 0.00133
+ }
+}
