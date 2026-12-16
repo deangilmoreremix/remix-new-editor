@@ -26,7 +26,9 @@ const asr = await pipeline('automatic-speech-recognition', process.env.CUE_WHISP
 const out = await asr(samples, { return_timestamps: 'word', language: 'english', task: 'transcribe' })
 const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
 const heard = (out.chunks || []).map((c) => ({ word: c.text.trim(), startSec: c.timestamp[0], endSec: c.timestamp[1] }))
-const hit = heard.find((h) => norm(h.word) === norm(word)) || heard.find((h) => norm(h.word).includes(norm(word)))
+// one letter of spelling difference is accepted: Whisper spells by sound ("apointment")
+const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, miss = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue } if (++miss > 1) return false; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++ } } return miss + (a.length - i) + (b.length - j) <= 1 }
+const hit = heard.find((h) => norm(h.word) === norm(word)) || heard.find((h) => norm(h.word).includes(norm(word))) || heard.find((h) => near(norm(h.word), norm(word)))
 
 // 2. when the picture changes: mean absolute difference between consecutive 12 fps frames (160x160 grey), over the whole exported video
 const FPS = 12, N = 160
