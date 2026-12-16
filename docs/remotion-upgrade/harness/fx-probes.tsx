@@ -7,6 +7,14 @@ import React from 'react'
 import { AbsoluteFill, useCurrentFrame } from 'remotion'
 import { LightLeak } from '@remotion/light-leaks'
 import { CameraMotionBlur, Trail } from '@remotion/motion-blur'
+import { HtmlInCanvas, Solid } from 'remotion'
+import { lightLeak } from '@remotion/effects/light-leak'
+import { TransitionSeries, linearTiming } from '@remotion/transitions'
+import { crossZoom } from '@remotion/transitions/cross-zoom'
+import { blurSlide } from '@remotion/transitions/blur-slide'
+import { fade as fadePresentation } from '@remotion/transitions/fade'
+import { HtmlInCanvasMotionBlur } from '@remotion/motion-blur'
+import { blur as blurEffect } from '@remotion/effects/blur'
 
 const W = 640
 const H = 360
@@ -301,3 +309,29 @@ COMPAT_PROBES.push(
   T3D('t3d-neg-75', 'perspective() rotateY(-75deg), no opacity', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(-75deg)' }} /></AbsoluteFill>),
 )
 PROBES.push(...COMPAT_PROBES)
+
+// Slice docsapi: the official `@remotion/effects` pipeline (canvas effects), which the product does not use. Probed so the docs review can
+// say whether it exports through the web renderer in this browser. `effect-*-baseline` is the same scene with no effect.
+PROBES.push(
+  { id: 'effect-lightleak-solid', label: '@remotion/effects lightLeak() on a <Solid> over the pattern', group: 'effects', baseline: 'effect-solid-baseline', frame: 30, Component: () => <AbsoluteFill><Pattern /><Solid color="#000000" width={640} height={360} effects={[lightLeak({ seed: 3, progress: 0.5 })]} style={{ mixBlendMode: 'screen' }} /></AbsoluteFill> },
+  { id: 'effect-solid-baseline', label: 'the same <Solid> with no effect (reference)', group: 'effects', frame: 30, Component: () => <AbsoluteFill><Pattern /><Solid color="#000000" width={640} height={360} style={{ mixBlendMode: 'screen' }} /></AbsoluteFill> },
+  { id: 'effect-blur-htmlincanvas', label: '@remotion/effects blur(8) on <HtmlInCanvas> wrapping the pattern', group: 'effects', baseline: 'effect-hic-baseline', frame: 30, Component: () => <HtmlInCanvas width={640} height={360} effects={[blurEffect({ radius: 8 })]}><Pattern /></HtmlInCanvas> },
+  { id: 'effect-hic-baseline', label: '<HtmlInCanvas> with no effect (reference)', group: 'effects', frame: 30, Component: () => <HtmlInCanvas width={640} height={360}><Pattern /></HtmlInCanvas> },
+)
+
+// Slice docsapi: the HTML-in-canvas flavoured official transitions and motion blur (docs mark them "HTML-in-canvas"), against the plain `fade()`.
+const TransScene: React.FC<{ presentation: never }> = ({ presentation }) => (
+  <TransitionSeries>
+    <TransitionSeries.Sequence durationInFrames={40}><AbsoluteFill><Pattern /></AbsoluteFill></TransitionSeries.Sequence>
+    <TransitionSeries.Transition presentation={presentation} timing={linearTiming({ durationInFrames: 20 })} />
+    <TransitionSeries.Sequence durationInFrames={40}><AbsoluteFill style={{ background: '#7c3aed', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 80, fontWeight: 800, fontFamily: 'sans-serif' }}>NEXT</AbsoluteFill></TransitionSeries.Sequence>
+  </TransitionSeries>
+)
+const DocsMovingBox: React.FC = () => { const f = useCurrentFrame(); return <div style={{ position: 'absolute', left: 40 + f * 8, top: 120, width: 120, height: 120, background: '#ff6b6b' }} /> }
+PROBES.push(
+  { id: 'trans-fade-official', label: 'official fade() transition mid-way (plain DOM presentation)', group: 'transitions', frame: 30, Component: () => <TransScene presentation={fadePresentation() as never} /> },
+  { id: 'trans-crosszoom-official', label: 'official crossZoom() transition mid-way (HTML-in-canvas presentation)', group: 'transitions', baseline: 'trans-fade-official', frame: 30, Component: () => <TransScene presentation={crossZoom() as never} /> },
+  { id: 'trans-blurslide-official', label: 'official blurSlide() transition mid-way (HTML-in-canvas presentation)', group: 'transitions', baseline: 'trans-fade-official', frame: 30, Component: () => <TransScene presentation={blurSlide() as never} /> },
+  { id: 'motionblur-hic', label: '@remotion/motion-blur HtmlInCanvasMotionBlur on a moving box', group: 'motion blur', baseline: 'motionblur-none', frame: 20, Component: () => <AbsoluteFill style={{ background: '#222' }}><HtmlInCanvasMotionBlur width={640} height={360} samples={8} shutterAngle={180}><DocsMovingBox /></HtmlInCanvasMotionBlur></AbsoluteFill> },
+  { id: 'motionblur-none', label: 'the same moving box without motion blur (reference)', group: 'motion blur', frame: 20, Component: () => <AbsoluteFill style={{ background: '#222' }}><DocsMovingBox /></AbsoluteFill> },
+)

@@ -1,0 +1,1068 @@
+{
+ "chromium": "158.0.8127.88",
+ "cases": [
+  {
+   "id": "en-short",
+   "text": "Same-day AC repair",
+   "widthPx": 760,
+   "requestedSize": 96,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 96,
+    "lineCount": 2,
+    "lines": [
+     "Same-day",
+     "AC repair"
+    ],
+    "widestPx": 471.7,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": false,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 7.4
+   },
+   "officialN": {
+    "size": 96,
+    "lineCount": 2,
+    "lines": [
+     "Same-day AC",
+     "repair"
+    ],
+    "widestPx": 627.8,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 15.2
+   },
+   "officialFit": {
+    "rawSize": 79.58,
+    "cappedSize": 79.58,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "en-headline",
+   "text": "We fix heating and cooling the same day you call us",
+   "widthPx": 760,
+   "requestedSize": 96,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 85.98,
+    "lineCount": 3,
+    "lines": [
+     "We fix heating and",
+     "cooling the same",
+     "day you call us"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 26.1
+   },
+   "officialN": {
+    "size": 85.98,
+    "lineCount": 3,
+    "lines": [
+     "We fix heating and",
+     "cooling the same",
+     "day you call us"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 10.1
+   },
+   "officialFit": {
+    "rawSize": 31.22,
+    "cappedSize": 31.22,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "en-long",
+   "text": "Free estimates on every residential roof replacement in the greater Austin area this month only",
+   "widthPx": 760,
+   "requestedSize": 80,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 45.82,
+    "lineCount": 3,
+    "lines": [
+     "Free estimates on every residential",
+     "roof replacement in the greater",
+     "Austin area this month only"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 23.5
+   },
+   "officialN": {
+    "size": 45.82,
+    "lineCount": 3,
+    "lines": [
+     "Free estimates on every residential",
+     "roof replacement in the greater",
+     "Austin area this month only"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 13.6
+   },
+   "officialFit": {
+    "rawSize": 16.99,
+    "cappedSize": 16.99,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "en-offer",
+   "text": "20% OFF your first service visit",
+   "widthPx": 760,
+   "requestedSize": 120,
+   "maxLines": 2,
+   "font": "800 -0.01em",
+   "ours": {
+    "size": 93.06,
+    "lineCount": 2,
+    "lines": [
+     "20% OFF your",
+     "first service visit"
+    ],
+    "widestPx": 760,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 15.5
+   },
+   "officialN": {
+    "size": 93.06,
+    "lineCount": 2,
+    "lines": [
+     "20% OFF your",
+     "first service visit"
+    ],
+    "widestPx": 760,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 8.7
+   },
+   "officialFit": {
+    "rawSize": 49.76,
+    "cappedSize": 49.76,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "en-tagline",
+   "text": "Family owned and operated since 1998",
+   "widthPx": 520,
+   "requestedSize": 44,
+   "maxLines": 2,
+   "font": "500 0.03em",
+   "ours": {
+    "size": 44,
+    "lineCount": 2,
+    "lines": [
+     "Family owned and",
+     "operated since 1998"
+    ],
+    "widestPx": 451.4,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 1.8
+   },
+   "officialN": {
+    "size": 44,
+    "lineCount": 2,
+    "lines": [
+     "Family owned and",
+     "operated since 1998"
+    ],
+    "widestPx": 451.4,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 9.2
+   },
+   "officialFit": {
+    "rawSize": 26.41,
+    "cappedSize": 26.41,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "en-cta",
+   "text": "Book your free quote today",
+   "widthPx": 600,
+   "requestedSize": 56,
+   "maxLines": 1,
+   "font": "800 0.01em",
+   "ours": {
+    "size": 44.15,
+    "lineCount": 1,
+    "lines": [
+     "Book your free quote today"
+    ],
+    "widestPx": 599.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 22.7
+   },
+   "officialN": {
+    "size": 44.15,
+    "lineCount": 1,
+    "lines": [
+     "Book your free quote today"
+    ],
+    "widestPx": 599.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 6.3
+   },
+   "officialFit": {
+    "rawSize": 44.15,
+    "cappedSize": 44.15,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "hyphen",
+   "text": "Schedule-your-appointment-online-today",
+   "widthPx": 760,
+   "requestedSize": 96,
+   "maxLines": 2,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 60.09,
+    "lineCount": 2,
+    "lines": [
+     "Schedule-your-",
+     "appointment-online-today"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 9.8
+   },
+   "officialN": {
+    "size": 37.64,
+    "lineCount": 1,
+    "lines": [
+     "Schedule-your-appointment-online-today"
+    ],
+    "widestPx": 760,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 5.4
+   },
+   "officialFit": {
+    "rawSize": 37.63,
+    "cappedSize": 37.63,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "url",
+   "text": "www.northwindheatingandcooling.com/schedule-service",
+   "widthPx": 760,
+   "requestedSize": 64,
+   "maxLines": 2,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 35.2,
+    "lineCount": 2,
+    "lines": [
+     "www.northwindheatingandcooling",
+     ".com/schedule-service"
+    ],
+    "widestPx": 588,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": true,
+    "sameBreaksAsBrowser": false,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 4.8
+   },
+   "officialN": {
+    "size": 27.23,
+    "lineCount": 1,
+    "lines": [
+     "www.northwindheatingandcooling.com/schedule-service"
+    ],
+    "widestPx": 760,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 5.3
+   },
+   "officialFit": {
+    "rawSize": 27.22,
+    "cappedSize": 27.22,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "phone",
+   "text": "Call (512) 555-0147 now",
+   "widthPx": 700,
+   "requestedSize": 100,
+   "maxLines": 1,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 60.7,
+    "lineCount": 1,
+    "lines": [
+     "Call (512) 555-0147 now"
+    ],
+    "widestPx": 699.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 9.7
+   },
+   "officialN": {
+    "size": 60.7,
+    "lineCount": 1,
+    "lines": [
+     "Call (512) 555-0147 now"
+    ],
+    "widestPx": 699.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 8
+   },
+   "officialFit": {
+    "rawSize": 60.7,
+    "cappedSize": 60.7,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "de-compound",
+   "text": "Heizungsinstallationsunternehmen Donaudampfschifffahrtsgesellschaft",
+   "widthPx": 760,
+   "requestedSize": 72,
+   "maxLines": 2,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 43.06,
+    "lineCount": 2,
+    "lines": [
+     "Heizungsinstallationsunternehmen",
+     "Donaudampfschifffahrtsgesellschaft"
+    ],
+    "widestPx": 759.8,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 20.9
+   },
+   "officialN": {
+    "size": 43.06,
+    "lineCount": 2,
+    "lines": [
+     "Heizungsinstallationsunternehmen",
+     "Donaudampfschifffahrtsgesellschaft"
+    ],
+    "widestPx": 759.8,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 7
+   },
+   "officialFit": {
+    "rawSize": 21.89,
+    "cappedSize": 21.89,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "zh",
+   "text": "我们提供当天上门的空调维修和暖气安装服务，欢迎致电预约",
+   "widthPx": 760,
+   "requestedSize": 72,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 72,
+    "lineCount": 3,
+    "lines": [
+     "我们提供当天上门的",
+     "空调维修和暖气安装",
+     "服务，欢迎致电预约"
+    ],
+    "widestPx": 635,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": false,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 33
+   },
+   "officialN": {
+    "size": 28.73,
+    "lineCount": 1,
+    "lines": [
+     "我们提供当天上门的空调维修和暖气安装服务，欢迎致电预约"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 29.5
+   },
+   "officialFit": {
+    "rawSize": 28.72,
+    "cappedSize": 28.72,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "ja",
+   "text": "当日対応のエアコン修理と暖房設置。今すぐお電話ください",
+   "widthPx": 760,
+   "requestedSize": 72,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 72,
+    "lineCount": 3,
+    "lines": [
+     "当日対応のエアコン",
+     "修理と暖房設置。今",
+     "すぐお電話ください"
+    ],
+    "widestPx": 635,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": false,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 3.9
+   },
+   "officialN": {
+    "size": 28.73,
+    "lineCount": 1,
+    "lines": [
+     "当日対応のエアコン修理と暖房設置。今すぐお電話ください"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 3.1
+   },
+   "officialFit": {
+    "rawSize": 28.72,
+    "cappedSize": 28.72,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "ko",
+   "text": "당일 에어컨 수리와 난방 설치 서비스를 제공합니다 지금 전화하세요",
+   "widthPx": 760,
+   "requestedSize": 72,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 67.99,
+    "lineCount": 3,
+    "lines": [
+     "당일 에어컨 수리와 난방",
+     "설치 서비스를 제공합니다",
+     "지금 전화하세요"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 54.6
+   },
+   "officialN": {
+    "size": 67.99,
+    "lineCount": 3,
+    "lines": [
+     "당일 에어컨 수리와 난방",
+     "설치 서비스를 제공합니다",
+     "지금 전화하세요"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 18.1
+   },
+   "officialFit": {
+    "rawSize": 26.18,
+    "cappedSize": 26.18,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "th",
+   "text": "บริการซ่อมแอร์และติดตั้งเครื่องทำความร้อนภายในวันเดียว",
+   "widthPx": 760,
+   "requestedSize": 72,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 72,
+    "lineCount": 3,
+    "lines": [
+     "บริการซ่อมแอร์และ",
+     "ติดตั้งเครื่องทำความ",
+     "ร้อนภายในวันเดียว"
+    ],
+    "widestPx": 609.5,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": false,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 9.9
+   },
+   "officialN": {
+    "size": 31.04,
+    "lineCount": 1,
+    "lines": [
+     "บริการซ่อมแอร์และติดตั้งเครื่องทำความร้อนภายในวันเดียว"
+    ],
+    "widestPx": 759.6,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 14.9
+   },
+   "officialFit": {
+    "rawSize": 31.05,
+    "cappedSize": 31.05,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "ar",
+   "text": "نقوم بإصلاح التكييف والتدفئة في نفس اليوم الذي تتصل بنا",
+   "widthPx": 760,
+   "requestedSize": 72,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 72,
+    "lineCount": 3,
+    "lines": [
+     "نقوم بإصلاح التكييف",
+     "والتدفئة في نفس",
+     "اليوم الذي تتصل بنا"
+    ],
+    "widestPx": 703.1,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 5
+   },
+   "officialN": {
+    "size": 72,
+    "lineCount": 3,
+    "lines": [
+     "نقوم بإصلاح التكييف",
+     "والتدفئة في نفس",
+     "اليوم الذي تتصل بنا"
+    ],
+    "widestPx": 703.1,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 10.4
+   },
+   "officialFit": {
+    "rawSize": 27.29,
+    "cappedSize": 27.29,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "he",
+   "text": "אנחנו מתקנים מזגנים ומערכות חימום באותו היום שבו אתם מתקשרים",
+   "widthPx": 760,
+   "requestedSize": 72,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 71.75,
+    "lineCount": 3,
+    "lines": [
+     "אנחנו מתקנים מזגנים",
+     "ומערכות חימום באותו",
+     "היום שבו אתם מתקשרים"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 17
+   },
+   "officialN": {
+    "size": 71.75,
+    "lineCount": 3,
+    "lines": [
+     "אנחנו מתקנים מזגנים",
+     "ומערכות חימום באותו",
+     "היום שבו אתם מתקשרים"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 6.2
+   },
+   "officialFit": {
+    "rawSize": 25.55,
+    "cappedSize": 25.55,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "mixed-rtl",
+   "text": "خدمة سريعة HVAC Austin اتصل الآن",
+   "widthPx": 760,
+   "requestedSize": 80,
+   "maxLines": 2,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 80,
+    "lineCount": 2,
+    "lines": [
+     "خدمة سريعة HVAC",
+     "Austin اتصل الآن"
+    ],
+    "widestPx": 711.7,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 3.2
+   },
+   "officialN": {
+    "size": 80,
+    "lineCount": 2,
+    "lines": [
+     "خدمة سريعة HVAC",
+     "Austin اتصل الآن"
+    ],
+    "widestPx": 711.7,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 17.8
+   },
+   "officialFit": {
+    "rawSize": 44.2,
+    "cappedSize": 44.2,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "emoji",
+   "text": "Summer sale is here 🔥🔥 save big on cooling 🧊 this week",
+   "widthPx": 760,
+   "requestedSize": 96,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 78.18,
+    "lineCount": 3,
+    "lines": [
+     "Summer sale is here",
+     "🔥🔥 save big on",
+     "cooling 🧊 this week"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": true,
+    "warnings": [
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 46.9
+   },
+   "officialN": {
+    "size": 78.18,
+    "lineCount": 3,
+    "lines": [
+     "Summer sale is here",
+     "🔥🔥 save big on",
+     "cooling 🧊 this week"
+    ],
+    "widestPx": 759.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 19.2
+   },
+   "officialFit": {
+    "rawSize": 27.41,
+    "cappedSize": 27.41,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "newline",
+   "text": "Heating & Cooling\nSame-day service\nCall now",
+   "widthPx": 760,
+   "requestedSize": 80,
+   "maxLines": 3,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 80,
+    "lineCount": 3,
+    "lines": [
+     "Heating & Cooling",
+     "Same-day service",
+     "Call now"
+    ],
+    "widestPx": 694.1,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": false,
+    "shrunk": false,
+    "warnings": [],
+    "ms": 0.7
+   },
+   "officialN": {
+    "size": 80,
+    "lineCount": 3,
+    "lines": [
+     "Heating &",
+     "Cooling\nSame-day service\nCall",
+     "now"
+    ],
+    "widestPx": 694.1,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 3,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": false,
+    "ms": 3.2
+   },
+   "officialFit": {
+    "rawSize": 35.14,
+    "cappedSize": 35.14,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "single-long",
+   "text": "Supercalifragilisticexpialidocious",
+   "widthPx": 600,
+   "requestedSize": 120,
+   "maxLines": 2,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 66,
+    "lineCount": 2,
+    "lines": [
+     "Supercalifragilistic",
+     "expialidocious"
+    ],
+    "widestPx": 594.4,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": true,
+    "sameBreaksAsBrowser": false,
+    "source": "measured",
+    "overflowFlag": true,
+    "shrunk": true,
+    "warnings": [
+     "unbreakable-text-wider-than-box",
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 2
+   },
+   "officialN": {
+    "size": 37.64,
+    "lineCount": 1,
+    "lines": [
+     "Supercalifragilisticexpialidocious"
+    ],
+    "widestPx": 599.8,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 2.9
+   },
+   "officialFit": {
+    "rawSize": 37.64,
+    "cappedSize": 37.64,
+    "oneLineFits": true
+   }
+  },
+  {
+   "id": "tight-1line",
+   "text": "Northwind Heating and Cooling Services",
+   "widthPx": 700,
+   "requestedSize": 120,
+   "maxLines": 1,
+   "font": "800 -0.02em",
+   "ours": {
+    "size": 66,
+    "lineCount": 2,
+    "lines": [
+     "Northwind Heating",
+     "and Cooling Services"
+    ],
+    "widestPx": 665.6,
+    "fitsWidth": true,
+    "withinMaxLines": false,
+    "browserLineCount": 2,
+    "browserWithinMaxLines": false,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "source": "measured",
+    "overflowFlag": true,
+    "shrunk": true,
+    "warnings": [
+     "text-exceeds-line-or-height-limit",
+     "font-size-reduced-to-fit"
+    ],
+    "ms": 0.8
+   },
+   "officialN": {
+    "size": 36.24,
+    "lineCount": 1,
+    "lines": [
+     "Northwind Heating and Cooling Services"
+    ],
+    "widestPx": 699.9,
+    "fitsWidth": true,
+    "withinMaxLines": true,
+    "browserLineCount": 1,
+    "browserWithinMaxLines": true,
+    "browserOverflowX": false,
+    "sameBreaksAsBrowser": true,
+    "ms": 4.6
+   },
+   "officialFit": {
+    "rawSize": 36.24,
+    "cappedSize": 36.24,
+    "oneLineFits": true
+   }
+  }
+ ]
+}

@@ -308,8 +308,9 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "renderMediaOnWeb, renderStillOnWeb and canRenderMediaOnWeb drive the free export; MP4 (H.264/AAC) export verified in Chromium. WebM/GIF/codec options, cancel and batch are unverified.",
-   "phase": 1
+   "remainingLimitations": "renderMediaOnWeb, renderStillOnWeb and canRenderMediaOnWeb drive the free export; MP4 (H.264/AAC) export verified in Chromium. WebM/GIF/codec options, cancel and batch are unverified. Docs cross-check (REMOTION_DOCS_REVIEW.md s2-3): limitations page matches our probes except 3D CSS properties, radial/conic masks and SVG url() filters, which the docs list as supported but the installed 4.0.540 source has no code for. Telemetry to www.remotion.pro is fire-and-forget and never blocks a render. Documented options we do not use: outputWritable, videoBitrate, hardwareAcceleration, keyframeIntervalInSeconds, h265/av1, mkv/mov, transparent WebM, renderFramesOnWeb.",
+   "phase": 1,
+   "slice": "docsapi"
   },
   {
    "featureId": "PKG-004",
@@ -333,8 +334,9 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "measureText is used by the text engine. fitText, fitTextOnNLines and fillTextBox are not used: layoutText (preview/textLayout.ts) is an equivalent custom implementation.",
-   "phase": 1
+   "remainingLimitations": "measureText is used by the text engine. fitText, fitTextOnNLines and fillTextBox were compared with layoutText on 21 strings in Chromium (evidence/docsapi/layout-compare.json): identical on 12, worse than layoutText on 6 (no CJK/Thai/hyphen/URL breaking, ignores explicit newlines), better at forcing a fit on 2. Not adopted (REMOTION_DOCS_REVIEW.md s1).",
+   "phase": 1,
+   "slice": "docsapi"
   },
   {
    "featureId": "PKG-005",
@@ -457,9 +459,10 @@
    "browserCompatibility": "See BROWSER_COMPATIBILITY_MATRIX.md",
    "testFile": "",
    "testResult": "",
-   "visualEvidence": "",
-   "remainingLimitations": "Personalization has its own transition catalog; the package is used by imported upstream templates, the timeline editor and apps.",
-   "phase": 1
+   "visualEvidence": "docs/remotion-upgrade/evidence/docsapi/probes2/probes-metrics.json",
+   "remainingLimitations": "Personalization has its own scene-transition set built on the package presentations (fade, slide, wipe, clock-wipe, iris). Docs list 21 presentations, identical to the installed 21; 12 are labelled HTML-in-canvas. Probes: crossZoom and blurSlide mid-transition export at parity 0.00 in Chromium 158 (evidence/docsapi/probes2/probes-metrics.json); not offered in the product. Also used by imported upstream templates, the timeline editor and apps.",
+   "phase": 1,
+   "slice": "docsapi"
   },
   {
    "featureId": "PKG-010",
@@ -483,8 +486,9 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "One vendored timeline-editor primitive; not reachable from the Personalization Modal.",
-   "phase": 1
+   "remainingLimitations": "LightLeak (used in personalization Look, see FX-004) is deprecated in 4.0.540 in favour of lightLeak() from @remotion/effects/light-leak (docs_light-leaks.txt). Probe: lightLeak() on a Solid exports at parity 0.00 (evidence/docsapi/probes/probes-metrics.json); migration not done.",
+   "phase": 1,
+   "slice": "docsapi"
   },
   {
    "featureId": "PKG-011",
@@ -508,8 +512,9 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "CameraMotionBlur is used in 6 personalization files. Export output of motion blur has not been verified.",
-   "phase": 1
+   "remainingLimitations": "CameraMotionBlur is used in 6 personalization files and its export was measured (slice fx, parity 0.30). Docs call CameraMotionBlur and Trail \"not recommended anymore\"; the recommended HtmlInCanvasMotionBlur drew the box unblurred in the export (no failure, no blur) in Chromium 158 with allowHtmlInCanvas off (evidence/docsapi/probes2/probes-metrics.json), so it was not adopted.",
+   "phase": 1,
+   "slice": "docsapi"
   },
   {
    "featureId": "PKG-012",
@@ -533,8 +538,9 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "Zero imports anywhere; the timeline editor ships a catalog generated from the package (effectsCatalog.data.js). Not in the personalization path.",
-   "phase": 1
+   "remainingLimitations": "Not imported by the product (the timeline editor ships a catalog generated from the package). Probes: lightLeak() on Solid and blur() on HtmlInCanvas export with preview/export parity 0.00 in Chromium 158 (evidence/docsapi/probes/probes-metrics.json); one frame each, no full MP4, not wired.",
+   "phase": 1,
+   "slice": "docsapi"
   },
   {
    "featureId": "PKG-013",
@@ -798,8 +804,8 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "Classification of used/missing is from imports plus hand-written overrides (audit-apis-overrides.json); unsupported-web-renderer is 0 only because the docs that list such APIs were unreachable.",
-   "slice": "cert"
+   "remainingLimitations": "Classification of used/missing is from imports plus hand-written overrides (audit-apis-overrides.json). unsupported-web-renderer = 7 exports, each cited to a docs file (OffthreadVideo, Html5Video, Video, Html5Audio, Audio, getInputProps, HtmlInCanvasMotionBlur). Docs are 4.0.550, the install is 4.0.540: a doc statement can describe a newer renderer (REMOTION_DOCS_REVIEW.md section 0).",
+   "slice": "docsapi"
   },
   {
    "featureId": "INV-002",
@@ -808,9 +814,9 @@
    "remotionPackage": "remotion (n/a)",
    "remotionApi": "",
    "installedVersion": "4.0.540",
-   "currentStatus": "BLOCKED",
-   "sourceFile": "",
-   "functionOrComponent": "",
+   "currentStatus": "IMPLEMENTED",
+   "sourceFile": "docs/remotion-upgrade/REMOTION_DOCS_REVIEW.md",
+   "functionOrComponent": "REMOTION_DOCS_REVIEW.md: layout-utils, web-renderer limitations, licensing, transitions, effects/light-leaks/motion-blur",
    "uiEntryPoint": "",
    "savedProjectSetting": "",
    "previewIntegration": "",
@@ -818,8 +824,8 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "https://www.remotion.dev/docs does not resolve from this sandbox (WebFetch ENOTFOUND). Installed .d.ts files were the source of truth.",
-   "slice": "cert"
+   "remainingLimitations": "Reviewed from 31 doc pages fetched by the coordinator (docs 4.0.550; install 4.0.540). Not fetched, so not reviewed: license eligibility criteria, per-effect pages, web-renderer browser-support details. Firefox/WebKit not run; no re-probe at 4.0.550 (no upgrade).",
+   "slice": "docsapi"
   },
   {
    "featureId": "TYP-001",
@@ -1622,7 +1628,7 @@
    "testFile": "src/features/personalization/shared/personalization/guided/__tests__/lookPanelFx.test.tsx",
    "testResult": "pass (npx vitest run src/features/personalization, this branch)",
    "visualEvidence": "docs/remotion-upgrade/evidence/fx/product-metrics.json",
-   "remainingLimitations": "LightLeak is deprecated in 4.0.540 in favour of lightLeak() from @remotion/effects, which was not evaluated. Static editor stage now draws light leaks (FX-011).",
+   "remainingLimitations": "LightLeak is deprecated in 4.0.540 in favour of lightLeak() from @remotion/effects, whose export probe (docsapi slice) shows parity 0.00 on a Solid; migration not done. Static editor stage now draws light leaks (FX-011).",
    "slice": "fx"
   },
   {
@@ -1742,8 +1748,8 @@
    "testFile": "",
    "testResult": "",
    "visualEvidence": "",
-   "remainingLimitations": "Installed, unused; not evaluated against the web-renderer.",
-   "slice": ""
+   "remainingLimitations": "Installed, unused. Evidence only: lightLeak() on Solid and blur() on HtmlInCanvas export at parity 0.00 (evidence/docsapi/probes/probes-metrics.json, Chromium 158). No UI, saved setting or MP4 test, so the status stays NOT_STARTED.",
+   "slice": "docsapi"
   },
   {
    "remotionPackage": "remotion (n/a)",
@@ -3394,7 +3400,7 @@
    "testFile": "docs/remotion-upgrade/harness/fxrun.mjs",
    "testResult": "probes run in real Chromium, preview vs export parity per technique (docs/remotion-upgrade/BROWSER_RENDERER_COMPAT.md)",
    "visualEvidence": "docs/remotion-upgrade/evidence/tplfix/compat-probes/probes-metrics.json",
-   "remainingLimitations": "Unsupported techniques without a built alternative: conic-gradient, repeating-linear-gradient (used by pixel-kit and scramble-text upstream, hash-locked), SVG filter:url() (ink-spread), backdrop-filter blur, mask radial-gradient / SVG url (alternatives exist for some). 19 designs still above 5% preview-vs-export (spotlight and iris cause known, variant not built; others not investigated). Chromium only. The probe images (probes-*.jpg) cited in the report are not in the evidence folder; metrics JSON is.",
+   "remainingLimitations": "Unsupported techniques without a built alternative: conic-gradient, repeating-linear-gradient (used by pixel-kit and scramble-text upstream, hash-locked), SVG filter:url() (ink-spread), backdrop-filter blur, mask radial-gradient / SVG url (alternatives exist for some). 19 designs still above 5% preview-vs-export (spotlight and iris cause known, variant not built; others not investigated). Chromium only. The probe images (probes-*.jpg) cited in the report are not in the evidence folder; metrics JSON is. Docs cross-check (docsapi): REMOTION_DOCS_REVIEW.md s2 lists agreements and the 3 version-dependent contradictions (3D CSS properties, radial/conic masks, SVG url() filters; docs 4.0.550 vs installed 4.0.540).",
    "slice": "tplfix"
   },
   {
@@ -3461,6 +3467,75 @@
    "testResult": "pass (overlayBatchNaming.test.ts, 3 tests; vitest src/features/personalization)",
    "remainingLimitations": "Real-browser run used the pattern {{business_name}}-promo only.",
    "slice": "journey"
+  },
+  {
+   "featureId": "INV-003",
+   "phase": 1,
+   "featureName": "Web-renderer documented limitations cross-checked against our probes",
+   "remotionPackage": "@remotion/web-renderer",
+   "remotionApi": "limitations page",
+   "currentStatus": "BROWSER_VERIFIED",
+   "sourceFile": "docs/remotion-upgrade/REMOTION_DOCS_REVIEW.md",
+   "testFile": "docs/remotion-upgrade/harness/fxrun.mjs",
+   "testResult": "probes (new: effects, HTML-in-canvas transitions and motion blur) run in Chromium 158, preview vs export parity per technique; older probes from BROWSER_RENDERER_COMPAT.md",
+   "visualEvidence": "docs/remotion-upgrade/evidence/docsapi/probes/probes-metrics.json; docs/remotion-upgrade/evidence/docsapi/probes2/probes-metrics.json",
+   "remainingLimitations": "Chromium only. Docs 4.0.550 vs install 4.0.540: 3D CSS properties, radial/conic masks and SVG url() filters are documented supported but have no code in 4.0.540; no re-probe at 4.0.550. Safari/WebKit filter limits not tested.",
+   "remotionVersion": "4.0.540",
+   "installedVersion": "4.0.540",
+   "previousStatus": "Not present",
+   "repository": "remix-new-editor",
+   "slice": "docsapi"
+  },
+  {
+   "featureId": "INV-004",
+   "phase": 1,
+   "featureName": "fitText / fitTextOnNLines / fillTextBox vs layoutText (21 strings, real Chromium)",
+   "remotionPackage": "@remotion/layout-utils",
+   "remotionApi": "fitText, fitTextOnNLines, fillTextBox",
+   "currentStatus": "BROWSER_VERIFIED",
+   "sourceFile": "src/features/personalization/shared/personalization/preview/textLayout.ts",
+   "functionOrComponent": "layoutText",
+   "testFile": "docs/remotion-upgrade/harness/layoutcmp.mjs",
+   "testResult": "21 strings: identical on 12, official worse on 6, equal-quality on 1, official better at forcing a fit on 2; every reported line fits the box when re-measured in the DOM",
+   "visualEvidence": "docs/remotion-upgrade/evidence/docsapi/layout-compare.json",
+   "remainingLimitations": "One font family (Inter) plus system fallbacks, one browser. layoutText kept; the official functions are not a drop-in (space-only breaking, no explicit newlines, no minimum size).",
+   "remotionVersion": "4.0.540",
+   "installedVersion": "4.0.540",
+   "previousStatus": "Not present",
+   "repository": "remix-new-editor",
+   "slice": "docsapi"
+  },
+  {
+   "featureId": "INV-005",
+   "phase": 1,
+   "featureName": "Licensing: license key source, free-license, www.remotion.pro telemetry",
+   "remotionPackage": "@remotion/web-renderer",
+   "remotionApi": "licenseKey, isProduction",
+   "currentStatus": "IMPLEMENTED",
+   "sourceFile": "src/features/personalization/shared/personalization/webExport.ts",
+   "functionOrComponent": "REMOTION_LICENSE_KEY (VITE_REMOTION_LICENSE_KEY || free-license)",
+   "remainingLimitations": "Key read from VITE_REMOTION_LICENSE_KEY in 7 export paths; browserExport.ts (video-agent-studio) and export-runner hard-code free-license. Telemetry is always sent, fire-and-forget, never blocks a render (docs + source). Free-license eligibility criteria are not in the fetched docs; which license class applies to serving personalized videos to end users is not decided here. Stale NEXT_PUBLIC comment corrected (comment only).",
+   "remotionVersion": "4.0.540",
+   "installedVersion": "4.0.540",
+   "previousStatus": "Not present",
+   "repository": "remix-new-editor",
+   "slice": "docsapi"
+  },
+  {
+   "featureId": "EXP-009",
+   "phase": 19,
+   "featureName": "Web-renderer encode options documented vs used (containers, codecs, bitrate, streaming)",
+   "remotionPackage": "@remotion/web-renderer",
+   "remotionApi": "renderMediaOnWeb / canRenderMediaOnWeb",
+   "currentStatus": "IMPLEMENTED",
+   "sourceFile": "src/features/personalization/shared/personalization/webExport.ts",
+   "functionOrComponent": "exportPersonalizedVideo",
+   "remainingLimitations": "canRenderMediaOnWeb call matches the docs (container, codecs, scale, muted). Not used although documented: outputWritable, videoBitrate/Quality, hardwareAcceleration, keyframeIntervalInSeconds, h265/av1, mkv/mov, audio-only containers, transparent WebM, metadata, renderFramesOnWeb. v4.0.543 changes the default transparent:false compositing (REMOTION_DOCS_REVIEW.md s0).",
+   "remotionVersion": "4.0.540",
+   "installedVersion": "4.0.540",
+   "previousStatus": "Not present",
+   "repository": "remix-new-editor",
+   "slice": "docsapi"
   }
  ]
 }

@@ -15,7 +15,7 @@ Merged from the "NOT done" lists of `slice-typo.md`, `slice-avcap.md`, `slice-fx
 - **Multilingual**: 15 scripts, mixed direction, emoji, combining marks exported and checked (FONT-003, ML-001..018); mixed-direction word-order defect fixed.
 
 ## Environment blockers
-1. `https://www.remotion.dev/docs` does not resolve from the sandbox (`ENOTFOUND`). No claim was checked against the online docs; classification comes from installed `.d.ts` files and code usage (INV-002 BLOCKED). `unsupported-web-renderer` is 0 in the audit for this reason, not because the renderer supports everything.
+1. `https://www.remotion.dev/docs` does not resolve for the agent tools (`ENOTFOUND`). The coordinator fetched the pages with curl (4.0.550 docs, text files outside the repo) and slice `docsapi` reviewed them: `REMOTION_DOCS_REVIEW.md`; `unsupported-web-renderer` is now populated in the audit with doc citations (INV-002). Pages that were not fetched (license eligibility, per-effect pages, `@remotion/web-renderer` browser support details) are not reviewed.
 2. `www.remotion.pro` (licence telemetry) is blocked by the proxy; renders still complete, logs are noisy.
 3. Only headless Chromium 158 (Linux, no GPU) is installed in `/opt/pw-browsers`. **Firefox and WebKit are not installed**, so nothing was run in them (CERT-004 BLOCKED, `BROWSER_COMPATIBILITY_MATRIX.md`).
 4. No audio device: audible live-preview playback NOT listened to (AUD-007 BLOCKED).
