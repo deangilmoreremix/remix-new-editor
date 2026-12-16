@@ -9,6 +9,7 @@ import { displayScale, scriptFor, withScriptFonts } from '../captions/scripts'
 import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
+import { CAPTIONS_Z_INDEX } from './mediaRoles'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
 import { patchCaptionStyle, patchStudioStyle, type ViewerCaptionOverride } from './viewerOverride'
 
@@ -63,7 +64,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
-    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
+    <AbsoluteFill style={{ zIndex: CAPTIONS_Z_INDEX, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
       <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place, ...(st.offsetY ? { transform: `translateY(${Math.round(-st.offsetY * compH * 100) / 100}px)` } : {}) }}>
         <div
           data-testid="caption-line"

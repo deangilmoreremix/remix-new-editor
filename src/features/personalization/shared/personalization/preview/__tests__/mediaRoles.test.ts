@@ -5,6 +5,7 @@ import {
   FULL_FRAME_DESIGN_IDS,
   contractFor,
   layerZIndex,
+  CAPTIONS_Z_INDEX,
   roleForDesign,
   roleForLayer,
   type OverlayMediaRole,
@@ -92,5 +93,13 @@ describe('overlay media-role contract', () => {
     expect(logo.leftPx).toBe(Math.round(1920 * 0.02))
     const design = toBox(createLayer('design', { x: 0, y: 0.5, scale: 1 }), 1920, 1080)
     expect(design.leftPx).toBe(-960)
+  })
+})
+
+describe('captions stack above every overlay and below the end card', () => {
+  it('sits above the highest possible layer, so preview (z-index) and export (drawing order) agree', () => {
+    const highest = Math.max(...(Object.keys(MEDIA_ROLE_CONTRACTS) as OverlayMediaRole[]).map((r) => layerZIndex(r, 99)))
+    expect(CAPTIONS_Z_INDEX).toBeGreaterThan(highest)
+    expect(CAPTIONS_Z_INDEX).toBeLessThan(10000) // the end card's own stack position in PersonalizationComposition
   })
 })

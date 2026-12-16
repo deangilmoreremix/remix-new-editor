@@ -198,3 +198,10 @@ export function contractFor(role: OverlayMediaRole): MediaRoleContract {
 export function layerZIndex(role: OverlayMediaRole, indexInLayers: number): number {
   return MEDIA_ROLE_CONTRACTS[role].stackOrder * 100 + Math.min(99, Math.max(0, indexInLayers))
 }
+
+/**
+ * Where the caption line sits in the stack: above every overlay layer (the highest, a text layer, reaches 6599) and below the end card
+ * (10000). It used to be 900, under all of them: the browser preview honored that and drew captions BEHIND the business name and headline,
+ * while the export (which stacks by drawing order) drew them on top, so the same frame differed between preview and download.
+ */
+export const CAPTIONS_Z_INDEX = 9000
