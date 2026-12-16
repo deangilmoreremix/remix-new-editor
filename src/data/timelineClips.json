@@ -600,6 +600,240 @@
         "analytics-tab-and-retarget",
         "alerts-bell-in-full-screen"
       ]
+    },
+    {
+      "id": "elements-new-element",
+      "title": "New element and the element window",
+      "summary": "Start a new element, name it, pick its type, write the description, add reference images and save it to the library.",
+      "keywords": [
+        "new element",
+        "element window",
+        "character",
+        "reference images",
+        "description"
+      ],
+      "file": "elements-new-element.mp4",
+      "poster": "elements-new-element.poster.webp",
+      "seconds": 28,
+      "featureIds": [
+        "elements-tab-production-library"
+      ]
+    },
+    {
+      "id": "elements-folders",
+      "title": "Folders in the Elements library",
+      "summary": "Create a folder, rename it, and move an element into it from the right-click menu.",
+      "keywords": [
+        "folder",
+        "elements folder",
+        "move to folder",
+        "organise elements"
+      ],
+      "file": "elements-folders.mp4",
+      "poster": "elements-folders.poster.webp",
+      "seconds": 26,
+      "featureIds": [
+        "elements-tab-production-library"
+      ]
+    },
+    {
+      "id": "elements-llm-write",
+      "title": "Write the description with an LLM",
+      "summary": "Open the assistant under the description, type the idea in your own words and see where Send takes it. The clip stops before Send.",
+      "keywords": [
+        "write with an LLM",
+        "description assistant",
+        "element description"
+      ],
+      "file": "elements-llm-write.mp4",
+      "poster": "elements-llm-write.poster.webp",
+      "seconds": 22,
+      "featureIds": [
+        "elements-tab-production-library",
+        "assistant-and-voice-director"
+      ]
+    },
+    {
+      "id": "elements-casting-setup",
+      "title": "Character casting setup",
+      "summary": "Switch the reference images to Generate, see the three character steps, and set the provider, image model and number of options. The clip stops before Generate.",
+      "keywords": [
+        "casting",
+        "character steps",
+        "cast actor",
+        "wardrobe",
+        "generate options"
+      ],
+      "file": "elements-casting-setup.mp4",
+      "poster": "elements-casting-setup.poster.webp",
+      "seconds": 31,
+      "featureIds": [
+        "elements-tab-production-library"
+      ]
+    },
+    {
+      "id": "elements-continuity-looks",
+      "title": "Continuity looks",
+      "summary": "Open Continuity looks, add a scripted look with its story, create it and make it the default look.",
+      "keywords": [
+        "continuity looks",
+        "look",
+        "default look",
+        "scripted look",
+        "wardrobe"
+      ],
+      "file": "elements-continuity-looks.mp4",
+      "poster": "elements-continuity-looks.poster.webp",
+      "seconds": 34,
+      "featureIds": [
+        "elements-tab-production-library"
+      ]
+    },
+    {
+      "id": "elements-voice",
+      "title": "Voice direction and sample line",
+      "summary": "Fill in the voice direction, choose the sample line and language, and see where Design voices sits. The clip does not design or use a voice.",
+      "keywords": [
+        "voice",
+        "voice direction",
+        "sample dialogue",
+        "design voices"
+      ],
+      "file": "elements-voice.mp4",
+      "poster": "elements-voice.poster.webp",
+      "seconds": 31,
+      "featureIds": [
+        "elements-tab-production-library",
+        "assistant-and-voice-director"
+      ]
+    },
+    {
+      "id": "elements-web-kinds",
+      "title": "List Builder designs as an element",
+      "summary": "Switch the Elements library to List Builder, change a design colour and add the design as an overlay.",
+      "keywords": [
+        "list builder",
+        "web element",
+        "lead generator",
+        "overlay",
+        "design"
+      ],
+      "file": "elements-web-kinds.mp4",
+      "poster": "elements-web-kinds.poster.webp",
+      "seconds": 22,
+      "featureIds": [
+        "elements-tab-production-library",
+        "list-builder"
+      ]
+    },
+    {
+      "id": "export-format-fit-bitrate",
+      "title": "Output format, picture fit and bitrate",
+      "summary": "Choose the file format, Contain or Cover picture fit, and the video bitrate including a custom Mbps value. The clip does not press Render.",
+      "keywords": [
+        "output format",
+        "picture fit",
+        "contain",
+        "cover",
+        "video bitrate",
+        "custom bitrate"
+      ],
+      "file": "export-format-fit-bitrate.mp4",
+      "poster": "export-format-fit-bitrate.poster.webp",
+      "seconds": 29,
+      "featureIds": [
+        "export-tab"
+      ]
+    },
+    {
+      "id": "export-fcpxml",
+      "title": "Export FCPXML",
+      "summary": "Press Export FCPXML to download the timeline as a .fcpxml file for Final Cut Pro, Premiere or DaVinci Resolve. No render is started.",
+      "keywords": [
+        "fcpxml",
+        "final cut pro",
+        "premiere",
+        "davinci resolve",
+        "export timeline"
+      ],
+      "file": "export-fcpxml.mp4",
+      "poster": "export-fcpxml.poster.webp",
+      "seconds": 17,
+      "featureIds": [
+        "export-fcpxml"
+      ]
+    },
+    {
+      "id": "settings-api-keys",
+      "title": "API keys and the two settings pages",
+      "summary": "Open Settings, see the MuAPI and OpenAI key fields (left empty), the ElevenLabs section and the App Settings and Project Settings tabs.",
+      "keywords": [
+        "api keys",
+        "muapi",
+        "openai",
+        "settings",
+        "elevenlabs"
+      ],
+      "file": "settings-api-keys.mp4",
+      "poster": "settings-api-keys.poster.webp",
+      "seconds": 29,
+      "featureIds": [
+        "settings-page"
+      ]
+    },
+    {
+      "id": "settings-project-defaults",
+      "title": "Project defaults",
+      "summary": "Set the default resolution, frame rate and aspect ratio for new timelines, then put the old values back.",
+      "keywords": [
+        "project settings",
+        "resolution",
+        "frame rate",
+        "aspect ratio",
+        "defaults"
+      ],
+      "file": "settings-project-defaults.mp4",
+      "poster": "settings-project-defaults.poster.webp",
+      "seconds": 25,
+      "featureIds": [
+        "settings-page"
+      ]
+    },
+    {
+      "id": "workspace-menu-recovery",
+      "title": "Page menu, Skill builder and crash recovery",
+      "summary": "Recover unsaved edits after a closed tab, open the page menu on a narrow window and open the Skill builder from the LLM page.",
+      "keywords": [
+        "page menu",
+        "skill builder",
+        "crash recovery",
+        "recover changes",
+        "narrow window"
+      ],
+      "file": "workspace-menu-recovery.mp4",
+      "poster": "workspace-menu-recovery.poster.webp",
+      "seconds": 25,
+      "featureIds": [
+        "skill-builder"
+      ]
+    },
+    {
+      "id": "home-published-import-export",
+      "title": "Project manager: published videos and analytics",
+      "summary": "Look at the project grid, then switch to Published & analytics. The Import and Export buttons on this page are greyed out.",
+      "keywords": [
+        "project manager",
+        "published",
+        "analytics",
+        "import",
+        "export"
+      ],
+      "file": "home-published-import-export.mp4",
+      "poster": "home-published-import-export.poster.webp",
+      "seconds": 39,
+      "featureIds": [
+        "project-manager"
+      ]
     }
   ]
 }
