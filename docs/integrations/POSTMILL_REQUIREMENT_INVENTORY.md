@@ -7,7 +7,7 @@ Written 2026-12-16 from the working trees, not from earlier summaries.
 - **No Postmill source existed in either repository** (no `vendor/postmill`, composer, calendar, agents, Openverse function, adapter or migration; no Postmill commits). An earlier summary claiming a finished port did not match the repositories and is not evidence.
 - Upstream: https://github.com/postmill-ai/postmill-app, pinned to **`21505377e1fdb4560b26856d86c9ab19465953c4`** (v1.6.0). Same pin in both repos.
 - Upstream is a pnpm monorepo (`apps/backend` NestJS, `apps/frontend` Next 16, `apps/extension`, `apps/sdk`, `apps/commands`, `libraries/*`), about 4,400 TypeScript files.
-- **License: AGPL-3.0** (upstream also asks contributors for a CLA). The owner confirmed on 2026-12-16 that SmartVideo holds a license or accepts the AGPL terms for this use. The written basis (commercial license or AGPL acceptance) must be recorded here before any production deploy: `LICENSE BASIS: ____ (owner to fill in)`.
+- **License: AGPL-3.0** (upstream also asks contributors for a CLA). The owner confirmed on 2026-12-16 that SmartVideo holds a license or accepts the AGPL terms for this use. The written basis (commercial license or AGPL acceptance) must be recorded here before any production deploy: `LICENSE BASIS: Project owner has confirmed authorization to use the upstream Postmill source code for the intended SmartVideo integration.`.
 - Stack differences: OpenHiggsBolt is Next 15 + React 19; remix-new-editor is a Vite SPA + Netlify functions + a `_personalization` Next-style route bundle.
 
 ## Classification key

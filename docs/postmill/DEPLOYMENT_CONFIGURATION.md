@@ -1,0 +1,37 @@
+# Deployment configuration
+
+> Written 2026-12-16 from the working trees. `remix-new-editor` HEAD `2fa5d8d8513e942d1ce16b63e30b8a0d06e1c0ab` (base `develop`), `OpenHiggsBolt` HEAD `b73133338bcc996636db47b12de9f19f0b207fae` (base `main`); later commits supersede these SHAs, use `git log`. Pinned upstream: `postmill-ai/postmill-app` `21505377e1fdb4560b26856d86c9ab19465953c4` (v1.6.0). This file is identical in both repositories; host-specific facts are in clearly labelled rows or sections. Statuses follow the ladder in `scripts/postmill-tracker-verify.mjs`; where nothing was run, the document says so.
+
+**Nothing is deployed.** No infrastructure was created, purchased or contacted; no DNS record for `social.smartvid.app` exists; no image has been built. This document lists what a deployment needs, read from the source, so the missing pieces are explicit.
+
+## Components
+| Component | Source | Needs |
+|---|---|---|
+| Postmill all-in-one (nginx :5000, NestJS :3000, Next :4200) | upstream `Dockerfile`, `docker/entrypoint.sh` (Node 24.19.0 bookworm-slim image, `pnpm@10.34.4`) | Postgres with pgvector, external Redis, Inngest, native libs for `canvas` |
+| Start without auto-migration | `services/postmill/bin/start.sh` (needs `POSTMILL_SRC` = patched copy of `vendor/postmill`) | built source tree on the host |
+| Patch application | `services/postmill/apply-patches.sh <copy>` | a **copy** of the snapshot; refuses to patch `vendor/postmill` |
+| SSO identity broker | `services/postmill/broker` (zero dependencies, Node >=22, port `SSO_PORT`) | public HTTPS hostname (Postmill's SSRF guard refuses non-HTTPS and loopback OIDC endpoints) |
+| Host handoff function | `netlify/functions/postmill-session.js` in each host app | Netlify env vars below |
+| Openverse proxy | `netlify/functions/openverse.js`, route `/api/openverse/*` in `netlify.toml` | optional `OPENVERSE_API_TOKEN` |
+
+## Environment variables seen in the code
+| Variable | Used by | Notes |
+|---|---|---|
+| `DATABASE_URL` (runtime role, `?schema=postmill`), `POSTMILL_ALLOWED_DB_HOST`, `POSTMILL_ALLOWED_DB_NAME`, `POSTMILL_ALLOW_OWNER_ROLE` | `services/postmill/db/cli.mjs`, `guard.mjs`, `start.sh` | guard refuses to run if the target does not match |
+| `MIGRATION_DATABASE_URL`, `POSTMILL_APPROVED_MIGRATION` | `db/apply-baseline.sh` | apply only runs when the approval value equals the SQL file's sha256 prefix |
+| `SSO_HOST_APPS` (JSON of host app id -> Ed25519 public key, label, home), `SSO_SIGNING_SECRET`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, `FRONTEND_URL`, `SSO_PORT`, `SSO_INSECURE_COOKIE` | broker | `SSO_INSECURE_COOKIE=1` is for local testing only |
+| `CLERK_SECRET_KEY`, `POSTMILL_SSO_PRIVATE_KEY` (Ed25519 PKCS8 PEM), `POSTMILL_URL` (https origin), `POSTMILL_HOST_APP` | `postmill-session.js` | host default id: remix `smartvid`, OHB `go` (this is the one host-specific value) |
+| `SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS` | carried patch | empty by default: **0 social providers register** |
+| `MAIN_URL`, `FRONTEND_URL`, `NEXT_PUBLIC_BACKEND_URL`, `BACKEND_INTERNAL_URL`, `JWT_SECRET`, `REDIS_URL`, `UPLOAD_DIRECTORY`, `USE_INNGEST`, Inngest event/signing keys, `INNGEST_DEV` | upstream (`docker-compose.yaml`, `docs/operations-guide/configuration.md`) | provider credentials and AI keys are per-organization in the app, not env vars |
+| `SSRF_ALLOWED_PRIVATE_CIDRS` | upstream | used locally only with a loopback proxy; **must not be set in production** |
+
+`start.sh` mentions an `env.example`; **no such file exists** in the repository. Writing one is open work.
+
+## Undecided (not evaluated)
+- Hosting runtime: Beam, other scale-to-zero platforms, an always-on VM/container. No WebSocket, streaming, cold-start, shutdown or idle-cost measurement exists. See `COST_AND_INFRASTRUCTURE_REPORT.md`.
+- Hosted vs self-hosted Inngest.
+- Whether `social.smartvid.app` is served through Netlify rewrites or its own origin; `netlify.toml` contains no Postmill rule today.
+- Object storage for uploads (upstream default is a local `/uploads` volume).
+
+## Licence obligation that affects deployment
+Upstream is AGPL-3.0 and the carried patch modifies it, so the running service must offer its corresponding source to its network users. The licence basis statement is in `docs/integrations/POSTMILL_REQUIREMENT_INVENTORY.md`. Legal review of the obligation was not performed.

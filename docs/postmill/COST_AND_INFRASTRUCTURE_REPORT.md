@@ -1,0 +1,28 @@
+# Cost and infrastructure report
+
+> Written 2026-12-16 from the working trees. `remix-new-editor` HEAD `2fa5d8d8513e942d1ce16b63e30b8a0d06e1c0ab` (base `develop`), `OpenHiggsBolt` HEAD `b73133338bcc996636db47b12de9f19f0b207fae` (base `main`); later commits supersede these SHAs, use `git log`. Pinned upstream: `postmill-ai/postmill-app` `21505377e1fdb4560b26856d86c9ab19465953c4` (v1.6.0). This file is identical in both repositories; host-specific facts are in clearly labelled rows or sections. Statuses follow the ladder in `scripts/postmill-tracker-verify.mjs`; where nothing was run, the document says so.
+
+## Status: costs are unmeasured
+No infrastructure was created or bought, no usage was metered, and no price list was consulted for this report. **No dollar figure appears here because none was measured or verified.** Do not read any component below as "free"; it is "not costed".
+
+## Components a deployment would involve
+| Component | Why | What is known | What is unknown |
+|---|---|---|---|
+| Compute for Postmill (NestJS + Next + nginx in one image) | runs the app | Node 24 image; three processes; native `canvas` libraries | CPU/RAM needed, idle behaviour, cold start, whether scale-to-zero (e.g. Beam) tolerates WebSockets (`socket.io`) and background jobs |
+| Render worker (Chromium + ffmpeg) for Postmill server renders | Designer video/PNG export | recipe exists upstream (`docker/Containerfile.render`) | whether it is needed at all, since bulk video uses SmartVideo's browser renderer |
+| PostgreSQL + pgvector | all Postmill data | planned: existing Supabase project, `postmill` schema (no new database); pgvector 0.8.0 is installed in schema `extensions` there | storage growth, connection load on the shared database, plan limits; runtime role cannot reach pgvector from the `postmill` schema in the rehearsal (upstream falls back to text search) |
+| Redis (external `REDIS_URL`) | throttling, caching, queues | required by upstream | provider, size, price |
+| Inngest (hosted or self-hosted) | all Postmill background jobs | 29 functions register after the publish gate | volume of runs, hosted pricing vs self-hosting effort; undecided |
+| Object storage / uploads volume | media library | upstream default is a local `/uploads` volume | where to put it, size, egress |
+| Identity broker | SSO | tiny Node process, no dependencies | where it runs (must be public HTTPS) |
+| Netlify functions (handoff, Openverse proxy) | host apps | exist | invocation volume |
+| Openverse | stock media | anonymous limits observed in response headers: 100 requests/minute burst, 1000/day sustained (2026-12-16) | token approval and quotas for production |
+| MuAPI generation | Hybrid / Full AI modes | credits are spent per call | per-model price: not read; `planGeneration` leaves cost `null` when unknown |
+| Per-organization AI keys inside Postmill | agents, AI Designer | configured in the app | who pays, how usage is capped |
+
+## Measurements that would be needed (none exist)
+Idle and peak memory/CPU of the three processes; cold-start time; graceful shutdown with open sockets; Inngest run counts for a typical customer per day; database size after the baseline; render time and memory per video (the only data point: ten 5-second 1080p MP4s took 76 s wall on a development machine in headless Chromium, which is **not** a cost figure); egress.
+
+## Cost controls that exist in code
+- Free mode makes zero paid calls (ledger throws); paid modes need explicit approval with a job and spend ceiling and refuse to start when the price is unknown.
+- Postmill's own publish workflows are disabled.
