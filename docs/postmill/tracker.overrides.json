@@ -1786,6 +1786,71 @@
           "docs/postmill/evidence/backend-e2e/README.md"
         ]
       }
+    },
+    {
+      "id": "PM-SV-pm18-100-through-dialog",
+      "title": "PM-18: 100 businesses through the original Bulk Create dialog -> 100 editable projects and 100 real MP4s (local rig)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium, upstream Postmill build with all patches, real exportPersonalizedVideo, IndexedDB batch store, real bulkZipExport; 100 distinct playable H.264+AAC MP4s per repo (full decode of all 100, ZIPs verified, 0 paid requests); cancel then retry-all, selective retry, download, host reload",
+        "note": "Local rig only: upload sink, signing key, Postmill login/session, media allow-list and assets are throwaway or synthetic. Editor UI not opened (editable = rebuilt PreviewInputProps). Remix resumes after a host reload; OHB has no durable resume (start-new-batch reuses finished rows). Production iframe path, live Supabase download, Hybrid/Full, 9:16 and 1:1 at this scale not exercised.",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/runner.ts",
+            "symbol": "QueueCountsLike"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/runner.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pm18-remix/README.md",
+          "docs/postmill/evidence/pm18-ohb/README.md"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium, real renderer, 100 MP4s through the original dialog",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/postmillHostEngine.ts",
+            "symbol": "createPostmillHostEngine"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/bulkZipExport.ts",
+            "symbol": "exportBatch"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/postmillHostEngine.test.ts",
+          "src/features/personalization/shared/personalization/__tests__/bulkZipExport.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pm18-remix/README.md"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium, real renderer, 100 MP4s through the original dialog",
+        "targets": [
+          {
+            "file": "src/shared/personalization/postmillBatchBridge.ts",
+            "symbol": "PersistentBridgeDeps"
+          },
+          {
+            "file": "src/shared/personalization/bulkZipExport.ts",
+            "symbol": "exportBatch"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/postmillBatchBridge.test.ts",
+          "src/shared/personalization/__tests__/bulkZipExport.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/pm18-ohb/README.md"
+        ]
+      }
     }
   ]
 }
