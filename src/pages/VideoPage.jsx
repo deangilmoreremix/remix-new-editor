@@ -10,7 +10,7 @@
  */
 import '../../styles/video-page.css';
 import {
-  fetchPublicPage, fetchContactTokens, recordPageEvent, recordPageHeat, submitPageLead, CONTACT_ID_RE,
+  fetchPublicPage, fetchPageAvailability, fetchContactTokens, recordPageEvent, recordPageHeat, submitPageLead, CONTACT_ID_RE,
 } from '../lib/landingPages/client.js';
 import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
@@ -50,7 +50,17 @@ export async function mountVideoPage(container, id, deps = {}) {
     return null;
   }
   if (!page?.video_url) {
-    message(container, 'Page not found', 'This page was removed or is no longer shared.');
+    // The database withholds a page that has not started or has expired (and an unpublished one). Ask it why, but
+    // only the status and the owner's own fallback come back, never content.
+    const why = await (deps.fetchAvailability || fetchPageAvailability)(id);
+    if (why?.status === 'expired' && why.redirectUrl && !embed) {
+      message(container, 'This page has ended', why.message || 'Taking you to the next page…');
+      (deps.redirect || ((u) => globalThis.location.replace(u)))(why.redirectUrl);
+      return null;
+    }
+    if (why?.status === 'expired') message(container, 'This page has ended', why.message || 'This page is no longer available.');
+    else if (why?.status === 'scheduled') message(container, 'Not available yet', 'This page is not available right now. Please check back later.');
+    else message(container, 'Page not found', 'This page was removed or is no longer shared.');
     return null;
   }
 

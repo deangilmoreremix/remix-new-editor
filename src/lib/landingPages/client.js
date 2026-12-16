@@ -11,6 +11,7 @@ import { safeLeadKind } from './leadPipeline.js';
 import { makeSlug } from '../editor/publish/publishClient.js';
 import { mirrorPublished, refreshPageVideo } from './retargetLink.js';
 import { sanitizeConfig, safeImageUrl } from './templates.js';
+import { isHttpsUrl, validateWindow, MAX_EXPIRED_MESSAGE } from './availability.js';
 import { notify } from '../notifications/index.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
@@ -31,7 +32,7 @@ const fail = (error, fallback) => {
   throw new Error(msg);
 };
 
-const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at';
+const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config, published, view_count, created_at, updated_at, go_live_at, expires_at, expired_message, expired_redirect_url';
 
 // ------------------------------------------------------------------ owner API
 
@@ -65,6 +66,15 @@ export async function updatePage(client, id, patch = {}) {
   }
   if ('posterUrl' in patch) row.poster_url = safeImageUrl(patch.posterUrl) || null;
   if ('published' in patch) row.published = !!patch.published;
+  // Schedule: ISO strings or null (null = no limit). The database enforces the window; this only validates early.
+  if ('goLiveAt' in patch) row.go_live_at = patch.goLiveAt || null;
+  if ('expiresAt' in patch) row.expires_at = patch.expiresAt || null;
+  if ('expiredMessage' in patch) row.expired_message = String(patch.expiredMessage || '').trim().slice(0, MAX_EXPIRED_MESSAGE) || null;
+  if ('expiredRedirectUrl' in patch) row.expired_redirect_url = isHttpsUrl(patch.expiredRedirectUrl) ? String(patch.expiredRedirectUrl).trim() : null;
+  if ('goLiveAt' in patch || 'expiresAt' in patch) {
+    const bad = validateWindow({ goLiveAt: row.go_live_at, expiresAt: row.expires_at });
+    if (bad) throw new Error(bad);
+  }
   const { data, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
   fail(error, 'Could not save the page');
   // The page's video record follows the page: published and hidden with it, and refreshed when the page's video is replaced.
@@ -234,6 +244,29 @@ export async function fetchPublicPage(id, { url, key, fetchImpl = fetch } = env(
   if (!res.ok) throw new Error(`Could not load the page (HTTP ${res.status})`);
   const rows = await res.json();
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+
+/**
+ * Why a page did not load: the database tells a visitor only the status and, once expired, the owner's own
+ * fallback message / https redirect. Never content. Returns { status: 'scheduled'|'expired'|'live'|'missing', message, redirectUrl }.
+ */
+export async function fetchPageAvailability(id, { url, key, fetchImpl = fetch } = env()) {
+  const none = { status: 'missing', message: '', redirectUrl: '' };
+  if (!PAGE_ID_RE.test(String(id || '')) || !url || !key) return none;
+  try {
+    const res = await fetchImpl(`${url}/rest/v1/rpc/landing_page_availability`, {
+      method: 'POST',
+      headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_page_id: id }),
+    });
+    if (!res.ok) return none;
+    const rows = await res.json();
+    const r = Array.isArray(rows) ? rows[0] : rows;
+    if (!r || !['scheduled', 'expired', 'live'].includes(r.status)) return none;
+    return { status: r.status, message: String(r.message || '').slice(0, MAX_EXPIRED_MESSAGE), redirectUrl: isHttpsUrl(r.redirect_url) ? String(r.redirect_url) : '' };
+  } catch {
+    return none;
+  }
 }
 
 /** Display tokens for one contact (?c=<contactId>); never includes email. */

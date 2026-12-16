@@ -20,6 +20,7 @@ import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { createAutosave } from '../lib/landingPages/autosave.js';
+import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
 import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, listContacts,
 } from '../lib/landingPages/client.js';
@@ -153,7 +154,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const body = el('div', 'p-4 flex flex-col gap-2 flex-1');
     body.appendChild(el('div', 'text-sm font-bold truncate', p.title));
     const meta = el('div', 'flex items-center gap-2 text-xs text-secondary');
-    const badge = el('span', `rounded-full border px-2 py-0.5 font-bold ${p.published ? 'border-primary/40 bg-primary/10 text-primary' : 'border-white/10 text-muted'}`, p.published ? 'Live' : 'Draft');
+    const badge = el('span', `rounded-full border px-2 py-0.5 font-bold ${p.published && describeAvailability(p).state === 'live' ? 'border-primary/40 bg-primary/10 text-primary' : 'border-white/10 text-muted'}`, describeAvailability(p).state === 'scheduled' ? 'Scheduled' : describeAvailability(p).state === 'expired' ? 'Expired' : p.published ? 'Live' : 'Draft');
     meta.append(badge, el('span', '', `${p.view_count || 0} views`));
     const actions = el('div', 'flex flex-wrap gap-2 mt-auto pt-2');
     const edit = el('button', BTN, 'Edit');
@@ -262,6 +263,75 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       if (rt) shareRow.append(rt);
     };
 
+    // ---- schedule: go-live and expiry times. The database enforces them (a page outside its window is not served at
+    // all); these fields only set them. Times are in this browser's time zone.
+    const sched = {
+      goLiveAt: current.go_live_at || null, expiresAt: current.expires_at || null,
+      message: current.expired_message || '', redirect: current.expired_redirect_url || '',
+    };
+    let schedPatch = null; // pending change, saved with the next Save / Publish / autosave
+    let schedError = '';
+    const schedBox = el('div', 'flex flex-col gap-2 rounded-lg border border-white/10 p-3 text-xs');
+    const schedHead = el('div', 'flex flex-wrap items-center gap-2');
+    schedHead.append(el('span', 'font-bold text-white', 'Schedule'));
+    const schedStatus = el('span', 'rounded-full border border-white/15 px-2 py-0.5 font-bold');
+    schedStatus.setAttribute('role', 'status');
+    schedStatus.setAttribute('aria-label', 'Availability');
+    schedHead.append(schedStatus);
+    const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+    const field = (label, input, hint) => {
+      const w = el('label', 'flex flex-col gap-1 min-w-[12rem] text-secondary');
+      w.append(el('span', '', label), input);
+      if (hint) w.append(el('span', 'text-[11px] text-muted', hint));
+      return w;
+    };
+    const goLiveInput = el('input', INPUT); goLiveInput.type = 'datetime-local'; goLiveInput.setAttribute('aria-label', 'Go live at');
+    const expiresInput = el('input', INPUT); expiresInput.type = 'datetime-local'; expiresInput.setAttribute('aria-label', 'Expires at');
+    const messageInput = el('textarea', INPUT); messageInput.rows = 2; messageInput.maxLength = MAX_EXPIRED_MESSAGE; messageInput.setAttribute('aria-label', 'Message after expiry');
+    messageInput.placeholder = 'This offer has ended.';
+    const redirectInput = el('input', INPUT); redirectInput.type = 'url'; redirectInput.setAttribute('aria-label', 'Redirect after expiry'); redirectInput.placeholder = 'https://…';
+    goLiveInput.value = toLocalInput(sched.goLiveAt); expiresInput.value = toLocalInput(sched.expiresAt);
+    messageInput.value = sched.message; redirectInput.value = sched.redirect;
+    const clearBtn = el('button', BTN, 'Clear schedule'); clearBtn.type = 'button';
+    const schedErr = el('p', 'text-red-300');
+    schedErr.setAttribute('role', 'alert');
+    const times = el('div', 'flex flex-wrap gap-3');
+    times.append(
+      field('Go live at (optional)', goLiveInput, 'Before this time visitors see \u201cnot available\u201d. Empty = live as soon as it is published.'),
+      field('Expires at (optional)', expiresInput, `After this time the page stops being served.${tz ? ` Times are in ${tz}.` : ''}`),
+    );
+    const after = el('div', 'flex flex-wrap gap-3');
+    after.append(
+      field('Message after expiry (optional)', messageInput, 'Shown instead of the page once it has expired.'),
+      field('Or send visitors to (optional https link)', redirectInput, 'Used instead of the message when set.'),
+    );
+    const drawSched = () => {
+      const st = describeAvailability({ published: current.published, goLiveAt: sched.goLiveAt, expiresAt: sched.expiresAt });
+      schedStatus.textContent = st.text;
+      schedStatus.className = `rounded-full border px-2 py-0.5 font-bold ${st.state === 'live' ? 'border-primary/40 bg-primary/10 text-primary' : st.state === 'expired' ? 'border-red-400/40 text-red-300' : 'border-white/15 text-secondary'}`;
+      schedErr.textContent = schedError;
+      schedErr.hidden = !schedError;
+      clearBtn.hidden = !(sched.goLiveAt || sched.expiresAt || sched.message || sched.redirect);
+    };
+    const schedChanged = () => {
+      sched.goLiveAt = fromLocalInput(goLiveInput.value);
+      sched.expiresAt = fromLocalInput(expiresInput.value);
+      sched.message = messageInput.value.trim();
+      sched.redirect = redirectInput.value.trim();
+      schedError = validateWindow({ goLiveAt: sched.goLiveAt, expiresAt: sched.expiresAt, redirectUrl: sched.redirect, message: sched.message }) || '';
+      schedPatch = schedError ? null : { goLiveAt: sched.goLiveAt, expiresAt: sched.expiresAt, expiredMessage: sched.message, expiredRedirectUrl: sched.redirect };
+      drawSched();
+      markDirty();
+    };
+    [goLiveInput, expiresInput].forEach((i) => i.addEventListener('change', schedChanged));
+    [messageInput, redirectInput].forEach((i) => i.addEventListener('input', schedChanged));
+    clearBtn.addEventListener('click', () => {
+      goLiveInput.value = ''; expiresInput.value = ''; messageInput.value = ''; redirectInput.value = '';
+      schedChanged();
+    });
+    schedBox.append(schedHead, times, after, schedErr, clearBtn);
+    drawSched();
+
     let editSeq = 0; // counts edits, so a save that finishes after newer edits never marks them saved
     let draftTimer = null;
     // Autosave: a draft page saves itself after a quiet moment. A LIVE page never saves itself, because that
@@ -287,6 +357,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     };
     let mediaPatch = {}; // a changed video / picture / poster, saved with the next Save
     const save = async (patch = {}, { quiet = false } = {}) => {
+      if (schedError) { if (!quiet) showToast(`Fix the schedule first: ${schedError}`, 'error', 4500); return false; }
       saveBtn.disabled = publishBtn.disabled = true;
       let ok = false;
       try {
@@ -294,7 +365,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         const seq = editSeq;
         const savedTitle = titleInput.value;
         const savedConfig = current.config;
-        const saved = await updatePage(await ownerClient(), current.id, { title: savedTitle, config: savedConfig, ...sent, ...patch });
+        const sentSched = schedPatch;
+        const saved = await updatePage(await ownerClient(), current.id, { title: savedTitle, config: savedConfig, ...sent, ...(sentSched || {}), ...patch });
+        if (schedPatch === sentSched) schedPatch = null; // a change made while this was saving stays pending
         // clear only what was sent: a video or picture picked while this was saving stays pending (and the page stays unsaved)
         mediaPatch = Object.fromEntries(Object.entries(mediaPatch).filter(([k, v]) => sent[k] !== v));
         const editedMeanwhile = editSeq !== seq;
@@ -307,6 +380,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         pageDrafts.pushRevision(current.id, { title: savedTitle, config: savedConfig }, patch.published === true ? 'Published' : (quiet ? 'Autosaved' : 'Saved'));
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
+        drawSched();
         if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
         ok = true;
       } catch (err) {
@@ -1047,7 +1121,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
 
     drawShare();
     draw();
-    inner.replaceChildren(top, shareRow, historyBox, tabs, body);
+    inner.replaceChildren(top, shareRow, schedBox, historyBox, tabs, body);
   }
 
   showList();
