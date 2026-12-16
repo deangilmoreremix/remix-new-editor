@@ -29,6 +29,33 @@ export async function exportDubbedVideo(source: Blob, channels: readonly Float32
     const buffer = new AudioBuffer({ numberOfChannels: channels.length, length: n, sampleRate })
     channels.forEach((ch, c) => buffer.copyToChannel(ch as Float32Array<ArrayBuffer>, c))
     const output = new mb.Output({ format: useMp4 ? mp4 : webm, target: new mb.BufferTarget() })
+    // A silent source (no audio track: most AI-generated and screen clips) has no audio samples for the conversion to replace, so the picture packets
+    // are copied by hand and the new sound is added as a fresh audio track. Same result: the video stream is not re-encoded.
+    if (!(await input.getPrimaryAudioTrack())) {
+      const vSource = new mb.EncodedVideoPacketSource(codec as never)
+      output.addVideoTrack(vSource)
+      const aSource = new mb.AudioBufferSource({ codec: audioCodec as never, bitrate: 128_000 })
+      output.addAudioTrack(aSource)
+      await output.start()
+      const decoderConfig = await video.getDecoderConfig()
+      const total = await input.computeDuration()
+      const sink = new mb.EncodedPacketSink(video)
+      let first = true
+      for await (const packet of sink.packets()) {
+        if (o.signal?.aborted) { await output.cancel?.(); return { ok: false, reason: 'cancelled', message: 'Cancelled.' } }
+        await vSource.add(packet, first ? { decoderConfig: decoderConfig ?? undefined } : undefined)
+        first = false
+        o.onProgress?.(Math.min(0.95, total > 0 ? packet.timestamp / total : 0))
+      }
+      await aSource.add(buffer)
+      aSource.close()
+      vSource.close()
+      await output.finalize()
+      const buf0 = (output.target as { buffer: ArrayBuffer | null }).buffer
+      if (!buf0) return { ok: false, reason: 'failed', message: 'The export produced no file.' }
+      o.onProgress?.(1)
+      return { ok: true, blob: new Blob([buf0], { type: useMp4 ? 'video/mp4' : 'video/webm' }), mime: useMp4 ? 'video/mp4' : 'video/webm', extension: useMp4 ? 'mp4' : 'webm', videoCopied: true, audioCodec, videoCodec: String(codec), ms: Math.round(performance.now() - t0) }
+    }
     let emitted = false
     const conversion = await mb.Conversion.init({
       input, output,

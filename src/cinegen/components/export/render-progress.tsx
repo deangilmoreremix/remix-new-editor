@@ -5,17 +5,20 @@ import type { ExportJob } from '@cinegen/types/export';
 interface RenderProgressProps {
   job: ExportJob;
   onCancel?: () => void;
+  /** [remix] REN-036: run the same render again after a failed or cancelled one */
+  onRetry?: () => void;
 }
 
-export function RenderProgress({ job, onCancel }: RenderProgressProps) {
+export function RenderProgress({ job, onCancel, onRetry }: RenderProgressProps) {
   return (
-    <div className="render-progress">
+    <div className="render-progress" data-testid="render-progress" data-status={job.status}>
       <div className="render-progress__header">
         <span className="render-progress__status">
           {job.status === 'queued' && 'Queued...'}
           {job.status === 'rendering' && (job.label || 'Rendering...')}
           {job.status === 'complete' && (job.total ? `Done: ${job.done ?? 0} of ${job.total} videos downloaded` : 'Complete')}
           {job.status === 'failed' && 'Failed'}
+          {job.status === 'cancelled' && 'Cancelled'}
         </span>
         {job.status === 'complete' && job.fileSize && (
           <span className="render-progress__size">
@@ -36,7 +39,7 @@ export function RenderProgress({ job, onCancel }: RenderProgressProps) {
         <span className="render-progress__percent">{Math.round(job.progress)}%</span>
 
         {(job.status === 'queued' || job.status === 'rendering') && onCancel && (
-          <button className="render-progress__cancel-btn" data-help="export cancel render" onClick={onCancel}>
+          <button className="render-progress__cancel-btn" data-help="export cancel render" data-testid="render-cancel" onClick={onCancel}>
             Cancel
           </button>
         )}
@@ -51,10 +54,17 @@ export function RenderProgress({ job, onCancel }: RenderProgressProps) {
           </button>
         )}
 
+        {(job.status === 'failed' || job.status === 'cancelled') && onRetry && (
+          <button className="render-progress__download-btn" data-help="export retry render" data-testid="render-retry" onClick={onRetry}>Retry</button>
+        )}
+
         {job.status === 'failed' && job.error && (
           <span className="render-progress__error">{job.error}</span>
         )}
       </div>
+
+      {job.status === 'complete' && job.pathUsed && <p data-testid="render-path" style={{ fontSize: 12, opacity: 0.8, marginTop: 8 }}>{job.pathUsed === 'fast-audio' ? 'Made with the fast audio-only path (original picture copied, not re-encoded).' : 'Made with the full render.'}{job.resolution ? ` Frame ${job.resolution}.` : ''}</p>}
+      {job.status === 'cancelled' && <p data-testid="render-cancelled" style={{ fontSize: 12, opacity: 0.8, marginTop: 8 }}>The render was stopped. Nothing was saved.</p>}
 
       {/* [remix] OpenChatCut export QA (quality.ts assessExportQuality) on the rendered file */}
       {job.warnings?.map((w) => <p key={w} data-testid="export-warning" style={{ fontSize: 12, opacity: 0.8, marginTop: 8 }}>{w}</p>)}

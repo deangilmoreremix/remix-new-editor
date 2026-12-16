@@ -308,6 +308,15 @@ export const TESTID_HELP = {
   'personalization-template-use': ['Use this template', 'Start from this template.', 'You can edit every layer afterwards.'],
   'personalization-template-card': ['Template', 'Select this template.', 'Preview before you use it.'],
   'motion-template-use': ['Use this motion', 'Apply this motion template.', 'You can change it afterwards.'],
+
+  // ── Preview and approve: video size and extra files ──────────────────────────────────
+  'modal-export-resolution': ['Video size', 'Choose 720p, 1080p or 4K for the finished video.', 'A size is greyed out when this browser\'s video encoder cannot make it. If H.264 is missing, a WebM file is written instead.'],
+  'modal-export-wav': ['Narration (.wav)', 'Save only the spoken narration as a WAV file.', 'Places each voiceover exactly where the preview plays it, with its level and fades. Music and the video\'s own sound are left out.'],
+  'modal-export-srt': ['Captions (.srt)', 'Save the captions as an SRT file.', 'The same lines and times the video shows, from the spoken words.'],
+  'modal-export-vtt': ['Captions (.vtt)', 'Save the captions as a WebVTT file.', 'The same lines and times as the video, for web players.'],
+  'modal-export-captions-json': ['Captions (.json)', 'Save the captions with the time of each word.', 'Word times are included where the voice was timed word by word.'],
+  'modal-export-timing': ['Timing (.json)', 'Save where each voiceover, music track and layer is placed.', 'The plan the preview plays and the render follows, including whether the speech timing was verified.'],
+  'modal-render-retry': ['Try again', 'Render the video again with the same settings.', 'Starts a new render after one failed or was stopped.'],
 };
 
 export function testIdHelpKeys() {

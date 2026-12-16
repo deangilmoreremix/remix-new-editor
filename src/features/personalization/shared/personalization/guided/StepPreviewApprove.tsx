@@ -1,5 +1,7 @@
 'use client'
 
+import { ExportFilesPanel } from './ExportFilesPanel'
+import { FRAME_RATES } from '../../../../../lib/export/exportCapabilities'
 import { FixCenter } from './FixCenter'
 import { suggestGoal } from '../templates/recommendations'
 import { publishedSignals } from '../profileSuggestions'
@@ -292,9 +294,7 @@ function StepPreviewApproveInner(): React.JSX.Element {
               onChange={(event) => updatePreviewComposition({ fps: Number(event.target.value) })}
               style={{ ...softPanelStyle, width: '100%', color: C.text, fontSize: 12 }}
             >
-              <option value={24}>24</option>
-              <option value={30}>30</option>
-              <option value={60}>60</option>
+              {FRAME_RATES.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
           </div>
           <div>
@@ -321,6 +321,7 @@ function StepPreviewApproveInner(): React.JSX.Element {
           />
           End with a branded card (logo, contact details and final call to action)
         </label>
+        <ExportFilesPanel />
       </div>
 
       {/* ── Direct on-video overlay editing ─────────────────────────────── */}
@@ -536,6 +537,10 @@ function StepPreviewApproveInner(): React.JSX.Element {
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+        )}
+        {/* REN-036: after a failed or stopped render the same render can be started again (a new renderer call; nothing is replayed) */}
+        {isBrandedPath && !generating && generation?.status === 'error' && (
+          <button type="button" data-testid="modal-render-retry" data-help="retry render" onClick={() => { void handleRender() }} style={{ ...secondaryButtonStyle, marginTop: 6 }}>Try again</button>
         )}
         {generation?.status === 'complete' && result?.type === 'video' && result.url && (
           <div data-testid="finished-video" style={{ marginTop: 12 }}>

@@ -1,0 +1,329 @@
+[
+  {
+    "t": "2026-12-16T11:40:53.871Z",
+    "k": "video on V1",
+    "v": {
+      "lanePieces": 1
+    }
+  },
+  {
+    "t": "2026-12-16T11:41:00.399Z",
+    "k": "narration file",
+    "v": {
+      "duration": 3.982222,
+      "firstSoundSec": 0,
+      "lastSoundSec": 3.982222
+    }
+  },
+  {
+    "t": "2026-12-16T11:41:03.130Z",
+    "k": "speech added to the timeline"
+  },
+  {
+    "t": "2026-12-16T11:44:07.023Z",
+    "k": "presets",
+    "v": {
+      "presets": {
+        "draft": {
+          "disabled": false,
+          "title": null
+        },
+        "standard": {
+          "disabled": false,
+          "title": null
+        },
+        "high": {
+          "disabled": false,
+          "title": null
+        }
+      },
+      "fourK": null,
+      "capNote": null,
+      "encoderTruth": {
+        "720p": {
+          "h264": true,
+          "vp9": true
+        },
+        "1080p": {
+          "h264": true,
+          "vp9": true
+        },
+        "4k": {
+          "h264": true,
+          "vp9": true
+        }
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:07.056Z",
+    "k": "fps options",
+    "v": [
+      "24 fps",
+      "25 fps",
+      "30 fps",
+      "50 fps",
+      "60 fps"
+    ]
+  },
+  {
+    "t": "2026-12-16T11:44:07.175Z",
+    "k": "srt",
+    "v": "1\n00:00:00,040 --> 00:00:01,911\nHi Sarah welcome to Acme Dental\n\n2\n00:00:01,911 --> 00:00:03,782\nSchedule your appointment today\n"
+  },
+  {
+    "t": "2026-12-16T11:44:07.225Z",
+    "k": "timing speech item",
+    "v": {
+      "id": "bef5be87-e66d-40e1-9b08-784513d3de9c",
+      "kind": "speech",
+      "name": "Speech: Hi Sarah, welcome to Acme Dental. Schedu…",
+      "track": "A2",
+      "start": 0,
+      "end": 3.982,
+      "speed": 1,
+      "text": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+      "language": "en",
+      "voice": "en_US-lessac-medium",
+      "provider": "piper",
+      "timingSource": "estimated",
+      "timingVerified": false,
+      "timingConfidence": 0.4,
+      "wordCount": 10
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:07.331Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T11:44:11.625Z",
+    "k": "fast path",
+    "v": {
+      "source": {
+        "codec_name": "h264",
+        "profile": "High",
+        "codec_tag_string": "avc1",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "bit_rate": "94426",
+        "nb_read_packets": "192"
+      },
+      "exported": {
+        "codec_name": "h264",
+        "profile": "High",
+        "codec_tag_string": "avc1",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "time_base": "1/57600",
+        "bit_rate": "94426",
+        "nb_read_packets": "192"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "profile": "LC",
+        "codec_tag_string": "mp4a",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "time_base": "1/48000",
+        "bit_rate": "63792",
+        "nb_read_packets": "376"
+      },
+      "videoStreamMd5": {
+        "source": "MD5=54bbcc6df06884a1c190c3cecd746e4f",
+        "exported": "MD5=54bbcc6df06884a1c190c3cecd746e4f"
+      },
+      "sameMd5": true
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:11.831Z",
+    "k": "placement fast",
+    "v": {
+      "expectStart": 0,
+      "measured": 0
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:14.253Z",
+    "k": "progress before cancel",
+    "v": [
+      0,
+      58
+    ]
+  },
+  {
+    "t": "2026-12-16T11:44:16.591Z",
+    "k": "cancelled"
+  },
+  {
+    "t": "2026-12-16T11:44:19.735Z",
+    "k": "progress values seen during the retried render",
+    "v": [
+      0,
+      57
+    ]
+  },
+  {
+    "t": "2026-12-16T11:44:19.738Z",
+    "k": "renderer progress callbacks per render job",
+    "v": [
+      {
+        "count": 12,
+        "first": 0,
+        "last": 1,
+        "distinct": 12
+      },
+      {
+        "count": 8,
+        "first": 0,
+        "last": 0.58,
+        "distinct": 8
+      },
+      {
+        "count": 13,
+        "first": 0,
+        "last": 1,
+        "distinct": 13
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T11:44:19.836Z",
+    "k": "custom render",
+    "v": {
+      "cv": {
+        "codec_name": "h264",
+        "profile": "High",
+        "codec_tag_string": "avc1",
+        "width": 640,
+        "height": 360,
+        "pix_fmt": "yuvj420p",
+        "r_frame_rate": "25/1",
+        "time_base": "1/25",
+        "bit_rate": "306009",
+        "nb_read_packets": "200"
+      },
+      "ca": {
+        "codec_name": "aac",
+        "profile": "LC",
+        "codec_tag_string": "mp4a",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "time_base": "1/48000",
+        "bit_rate": "64632",
+        "nb_read_packets": "376"
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:25.042Z",
+    "k": "9:16",
+    "v": {
+      "codec_name": "h264",
+      "profile": "High",
+      "codec_tag_string": "avc1",
+      "width": 720,
+      "height": 1280,
+      "pix_fmt": "yuvj420p",
+      "r_frame_rate": "24/1",
+      "time_base": "1/24",
+      "bit_rate": "500366",
+      "nb_read_packets": "192"
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:27.859Z",
+    "k": "webm",
+    "v": {
+      "wv": {
+        "codec_name": "vp9",
+        "profile": "Profile 0",
+        "codec_tag_string": "[0][0][0][0]",
+        "width": 640,
+        "height": 360,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "time_base": "1/1000",
+        "nb_read_packets": "192"
+      },
+      "wa": {
+        "codec_name": "opus",
+        "codec_tag_string": "[0][0][0][0]",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "time_base": "1/1000",
+        "nb_read_packets": "401"
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:30.298Z",
+    "k": "wav",
+    "v": {
+      "a": "pcm_s16le",
+      "dur": 8
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:33.808Z",
+    "k": "1:1",
+    "v": {
+      "codec_name": "h264",
+      "profile": "High",
+      "codec_tag_string": "avc1",
+      "width": 720,
+      "height": 720,
+      "pix_fmt": "yuvj420p",
+      "r_frame_rate": "24/1",
+      "time_base": "1/24",
+      "bit_rate": "492805",
+      "nb_read_packets": "192"
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:40.417Z",
+    "k": "1080p",
+    "v": {
+      "codec_name": "h264",
+      "profile": "High",
+      "codec_tag_string": "avc1",
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuvj420p",
+      "r_frame_rate": "30/1",
+      "time_base": "1/30",
+      "bit_rate": "2288017",
+      "nb_read_packets": "240"
+    }
+  },
+  {
+    "t": "2026-12-16T11:44:54.335Z",
+    "k": "4K",
+    "v": {
+      "rendered": true,
+      "uv": {
+        "codec_name": "h264",
+        "profile": "High",
+        "codec_tag_string": "avc1",
+        "width": 3840,
+        "height": 2160,
+        "pix_fmt": "yuvj420p",
+        "r_frame_rate": "24/1",
+        "time_base": "1/24",
+        "bit_rate": "5432700",
+        "nb_read_packets": "192"
+      },
+      "bytes": 5548215
+    }
+  }
+]

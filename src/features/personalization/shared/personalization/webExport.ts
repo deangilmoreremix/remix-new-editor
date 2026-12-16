@@ -73,6 +73,8 @@ export interface WebExportOptions {
   onProgress?: (progress: number) => void
   /** Aborting cancels the render and releases the renderer. */
   signal?: AbortSignal
+  /** Output size multiplier on the composition (720p = 2/3, 4K = 2). Default 1. The browser is asked whether it can encode that frame before rendering. */
+  scale?: number
   /**
    * Only when the person ticked "Include my changes in the download": keep their (sanitised) viewing-only picture, caption
    * and cover changes in the file. Default false: the file is exactly the project's design.
@@ -377,6 +379,12 @@ export async function exportPersonalizedVideo(
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
+  const scale = options.scale && options.scale > 0 && options.scale <= 4 ? options.scale : 1
+  const outWidth = evenDimension(width * scale)
+  const outHeight = evenDimension(height * scale)
+  if (scale !== 1 && hasLibraryAnimations(settings)) {
+    return { ok: false, reason: 'render-failed', error: 'Animations from the library are drawn at the project size (1080p). Choose 1080p for this video, or remove the library animations.' }
+  }
   // The export includes the opening and closing scenes around the video.
   const durationInFrames = Math.max(1, settings ? totalDurationInFrames(settings) : 1)
 
@@ -439,8 +447,8 @@ export async function exportPersonalizedVideo(
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
-      width,
-      height,
+      width: outWidth,
+      height: outHeight,
       muted: plan.muted,
     })
   } catch (error) {
@@ -509,6 +517,7 @@ export async function exportPersonalizedVideo(
       // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
       // VITE_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the recorder and export runner).
       licenseKey: REMOTION_LICENSE_KEY,
+      ...(scale !== 1 ? { scale } : {}),
       signal: controller.signal,
       onProgress: (progress) => {
         // With library animations a second pass follows, so this pass fills the first 70% of the bar.
@@ -518,7 +527,7 @@ export async function exportPersonalizedVideo(
     const blob = await result.getBlob()
     if (withLibrary) {
       // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.
-      const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+      const second = await addLibraryAnimationsToVideo(blob, settings, { width: outWidth, height: outHeight, durationInFrames }, {
         // Same container and codec as the first pass, so a browser without H.264 still works.
         container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
         videoCodec: plan.profile.videoCodec,

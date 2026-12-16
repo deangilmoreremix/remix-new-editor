@@ -6,6 +6,7 @@
 
 'use client'
 
+import { getExportResolution, scaleForResolution } from './exportResolution'
 import { exportChecks, type QaCheck } from './localAI/qa/speechQa'
 import { retargetFocusTrack } from './preview/focusTrack'
 import { assignImportedAssets } from './assignImported'
@@ -5984,6 +5985,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           soundExpected = Boolean(inputProps.audioUrl) || (mode === 'full_body' && Boolean(options.preserveAudio))
           const exported = await exportPersonalizedVideo({
             inputProps,
+            scale: scaleForResolution(getExportResolution()),
             onProgress: (progress) => {
               const percent = Math.round(Math.min(1, Math.max(0, progress)) * 100)
               setGeneration((prev) => ({ ...prev, progress: Math.max(88, Math.min(99, 88 + Math.round(percent / 9))), progressMessage: `Adding your layers to the video… ${percent}%` }))
@@ -6794,6 +6796,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const exported = await exportPersonalizedVideo({
         inputProps: included.props,
         applyViewerAdjustments: included.apply,
+        scale: scaleForResolution(getExportResolution()),
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the

@@ -69,7 +69,9 @@
     "Personalize window, step 3, 'Batch personalized MP4 videos': one real MP4 per recipient from a CSV, saved clients or saved contacts, with a free local voice, pause/resume/cancel/retry, and ZIP plus manifest downloads",
     "Smart Speech From the video / Scene by scene can now read your uploaded clip: Look at the video to find its scenes finds the scene cuts from the pictures on this device and, if you agree to a one-time 7 MB download, the text on screen; the lines then come from what the picture shows (on-screen text, never invented offers or prices)",
     "Smart Speech word times: Align to script fits the exact script to the audio letter by letter (English 91 MB, Spanish 339 MB, downloaded once after you say yes) and gives a confidence for every word; each timing is labelled native, forced, transcribed or estimated, and a word time can be corrected by hand",
-    "Smart Speech fit panel: Fixed or Flexible video length, fastest natural speech speed, optional shorter wording with Undo, and intro/outro clips that never overlap existing voiceovers"
+    "Smart Speech fit panel: Fixed or Flexible video length, fastest natural speech speed, optional shorter wording with Undo, and intro/outro clips that never overlap existing voiceovers",
+    "Export tab: sizes are checked against this browser's video encoder (720p, 1080p, 4K or a custom width and height; a size the encoder refuses is greyed out with the reason), frame rates 24, 25, 30, 50 and 60, aspect ratios including 9:16 and 1:1, MP4 (H.264 + AAC) with WebM (VP9 + Opus) when H.264 is missing, and WAV audio only",
+    "Export tab: Cancel stops the real render, Retry runs it again, progress comes from the renderer, the fast path keeps the original picture and writes only the new sound when the picture is untouched, and Captions (.srt, .vtt, .json) plus Timing metadata (.json) save the spoken lines and where everything is placed"
   ],
   "featureExplanations": [
     {
@@ -609,7 +611,8 @@
     "Keyboard shortcuts are ignored while typing in input boxes.",
     "Publishing to social networks needs a MuAPI key and a connected account; automatic publishing also needs you to be signed in and to allow SmartVideo to store your key.",
     "In the Publish to social window, background removal works on pictures only, and video editing, audio apply and caption burn-in need WebCodecs (captions fall back to real-time recording).",
-    "Social drafts are stored in this browser only."
+    "Social drafts are stored in this browser only.",
+    "4K export is offered only when this browser's video encoder accepts a 3840x2160 frame; many headless or software-only browsers do not."
   ],
   "limitationDetails": [
     {
@@ -767,7 +770,7 @@
   "faqs": [
     {
       "question": "What quality can I export?",
-      "answer": "Draft is 720p, Standard is 1080p and High Quality is 4K, at 24, 30 or 60 frames per second. The defaults are Standard and 30 fps."
+      "answer": "Draft is 720p, Standard is 1080p and High Quality is 4K (only where this browser's video encoder accepts that size; otherwise it is greyed out with the reason), or a custom width and height, at 24, 25, 30, 50 or 60 frames per second (a rate the encoder refuses at that size is greyed out). The defaults are Standard and 30 fps."
     },
     {
       "question": "What format does it export?",
@@ -808,6 +811,14 @@
     {
       "question": "Does Analyze video upload my video or invent claims?",
       "answer": "No. It runs on your device and the video is not sent anywhere. Scene scripts use only text read from the video, the original speech, and the business details you already entered; automatic descriptions are labelled as suggestions."
+    },
+    {
+      "question": "What is the fast path in Export?",
+      "answer": "When the only video on the timeline is the original file, untouched (no trim, speed, effects, captions, text, overlays or transitions) and the sound stays within it, the Export tab offers a fast path: the original encoded video is copied without re-encoding and only the new mixed sound (AAC) is written. If anything about the picture changed it tells you why and uses the full render."
+    },
+    {
+      "question": "Can I save the captions or the timing?",
+      "answer": "Yes. In the Export tab, Captions (.srt), Captions (.vtt) and Captions (.json) save the spoken Smart Speech lines and clip captions; Timing metadata (.json) saves every clip and spoken line with its start, end, track and, for narration, whether its word timing was verified."
     }
   ],
   "glossary": {

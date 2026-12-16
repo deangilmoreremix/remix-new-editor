@@ -40,8 +40,9 @@ function toSegments(words: Array<{ text: string; start: number; end: number }>) 
   return segments;
 }
 
-type ExportJobState = { done?: number; total?: number; label?: string; failures?: string[]; id: string; status: 'queued' | 'rendering' | 'complete' | 'failed'; progress: number; preset: string; fps: number; outputUrl?: string; fileSize?: number; error?: string; warnings?: string[]; qaStatus?: string; qa?: unknown; createdAt: string; completedAt?: string };
+type ExportJobState = { done?: number; total?: number; label?: string; failures?: string[]; id: string; status: 'queued' | 'rendering' | 'complete' | 'failed' | 'cancelled'; progress: number; preset: string; fps: number; pathUsed?: 'full-render' | 'fast-audio'; resolution?: string; outputUrl?: string; fileSize?: number; error?: string; warnings?: string[]; qaStatus?: string; qa?: unknown; createdAt: string; completedAt?: string };
 const exportJobs = new Map<string, ExportJobState>();
+const exportAborts = new Map<string, AbortController>(); // [remix] REN-035: one controller per running export; export.cancel(id) aborts the real renderer
 
 const batchListeners = new Set<(e: unknown) => void>();
 
@@ -113,10 +114,11 @@ export function registerWebApi() {
   registerElectronApi('export', {
     // Renders in the browser with the editor's Remotion web renderer (WebCodecs) — no FFmpeg, no server.
     start: async (p: unknown) => {
-      const a = p as { container?: string; preset: 'draft' | 'standard' | 'high'; fps: 24 | 30 | 60; tracks?: ExportTrackInfo[]; clips: Array<{ id?: string; name?: string; trackId?: string; opacity?: number; flipH?: boolean; flipV?: boolean; inputPath: string; startTime: number; duration: number; trimStart: number; speed: number; volume: number; type: string; trackKind?: string; blendMode?: string; transform?: unknown; fit?: 'contain' | 'cover'; fadeIn?: number; fadeOut?: number; kf?: Array<{ time: number; property: string; value: number }>; zoom?: unknown; captions?: unknown; fx?: Array<{ id: string; props: Record<string, number | number[]>; enabled?: boolean }>; lut?: { id: string; intensity: number } }>; totalDuration: number; contactIds?: string[]; title?: string; projectId?: string; aspect?: string; videoBitrate?: number; qa?: boolean; transitions?: Array<{ type?: 'dissolve' | 'fadeToBlack' | 'fadeFromBlack'; duration?: number; glType?: string; glDef?: unknown; glParams?: Record<string, number | boolean | number[]>; clipAId: string; clipBId?: string }>; overlays?: Array<Record<string, unknown> & { id: string; type: string; start: number; end: number }>; hfOverlays?: Array<Record<string, unknown>>; mgOverlays?: Array<{ id: string; name: string; start: number; end: number; code: string; props: Record<string, unknown> }> };
+      const a = p as { container?: string; preset: 'draft' | 'standard' | 'high'; fps: number; tracks?: ExportTrackInfo[]; clips: Array<{ id?: string; name?: string; trackId?: string; opacity?: number; flipH?: boolean; flipV?: boolean; inputPath: string; startTime: number; duration: number; trimStart: number; speed: number; volume: number; type: string; trackKind?: string; blendMode?: string; transform?: unknown; fit?: 'contain' | 'cover'; fadeIn?: number; fadeOut?: number; kf?: Array<{ time: number; property: string; value: number }>; zoom?: unknown; captions?: unknown; fx?: Array<{ id: string; props: Record<string, number | number[]>; enabled?: boolean }>; lut?: { id: string; intensity: number } }>; totalDuration: number; contactIds?: string[]; title?: string; projectId?: string; aspect?: string; size?: { width: number; height: number }; fastAudio?: boolean; videoBitrate?: number; qa?: boolean; transitions?: Array<{ type?: 'dissolve' | 'fadeToBlack' | 'fadeFromBlack'; duration?: number; glType?: string; glDef?: unknown; glParams?: Record<string, number | boolean | number[]>; clipAId: string; clipBId?: string }>; overlays?: Array<Record<string, unknown> & { id: string; type: string; start: number; end: number }>; hfOverlays?: Array<Record<string, unknown>>; mgOverlays?: Array<{ id: string; name: string; start: number; end: number; code: string; props: Record<string, unknown> }> };
       const quality = a.preset === 'draft' ? '720p' : a.preset === 'high' ? '4k' : '1080p';
       const job: ExportJobState = { id: `export-${Date.now().toString(36)}`, status: 'rendering', progress: 0, preset: a.preset, fps: a.fps, createdAt: new Date().toISOString() };
       exportJobs.set(job.id, job);
+      const abort = new AbortController(); exportAborts.set(job.id, abort);
       const nt = exportNotifier(job.id, { projectId: a.projectId });
       void (async () => {
         try {
@@ -129,7 +131,7 @@ export function registerWebApi() {
           // [remix] track mute/solo/volume/visibility, clip opacity/flip/volume and plain dissolve/fades (see lib/editor/export-mapping.ts)
           const { state, warnings } = await buildExportStateWithAudio({ clips: a.clips as never, tracks: a.tracks, transitions: a.transitions, overlays: a.overlays, totalDuration: a.totalDuration, masterVolume: (a as { masterVolume?: number }).masterVolume }, exportItem as never);
           if (warnings.length) job.warnings = warnings;
-          const model = timelineToComposition(state, { fps: a.fps, quality, aspect: a.aspect, ...(profile ? { profile } : {}) });
+          const model = timelineToComposition(state, { fps: a.fps, quality, aspect: a.aspect, ...(a.size ? { size: a.size } : {}), ...(profile ? { profile } : {}) });
           // [remix] a generic export has no contact profile: unfilled {{tokens}} are removed from text, as the published player does
           (model as { layers: unknown[] }).layers = stripUnresolvedTokens((model as { layers: unknown[] }).layers) as unknown[];
           // [remix] OpenChatCut motion-graphics templates → code layers on top (the sandboxed renderer runs them; the code gate still applies)
@@ -187,8 +189,25 @@ export function registerWebApi() {
             return;
           }
           const model = await buildModel();
+          const frame = model as { width: number; height: number; durationInFrames: number; fps: number };
+          job.resolution = `${frame.width}x${frame.height}`;
+          // [remix] REN-009..011 / REN-018: when the picture is unchanged, keep the original video stream and only write the new sound
+          if (a.fastAudio) {
+            const { runFastAudioExport } = await import('@cinegen/lib/export/fastAudioPath');
+            const fast = await runFastAudioExport({ clips: a.clips as never, model: frame, overlays: (a.overlays?.length ?? 0) + (a.mgOverlays?.length ?? 0) + (a.hfOverlays?.length ?? 0), transitions: a.transitions?.length ?? 0, exportModel: exportModel as never, signal: abort.signal, onProgress: (pr: number) => { job.progress = Math.round(pr * 100); nt.progress(job.progress, 'Fast audio-only export'); } });
+            if (fast.ok) {
+              job.outputUrl = URL.createObjectURL(fast.blob); job.fileSize = fast.blob.size; job.progress = 100; job.pathUsed = 'fast-audio';
+              job.warnings = [...(job.warnings ?? []), `Fast path: the original ${fast.videoCodec} picture was copied without re-encoding; only the sound was written (${fast.audioCodec}).`];
+              downloadBlob(fast.blob, `cinegen-export.${fast.extension}`);
+              job.status = 'complete'; job.completedAt = new Date().toISOString(); nt.complete({ fileSize: job.fileSize });
+              return;
+            }
+            if (fast.cancelled) throw new Error('Export cancelled');
+            job.warnings = [...(job.warnings ?? []), `Fast path not used: ${fast.reason} The full render was used instead.`];
+          }
+          job.pathUsed = 'full-render';
           const ctn = containerInfo(a.container); // [remix] Stage 11: mkv / mov / webm video and wav / mp3 / aac / flac / ogg audio-only
-          const blob = await exportModel(model, { container: ctn.id, quality, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(pr * 100); nt.progress(job.progress); } });
+          const blob = await exportModel(model, { container: ctn.id, quality, signal: abort.signal, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(pr * 100); nt.progress(job.progress); } });
           job.outputUrl = URL.createObjectURL(blob);
           job.fileSize = blob.size;
           job.progress = 100;
@@ -210,13 +229,21 @@ export function registerWebApi() {
           job.completedAt = new Date().toISOString();
           nt.complete({ fileSize: job.fileSize });
         } catch (err) {
-          job.status = 'failed';
-          job.error = err instanceof Error ? err.message : String(err);
+          const cancelled = abort.signal.aborted || /cancel/i.test(err instanceof Error ? err.message : String(err));
+          job.status = cancelled ? 'cancelled' : 'failed';
+          job.error = cancelled ? 'Export cancelled.' : err instanceof Error ? err.message : String(err);
+          if (cancelled) { job.completedAt = new Date().toISOString(); return; }
           nt.fail(err, { silent: !!(err as { hyperframes?: boolean })?.hyperframes }); // HyperFrames failures already raise their own notice
           if ((err as { hyperframes?: boolean })?.hyperframes) void import('@cinegen/lib/hyperframes/notify').then((m) => m.notifyHyperframes({ id: 'hf:export', title: 'Export stopped', message: job.error as string }));
         }
       })();
       return { ...job };
+    },
+    cancel: async (id: unknown) => {
+      const c = exportAborts.get(String(id));
+      if (!c || c.signal.aborted) return { ok: false };
+      c.abort();
+      return { ok: true };
     },
     poll: async (id: unknown) => {
       const job = exportJobs.get(String(id));
