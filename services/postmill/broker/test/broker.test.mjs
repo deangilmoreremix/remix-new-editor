@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { generateKeyPairSync } from 'node:crypto'
 import { createHandler } from '../src/server.mjs'
-import { signHandoffJwt, verifyHandoffJwt, signToken, verifyToken, nowSec } from '../src/tokens.mjs'
+import { randomBytes } from 'node:crypto'
+import { signHandoffJwt, verifyHandoffJwt, signToken, verifyToken, nowSec, createReplayGuard } from '../src/tokens.mjs'
 import { toPostmillIdentity } from '../src/identity.mjs'
 
 const keys = () => { const { publicKey, privateKey } = generateKeyPairSync('ed25519'); return { pub: publicKey.export({ type: 'spki', format: 'pem' }), priv: privateKey.export({ type: 'pkcs8', format: 'pem' }) } }
 const A = keys(), B = keys(), EVIL = keys()
 const hostApps = { smartvid: { publicKeyPem: A.pub }, go: { publicKeyPem: B.pub } }
-const claims = (over = {}) => ({ iss: 'smartvid', aud: 'postmill', sub: 'user_2abc', email: 'Pat@Example.com', name: 'Pat', ent: ['social'], iat: nowSec(), exp: nowSec() + 60, ...over })
+const claims = (over = {}) => ({ iss: 'smartvid', aud: 'postmill', sub: 'user_2abc', email: 'Pat@Example.com', name: 'Pat', ent: ['social'], iat: nowSec(), exp: nowSec() + 60, jti: randomBytes(16).toString('hex'), ...over })
 const config = { secret: 's3cret-s3cret-s3cret', clientId: 'cid', clientSecret: 'csecret', frontendUrl: 'https://social.example', secureCookie: true, hostApps }
 
 test('accepts a valid handoff and rejects forgeries', () => {
@@ -94,4 +95,45 @@ test('token endpoint rejects a wrong secret, a code replayed to another redirect
   const forged = `sv_sso=${signToken('wrong-secret', 'session', { identity: { sub: 'smartvid:admin' } }, 600)}`
   assert.equal((await fetch(`${base}/sso/authorize?client_id=cid&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}`, { redirect: 'manual', headers: { cookie: forged } })).status, 401)
   assert.equal((await handoff(signHandoffJwt(A.priv, claims({ ent: [] })))).status, 401)
+})
+
+test('a handoff token works once: a replay inside its lifetime is refused, and a token without jti is refused', async () => {
+  const jwt = signHandoffJwt(A.priv, claims())
+  assert.equal((await handoff(jwt)).status, 302)
+  const again = await handoff(jwt)
+  assert.equal(again.status, 401)
+  assert.equal((await again.json()).reason, 'replayed')
+  // the same jti from the other app is a different token (ids are scoped by app)
+  const shared = randomBytes(16).toString('hex')
+  assert.equal((await handoff(signHandoffJwt(A.priv, claims({ jti: shared })))).status, 302)
+  assert.equal((await handoff(signHandoffJwt(B.priv, claims({ iss: 'go', jti: shared })))).status, 302)
+  const none = await handoff(signHandoffJwt(A.priv, claims({ jti: undefined })))
+  assert.equal(none.status, 401)
+  assert.equal((await none.json()).reason, 'no-jti')
+})
+
+test('an authorization code can be exchanged once', async () => {
+  const cookie = cookieOf(await handoff(signHandoffJwt(A.priv, claims())))
+  const a = await fetch(`${base}/sso/authorize?client_id=cid&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}`, { redirect: 'manual', headers: { cookie } })
+  const code = new URL(a.headers.get('location')).searchParams.get('code')
+  const post = () => fetch(`${base}/sso/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', client_id: 'cid', client_secret: 'csecret', code, redirect_uri: redirectUri }) })
+  assert.equal((await post()).status, 200)
+  const second = await post()
+  assert.equal(second.status, 400)
+  assert.equal((await second.json()).error, 'invalid_grant')
+})
+
+test('replay guard: remembers ids until they expire, ignores bad ids, and fails closed when full', () => {
+  let t = 1000
+  const g = createReplayGuard({ max: 2, now: () => t })
+  assert.equal(g.consume('a', 1010), true)
+  assert.equal(g.consume('a', 1010), false)
+  assert.equal(g.consume('', 1010), false)
+  assert.equal(g.consume('b', 'soon'), false)
+  assert.equal(g.consume('b', 1020), true)
+  assert.equal(g.consume('c', 1030), false) // full of live ids: refuse rather than forget one
+  t = 1011
+  assert.equal(g.consume('c', 1030), true) // 'a' expired and was pruned
+  t = 1021
+  assert.equal(g.consume('a', 2000), true) // an expired id may be reused (its token is long dead)
 })

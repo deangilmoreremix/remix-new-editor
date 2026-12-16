@@ -34,6 +34,27 @@ export function signHandoffJwt(privateKeyPem, claims) {
   return `${head}.${body}.${b64u(sig)}`
 }
 
+/**
+ * Single-use ids (handoff `jti`, authorization codes). An id is remembered until its own expiry, so a replay inside the
+ * token lifetime is refused. In memory and per process: with more than one broker instance a replay could succeed on
+ * another instance, so run one instance (or add a shared store) before relying on this at scale. Fails closed when full.
+ */
+export function createReplayGuard({ max = 10_000, now = nowSec } = {}) {
+  const seen = new Map()
+  return {
+    /** true the first time `id` is presented; false for a replay, an invalid id, or when the store is full of live ids. */
+    consume(id, exp) {
+      if (typeof id !== 'string' || !id || typeof exp !== 'number') return false
+      const t = now()
+      for (const [k, e] of seen) if (e < t) seen.delete(k)
+      if (seen.has(id) || seen.size >= max) return false
+      seen.set(id, exp)
+      return true
+    },
+    get size() { return seen.size },
+  }
+}
+
 const MAX_HANDOFF_TTL_SEC = 120
 
 /**

@@ -1,7 +1,7 @@
 // Identity broker: host-app handoff -> cookie -> OIDC authorize/token/userinfo for Postmill's generic provider.
 import { createServer } from 'node:http'
-import { timingSafeEqual } from 'node:crypto'
-import { signToken, verifyToken, verifyHandoffJwt } from './tokens.mjs'
+import { timingSafeEqual, randomBytes } from 'node:crypto'
+import { signToken, verifyToken, verifyHandoffJwt, createReplayGuard } from './tokens.mjs'
 import { toPostmillIdentity } from './identity.mjs'
 
 const CODE_TTL = 60
@@ -29,6 +29,9 @@ const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'a
 const redirect = (res, location, headers = {}) => { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', ...headers }); res.end() }
 
 export function createHandler(config) {
+  // Single use: a handoff token (by app + jti) and an authorization code can each be redeemed once. Per process (see tokens.mjs).
+  const handoffs = config.handoffGuard ?? createReplayGuard()
+  const codes = config.codeGuard ?? createReplayGuard()
   return async function handler(req, res) {
     const url = new URL(req.url, 'http://broker.local')
     const path = url.pathname.replace(/^\/sso/, '') || '/'
@@ -37,6 +40,9 @@ export function createHandler(config) {
       if (req.method === 'GET' && path === '/handoff') {
         const r = verifyHandoffJwt(url.searchParams.get('token'), config.hostApps)
         if (!r.ok) return json(res, 401, { error: 'invalid_handoff', reason: r.reason })
+        const jti = r.claims.jti
+        if (typeof jti !== 'string' || jti.length < 16) return json(res, 401, { error: 'invalid_handoff', reason: 'no-jti' })
+        if (!handoffs.consume(`${r.claims.iss}:${jti}`, r.claims.exp)) return json(res, 401, { error: 'invalid_handoff', reason: 'replayed' })
         const cookie = signToken(config.secret, 'session', { identity: toPostmillIdentity(r.claims) }, COOKIE_TTL)
         const flags = `HttpOnly; SameSite=Lax; Path=/sso; Max-Age=${COOKIE_TTL}${config.secureCookie ? '; Secure' : ''}`
         return redirect(res, `${config.frontendUrl}/`, { 'Set-Cookie': `${COOKIE_NAME}=${cookie}; ${flags}` })
@@ -48,7 +54,7 @@ export function createHandler(config) {
         if (redirectUri !== `${config.frontendUrl}/settings`) return json(res, 400, { error: 'invalid_redirect_uri' })
         const session = verifyToken(config.secret, 'session', readCookie(req, COOKIE_NAME))
         if (!session) return json(res, 401, { error: 'login_required', message: 'Open Postmill from inside your SmartVideo app so your sign-in can be passed along.' })
-        const code = signToken(config.secret, 'code', { identity: session.identity, redirectUri }, CODE_TTL)
+        const code = signToken(config.secret, 'code', { identity: session.identity, redirectUri, n: randomBytes(12).toString('hex') }, CODE_TTL)
         const back = new URL(redirectUri)
         back.searchParams.set('code', code)
         const state = url.searchParams.get('state')
@@ -61,6 +67,7 @@ export function createHandler(config) {
         if (form.get('grant_type') !== 'authorization_code' || form.get('client_id') !== config.clientId || !safeEq(form.get('client_secret') || '', config.clientSecret)) return json(res, 401, { error: 'invalid_client' })
         const code = verifyToken(config.secret, 'code', form.get('code'))
         if (!code || code.redirectUri !== form.get('redirect_uri')) return json(res, 400, { error: 'invalid_grant' })
+        if (!codes.consume(form.get('code'), code.exp)) return json(res, 400, { error: 'invalid_grant' })
         return json(res, 200, { access_token: signToken(config.secret, 'access', { identity: code.identity }, ACCESS_TTL), token_type: 'Bearer', expires_in: ACCESS_TTL })
       }
       // 4. Postmill's backend reads the profile.
