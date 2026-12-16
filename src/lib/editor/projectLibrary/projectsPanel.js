@@ -393,13 +393,11 @@ export function renderProjectsPanel(host, deps) {
           // Delete first; only then take the public videos offline, so a failed delete never leaves a live project
           // with a dead public link. Every video linked to the project is unpublished (one per published timeline).
           await deleteProject(client, id);
-          let unpublishError = null;
-          if (card?.published) {
-            const { error } = await client.from('published_videos').update({ published: false }).eq('project_id', id);
-            let e2 = null;
-            if (card.publishedId) ({ error: e2 } = await client.from('published_videos').update({ published: false }).eq('id', card.publishedId));
-            unpublishError = error || e2;
-          }
+          // Always, not only when the card says published: a stale card must never leave a live link to a deleted project.
+          const { error } = await client.from('published_videos').update({ published: false }).eq('project_id', id);
+          let e2 = null;
+          if (card?.publishedId) ({ error: e2 } = await client.from('published_videos').update({ published: false }).eq('id', card.publishedId));
+          const unpublishError = error || e2;
           if (unpublishError) toast('Project deleted, but its public video could not be unpublished — unpublish it from the Share panel', 'error');
           else toast(card?.published ? 'Project deleted and its video unpublished' : 'Project deleted', 'success');
           ui.selected = null; await refresh(); drawDetail();
