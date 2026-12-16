@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { checkMigrationSql, checkAdminSql, checkDatabaseUrl, checkCommand, splitStatements } from '../guard.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const wrap = (body) => `BEGIN;\nSET LOCAL search_path = postmill, extensions;\n${body}\nCOMMIT;`
+const wrap = (body) => `BEGIN;\nSET LOCAL search_path = postmill, extensions;\n${body};\nCOMMIT;`
 
 test('every committed migration and admin file passes', () => {
   for (const f of readdirSync(join(here, '../migrations'))) assert.deepEqual(checkMigrationSql(readFileSync(join(here, '../migrations', f), 'utf8')).violations, [], f)

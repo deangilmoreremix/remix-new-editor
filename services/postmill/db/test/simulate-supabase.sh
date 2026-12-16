@@ -19,7 +19,7 @@ su postgres -c "psql -X -q -v ON_ERROR_STOP=1 -v migrator_password=mig -v runtim
 before=$(psqlA $DB "select md5(string_agg(table_schema||'.'||table_name, ',' order by 1)) from information_schema.tables where table_schema not in ('postmill','information_schema','pg_catalog')")
 rows_before=$(psqlA $DB "select (select count(*) from public.customer_canary)||'/'||(select count(*) from smartcrm.contacts)")
 if [ "${SKIP_BASELINE:-0}" = 1 ]; then echo "prepared (baseline not applied)"; exit 0; fi
-PGPASSWORD=mig psql -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postmill_migrator -d $DB -f "$here/migrations/0001_postmill_baseline.sql" >/dev/null
+for m in "$here"/migrations/*.sql; do PGPASSWORD=mig psql -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postmill_migrator -d $DB -f "$m" >/dev/null; done
 after=$(psqlA $DB "select md5(string_agg(table_schema||'.'||table_name, ',' order by 1)) from information_schema.tables where table_schema not in ('postmill','information_schema','pg_catalog')")
 rows_after=$(psqlA $DB "select (select count(*) from public.customer_canary)||'/'||(select count(*) from smartcrm.contacts)")
 tables=$(psqlA $DB "select count(*) from information_schema.tables where table_schema='postmill' and table_type='BASE TABLE'")
