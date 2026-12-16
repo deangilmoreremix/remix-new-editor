@@ -24,12 +24,12 @@ const STYLE_ID = 'smartsales-practice-library-styles';
 
 const STYLES = `
 .smartsales-practice-library {
-  --ssl-ink: #eceef5;
-  --ssl-muted: #9aa0ae;
-  --ssl-line: rgba(255, 255, 255, 0.12);
-  --ssl-panel: rgba(255, 255, 255, 0.035);
-  --ssl-field: #12131a;
-  --ssl-accent: #8b7bff;
+  --ssl-ink: #fafafa;
+  --ssl-muted: #8a8a94;
+  --ssl-line: #27272a;
+  --ssl-panel: #141414;
+  --ssl-field: #141414;
+  --ssl-accent: #d9ff00;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -53,7 +53,7 @@ const STYLES = `
   border: 1px solid rgba(245, 197, 66, 0.45);
   border-radius: 10px;
   background: rgba(245, 197, 66, 0.08);
-  color: #f7df9a;
+  color: #fbbf24;
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -115,9 +115,9 @@ const STYLES = `
 }
 .ssl-toggle:hover { border-color: var(--ssl-accent); }
 .ssl-toggle[aria-pressed="true"] {
-  border-color: transparent;
+  border-color: var(--ssl-accent);
   background: var(--ssl-accent);
-  color: #0b0b12;
+  color: var(--ssl-accent);
   font-weight: 700;
 }
 .ssl-reset {
@@ -131,7 +131,7 @@ const STYLES = `
   font-weight: 700;
   cursor: pointer;
 }
-.ssl-reset:hover { border-color: var(--ssl-accent); color: #fff; }
+.ssl-reset:hover { border-color: var(--ssl-accent); color: #fafafa; }
 .ssl-count { margin: 0; color: var(--ssl-muted); font-size: 0.8rem; }
 .ssl-status:empty { display: none; }
 .ssl-status { margin: 0; color: var(--ssl-accent); font-size: 0.8rem; font-weight: 700; }
@@ -166,7 +166,7 @@ const STYLES = `
   white-space: nowrap;
 }
 .ssl-card-desc { margin: 0; color: var(--ssl-muted); font-size: 0.8rem; }
-.ssl-card-buyer { margin: 0; color: #c9ccd8; font-size: 0.78rem; }
+.ssl-card-buyer { margin: 0; color: #a1a1aa; font-size: 0.78rem; }
 .ssl-card-meta { margin: 0; color: var(--ssl-muted); font-size: 0.72rem; }
 .ssl-select {
   margin-top: auto;
@@ -174,12 +174,12 @@ const STYLES = `
   border: 1px solid var(--ssl-accent);
   border-radius: 10px;
   background: transparent;
-  color: #cfc7ff;
+  color: #d9ff00;
   font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
 }
-.ssl-select:hover { background: rgba(139, 123, 255, 0.14); }
+.ssl-select:hover { background: rgba(217, 255, 0, 0.14); }
 .ssl-empty {
   padding: 18px;
   border: 1px dashed var(--ssl-line);
@@ -224,7 +224,7 @@ const STYLES = `
   padding: 10px 12px;
   border-left: 3px solid var(--ssl-accent);
   border-radius: 0 10px 10px 0;
-  background: rgba(139, 123, 255, 0.1);
+  background: rgba(217, 255, 0, 0.1);
   font-style: italic;
 }
 .ssl-goal { color: var(--ssl-muted); font-size: 0.8rem; }
@@ -235,7 +235,7 @@ const STYLES = `
   border: 0;
   border-radius: 12px;
   background: var(--ssl-accent);
-  color: #0b0b12;
+  color: var(--ssl-accent);
   font-size: 0.9rem;
   font-weight: 900;
   cursor: pointer;

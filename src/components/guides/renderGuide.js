@@ -87,6 +87,7 @@ export const GUIDE_CSS = `
 .sg-fclips .sg-clip{border-radius:12px}
 .sg-wt{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
 .sg-wt .sg-tour video{aspect-ratio:16/9}
+.sg-overview .sg-tour video{aspect-ratio:16/9}
 .sg-wt-now{max-width:960px;margin-top:16px}
 .sg-wt-now h3{margin:0 0 6px}
 .sg-wt-now p{margin:0;color:#c7cbd3}
@@ -454,6 +455,8 @@ const arr = (v) => (Array.isArray(v) ? v : []);
 const categoryTitle = (id) => GUIDE_CATEGORIES.find((c) => c.id === id)?.title || id;
 
 /** Full HTML (inside #app) for the /studios hub. */
+export const HUB_OVERVIEW = { src: '/landing-videos/b-feature-reel.mp4', poster: '/landing-videos/b-feature-reel.poster.webp', seconds: 52 };
+
 export function renderHubHtml(groups, total, notFound = '') {
   const featureTotal = groups.reduce((n, c) => n + c.guides.reduce((m, g) => m + g.features.length, 0), 0);
   return `<div class="sg" data-guide="hub">${topBar()}<main class="sg-wrap">
@@ -465,6 +468,8 @@ export function renderHubHtml(groups, total, notFound = '') {
     <p class="sg-lead">${total} studios and ${featureTotal} features. Each guide covers what the studio does, every feature with a definition and screenshot, how to use it, inputs and outputs, limits, a glossary and FAQs.</p>
     <div class="sg-cta"><a class="sg-btn primary" href="/apps">Open the app</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
   </div></section>
+  <section class="sg-overview" id="overview" aria-labelledby="overview-h" style="margin:8px 0 28px"><h2 id="overview-h">See the whole platform in under a minute</h2><p class="sg-sub">A ${HUB_OVERVIEW.seconds}-second tour of the real studios. Music only, no narration.</p>
+    <div class="sg-tour"><video controls preload="none" playsinline poster="${esc(HUB_OVERVIEW.poster)}" src="${esc(HUB_OVERVIEW.src)}" aria-label="Smart Video AI Studio overview"></video><button type="button" class="sg-play" aria-label="Play the platform overview, 0:${HUB_OVERVIEW.seconds}"></button><span class="sg-tour-len">VIDEO · 0:${HUB_OVERVIEW.seconds}</span></div></section>
   <nav class="sg-toc" aria-label="Categories"><strong>Categories</strong><ul>${groups.map((c) => `<li><a href="#${slugCat(c.id)}">${esc(c.title)} (${c.guides.length})</a></li>`).join('')}</ul></nav>
   ${groups.map((c) => `<section class="sg-cat" id="${slugCat(c.id)}" aria-labelledby="${slugCat(c.id)}-h"><h2 id="${slugCat(c.id)}-h">${esc(c.title)}</h2><p class="sg-sub">${esc(c.blurb)}</p>
     <div class="sg-rel">${c.guides.map((g) => `<a class="sg-tile" href="${guideHref(g.slug)}">${img(g.thumbnail, g.name)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${g.features.length} features →</span></div></a>`).join('')}</div></section>`).join('')}

@@ -10,6 +10,7 @@ import { suggestSpeechScripts } from '../speechScripts'
 import { usePlanTone } from '../planUiStore'
 import { LipSyncFromMix } from './LipSyncFromMix'
 import { DubFromMix } from './DubFromMix'
+import { clearSalesHandoff, peekSalesHandoff, subscribeSalesHandoff, type VideoScriptHandoff } from '../../../../../lib/smartsales/handoffs'
 
 export { CURRENT_BUSINESS_ID, type SpeechRequest } from './useSpokenLine'
 
@@ -39,6 +40,9 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
     window.addEventListener('spoken-script-draft', on)
     return () => window.removeEventListener('spoken-script-draft', on)
   }, [openSpeech])
+  // "Use as personalized video script" from SmartSales AI: offered here, applied only when the person presses the button.
+  const [salesScript, setSalesScript] = useState<VideoScriptHandoff | null>(() => peekSalesHandoff('video-script'))
+  useEffect(() => subscribeSalesHandoff(() => setSalesScript(peekSalesHandoff('video-script'))), [])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
   // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Generate in Smart Speech.
   const suggested = useMemo(() => {
@@ -77,6 +81,13 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
                     <b>{line.label}:</b> {line.text}
                   </button>
                 ))}
+              </div>
+            )}
+            {salesScript && (
+              <div data-testid="spoken-sales-script" style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={hintStyle}>From your SmartSales AI pitch for {salesScript.businessName}. It uses the {'{{first_name}}'} and {'{{business_name}}'} variables and states no fact about the business{salesScript.provenance.assumed.length ? '; the industry point in it is an assumption, so check it fits' : ''}.</div>
+                <div data-testid="spoken-sales-script-text" style={{ fontSize: 11, color: C.text }}>{salesScript.script}</div>
+                <button type="button" data-testid="spoken-use-sales-script" onClick={() => { setSpokenScriptDraft(salesScript.script); clearSalesHandoff('video-script'); setSalesScript(null) }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, alignSelf: 'flex-start' }}>Use script from SmartSales AI</button>
               </div>
             )}
             {status && <div role="status" data-testid="spoken-status" style={hintStyle}>{status}</div>}

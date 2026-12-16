@@ -1,8 +1,8 @@
-/* SmartSales AI — SmartVideo theme.
+/* SmartSales AI — SmartVideo neon lime theme.
  *
  * Décroche ships a light, paper-and-orange design system driven almost entirely by CSS variables (assets/styles/app.css).
- * This file re-declares those variables with SmartVideo's palette and fixes the handful of component rules that hard-code
- * white ink, so the framed studio looks like the rest of the product: near-black surfaces, lime accent, Inter.
+ * This file re-declares those variables with this app's palette (#d9ff00 accent) and fixes the handful of component rules that hard-code
+ * white ink, so the framed studio looks like the rest of the product: near-black surfaces, accent colour, Inter.
  *
  * Loaded after app.css (see the `theme-stylesheet` patch in host/apply.mjs). No upstream file is edited.
  *
@@ -49,7 +49,7 @@
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Lime is a light colour: anything printed on it must be near-black, not white. */
+/* The accent is a light colour: anything printed on it must be near-black, not white. */
 .btn.primary {
     --b-ink: #0a0a0a;
 }

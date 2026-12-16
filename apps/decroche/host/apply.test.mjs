@@ -19,6 +19,11 @@ const TOUCHED = [
   'config/packages/security.yaml',
   'config/packages/doctrine.yaml',
   'config/services.yaml',
+  'templates/components/Brand.html.twig',
+  'templates/base.html.twig',
+  'templates/onboarding/waiting.html.twig',
+  'translations/messages.en.yaml',
+  'translations/messages.fr.yaml',
   'src/Entity/Company.php',
   'src/Entity/Member.php',
   'src/Entity/Invitation.php',
@@ -37,8 +42,12 @@ const TOUCHED = [
   'src/Command/InstallCommand.php',
   'src/Form/MissionType.php',
   'src/Mcp/TeamTools.php',
+  'tests/Functional/AccessTest.php',
   'src/Onboarding/OnboardingGuard.php',
   'src/EventListener/LocaleListener.php',
+  'src/Company/InstanceReset.php',
+  'tests/Functional/FunctionalTestCase.php',
+  'tests/Functional/CommandTest.php',
 ];
 
 function fixture() {
@@ -54,7 +63,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 25, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 60, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -86,12 +95,11 @@ test('the key patches really land: tenancy in the repository, the framing policy
 
     const services = readFileSync(join(dir, 'config/services.yaml'), 'utf8');
     assert.match(services, /smartsales_frame_ancestors:/);
-    assert.match(services, /decoration|decorates: ai\.http_client/);
-    // A prototype definition registered later replaces an earlier one with the same id: the decorator must come after App\:.
-    assert.ok(
-      services.indexOf('decorates: ai.http_client') > services.indexOf("- '../src/Kernel.php'"),
-      'the BYOK decorator must be registered after the App\\: prototype or it is silently overwritten',
-    );
+    // One BYOK decorator on ai.http_client, and it lives in our own src/Ai (AsDecorator), not in a services.yaml patch: the patch
+    // could be silently overwritten by the App\\ prototype, and a second decorator would send two credentials.
+    assert.doesNotMatch(services, /decorates: ai\.http_client/);
+    assert.equal(existsSync(join(APP, 'host/overlay/src/Host/ByokHttpClient.php')), false, 'the old second decorator must stay deleted');
+    assert.match(readFileSync(join(APP, 'src/Ai/OpenAiKeyAuthClient.php'), 'utf8'), /#\[AsDecorator\('ai\.http_client'\)\]/);
 
     const doctrinemapping = readFileSync(join(dir, 'config/packages/doctrine.yaml'), 'utf8');
     assert.match(doctrinemapping, /prefix: 'App\\Host'/);
@@ -294,4 +302,86 @@ test('the vendored PHP files are left untouched in git (the overlay is applied t
   // The Dockerfile applies the overlay in its `host` stage; the repository keeps upstream pristine so `rsync` updates work.
   const member = readFileSync(join(APP, 'src/Entity/Member.php'), 'utf8');
   assert.doesNotMatch(member, /App\\Host\\Tenant/, 'Member.php in git must stay upstream; the overlay adds the tenant at build');
+});
+
+test('the host layer shares the one BYOK decorator and cipher, and ships the logout and locale pieces', () => {
+  const store = readFileSync(join(APP, 'host/overlay/src/Host/TenantApiKeyStore.php'), 'utf8');
+  assert.match(store, /implements TenantCredentialProvider/, 'tenant keys plug into App\\Ai\\OpenAiKeyResolver; they are not applied by a second client');
+  assert.match(store, /OpenAiKeyCrypto \$crypto/, 'one cipher (AES-256-GCM) for instance and tenant keys');
+  assert.match(store, /'max_redirects' => 0/, 'the key check must not follow a redirect with the key');
+  assert.doesNotMatch(store, /sodium_crypto_secretbox\(/, 'new rows are never written with the first release cipher');
+
+  const sso = readFileSync(join(APP, 'host/overlay/src/Host/HostSsoController.php'), 'utf8');
+  assert.match(sso, /name: 'host_logout', methods: \['POST'\]/);
+  assert.match(sso, /\$sameOrigin/, 'logout must be same-origin only');
+
+  const guard = PATCHES.find((p) => p.id === 'onboarding-guard-host-routes');
+  assert.ok(guard.replace.includes("'host_logout'"), 'the onboarding guard must let the logout through');
+
+  const listener = readFileSync(join(APP, 'host/overlay/src/Host/HostRequestListener.php'), 'utf8');
+  assert.match(listener, /\/api\/host\/key.*\/settings\/ai-key/s, 'key endpoints and the key page are never cached');
+
+  assert.ok(existsSync(join(APP, 'host/overlay/src/Host/HostLocaleListener.php')), 'without it the moved LocaleListener leaves the translator on the default language');
+});
+
+test('the database patches land: the platform middleware, the per-tenant instance reset, and PostgreSQL-safe test helpers', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+
+    const services = readFileSync(join(dir, 'config/services.yaml'), 'utf8');
+    assert.match(services, /App\\Host\\Database\\PlatformMiddleware/, 'the PRAGMA-only EnableForeignKeys middleware is replaced by the platform-aware one');
+    assert.doesNotMatch(services, /EnableForeignKeys:/, "the upstream registration is gone");
+
+    const reset = readFileSync(join(dir, 'src/Company/InstanceReset.php'), 'utf8');
+    assert.match(reset, /InstanceResetScope::handled\(\$this->em\)/, 'a hosted reset must never wipe the other tenants');
+
+    for (const file of ['tests/Functional/FunctionalTestCase.php', 'tests/Functional/CommandTest.php']) {
+      const test = readFileSync(join(dir, file), 'utf8');
+      assert.match(test, /DatabasePlatform::foreignKeys\(/, `${file} switches foreign keys through the platform helper`);
+      assert.doesNotMatch(test, /PRAGMA foreign_keys/, `${file} must not send PRAGMA to PostgreSQL`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the overlay carries both migration histories and the PostgreSQL row-level security', () => {
+  const sqlite = readFileSync(join(APP, 'host/overlay/migrations/Version20261216000000.php'), 'utf8');
+  assert.match(sqlite, /ON DELETE CASCADE/);
+  assert.match(sqlite, /isTransactional\(\): bool\s*\{\s*return false;/, 'the table rebuild manages its own transaction (PRAGMA foreign_keys is a no-op inside one)');
+
+  const rls = readFileSync(join(APP, 'host/overlay/migrations_pgsql/Version20261216100100.php'), 'utf8');
+  assert.match(rls, /FORCE ROW LEVEL SECURITY/);
+  assert.match(rls, /app\.tenant_id/);
+
+  const finder = readFileSync(join(APP, 'host/overlay/src/Host/Database/PlatformMigrationFinder.php'), 'utf8');
+  assert.match(finder, /DoctrineMigrationsPgsql/);
+});
+
+test('every customer-facing page says SmartSales AI, and nothing else was renamed', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+    const visible = ['templates/components/Brand.html.twig', 'templates/base.html.twig', 'templates/onboarding/waiting.html.twig'];
+    for (const rel of visible) assert.doesNotMatch(readFileSync(join(dir, rel), 'utf8'), /Décroche/, `${rel} still shows the upstream name`);
+    for (const rel of ['translations/messages.en.yaml', 'translations/messages.fr.yaml']) {
+      const text = readFileSync(join(dir, rel), 'utf8');
+      const shown = text.split('\n').filter((line) => !line.trimStart().startsWith('#'));
+      assert.deepEqual(shown.filter((line) => /\bDécroche\b/.test(line)), [], `${rel} still shows the upstream name`);
+      assert.match(text, /SmartSales AI/);
+    }
+    assert.match(readFileSync(join(dir, 'translations/messages.fr.yaml'), 'utf8'), /pick_up_name: 'Décrocher'/, 'the French verb must survive');
+    assert.match(readFileSync(join(dir, 'public/site.webmanifest'), 'utf8'), /"name": "SmartSales AI"/);
+    assert.doesNotMatch(readFileSync(join(dir, 'public/brand/logo.svg'), 'utf8'), /f2542d|aria-label="Décroche"/);
+    // The raster icons, favicon and social card are this app's own too (binary files compared byte for byte, no orange left).
+    for (const rel of ['public/brand/icon-512.png', 'public/brand/icon-192.png', 'public/brand/apple-touch-icon.png', 'public/brand/favicon-32.png', 'public/brand/og-image.png', 'public/favicon.ico']) {
+      assert.ok(existsSync(join(dir, rel)), `${rel} missing`);
+      assert.notDeepEqual(readFileSync(join(dir, rel)), readFileSync(join(APP, rel)), `${rel} is still the upstream image`);
+    }
+    // The upstream tree itself stays pristine: the rename only exists in the build copy.
+    assert.match(readFileSync(join(APP, 'templates/base.html.twig'), 'utf8'), /Décroche/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

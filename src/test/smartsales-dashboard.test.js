@@ -359,6 +359,8 @@ describe('SmartSalesPage: the Progress tab', () => {
     const page = SmartSalesPage();
     document.body.appendChild(page);
     await flush();
+    page.querySelector('#ssai-tab-practice').click();
+    await flush();
     expect(page.querySelector('iframe')).not.toBeNull();
 
     page.querySelector('#ssai-tab-dashboard').click();

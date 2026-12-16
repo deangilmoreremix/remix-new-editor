@@ -34,14 +34,24 @@ services:
 
 when@test:
     parameters:
+        ai_test_timeout: 600
         # The tests' own voice cache, apart from the one used in development.
         voices_dir: '%kernel.project_dir%/var/voices_test'
     services:
         # Tests never reach the network: a scripted language model, and no voice synthesis.
         ai.platform.generic.decroche:
             class: Symfony\AI\Platform\Platform
-            factory: ['App\Tests\Fake\ScriptedModel', 'platform']
-            # The dispatcher carries Symfony AI's structured output subscriber, as on the real platform.
-            arguments: ['@event_dispatcher']
+            factory: ['App\Tests\Fake\TestPlatform', 'platform']
+            # The dispatcher carries Symfony AI's structured output subscriber, as on the real platform. With
+            # PROVIDER_TEST_REAL=1 the platform is the real one, over the credential-guarding `ai.http_client` (see TestPlatform).
+            arguments: ['@event_dispatcher', '@ai.http_client']
+        # Same client as config/packages/ai.yaml, with a timeout a test can shorten (PROVIDER_TEST_TIMEOUT, seconds).
+        ai.http_client:
+            class: Symfony\Contracts\HttpClient\HttpClientInterface
+            factory: ['@http_client', 'withOptions']
+            arguments:
+                - headers: '%env(json:AI_HEADERS)%'
+                  timeout: '%env(float:default:ai_test_timeout:PROVIDER_TEST_TIMEOUT)%'
+                  max_duration: 900
         App\Voice\SpeechSynthesizer:
             class: App\Tests\Fake\SilentSynthesizer
