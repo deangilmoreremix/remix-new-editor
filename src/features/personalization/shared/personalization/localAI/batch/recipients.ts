@@ -8,6 +8,8 @@ import type { VariableProfile } from '../../registry/variableRegistry'
 import { resolveTemplate, validateTemplates } from '../../registry/variableRegistry'
 import type { BatchRecord } from './BatchPersonalizationQueue'
 import { cleanCell } from './csvSafe'
+// @ts-ignore -- untyped JS module: the speech registry is the one place voices and languages are listed
+import { checkChoice } from '../../../../../../lib/editor/agent/speechRegistry.js'
 // @ts-ignore -- untyped JS module
 import { TOKEN_DEFS, canonicalTokenKey } from '../../../../../../components/personalize/tokenSchema.js'
 
@@ -183,6 +185,8 @@ export interface CheckConfig {
   /** Languages the chosen voice can speak (codes). Empty = any. */
   languages?: string[]
   defaultLanguage: string
+  /** Engine and default voice: a recipient's own voice (the CSV voice column) is checked against them, never swapped for another voice. */
+  provider?: string
 }
 
 /** Everything that can be known about each recipient before a single voice or frame is made. */
@@ -198,6 +202,10 @@ export function checkRecipients(recipients: Recipient[], cfg: CheckConfig): Reci
     if (spokenText.length > cfg.maxChars) problems.push(`The line is ${spokenText.length} characters; this voice allows ${cfg.maxChars}.`)
     const lang = r.language ?? cfg.defaultLanguage
     if (cfg.languages?.length && !cfg.languages.includes(lang)) problems.push(`This voice cannot speak “${lang}”.`)
+    if (cfg.provider && r.voice) {
+      const c = checkChoice({ provider: cfg.provider, voice: r.voice, language: lang }) as { ok: boolean; reason?: string }
+      if (!c.ok) problems.push(`Voice column: ${c.reason}`)
+    }
     const fp = recipientFingerprint(r)
     const dupe = seen.get(fp)
     if (!dupe) seen.set(fp, r.id)

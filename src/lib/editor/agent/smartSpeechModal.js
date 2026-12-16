@@ -30,6 +30,7 @@ import { createModeController } from './speechModeUi.js';
 import {
   parseVoiceKey, providerLabel, isFreeProvider, voicesFor, detectCapabilities, knownCapabilities, executionOptions, resolveExecution, modelStatus, selectProvider, languageName, voiceKey, dispatchLog,
 } from './speechRegistry.js';
+import { loadEntries } from './pronunciationDictionary.js';
 import { libraryHtml as voiceLibraryHtml, libraryEvent, newLibraryState, noteUsed, defaultVoiceFor, loadLibrary, setLanguageDefault } from './speechVoiceLibrary.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -67,7 +68,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const storage = services.storage ?? globalThis.localStorage;
   const startProvider = isFreeProvider(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const projectId = String(services.projectId?.() || 'this-project');
-  const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', exec: 'auto', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
+  const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', exec: 'auto', projectId, businessName: String(services.getBrand?.()?.businessName || ''), speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
   const ui = { vl: newLibraryState(), notice: '', caps: knownCapabilities(), autoNeeds: false, autoMsg: '', sceneLock: !!services.getTarget?.()?.locked, manualRate: null, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', undo: null, translating: false, allowExtend: 0, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   // The person's default voice for this project (else for this language), set in the voice library. Said out loud, never silent.
@@ -209,7 +210,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <input type="text" data-k="instructions" maxlength="500" placeholder="e.g. warm and upbeat, like a friendly host" value="${esc(d.instructions)}"/></label>` : ''}
           ${p.pronunciation ? `<label class="speech-modal__field speech-modal__field--text"><span>Pronunciation</span>
             <textarea data-k="pronunciation" rows="2" maxlength="1000" placeholder="One per line: Nguyen = win">${esc(d.pronunciation)}</textarea></label>
-          ${pronunciationPanelHtml({ d, ui, text: previewText(), esc, storage })}` : ''}
+          ${pronunciationPanelHtml({ d, ui, text: previewText(), esc, storage, contacts: services.listContacts?.() || [], projectId })}` : ''}
           ${mc.showsTextBox() ? `
           <label class="speech-modal__field speech-modal__field--text"><span>Text <output data-out="text" class="${d.text.length > limit ? 'is-over' : ''}">${d.text.length}/${limit}</output></span>
             <textarea data-k="text" rows="3" placeholder="Hi {{firstname}}, thanks for watching!">${esc(d.text)}</textarea></label>
@@ -295,6 +296,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       </footer>`;
   }
 
+  const hasRecipientEntries = (id) => loadEntries(storage).some((e) => e.layer === 'recipient' && String(e.recipientId) === String(id));
+
   async function voiceAllAndAdd() {
     const contacts = (services.listContacts?.() || []).filter((c) => ui.selected?.has(String(c.id)));
     const errors = validateSpeech(d);
@@ -316,7 +319,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         text: d.text,
         contacts,
         signal,
-        generate: (line) => services.generate(speechRequest(d, mc.speakable(line))),
+        // the recipient travels with the request so that recipient-layer pronunciation entries are applied for this person only
+        generate: (line, c) => services.generate(speechRequest({ ...d, recipientId: String(c.id) }, mc.speakable(line))),
+        keyFor: (line, c) => `${line}|${hasRecipientEntries(c.id) ? c.id : ''}`,
         onProgress: ({ done, name }) => { ui.progress = { done: done + 1, total: contacts.length + 1, name }; draw(); },
       });
       throwIfStopped();
@@ -638,7 +643,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       return;
     }
     let act = t.closest('[data-act]')?.dataset.act;
-    if (act?.startsWith('dict-') && pronunciationPanelAction(act, t.closest('[data-act]'), { d, ui, storage, redraw: draw, download: downloadText })) return;
+    if (act?.startsWith('dict-') && pronunciationPanelAction(act, t.closest('[data-act]'), { d, ui, storage, redraw: draw, download: downloadText, projectId })) return;
     // "Hear it as written": the same Preview, with no pronunciation changes, so the two can be compared by ear
     if (act === 'preview-raw') { act = 'preview'; ui.raw = true; } else if (act === 'preview' || act === 'add') ui.raw = false;
     if (act === 'tokens') { ui.tokenMenu = !ui.tokenMenu; draw(); return; }

@@ -29,8 +29,11 @@ import { speechRequest, limitsFor } from '../../../../../../lib/editor/agent/sma
 // @ts-ignore
 import { planSpeechFit } from '../../../../../../lib/editor/agent/speechFit.js'
 
-export const FREE_PROVIDERS = ['piper', 'local', 'head', 'multi'] as const
-export type FreeProvider = (typeof FREE_PROVIDERS)[number]
+// @ts-ignore -- untyped JS module: the speech registry is the one list of engines
+import { FREE_PROVIDER_IDS, checkChoice } from '../../../../../../lib/editor/agent/speechRegistry.js'
+
+export type FreeProvider = 'piper' | 'local' | 'head' | 'multi'
+export const FREE_PROVIDERS = FREE_PROVIDER_IDS as FreeProvider[]
 export const isFreeProvider = (p: string): p is FreeProvider => (FREE_PROVIDERS as readonly string[]).includes(p)
 
 export type VisualKind = 'businessName' | 'headline' | 'offer' | 'cta'
@@ -106,7 +109,7 @@ export class Lane {
 
 export interface BatchDeps {
   /** Make speech with a free local voice. Resolves a WAV and the timing the voice measured itself (if any). */
-  speak(req: { provider: FreeProvider; text: string; voice: string; speed: number; language?: string }, signal: AbortSignal): Promise<{ wav: Blob; nativeTiming?: unknown }>
+  speak(req: { provider: FreeProvider; text: string; voice: string; speed: number; language?: string; recipientId?: string }, signal: AbortSignal): Promise<{ wav: Blob; nativeTiming?: unknown }>
   decode(wav: Blob): Promise<{ samples: Float32Array; sampleRate: number; durationSec: number }>
   /** Word timing for the speech (native when the voice gave it, else estimated). */
   timing(args: { wav: Blob; nativeTiming?: unknown; script: string; language: string; signal: AbortSignal }): Promise<{ source: SpeechTrackInfo['source']; verified: boolean; confidence: number; words: SpeechTrackInfo['words']; speechStartSec: number; speechEndSec: number } | null>
@@ -249,8 +252,10 @@ export function personalizedVideoProcessor(o: ProcessorOptions): Processor<Video
     const speed = recipient.speed ?? c.speed
     const pairs = parsePronunciationPairs(recipient.pronunciation)
     const readAloud = pairs.length ? applyPronunciations(spokenText, pairs) : spokenText
-    const req = speechRequest({ provider: c.provider, voice: voiceWanted, language, speed }, readAloud) as { provider: FreeProvider; text: string; voice: string; speed: number; language?: string }
-    if (recipient.voice && recipient.voice !== req.voice) warnings.push(`Voice “${recipient.voice.slice(0, 30)}” is not available for this voice engine and language, so ${req.voice} was used.`)
+    // Fallback policy: the voice and language asked for (the batch's, or this recipient's own) are used as they are or this recipient is stopped with the reason. Another voice is never substituted.
+    const choice = checkChoice({ provider: c.provider, voice: voiceWanted, language }) as { ok: boolean; reason?: string }
+    if (!choice.ok) throw new Error(`${choice.reason} Nothing was generated for this recipient.`)
+    const req = speechRequest({ provider: c.provider, voice: voiceWanted, language, speed, recipientId: record.id }, readAloud) as { provider: FreeProvider; text: string; voice: string; speed: number; language?: string }
     const revision = modelRevisionFor(c.provider)
     const parts: SpeechKeyParts = { recipientId: record.id, provider: c.provider, modelRevision: revision, voice: req.voice, language: req.language ?? language, speed: req.speed, pronunciation: recipient.pronunciation ?? '', text: readAloud }
     ctx.onProgress('Speaking')
@@ -364,26 +369,16 @@ export function browserDeps(): BatchDeps {
   return {
     async speak(req, signal) {
       const consent = async () => true // the panel asked for one explicit consent (size shown) before the batch could start
-      if (req.provider === 'piper') {
-        const { generatePiperSpeech } = await import('../../../../../../lib/editor/agent/piperSpeech.js')
-        const url: string = await generatePiperSpeech({ text: req.text, voice: req.voice, speed: req.speed }, { signal, confirmDownload: consent })
-        try { return { wav: await (await fetch(url)).blob() } } finally { URL.revokeObjectURL(url) }
-      }
-      if (req.provider === 'head') {
-        const { generateHeadSpeech } = await import('../../../../../../lib/editor/agent/headSpeech.js')
-        const { nativeTimingFor } = await import('../../../../../../lib/editor/agent/speechNativeTiming.js')
-        const url: string = await generateHeadSpeech({ text: req.text, voice: req.voice, speed: req.speed }, { signal, confirmDownload: consent })
-        const nativeTiming = nativeTimingFor(url)
-        try { return { wav: await (await fetch(url)).blob(), nativeTiming } } finally { URL.revokeObjectURL(url) }
-      }
-      if (req.provider === 'multi') {
-        const { generateMultilingualSpeech } = await import('../../../../../../lib/editor/agent/multilingualSpeech.js')
-        const url: string = await generateMultilingualSpeech({ text: req.text, voice: req.voice, language: req.language, speed: req.speed }, { signal, confirmDownload: consent })
-        try { return { wav: await (await fetch(url)).blob() } } finally { URL.revokeObjectURL(url) }
-      }
-      const { generateLocalSpeech } = await import('../../../../../../lib/editor/agent/localSpeech.js')
-      const url: string = await generateLocalSpeech({ text: req.text, voice: req.voice, speed: req.speed }, { signal, confirmDownload: consent })
-      try { return { wav: await (await fetch(url)).blob() } } finally { URL.revokeObjectURL(url) }
+      // The speech registry runs the engine the request names (and refuses a voice / language / mode it does not have); the pronunciation dictionary
+      // layers (this recipient, business, project, language, engine) are applied to the words first. Nothing falls back to another voice or a paid engine.
+      const { dispatchSpeech } = await import('../../../../../../lib/editor/agent/speechRegistry.js')
+      const { withPronunciation } = await import('../../../../../../lib/editor/agent/pronunciationDictionary.js')
+      const { nativeTimingFor } = await import('../../../../../../lib/editor/agent/speechNativeTiming.js')
+      const { params } = withPronunciation(req as never) as { params: typeof req }
+      const url: string | undefined = await dispatchSpeech(params, { signal, confirmDownload: consent })
+      if (!url) throw new Error('This voice engine cannot be used for a batch.')
+      const nativeTiming = req.provider === 'head' ? nativeTimingFor(url) : undefined
+      try { return { wav: await (await fetch(url)).blob(), ...(nativeTiming ? { nativeTiming } : {}) } } finally { URL.revokeObjectURL(url) }
     },
     async decode(wav) {
       const Ctx = (globalThis as { AudioContext?: typeof AudioContext }).AudioContext

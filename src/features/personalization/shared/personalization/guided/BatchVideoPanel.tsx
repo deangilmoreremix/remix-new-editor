@@ -19,15 +19,13 @@ import { fileHandleSink } from '../localAI/batch/zipStore'
 // @ts-ignore -- untyped JS modules
 import { PROVIDER_SETTINGS, limitsFor } from '../../../../../lib/editor/agent/smartSpeech.js'
 // @ts-ignore
+import { providerDef, modelStatus, voicesFor } from '../../../../../lib/editor/agent/speechRegistry.js'
+// @ts-ignore
 import { listProfiles } from '../../../../../lib/contactStore.js'
 
-const PROVIDER_LABEL: Record<FreeProvider, string> = {
-  piper: 'Piper voices (34 languages, free)',
-  local: 'Local voice (English, free)',
-  head: 'Timed voice (English, free; exact word timing)',
-  multi: 'Multilingual voice (31 languages, free)',
-}
-const MODEL_MB: Record<FreeProvider, string> = { piper: 'about 63 MB per voice', local: '93 MB', head: '92 MB', multi: '398 MB' }
+// Engine names, languages, voices and download sizes come from the speech registry, the same list the Smart Speech window uses.
+const PROVIDER_LABEL = new Proxy({}, { get: (_t, id) => (providerDef(String(id)) as { title: string } | null)?.title ?? String(id) }) as Record<FreeProvider, string>
+const MODEL_MB = new Proxy({}, { get: (_t, id) => { const m = modelStatus(String(id), PROVIDER_SETTINGS[String(id)]?.defaultVoice) as { sizeMB: number }; return `${m.sizeMB} MB${id === 'piper' ? ' per voice' : ''}` } }) as Record<FreeProvider, string>
 const STATUS_LABEL: Record<BatchJob['status'], string> = { queued: 'Waiting', running: 'Working', done: 'Done', failed: 'Failed', cancelled: 'Cancelled', duplicate: 'Duplicate (skipped)' }
 const DEFAULT_SCRIPT = 'Hi {{firstName}}, this video is for {{businessName}}. {{offer}}. {{callToAction}}.'
 const MAX_LIST = 120
@@ -89,10 +87,10 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
 
   const setting = (PROVIDER_SETTINGS as Record<string, { voices: Array<[string, string]>; languages?: Array<[string, string]>; defaultVoice: string; voiceLanguage?: (v: string) => string; speed: [number, number] }>)[provider]
   const languages = setting.languages ?? [['en', 'English']]
-  const voices = setting.voices.filter(([v]) => !setting.voiceLanguage || setting.voiceLanguage(v) === language)
+  const voices = voicesFor(provider, language) as Array<[string, string]>
   const lim = limitsFor(provider) as { limit: number; personalLimit: number }
   const visualList = useMemo(() => Object.values(visual).filter((v): v is string => !!v && !!v.trim()), [visual])
-  const checks = useMemo(() => checkRecipients(recipients, { script, visualTemplates: visualList, maxChars: lim.personalLimit, languages: setting.languages ? languages.map(([c]) => c) : ['en'], defaultLanguage: language }), [recipients, script, visualList, lim.personalLimit, setting.languages, languages, language])
+  const checks = useMemo(() => checkRecipients(recipients, { script, visualTemplates: visualList, maxChars: lim.personalLimit, languages: setting.languages ? languages.map(([c]) => c) : ['en'], defaultLanguage: language, provider }), [recipients, script, visualList, lim.personalLimit, setting.languages, languages, language, provider])
   const ready = recipients.filter((_, i) => !checks[i].missing.length && !checks[i].problems.length && !checks[i].duplicateOf)
   const signature = useMemo(() => recipientsSignature(recipients, JSON.stringify([script, visual, provider, voice, language, speed, outputHeight])), [recipients, script, visual, provider, voice, language, speed, outputHeight])
   const isApproved = approved === signature

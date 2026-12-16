@@ -83,6 +83,8 @@ export function speechRequest(d, spokenText) {
   for (const x of p.extras || []) req[x.key] = Math.max(x.min, Math.min(x.max, Number(d[x.key] ?? x.def) || x.def));
   // Local voice only: "Name = how to say it" lines, applied to the spoken text.
   if (p.pronunciation && String(d.pronunciation || '').trim()) req.pronunciation = String(d.pronunciation).trim().slice(0, 1000);
+  // Which dictionary layers apply (project, business, recipient entries) travels with the request; the registry dispatch applies them (pronunciationDictionary.js).
+  if (p.pronunciation) for (const k of ['projectId', 'businessName', 'recipientId']) if (d[k]) req[k] = String(d[k]).slice(0, 120);
   // A voice the user cloned (Video Outreach studio) is not in the stock list: keep it, MiniMax only (never the local voice).
   if (d.provider === 'minimax' && CLONE_VOICE_ID.test(String(d.cloneVoiceId || ''))) {
     req.cloneVoiceId = d.cloneVoiceId;

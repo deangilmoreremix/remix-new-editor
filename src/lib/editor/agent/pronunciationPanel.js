@@ -5,14 +5,16 @@
  */
 import { spokenFor, loadEntries, saveEntries, parseEntries, exportEntries, importEntries } from './pronunciationDictionary.js';
 
-const SCOPES = [['global', 'Everyone, every voice'], ['language', 'This language only'], ['provider', 'This voice engine only']];
+const SCOPES = [['global', 'Everyone, every voice'], ['language', 'This language only'], ['provider', 'This voice engine only'], ['project', 'This project only'], ['business', 'One business'], ['recipient', 'One recipient']];
+const contactLabel = (c) => String(c.name || c.fullName || c.firstName || c.variables?.fullName || c.variables?.firstName || c.id);
 const LAYER_LABEL = { builtin: 'built in', global: 'everyone', language: 'this language', provider: 'this engine', project: 'this line', business: 'this business', recipient: 'this recipient' };
 
-const state = (ui) => (ui.dict ||= { open: false, scope: 'global', draft: '', problems: [] });
+const state = (ui) => (ui.dict ||= { open: false, scope: 'global', draft: '', problems: [], business: '', recipient: '' });
 const ctxOf = (d, extra = {}) => ({ provider: d.provider, language: d.language, voice: d.voice, ...extra });
 
-export function pronunciationPanelHtml({ d, ui, text, esc, storage, context = {} }) {
+export function pronunciationPanelHtml({ d, ui, text, esc, storage, context = {}, contacts = [], projectId }) {
   const st = state(ui);
+  context = { projectId, recipientId: st.recipient || undefined, businessName: st.business || undefined, ...context };
   const entries = loadEntries(storage);
   const project = parseEntries(d.pronunciation, { layer: 'project' }).entries;
   const { spoken, applied } = spokenFor(String(text ?? ''), ctxOf(d, context), [...entries, ...project]);
@@ -33,18 +35,22 @@ export function pronunciationPanelHtml({ d, ui, text, esc, storage, context = {}
         <button type="button" class="speech-modal__ghost" data-act="dict-import">Import</button>
         <input type="file" accept="application/json" data-dict-file hidden/></div>
       <small>Spelling only: write how it sounds in letters. IPA and phonemes are not supported by these voices.</small>
+      ${st.scope === 'business' ? `<label class="speech-modal__field"><span>Business name</span><input type="text" data-dict-business value="${esc(st.business)}" maxlength="80" placeholder="Acme Dental"/></label>` : ''}
+      ${st.scope === 'recipient' || st.recipient ? `<label class="speech-modal__field"><span>Recipient</span><select data-dict-recipient><option value="">None</option>${contacts.map((c) => `<option value="${esc(String(c.id))}"${String(c.id) === st.recipient ? ' selected' : ''}>${esc(contactLabel(c))}</option>`).join('')}</select></label><small>The line above is shown as it will be said for this recipient.</small>` : ''}
       ${list ? `<ul class="speech-modal__dictlist" data-dict-list>${list}</ul>` : ''}
     </div>` : ''}
   </div>`;
 }
 
 /** @returns {boolean} true when the click was ours */
-export function pronunciationPanelAction(act, el, { d, ui, storage, redraw, download }) {
+export function pronunciationPanelAction(act, el, { d, ui, storage, redraw, download, projectId }) {
   const st = state(ui);
   if (act === 'dict-toggle') { st.open = !st.open; redraw(); return true; }
   if (act === 'dict-save') {
     const layer = st.scope;
-    const base = layer === 'language' ? { layer, language: d.language } : layer === 'provider' ? { layer, provider: d.provider } : { layer: 'global' };
+    if (layer === 'business' && !String(st.business).trim()) { st.problems = [{ reason: 'Type the business name these entries are for.' }]; redraw(); return true; }
+    if (layer === 'recipient' && !st.recipient) { st.problems = [{ reason: 'Choose the recipient these entries are for.' }]; redraw(); return true; }
+    const base = layer === 'language' ? { layer, language: d.language } : layer === 'provider' ? { layer, provider: d.provider } : layer === 'project' ? { layer, projectId: projectId } : layer === 'business' ? { layer, business: String(st.business).trim() } : layer === 'recipient' ? { layer, recipientId: st.recipient } : { layer: 'global' };
     const { entries, problems } = parseEntries(st.draft, base);
     st.problems = problems;
     if (entries.length) { saveEntries([...loadEntries(storage), ...entries], storage); st.draft = problems.length ? st.draft : ''; }
@@ -63,7 +69,9 @@ export function pronunciationPanelAction(act, el, { d, ui, storage, redraw, down
 export function pronunciationPanelInput(e, { ui, storage, redraw }) {
   const st = state(ui);
   if (e.target?.dataset?.dictDraft !== undefined) { st.draft = e.target.value; return true; }
-  if (e.target?.dataset?.dictScope !== undefined) { st.scope = e.target.value; return true; }
+  if (e.target?.dataset?.dictScope !== undefined) { st.scope = e.target.value; redraw(); return true; }
+  if (e.target?.dataset?.dictBusiness !== undefined) { st.business = e.target.value; return true; }
+  if (e.target?.dataset?.dictRecipient !== undefined) { st.recipient = e.target.value; redraw(); return true; }
   if (e.target?.dataset?.dictFile !== undefined) {
     const file = e.target.files?.[0];
     if (!file) return true;

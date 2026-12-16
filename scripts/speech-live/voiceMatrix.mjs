@@ -1,0 +1,236 @@
+#!/usr/bin/env node
+/**
+ * Voice matrix: for every ENABLED voice of every free in-browser engine, generate one short line in its language through the app's own
+ * production path (audioGen.generateAudio -> speechRegistry.dispatchSpeech -> the engine), have Whisper listen to it, and record the verdict.
+ *
+ *   NODE_USE_ENV_PROXY=1 APP=http://127.0.0.1:3205 node scripts/speech-live/voiceMatrix.mjs [--providers local,head,multi,piper] [--chunk 10] [--limit N] [--retest]
+ *   node scripts/speech-live/voiceMatrix.mjs --report        (no browser: rebuild the generated files from results.json)
+ *
+ * Writes (all GENERATED, never edited by hand):
+ *   docs/evidence/smart-speech/voice-matrix/results.json   one row per generated line, plus the not-run (paid / worker) providers
+ *   src/lib/editor/agent/speechVoiceStatus.js              voices that failed are DISABLED in the product (registry + window refuse them)
+ *   SMART_SPEECH_LANGUAGE_MATRIX.md                        per language: engines, voices tested / passed, Whisper agreement
+ *   SMART_SPEECH_PROVIDER_MATRIX.md                        the voice counts block between the markers
+ *
+ * Browser runs hold the machine-wide browser lock for one chunk at a time. A passed voice needs: audio of at least 0.8 s, audible, and
+ * Whisper's transcript at least THRESHOLD similar to the line. Agreement is intelligibility, not proof of pronunciation or accent.
+ */
+/* global localStorage, performance, fetch, FileReader, window */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { withBrowserLock } from './browserLock.mjs';
+import { managedDir, assertFreeMB, removeManaged } from './tempDirs.mjs';
+import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey } from '../../src/lib/editor/agent/speechRegistry.js';
+import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const OUT = path.join(ROOT, 'docs/evidence/smart-speech/voice-matrix');
+const RESULTS = path.join(OUT, 'results.json');
+export const THRESHOLD = 0.7;
+const MIN_SEC = 0.8;
+const MIN_RMS = 0.004;
+const WHISPER = process.env.WHISPER_MODEL || 'onnx-community/whisper-small';
+
+const args = process.argv.slice(2);
+const flag = (n) => args.includes(`--${n}`);
+const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
+
+// ---- the cases: what is generated -----------------------------------------------------------------------------------------------------
+
+/** One case = one generated line. `scope`: 'voice' decides whether the voice stays on; 'language' only reports on a language of a multilingual engine. */
+export function buildCases({ includeDisabled = false } = {}) {
+  const cases = [];
+  const add = (provider, voice, language, scope) => cases.push({ id: `${provider}:${voice}:${language}`, key: voiceKey(provider, voice), provider, voice, language, scope, text: SAMPLE_LINES[language] });
+  const enabled = (p) => providerVoices(p).filter((v) => includeDisabled || !isOff(p, v.id));
+  for (const p of ['local', 'head']) for (const v of enabled(p)) add(p, v.id, 'en', 'voice');
+  // Supertonic: every voice in English (the voice verdict) and every language with a rotating voice, so 10 voices x 31 languages are sampled across the grid.
+  const multi = enabled('multi');
+  for (const v of multi) add('multi', v.id, 'en', 'voice');
+  providerDef('multi').settings.languages.forEach(([code], i) => { if (multi.length) add('multi', multi[i % multi.length].id, code, 'language'); });
+  // Piper: every voice in its own language.
+  for (const v of enabled('piper')) add('piper', v.id, v.languages[0], 'voice');
+  return cases.filter((c, i) => cases.findIndex((x) => x.id === c.id) === i);
+}
+let statusNow = {};
+const isOff = (p, id) => !!statusNow[voiceKey(p, id)];
+
+// ---- reading and writing results ---------------------------------------------------------------------------------------------------------
+
+const load = () => { try { return JSON.parse(fs.readFileSync(RESULTS, 'utf8')); } catch { return { generatedAt: null, whisperModel: WHISPER, threshold: THRESHOLD, cases: [], notRun: [] }; } };
+const save = (r) => { fs.mkdirSync(OUT, { recursive: true }); r.generatedAt = new Date().toISOString(); fs.writeFileSync(RESULTS, JSON.stringify(r, null, 1)); };
+
+// ---- audio and Whisper ---------------------------------------------------------------------------------------------------------------------
+
+function readWav(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let off = 12, rate = 16000, fmt = 1, bits = 16, ch = 1;
+  while (off < buf.length - 8) {
+    const id = buf.toString('ascii', off, off + 4), size = dv.getUint32(off + 4, true);
+    if (id === 'fmt ') { fmt = dv.getUint16(off + 8, true); ch = dv.getUint16(off + 10, true); rate = dv.getUint32(off + 12, true); bits = dv.getUint16(off + 22, true); }
+    if (id === 'data') {
+      const bytes = bits / 8, n = Math.floor(Math.min(size, buf.length - off - 8) / bytes / ch), s = new Float32Array(n);
+      for (let i = 0; i < n; i++) s[i] = fmt === 3 ? dv.getFloat32(off + 8 + i * ch * 4, true) : dv.getInt16(off + 8 + i * ch * 2, true) / 32768;
+      return { samples: s, rate };
+    }
+    off += 8 + size + (size % 2);
+  }
+  throw new Error('no data chunk');
+}
+const resample16k = ({ samples, rate }) => { const ratio = rate / 16000, out = new Float32Array(Math.floor(samples.length / ratio)); for (let i = 0; i < out.length; i++) { const p = i * ratio, k = Math.floor(p), f = p - k; out[i] = samples[k] * (1 - f) + (samples[k + 1] ?? samples[k]) * f; } return out; };
+const norm = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[\p{P}\p{S}\s\p{M}]+/gu, '');
+export function similarity(a, b) {
+  const x = norm(a), y = norm(b);
+  if (!x.length && !y.length) return 1;
+  let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i++) { const cur = [i]; for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); prev = cur; }
+  return 1 - prev[y.length] / Math.max(x.length, y.length);
+}
+const dn = (() => { try { return new Intl.DisplayNames(['en'], { type: 'language' }); } catch { return null; } })();
+const whisperLang = (code) => ({ fa: 'persian', zh: 'chinese', no: 'norwegian' }[code] || (dn ? dn.of(code).toLowerCase() : code));
+let asr = null;
+async function listen(wavPath, language) {
+  if (!asr) { const { pipeline } = await import('@huggingface/transformers'); asr = await pipeline('automatic-speech-recognition', WHISPER, { dtype: 'q8' }); }
+  const wav = readWav(fs.readFileSync(wavPath));
+  const rms = Math.sqrt(wav.samples.reduce((a, v) => a + v * v, 0) / Math.max(1, wav.samples.length));
+  const out = await asr(resample16k(wav), { language: whisperLang(language), task: 'transcribe' });
+  return { heard: out.text.trim(), rms: +rms.toFixed(4), durationSec: +(wav.samples.length / wav.rate).toFixed(2) };
+}
+
+// ---- the browser run ---------------------------------------------------------------------------------------------------------------------------
+
+async function runChunk(cases, dir, { app }) {
+  const { chromium } = await import('@playwright/test');
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-gpu'], ...(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {}), ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}) });
+  const out = [];
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    await ctx.addInitScript(() => { const v = JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } }); for (const u of ['guest', 'dev']) localStorage.setItem('smartvideo-tours-v1:' + u, v); });
+    const page = await ctx.newPage();
+    page.on('dialog', (d) => d.accept()); // the one-time model download confirmations (size shown first)
+    await page.exposeFunction('__vmReport', (r) => {
+      const { b64, ...row } = r;
+      if (b64) fs.writeFileSync(path.join(dir, `${row.file}`), Buffer.from(b64, 'base64'));
+      out.push(row);
+      console.log(`  ${row.error ? 'ERR ' : 'ok  '} ${row.id} ${row.genSec}s ${row.error ? row.error.slice(0, 100) : ''}`);
+    });
+    await page.goto(`${app}/?dev#/image`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+    await page.waitForLoadState('load').catch(() => {});
+    await page.waitForTimeout(4000);
+    await page.evaluate(async (list) => {
+      const { generateAudio } = await import('/src/lib/editor/agent/audioGen.js');
+      const { runPiperTask } = await import('/src/lib/editor/ml/mlClient.js');
+      for (const c of list) {
+        const t0 = performance.now();
+        const file = `${c.id.replace(/[^\w.-]+/g, '_')}.wav`;
+        try {
+          const url = await generateAudio('tts', { provider: c.provider, voice: c.voice, language: c.language, text: c.text, speed: 1 });
+          const blob = await (await fetch(url)).blob();
+          const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+          await window.__vmReport({ id: c.id, file, genSec: +((performance.now() - t0) / 1000).toFixed(1), b64 });
+        } catch (e) { await window.__vmReport({ id: c.id, file, genSec: +((performance.now() - t0) / 1000).toFixed(1), error: String(e?.message || e) }); }
+        // a Piper voice is 20-140 MB in the browser's private file system: free it as soon as the line exists
+        if (c.provider === 'piper') { try { await runPiperTask('remove', { voice: c.voice }); } catch { /* not stored */ } }
+      }
+    }, cases);
+  } finally { await browser.close().catch(() => {}); }
+  return out;
+}
+
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+  const results = load();
+  statusNow = Object.fromEntries(results.cases.filter((c) => c.scope === 'voice' && !c.ok && c.provider !== 'multi-language').map((c) => [c.key, 1]));
+  if (!flag('report')) {
+    const wanted = (opt('providers', 'local,head,multi,piper')).split(',');
+    let todo = buildCases({ includeDisabled: flag('retest') }).filter((c) => wanted.includes(c.provider));
+    if (!flag('retest')) { const done = new Set(results.cases.map((c) => c.id)); todo = todo.filter((c) => !done.has(c.id)); }
+    if (opt('limit')) todo = todo.slice(0, Number(opt('limit')));
+    console.log(`voice matrix: ${todo.length} lines to generate (${[...new Set(todo.map((c) => c.provider))].join(', ')})`);
+    if (flag('dry')) { console.log(todo.map((c) => c.id).join('\n')); return; }
+    const size = Number(opt('chunk', 12));
+    const app = process.env.APP || 'http://127.0.0.1:3205';
+    for (let i = 0; i < todo.length; i += size) {
+      // chunk boundaries keep one provider per browser page (memory) and let other agents take their turn with Chromium
+      const first = todo[i].provider;
+      const chunk = []; for (let j = i; j < todo.length && chunk.length < size && todo[j].provider === first; j++) chunk.push(todo[j]);
+      i += chunk.length - size; // advance by the real chunk length
+      assertFreeMB(600, 'a voice-matrix chunk');
+      const dir = managedDir('vmatrix');
+      try {
+        console.log(`chunk ${first}: ${chunk.length} lines`);
+        const made = await withBrowserLock('agentD-voiceMatrix', () => runChunk(chunk, dir, { app }));
+        for (const c of chunk) {
+          const m = made.find((x) => x.id === c.id);
+          const row = { ...c, ok: false };
+          if (!m) row.error = 'not generated (the page stopped)';
+          else if (m.error) { row.error = m.error; row.genSec = m.genSec; } else {
+            const heard = await listen(path.join(dir, m.file), c.language);
+            const sim = +similarity(heard.heard, c.text).toFixed(2);
+            Object.assign(row, { genSec: m.genSec, ...heard, similarity: sim });
+            row.ok = sim >= THRESHOLD && heard.durationSec >= MIN_SEC && heard.rms >= MIN_RMS;
+            if (!row.ok) row.error = heard.durationSec < MIN_SEC ? 'audio shorter than 0.8 s' : heard.rms < MIN_RMS ? 'silent audio' : `Whisper heard something else (agreement ${sim}, needs ${THRESHOLD})`;
+          }
+          results.cases = results.cases.filter((x) => x.id !== c.id); results.cases.push(row);
+          console.log(`${row.ok ? 'PASS' : 'FAIL'} ${c.id} sim=${row.similarity ?? '-'} ${row.error ?? ''}`);
+        }
+        save(results);
+      } finally { removeManaged(dir); }
+    }
+  }
+  report(load());
+}
+
+// ---- the generated files ------------------------------------------------------------------------------------------------------------------------
+
+export function report(results) {
+  const byVoice = new Map();
+  for (const c of results.cases) if (c.scope === 'voice') byVoice.set(c.key, c);
+  const disabled = {}, verified = {};
+  for (const [key, c] of byVoice) { if (c.ok) verified[key] = { similarity: c.similarity, language: c.language }; else disabled[key] = `${c.error || 'failed'} (voice-matrix run ${String(results.generatedAt).slice(0, 10)})`; }
+  fs.writeFileSync(path.join(ROOT, 'src/lib/editor/agent/speechVoiceStatus.js'), `/**\n * GENERATED by scripts/speech-live/voiceMatrix.mjs from docs/evidence/smart-speech/voice-matrix/results.json. Do not edit by hand.\n * \`disabled\`: voices whose generated line Whisper did not hear back; the Smart Speech window and the registry refuse them.\n * \`verified\`: voices that passed (key -> { similarity, language }).\n */\nexport const VOICE_STATUS = ${JSON.stringify({ generatedAt: results.generatedAt, disabled, verified }, null, 2)};\n`);
+
+  const freeIds = PROVIDER_IDS.filter((id) => providerDef(id).kind === 'free');
+  const rows = freeIds.map((id) => {
+    const listed = providerVoices(id).length;
+    const own = results.cases.filter((c) => c.provider === id && c.scope === 'voice');
+    const passed = own.filter((c) => c.ok).length;
+    return { id, listed, tested: own.length, passed, failed: own.length - passed, untested: listed - own.length };
+  });
+  const paid = PROVIDER_IDS.filter((id) => providerDef(id).kind !== 'free').map((id) => ({ id, listed: providerVoices(id).length, reason: providerDef(id).kind === 'cloud' ? 'paid cloud voice: needs your own key, never run by this check' : 'needs your own GPU worker (paid compute): not deployed here' }));
+  results.notRun = paid;
+  fs.writeFileSync(RESULTS, JSON.stringify(results, null, 1));
+
+  // provider matrix: only the generated block between the markers changes
+  const pm = path.join(ROOT, 'SMART_SPEECH_PROVIDER_MATRIX.md');
+  const block = ['<!-- voice-counts:start (generated by scripts/speech-live/voiceMatrix.mjs from docs/evidence/smart-speech/voice-matrix/results.json) -->',
+    `Last run: ${results.generatedAt ?? 'never'} · Whisper model ${results.whisperModel} · pass = line heard back at agreement >= ${results.threshold}, at least ${MIN_SEC} s, audible.`, '',
+    '| Provider | Voices listed | Lines generated and heard | Passed | Failed (turned off in the product) | Not yet generated |', '|---|---|---|---|---|---|',
+    ...rows.map((r) => `| ${providerDef(r.id).label} (${r.id}) | ${r.listed} | ${r.tested} | ${r.passed} | ${r.failed} | ${r.untested} |`),
+    ...paid.map((p) => `| ${providerDef(p.id).label} (${p.id}) | ${p.listed} | 0 | 0 | 0 | not run: ${p.reason} |`),
+    '<!-- voice-counts:end -->'].join('\n');
+  let text = fs.readFileSync(pm, 'utf8');
+  text = /<!-- voice-counts:start[\s\S]*<!-- voice-counts:end -->/.test(text) ? text.replace(/<!-- voice-counts:start[\s\S]*<!-- voice-counts:end -->/, block) : `${text.trimEnd()}\n\n## Voice counts\n\n${block}\n`;
+  fs.writeFileSync(pm, text);
+
+  // language matrix
+  const lm = ['# Language matrix', '', '_Generated by `scripts/speech-live/voiceMatrix.mjs` from `docs/evidence/smart-speech/voice-matrix/results.json`. Do not edit by hand._', '',
+    `Last run: ${results.generatedAt ?? 'never'}. Each free engine voice generated one short line in the language, and Whisper (${results.whisperModel}) listened. **Agreement is intelligibility, not proof of accent or pronunciation.** Translation, word alignment accuracy, captions rendering, RTL layout and exported video are tracked per feature in the master checklist, not here.`, '',
+    '| Language | Code | Direction | Free engines that offer it | Lines heard back / generated | Best agreement | Status |', '|---|---|---|---|---|---|---|'];
+  for (const l of languageList()) {
+    const free = l.providers.filter((p) => providerDef(p).kind === 'free');
+    const cs = results.cases.filter((c) => c.language === l.code);
+    const ok = cs.filter((c) => c.ok);
+    const best = cs.length ? Math.max(...cs.map((c) => c.similarity ?? 0)) : null;
+    const only = l.providers.filter((p) => providerDef(p).kind !== 'free');
+    const status = !free.length ? `not run (${only.map((p) => providerDef(p).label).join(', ')} only: paid)` : !cs.length ? 'not generated yet' : ok.length === cs.length ? 'heard back' : ok.length ? `partly: ${cs.length - ok.length} line(s) not heard back` : 'FAILED: no line heard back';
+    lm.push(`| ${l.name} | ${l.code} | ${l.rtl ? 'right-to-left' : 'left-to-right'} | ${free.map((p) => providerDef(p).label).join(', ') || '-'}${only.length ? ` (+ ${only.map((p) => providerDef(p).label).join(', ')}, paid)` : ''} | ${ok.length}/${cs.length} | ${best == null ? '-' : best.toFixed(2)} | ${status} |`);
+  }
+  const off = Object.entries(disabled);
+  lm.push('', '## Voices turned off because their line was not heard back', '', off.length ? off.map(([k, why]) => `- \`${k}\`: ${why}`).join('\n') : 'None.');
+  fs.writeFileSync(path.join(ROOT, 'SMART_SPEECH_LANGUAGE_MATRIX.md'), `${lm.join('\n')}\n`);
+  console.log(`report: ${rows.map((r) => `${r.id} ${r.passed}/${r.tested}`).join(', ')}; ${off.length} voices turned off`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });

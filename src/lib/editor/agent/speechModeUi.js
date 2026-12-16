@@ -355,7 +355,7 @@ export function createModeController(api) {
     else if (seg.voiceKey && !PROVIDER_SETTINGS[base.provider].languages) base.language = providerLanguages(base.provider)[0];
     return base;
   }
-  const requestFor = (seg, text, speed) => { const b = draftFor(seg); return speechRequest({ ...b, ...(speed ? { speed: Math.max(PROVIDER_SETTINGS[b.provider].speed[0], Math.min(PROVIDER_SETTINGS[b.provider].speed[1], speed)) } : {}) }, text); };
+  const requestFor = (seg, text, speed, recipientId) => { const b = { ...draftFor(seg), ...(recipientId ? { recipientId: String(recipientId) } : {}) }; return speechRequest({ ...b, ...(speed ? { speed: Math.max(PROVIDER_SETTINGS[b.provider].speed[0], Math.min(PROVIDER_SETTINGS[b.provider].speed[1], speed)) } : {}) }, text); };
 
   async function voiceLines({ forTimeline, signal, onProgress }) {
     const out = [];
@@ -443,7 +443,7 @@ export function createModeController(api) {
           if (!line) continue;
           const key = String(c.id);
           const spoken = assertNoTokens(toSpoken(line, { pronunciations: pairs(), language: language() }), 'This line');
-          variants[key] = await services.generate(requestFor(seg, spoken), { signal });
+          variants[key] = await services.generate(requestFor(seg, spoken, undefined, c.id), { signal });
         }
       }
       const startSec = seg.place === 'start' ? 0
