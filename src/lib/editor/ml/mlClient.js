@@ -93,6 +93,8 @@ const kokoroWorker = createWorkerClient(() => new Worker(new URL('./kokoro.worke
 const piperWorker = createWorkerClient(() => new Worker(new URL('./piper.worker.js', import.meta.url), { type: 'module' }));
 // classic worker (not a module): the sherpa-onnx runtime is an Emscripten script loaded with importScripts
 const sherpaWorker = createWorkerClient(() => new Worker(new URL('./sherpa.worker.js', import.meta.url)));
+// classic worker too: the sherpa-onnx text-to-speech runtime (Kokoro multi-language and Piper voices)
+const sherpaTtsWorker = createWorkerClient(() => new Worker(new URL('./sherpa-tts.worker.js', import.meta.url)));
 const supertonicWorker = createWorkerClient(() => new Worker(new URL('./supertonic.worker.js', import.meta.url), { type: 'module' }));
 const ctcAlignWorker = createWorkerClient(() => new Worker(new URL('./ctcAlign.worker.js', import.meta.url), { type: 'module' }));
 
@@ -113,10 +115,14 @@ export const runCtcAlignTask = (task, input, opts) => ctcAlignWorker.run(task, i
 /** Run one task in sherpa.worker.js (free speech detection and transcription, WebAssembly). */
 export const runSherpaTask = (task, input, opts) => sherpaWorker.run(task, input, opts);
 
+/** Run one task in sherpa-tts.worker.js (free Sherpa-ONNX voices, WebAssembly). */
+export const runSherpaTtsTask = (task, input, opts) => sherpaTtsWorker.run(task, input, opts);
+
 /** Test hooks. */
 export const mlWorkerClient = mlWorker;
 export const kokoroWorkerClient = kokoroWorker;
 export const supertonicWorkerClient = supertonicWorker;
+export const sherpaTtsWorkerClient = sherpaTtsWorker;
 
 /** Stop every running local-AI job. */
 export function terminateLocalAI() {
@@ -125,6 +131,7 @@ export function terminateLocalAI() {
   supertonicWorker.terminate();
   piperWorker.terminate();
   sherpaWorker.terminate();
+  sherpaTtsWorker.terminate();
   ctcAlignWorker.terminate();
 }
 

@@ -19,6 +19,7 @@ import { PIPER_VOICES, PIPER_LANGUAGES, PIPER_VOICE_ROWS, piperLanguageOf, piper
 import { CHATTERBOX_LANGUAGES, CHATTERBOX_VOICES, CHATTERBOX_EXTRAS, QWEN3_LANGUAGES, QWEN3_VOICES } from './workerVoices.js';
 import { workerEngineReady } from './workerSpeech.js';
 import { VOICE_STATUS } from './speechVoiceStatus.js';
+import { SHERPA_VOICES, SHERPA_LANGUAGES, SHERPA_DEFAULT_VOICE, SHERPA_MODEL_MB, SHERPA_VOICE_ROWS, sherpaLanguageOf, sherpaVoiceMB, sherpaDownloaded } from './sherpaTtsVoices.js';
 
 export const FALLBACK_POLICY = Object.freeze({
   voice: 'never replaced: an unavailable voice is an error the person fixes',
@@ -66,6 +67,12 @@ const DEFS = {
     load: () => import('./multilingualSpeech.js').then((m) => m.generateMultilingualSpeech),
     capabilities: { wordTimestamps: 'aligned', phonemeTimestamps: false, visemes: false, speed: true, pitch: false, instructions: false, pronunciation: true },
     settings: { voices: MULTI_VOICES, defaultVoice: 'F1', languages: MULTI_LANGUAGES, defaultLanguage: 'en', speed: [0.5, 2], pitch: false, instructions: false, pronunciation: true, limit: 500, personalLimit: 300 },
+  },
+  sherpa: {
+    label: 'Sherpa-ONNX', title: 'Sherpa-ONNX voices (free, in your browser)', kind: 'free', paid: false, envs: ['wasm'], modelMB: SHERPA_MODEL_MB, modelName: 'Kokoro multi-language through Sherpa-ONNX (Apache-2.0)', perVoiceModel: true, dictionary: true, autoPenalty: 10, // chosen by hand; automatic selection prefers an engine that already covers the language
+    load: () => import('./sherpaTtsSpeech.js').then((m) => m.generateSherpaSpeech),
+    capabilities: { wordTimestamps: 'aligned', phonemeTimestamps: false, visemes: false, speed: true, pitch: false, instructions: false, pronunciation: true },
+    settings: { voices: SHERPA_VOICES, defaultVoice: SHERPA_DEFAULT_VOICE, languages: SHERPA_LANGUAGES, defaultLanguage: 'en', voiceLanguage: sherpaLanguageOf, speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true, limit: 400, personalLimit: 250 },
   },
   chatterbox: {
     label: 'Chatterbox', title: 'Chatterbox (your GPU worker, paid)', kind: 'worker', paid: true, envs: ['worker'], modelMB: 0, dictionary: false,
@@ -167,6 +174,12 @@ function describe(provider, id, label) {
     const g = /female/.test(vname) ? 'female' : /male/.test(vname) ? 'male' : 'unknown';
     return { ...base, languages: [lang], locale, accent: accentOfLocale(locale), gender: g, quality, modelMB: mb, speakers, characteristics: [...(speakers > 1 ? [`${speakers} speakers`] : []), ...(/emotional/.test(vname) ? ['emotional'] : [])] };
   }
+  if (provider === 'sherpa') {
+    const row = SHERPA_VOICE_ROWS.find((r) => r[0] === id);
+    if (!row) return base;
+    const [, , lang, , profile, , gender, locale] = row;
+    return { ...base, languages: [lang], locale, accent: profile === 'en-us' ? 'American' : profile === 'en-gb' ? 'British' : null, gender, modelMB: sherpaVoiceMB(id), characteristics: [] };
+  }
   const text = `${name} ${desc}`;
   const sup = STYLE_SUPPORT[provider];
   const styles = sup?.all ? STYLES : sup?.styles || (provider === 'minimax' ? [...new Set(DESC_STYLES.filter(([re]) => re.test(text)).map(([, s]) => s))] : []);
@@ -267,9 +280,10 @@ export function modelStatus(provider, voice, storage = globalThis.localStorage) 
   if (!def) return { state: 'unknown', sizeMB: 0, requirement: '' };
   if (def.kind === 'cloud') return { state: 'not-needed', sizeMB: 0, requirement: `Cloud voice: needs your own ${def.keyName} key, billed to that account` };
   if (def.kind === 'worker') return { state: 'not-needed', sizeMB: 0, requirement: 'Runs on your own GPU worker (Beam): paid compute, asked every job' };
-  const sizeMB = def.perVoiceModel ? piperVoiceMB(voice) : def.modelMB;
+  const sizeMB = provider === 'sherpa' ? (voice ? sherpaVoiceMB(voice) : def.modelMB) : def.perVoiceModel ? piperVoiceMB(voice) : def.modelMB;
   let done = false;
-  if (provider === 'local') { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); done = !!raw && /kokoro/i.test(raw); } else done = read(storage, FLAGS[provider](voice)) === '1';
+  if (provider === 'sherpa') done = sherpaDownloaded(voice, storage);
+  else if (provider === 'local') { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); done = !!raw && /kokoro/i.test(raw); } else done = read(storage, FLAGS[provider](voice)) === '1';
   return { state: done ? 'downloaded' : 'not-downloaded', sizeMB, requirement: `${def.modelName}: one-time ${sizeMB} MB download to this browser, then offline` };
 }
 export const DOWNLOAD_STATES = [['downloaded', 'Downloaded'], ['not-downloaded', 'Needs download'], ['not-needed', 'No download (cloud / worker)']];
@@ -311,7 +325,7 @@ export function selectProvider({ language = 'en', voice, needs = {}, provider, i
     const ms = modelStatus(id, voices[0][0], storage);
     if (installedOnly && ms.state !== 'downloaded') { skipped.push(`${def.label}: not downloaded`); continue; }
     const wantsNative = !!(needs.nativeTimestamps || needs.visemes || needs.phonemes);
-    const score = (wantsNative && c.wordTimestamps !== 'native' ? 20 : 0) + FREE_PROVIDER_IDS.indexOf(id) * 0.01 + (env.mode === 'webgpu' ? 0 : 5) + (ms.state === 'downloaded' ? 0 : 6) + Math.min(8, ms.sizeMB / 100) + (isLowMemory(caps) && ms.sizeMB > 200 ? 30 : 0);
+    const score = (def.autoPenalty || 0) + (wantsNative && c.wordTimestamps !== 'native' ? 20 : 0) + FREE_PROVIDER_IDS.indexOf(id) * 0.01 + (env.mode === 'webgpu' ? 0 : 5) + (ms.state === 'downloaded' ? 0 : 6) + Math.min(8, ms.sizeMB / 100) + (isLowMemory(caps) && ms.sizeMB > 200 ? 30 : 0);
     candidates.push({ provider: id, voice: voice || voices[0][0], mode: env.mode, score, sizeMB: ms.sizeMB, downloaded: ms.state === 'downloaded' });
   }
   if (!candidates.length) return { ok: false, reason: `No free in-browser voice can do this${skipped.length ? ` (${skipped.slice(0, 4).join('; ')})` : ''}. Nothing was changed, and no paid engine is tried for you.`, skipped };

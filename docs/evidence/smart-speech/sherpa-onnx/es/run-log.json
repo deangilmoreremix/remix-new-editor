@@ -1,0 +1,223 @@
+[
+  {
+    "t": "2026-12-16T19:07:33.063Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T19:07:34.077Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:07:35.078Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:07:37.079Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:07:38.583Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T19:07:38.689Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T19:07:38.730Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3212/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T19:07:39.000Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T19:07:41.080Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:07:43.215Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:07:44.642Z",
+    "k": "model status before download",
+    "v": "Kokoro multi-language through Sherpa-ONNX (Apache-2.0): one-time 149 MB download to this browser, then offline · not downloaded yet"
+  },
+  {
+    "t": "2026-12-16T19:07:44.656Z",
+    "k": "languages offered",
+    "v": [
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "pt",
+      "zh"
+    ]
+  },
+  {
+    "t": "2026-12-16T19:07:44.891Z",
+    "k": "library rows",
+    "v": 3
+  },
+  {
+    "t": "2026-12-16T19:07:45.373Z",
+    "k": "dialog",
+    "v": "Kokoro multi-language (Sherpa-ONNX, int8), Spanish needs a one-time 149 MB download (Apache-2.0 (Kokoro-82M weights and sherpa-onnx packagin"
+  },
+  {
+    "t": "2026-12-16T19:07:45.417Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3212/src/lib/editor/ml/sherpa-tts.worker.js?worker_file&type=classic"
+  },
+  {
+    "t": "2026-12-16T19:07:57.456Z",
+    "k": "dialogs (the ask-first prompt)",
+    "v": [
+      "Kokoro multi-language (Sherpa-ONNX, int8), Spanish needs a one-time 149 MB download (Apache-2.0 (Kokoro-82M weights and sherpa-onnx packaging)) to this browser, then it works offline. The text you type stays on your device. Download now?",
+      "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+      "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    ]
+  },
+  {
+    "t": "2026-12-16T19:07:57.456Z",
+    "k": "engine invoked",
+    "v": {
+      "calls": [
+        {
+          "provider": "sherpa",
+          "voice": "kokoro-multi/ef_dora",
+          "language": "es",
+          "mode": "wasm",
+          "at": 1797448065343
+        }
+      ],
+      "seconds": 12.253
+    }
+  },
+  {
+    "t": "2026-12-16T19:07:57.579Z",
+    "k": "preview audio",
+    "v": {
+      "duration": 2.3085,
+      "mean": -25.1,
+      "max": -9.7
+    }
+  },
+  {
+    "t": "2026-12-16T19:07:57.855Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-16T19:07:57.884Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3212/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:08:05.390Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T19:08:05.422Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/b9d454bd4103d6a1461dc9915b33903030b8c77c/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-16T19:08:05.681Z",
+    "k": "add dispatched",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T19:08:07.824Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:08:07.887Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T19:08:08.304Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T19:08:08.614Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T19:08:08.835Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3212/d96dea33-1a47-4d07-98c7-f4654e05fceb"
+  },
+  {
+    "t": "2026-12-16T19:08:09.133Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3212/2262862f-9407-404b-88b8-1d0c9838fdf2"
+  },
+  {
+    "t": "2026-12-16T19:08:10.649Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:08:16.280Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3212/2262862f-9407-404b-88b8-1d0c9838fdf2"
+  },
+  {
+    "t": "2026-12-16T19:08:16.281Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3212/src/lib/editor/ml/sherpa-tts.worker.js?worker_fi"
+  },
+  {
+    "t": "2026-12-16T19:08:16.370Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3212/d96dea33-1a47-4d07-98c7-f4654e05fceb"
+  },
+  {
+    "t": "2026-12-16T19:08:16.549Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 381281,
+      "renderSeconds": 7.935
+    }
+  },
+  {
+    "t": "2026-12-16T19:08:16.667Z",
+    "k": "mp4",
+    "v": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": 8,
+      "mean": -30.5,
+      "max": -9.7
+    }
+  },
+  {
+    "t": "2026-12-16T19:08:20.072Z",
+    "k": "whisper on the MP4 (language forced)",
+    "v": [
+      {
+        "lang": "es__es",
+        "similarity": 0.97,
+        "expected": "Hola Sarah, bienvenida a Acme Dental.",
+        "heard": "Hola Sara, bienvenida a Acmedental.",
+        "id": "es"
+      }
+    ]
+  }
+]

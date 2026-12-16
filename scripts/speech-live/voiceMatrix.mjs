@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withBrowserLock } from './browserLock.mjs';
-import { managedDir, assertFreeMB, removeManaged } from './tempDirs.mjs';
+import { managedDir, assertFreeMB, removeManaged, MANAGED_ROOT } from './tempDirs.mjs';
 import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey } from '../../src/lib/editor/agent/speechRegistry.js';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
 
@@ -54,6 +54,8 @@ export function buildCases({ includeDisabled = false } = {}) {
   const seenLocale = new Set(); const piper = enabled('piper');
   const firsts = piper.filter((v) => { const k = v.locale || v.id.split('-')[0]; if (seenLocale.has(k)) return false; seenLocale.add(k); return true; });
   for (const v of [...firsts, ...piper.filter((v) => !firsts.includes(v))]) add('piper', v.id, v.languages[0], 'voice');
+  // Sherpa-ONNX: every voice in its own language (Kokoro multi-language: 54 voices; Piper Latvian through the same engine).
+  for (const v of enabled('sherpa')) add('sherpa', v.id, v.languages[0], 'voice');
   return cases.filter((c, i) => cases.findIndex((x) => x.id === c.id) === i);
 }
 let statusNow = {};
@@ -155,9 +157,12 @@ async function runChunk(cases, dir, { app }) {
 async function runNode(cases, dir) {
   const { spawnSync } = await import('node:child_process');
   fs.writeFileSync(path.join(dir, 'cases.json'), JSON.stringify(cases.map((c) => ({ id: c.id, voice: c.voice, text: c.text }))));
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/speech-live/kokoroNode.mjs'), path.join(dir, 'cases.json'), dir], { stdio: 'inherit', env: process.env });
-  if (r.status !== 0) throw new Error('kokoroNode.mjs failed');
-  return JSON.parse(fs.readFileSync(path.join(dir, 'kokoro-node.json'), 'utf8'));
+  // Sherpa-ONNX voices: the app's own WebAssembly engine and model files in Node (one process per model and language); the model files are cached between chunks
+  const sherpa = cases[0]?.provider === 'sherpa';
+  const script = sherpa ? 'sherpaTtsNode.mjs' : 'kokoroNode.mjs';
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/speech-live', script), path.join(dir, 'cases.json'), dir, ...(sherpa ? [path.join(MANAGED_ROOT, 'sherpa-tts-cache')] : [])], { stdio: 'inherit', env: process.env });
+  if (r.status !== 0) throw new Error(`${script} failed`);
+  return JSON.parse(fs.readFileSync(path.join(dir, sherpa ? 'sherpa-node.json' : 'kokoro-node.json'), 'utf8'));
 }
 
 async function main() {
@@ -165,7 +170,7 @@ async function main() {
   const results = load();
   statusNow = Object.fromEntries(results.cases.filter((c) => c.scope === 'voice' && !c.ok && c.provider !== 'multi-language').map((c) => [c.key, 1]));
   if (!flag('report')) {
-    const wanted = (opt('providers', 'local,head,multi,piper')).split(',');
+    const wanted = (opt('providers', 'local,head,multi,piper,sherpa')).split(',');
     let todo = buildCases({ includeDisabled: flag('retest') }).filter((c) => wanted.includes(c.provider));
     if (!flag('retest')) { const done = new Set(results.cases.map((c) => c.id)); todo = todo.filter((c) => !done.has(c.id)); }
     if (opt('limit')) todo = todo.slice(0, Number(opt('limit')));
@@ -182,7 +187,7 @@ async function main() {
       const dir = managedDir('vmatrix');
       try {
         console.log(`chunk ${first}: ${chunk.length} lines`);
-        const viaNode = first === 'local' && flag('node');
+        const viaNode = (first === 'local' || first === 'sherpa') && flag('node');
         const made = viaNode ? await runNode(chunk, dir) : await withBrowserLock('agentD-voiceMatrix', () => runChunk(chunk, dir, { app }));
         for (const c of chunk) {
           const m = made.find((x) => x.id === c.id);

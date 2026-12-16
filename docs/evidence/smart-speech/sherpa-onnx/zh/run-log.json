@@ -1,0 +1,226 @@
+[
+  {
+    "t": "2026-12-16T19:08:26.631Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T19:08:27.696Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:08:28.697Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:08:30.698Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:08:32.440Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T19:08:32.544Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T19:08:32.580Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3212/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T19:08:32.907Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T19:08:34.698Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:08:37.114Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:08:38.445Z",
+    "k": "model status before download",
+    "v": "Kokoro multi-language through Sherpa-ONNX (Apache-2.0): one-time 149 MB download to this browser, then offline · not downloaded yet"
+  },
+  {
+    "t": "2026-12-16T19:08:38.451Z",
+    "k": "languages offered",
+    "v": [
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "pt",
+      "zh"
+    ]
+  },
+  {
+    "t": "2026-12-16T19:08:38.776Z",
+    "k": "library rows",
+    "v": 4
+  },
+  {
+    "t": "2026-12-16T19:08:39.251Z",
+    "k": "dialog",
+    "v": "Kokoro multi-language (Sherpa-ONNX, int8), Chinese (Mandarin) needs a one-time 168 MB download (Apache-2.0 (Kokoro-82M weights and sherpa-on"
+  },
+  {
+    "t": "2026-12-16T19:08:39.282Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3212/src/lib/editor/ml/sherpa-tts.worker.js?worker_file&type=classic"
+  },
+  {
+    "t": "2026-12-16T19:09:05.497Z",
+    "k": "dialogs (the ask-first prompt)",
+    "v": [
+      "Kokoro multi-language (Sherpa-ONNX, int8), Chinese (Mandarin) needs a one-time 168 MB download (Apache-2.0 (Kokoro-82M weights and sherpa-onnx packaging)) to this browser, then it works offline. The text you type stays on your device. Download now?",
+      "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+      "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+    ]
+  },
+  {
+    "t": "2026-12-16T19:09:05.497Z",
+    "k": "engine invoked",
+    "v": {
+      "calls": [
+        {
+          "provider": "sherpa",
+          "voice": "kokoro-multi/zf_xiaoxiao",
+          "language": "zh",
+          "mode": "wasm",
+          "at": 1797448119216
+        }
+      ],
+      "seconds": 26.403
+    }
+  },
+  {
+    "t": "2026-12-16T19:09:05.624Z",
+    "k": "preview audio",
+    "v": {
+      "duration": 5.909792,
+      "mean": -19,
+      "max": -6.7
+    }
+  },
+  {
+    "t": "2026-12-16T19:09:05.843Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-16T19:09:05.872Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3212/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:09:35.484Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T19:09:35.529Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/30794de2448dbb0aad3890bab7badc82e4a1d237/Speech.wav' violates the following Content Security"
+  },
+  {
+    "t": "2026-12-16T19:09:35.826Z",
+    "k": "add dispatched",
+    "v": [
+      {
+        "provider": "sherpa",
+        "voice": "kokoro-multi/zf_xiaoxiao",
+        "language": "zh",
+        "mode": "wasm",
+        "at": 1797448154040
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T19:09:38.151Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:09:38.152Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T19:09:38.547Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS ! Voiceover: Word timing is measured. Source: transcribed, confidence 0.40. Listen to the line and correct the timing by hand. OPEN AUDIO MIX ! Voiceover: Captions match the spoken line. 25% of the spoken words appear in the captions. Regenerate the captions from the current line. MAKE CAPTIONS FROM THE SPEECH ! Voiceover: written in Chinese. Too much of the translation is still in "
+  },
+  {
+    "t": "2026-12-16T19:09:39.006Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T19:09:39.332Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3212/5c1ef435-ab8a-4e5f-a185-47759b2e9bd9"
+  },
+  {
+    "t": "2026-12-16T19:09:39.520Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3212/db4ef479-5567-4d71-a87c-2c3d20fa5004"
+  },
+  {
+    "t": "2026-12-16T19:09:41.106Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3212/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:09:48.760Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3212/db4ef479-5567-4d71-a87c-2c3d20fa5004"
+  },
+  {
+    "t": "2026-12-16T19:09:48.795Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3212/5c1ef435-ab8a-4e5f-a185-47759b2e9bd9"
+  },
+  {
+    "t": "2026-12-16T19:09:48.866Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 442066,
+      "renderSeconds": 9.86
+    }
+  },
+  {
+    "t": "2026-12-16T19:09:48.982Z",
+    "k": "mp4",
+    "v": {
+      "video": "h264 1080x1080",
+      "audio": "aac",
+      "duration": 8,
+      "mean": -20.9,
+      "max": -7.1
+    }
+  },
+  {
+    "t": "2026-12-16T19:09:53.069Z",
+    "k": "whisper on the MP4 (language forced)",
+    "v": [
+      {
+        "lang": "zh__zh",
+        "similarity": 0.76,
+        "expected": "你好，亚历克斯，这个视频是专门为你和ABC Roofing制作的。",
+        "heard": "你好,Yali Koss,这个视频是专门为你和 ABC Roofing制作的。",
+        "id": "zh"
+      }
+    ]
+  }
+]

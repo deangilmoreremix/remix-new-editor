@@ -10,13 +10,13 @@ describe('one registry', () => {
   it('PROVIDER_SETTINGS and the provider list are built from it (no parallel list)', () => {
     expect(Object.keys(PROVIDER_SETTINGS)).toEqual(R.PROVIDER_IDS);
     expect(PROVIDER_SETTINGS.piper).toBe(R.providerDef('piper').settings);
-    expect(SPEECH_PROVIDERS.map(([id]) => id)).toEqual(['minimax', 'openai', 'local', 'head', 'piper', 'multi']);
+    expect(SPEECH_PROVIDERS.map(([id]) => id)).toEqual(['minimax', 'openai', 'local', 'head', 'piper', 'multi', 'sherpa']);
   });
   it('language list comes from the providers\' own lists', () => {
     const langs = R.languageList({ kinds: ['free'] });
     expect(langs.find((l) => l.code === 'ar')).toMatchObject({ name: 'Arabic', rtl: true });
-    expect(langs.find((l) => l.code === 'en').providers).toEqual(['local', 'head', 'piper', 'multi']);
-    expect(langs.find((l) => l.code === 'ja').providers).toEqual(['multi']);
+    expect(langs.find((l) => l.code === 'en').providers).toEqual(['local', 'head', 'piper', 'multi', 'sherpa']);
+    expect(langs.find((l) => l.code === 'ja').providers[0]).toBe('multi'); // Sherpa-ONNX's Japanese voices are listed only when the voice-matrix run heard them back
   });
   it('voices per provider and language, with accent, gender and download size', () => {
     expect(R.voicesFor('piper', 'ar').every(([id]) => id.startsWith('ar_'))).toBe(true);

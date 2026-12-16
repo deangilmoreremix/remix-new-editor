@@ -11,6 +11,7 @@ export default [
       'public/static/js/lamejs',
       // vendored sherpa-onnx WebAssembly runtime (Apache-2.0), see public/vendor/sherpa/NOTICE.md
       'public/vendor/sherpa',
+      'public/vendor/sherpa-tts',
       'dist',
       // vendored third-party source (RemotionUI, MIT), pinned and hashed in src/lib/remotionui/registry.lock.json
       'src/lib/editor/remotion/remotionui/vendored',

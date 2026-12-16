@@ -288,7 +288,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${hardwareNoteHtml()}
           ${workerPanelHtml(storage, esc)}
           <p class="speech-modal__byok">${p.worker ? 'Runs on your own GPU worker (Beam): the line is sent to it, each job is paid compute that you approve first, and the audio is deleted from the worker when it arrives. Built-in voices only. Voices are AI-generated; shared videos tell viewers so.' : d.provider === 'local'
-            || d.provider === 'multi' || d.provider === 'head' || d.provider === 'piper'
+            || d.provider === 'multi' || d.provider === 'head' || d.provider === 'piper' || d.provider === 'sherpa'
       ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
             : `Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.`}</p>
         </aside>
