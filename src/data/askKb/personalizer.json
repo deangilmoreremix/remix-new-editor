@@ -50,7 +50,11 @@
     "Smart Speech From the website can draw the approved website facts on the video: the product or service picture, the logo, the offer text and the call to action appear on their own layers at the moment the narration says them, each with the page it was read from; only ticked facts with a page address are used, and website text is shown as plain text",
     "Smart Speech Align to script gives word times with a confidence for every word (English and Spanish), labelled forced; word times can be edited by hand and the edit is kept with the clip",
     "Free local dubbing fits each translated line into the original timing: shorten wording first (protected names, prices and web addresses are never cut), trim silence, faster natural speech up to a limit you set, a small run-on, then a clear warning telling you what to change",
-    "Preview and approve: Video size (720p, 1080p or 4K, each greyed out with the reason when this browser's encoder cannot make it), shape and frame rate (24, 25, 30, 50, 60), Try again after a failed render, and extra files that need no render: Narration (.wav), Captions (.srt, .vtt, .json) and Timing (.json) written from the same placement the preview plays"
+    "Preview and approve: Video size (720p, 1080p or 4K, each greyed out with the reason when this browser's encoder cannot make it), shape and frame rate (24, 25, 30, 50, 60), Try again after a failed render, and extra files that need no render: Narration (.wav), Captions (.srt, .vtt, .json) and Timing (.json) written from the same placement the preview plays",
+    "Smart Speech translation memory and glossary: a line already translated is reused, your own wording wins, and glossary lines (term = wording) are kept in every translation",
+    "Smart Speech language detection (the browser's detector when ready, otherwise a local check of the words), right-to-left text direction, and dates and prices written the local way",
+    "Smart Speech token check: old spellings such as {{first_name}} are listed and can be updated to the current names in one click; unknown details are flagged and never spoken",
+    "Captions: timing .json download, bilingual .srt and .vtt, editable words and times for each line, and a label that says where the timing came from (native, forced, transcribed or estimated)"
   ],
   "featureExplanations": [
     {
@@ -204,6 +208,18 @@
     {
       "feature": "Free local dub: fitting a dub into the original timing",
       "explanation": "In 'Dub into other languages' (free, on your device) each translated line must end inside the time the original line took. The window tries, in this order, and stops at the first that fits: it shortens the wording (filler words and a repeated greeting only; names, business names, prices, web addresses, call to action and {{tokens}} are never touched), trims silence, speaks the line again faster up to the 'Fastest dub speech' you choose (natural voice speed, no chipmunk effect), and lets the line run past its end by up to 'Let a dub run past its line' (default 0.5 s, only into free picture, with a warning that the speaker's mouth has stopped). If it still does not fit, nothing is cut. The row shows a red warning that says exactly what to change: raise the fastest speed to a number, raise the run-on allowance to a number, or shorten the English line by about a percentage. 'Shorten the wording' can be switched off."
+    },
+    {
+      "feature": "Translation memory, glossary and local formats (Smart Speech)",
+      "explanation": "Under Translate this line: Detect language, a glossary box (one line per term: Free estimate = Presupuesto gratis), a tick box to write dates and prices the local way, and Save my wording to memory after you edit a translation. A line translated before is reused without the model. Names, links and {{details}} are still protected and checked.",
+      "whyToUse": "Keeps wording the same across videos and saves time.",
+      "inputs": "A line, a target language, optional glossary lines."
+    },
+    {
+      "feature": "Caption lines, timing label and downloads",
+      "explanation": "Under Captions in the Personalize step: the label says whether the word timing is native, forced, transcribed or estimated (estimated is never shown as verified). Each line has start, end and words you can edit. Download .srt, .vtt, .txt, .ass or the timing .json; after translating the captions, Bilingual .srt and .vtt stack both languages.",
+      "whyToUse": "Fix a line, then reuse the files elsewhere.",
+      "inputs": "Captions made from the speech or the Caption Studio."
     }
   ],
   "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",
@@ -282,7 +298,9 @@
     "Remove branding and other AI actions use credits and ask you to confirm first.",
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
-    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it."
+    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
+    "Bilingual captions are files only; the video shows one language at a time.",
+    "The translation check catches broken names, links and numbers, not wrong meaning: have a speaker read ar, zh and ja."
   ],
   "limitationDetails": [
     {

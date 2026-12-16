@@ -8,6 +8,8 @@ import { splitSentences, normalizeQuotes } from '../../../features/personalizati
 import { checkTranslation, tidyPunctuation, pairNote } from '../../../features/personalization/shared/personalization/localAI/translation/quality';
 import { rankProviders, opusAttribution } from '../../../features/personalization/shared/personalization/localAI/translation/TranslationProviderRegistry';
 import { TRANSLATION_PROVIDERS } from '../../../features/personalization/shared/personalization/localAI/translation/providers';
+import { memoryLookup, memoryStore, applyGlossaryPlan } from './translationMemory.js';
+import { localizeFormats, cleanUnicode } from './speechLocale.js';
 
 const CONSENT_PREFIX = 'remix.smartSpeech.translateOk:';
 
@@ -78,9 +80,19 @@ async function runStrategies(provider, src, from, to, { terms, signal, onStatus 
  * @param {{ text: string, from: string, to: string, terms?: string[], signal?: AbortSignal, confirmDownload?: Function, storage?: Storage, providers?: object[], onStatus?: Function, maxMemoryMB?: number, disabled?: string[] }} i
  * @returns {Promise<{ text: string, engine: string, strategy?: string, warnings?: string[], attribution?: string }>}
  */
-export async function translateLine({ text, from, to, terms = [], signal, confirmDownload, storage = globalThis.localStorage, providers = TRANSLATION_PROVIDERS, onStatus, maxMemoryMB, disabled }) {
-  const src = String(text || '');
+export async function translateLine({ text, from, to, terms: baseTerms = [], signal, confirmDownload, storage = globalThis.localStorage, providers = TRANSLATION_PROVIDERS, onStatus, maxMemoryMB, disabled, glossary = [], useMemory = true, localize = false }) {
+  const src = cleanUnicode(text);
   if (!src.trim() || from === to) return { text: src, engine: 'none' };
+  const plan = applyGlossaryPlan(src, glossary);
+  // a remembered translation of this exact line (the person's own correction wins); reused only when every protected word is still in it
+  if (useMemory) {
+    const hit = memoryLookup(from, to, src, storage);
+    if (hit && protect(src, { terms: baseTerms, style: 'zqx' }).map.every((m) => hit.text.includes(m.original)) && plan.used.every(([, want]) => hit.text.includes(want))) {
+      onStatus?.({ stage: 'complete', provider: 'memory' });
+      return { text: hit.text, engine: 'memory', strategy: 'memory', fromMemory: true, edited: !!hit.edited };
+    }
+  }
+  const terms = [...baseTerms, ...plan.terms];
   const ranked = await rankProviders({ providers, from, to, maxMemoryMB: maxMemoryMB ?? deviceMemoryBudgetMB(), disabled });
   if (!ranked.length) throw new Error(`No free translator on this device can do ${from} to ${to}. Try another language or a device with more memory.`);
   let lastError = null;
@@ -103,7 +115,12 @@ export async function translateLine({ text, from, to, terms = [], signal, confir
       onStatus?.({ stage: 'complete', provider: provider.id });
       const attribution = provider.id === 'opus-mt' ? opusAttribution(from, to) : undefined;
       const warnings = [...done.warnings, ...(pairNote(from, to) ? [pairNote(from, to)] : [])];
-      return { text: done.text, engine: provider.id, strategy: done.strategy, ...(warnings.length ? { warnings } : {}), ...(attribution ? { attribution } : {}) };
+      let finalText = plan.finish(done.text);
+      let formats = [];
+      if (localize) { const l = localizeFormats(finalText, to); finalText = l.text; formats = l.changes; }
+      finalText = cleanUnicode(finalText);
+      if (useMemory) memoryStore(from, to, src, finalText, { engine: provider.id }, storage);
+      return { text: finalText, glossaryUsed: plan.used.map(([t, w]) => `${t} = ${w}`), formats, engine: provider.id, strategy: done.strategy, ...(warnings.length ? { warnings } : {}), ...(attribution ? { attribution } : {}) };
     } catch (err) {
       if (err?.name === 'AbortError' || signal?.aborted) { onStatus?.({ stage: 'cancelled', provider: provider.id }); throw err; }
       // a rejected (token-damaged) translation is shown to the person; only a provider that failed to run falls through to the next
