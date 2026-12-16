@@ -665,6 +665,7 @@ export function TimelineEditor({
   // Called by ClipCard on pointerdown for a move — starts the document-level drag
   const handleMoveStart = useCallback(
     (clipId: string, startX: number, initStartTime: number, duplicate: boolean) => {
+      if (timelineRef.current.clips.find((c) => c.id === clipId)?.sceneLocked) return; // [remix] TLN-030: a locked scene does not move
       moveDragRef.current = { clipId, startX, initStartTime, tempTrackIds: [], duplicate, duplicatedClipIds: null };
     },
     [],
@@ -904,6 +905,7 @@ export function TimelineEditor({
 
   const handleTrimClip = useCallback(
     (clipId: string, trimStart: number, trimEnd: number, startTime?: number) => {
+      if (timelineRef.current.clips.find((c) => c.id === clipId)?.sceneLocked) return; // [remix] TLN-030: a locked scene is not trimmed
       pendingTrimRef.current = { clipId, trimStart, trimEnd, startTime };
       if (trimRafRef.current) return;
       trimRafRef.current = requestAnimationFrame(() => {

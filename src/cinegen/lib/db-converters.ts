@@ -196,10 +196,11 @@ export function clipFromRow(
       const captions = json<Clip['captions']>(row['captions_json']);
       if (captions && typeof captions === 'object') out.captions = captions;
       // [remix] Stage 1: group id + compound content (one JSON column; absent on rows saved before they existed)
-      const s1 = json<{ groupId?: string; compound?: Clip['compound']; anim?: unknown; speedCurve?: unknown; tts?: Clip['tts'] }>(row['stage1_json']);
+      const s1 = json<{ groupId?: string; compound?: Clip['compound']; anim?: unknown; speedCurve?: unknown; tts?: Clip['tts']; sceneLocked?: boolean }>(row['stage1_json']);
       if (s1 && typeof s1 === 'object') {
         // Smart Speech settings + word timing ride in the same column so a reloaded project still knows its narration (QA, regenerate)
         if (s1.tts && typeof s1.tts === 'object') out.tts = s1.tts;
+        if (s1.sceneLocked === true) out.sceneLocked = true; // [remix] TLN-030
         if (typeof s1.groupId === 'string' && s1.groupId) out.groupId = s1.groupId;
         if (s1.compound && Array.isArray(s1.compound.clips)) out.compound = s1.compound;
         // [remix] Stage 2: unified keyframes + motion modifiers travel in the same JSON column (no schema change)
@@ -423,7 +424,7 @@ export function clipToRow(clip: Clip, timelineId: string): Record<string, unknow
     captions_json: clip.captions ? JSON.stringify(clip.captions) : null,
     // [remix] Stage 1: group id + compound content
     stage4_json: clip.eq || clip.pitch ? JSON.stringify({ ...(clip.eq ? { eq: clip.eq } : {}), ...(clip.pitch ? { pitch: clip.pitch } : {}) }) : null,
-    stage1_json: clip.groupId || clip.compound || clip.anim || clip.speedCurve || clip.tts ? JSON.stringify({ groupId: clip.groupId, compound: clip.compound, anim: clip.anim, speedCurve: clip.speedCurve, tts: clip.tts }) : null,
+    stage1_json: clip.groupId || clip.compound || clip.anim || clip.speedCurve || clip.tts || clip.sceneLocked ? JSON.stringify({ groupId: clip.groupId, compound: clip.compound, anim: clip.anim, speedCurve: clip.speedCurve, tts: clip.tts, sceneLocked: clip.sceneLocked }) : null,
   };
 }
 

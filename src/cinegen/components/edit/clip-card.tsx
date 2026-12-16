@@ -150,6 +150,24 @@ export const ClipCard = memo(function ClipCard({
   const filmstripUrl = toFileUrl(asset?.metadata?.filmstripUrl as string | undefined) || undefined;
   const waveform = (asset?.metadata?.waveform as number[] | undefined) ?? [];
   const waveformUrl = toFileUrl(asset?.metadata?.waveformPath as string | undefined) || undefined;
+  // TLN-022 / TLN-023: the narration's own word and phrase times, drawn on its clip (from the timing the voice window measured or estimated)
+  const speechMarks = useMemo(() => {
+    const t = (clip.tts as { timing?: { words?: Array<{ word: string; startSec: number; endSec: number }>; verified?: boolean } } | undefined)?.timing;
+    if (!t?.words?.length) return null;
+    const sp = clip.speed || 1;
+    const vis0 = clip.trimStart, vis1 = clip.duration - clip.trimEnd;
+    const words = t.words.map((w, i) => ({ ...w, i })).filter((w) => w.startSec >= vis0 - 0.001 && w.startSec < vis1);
+    // the timing words carry no punctuation: when the spoken text has the same number of words, its punctuation says where a phrase ends
+    const spoken = String((clip.tts as { text?: string } | undefined)?.text ?? '').split(/\s+/).filter(Boolean);
+    const punct = spoken.length === t.words.length ? spoken : null;
+    let prevEnd = -1; let prevWord = '';
+    const marks = words.map((w) => {
+      const phraseStart = prevEnd < 0 || /[.!?;:,]$/.test(prevWord) || w.startSec - prevEnd >= 0.4;
+      prevEnd = w.endSec; prevWord = punct ? punct[w.i] : w.word;
+      return { ...w, phraseStart, atSec: clip.startTime + (w.startSec - clip.trimStart) / sp };
+    });
+    return { marks, verified: !!t.verified };
+  }, [clip.tts, clip.trimStart, clip.trimEnd, clip.duration, clip.speed, clip.startTime]);
   const audioGainAreaHeight = Math.max(30, (trackHeight ?? 80) - 40);
   const gainLineNormalized = Math.max(
     0,
@@ -410,6 +428,9 @@ export const ClipCard = memo(function ClipCard({
       ref={cardRef}
       className={`clip-card ${typeClass} ${selected ? 'clip-card--selected' : ''}${highlighted ? ' clip-card--track-forward-highlight' : ''}${rippleAffected ? ' clip-card--ripple-affected' : ''}${isPendingMusic || isPendingFillGap || isPendingExtend ? ' clip-card--pending-music' : ''}${isGenerating ? ' clip-card--generating' : ''}${isError ? ' clip-card--error' : ''}`}
       data-clip-id={clip.id}
+      data-tts={clip.tts ? 'true' : undefined}
+      data-start={clip.startTime.toFixed(3)}
+      data-scene-locked={clip.sceneLocked ? 'true' : undefined}
       style={{ width: renderWidth, left: renderLeft, ...(trackColor && !selected && !isError ? { borderColor: trackColor } : {}) }}
       onPointerDown={handleMoveDown}
       onPointerMove={handlePointerMove}
@@ -516,6 +537,23 @@ export const ClipCard = memo(function ClipCard({
         // eslint-disable-next-line @next/next/no-img-element
         <img className="clip-card__thumb" src={thumb} alt={clip.name} draggable={false} />
       ) : null}
+      {speechMarks && (
+        <div className="clip-card__speech-marks" data-testid="speech-marks" data-timing={speechMarks.verified ? 'verified' : 'estimated'}>
+          {speechMarks.marks.map((m) => (
+            <button
+              key={m.i}
+              type="button"
+              className={`clip-card__speech-mark${m.phraseStart ? ' clip-card__speech-mark--phrase' : ''}`}
+              data-word={m.word}
+              data-at={m.atSec.toFixed(3)}
+              data-phrase={m.phraseStart ? 'true' : undefined}
+              style={{ left: m.atSec * pixelsPerSecond - renderLeft }}
+              title={`${m.word} at ${m.atSec.toFixed(2)} s${speechMarks.verified ? '' : ' (estimated)'}`}
+              onPointerDown={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('remix:tl-seek', { detail: { time: m.atSec } })); }}
+            />
+          ))}
+        </div>
+      )}
       {showGainLine && (
         <div
           className={`clip-card__gain-hitbox${isGainDragging ? ' clip-card__gain-hitbox--dragging' : ''}`}

@@ -18,7 +18,12 @@ export function RenderProgress({ job, onCancel, onRetry }: RenderProgressProps) 
           {job.status === 'rendering' && (job.label || 'Rendering...')}
           {job.status === 'complete' && (job.total ? `Done: ${job.done ?? 0} of ${job.total} videos downloaded` : 'Complete')}
           {job.status === 'failed' && 'Failed'}
-          {job.status === 'cancelled' && 'Cancelled'}
+          {job.plan?.length ? (
+        <ol data-testid="render-plan" style={{ fontSize: 12, margin: '8px 0 0', paddingLeft: 18, opacity: 0.9 }}>
+          {job.plan.map((st) => <li key={st.id} data-stage={st.id} data-status={st.status}><strong>{st.label}</strong> ({st.status}): {st.detail}</li>)}
+        </ol>
+      ) : null}
+      {job.status === 'cancelled' && 'Cancelled'}
         </span>
         {job.status === 'complete' && job.fileSize && (
           <span className="render-progress__size">

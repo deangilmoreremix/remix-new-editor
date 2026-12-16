@@ -40,7 +40,8 @@ function toSegments(words: Array<{ text: string; start: number; end: number }>) 
   return segments;
 }
 
-type ExportJobState = { done?: number; total?: number; label?: string; failures?: string[]; id: string; status: 'queued' | 'rendering' | 'complete' | 'failed' | 'cancelled'; progress: number; preset: string; fps: number; pathUsed?: 'full-render' | 'fast-audio'; resolution?: string; outputUrl?: string; fileSize?: number; error?: string; warnings?: string[]; qaStatus?: string; qa?: unknown; createdAt: string; completedAt?: string };
+type PlanStage = { id: 'tokens' | 'timing' | 'layers' | 'captions' | 'mix' | 'encode' | 'mux'; label: string; status: 'pending' | 'running' | 'done' | 'skipped'; detail: string };
+type ExportJobState = { done?: number; total?: number; label?: string; failures?: string[]; id: string; status: 'queued' | 'rendering' | 'complete' | 'failed' | 'cancelled'; progress: number; preset: string; fps: number; pathUsed?: 'full-render' | 'fast-audio'; plan?: PlanStage[]; resolution?: string; outputUrl?: string; fileSize?: number; error?: string; warnings?: string[]; qaStatus?: string; qa?: unknown; createdAt: string; completedAt?: string };
 const exportJobs = new Map<string, ExportJobState>();
 const exportAborts = new Map<string, AbortController>(); // [remix] REN-035: one controller per running export; export.cancel(id) aborts the real renderer
 
@@ -133,7 +134,36 @@ export function registerWebApi() {
           if (warnings.length) job.warnings = warnings;
           const model = timelineToComposition(state, { fps: a.fps, quality, aspect: a.aspect, ...(a.size ? { size: a.size } : {}), ...(profile ? { profile } : {}) });
           // [remix] a generic export has no contact profile: unfilled {{tokens}} are removed from text, as the published player does
+          const layersBefore = JSON.stringify((model as { layers: unknown[] }).layers);
           (model as { layers: unknown[] }).layers = stripUnresolvedTokens((model as { layers: unknown[] }).layers) as unknown[];
+          // [remix] REN-012..017 (Path B): the stages of this render, reported to the Export tab (job.plan) as they run
+          {
+            const tokenRe = /\{\{[^}]*\}\}/g;
+            const inSource = (JSON.stringify([a.overlays ?? [], a.clips.map((c) => (c as { heading?: string; body?: string }).heading ?? '')]).match(tokenRe) ?? []).length;
+            const left = (layersBefore.match(tokenRe) ?? []).length;
+            const kept = (JSON.stringify((model as { layers: unknown[] }).layers).match(tokenRe) ?? []).length;
+            const removed = Math.max(0, left - kept);
+            const lay = (model as { layers: Array<{ kind?: string; type?: string }> }).layers;
+            const kinds = lay.reduce<Record<string, number>>((m, l) => { const k = l.kind === 'overlay' ? `${l.type ?? 'overlay'}` : String(l.kind); m[k] = (m[k] ?? 0) + 1; return m; }, {});
+            const speech = a.clips.filter((c) => (c as { speech?: unknown }).speech) as Array<{ startTime: number; duration: number; speech?: { words: number; verified: boolean } }>;
+            const words = speech.reduce((n, c) => n + (c.speech?.words ?? 0), 0);
+            const caps = a.clips.flatMap((c) => (c.captions ? [c.captions as { words?: unknown[] }] : []));
+            const audioClips = a.clips.filter((c) => c.type === 'audio' || (c.trackKind === 'audio'));
+            const speechIds = new Set(speech.map((c) => (c as { id?: string }).id));
+            const music = audioClips.filter((c) => !speechIds.has(c.id));
+            const mutedTracks = (a.tracks ?? []).filter((t) => t.muted).length;
+            const soloTracks = (a.tracks ?? []).filter((t) => t.solo).length;
+            const stage = (id: PlanStage['id'], label: string, status: PlanStage['status'], detail: string): PlanStage => ({ id, label, status, detail });
+            job.plan = [
+              stage('tokens', 'Resolve tokens', 'done', profile ? `${Math.max(0, inSource - left)} of ${inSource} filled from the contact; ${removed} unresolved text removed${kept ? `; ${kept} kept for the picture renderer (images)` : ''}` : `${inSource} found, none filled (no contact picked); ${removed} removed`),
+              stage('timing', 'Timing plan', 'done', speech.length ? `${speech.length} narration clip(s), ${words} timed words, from ${Math.min(...speech.map((c) => c.startTime)).toFixed(2)}s to ${Math.max(...speech.map((c) => c.startTime + c.duration)).toFixed(2)}s` : 'no narration on the timeline'),
+              stage('layers', 'Personalized layers', 'done', `${lay.length} layer(s): ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ') || 'none'}`),
+              stage('captions', 'Captions', caps.length ? 'done' : 'skipped', caps.length ? `${caps.length} caption track(s), ${caps.reduce((n, c) => n + (c.words?.length ?? 0), 0)} words burned in` : 'no captions'),
+              stage('mix', 'Mix speech and music', 'done', `${speech.length} speech + ${music.length} other audio clip(s); ${mutedTracks} muted / ${soloTracks} solo track(s)`),
+              stage('encode', 'Encode', 'pending', `${quality} @ ${a.fps} fps, ${a.container || 'mp4'}`),
+              stage('mux', 'Mux', 'pending', 'audio and picture into one file'),
+            ];
+          }
           // [remix] OpenChatCut motion-graphics templates → code layers on top (the sandboxed renderer runs them; the code gate still applies)
           {
             const { mgOverlayLayer } = await import('@cinegen/lib/occ/mg-templates');
@@ -176,6 +206,7 @@ export function registerWebApi() {
                 if (used.has(base.toLowerCase())) base = `${base} (${String(contacts[i].id).slice(0, 8)})`;
                 used.add(base.toLowerCase());
                 downloadBlob(part, `${base}.mp4`);
+                for (const st of job.plan ?? []) { if (st.id === 'encode') st.status = 'done'; if (st.id === 'mux') { st.status = 'done'; st.detail = `${who}: ${(part.size / 1048576).toFixed(2)} MB mp4 written`; } }
                 job.done = (job.done ?? 0) + 1;
                 job.fileSize = (job.fileSize ?? 0) + part.size;
               } catch (err) { (job.failures ??= []).push(`${who}: ${err instanceof Error ? err.message : String(err)}`); }
@@ -207,10 +238,12 @@ export function registerWebApi() {
           }
           job.pathUsed = 'full-render';
           const ctn = containerInfo(a.container); // [remix] Stage 11: mkv / mov / webm video and wav / mp3 / aac / flac / ogg audio-only
+          { const e = job.plan?.find((x) => x.id === 'encode'); if (e) e.status = 'running'; }
           const blob = await exportModel(model, { container: ctn.id, quality, signal: abort.signal, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(pr * 100); nt.progress(job.progress); } });
           job.outputUrl = URL.createObjectURL(blob);
           job.fileSize = blob.size;
           job.progress = 100;
+          for (const st of job.plan ?? []) { if (st.id === 'encode') st.status = 'done'; if (st.id === 'mux') { st.status = 'done'; st.detail = `${(blob.size / 1048576).toFixed(2)} MB ${ctn.ext} written (audio + picture)`; } }
           downloadBlob(blob, `cinegen-export.${ctn.ext}`);
           // [remix] OpenChatCut export QA, run on the rendered blob in the browser (their server FFmpeg step replaced)
           if (a.qa !== false && !ctn.audioOnly) {
