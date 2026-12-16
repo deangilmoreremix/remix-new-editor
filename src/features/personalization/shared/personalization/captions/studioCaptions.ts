@@ -31,6 +31,8 @@ export interface StudioCaptionStyle {
   highlightActive: boolean
   combineMs: number
   animation: 'highlight' | 'scale' | 'pop' | 'bounce' | 'glow' | 'box' | 'karaoke'
+  /** Optional 1-6: the page's font shrinks (not below 3% of the frame height) until it wraps into at most this many lines. Absent = no limit (as before). */
+  maxLines?: number
 }
 
 export interface StudioCaptions { pages: CaptionPage[]; style: StudioCaptionStyle }
@@ -69,6 +71,7 @@ function cleanStyle(raw: unknown): StudioCaptionStyle {
     stroke: flag(r.stroke, true), background: flag(r.background, false), highlightActive: flag(r.highlightActive, true),
     combineMs: clamp(num(r.combineMs) ?? 900, 100, 6000),
     animation: typeof r.animation === 'string' && ANIMATIONS.has(r.animation) ? (r.animation as StudioCaptionStyle['animation']) : 'highlight',
+    ...(num(r.maxLines) !== null && (num(r.maxLines) as number) >= 1 ? { maxLines: Math.min(6, Math.round(num(r.maxLines) as number)) } : {}),
   }
 }
 

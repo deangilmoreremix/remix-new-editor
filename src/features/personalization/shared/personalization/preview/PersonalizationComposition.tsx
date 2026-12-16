@@ -44,7 +44,8 @@ import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { TextBackgroundBox } from './TextBackgroundBox'
-import { applyTextCase } from './textTypography'
+import { applyTextCase, needsOutlineUnderlay, outlineUnderlayCss, textGroupOpacity } from './textTypography'
+import { TextOpacityGroup } from './TextOpacityGroup'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
@@ -960,9 +961,11 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     })}
                   >
                     {/* The measured rows, so the pill is exactly as wide/tall as its box and never leaves the frame. */}
-                    {box.lines && box.lines.length > 0
-                      ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
-                      : text}
+                    <TextOpacityGroup inline opacity={textGroupOpacity(layer.typography)}>
+                      {box.lines && box.lines.length > 0
+                        ? box.lines.map((line, li) => <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>{line}</div>)
+                        : text}
+                    </TextOpacityGroup>
                   </span>
                 </div>
               </AbsoluteFill>
@@ -1009,7 +1012,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
           // otherwise be drawn as atomic inline-blocks in a right-to-left paragraph and read backwards.
           const mixedText = hasMixedDirection(text)
-          const renderWords = (segment: string, offset: number) => {
+          const renderWords = (segment: string, offset: number, decorative = false) => {
             const mixed = mixedText
             return wordsOf(segment).map((word, i) => {
               const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
@@ -1017,7 +1020,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 <React.Fragment key={offset + i}>
                   {i > 0 ? ' ' : null}
                   <span
-                    data-testid="entrance-word"
+                    data-testid={decorative ? undefined : 'entrance-word'}
                     style={mixed ? { opacity: w.opacity } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
                   >
                     {word}
@@ -1047,8 +1050,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 {typoMetrics && layer.typography?.background ? (
                   <TextBackgroundBox background={layer.typography.background} metrics={typoMetrics} align={align} rotation={layer.rotation} origin={{ leftPx: box.leftPx, topPx: box.topPx }} />
                 ) : null}
-                <div
-                  style={{
+                {(() => {
+                  const textStyle: React.CSSProperties = {
                     ...layerTextStyle(layer.kind as TextStyleKind, {
                       typography: layer.typography,
                       ink: typoMetrics ? { offsetLeftPx: (typoMetrics.inkLeftPx ?? typoMetrics.leftPx) - typoMetrics.leftPx, widthPx: typoMetrics.inkWidthPx ?? typoMetrics.widthPx, heightPx: typoMetrics.heightPx } : undefined,
@@ -1064,20 +1067,31 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     ...(textReveal.clipPath ? { clipPath: textReveal.clipPath } : {}),
                     ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}),
                     ...(textReveal.opacity < 1 ? { opacity: textReveal.opacity } : {}),
-                  }}
-                >
-                  {unitMode
-                    ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} />
-                    : drawLines
-                    ? drawLines.map((line, li) => (
-                        <div key={li} data-testid="text-line" style={{ whiteSpace: 'nowrap' }}>
-                          {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0)) : line || '\u00A0'}
+                  }
+                  const body = (decorative: boolean) =>
+                    unitMode
+                      ? <MotionText lines={drawLines ?? [text]} rows={Boolean(drawLines)} mode={unitMode} frame={frame} startFrame={entryFrame} fps={settings.fps} motion={layer.motion} animation={layer.animation} fontSizePx={box.fontSizePx} decorative={decorative} />
+                      : drawLines
+                      ? drawLines.map((line, li) => (
+                          <div key={li} data-testid={decorative ? undefined : 'text-line'} style={{ whiteSpace: 'nowrap' }}>
+                            {wordMode ? renderWords(line, drawLines.slice(0, li).reduce((n, l) => n + wordsOf(l).length, 0), decorative) : line || '\u00A0'}
+                          </div>
+                        ))
+                      : wordMode
+                        ? renderWords(text, 0, decorative)
+                        : text
+                  return (
+                    <TextOpacityGroup opacity={textGroupOpacity(layer.typography)}>
+                      {/* Gradient text with an outline: the ring comes from a copy of the text UNDER the (opaque) gradient copy, because the exporter paints a shadow ring over a gradient fill. */}
+                      {layer.typography && needsOutlineUnderlay(layer.typography) ? (
+                        <div aria-hidden="true" data-testid="text-outline-underlay" style={{ position: 'absolute', left: 0, top: 0, width: '100%', pointerEvents: 'none' }}>
+                          <div style={{ ...textStyle, ...(outlineUnderlayCss(layer.typography, box.fontSizePx) as React.CSSProperties), ...(textReveal.blurPx > 0.05 ? { filter: `blur(${textReveal.blurPx}px)` } : {}) }}>{body(true)}</div>
                         </div>
-                      ))
-                    : wordMode
-                      ? renderWords(text, 0)
-                      : text}
-                </div>
+                      ) : null}
+                      <div style={textStyle}>{body(false)}</div>
+                    </TextOpacityGroup>
+                  )
+                })()}
               </AbsoluteFill>
               {ruleStyle ? (
                 <AbsoluteFill

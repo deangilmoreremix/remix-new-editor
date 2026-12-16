@@ -144,7 +144,9 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
         onApply: ({ captions, captionStyle }: { captions: unknown[]; captionStyle: Record<string, unknown> }) => {
           const payload = studioPayload(captions, captionStyle)
           const { settings, truncated } = studioToCaptionSettings(payload, brand)
-          const studio = cleanStudioCaptions(payload)
+          const made = cleanStudioCaptions(payload)
+          // The Studio does not know the line limit: keep the one chosen here.
+          const studio = made && caps?.studio?.style.maxLines ? { ...made, style: { ...made.style, maxLines: caps.studio.style.maxLines } } : made
           if (settings.cues.length === 0 || !studio) { setNotice('No captions were made, so nothing was changed.'); return }
           set({ ...settings, studio, ...(caps?.language ? { language: caps.language } : {}) })
           setNotice(`${settings.cues.length} line${settings.cues.length > 1 ? 's' : ''} written from the video’s speech${truncated ? `. A project keeps at most ${MAX_CUES} lines, so the rest were left out` : ''}.`)
@@ -193,17 +195,19 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
               {clear?.cleared && caps.studio && <button type="button" data-testid="captions-clear-now" onClick={() => set({ ...caps, studio: withPositionY(caps.studio!, clear.positionY) })} style={smallButton}>Move them clear</button>}
             </p>
           )}
-          {!caps.studio && (
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 11, color: C.text }}>
-              Longest line
-              <select data-testid="captions-max-lines" aria-label="Most lines a caption may use" value={caps.style.maxLines ?? 0}
-                onChange={(e) => { const n = Number(e.target.value); const { maxLines: _drop, ...rest } = caps.style; set({ ...caps, style: n ? { ...rest, maxLines: n } : rest }) }}
-                style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, minHeight: 28, fontSize: 11 }}>
-                <option value={0}>No limit</option>
-                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} line{n > 1 ? 's' : ''} (text shrinks to fit)</option>)}
-              </select>
-            </label>
-          )}
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 11, color: C.text }}>
+            Longest line
+            <select data-testid="captions-max-lines" aria-label="Most lines a caption may use" value={(caps.studio ? caps.studio.style.maxLines : caps.style.maxLines) ?? 0}
+              onChange={(e) => {
+                const n = Number(e.target.value)
+                if (caps.studio) { const { maxLines: _drop, ...rest } = caps.studio.style; set({ ...caps, studio: { ...caps.studio, style: n ? { ...rest, maxLines: n } : rest } }); return }
+                const { maxLines: _drop, ...rest } = caps.style; set({ ...caps, style: n ? { ...rest, maxLines: n } : rest })
+              }}
+              style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, minHeight: 28, fontSize: 11 }}>
+              <option value={0}>No limit</option>
+              {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} line{n > 1 ? 's' : ''} (text shrinks to fit)</option>)}
+            </select>
+          </label>
           <CaptionTranslateControls caps={caps} set={set} />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="captions-srt" onClick={() => downloadBlob(cuesToSrt(caps.cues), 'captions.srt', 'application/x-subrip')} style={smallButton}><Download size={11} /> Download .srt</button>

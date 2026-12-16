@@ -224,6 +224,10 @@ export function ctaPillStyle(opts: {
   // purpose: the browser exporter draws a gradient INSTEAD of the background color, so a
   // translucent highlight over a solid color would lose the color in exported videos.
   const lit = lightenHex(opts.background, 0.22)
+  // Outline ring and custom shadow of the label (the pill is the background, so there is no box or gradient). Same ring/shadow CSS as text.
+  const labelShadow = opts.typography && (opts.typography.outline || opts.typography.shadow)
+    ? String(typographyCss({ outline: opts.typography.outline, shadow: opts.typography.shadow }, opts.fontSizePx, 'none').textShadow ?? 'none')
+    : 'none'
   return {
     background: lit ? `linear-gradient(to bottom, ${lit}, ${opts.background})` : opts.background,
     color: opts.color,
@@ -242,6 +246,7 @@ export function ctaPillStyle(opts: {
     lineHeight,
     letterSpacing: `${effectiveLetterSpacingEm(ROLE_TEXT_METRICS.cta.letterSpacingEm, opts.typography)}em`,
     boxShadow: PILL_SHADOW,
+    ...(labelShadow !== 'none' ? { textShadow: labelShadow } : {}),
     ...(rotateCss(opts.rotation) ? { transform: rotateCss(opts.rotation), transformOrigin: 'center center' } : {}),
   }
 }
