@@ -49,6 +49,8 @@ export class PlaybackEngine {
   private _isPlaying = false;
   private _speed = 1;
   private _loop = false;
+  private _rangeLoop = false; // [remix] the range loop wraps playback itself, so the stop must not pause first
+  private _playbackEnd: number | null = null; // [remix] where playback stops (the end the viewer shows); null = the old padded stop
 
   // RAF
   private rafId: number | null = null;
@@ -309,6 +311,16 @@ export class PlaybackEngine {
   }
 
   // --- State Sync ---
+
+  /** [remix] The time playback stops at (the viewer's end: content or last overlay). Null or not above 0 keeps the padded stop. */
+  setPlaybackEnd(end: number | null): void {
+    this._playbackEnd = end != null && Number.isFinite(end) && end > 0 ? end : null;
+  }
+
+  /** [remix] While the range loop is on, play keeps running past the end so the loop can wrap it (the stop would pause before the loop could seek back). */
+  setRangeLoop(on: boolean): void { this._rangeLoop = on; }
+
+  get playbackEnd(): number | null { return this._rangeLoop ? null : this._playbackEnd; }
 
   setTimeline(timeline: Timeline): void {
     this.timeline = timeline;
@@ -1198,7 +1210,7 @@ export class PlaybackEngine {
     const duration = this.timeline?.duration ?? 0;
     let nextTime = this._currentTime + dt;
 
-    const maxPlayback = duration + Math.max(30, duration * 0.5);
+    const maxPlayback = playbackStopTime(duration, this.playbackEnd);
     if (nextTime >= maxPlayback) {
       if (this._loop) {
         nextTime = 0;
@@ -1207,6 +1219,7 @@ export class PlaybackEngine {
         this.pause();
         this._currentTime = nextTime;
         this.callbacks.onTimeUpdate(nextTime);
+        this.syncVideo(); // [remix] hide the clips that end here, as a seek to the same time does, so no last frame is left showing
         this.updateActiveClips();
         return;
       }
@@ -1273,4 +1286,11 @@ export class PlaybackEngine {
 
     this.clearMetadataPreloadCache();
   }
+}
+
+/** [remix] Where playback stops: the viewer's end when it is set (never before the timeline's own end), else the old padded stop (content + 30 s or 50%). */
+export function playbackStopTime(duration: number, playbackEnd: number | null): number {
+  const d = Number.isFinite(duration) && duration > 0 ? duration : 0;
+  if (playbackEnd != null && Number.isFinite(playbackEnd) && playbackEnd > 0) return Math.max(playbackEnd, d);
+  return d + Math.max(30, d * 0.5);
 }
