@@ -1,4 +1,4 @@
-// Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--frames 50,52,54] [--shard i/n] [--keep 0|1]
+// Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--frames 50,52,54] [--shard i/n] [--span full|120] [--keep 0|1]
 // For each design: N frames spread over its duration, real preview screenshot (native size) vs real export still (captureCompositionFrame);
 // writes both PNGs for each frame and prints the number of pixels that differ, so a preview/export mismatch is reproduced, not assumed.
 import { chromium } from 'playwright'
@@ -23,7 +23,7 @@ for (const id of ids) {
   const info = await page.evaluate((c) => window.__cmpInfo(c), { id, aspect })
   if (!(await page.evaluate(([i, a]) => window.__auditSupported(i, a), [id, aspect])).supported) { report.push({ id, aspect, blocked: true }); continue }
   const rows = []
-  const span = Math.min(info.frames - 1, 120)
+  const span = opt('span', '120') === 'full' ? info.frames - 1 : Math.min(info.frames - 1, 120) // full: entrance, settled and exit all sampled
   const explicit = opt('frames', '') ? opt('frames', '').split(',').map(Number) : null
   for (let i = 0; i < (explicit ? explicit.length : N); i++) {
     const frame = explicit ? explicit[i] : Math.round((span * (i + 0.5)) / N)

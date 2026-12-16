@@ -52,7 +52,7 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
   const palette = brandPalette(props)
 
   const businessName = truncateText(slotValue(props, 'businessName'), 18)
-  const headline = truncateText(slotText(props, 'headline', ['offer', 'businessName']), 28)
+  const headline = truncateText(slotText(props, 'headline', ['offer', 'businessName']), 48)
   const offer = truncateText(slotValue(props, 'offer'), 36)
   const cta = truncateText(slotValue(props, 'cta'), 22)
   const website = truncateText(slotValue(props, 'website'), 30)
@@ -70,7 +70,7 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
   // engagement number must never appear on a customer's video, so the label of
   // the rail's second item (the comment counter) is hidden for this instance.
   const scopeId = useScopeId('social-reel')
-  const hideFakeCount = `${scopeSelector(scopeId)} [style*="right: 28px"][style*="bottom: 130px"] > div:nth-child(2) > span { visibility: hidden !important; }`
+  const hideFakeCount = `${scopeSelector(scopeId)} [style*="right: 28px"][style*="bottom: 130px"] > div:nth-child(2) > span { visibility: hidden !important; opacity: 0 !important; color: transparent !important; }`
 
   // Export only: the web renderer draws nothing for the upstream's off-centre radial gradients (stage backdrop, vignette).
   const exportRadials = useWebExportCompat()

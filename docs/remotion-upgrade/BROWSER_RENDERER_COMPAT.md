@@ -90,6 +90,40 @@ Causes proven by a probe above: `rve-spotlight-reveal` and `rve-iris-transition`
 
 Whole catalog (146 designs, 0 blocked, 0 capture errors, 6 frames each): designs above 1%: 48 before slice tplfix, 45 after it, **26 now**; above 5%: 25 before slice tplfix, 22 after it, **0 now**. No design got worse by more than 0.5 points than its slice-tplfix value (compared programmatically). The designs still above 1%, with their maxima: rve-title-split 3.11, scramble-text 3.07, scene-gradient-text-sweep 3.06, rve-blinds-transition 2.60, gradient-text-sweep 2.30, rve-cross-dissolve 2.24, rve-image-zoom-reveal 2.21, rve-pulsing-text 2.15, camera-shake 2.14, rve-pixel-transition 2.14, rve-fade-through-black 2.13, rve-image-comparison-slider 2.12, brito-logo-intro 2.10, particle-snow 2.10, rve-geometric-patterns 2.08, rve-morph-transition 2.06, lib-lt-side-rule 2.03, brito-captioned-short 1.88, rve-rotating-carousel 1.78, lib-lt-accent-underline 1.60, rve-letterbox-reveal 1.51, rve-bounce-text 1.25, neon-sign 1.21, scene-shatter-reveal 1.20, rve-ken-burns 1.19, rve-zoom-pulse 1.08.
 
+## Slice designs3: the residual 26 designs, 12 frames over the whole clip
+
+New measurement, stricter than before: `harness/tplfix-compare.mjs all --n 12 --span full` (146 designs, 16:9, 12 frames spread over the WHOLE duration of each design, so entrance, settled and exit are all sampled; the earlier runs sampled only the first 120 frames). Raw data `evidence/designs3/compare-all-full12-after.json` (per design: max %, frame of the max, max before the generic opacity fix). Result: **above 5%: 0; above 2%: 7; above 1%: 16** (was 32 above 1% and one design, `rve-photo-stack`, at 8.63% on the same 12-frame method before the changes below); 0 blocked, 0 capture errors; no design worse than 0.3 points than before.
+
+Causes proven in real Chromium (preview screenshot vs `captureCompositionFrame`):
+
+| Design | Before % | After % | Proven cause and fix |
+|---|---|---|---|
+| scramble-text | 3.07 | 0.26 | The adapter's scoped stylesheet `... > div:first-child span { font-size: Npx !important }` was meant for the headline span. The web renderer wraps the label's text nodes in spans of its own, so the bracketed label was drawn at headline size in the export (visible in the pair images: a 60 px green label, wrapped, over the headline). Selector narrowed to `> div:first-child > div:last-child > span` (the Scramble span is the only direct span of the last div). Preview unchanged. |
+| rve-title-split | 3.28 | 0.82 | A browser paints `text-shadow` under a transparent-fill outline text (the glow shows inside the letters); the renderer paints no shadow for a fully transparent text colour (and a shadow with a 1/255 alpha fill was tried: no change, a canvas shadow is scaled by the fill alpha). The upstream copy got an additive `exportGlowCopy` prop; with it the outlined line also carries a blurred copy of the text in the glow colour. The remaining 0.8% is on the solid line. |
+| rve-photo-stack | 8.63 | 0.26 | Group opacity (see next row), the card's own fill showed through the picture while the card fades in. |
+| brito-promo | 4.74 | 0.61 | Group opacity. |
+| parallax-pan | 3.52 | 0.42 | Group opacity (headline at less than full opacity drawn at full strength). |
+| kinetic-word-stack | 2.77 | 0.33 | Group opacity: the root fades to 92% at the end; the preview text is #eee, the export pure white. |
+| brito-captioned-short, lib-lt-accent-underline, particle-snow, rve-cross-dissolve, rve-fade-through-black, rve-pixel-transition, rve-morph-transition, rve-geometric-patterns, rve-film-burn (and others) | 1.5 to 2.3 | under 1 | Group opacity: **text and children inside an element with `opacity < 1` are drawn at full strength by the renderer**, so every fading title is brighter in the export. |
+
+**Generic group-opacity fix** (`designs/webExportCompat/ExportOpacityGroups.tsx`, mounted once per design layer and scene in `PersonalizationComposition`; renders nothing in the Player, the gallery thumbnails and the preview): in the export only, after each frame it appends the same empty 1x1 `mix-blend-mode: multiply` marker that `ExportGroupMarker` uses to every element whose opacity is below 1, so the renderer composites that element as a group like a browser. It replaces the per-design markers for every design at once. Two designs got WORSE with it and are listed in `OPACITY_GROUPS_OPT_OUT` (measured): `promo-cta` (the entering CTA pill, `overflow: hidden` with a skewed sheen child that reaches outside, was not drawn and the sheen appeared outside the box: 0.18% to 1.04%) and `lower-third` (0.47% to 1.16%); they keep the renderer's own per-descendant opacity (0.18% and 0.47% max).
+
+Still above 1% (max over the 12 frames, frame of the max): camera-shake 3.03 (43), scene-gradient-text-sweep 2.85 (76), rve-image-zoom-reveal 2.24 (56), gradient-text-sweep 2.24 (68), rve-pulsing-text 2.18 (81), rve-image-comparison-slider 2.12 (81), brito-logo-intro 2.10 (31), rve-blinds-transition 1.91 (56), logo-blur-reveal 1.71 (19), thinking-bubble 1.48 (6), scene-shatter-reveal 1.27, rve-ken-burns 1.25, neon-sign 1.21, rve-rotating-carousel 1.16, shatter-reveal 1.09, rve-zoom-pulse 1.09. What was found about them (documented, not fixed):
+
+- **camera-shake**: differences are one-pixel lines and glyph edges everywhere; a best sub-pixel shift of the export reduces the difference by only 7%, so it is not a translation; cause not identified.
+- **scene-gradient-text-sweep, gradient-text-sweep**: glyph-edge anti-aliasing and the 18% tint approximation (see slice designs2).
+- **rve-image-comparison-slider**: at frame 81 the preview shows the business-name label ("Smith & Sons Plumbing and Heati...") over the "before" half while the export shows only the "Before" label; cause not isolated.
+- **rve-pulsing-text, brito-logo-intro, logo-blur-reveal**: blurred halo or blurred text differs in extent (the earlier note "export blurs about 13% less" is consistent); a compensating blur factor was not built because it was not calibrated.
+- **thinking-bubble, rve-blinds-transition, rve-image-zoom-reveal, scene-shatter-reveal, rve-ken-burns, neon-sign, shatter-reveal, rve-zoom-pulse, rve-rotating-carousel**: not investigated further this slice (all between 1.09% and 2.24%).
+
+Samples are 12 frames per design, not every frame.
+
+### Headline caps (28 characters)
+
+`social-reel` (`truncateText(..., 28)`), `gradient-text-sweep` (and `scene-gradient-text-sweep`, same adapter; cap 32) and `rve-floating-bubble-text` (`fitChars(..., 28)`) cut a long headline. Now: social-reel and gradient-text-sweep cap 48 (slot `maxLength` in the editor raised from 28 / 32 to 48, shatter-reveal's slot from 28 to 48 too, which the earlier fix had left at 28 so the field still refused a 30-character headline); the floating bubble shrinks its type (down to 2.2 rem over two lines) to fit up to 48 characters instead of cutting at 28. Verified in real export stills with the 30-character medium headline "Same-day repairs you can trust": social-reel shows "Same-day repairs you can trust" over three lines (accent on "trust"), gradient-text-sweep over two lines, the bubble "Same-day repairs you / can trust", shatter-reveal over three lines; export vs preview at the frames shown: social-reel 0.14 to 0.38%, gradient-text-sweep 1.45 to 2.12% (glyph edges, see above), floating bubble 0.09 to 0.13%, shatter-reveal 0.49%.
+
+Also found and fixed: social-reel's invented "318" comment count (hidden in the preview by `visibility: hidden` on a scoped selector) was DRAWN in the export, because the renderer ignores `visibility`; the rule now also sets `opacity: 0` and a transparent colour. Verified in the export still.
+
 ## Not fixed (remaining, honest list)
 
 - **Nothing is above 5% in the sampled frames.** Sampling is 6 frames per design (and 40 frames for the four flip designs), not every frame, so a frame between the samples could still be higher; this table is evidence for those frames only.

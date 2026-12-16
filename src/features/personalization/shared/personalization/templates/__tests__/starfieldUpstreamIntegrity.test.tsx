@@ -158,7 +158,7 @@ const FROZEN_UPSTREAM: Record<string, { file: string; upstream?: string }> = {
   'rve-stat-counter/StatCounter.tsx': { file: '46efc7606dbd9b09adf87c7d2416c61b81e4a08d22510656dc646c229eb106c8' },
   'rve-subscribe-reminder/SubscribeReminder.tsx': { file: '37df6e8a97277e7ae80dda75fa46f82c9c8cb801accc6742a35371a768bf79bd' },
   'rve-text-highlight/TextHighlight.tsx': { file: '32b75efb0ff255c3f40af8c12b1bd8286ddf399ce1edd7c3c6c4cb98ef2d0978' },
-  'rve-title-split/TitleSplit.tsx': { file: '4f137e833eeb26c4133e1cea666fd81b8a11d4796cd38116824ac11ebb6417a2' },
+  'rve-title-split/TitleSplit.tsx': { file: '9e8cd709356cd5c2b0c82b2da4dff4cf8143ce8f86495e55dbde783257d5b4bb' }, // edited copy: export-only additions, re-pinned on purpose (slice designs3),
   'rve-typewriter-subtitle/TypewriterSubtitle.tsx': { file: '661f95a4551105cca0e8deb449f72cb695418fbc3546a36fe280073bd28c9207' },
   'rve-vignette-pulse/VignettePulse.tsx': { file: '4170c406e3fe254d642119485b7bbe1a4678f592a32207589e2535d93caa7e2c' },
   'rve-zoom-pulse/ZoomPulse.tsx': { file: '51bb502c95f63eebc7e50cd6b9ab10c2724a33321cb9e7ff3b1b7baf4a35a54c' },

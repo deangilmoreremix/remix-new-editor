@@ -12,7 +12,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useBrandFonts } from '../templates/brandFont'
 import {
   AbsoluteFill,
-  AnimatedImage,
   Easing,
   Freeze,
   Img,
@@ -23,6 +22,8 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
+import { ExportOpacityGroups } from '../templates/designs/webExportCompat/ExportOpacityGroups'
+import { ExactAnimatedImage } from './ExactAnimatedImage'
 import { planVideoSegments, sourceSecondsAtFrame, trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
 import { VideoLayersLayer } from './VideoLayersLayer'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
@@ -687,6 +688,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     fontFamily={effectiveLayerFont(layer, settings.brandFonts)}
                     logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
                   />
+                  <ExportOpacityGroups designId={design.id} />
                 </AbsoluteFill>
               </AbsoluteFill>
               </SceneBlend>
@@ -866,6 +868,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
                   />
                 </Sequence>
+                <ExportOpacityGroups designId={design.id} />
               </AbsoluteFill>
             )
           }
@@ -930,7 +933,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       revealProgress={reveal.progress}
                       revealScale={reveal.scale}
                       motion={motion}
-                      AnimatedComponent={AnimatedImage as never}
+                      AnimatedComponent={ExactAnimatedImage as never}
                     />
                   ) : (
                     <Img

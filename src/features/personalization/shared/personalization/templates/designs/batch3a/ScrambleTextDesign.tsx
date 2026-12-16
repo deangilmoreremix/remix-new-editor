@@ -46,8 +46,10 @@ export const ScrambleTextDesign: React.FC<DesignAdapterProps> = (props) => {
   })
   const sel = scopeSelector(scopeId)
   const css =
+    // The font-size rule must hit only the headline span. The web renderer wraps text nodes in its own spans, so a plain `span` selector also
+    // resized the bracketed label in the export (label at headline size, 2% of pixels differing); the headline is the only direct span of the last div.
     `${sel} > div:first-child { background-image: none !important; background-color: transparent !important; }` +
-    (fitted < UPSTREAM_FONT_SIZE ? `\n${sel} > div:first-child span { font-size: ${fitted}px !important; }` : '')
+    (fitted < UPSTREAM_FONT_SIZE ? `\n${sel} > div:first-child > div:last-child > span { font-size: ${fitted}px !important; }` : '')
 
   return (
     <DesignStage designId="scramble-text" props={props}>

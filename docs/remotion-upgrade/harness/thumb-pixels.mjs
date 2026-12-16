@@ -1,4 +1,4 @@
-// Usage: PORT=5322 CHROMIUM_PATH=/opt/pw-browsers/chromium node thumb-pixels.mjs <outDir> [--count 30] [--slot overlay]
+// Usage: PORT=5322 CHROMIUM_PATH=/opt/pw-browsers/chromium node thumb-pixels.mjs <outDir> [--count 30|all] [--slot overlay]
 // Gallery thumbnail PIXEL check (slice designs2), not just DOM: mounts the real DesignGallery (window.__auditGallery), then for an evenly spread
 // sample of designs screenshots the thumbnail box (still frame), hovers the card and screenshots twice more (the hover preview plays).
 // Per design it records: still frame non-blank (luminance std-dev, distinct colours, share of pixels away from the placeholder #06090d),
@@ -10,7 +10,7 @@ import path from 'node:path'
 const argv = process.argv.slice(2)
 const outDir = argv[0]; fs.mkdirSync(outDir, { recursive: true })
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d }
-const COUNT = Number(opt('count', 30)), slot = opt('slot', 'overlay')
+const COUNT_ARG = opt('count', 30), slot = opt('slot', 'overlay')
 const PORT = process.env.PORT ?? 5312
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const page = await browser.newPage({ viewport: { width: 1000, height: 900 } })
@@ -19,6 +19,7 @@ await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
 await page.waitForFunction(() => window.__ready === true)
 const g = await page.evaluate((s) => window.__auditGallery(s), slot)
 const labels = await page.evaluate(() => [...document.querySelectorAll('button[aria-label]')].map((b) => b.getAttribute('aria-label')).filter((l) => !/^none/i.test(l)))
+const COUNT = COUNT_ARG === 'all' ? labels.length : Number(COUNT_ARG) // --count all checks EVERY card
 const step = labels.length / COUNT
 const sample = Array.from({ length: COUNT }, (_, i) => labels[Math.floor(i * step)])
 const stats = (png) => {
