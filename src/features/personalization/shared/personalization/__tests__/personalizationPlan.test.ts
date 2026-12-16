@@ -142,6 +142,23 @@ describe('buildPlan: the user’s own values are protected', () => {
   it('a logo that is already placed becomes an unticked conflict', () => {
     expect(byId(buildPlan(ctx({ placed: { logo: true } })), 'brand.logo')).toMatchObject({ status: 'conflict', selectedByDefault: false })
   })
+  it('every row has a list of alternatives (an unset option must not leave it undefined, which crashed the panel when a service was picked)', () => {
+    for (const selection of [{ products: [], services: [] }, { products: ['Green tea'], services: [] }, { products: [], services: ['Leak repair'] }, { products: ['Green tea', 'Black tea'], services: ['Leak repair'] }]) {
+      for (const item of buildPlan(ctx({ selection }))) expect(Array.isArray(item.alternatives), `${item.id} has alternatives`).toBe(true)
+    }
+    // the case the browser run hit: no explicit alternatives passed for a field row
+    const headline = byId(buildPlan(ctx({ client: {}, selection: { products: [], services: [] } })), 'text.support')
+    if (headline) expect(headline.alternatives).toEqual(expect.any(Array))
+  })
+  it('a logo placed on the video automatically is reported as already there, not as "no logo found"', () => {
+    const noLogoLeft = ctx({ assets: assets.filter((x) => x.category !== 'logo'), placed: { logo: true } })
+    expect(byId(buildPlan(noLogoLeft), 'brand.logo')).toMatchObject({ status: 'info', selectedByDefault: false, reason: expect.stringMatching(/already on your video/) })
+    expect(planReadiness(buildPlan(noLogoLeft)).missing).not.toContain('Logo') // not counted as missing
+    // with no logo found and none placed the plain "nothing found" stays
+    const none = ctx({ assets: assets.filter((x) => x.category !== 'logo'), placed: {} })
+    expect(byId(buildPlan(none), 'brand.logo')).toMatchObject({ status: 'nothing-found', reason: expect.stringMatching(/No logo was found/) })
+    expect(planReadiness(buildPlan(none)).missing).toContain('Logo')
+  })
   it('colours already on the video are a conflict; empty colours are ready', () => {
     expect(byId(buildPlan(ctx({ brandColors: { primary: '#000000' } })), 'brand.colors')!.status).toBe('conflict')
     expect(byId(buildPlan(ctx()), 'brand.colors')).toMatchObject({ status: 'ready', selectedByDefault: true, proposed: '#8b272d · #dfbf87' })

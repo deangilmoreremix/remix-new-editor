@@ -68,6 +68,7 @@ export function StepFindBusiness({
   // The chosen video's roles, so each business in a bulk run gets a plan for this video.
   const bulkRoles = useMemo(() => rolesOfPreview(ctx.previewSettings, ctx.previewVideo), [ctx.previewSettings, ctx.previewVideo])
   const {
+    businessLoadSummary = null,
     clientForm = {},
     updateClientForm,
     clients = [],
@@ -149,7 +150,9 @@ export function StepFindBusiness({
   const discoveredLogos = discoveredAssets.filter(
     (asset) => !asset.rejected && asset.category === 'logo'
   )
-  const logoCount = discoveredLogos.length
+  const placedLogo = businessLoadSummary?.logo ? 1 : 0
+  const placedPhotos = businessLoadSummary?.photos ?? 0
+  const logoCount = discoveredLogos.length + placedLogo
   const cutoutIds = cutoutAssetIds(discoveredAssets)
   const selectedDiscoveredCount = discoveredAssets.filter(
     (asset) => asset.selected && !asset.rejected
@@ -159,10 +162,10 @@ export function StepFindBusiness({
   const signInNeeded = Boolean(discoveryError && /authentication required|please sign in/i.test(discoveryError))
   const showFoundTabs = discoveredCount > 0 || discoveredAssets.some((a) => a.rejected) || discoveryStatus === 'discovering' || (!isAnonymous && Boolean(discoveredProfile))
   // With results on screen the website form folds into one line; Change brings it back (same fields, same handlers).
-  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length
+  const nonLogoCount = discoveredAssets.filter((a) => !a.rejected && a.category !== 'logo').length + placedPhotos
   const ready: ReadyItem[] = [
-    { label: 'Logos', count: logoCount, none: 'No logo found yet', action: { label: 'Add one in Advanced Editing', onClick: () => setViewMode('advanced') } },
-    { label: 'Photos', count: nonLogoCount, none: 'No photos found yet' },
+    { label: 'Logos', count: logoCount, none: 'No logo found yet', placed: placedLogo, action: { label: 'Add one in Advanced Editing', onClick: () => setViewMode('advanced') } },
+    { label: 'Photos', count: nonLogoCount, none: 'No photos found yet', placed: placedPhotos },
     ...(!isAnonymous && discoveredProfile
       ? [
           { label: 'Services & products', count: (discoveredProfile.services ?? []).length + (discoveredProfile.products ?? []).length, none: 'No services published' },

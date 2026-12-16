@@ -236,7 +236,8 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   const chosenProducts = pickByName(profile?.products, ctx.selection.products)
   const chosenServices = pickByName(profile?.services, ctx.selection.services)
 
-  const push = (it: Omit<PlanItem, 'alternatives'> & { alternatives?: PlanAlternative[] }) => items.push({ alternatives: [], ...it })
+  // `alternatives` may arrive as an explicit undefined (fieldItem passes its option straight through), which a spread would let override the empty default.
+  const push = (it: Omit<PlanItem, 'alternatives'> & { alternatives?: PlanAlternative[] }) => items.push({ ...it, alternatives: it.alternatives ?? [] })
 
   /** A client-field item: ready when empty, conflict when the user already has a different value. */
   const fieldItem = (id: string, group: PlanGroup, label: string, field: PlanField, proposed: string | undefined, sourceUrl: string | undefined, reason: string, opts: { layer?: 'headline' | 'offer' | 'cta' | 'tagline'; alternatives?: PlanAlternative[]; compare?: (a: string, b: string) => boolean } = {}) => {
@@ -257,7 +258,10 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   // ── Brand ────────────────────────────────────────────────────────────────
   if (roleIds.has('logo') || roleIds.has('closingScene')) {
     const logos = rankLogos(ctx.assets)
-    if (logos.length === 0) push({ id: 'brand.logo', group: 'brand', label: 'Logo', status: 'nothing-found', selectedByDefault: false, reason: 'No logo was found on the website.', action: { type: 'none' } })
+    // The best logo is placed on the video automatically after a search, which takes it out of the found list: a logo already on the video was still found.
+    if (logos.length === 0) push(ctx.placed.logo
+      ? { id: 'brand.logo', group: 'brand', label: 'Logo', status: 'info', selectedByDefault: false, reason: 'The logo found on the website is already on your video.', action: { type: 'none' } }
+      : { id: 'brand.logo', group: 'brand', label: 'Logo', status: 'nothing-found', selectedByDefault: false, reason: 'No logo was found on the website.', action: { type: 'none' } })
     else {
       const [top, ...rest] = logos
       const conflict = Boolean(ctx.placed.logo)
