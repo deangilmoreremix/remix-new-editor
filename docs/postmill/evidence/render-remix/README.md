@@ -10,7 +10,8 @@ Produced by `tools/postmill-render-harness/run.mjs`, which drives the real
 
 NOT PM-17: this bypasses the original Postmill Bulk Create dialog. MP4s are not committed.
 
-Visual findings (open alignment defects, still to fix):
-1. In product-showcase the headline text sits against the logo's lower edge (slight overlap).
-2. Long headlines (e.g. row 3, "Summit Roofing Co: Free roof inspection this week") run to the product image edge.
-3. Headline repeats the business name prefix (data choice) and shows the offer as a second line; business-introduction layout omits the offer by design.
+Alignment fix (re-render, same 10 rows): landscape product-showcase geometry moved in
+`preview/presets.ts` (logo 0.14 wide at top-left, text column x=0.27 below it, headline scale 0.036).
+Contact sheet re-inspected: logo no longer touched by text, long headlines (Summit Roofing, Harbor Coffee,
+Maple Street) end clear of the product image. Remaining notes: headline repeats the business-name prefix
+(data choice); business-introduction layout omits the offer by design; 9:16 and 1:1 not yet re-inspected here.
