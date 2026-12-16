@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlparse
 from scrapling.parser import Selector
 
 from embedded_data import embedded_nodes
+from main_text import main_paragraphs
 from video_items import collect_video_items
 
 from schemas import (
@@ -870,6 +871,9 @@ def _tracked_facts(page: Selector, url: str, store: Any, profile: BusinessProfil
 
 
 def _about_text(page: Selector) -> str | None:
+    main = main_paragraphs(page, min_len=60, limit=3)  # boilerplate-free paragraphs of the page's main content
+    if main:
+        return " ".join(main)
     paras = [p.get_all_text(strip=True) for p in page.css("main p, article p, .about p, #about p, p")]
     good = [p for p in paras if 60 <= len(p) <= 600 and not re.search(r"cookie|©|all rights reserved|privacy policy", p, re.I)]
     return " ".join(good[:3]) or None
