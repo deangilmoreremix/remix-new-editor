@@ -23,7 +23,7 @@ import { validateContacts, dedupeContacts, restoreDuplicates, mergeFieldReport }
 import { rankProspects, carryFollowUps } from '../lib/outreach/followUp.js';
 import { searchLines, firstPlayableMatch } from '../lib/outreach/transcriptSearch.js';
 import { suggestHeaders, suggestMessages, suggestCtas } from '../lib/outreach/copySuggest.js';
-import { detectCapabilities, summarizeCapabilities } from '../lib/outreach/capabilities.js';
+import { detectCapabilities, summarizeCapabilities, compatWarnings } from '../lib/outreach/capabilities.js';
 import { withRetry } from '../lib/outreach/retry.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
@@ -1542,6 +1542,18 @@ export function OutreachStudio() {
     actions: { follow: (o) => editActions.followFace(o), thumbAt: (t) => editActions.thumbAt(t), arrowAt: (p) => editActions.arrowAt(p) },
   });
 
+  // A short banner when this browser lacks something the studio needs, with what happens instead. Blockers and warnings only (the full list is under Checks).
+  function compatBanner() {
+    const list = compatWarnings(detectCapabilities()).filter((w) => w.severity !== 'info');
+    if (!list.length) return null;
+    const box = el('div', `shrink-0 border-b px-5 py-2 text-xs ${list[0].severity === 'blocker' ? 'border-red-400/30 bg-red-400/10 text-red-100' : 'border-amber-300/30 bg-amber-300/10 text-amber-100'}`);
+    box.setAttribute('data-outreach-compat', list[0].severity);
+    box.setAttribute('role', 'status');
+    list.slice(0, 3).forEach((w) => { const p = el('p', ''); p.append(el('strong', '', `${w.title}. `), document.createTextNode(w.message)); box.appendChild(p); });
+    if (list.length > 3) box.appendChild(el('p', 'text-white/60', `${list.length - 3} more in Checks.`));
+    return box;
+  }
+
   function renderChecks() {
     const items = detectCapabilities();
     const sum = summarizeCapabilities(items);
@@ -1549,6 +1561,7 @@ export function OutreachStudio() {
     box.setAttribute('data-editor-checks', '');
     box.append(renderPreflight(), renderSoundCheck(), renderEyeCheck(), presenter.render());
     box.appendChild(el('div', 'text-sm font-bold', 'What this browser can do'));
+    for (const w of compatWarnings(items)) box.appendChild(el('p', `rounded-lg border px-3 py-2 text-xs ${w.severity === 'blocker' ? 'border-red-400/30 text-red-100' : w.severity === 'warning' ? 'border-amber-300/30 text-amber-100' : 'border-white/10 text-white/60'}`, `${w.title}. ${w.message}`));
     box.appendChild(el('p', 'text-xs text-white/55', `${sum.supported} ready, ${sum.permission} need your OK first, ${sum.unavailable} not available here. Nothing is requested by this check.`));
     const LOOK = { supported: ['Ready', 'bg-emerald-400'], permission: ['Needs permission', 'bg-amber-400'], unavailable: ['Not available', 'bg-red-400'], unknown: ['Unknown', 'bg-white/40'] };
     const groups = new Map();
@@ -1923,7 +1936,8 @@ export function OutreachStudio() {
     const stMsg = busy || notice || errs[0] || '';
     const st = el('p', `shrink-0 empty:hidden border-t border-white/10 bg-panel-bg px-5 py-2 text-sm ${busy ? 'text-primary' : notice && !errs.length ? 'text-emerald-300' : 'text-amber-300'}`, stMsg);
     st.setAttribute('data-outreach-busy', ''); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
-    wrap.append(bar, body, st);
+    const compat = compatBanner();
+    wrap.append(bar, ...(compat ? [compat] : []), body, st);
     return wrap;
   }
 
