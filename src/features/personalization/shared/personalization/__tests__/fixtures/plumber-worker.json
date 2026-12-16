@@ -34,11 +34,19 @@
   "category": "Plumber",
   "city": "Tampa",
   "content_hash": "393dfc96cfd4b244",
+  "credentials": [
+   {
+    "kind": "rating",
+    "source_url": "https://riverside.example/",
+    "text": "4.8 out of 5 from 212 reviews, as published on the page"
+   }
+  ],
   "ctas": [
    {
     "confidence": 0.7,
     "detail": "booking",
     "intent": "booking",
+    "method": "anchor-text",
     "source_url": "https://riverside.example/",
     "text": "Book a visit",
     "url": "https://riverside.example/book"
@@ -47,6 +55,7 @@
     "confidence": 0.7,
     "detail": "contact",
     "intent": "contact",
+    "method": "anchor-text",
     "source_url": "https://riverside.example/",
     "text": "Contact us",
     "url": "https://riverside.example/contact"
@@ -61,6 +70,40 @@
   "events": [],
   "extraction_method": "scrapling_static",
   "faqs": [],
+  "headlines": [
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/",
+    "subtext": null,
+    "text": "Plumbing you can count on"
+   },
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/contact",
+    "subtext": null,
+    "text": "Contact"
+   },
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/services",
+    "subtext": null,
+    "text": "Our services"
+   },
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://riverside.example/about",
+    "subtext": null,
+    "text": "About Riverside"
+   }
+  ],
   "history": [
    {
     "confidence": 0.9,
@@ -77,6 +120,18 @@
     "year": 1998
    }
   ],
+  "industry_hints": [
+   {
+    "confidence": 0.9,
+    "kind": "schema-type",
+    "label": "Plumber",
+    "method": "json-ld",
+    "source_url": "https://riverside.example/",
+    "value": "Plumber"
+   }
+  ],
+  "jobs": [],
+  "listings": [],
   "locations": [
    {
     "address": "12 River Rd, Tampa, FL",
@@ -89,6 +144,7 @@
     "source_url": "https://riverside.example/"
    }
   ],
+  "menu_items": [],
   "multi_location": false,
   "name": "Riverside Plumbing",
   "offers": [
@@ -120,6 +176,36 @@
    "source_url": "https://riverside.example/",
    "value": 4.8
   },
+  "ratings": [
+   {
+    "best_rating": 5.0,
+    "confidence": 0.9,
+    "item_name": "Riverside Plumbing",
+    "item_type": "Plumber",
+    "kind": "aggregate",
+    "method": "json-ld",
+    "published_by": "site",
+    "rating_count": null,
+    "rating_value": 4.8,
+    "review_count": 212,
+    "source_url": "https://riverside.example/",
+    "worst_rating": null
+   },
+   {
+    "best_rating": 5.0,
+    "confidence": 0.85,
+    "item_name": null,
+    "item_type": "AggregateRating",
+    "kind": "aggregate",
+    "method": "json-ld",
+    "published_by": "site",
+    "rating_count": null,
+    "rating_value": 4.8,
+    "review_count": 212,
+    "source_url": "https://riverside.example/",
+    "worst_rating": null
+   }
+  ],
   "selling_points": [
    {
     "confidence": 0.8,
@@ -217,6 +303,7 @@
    }
   ],
   "social_profiles": {},
+  "team_members": [],
   "testimonials": [],
   "videos": [],
   "website": "https://riverside.example/"

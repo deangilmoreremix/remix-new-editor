@@ -29,6 +29,7 @@ import zlib
 import json
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -39,16 +40,19 @@ from security import (
     SSRFError,
     is_blocked_address,
     is_blocked_hostname,
+    detect_challenge,
     is_captcha_or_block,
     validate_redirect,
     validate_url,
     validate_url_pinned,
 )
 from typing import Callable
-from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, ProductCatalogItem
+from schemas import DiscoveredAsset, BusinessProfile, BrandProfile, FaqItem, ProductCatalogItem, PublishedEvent
 from asset_intel import describe_asset, score_asset
 from adaptive_store import flush_store, load_store
 from business_extractor import associate_assets, extract_business_profile, restrict_profile
+from structured_facts import structured_facts
+from site_signals import extract_site_signals, merge_rows
 from robots import RobotsRules, robots_from_response
 from sitemap import parse_sitemap
 import brand_style
@@ -130,6 +134,9 @@ class CrawlResult:
     cache_hit: bool = False
     error: Optional[str] = None
     checkpoint_id: Optional[str] = None
+    bytes_fetched: int = 0
+    pages_blocked: int = 0
+    blocked_reason: Optional[str] = None
 
 
 def _best_in_order(assets: list[DiscoveredAsset], limit: int) -> list[DiscoveredAsset]:
@@ -159,6 +166,9 @@ class ScraplingCrawler:
         self._pages: dict[str, str] = {}
         self._throttle_s = 0.0  # extra delay added after the site answered 429/503
         self._retry_after: float | None = None
+        self._bytes_fetched = 0  # usage metering: response bytes read for this job
+        self._bytes_lock = threading.Lock()
+        self._challenges: dict[str, str] = {}  # url -> why a non-200 response was a real challenge/block page
         # Called after the homepage and after every page, with the result so far (partial results while running).
         self.on_progress: Optional[Callable[[CrawlResult, int], None]] = None
         self._rendered_pages = 0
@@ -435,11 +445,23 @@ class ScraplingCrawler:
             return result
         homepage_html = await self._fetch(website_url)
         if homepage_html is None:
-            result.error = "Homepage could not be fetched"
+            if website_url in self._challenges:
+                result.blocked_reason = self._challenges[website_url]
+                result.pages_blocked = 1
+                result.error = "Site blocks automated access (CAPTCHA / auth wall)"
+            else:
+                result.error = "Homepage could not be fetched"
+            result.bytes_fetched = self._bytes_fetched
+            result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
             return result
 
-        if is_captcha_or_block(homepage_html):
+        homepage_block = detect_challenge(homepage_html, 200)
+        if homepage_block:
+            result.blocked_reason = homepage_block
+            result.pages_blocked = 1
             result.error = "Site blocks automated access (CAPTCHA / auth wall)"
+            result.bytes_fetched = self._bytes_fetched
+            result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
             return result
 
         if website_url not in self._visited:
@@ -515,7 +537,8 @@ class ScraplingCrawler:
                 html = await self._fetch(url)
                 if html is None:
                     return
-                if is_captcha_or_block(html):
+                if detect_challenge(html, 200):
+                    result.pages_blocked += 1
                     return
                 if self._seen_content(html):
                     self._visited.add(url)  # not fetched again, and not counted as another page
@@ -564,6 +587,16 @@ class ScraplingCrawler:
             store = await load_store(website_url)
             profile = await asyncio.to_thread(extract_business_profile, self._pages, website_url, store)
             flush_store(store)
+            structured_faqs: list[dict] = []
+            for _field, _rows in structured_facts(self._pages).items():
+                if _field == "faqs":
+                    structured_faqs = _rows  # FAQs are merged with the extractor's and the signals' below
+                    continue
+                setattr(profile, _field, _rows)
+            try:  # Phase 26 signals: additive, and never allowed to fail the crawl
+                self._merge_site_signals(profile, structured_faqs)
+            except Exception:  # noqa: BLE001
+                pass
             if previous_profile is not None:
                 profile = self._backfill_profile(profile, previous_profile)
             self._merge_shopify_products(profile)
@@ -584,6 +617,7 @@ class ScraplingCrawler:
             result.assets = []
 
         result.duration_ms = int((time.monotonic() - self._start_time) * 1000)
+        result.bytes_fetched = self._bytes_fetched
         self._save_checkpoint(result)
         return result
 
@@ -595,6 +629,29 @@ class ScraplingCrawler:
             self.on_progress(result, pages_known)
         except Exception:
             pass
+
+    def _merge_site_signals(self, profile: BusinessProfile, structured_faqs: list[dict]) -> None:
+        """One FAQ list and one events list: what the extractor found, the schema.org facts and the Phase 26 signals, one row per
+        question or event (the higher-confidence row wins). A FAQ row with no answer is left out (the profile's FAQ needs both)."""
+        signals = extract_site_signals(self._pages)
+        faq_rows = merge_rows(
+            "faqs", [f.model_dump() for f in profile.faqs], structured_faqs, signals.pop("faqs", []),
+        )
+        profile.faqs = [
+            FaqItem(question=r["question"], answer=r["answer"], source_url=r["source_url"], method=r.get("method") or "page-markup",
+                    confidence=r.get("confidence") if r.get("confidence") is not None else 0.5)
+            for r in faq_rows if r.get("question") and r.get("answer")
+        ]
+        event_rows = merge_rows("events", [e.model_dump() for e in profile.events], signals.pop("events", []))
+        events: list[PublishedEvent] = []
+        for r in event_rows:
+            try:
+                events.append(PublishedEvent(**{k: r.get(k) for k in PublishedEvent.model_fields if k in r}))
+            except Exception:  # noqa: BLE001
+                continue
+        profile.events = events
+        for _field, _rows in signals.items():
+            setattr(profile, _field, _rows)
 
     @staticmethod
     def _backfill_profile(new: BusinessProfile, old: BusinessProfile) -> BusinessProfile:
@@ -746,6 +803,10 @@ class ScraplingCrawler:
             self._throttle_s = min(self._throttle_s + 1.0, 5.0)
             time.sleep(wait)
             status, body = self._http_get(url, html_only=True)
+        if status != 200 and status is not None and body:
+            reason = detect_challenge(body, status)
+            if reason:
+                self._challenges[url] = reason
         if status != 200:
             return None
         if self.config.render_js and self._looks_js_shell(body):
@@ -905,6 +966,8 @@ class ScraplingCrawler:
                             body.extend(chunk)
                             if len(body) > limit:
                                 break
+                        with self._bytes_lock:
+                            self._bytes_fetched += min(len(body), limit)
                         return resp.status_code, bytes(body[:limit]).decode(resp.encoding or "utf-8", errors="replace")
         except Exception:
             return None, ""

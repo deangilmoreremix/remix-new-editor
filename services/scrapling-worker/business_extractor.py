@@ -17,6 +17,8 @@ from urllib.parse import urljoin, urlparse
 
 from scrapling.parser import Selector
 
+from embedded_data import embedded_nodes
+
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
     FaqItem, HistoryFact, Offer, PersonFact, PublishedEvent, ProductCatalogItem, RatingSummary, SellingPoint, ServiceCatalogItem, Testimonial,
@@ -88,6 +90,11 @@ def json_ld_nodes(page: Selector) -> list[dict]:
             out.extend(_flatten(json.loads(raw)))
         except (ValueError, TypeError):
             continue
+    # Records a page ships as app data (no JSON-LD for them): added only when JSON-LD has not already described the same item.
+    have = {(t, str(n.get("name") or "").lower()) for n in out for t in _types(n)}
+    for node in embedded_nodes(page):
+        if (node["@type"].lower(), str(node["name"]).lower()) not in have:
+            out.append(node)
     return out
 
 
@@ -266,6 +273,12 @@ def _hours(node: dict, url: str) -> list[BusinessHours]:
     return out
 
 
+_BOOKING_HOSTS = ("calendly.com", "opentable.com", "resy.com", "booksy.com", "acuityscheduling.com", "setmore.com", "vagaro.com",
+                  "fresha.com", "mindbodyonline.com", "simplybook.me", "tock.com", "squareup.com/appointments", "square.site", "bookeo.com",
+                  "tripadvisor.com/booking", "thefork.com", "zocdoc.com", "schedulicity.com")
+_CTA_CLASS = re.compile(r"(?:^|[\s_-])(cta|btn-primary|button-primary|hero-btn|hero-button)(?:$|[\s_-])", re.I)
+
+
 # ── Hours, testimonial authors, video embeds, address blocks ────────────────
 
 _DAY_ABBR = {"mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6,
@@ -391,6 +404,19 @@ def _cta_intent(text: str, href: str) -> str | None:
     for intent, rx in _CTA_INTENTS:
         if rx.search(hay):
             return intent
+    return None
+
+
+def _cta_classify(text: str, href: str, css_class: str) -> tuple[str, str] | None:
+    """(intent, method) for a link, or None when it is not a call to action. Wording wins; then a known booking platform; then an explicit CTA class."""
+    intent = _cta_intent(text, href)
+    if intent:
+        return intent, "anchor-text"
+    host = (urlparse(href).hostname or "").lower().removeprefix("www.")
+    if any(host == h or host.endswith("." + h) or (h in f"{host}{urlparse(href).path}") for h in _BOOKING_HOSTS):
+        return "booking", "booking-platform"
+    if css_class and _CTA_CLASS.search(css_class):
+        return "other", "cta-class"
     return None
 
 
@@ -953,7 +979,8 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
                     det = catalog_detail(node, url)
                     profile.products.append(ProductCatalogItem(
                         name=name, description=_s(node.get("description")), price=_price(node.get("offers")),
-                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.9,
+                        image_url=_image(node.get("image"), url), source_url=url, confidence=0.75 if node.get("_embedded") else 0.9,
+                        method="embedded-data" if node.get("_embedded") else None,
                         amount=det["amount"], currency=det["currency"], availability=det["availability"], category=det["category"] or vertical,
                         variants=det["variants"], item_url=det["item_url"], image_urls=det["image_urls"], features=det["highlights"],
                         purchase_url=det["action_url"] if det["action_url"] and det["action_url"] != det["item_url"] else None))
@@ -1091,11 +1118,13 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
             if urlparse(href).scheme not in ("http", "https") or href in seen_cta:
                 continue
             text = el.get_all_text(strip=True)[:80]
-            intent = _cta_intent(text, href)
-            if intent and text and len(profile.ctas) < 30:
+            found = _cta_classify(text, href, el.attrib.get("class", ""))
+            if found and text and len(profile.ctas) < 30:
+                intent, cta_method = found
                 seen_cta.add(href)
-                profile.ctas.append(CallToAction(url=href, text=text, intent=intent, detail=_cta_detail(intent, text, href), source_url=url,
-                                                 confidence=0.7 if (urlparse(href).hostname or "").lower() == host else 0.5))
+                base_conf = 0.7 if (urlparse(href).hostname or "").lower() == host else 0.5
+                profile.ctas.append(CallToAction(url=href, text=text, intent=intent, detail=_cta_detail(intent, text, href), source_url=url, method=cta_method,
+                                                 confidence=base_conf if cta_method == "anchor-text" else min(base_conf, 0.5)))
 
         if _tracked_facts(page, url, adaptive_store, profile, brand, location_keys, seen_offer, url == next(iter(pages))):
             brand_touched = True

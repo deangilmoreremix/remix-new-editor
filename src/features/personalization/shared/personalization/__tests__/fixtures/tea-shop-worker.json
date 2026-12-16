@@ -31,11 +31,13 @@
   "category": null,
   "city": null,
   "content_hash": "1327de967f33061a",
+  "credentials": [],
   "ctas": [
    {
     "confidence": 0.7,
     "detail": "shopping",
     "intent": "purchase",
+    "method": "anchor-text",
     "source_url": "https://tea.example/",
     "text": "Shop now",
     "url": "https://tea.example/shop"
@@ -45,8 +47,39 @@
   "events": [],
   "extraction_method": "scrapling_static",
   "faqs": [],
+  "headlines": [
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://tea.example/",
+    "subtext": null,
+    "text": "Loose leaf tea, made well"
+   },
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://tea.example/shop",
+    "subtext": null,
+    "text": "Shop"
+   }
+  ],
   "history": [],
+  "industry_hints": [
+   {
+    "confidence": 0.9,
+    "kind": "schema-type",
+    "label": "Store",
+    "method": "json-ld",
+    "source_url": "https://tea.example/",
+    "value": "Store"
+   }
+  ],
+  "jobs": [],
+  "listings": [],
   "locations": [],
+  "menu_items": [],
   "multi_location": false,
   "name": "Riverside Tea",
   "offers": [],
@@ -77,6 +110,7 @@
      "https://tea.example/assets/green-2.jpg"
     ],
     "item_url": null,
+    "method": null,
     "name": "Green tea",
     "price": "USD 12.50",
     "purchase_url": null,
@@ -100,6 +134,7 @@
     "image_url": "https://tea.example/assets/black-1.jpg",
     "image_urls": [],
     "item_url": null,
+    "method": null,
     "name": "Black tea",
     "price": "USD 14.00",
     "purchase_url": null,
@@ -120,6 +155,7 @@
     "image_url": "https://tea.example/assets/sampler.jpg",
     "image_urls": [],
     "item_url": null,
+    "method": null,
     "name": "Tea sampler",
     "price": "USD 32.00",
     "purchase_url": null,
@@ -129,9 +165,11 @@
    }
   ],
   "rating_summary": null,
+  "ratings": [],
   "selling_points": [],
   "services": [],
   "social_profiles": {},
+  "team_members": [],
   "testimonials": [],
   "videos": [],
   "website": "https://tea.example/"

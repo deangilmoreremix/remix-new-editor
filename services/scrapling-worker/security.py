@@ -238,42 +238,133 @@ def validate_redirect(location: str, current_url: str) -> Optional[str]:
     return absolute
 
 
-_SCRIPT_STYLE_RE = re.compile(r"<(script|style|noscript)\b.*?</\1>", re.I | re.S)
-_TAG_RE = re.compile(r"<[^>]+>")
-_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+# ── Challenge / auth-wall detection ──────────────────────────────────────────
+# The old check searched the whole page for words such as "cloudflare", "403" or "blocked", so a normal page that merely MENTIONED them
+# (a CDN logo, "since 1403", a blog about blocked drains) stopped the crawl. A real challenge page is identified by:
+#   1. markers that only a challenge interstitial carries (vendor script paths, challenge form ids, vendor page titles), or
+#   2. a short visible body combined with a block status code or a block/auth phrase, or
+#   3. a CAPTCHA widget on a page that has almost no other content.
+# A full page with a reCAPTCHA contact form, a login link or the word "Cloudflare" in its copy is NOT a challenge.
 
-# A page that says one of these in its title is a block or challenge page.
-_BLOCK_TITLES = (
-    "just a moment", "attention required", "access denied", "403 forbidden", "429 too many requests",
-    "are you a robot", "security check", "captcha", "verify you are human", "checking your browser",
+CHALLENGE_STATUSES = frozenset({401, 403, 429, 503})
+
+# Present only on a vendor interstitial; safe to trust at any page size.
+_STRONG_MARKERS = (
+    "/cdn-cgi/challenge-platform/",
+    "cf-browser-verification",
+    "cf_chl_opt",
+    "cf-chl-bypass",
+    "id=\"challenge-form\"",
+    "id=\"challenge-running\"",
+    "id=\"cf-challenge-running\"",
+    "id=\"cf-please-wait\"",
+    "captcha-delivery.com",  # DataDome
+    "px-captcha",  # PerimeterX / HUMAN
+    "_incapsula_resource",
+    "/_sec/cp_challenge/",
+    "awswaf.com/",  # AWS WAF captcha
 )
-# Phrases that mean a block when the page has almost no real content (a challenge or error page).
+_CHALLENGE_TITLES = (
+    "just a moment",
+    "attention required",
+    "access denied",
+    "are you a robot",
+    "pardon our interruption",
+    "checking your browser",
+    "ddos protection by",
+    "security check",
+    "verify you are human",
+    "human verification",
+)
 _BLOCK_PHRASES = (
-    "captcha", "access denied", "unauthorized", "authentication required", "sign in to continue", "login to view",
-    "rate limit", "too many requests", "bot detection", "verify you are human", "checking your browser",
-    "enable javascript and cookies", "403 forbidden", "error 403", "error 429", "429 too many",
-    "you have been blocked", "request blocked", "access blocked", "cloudflare ray id", "attention required",
+    "unauthorized",
+    "authentication required",
+    "login to view",
+    "enable javascript and cookies",
+    "403 forbidden",
+    "error 403",
+    "error 429",
+    "429 too many",
+    "request blocked",
+    "access blocked",
+    "cloudflare ray id",
+    "attention required",
+    "checking your browser",
+    "access denied",
+    "verify you are human",
+    "verify that you are human",
+    "are you a robot",
+    "enable javascript and cookies to continue",
+    "checking your browser before accessing",
+    "unusual traffic from your computer",
+    "request unsuccessful",
+    "you have been blocked",
+    "has been blocked",
+    "automated access",
+    "bot detection",
+    "too many requests",
+    "rate limit",
+    "captcha",
+    "forbidden",
 )
-# Markup that a challenge page carries. A normal page can include some of these too (a contact form with a
-# CAPTCHA), so they only count on a page with almost no content.
+_AUTH_PHRASES = ("sign in to continue", "log in to continue", "login to continue", "login to view", "log in to view", "authentication required", "unauthorized")
+# Titles that only ever name a block page: they count at any page size (a real page is never titled "Access Denied").
+_ALWAYS_BLOCK_TITLES = ("just a moment", "attention required", "access denied", "403 forbidden", "429 too many requests", "are you a robot", "pardon our interruption", "checking your browser")
+# Markup a challenge page carries; a normal page can include some (a contact form with a CAPTCHA), so they count only on a page with almost no content.
 _BLOCK_MARKERS = ("cf-chl", "challenge-platform", "cf-browser-verification", "g-recaptcha", "h-captcha", "px-captcha")
-# A page with this much visible text is a real page, whatever it mentions in passing.
-_REAL_PAGE_MIN_CHARS = 1500
+_CAPTCHA_WIDGETS = ("g-recaptcha", "h-captcha", "cf-turnstile", "recaptcha/api", "hcaptcha.com", "challenges.cloudflare.com/turnstile")
+
+_SCRIPT_STYLE = re.compile(r"<(script|style|noscript)\b[^>]*>.*?</\1\s*>", re.I | re.S)
+_TAGS = re.compile(r"<[^>]+>")
+_TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+
+# Visible-text sizes (characters). A challenge/error stub is a few sentences at most; a real page is far longer.
+TINY_BODY_CHARS = 400
+SHORT_BODY_CHARS = 1200
 
 
-def is_captcha_or_block(page_text: str) -> bool:
-    """Heuristic: stop on CAPTCHA, auth walls and explicit blocks.
+def visible_text(html: str) -> str:
+    text = _TAGS.sub(" ", _SCRIPT_STYLE.sub(" ", html or ""))
+    return re.sub(r"\s+", " ", text).strip()
 
-    Looks at what a visitor would read, not at every substring of the raw HTML: "cloudflare" in a script URL,
-    "blocked drain" in a plumber's copy or "$429" in a price list must not count as a block. A title that names a
-    block always counts; phrases and challenge markup count only on a page with almost no visible content."""
-    raw = page_text or ""
+
+def detect_challenge(page_html: str, status: Optional[int] = None) -> Optional[str]:
+    """Return why the page is a CAPTCHA / bot challenge / auth wall / block page, or None for a normal page.
+    `status` is the HTTP status when known. Pure and cheap; never raises."""
+    raw = page_html or ""
     low = raw.lower()
-    title = _TITLE_RE.search(low)
-    title_text = title.group(1).strip() if title else ""
-    if any(t in title_text for t in _BLOCK_TITLES):
-        return True
-    visible = re.sub(r"\s+", " ", _TAG_RE.sub(" ", _SCRIPT_STYLE_RE.sub(" ", low))).strip()
-    if len(visible) >= _REAL_PAGE_MIN_CHARS:
-        return False
-    return any(p in visible for p in _BLOCK_PHRASES) or any(m in low for m in _BLOCK_MARKERS)
+    text = visible_text(raw)
+    tl = text.lower()
+    size = len(text)
+    title_match = _TITLE.search(raw)
+    title = re.sub(r"\s+", " ", title_match.group(1)).strip().lower() if title_match else ""
+
+    for marker in _STRONG_MARKERS:
+        if marker in low and size < 3000:
+            return f"challenge-marker:{marker.strip('/\"= ')}"
+    if title and any(title.startswith(t) for t in _ALWAYS_BLOCK_TITLES):
+        return f"challenge-title:{title[:40]}"
+    if title and size < SHORT_BODY_CHARS:
+        for t in _CHALLENGE_TITLES:
+            if title.startswith(t) or (t in title and "cloudflare" in title):
+                return f"challenge-title:{t}"
+    if status == 401:
+        return "http-401"
+    block_status = status in CHALLENGE_STATUSES
+    if block_status and size < TINY_BODY_CHARS:
+        return f"http-{status}-empty-body"
+    if block_status and size < SHORT_BODY_CHARS and any(p in tl for p in _BLOCK_PHRASES + _AUTH_PHRASES):
+        return f"http-{status}-block-page"
+    if size < TINY_BODY_CHARS:
+        if any(w in low for w in _CAPTCHA_WIDGETS) or any(w in low for w in _BLOCK_MARKERS):
+            return "captcha-widget-on-empty-page"
+        if any(p in tl for p in _BLOCK_PHRASES):
+            return "block-phrase-on-empty-page"
+        if any(p in tl for p in _AUTH_PHRASES) and ('type="password"' in low or "type='password'" in low or "sign in" in tl or "log in" in tl):
+            return "auth-wall"
+    return None
+
+
+def is_captcha_or_block(page_text: str, status: Optional[int] = None) -> bool:
+    """True when the page is a real challenge / auth wall / block page (see detect_challenge)."""
+    return detect_challenge(page_text, status) is not None

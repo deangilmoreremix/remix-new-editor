@@ -59,7 +59,7 @@ def page_facts(html: str, page_url: str) -> dict[str, list]:
             name = _clean(node.get("name"), 160)
             if "Question" in kinds and name:
                 ans = node.get("acceptedAnswer")
-                out["faqs"].append({"question": _clean(node.get("name"), 200), "answer": _clean(ans.get("text") if isinstance(ans, dict) else "", 400) or None, "source_url": page_url})
+                out["faqs"].append({"question": _clean(node.get("name"), 200), "answer": _clean(ans.get("text") if isinstance(ans, dict) else "", 400) or None, "source_url": page_url, "method": "json-ld", "confidence": 0.95})
             if "JobPosting" in kinds and (node.get("title") or name):
                 out["jobs"].append({"title": _clean(node.get("title") or name, 160), "posted": _clean(node.get("datePosted"), 40) or None, "source_url": page_url})
             if "MenuItem" in kinds and name:

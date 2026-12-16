@@ -33,6 +33,7 @@ from schemas import (
     DiscoveredAsset,
     BusinessProfile,
     BrandProfile,
+    JobUsage,
 )
 from crawler import ScraplingCrawler, CrawlConfig, CrawlResult
 from security import SSRFError, validate_url
@@ -42,7 +43,7 @@ import durable_checkpoint
 # (`--env WORKER_BUILD_SHA=$(git rev-parse HEAD)`), so a later check can tell which commit is actually running.
 WORKER_VERSION = "2026.12.21"
 # What this worker returns beyond the first version. A client or a deploy check can look for these to know it is current.
-WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds")
+WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds", "site_signals", "challenge_detection")
 
 
 def _stamp() -> dict:
@@ -348,6 +349,7 @@ async def discover_status(job_id: str):
         checkpoint_available=job.get("checkpoint_available", False),
         result=job.get("result"),
         error=job.get("error"),
+        usage=(job.get("result") or {}).get("usage"),
         shared_crawl=shared,
     )
 
@@ -460,6 +462,13 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
             duration_ms=result.duration_ms or elapsed_ms,
             cache_hit=result.cache_hit,
             error=result.error,
+            blocked_reason=result.blocked_reason,
+            usage=JobUsage(
+                pages_crawled=result.pages_crawled,
+                bytes_fetched=result.bytes_fetched,
+                duration_ms=result.duration_ms or elapsed_ms,
+                pages_blocked=result.pages_blocked,
+            ),
         )
 
         if job["status"] != "cancelled":  # keep an accepted cancellation; the partial result is still stored
