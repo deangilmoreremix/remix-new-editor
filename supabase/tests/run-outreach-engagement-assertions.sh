@@ -13,7 +13,7 @@ for m in 20260730_create_distributed_rate_limiter 20261105120000_create_publishe
          20261112000000_create_timeline_projects 20261112010000_publish_hardening_slugs 20261112020000_video_analytics; do
   PGOPTIONS="-c client_min_messages=warning" $Q -f "supabase/migrations/$m.sql" >/dev/null
 done
-M=supabase/migrations/20261216110000_outreach_engagement_thumbnail_clicks.sql
+M=supabase/migrations/20261216130000_outreach_engagement_thumbnail_clicks.sql
 [ "${HARDEN:-}" = 1 ] && $Q -f supabase/tests/05_hardening_preamble.sql >/dev/null
 PGOPTIONS="-c client_min_messages=warning" $Q -f $M >/dev/null
 PGOPTIONS="-c client_min_messages=warning" $Q -f $M >/dev/null   # second run changes nothing

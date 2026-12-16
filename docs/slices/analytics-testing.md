@@ -7,7 +7,7 @@ The checklist and the audit document were not edited; the last section lists the
 
 | Area | Files |
 |---|---|
-| Database (migration FILE, not applied) | `supabase/migrations/20261216110000_outreach_engagement_thumbnail_clicks.sql` (down SQL in its header) |
+| Database (migration FILE, not applied) | `supabase/migrations/20261216130000_outreach_engagement_thumbnail_clicks.sql` (down SQL in its header) |
 | SQL tests (scratch Postgres 16, shim tables) | `supabase/tests/80_outreach_engagement_assertions.sql`, `supabase/tests/run-outreach-engagement-assertions.sh` |
 | Thumbnail click tracking | `src/lib/outreach/thumbnailTrack.js`, `email.js` (picture link carries `tv`), `ShareModal.js`, `OutreachStudio.js`, `src/pages/WatchPage.jsx` |
 | Calendar booking tracking | `src/lib/outreach/bookingTrack.js`, `WatchPage.jsx` |

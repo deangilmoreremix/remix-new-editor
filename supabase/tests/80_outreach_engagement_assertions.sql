@@ -1,4 +1,4 @@
--- Asserting checks for 20261216110000_outreach_engagement_thumbnail_clicks.sql: cross-user isolation, writer rules, report numbers.
+-- Asserting checks for 20261216130000_outreach_engagement_thumbnail_clicks.sql: cross-user isolation, writer rules, report numbers.
 -- Run with supabase/tests/run-outreach-engagement-assertions.sh (any failed expectation raises and exits non-zero).
 \set ON_ERROR_STOP on
 \pset format unaligned

@@ -15,7 +15,7 @@ A visitor of a live Video Page records (or chooses) a short video reply; the pag
 
 ## Files
 
-- `supabase/migrations/20261216110000_page_video_responses.sql` : table `landing_page_video_responses`, RLS, grants.
+- `supabase/migrations/20261216120000_page_video_responses.sql` : table `landing_page_video_responses`, RLS, grants.
 - `supabase/functions/video-response/index.ts` and `logic.ts` : the only way in, plus the owner's sign / delete.
 - `src/lib/landingPages/videoResponse.js` : limits, take check, upload, owner helpers.
 - `src/lib/landingPages/editor/videoResponse.jsx` : the Puck component "Video response request" (category "Visitor replies").
@@ -36,7 +36,7 @@ Scoring: no new engine. A new rule type `video_reply` in the existing rule list;
 
 ## Migration and DOWN
 
-Up: `supabase/migrations/20261216110000_page_video_responses.sql` (additive, idempotent; touches no existing object).
+Up: `supabase/migrations/20261216120000_page_video_responses.sql` (additive, idempotent; touches no existing object).
 
 DOWN (exact):
 

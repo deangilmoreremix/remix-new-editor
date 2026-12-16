@@ -1,4 +1,4 @@
--- Scratch-Postgres proof for 20261216110000_page_video_responses.sql (stub tables, repo RLS style). Run with psql -v ON_ERROR_STOP=1.
+-- Scratch-Postgres proof for 20261216120000_page_video_responses.sql (stub tables, repo RLS style). Run with psql -v ON_ERROR_STOP=1.
 do $$ begin create role anon nologin; exception when duplicate_object then null; end $$; do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
 create schema auth;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
@@ -8,7 +8,7 @@ grant usage on schema public, auth to anon, authenticated;
 grant select on public.landing_pages, public.landing_page_contacts to anon, authenticated;
 insert into public.landing_pages values ('page00001','user_owner',true,'{}'),('page00002','user_other',true,'{}');
 insert into public.landing_page_contacts values ('contact01');
-\i supabase/migrations/20261216110000_page_video_responses.sql
+\i supabase/migrations/20261216120000_page_video_responses.sql
 -- service role (superuser here) inserts, as the edge function does
 insert into public.landing_page_video_responses (page_id, clerk_user_id, contact_id, storage_path, mime, duration_s, size_bytes, consent_at, consent_text, name, email)
 values ('page00001','user_owner','contact01','page00001/a1b2c3d4.webm','video/webm',31.5,1000000,now(),'I agree','Ann','ann@example.com'),
@@ -81,7 +81,7 @@ select contact_id is null as contact_nulled from public.landing_page_video_respo
 delete from public.landing_pages where id='page00001';
 select count(*) as after_page_delete from public.landing_page_video_responses where page_id='page00001';
 \echo == re-run is idempotent
-\i supabase/migrations/20261216110000_page_video_responses.sql
+\i supabase/migrations/20261216120000_page_video_responses.sql
 \echo == DOWN
 drop table if exists public.landing_page_video_responses cascade;
 select to_regclass('public.landing_page_video_responses') as table_after_down;
