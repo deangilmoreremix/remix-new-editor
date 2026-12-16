@@ -51,3 +51,26 @@ Every file below was produced by the production `exportPersonalizedVideo` / `cap
 - **Aspect ratios.** The composition supports exactly four shapes: 16:9, 9:16, 1:1, 4:5 (`PREVIEW_ASPECT_RATIOS`). **21:9 and 4:3 are NOT supported** (no geometry, presets, placement or export path), so they were not verified and were not added: adding a shape touches the shared type union, every layout table and the editor UI. All four supported shapes export and decode (rows above; the template audit covers all four for every design).
 - **Safe-area presets.** Platform guides already existed for TikTok, Instagram Reels, YouTube Shorts, Instagram/Facebook square, 4:5, LinkedIn square and YouTube/website 16:9. Added in `intelligence/safeZones.ts`: Instagram/Facebook Stories, Facebook Reels, Snapchat Spotlight, Pinterest Idea Pins (9:16), LinkedIn 16:9 and X video (16:9). All values are estimates (flagged `estimate: true`, shown as "(estimate)") from commonly published creator guidance, not platform-verified. Unit test: `intelligence/__tests__/safeZonesPresets.test.ts`.
 - **Still not verified:** Firefox and Safari (not available here), a GPU-backed Chrome, hardware H.264, long (>10 s) exports, exports with a real source video, WebM/GIF/WebP as animated outputs (GIF/WebP are not export formats of this product).
+
+## Export settings UI (slice `exportui`, real Chromium, evidence in `evidence/exportui/`)
+
+Export settings panel (`guided/ExportSettingsPanel.tsx`, preferences in `exportPrefs.ts`, stored locally under `smartvideo.exportPrefs.v1`) is shown in Simple Mode step 4 and in the Advanced "Render and download (no AI)" panel. The choices are applied by `resolveExportOptions` to the single render (`exportPersonalizedVideo`), to "export all shapes" and to the extra-formats export. Each row below was produced by clicking the UI in `harness/exportui/adv-render.mjs`, downloading the file the product saved, and decoding it with ffprobe and `ffmpeg -f null`.
+
+| UI choice | File | ffprobe | Size | Decode | AI requests |
+| --- | --- | --- | --- | --- | --- |
+| defaults (source, 30 fps, auto) | `media/advanced-1080p-30fps-default.mp4` | h264 1920x1080, 30 fps, 150 frames, AAC | 1,820,910 B | ok | 0 |
+| 720p, 24 fps, MP4, quality low | `media/advanced-720p-24fps-mp4-low.mp4` | h264 1280x720, 24 fps, 150 frames (6.25 s), AAC | 697,775 B | ok | 0 |
+| 720p, 30 fps, MP4, very-low | `media/advanced-720p-very-low.mp4` | h264 1280x720, 30 fps, 150 frames | 474,073 B | ok | 0 |
+| 720p, 30 fps, MP4, very-high | `media/advanced-720p-very-high.mp4` | h264 1280x720, 30 fps, 150 frames | 2,765,660 B | ok | 0 |
+| 720p, 60 fps, WebM | `media/advanced-720p-60fps.webm` | vp9 1280x720, 60 fps, 150 frames = 2.50 s, Opus | 313,450 B | ok | 0 |
+| Cancel at 10% | no file, no download event, no "Ready" view, render button enabled again | - | - | - | 0 |
+| PNG still (frame 24) | `media/still.full-960.png` (downscaled copy; the 1920x1080 original decoded) | png 1920x1080 | 558,812 B | ok | - |
+| JPEG still | `media/still.full.jpg` | mjpeg 1920x1080 | 123,996 B | ok | - |
+| Thumbnail (scale 0.25) | `media/still.thumb.png` | png 480x270 | 60,264 B | ok | - |
+
+- **Quality preset is a real control.** Same clip, same 720p/30 fps: very-low 474 KB, very-high 2.77 MB (5.8x). Mapped to `videoBitrate` of `renderMediaOnWeb`, also passed to `canRenderMediaOnWeb`.
+- **FPS keeps the frame count.** The pre-existing "Smoothness" setting changes `fps` of the project, not its frame count, so 24 fps gives 150 frames = 6.25 s and 60 fps gives 150 frames = 2.5 s; the panel says so. Real resampling of the length was not added.
+- **Capability detection.** MP4 and WebM buttons are disabled with a plain message when `canRenderMediaOnWeb` says the codec cannot be encoded, naming the format that does work (unit tested with a refusing stub; this Chromium supports both so the disabled state was not seen in a real browser).
+- **Animated GIF.** The player already has a GIF preview (3 s, 10 fps, max 480 px, `lib/playback/gifPreview.js`, gifenc); it is documented in the panel, not made a final export. Not verified here.
+- **Not applied to the library-animation second pass:** scale is ignored (full size) when library animations are on, and `videoBitrate` is not forwarded to that pass. The panel says the animations render at full size.
+- Only Chromium was run; Firefox and Safari were not.

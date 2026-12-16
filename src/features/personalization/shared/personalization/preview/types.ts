@@ -125,6 +125,8 @@ export interface PreviewLayer {
    * own; `recommended` = the placement engine. Absent = the template default.
    */
   placementSource?: 'manual' | 'recommended'
+  /** Optional floor (0..0.85) for the soft dark band behind this text: a readability correction that never changes the text colour. Absent = adaptive scrim only. */
+  scrimStrength?: number
 }
 
 /** A rectangle in normalized frame coordinates; (x, y) is the TOP-LEFT corner. */

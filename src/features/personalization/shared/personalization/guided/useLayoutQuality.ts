@@ -33,6 +33,7 @@ import { fontStackById } from '../preview/presets'
 import { PLATFORM_ZONES } from '../intelligence/safeZones'
 import { effectiveZone, useSafeZoneState } from '../intelligence/safeZoneStore'
 import { useSubjectFinder, type SubjectFinder } from './useSubjectFinder'
+import { useDesignCollisions } from './useDesignCollisions'
 import { AUTO_SUBJECT_ZONE_ID } from '../preview/placement/subjectDetect'
 import { useTracking } from '../intelligence/trackStore'
 import { useOcrStore } from '../intelligence/ocrStore'
@@ -194,9 +195,11 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     const base = PLATFORM_ZONES.find((z) => z.id === safeState.platformId && z.aspect === settings.aspectRatio)
     return base ? effectiveZone(base, safeState) : null
   }, [safeState, settings.aspectRatio])
+  // Collisions inside designs and scenes, measured from the preview's own rendered text; reported with a suggested fix, never auto-moved.
+  const designIssues = useDesignCollisions(settings, brand)
   const qaIssues = useMemo(
-    () => detectLayoutIssues(input, { glyphProbe: canvasGlyphProbe, fontFor: (layer) => fontStackById(effectiveLayerFont(layer, settings.brandFonts)), platformZone }),
-    [input, platformZone, settings.brandFonts],
+    () => [...detectLayoutIssues(input, { glyphProbe: canvasGlyphProbe, fontFor: (layer) => fontStackById(effectiveLayerFont(layer, settings.brandFonts)), platformZone }), ...designIssues],
+    [input, platformZone, settings.brandFonts, designIssues],
   )
   const report = useMemo(() => {
     const base = withAccessibility(evaluateLayoutQuality(input), checkAccessibility(settings, brand))

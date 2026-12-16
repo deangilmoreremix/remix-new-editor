@@ -1,0 +1,6 @@
+default {"api":12,"ai":[],"external":["POST https://www.remotion.pro/api/track/register-usage-point"],"pageErrors":[]}
+720p-24fps-mp4-low {"api":13,"ai":[],"external":["POST https://www.remotion.pro/api/track/register-usage-point"],"pageErrors":[]}
+webm-720p-60fps {"api":13,"ai":[],"external":["POST https://www.remotion.pro/api/track/register-usage-point"],"pageErrors":[]}
+cancel {"api":12,"ai":[],"external":[],"pageErrors":[]}
+720p-very-low {"api":12,"ai":[],"external":["POST https://www.remotion.pro/api/track/register-usage-point"],"pageErrors":[]}
+720p-very-high {"api":12,"ai":[],"external":["POST https://www.remotion.pro/api/track/register-usage-point"],"pageErrors":[]}
