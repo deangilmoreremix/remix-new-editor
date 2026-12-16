@@ -46,7 +46,9 @@
     "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
     "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos",
     "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo",
-    "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video"
+    "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video",
+    "Quality check: after you generate speech, after sync, before render and after render, the modal lists what is wrong with the spoken line, with a Listen and check button that asks before downloading the 80 MB Whisper model and says Uncertain instead of passed when it is not sure",
+    "Batch quality check: each finished video in a batch shows its own check (names, prices, unresolved tokens, audio, timing) and the same result is saved in the results CSV and manifest"
   ],
   "featureExplanations": [
     {

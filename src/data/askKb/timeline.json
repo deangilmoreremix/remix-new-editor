@@ -64,7 +64,8 @@
     "Audio mix panel (personalized video editor): a Narration level in dB per voiceover, a Normalize to -16 LUFS (speech) button, loudness / peak / clipping / silence readouts per track, music ducking (amount, fade down, fade back) and a final-mix safety limiter that keeps narration plus music from clipping in the preview and the exported MP4",
     "Analyze video: scenes with pictures and lengths, optional on-screen text and speech, per-scene narration lines for Smart Speech, remembered per video",
     "Quality check (the tick button in the Overlays lane): reads the real timeline and every audio, picture and video file it uses, and reports raw {{placeholders}} for the previewed contact, missing files, narration that runs past the video or overlaps, silent or clipped narration, estimated word timing (with a Verify timing button that shows the Whisper download size first) and any paid AI service contacted this session. It also opens by itself after a Smart Speech line is added when something needs attention.",
-    "Personalize window, step 3, 'Batch personalized MP4 videos': one real MP4 per recipient from a CSV, saved clients or saved contacts, with a free local voice, pause/resume/cancel/retry, and ZIP plus manifest downloads"
+    "Personalize window, step 3, 'Batch personalized MP4 videos': one real MP4 per recipient from a CSV, saved clients or saved contacts, with a free local voice, pause/resume/cancel/retry, and ZIP plus manifest downloads",
+    "Export tab quality check: after a render finishes the exported file is probed (audio and video streams, duration vs the plan, silence, clipping, level) and you can press Listen and check the video to compare the spoken words with the narration script"
   ],
   "featureExplanations": [
     {
