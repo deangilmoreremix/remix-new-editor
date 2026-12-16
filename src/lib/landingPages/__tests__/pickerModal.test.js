@@ -544,6 +544,19 @@ describe('personalizing for a customer', () => {
     expect(mountPageEditor.mock.calls[1][1].data.root.props.accent).not.toBe('#ff8a1f');
   });
 
+  it('switching to the plain design after a failed save makes a new page, so the customer\'s brand is not kept', async () => {
+    const { createPageFromVideo, updatePage } = open(); await flushAll();
+    pickDesign(); await flushAll();
+    updatePage.mockRejectedValueOnce(new Error('Network down'));
+    save(); await flushAll();
+    expect(document.body.textContent).toContain('Network down');
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Use the plain design').click(); await flushAll();
+    save(); await flushAll();
+    expect(createPageFromVideo).toHaveBeenCalledTimes(2);
+    expect(createPageFromVideo.mock.calls[1][2].brand).not.toEqual(createPageFromVideo.mock.calls[0][2].brand);
+    expect(document.body.textContent).toContain('Saved to Video Pages');
+  });
+
   it('keeps the page when the personal links fail, and says so', async () => {
     const { addContacts } = open(); await flushAll();
     addContacts.mockRejectedValue(new Error('RLS says no'));

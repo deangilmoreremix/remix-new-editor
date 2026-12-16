@@ -556,11 +556,13 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         await primeSupabaseIdentity();
         const create = deps.createPageFromVideo || createPageFromVideo;
         // A retry after a later step failed must reuse the draft already created for this video and design, not insert a second one.
-        const key = `${src.url}|${chosen.id}`;
+        // The brand is part of the key: the page keeps the brand it was created with, so switching to the plain design must make a new page.
+        const brand = withBrand ? brandForConfig(one) : brandDefaults();
+        const key = `${src.url}|${chosen.id}|${JSON.stringify(brand)}`;
         let row = createdFor?.key === key ? createdFor.row : null;
         if (!row) {
           createdFor = null;
-          row = await create(supabase, src, { template: chosen.id, brand: withBrand ? brandForConfig(one) : brandDefaults(), deps: { upload }, onStep: (l) => { saveBtn.textContent = `${l}…`; } });
+          row = await create(supabase, src, { template: chosen.id, brand, deps: { upload }, onStep: (l) => { saveBtn.textContent = `${l}…`; } });
           createdFor = { key, row };
         }
         // Placed studio items still have temporary provider links: store them and swap the links before the page is saved.
