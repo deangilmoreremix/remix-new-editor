@@ -7766,6 +7766,20 @@ export const STUDIO_ASSETS = [
  },
  {
   "id": "21-agents-and-automation::smartsales-shot-3",
+  "title": "SmartSales AI: Advanced AI call",
+  "type": "image",
+  "category": "21-agents-and-automation",
+  "src": "/guides/smartsales/advanced-ai-call.webp",
+  "thumbnail": "/guides/smartsales/advanced-ai-call.webp",
+  "lesson": "21-agents-and-automation::17-smartsales",
+  "description": "Opens the hosted SmartSales app: website discovery, offer analysis, generated scenarios, customer personas with hidden budgets, a streamed conversation and an AI coach. It starts…",
+  "tags": [
+   "21-agents-and-automation",
+   "screenshot"
+  ]
+ },
+ {
+  "id": "21-agents-and-automation::smartsales-shot-4",
   "title": "SmartSales AI: Academy",
   "type": "image",
   "category": "21-agents-and-automation",
@@ -7779,7 +7793,7 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "21-agents-and-automation::smartsales-shot-4",
+  "id": "21-agents-and-automation::smartsales-shot-5",
   "title": "SmartSales AI: Practice library",
   "type": "image",
   "category": "21-agents-and-automation",
@@ -7793,7 +7807,7 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "21-agents-and-automation::smartsales-shot-5",
+  "id": "21-agents-and-automation::smartsales-shot-6",
   "title": "SmartSales AI: Progress",
   "type": "image",
   "category": "21-agents-and-automation",
@@ -7801,20 +7815,6 @@ export const STUDIO_ASSETS = [
   "thumbnail": "/guides/smartsales/progress.webp",
   "lesson": "21-agents-and-automation::17-smartsales",
   "description": "Your finished calls with scores, a trend over time, your personal best and the skill to work on next. Download a PDF or CSV report or the transcript.",
-  "tags": [
-   "21-agents-and-automation",
-   "screenshot"
-  ]
- },
- {
-  "id": "21-agents-and-automation::smartsales-shot-6",
-  "title": "SmartSales AI: This device",
-  "type": "image",
-  "category": "21-agents-and-automation",
-  "src": "/guides/smartsales/this-device.webp",
-  "thumbnail": "/guides/smartsales/this-device.webp",
-  "lesson": "21-agents-and-automation::17-smartsales",
-  "description": "Shows what SmartSales AI has saved in this browser: calls, recordings and downloaded models. You can export it all or delete it.",
   "tags": [
    "21-agents-and-automation",
    "screenshot"

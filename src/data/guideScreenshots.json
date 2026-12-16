@@ -761,13 +761,14 @@
   },
   "smartsales": {
     "features": {
+      "academy": "/guides/smartsales/academy.webp",
+      "advanced-ai-call": "/guides/smartsales/advanced-ai-call.webp",
       "free-practice": "/guides/smartsales/free-practice.webp",
       "local-ai": "/guides/smartsales/local-ai.webp",
-      "academy": "/guides/smartsales/academy.webp",
       "practice-library": "/guides/smartsales/practice-library.webp",
+      "preferences": "/guides/smartsales/preferences.webp",
       "progress": "/guides/smartsales/progress.webp",
-      "this-device": "/guides/smartsales/this-device.webp",
-      "preferences": "/guides/smartsales/preferences.webp"
+      "this-device": "/guides/smartsales/this-device.webp"
     },
     "overview": "/guides/smartsales/overview.webp"
   }

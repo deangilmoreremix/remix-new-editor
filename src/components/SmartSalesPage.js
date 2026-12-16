@@ -130,6 +130,9 @@ const STYLE = `
 .ssai-tab[aria-selected="true"]{background:#141414;color:#fafafa;font-weight:600;}
 .ssai-panel{flex:1;min-height:0;display:none;flex-direction:column}
 .ssai-panel[data-active="true"]{display:flex}
+/* Each panel scrolls on its own (the root no longer grows with its content), and the plain views get the page padding the React ones bring. */
+.ssai-panel{overflow-y:auto}
+#ssai-panel-academy,#ssai-panel-library{padding:16px 20px}
 .ssai-bar{display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid #27272a;background:#050505;font-size:12.5px;color:#8a8a94;flex:none;flex-wrap:wrap}
 .ssai-bar [data-smartsales-status]{flex:1;min-width:0}
 .ssai-act{padding:4px 11px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
@@ -177,7 +180,8 @@ const STYLE = `
 .ssai-key button:hover{background:rgba(217,255,0,.12)}
 
 .ssai-side{flex:none;display:flex;flex-direction:column;background:#050505;border-bottom:1px solid #27272a}
-.ssai-brand{display:flex;align-items:center;gap:12px;padding:12px 16px 4px}
+/* On a phone the studio's floating Menu and bell buttons sit over the top-left, so start below them. */
+.ssai-brand{display:flex;align-items:center;gap:12px;padding:56px 16px 4px}
 .ssai-brand b{display:block;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:18px;letter-spacing:-.02em}
 .ssai-brand small{display:none;color:#8a8a94;font-size:14px}
 .ssai-side .ssai-tabs{border-bottom:0;padding:6px 12px 8px}
@@ -322,6 +326,11 @@ export function SmartSalesPage() {
 
   const root = el('div', 'ssai ss-theme');
   root.style.position = 'relative';
+  // Fill the page. The hosted app's frame is absolutely positioned, so without this the root shrinks to its tab bar and status line.
+  root.style.flexGrow = '1';
+  root.style.flexShrink = '1';
+  root.style.flexBasis = '0';
+  root.style.minHeight = '0';
   const stopHelp = watchSmartSalesHelp(root);
 
   let activeTab = 'free';
@@ -591,7 +600,13 @@ export function SmartSalesPage() {
       frame.setAttribute('allow', 'clipboard-write; fullscreen; microphone; autoplay');
       // The pod may be waking from zero: keep the preview on top until the workspace's first page has loaded.
       frame.addEventListener('load', () => {
-        if (iframe === frame) preview.remove();
+        if (iframe === frame) {
+          preview.remove();
+          // The workspace is up: stop saying it is opening.
+          spin.hidden = true;
+          retry.hidden = true;
+          status.textContent = 'Your SmartSales AI workspace';
+        }
         startKeySync();
       }, { once: true });
       frame.src = url;
