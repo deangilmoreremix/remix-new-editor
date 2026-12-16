@@ -286,6 +286,33 @@ function pictureFinish(body, o) {
   );
 }
 
+// The last before/after listen (object URLs), kept so the panel can be redrawn without losing it.
+let rnPreview = null;
+/** Background noise removal with the RNNoise model (off by default): strength, a before/after listen and the size note. */
+function rnnoiseControls(f, o) {
+  const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/[0.08] p-3');
+  box.setAttribute('data-finish-rnnoise-box', '');
+  box.append(
+    el('div', 'text-xs font-bold text-white/85', 'Remove background noise (model)'),
+    slider('Strength', f.rnnoise, { min: 0, max: 1, step: 0.05, show: (v) => (v === 0 ? 'Off' : `${Math.round(v * 100)}%`), attr: 'data-finish-rnnoise' }, (v, soft) => o.update((e) => { e.finish.rnnoise = v; }, { soft })),
+    note('Takes out a fan, street, keyboard or room noise as well as hiss, using a small model that runs in your browser (RNNoise). It is off until you raise Strength. The first time it downloads about 149 KB, which your browser keeps; your sound never leaves this device. A voice can sound a little thinner at full strength, so listen first. If your browser cannot run it, Apply skips it and says so.'),
+  );
+  const row = el('div', 'flex flex-wrap items-center gap-2');
+  const listen = btn('Listen: before and after', { attr: 'data-finish-rnnoise-preview' });
+  listen.addEventListener('click', async () => {
+    if (!o.actions?.denoisePreview) return;
+    const r = await o.actions.denoisePreview(f.rnnoise > 0 ? f.rnnoise : 0.8);
+    if (r) { rnPreview = r; o.update(() => {}); }
+  });
+  row.appendChild(listen);
+  box.appendChild(row);
+  if (rnPreview) {
+    const player = (label, url, attr) => { const w = el('label', 'flex items-center gap-2 text-xs text-white/65'); const a = el('audio'); a.controls = true; a.src = url; a.setAttribute(attr, ''); a.className = 'h-8 flex-1'; w.append(el('span', 'w-14', label), a); return w; };
+    box.append(player('Before', rnPreview.before, 'data-rnnoise-before'), player('After', rnPreview.after, 'data-rnnoise-after'), note(`The first ${Math.round(rnPreview.seconds)} seconds of your sound. Apply cleans the whole video.`));
+  }
+  return box;
+}
+
 /** Sound finishing: fades, a mute for chosen sections, and light clean-up, run by FFmpeg in the browser when you apply. */
 function soundFinish(body, o) {
   const f = o.edit.finish;
@@ -293,6 +320,7 @@ function soundFinish(body, o) {
   body.append(
     heading('Finishing touches (FFmpeg, when you apply)'),
     check('Reduce steady background noise (mild: a hum or fan, not a voice)', f.noise, (on) => o.update((e) => { e.finish.noise = on; }), 'data-finish-noise'),
+    rnnoiseControls(f, o),
     check('Clearer voice (thins rumble and mud, lifts the presence)', f.voice, (on) => o.update((e) => { e.finish.voice = on; }), 'data-finish-voice'),
     check('Even out loud and quiet words', f.compress, (on) => o.update((e) => { e.finish.compress = on; }), 'data-finish-compress'),
     slider('Bass', f.bass, { min: -1, max: 1, show: (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1)), attr: 'data-finish-bass' }, set('bass')),

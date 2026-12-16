@@ -409,6 +409,8 @@ export class RecorderModal extends BaseModal {
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
+        ${sw('rnnoise', 'Remove background noise (model)', 'Uses a small noise-removal model that runs on this device, so it can also take out a keyboard, a fan or a street, not just steady hiss. The first time it downloads about 149 KB, which your browser keeps. Voices and music can be a little thinner. If your browser cannot run it, the take is recorded as usual.')}
+        ${a.rnnoise ? `<label class="rec-switch" style="flex-direction:column;align-items:stretch;gap:2px;"><span>Noise removal strength: ${Math.round((a.rnnoiseAmount ?? 0.8) * 100)}%</span><input type="range" min="0" max="100" step="5" value="${Math.round((a.rnnoiseAmount ?? 0.8) * 100)}" data-audio-amount="rnnoiseAmount" aria-label="Noise removal strength"></label>` : ''}
         ${sw('voiceLeveler', 'Even out my voice', 'Turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting, as you record. If your browser cannot do this, the take is recorded as usual.')}
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -990,7 +992,19 @@ export class RecorderModal extends BaseModal {
       if (this.showSettings) { this.showEffects = false; this.showPrompterPanel = false; }
       this.rerender();
     });
-    onAll('[data-audio-setting]', 'change', (el) => this.setAudio({ [el.dataset.audioSetting]: el.checked }));
+    onAll('[data-audio-setting]', 'change', async (el) => {
+      const key = el.dataset.audioSetting;
+      if (key === 'rnnoise' && el.checked) {
+        // Ask before the one-time download (the size is stated), and keep the answer so a take never starts with a surprise download.
+        const rn = await import('../../lib/outreach/rnnoise.js');
+        if (!rn.agreedToDownload() && !(await rn.isCached())) {
+          if (!globalThis.confirm?.(`${rn.sizeNote()} Download it and turn this on?`)) { el.checked = false; return; }
+          rn.rememberAgreement();
+        }
+      }
+      this.setAudio({ [key]: el.checked });
+    });
+    onAll('[data-audio-amount]', 'change', (el) => this.setAudio({ [el.dataset.audioAmount]: Math.min(1, Math.max(0, Number(el.value) / 100)) }));
     onAll('[data-assist]', 'change', (el) => this.setAssist(el.dataset.assist, el.checked));
     onAll('[data-gesture-map]', 'change', (el) => this.setGestureMap(el.dataset.gestureMap, el.value));
     on('[data-action="mic-test"]', 'click', () => this.testMic());
@@ -1402,6 +1416,22 @@ export class RecorderModal extends BaseModal {
       // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
       this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
+      this.rnnoiseStops?.forEach((f) => f()); this.rnnoiseStops = [];
+      if (this.audio.rnnoise && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        // Noise removal first, so the leveler below works on cleaned sound (it would otherwise lift the noise with the voice).
+        try {
+          const { rnnoiseSources } = await import('../../lib/recorder/rnnoiseStream.js');
+          const { agreedToDownload, isCached } = await import('../../lib/outreach/rnnoise.js');
+          const agreed = agreedToDownload() || await isCached();
+          const cleaned = await rnnoiseSources(sources, { amount: this.audio.rnnoiseAmount ?? 0.8, agreed });
+          if (this.destroyed) { cleaned.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = cleaned.sources; this.rnnoiseStops = cleaned.stops;
+          this.liveStreams = sources.map(s => s.stream);
+          if (cleaned.failed) this.notice = `Background noise removal is not available (${cleaned.reason || 'this browser cannot run it'}), so this take uses your normal sound.`;
+        } catch {
+          this.notice = 'Background noise removal is not available right now, so this take uses your normal sound.';
+        }
+      }
       if (this.audio.voiceLeveler && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
         try {
           const { levelSources } = await import('../../lib/recorder/levelStream.js');
@@ -1618,6 +1648,8 @@ export class RecorderModal extends BaseModal {
     this.liveCam = null;
     this.levelerStops?.forEach((f) => f());
     this.levelerStops = [];
+    this.rnnoiseStops?.forEach((f) => f());
+    this.rnnoiseStops = [];
     this.annotator?.stop();
     this.annotator = null;
     [...(this.liveStreams || []), ...(this.extraStreams || []), this.webcamStream].forEach((s) => {

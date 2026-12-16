@@ -9,6 +9,7 @@
 
 export const FINISH = Object.freeze({
   noise: false,       // reduce steady background noise (hiss, fans, hum)
+  rnnoise: 0,         // 0..1: remove background noise with the RNNoise model (0 = off). Runs before the filters below, in mediaTools.finishVideo
   voice: false,       // voice clarity: thin out low rumble and mud, lift the presence of speech
   compress: false,    // even out loud and quiet words
   fadeIn: 0,          // seconds of sound fading up at the start
@@ -54,7 +55,7 @@ export function normalizeFinish(f) {
   const freeze = fz && Number.isFinite(Number(fz.at)) && fz.at !== null && fz.at !== '' && Number(fz.at) >= 0
     ? { at: r2(clamp(fz.at, 0, 36000, 0)), hold: r2(clamp(fz.hold, FREEZE_RANGE[0], FREEZE_RANGE[1], 1)) } : null;
   return {
-    noise: !!x.noise, voice: !!x.voice, compress: !!x.compress,
+    noise: !!x.noise, rnnoise: r2(clamp(x.rnnoise, 0, 1, 0)), voice: !!x.voice, compress: !!x.compress,
     fadeIn: r2(clamp(x.fadeIn, 0, MAX_FADE, 0)), fadeOut: r2(clamp(x.fadeOut, 0, MAX_FADE, 0)),
     mute,
     sharpen: r2(clamp(x.sharpen, 0, 1, 0)), smooth: !!x.smooth, autoLight: !!x.autoLight,
@@ -148,7 +149,7 @@ export function stepTime(t, dir, { fps = DEFAULT_FPS, duration = 0 } = {}) {
 }
 export const frameReadout = (t, fps = DEFAULT_FPS) => `frame ${Math.round((Number(t) || 0) * cleanFps(fps))} \u00b7 ${(Number(t) || 0).toFixed(2)} s`;
 
-export const audioWanted = (f) => { const n = normalizeFinish(f); return n.noise || n.voice || n.compress || n.fadeIn > 0 || n.fadeOut > 0 || n.mute.length > 0 || n.speed !== 1 || n.bass !== 0 || n.treble !== 0 || arrangeWanted(n); };
+export const audioWanted = (f) => { const n = normalizeFinish(f); return n.noise || n.rnnoise > 0 || n.voice || n.compress || n.fadeIn > 0 || n.fadeOut > 0 || n.mute.length > 0 || n.speed !== 1 || n.bass !== 0 || n.treble !== 0 || arrangeWanted(n); };
 export const pictureWanted = (f) => { const n = normalizeFinish(f); return n.sharpen > 0 || n.smooth || n.autoLight || n.shadows !== 0 || n.highlights !== 0 || n.steady || n.speed !== 1 || arrangeWanted(n); };
 export const finishWanted = (f) => audioWanted(f) || pictureWanted(f);
 

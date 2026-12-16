@@ -504,6 +504,7 @@ export function OutreachStudio() {
   // Drafts from before editing kept the original: their video is the original.
   if (draft.video?.url && !draft.sourceVideo?.url) draft.sourceVideo = { ...draft.video };
   const source = () => draft.sourceVideo || draft.video;
+  let finishNote = ''; // something the finishing pass skipped (for example noise removal), told to the user after Apply
   const sourceMain = () => { const v = source(); return { src: v.url, duration: v.duration, width: v.width, height: v.height }; };
   // Captions and chapters are kept on the original's timeline; what prospects see follows the applied cuts.
   const outLines = (lines) => (draft.videoSegs && tools ? tools.remapLines(lines || [], draft.videoSegs, 'source') : (lines || []));
@@ -717,7 +718,7 @@ export function OutreachStudio() {
         blob = await exportModel(model, { container: 'mp4', signal: abort.signal, onProgress: (p) => busyText(`Rendering your edits… ${Math.round((p || 0) * 100)}%`) });
         if (media.needsFinish({ louder: edit.audio.louder, quality: edit.quality, finish: edit.finish })) {
           busyText('Finishing with FFmpeg…');
-          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`) });
+          blob = await media.finishVideo(blob, { louder: edit.audio.louder, quality: edit.quality, finish: edit.finish, duration: seconds, hasAudio: source().hasAudio !== false, signal: abort.signal, onProgress: (p) => busyText(`Finishing with FFmpeg… ${Math.round(p * 100)}%`), onNotice: (m) => { finishNote = m; } });
         }
         duration = finishedDuration(edit.finish, seconds) || seconds; // parts, a freeze frame and speed make the finished video shorter or longer
       }
@@ -747,7 +748,8 @@ export function OutreachStudio() {
     draft.voice = { ...draft.voice, fallbackUrl: '', fallbackDuration: 0 };
     abort = null; busy = '';
     persist();
-    notice = blob ? 'Edits applied. Check the voice step: the voice sample comes from the new video.' : 'Back to your original recording.';
+    notice = blob ? `Edits applied. Check the voice step: the voice sample comes from the new video.${finishNote ? ` ${finishNote}` : ''}` : 'Back to your original recording.';
+    finishNote = '';
     render();
   }
 
@@ -840,6 +842,22 @@ export function OutreachStudio() {
         const url = await uploadWithRetry(new File([png], `${(file.name || 'picture').replace(/\.[^.]+$/, '')}.png`, { type: 'image/png' }));
         busy = ''; render();
         return url;
+      } catch (err) { fail(err); return null; }
+    },
+    // Edit > Audio: the first seconds of the sound as it is and cleaned with the noise model, to listen to before applying.
+    denoisePreview: async (amount) => {
+      try {
+        const rn = await import('../lib/outreach/rnnoise.js');
+        if (!rn.canRunLocally()) throw new Error('This browser cannot run the noise remover, so there is nothing to preview.');
+        if (!rn.agreedToDownload() && !(await rn.isCached())) {
+          if (!globalThis.confirm?.(`${rn.sizeNote()} Download it and preview?`)) return null;
+          rn.rememberAgreement();
+        }
+        setBusy('Cleaning a short sample of your sound…');
+        const blob = await (await fetch(source().url)).blob();
+        const { before, after, seconds } = await rn.previewClean(blob, { amount });
+        busy = ''; render();
+        return { before: URL.createObjectURL(before), after: URL.createObjectURL(after), seconds };
       } catch (err) { fail(err); return null; }
     },
     waveform: async () => {
