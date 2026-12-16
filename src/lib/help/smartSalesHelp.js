@@ -87,7 +87,9 @@ function labelsOf(node) {
   const wrap = node.closest('label');
   const span = wrap?.querySelector(':scope > span, :scope > div');
   return [node.getAttribute('aria-label'), node.tagName === 'BUTTON' || node.getAttribute('role') ? own(node) : '',
-    node.getAttribute('placeholder'), own(span), own(node.previousElementSibling)];
+    node.getAttribute('placeholder'), own(span),
+    // a field is named by the label just before it; a button is named only by its own text
+    node.matches('select, input, textarea') ? own(node.previousElementSibling) : ''];
 }
 
 /** Tag every control under `root` that has copy; leaves controls that already carry data-help-text alone. Returns how many were tagged. */
