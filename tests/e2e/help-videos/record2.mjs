@@ -322,6 +322,7 @@ const CHAPTERS = [
       await press(page, page.getByRole('button', { name: 'Cancel', exact: true }), { pause: 250 }); await sleep(500);
       const sel = H(page, 'llm skill template').first(); await point(page, sel, { pause: 300 });
       const labels = await sel.locator('option').allTextContents(); const i = labels.findIndex((l) => /delivery-prep/.test(l));
+      if (i < 0) throw new Error('no delivery-prep template option in the skill picker');
       await sel.selectOption({ index: i }); await page.mouse.move(1500, 700, { steps: 10 });
     });
     await step('edit-skill', async () => {
