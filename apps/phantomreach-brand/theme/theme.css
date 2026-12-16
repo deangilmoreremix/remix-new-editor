@@ -144,3 +144,7 @@ input[type="color"] { background: transparent; }
 [stroke="#8b5cf6"], [stroke="#7c3aed"] { stroke: #d9ff00 !important; }
 [fill="#8b5cf6"], [fill="#7c3aed"] { fill: #d9ff00 !important; }
 [style*="#d8b4fe"] { color: #d9ff00 !important; }
+
+/* 4. Upstream's "Unlimited local use" badge (sidebar, bottom of the Runtime box). It is a leftover of the single-user desktop edition (999,999 credits);
+      here there are no credits or plans, so it only misleads. Hides the badge and its divider, nothing else in the sidebar. */
+.bg-sidebar div.mt-3:has(> span.bg-primary\/15) { display: none !important; }
