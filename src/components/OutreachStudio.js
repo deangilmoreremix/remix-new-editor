@@ -229,7 +229,7 @@ export function OutreachStudio() {
     getResult: () => draft.video?.url || '',
     getExtra: async () => {
       const { normalizeCustomer } = await import('../lib/landingPages/customerProfile.js');
-      const customers = (draft.contacts || []).map((c) => normalizeCustomer({ ...c, ...research.landingTokensFor(c) }, 'contact')).filter(Boolean);
+      const customers = (draft.contacts || []).map((c) => normalizeCustomer({ ...c, title: c.jobTitle || c.title, ...research.landingTokensFor(c) }, 'contact')).filter(Boolean);
       return customers.length ? { customers } : {};
     },
   });
