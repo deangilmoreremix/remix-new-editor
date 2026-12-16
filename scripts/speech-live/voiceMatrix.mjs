@@ -187,8 +187,11 @@ async function main() {
         for (const c of chunk) {
           const m = made.find((x) => x.id === c.id);
           const row = { ...c, ok: false, ran: viaNode ? 'node: kokoro-js on ONNX Runtime (same model and voice files as the app)' : 'browser: the app\'s own generateAudio' };
-          if (!m) row.error = 'not generated (the page stopped)';
-          else if (m.error) { row.error = m.error; row.genSec = m.genSec; } else {
+          // the page stopped, the model host refused (429) or the network dropped: that says nothing about the voice, so the line is not recorded
+          // and the voice is neither passed nor turned off; the next run tries it again
+          const INFRA = /429|too many requests|failed to fetch|failed to load|networkerror|net::|timed out|target (page|closed)|execution context|navigation/i;
+          if (!m || (m.error && INFRA.test(m.error))) { console.log(`SKIP ${c.id}: ${m ? m.error.slice(0, 90) : 'the page stopped'} (not recorded)`); continue; }
+          if (m.error) { row.error = m.error; row.genSec = m.genSec; } else {
             const heard = await listen(path.join(dir, m.file), c.language);
             const sim = +similarity(heard.heard, c.text).toFixed(2);
             Object.assign(row, { genSec: m.genSec, ...heard, similarity: sim });

@@ -37,7 +37,7 @@ describe('pure library functions', () => {
     expect(L.filterVoices(all, { style: 'Calm' }).some((v) => v.execution === 'local')).toBe(false); // free engines have no style control
     const f = L.facets(all);
     expect(f.styles).toContain('Calm');
-    expect(f.languages.map((l) => l.code)).toContain('cy');
+    expect(f.languages.map((l) => l.code)).toContain('pl');
   });
   it('download state filter follows the registry', () => {
     const st = { getItem: (k) => (k === 'remix.smartSpeech.multiModelOk' ? '1' : null), setItem() {} };
