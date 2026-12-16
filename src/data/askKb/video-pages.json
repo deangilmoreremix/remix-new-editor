@@ -28,7 +28,8 @@
     "AI copy rewrite for page sections with accept or reject.",
     "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing.",
     "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
-    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version."
+    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
+    "Version history that follows you: each Save, Publish and autosave is also kept online (the newest 50 per page, visible only to you), and the History panel lists those 'saved online' versions together with the ones kept on 'this device'. Restoring a version loads it into the editor and is only stored when you press Save. Offline, History shows this device's versions only."
   ],
   "featureExplanations": [
     {

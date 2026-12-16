@@ -20,6 +20,7 @@ import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import { pageDrafts, draftIsNewer } from '../lib/landingPages/pageDrafts.js';
 import { createAutosave } from '../lib/landingPages/autosave.js';
+import { saveServerRevision, listServerRevisions, mergeRevisions, sourceLabel } from '../lib/landingPages/serverRevisions.js';
 import { describeAvailability, validateWindow, toLocalInput, fromLocalInput, MAX_EXPIRED_MESSAGE } from '../lib/landingPages/availability.js';
 import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, listContacts,
@@ -378,6 +379,9 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         dirtyTag.textContent = newer ? 'Unsaved changes' : 'Saved';
         if (!newer) pageDrafts.clearDraft(current.id);
         pageDrafts.pushRevision(current.id, { title: savedTitle, config: savedConfig }, patch.published === true ? 'Published' : (quiet ? 'Autosaved' : 'Saved'));
+        // also keep it online so the history follows the person to another device (best effort, never blocks the save)
+        const revLabel = patch.published === true ? 'Published' : (quiet ? 'Autosaved' : 'Saved');
+        ownerClient().then((c) => saveServerRevision(c, current.id, getClerkUserId(), { title: savedTitle, config: savedConfig }, revLabel)).catch(() => {});
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
         drawSched();
@@ -1090,12 +1094,15 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       draw(); // the visual editor is rebuilt from the restored page
     };
     const drawHistory = async () => {
-      const list = await pageDrafts.listRevisions(current.id);
-      historyBox.replaceChildren(el('div', 'font-bold text-secondary', 'Earlier saves of this page (kept in this browser, newest first)'));
+      const localList = await pageDrafts.listRevisions(current.id);
+      let serverList = [];
+      try { serverList = await listServerRevisions(await ownerClient(), current.id); } catch { /* offline or signed out: local versions only */ }
+      const list = mergeRevisions(localList, serverList);
+      historyBox.replaceChildren(el('div', 'font-bold text-secondary', 'Earlier saves of this page (on this device and saved online, newest first)'));
       if (!list.length) { historyBox.appendChild(el('div', 'text-muted', 'Nothing yet. A version is kept each time the page is saved.')); return; }
       list.forEach((r) => {
         const row = el('div', 'flex flex-wrap items-center gap-2');
-        row.append(el('span', 'flex-1 min-w-[10rem]', `${when(r.at)} · ${r.label}${r.title ? ` · ${r.title}` : ''}`));
+        row.append(el('span', 'flex-1 min-w-[10rem]', `${when(r.at)} · ${r.label} · ${sourceLabel(r)}${r.title ? ` · ${r.title}` : ''}`));
         const restore = el('button', BTN, 'Restore');
         restore.type = 'button';
         restore.addEventListener('click', async () => {
