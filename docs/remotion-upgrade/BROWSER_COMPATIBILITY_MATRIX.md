@@ -23,3 +23,7 @@ Only Chromium 158 (headless, Linux, no GPU) was available. Firefox and Safari we
 | One blob URL leaked per render | yes (mediabunny AAC worker, third-party) | not tested | not tested |
 
 Claims in the product's own error text ("Firefox for WebM/VP9", "Safari for MP4/H.264") come from `finalOutput.ts` and were not independently verified here.
+
+## Firefox and WebKit re-check (journey slice)
+
+`ls /opt/pw-browsers` lists only `chromium`, `chromium-1243`, `chromium_headless_shell`, `chromium_headless_shell-1243`, `ffmpeg-1011`, `headless_shell_as_downloaded` and `network-process-on-tmp.sh`. There is no Firefox and no WebKit build, so the compatibility smoke (export a still, export an MP4) was NOT run in either of them and the Firefox/Safari columns above stay "not tested". Nothing about those browsers is claimed. The smoke to run when the browsers exist: `npx playwright install firefox webkit`, then point `harness/journey/expres.mjs` (MP4 at 720p/1080p) and `harness/biz/biz.mjs` (export still) at the browser by changing the `chromium` import to `firefox` / `webkit`.

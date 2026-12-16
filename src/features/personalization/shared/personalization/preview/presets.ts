@@ -83,7 +83,7 @@ const LAYOUT_IDS: PreviewLayoutId[] = [
   'branded-ending',
 ]
 
-const ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5']
+const ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9']
 
 const IMAGE_LAYER_KINDS: PreviewLayerKind[] = ['logo', 'productImage', 'serviceImage']
 
@@ -203,6 +203,10 @@ export function getCompositionDimensions(
       return { width: 1080, height: 1080 }
     case '4:5':
       return { width: 1080, height: 1350 }
+    case '4:3':
+      return { width: 1440, height: 1080 }
+    case '21:9':
+      return { width: 2520, height: 1080 }
     case '16:9':
     default:
       return { width: 1920, height: 1080 }
@@ -496,6 +500,9 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
     '9:16': stacked(image, 0.28, 0.4, 0.65, 0.46),
     '4:5': stacked(image, 0.2, 0.34, 0.64, 0.42),
     '1:1': stacked(image, 0.18, 0.31, 0.66, 0.4),
+    // 4:3 is wide enough for the side-by-side layout; 21:9 is even wider, so the picture sits a little further right.
+    '4:3': landscape(image),
+    '21:9': { ...landscape(image), [image]: { x: 0.76, y: 0.52, scale: 0.3 } },
   })
   // Business Introduction sits as a lower-third (name over headline, bottom-left) so the
   // subject of the footage stays clear. Only the two text layers move; the logo keeps its
@@ -512,6 +519,8 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
       '9:16': lowerThird(0.68, 0.76),
       '4:5': lowerThird(0.68, 0.76),
       '1:1': lowerThird(0.68, 0.76),
+      '4:3': lowerThird(0.68, 0.76),
+      '21:9': lowerThird(0.68, 0.76),
     },
     'product-showcase': build('productImage'),
     'service-promotion': build('serviceImage'),

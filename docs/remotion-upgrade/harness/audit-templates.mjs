@@ -8,8 +8,10 @@ const outDir = argv[0]; fs.mkdirSync(outDir, { recursive: true })
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d }
 const workers = Number(opt('workers', 3)), limit = Number(opt('limit', 0)), only = opt('ids', ''), stride = Number(opt('stride', 1))
 const PORT = process.env.PORT ?? 5305
+// AUDIT_URL serves the harness page from the repo's own vite (e.g. http://127.0.0.1:5313/docs/remotion-upgrade/harness/index.html).
+const AUDIT_URL = process.env.AUDIT_URL ?? `http://localhost:${PORT}/`
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
-const open = async () => { const p = await browser.newPage({ viewport: { width: 1000, height: 1800 } }); await p.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.__ready === true); return p }
+const open = async () => { const p = await browser.newPage({ viewport: { width: 1000, height: 1800 } }); await p.goto(AUDIT_URL, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.__ready === true); return p }
 const first = await open()
 const cat = await first.evaluate(() => window.__auditCatalog())
 let designs = cat.designs

@@ -19,10 +19,10 @@ import { ALL_CAPTION_PRESETS, DEFAULT_CAPTION_STYLE, captionPreset } from '../..
 import { layerBlockers } from '../../../src/features/personalization/shared/personalization/captions/captionBlockers'
 import { plainCaptionBand } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
 import { addLibraryAnimationsToVideo } from '../../../src/features/personalization/shared/personalization/preview/libraryAnimations'
-import { exportPersonalizedVideo } from '../../../src/features/personalization/shared/personalization/webExport'
+import { exportPersonalizedVideo, exportScaleForResolution } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned'; patch?: Record<string, unknown>; videoUrl?: string | null; capCues?: Array<{ id: string; start: number; end: number; text: string; words?: unknown }>; capStyle?: Record<string, unknown>; language?: string; capPreset?: string; capOffset?: number; capPositionY?: number }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
@@ -111,6 +111,18 @@ w.__exportVideo = async (c: Case) => {
   const buf = new Uint8Array(await r.blob.arrayBuffer())
   let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
   return { ok: true, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, w: props.settings.width, h: props.settings.height, fps: props.settings.fps, frames: totalDurationInFrames(props.settings), b64: btoa(bin) }
+}
+// Same export at a chosen resolution (shorter side 720 / 1080 px, never enlarged): what the Output panel's resolution choice does.
+w.__exportVideoAt = async (c: Case, resolution: '720p' | '1080p') => {
+  const props = build(c)
+  const scale = exportScaleForResolution(props.settings, resolution)
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props, scale })
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, scale, compW: props.settings.width, compH: props.settings.height, b64: btoa(bin) }
 }
 // Second pass on its own: re-render a finished MP4 through the timeline runner (what library animations do), with no overlay
 // layers (the animation catalog is fetched from GitHub, which a sandbox may block). Proves the audio carries through that pass.
