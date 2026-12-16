@@ -12,6 +12,7 @@ import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
 import { colorFromImage } from './personalized/brandColor';
 import { applyBranding, BRANDING_MODES, type BrandingMode } from './personalized/branding';
+import { type AssetRole } from './personalized/assetPrefs';
 import { getFavorites, getRecent, noteRecent, toggleFavorite } from './personalized/shortlist';
 import {
   CATEGORIES, SAMPLE_DATA, TEMPLATES, TIPS, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
@@ -22,6 +23,21 @@ type Pic = { src: string; w: number; h: number; img: DrawableImage };
 const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
   { key: 'photo', label: 'Business photo', tip: 'photo' }, { key: 'contactPhotoUrl', label: 'Contact photo', tip: 'contactPhoto' },
+];
+
+type PhotoRole = 'photo' | 'product' | 'service' | 'storefront' | 'team';
+/** Where a found picture can go. Each role has a real destination; the photo roles decide which photo list the layouts read. */
+const FOUND_SLOTS: Array<{ key: string; label: string; role: AssetRole; suggestFor?: PictureSlot['suggestFor'] }> = [
+  { key: 'logoUrl', label: 'Business logo', role: 'logo', suggestFor: ['logo'] },
+  { key: 'senderLogoUrl', label: 'Your logo', role: 'sender-logo', suggestFor: ['logo'] },
+  { key: 'screenshotUrl', label: 'Website screenshot', role: 'screenshot', suggestFor: ['reference', 'other'] },
+  { key: 'presenterUrl', label: 'Presenter photo', role: 'presenter' },
+  { key: 'contactPhotoUrl', label: 'Contact photo', role: 'contact' },
+  { key: 'photo:photo', label: 'Business photo', role: 'photo' },
+  { key: 'photo:product', label: 'Product photo', role: 'product', suggestFor: ['product'] },
+  { key: 'photo:service', label: 'Service photo', role: 'service' },
+  { key: 'photo:storefront', label: 'Storefront photo', role: 'storefront' },
+  { key: 'photo:team', label: 'Team photo', role: 'team' },
 ];
 
 /** Which kind of found picture usually belongs in each slot, so the likely choice is highlighted. */
@@ -60,6 +76,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', landingUrl: '' });
   const [qr, setQr] = useState('');
   const [mode, setMode] = useState<BrandingMode>('prospect');
+  const [photoRole, setPhotoRole] = useState<PhotoRole>('photo');
   const [senderColor, setSenderColor] = useState('');
   const [fontFamily, setFontFamily] = useState('');
   useEffect(() => {
@@ -136,9 +153,9 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       ...base, firstName: form.firstName.trim(), fullName: form.firstName.trim(), businessName: form.businessName.trim(), website: form.website.trim(), domain,
       industry: form.industry.trim(), offer: form.offer.trim(), cta: form.cta.trim(), brandColor: hex, brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
-      photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
+      photoUrls: pics.photo && photoRole !== 'product' && photoRole !== 'service' ? [pics.photo.src] : [], productUrls: pics.photo && photoRole === 'product' ? [pics.photo.src] : [], serviceUrls: pics.photo && photoRole === 'service' ? [pics.photo.src] : [], qrUrl: qr,
     }, mode, { logoUrl: pics.senderLogoUrl?.src ?? '', color: senderColor });
-  }, [form, pics, qr, fontFamily, mode, senderColor]);
+  }, [form, pics, qr, fontFamily, mode, senderColor, photoRole]);
   const blank: ThumbData = useMemo(() => ({ ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' }), []);
   const hasAny = Object.values(form).some(Boolean) || Object.keys(pics).length > 0;
   /** What is applied: only the contact's own values. */
@@ -158,6 +175,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
 
   const upload = async (key: PicKey, file: File) => {
     setError(null);
+    if (key === 'photo') setPhotoRole('photo');
     const mine = beginSlotOp(key);
     try {
       if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) throw new Error('Use a PNG, JPEG or WebP picture.');
@@ -346,7 +364,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         <button type="button" data-testid="apply-branding" onClick={() => { void applyBusinessBranding().catch(() => setBrandNote('The logo could not be read, so the colour was not changed.')); }} className="rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(true)}>Apply business branding</button>
         {brandNote && <p role="status" data-testid="branding-note" className="text-[10px] text-emerald-300">{brandNote}</p>}
       </div>
-      <WebsitePictures website={form.website} slots={PIC_FIELDS.map((f) => ({ key: f.key, label: f.label, filled: !!pics[f.key], suggestFor: SLOT_SUGGEST[f.key] }))} onUse={(url, key) => useFoundPicture(url, key as PicKey)} />
+      <WebsitePictures website={form.website} slots={FOUND_SLOTS.map((f) => ({ key: f.key, label: f.label, role: f.role, filled: !!pics[f.key.split(':')[0] as PicKey], suggestFor: f.suggestFor }))} onUse={(url, key) => { const [pk, role] = key.split(':'); setPhotoRole((role as PhotoRole) || 'photo'); return useFoundPicture(url, pk as PicKey); }} />
       <div className="flex flex-wrap gap-1.5">
         <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${fontFamily ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
           <Upload size={11} />{fontFamily ? 'Brand font ✓' : 'Brand font'}

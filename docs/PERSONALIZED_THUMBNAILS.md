@@ -200,3 +200,7 @@ In the designer, "Annotate a website screenshot" adds highlight boxes and circle
 ## Whose brand: theirs, yours or both
 
 Under Contact details, "Whose brand?" has three choices. **Their brand** (default) uses the contact's logo and colour. **My brand** uses only your logo and colour; if you have not added a logo the layout shows none (the contact's logo is never shown as if it were yours). **Both brands** keeps the contact's logo and colour and adds your logo on a small plate in the bottom-left corner. **Apply business branding** takes the colour from the logo when none is set, then redraws the layout you used last with the chosen brand. Layers you locked are kept, and Undo reverses it.
+
+## Approve, hide and give roles to found pictures
+
+In "Find pictures", pick a picture and choose where it goes: business logo, your logo, website screenshot, presenter, contact photo, or a business, product, service, storefront or team photo. The role is remembered and shown on the picture. Product and service photos are handed to the layouts as products and services, so industry layouts pick the right one. "Not this one: hide it" hides a picture from every later search; "Hidden pictures" brings it back. These choices are saved in this browser only.
