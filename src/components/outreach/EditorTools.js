@@ -20,6 +20,7 @@
 //   sender                   { name, title } from the Page step, for the name strap
 import { PERF_PRESETS, recommendPreset, chosenPreset, choosePreset } from '../../lib/outreach/perfPresets.js';
 import { listPresets, savePreset, deletePreset, applyPreset } from '../../lib/outreach/overlayPresets.js';
+import { MAX_SEGMENTS, FREEZE_RANGE, MIN_PART, finishedDuration, frameReadout } from '../../lib/outreach/finishFilters.js';
 import { ASPECTS, CAPTION_STYLES, TRANSITIONS, QUALITY, STICKERS, newOverlay, newBroll, isPersonal, placeItem, overlapsOf } from '../../lib/outreach/editTools.js';
 
 const el = (tag, cls = '', txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
@@ -139,10 +140,73 @@ function cut(body, o) {
   });
   sil.appendChild(row);
   body.appendChild(sil);
+  splitTools(body, o);
   const tr = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
   tr.appendChild(heading('Transitions'));
   tr.appendChild(choices('Where pieces meet', TRANSITIONS, o.edit.transition, (k) => o.update((e) => { e.transition = k; }), 'data-transition'));
   body.appendChild(tr);
+}
+
+// What the Freeze hold slider shows before a freeze frame exists.
+let holdPref = 1;
+const r1 = (n) => Math.round(n * 100) / 100;
+
+/** Split at the playhead, put the parts in a new order, and hold a frame. All of it runs in the FFmpeg finishing pass when you apply. */
+function splitTools(body, o) {
+  const f = o.edit.finish;
+  const total = Number(o.seconds) || 0;
+  const parts = f.segments.length ? f.segments : (total > 0 ? [[0, r1(total)]] : []);
+  const wrap = el('div', 'flex flex-col gap-2 border-t border-white/10 pt-3');
+  wrap.setAttribute('data-split-tools', '');
+  wrap.appendChild(heading('Split, reorder and freeze frame'));
+  const msg = el('p', 'text-[11px] text-amber-300 empty:hidden'); msg.setAttribute('role', 'status'); msg.setAttribute('data-split-msg', '');
+  const set = (fn) => o.update((e) => { fn(e.finish); const sg = e.finish.segments; if (sg.length === 1 && sg[0][0] <= 0.05 && sg[0][1] >= total - 0.05) e.finish.segments = []; });
+  const at = () => r1(Number(o.now()) || 0);
+
+  const row = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const split = btn('Split at playhead', { primary: true, attr: 'data-split-here' });
+  split.disabled = f.segments.length >= MAX_SEGMENTS || (!f.segments.length && !(total > 0));
+  split.addEventListener('click', () => {
+    const t = at();
+    const i = parts.findIndex(([a, b]) => t - a >= MIN_PART && b - t >= MIN_PART);
+    if (i < 0) { msg.textContent = `Move the playhead at least ${MIN_PART} s inside a part first (play, or step with , and .), then split.`; return; }
+    set((fin) => { const next = parts.map((p) => [...p]); next.splice(i, 1, [parts[i][0], t], [t, parts[i][1]]); fin.segments = next; });
+  });
+  const join = btn('Join all parts', { attr: 'data-split-join' });
+  join.disabled = !f.segments.length;
+  join.addEventListener('click', () => set((fin) => { fin.segments = []; }));
+  row.append(split, join, el('span', 'text-white/50', `at ${at().toFixed(2)} s \u00b7 ${parts.length} part${parts.length === 1 ? '' : 's'} (up to ${MAX_SEGMENTS})`));
+  wrap.append(row, msg);
+
+  const list = el('div', 'flex flex-col gap-1 text-xs'); list.setAttribute('data-split-parts', '');
+  parts.forEach(([a, b], i) => {
+    const r = el('div', 'flex flex-wrap items-center gap-2 text-white/75');
+    r.setAttribute('data-split-part', String(i));
+    const mv = (to) => set((fin) => { const next = parts.map((p) => [...p]); const [x] = next.splice(i, 1); next.splice(to, 0, x); fin.segments = next; });
+    const up = btn('Earlier', { attr: 'data-split-earlier' }); up.disabled = i === 0; up.setAttribute('data-split-earlier', String(i)); up.addEventListener('click', () => mv(i - 1));
+    const dn = btn('Later', {}); dn.disabled = i === parts.length - 1; dn.setAttribute('data-split-later', String(i)); dn.addEventListener('click', () => mv(i + 1));
+    const rm = btn('Delete part', {}); rm.disabled = parts.length < 2; rm.setAttribute('data-split-delete', String(i));
+    rm.addEventListener('click', () => set((fin) => { fin.segments = parts.filter((_, k) => k !== i).map((p) => [...p]); }));
+    r.append(el('span', 'w-44 tabular-nums', `Part ${i + 1}: ${a.toFixed(2)} s to ${b.toFixed(2)} s (${(b - a).toFixed(2)} s)`), up, dn, rm);
+    list.appendChild(r);
+  });
+  wrap.appendChild(list);
+
+  const z = f.freeze;
+  const fr = el('div', 'flex flex-col gap-2 pt-1');
+  fr.append(slider('Freeze for', z ? z.hold : holdPref, { min: FREEZE_RANGE[0], max: FREEZE_RANGE[1], step: 0.5, show: (v) => `${v.toFixed(1)} s`, attr: 'data-freeze-hold' },
+    (v, soft) => { holdPref = v; if (z) o.update((e) => { if (e.finish.freeze) e.finish.freeze.hold = v; }, { soft }); }));
+  const frow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  const go = btn(z ? 'Move freeze to playhead' : 'Freeze frame at playhead', { primary: true, attr: 'data-freeze-here' });
+  go.addEventListener('click', () => o.update((e) => { e.finish.freeze = { at: at(), hold: z ? z.hold : holdPref }; }));
+  const off = btn('Remove freeze', { attr: 'data-freeze-remove' }); off.disabled = !z;
+  off.addEventListener('click', () => o.update((e) => { e.finish.freeze = null; }));
+  frow.append(go, off, el('span', 'text-white/50', z ? `Holding the picture at ${z.at.toFixed(2)} s for ${z.hold.toFixed(1)} s (sound is silent meanwhile)` : 'No freeze frame'));
+  fr.appendChild(frow);
+  wrap.appendChild(fr);
+  const out = finishedDuration(f, total);
+  wrap.appendChild(note(`${frameReadout(at(), o.fps)}. Finished length after parts, freeze and speed: ${out > 0 ? `${out.toFixed(2)} s` : 'worked out when you apply'}. Part times are on the video as it plays in this preview (after your trim and cuts); change the trim or cuts later and check the parts again. Everything is done by FFmpeg when you press Apply edits.`));
+  body.appendChild(wrap);
 }
 
 function look(body, o) {

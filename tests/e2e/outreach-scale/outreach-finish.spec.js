@@ -15,6 +15,33 @@ const level = (file, ss, t) => {
   return m ? (m[1] === '-inf' ? -120 : Number(m[1])) : NaN;
 };
 
+
+// Runs finishVideo (the app's own code) on a 6 s test clip in the real FFmpeg.wasm core and reads the result back with the system ffprobe.
+async function wasmFinish(page, baseURL, tag, finish, { withAudio = true } = {}) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `outreach-${tag}-`));
+  const input = path.join(tmp, 'in.mp4');
+  execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=25:duration=6', ...(withAudio ? ['-f', 'lavfi', '-i', 'sine=f=220:duration=6', '-shortest', '-c:a', 'aac'] : ['-an']), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', input]);
+  const b64 = fs.readFileSync(input).toString('base64');
+  try {
+    await page.goto(`${baseURL}/robots.txt`);
+    const out = await page.evaluate(async ({ data, finish, withAudio }) => {
+      const media = await import('/src/lib/outreach/mediaTools.js');
+      const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      const blob = await media.finishVideo(new Blob([bytes], { type: 'video/mp4' }), { finish, duration: 6, hasAudio: withAudio, louder: false, quality: 'standard' });
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return { b64: btoa(s) };
+    }, { data: b64, finish, withAudio });
+    const file = path.join(tmp, 'out.mp4');
+    fs.writeFileSync(file, Buffer.from(out.b64, 'base64'));
+    const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,duration', '-of', 'json', file]).toString());
+    const get = (t) => { const x = probe.streams.find((y) => y.codec_type === t); return x ? Number(x.duration) : null; };
+    const frameHash = (ss) => { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(ss), '-i', file, '-frames:v', '1', path.join(tmp, `f${ss}.png`)]); return path.join(tmp, `f${ss}.png`); };
+    const psnr = (a, b) => /average:(\S+)/.exec(spawnSync('ffmpeg', ['-i', a, '-i', b, '-lavfi', 'psnr', '-f', 'null', '-'], { encoding: 'utf8' }).stderr)?.[1];
+    return { v: get('video'), a: get('audio'), frameHash, psnr, tmp, input };
+  } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
+}
+
 test('the finishing filters run in the real FFmpeg.wasm core and change the sound and picture', async ({ page, baseURL }) => {
   test.setTimeout(240_000);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'outreach-finish-'));
@@ -79,6 +106,44 @@ test('a playback speed change runs in the real FFmpeg.wasm core, with sound and 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('split and reorder run in the real FFmpeg.wasm core: two parts swapped keep 6 s, sound and picture together', async ({ page, baseURL }) => {
+  test.setTimeout(240_000);
+  const r = await wasmFinish(page, baseURL, 'split', { segments: [[3, 6], [0, 3]] });
+  try {
+    expect(r.v).toBeGreaterThan(5.8); expect(r.v).toBeLessThan(6.3);
+    expect(r.a).not.toBeNull(); expect(Math.abs(r.v - r.a)).toBeLessThan(0.3);
+    // the output's first picture is the input's 3 s moment (not its 0 s moment)
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '3.1', '-i', r.input, '-frames:v', '1', path.join(r.tmp, 'src3.png')]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '0.1', '-i', r.input, '-frames:v', '1', path.join(r.tmp, 'src0.png')]);
+    const first = r.frameHash(0.1);
+    expect(Number(r.psnr(first, path.join(r.tmp, 'src3.png')))).toBeGreaterThan(Number(r.psnr(first, path.join(r.tmp, 'src0.png'))) + 5);
+  } finally { fs.rmSync(r.tmp, { recursive: true, force: true }); }
+});
+
+test('a deleted part shortens the video in the real FFmpeg.wasm core', async ({ page, baseURL }) => {
+  test.setTimeout(240_000);
+  const r = await wasmFinish(page, baseURL, 'delete', { segments: [[0, 2], [4, 6]] });
+  try { expect(r.v).toBeGreaterThan(3.8); expect(r.v).toBeLessThan(4.3); expect(Math.abs(r.v - r.a)).toBeLessThan(0.3); } finally { fs.rmSync(r.tmp, { recursive: true, force: true }); }
+});
+
+test('a 1.5 s freeze frame adds 1.5 s in the real FFmpeg.wasm core, holds the picture, and keeps sound in step', async ({ page, baseURL }) => {
+  test.setTimeout(240_000);
+  const r = await wasmFinish(page, baseURL, 'freeze', { freeze: { at: 2, hold: 1.5 } });
+  try {
+    expect(r.v).toBeGreaterThan(7.3); expect(r.v).toBeLessThan(7.8);   // 6 + 1.5
+    expect(Math.abs(r.v - r.a)).toBeLessThan(0.3);
+    // the picture does not move between 2.2 s and 3.3 s, and does move before the freeze
+    expect(Number(r.psnr(r.frameHash(2.2), r.frameHash(3.3)))).toBeGreaterThan(50); // the same frame (only encoder noise differs)
+    expect(Number(r.psnr(r.frameHash(1), r.frameHash(2.2)))).toBeLessThan(40);
+  } finally { fs.rmSync(r.tmp, { recursive: true, force: true }); }
+});
+
+test('split, freeze and speed together, on a clip with no sound, run in the real FFmpeg.wasm core', async ({ page, baseURL }) => {
+  test.setTimeout(240_000);
+  const r = await wasmFinish(page, baseURL, 'combo', { segments: [[3, 6], [0, 3]], freeze: { at: 4, hold: 2 }, speed: 2 }, { withAudio: false });
+  try { expect(r.a).toBeNull(); expect(r.v).toBeGreaterThan(3.8); expect(r.v).toBeLessThan(4.4); } finally { fs.rmSync(r.tmp, { recursive: true, force: true }); }
+});
+
 test.describe('the finishing controls in the real studio', () => {
   let tmp; let recording; let renderer;
   test.beforeAll(async () => { tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'outreach-finish-ui-')); recording = makeRecording(tmp); renderer = await startSiteRenderer(); });
@@ -111,6 +176,47 @@ test.describe('the finishing controls in the real studio', () => {
       expect((await savedDraft(page)).edit.finish).toMatchObject({ bass: 0.5, treble: -0.5 });
       await page.locator('[data-finish-mute-remove="0"]').click();
       expect((await savedDraft(page)).edit.finish.mute).toEqual([]);
+      expect(errors).toEqual([]); expect(dialogs).toEqual([]);
+    } finally { await context.close(); }
+  });
+
+  test('frame stepping, split, reorder, delete and freeze are saved in the edit', async ({ browser, baseURL }) => {
+    const contacts = [{ id: 'c0', firstName: 'Ann', lastName: 'T', email: 'ann@co.test', company: 'Co', website: 'https://ok-0.test' }];
+    const { context, page, errors, dialogs } = await openStudio(browser, baseURL, { contacts, recording, sitePage: renderer.page });
+    try {
+      await page.getByRole('button', { name: /Record/ }).first().click({ timeout: 60_000 });
+      await page.locator('[data-editor-tool="trim"]').first().click({ timeout: 60_000 });
+      await expect(page.locator('[data-edit-preview]')).toBeAttached({ timeout: 30_000 });
+      await expect(page.locator('[data-edit-frame]')).toContainText('frame 0');
+      await page.locator('[data-edit-next-frame]').click();
+      await page.locator('[data-edit-next-frame]').click();
+      await expect(page.locator('[data-edit-frame]')).toContainText('frame 2');
+      await page.keyboard.press('.');
+      await expect(page.locator('[data-edit-frame]')).toContainText('frame 3');
+      await page.keyboard.press(',');
+      await page.locator('[data-edit-prev-frame]').click();
+      await expect(page.locator('[data-edit-frame]')).toContainText('frame 1');
+      // split at the playhead (frame 1 is too close to the start: refused), then move the playhead further in
+      await page.locator('[data-split-here]').click();
+      await expect(page.locator('[data-split-msg]')).toContainText('inside a part');
+      for (let i = 0; i < 12; i += 1) await page.locator('[data-edit-next-frame]').click();
+      await page.locator('[data-split-here]').click();
+      await expect(page.locator('[data-split-part]')).toHaveCount(2);
+      let f = (await savedDraft(page)).edit.finish;
+      expect(f.segments).toHaveLength(2); expect(f.segments[0][1]).toBe(f.segments[1][0]);
+      const [a, b] = f.segments;
+      await page.locator('[data-split-later="0"]').click();
+      f = (await savedDraft(page)).edit.finish;
+      expect(f.segments).toEqual([b, a]);
+      await page.locator('[data-freeze-here]').click();
+      f = (await savedDraft(page)).edit.finish;
+      expect(f.freeze).toMatchObject({ hold: 1 }); expect(f.freeze.at).toBeGreaterThan(0);
+      await page.locator('[data-freeze-hold]').fill('2.5');
+      expect((await savedDraft(page)).edit.finish.freeze.hold).toBe(2.5);
+      await page.locator('[data-split-delete="1"]').click();
+      expect((await savedDraft(page)).edit.finish.segments).toHaveLength(1);
+      await page.locator('[data-freeze-remove]').click();
+      expect((await savedDraft(page)).edit.finish.freeze).toBe(null);
       expect(errors).toEqual([]); expect(dialogs).toEqual([]);
     } finally { await context.close(); }
   });

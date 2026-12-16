@@ -98,6 +98,7 @@
     "Sound check goes further: it also says how steady your voice is and marks any stretch that is much quieter than the rest, and you can download your original recording or just the sound as a .wav, all made in your browser.",
     "Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together.",
     "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, turning the sound off for chosen seconds, and Bass and Treble sliders (about 8 dB either way). They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
+    "Step, split, reorder and freeze (Edit, Cut): the Previous frame and Next frame buttons under the preview (or the , and . keys) move one frame at a time, at the clip's own frame rate when the browser can tell it, else 30 fps, with a frame number and time shown. Split at playhead cuts the video in two at that moment (up to 12 parts); Earlier and Later change the order and Delete part removes one; Join all parts puts it back. Freeze frame at playhead holds that picture for 0.5 to 5 seconds, with silence meanwhile. FFmpeg builds the new video when you press Apply edits; the finished length, fades, muted seconds and captions follow the new order. The preview itself keeps the original order.",
     "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots, and a Playback speed from half to double (sound and picture stay together; a fade out and the muted seconds count from the finished, faster or slower, video). These are ordinary filters, not AI, and skin smoothing is not offered."
   ],
   "featureExplanations": [
@@ -520,6 +521,11 @@
       "feature": "Finishing touches",
       "explanation": "In Edit, the Audio tab has noise reduction, a clearer voice, even out loud and quiet words, Bass and Treble sliders, fades, and Turn the sound off between two times (seconds on the finished video, after your cuts). The Look tab has sharpen, shadows, highlights, even out exposure, reduce grain, steady and Playback speed (half to double, sound and picture together). Nothing changes until you press Apply, and the first Apply downloads the FFmpeg tool once.",
       "whyToUse": "Tidy a recording's sound and picture, or bleep a slip of the tongue, without leaving the studio or paying for anything."
+    },
+    {
+      "feature": "Frame stepping, split, reorder and freeze frame",
+      "explanation": "In Edit, the Cut tab. Under the preview, Previous frame and Next frame (or the , and . keys) step one frame at a time, at the clip's own frame rate when it can be read, else 30 fps, and show the frame number and time. Split at playhead cuts the video in two there (up to 12 parts). Each part has Earlier, Later and Delete part; Join all parts undoes it. Freeze frame at playhead holds that picture for 0.5 to 5 seconds (silent). FFmpeg builds the new order when you press Apply edits, and the finished length, fades, muted seconds and captions follow it.",
+      "whyToUse": "Move a better take to the front, drop a slip, or hold a frame on an offer or a price, without leaving the studio or paying for anything."
     },
     {
       "feature": "Thumbnail layouts (30 designs)",

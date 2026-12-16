@@ -15,9 +15,9 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 359 |
+| Complete and verified | 363 |
 | PARTIAL — Requires additional implementation | 84 |
-| Missing or not verified | 123 |
+| Missing or not verified | 119 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
 | PRODUCTION VERIFIED | 0 |
@@ -39,7 +39,7 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 10. Part B: audio enhancement | 21 | 2 | 1 | 0 |
 | 11. Part B: presenter speech coaching | 14 | 1 | 1 | 0 |
 | 12. Part B: free transcription and automatic captions | 27 | 3 | 3 | 0 |
-| 13. Part B: video editing and advanced playback | 17 | 5 | 8 | 0 |
+| 13. Part B: video editing and advanced playback | 21 | 5 | 4 | 0 |
 | 14. Part B: recording recovery and local storage | 7 | 1 | 5 | 0 |
 | 15. Part B: local video rendering and export | 14 | 6 | 4 | 0 |
 | 16. Part C: personalized thumbnails | 33 | 2 | 3 | 0 |
@@ -232,7 +232,8 @@ Reuses the studio's existing editor; no second editor was added.
 | Timeline seeking; Video trimming; Remove unwanted sections; Video cropping; Video rotation; Video flipping; Landscape format; Portrait format; Square format; Text overlays; Image overlays; Logo overlays; Presenter overlays; Video transitions; Non-destructive editing; Save editing settings; Extract still images from video (17) | Complete and verified | lib/outreach/{editTools,videoEdit,thumbnail}.js, components/outreach/EditorTools.js | HTML video, Canvas, Remotion renderer | Browser | None | Tests: editTools, videoEdit, EditorTools. The original recording is kept; edits are a recipe. |
 | Advanced video playback controls; Custom aspect ratios; CTA overlays; Background overlays; Undo and redo (5) | PARTIAL — Requires additional implementation | editTools.js | - | - | None | Native video controls; five fixed shapes; each cut can be undone from the cut list but there is no general undo/redo. |
 | Playback speed adjustment; Video speed adjustment (2) | Complete and verified | lib/outreach/finishFilters.js (atempo + setpts), EditorTools.js (Look tab), OutreachStudio.js (finished duration) | FFmpeg.wasm atempo, setpts | Browser | None | Half to double, sound and picture together; the fade out and muted seconds count from the finished video. Unit tests, and a real FFmpeg run: 6 s became 3.08 s at 2x and 12 s at 0.5x with sound and picture the same length. |
-| Frame-by-frame playback; Video splitting; Reorder video sections; Video resizing; Freeze frames; Before-and-after preview (6) | Missing or not verified | - | - | - | None | Not built. React Easy Crop was not added. |
+| Frame-by-frame playback; Video splitting; Reorder video sections; Freeze frames (4) | Complete and verified | lib/outreach/finishFilters.js (arrangement, finishedDuration, stepTime, trim/setpts/tpad/concat graph), mediaTools.js finishArgs, EditorTools.js (Cut tab), OutreachStudio.js (preview stepping, , and . keys) | FFmpeg.wasm trim, setpts, tpad, concat, atrim, apad | Browser | None | Previous/next frame buttons and , . keys at the clip's measured frame rate (30 fps when unknown); Split at playhead, move parts earlier/later, delete a part (up to 12 parts); Freeze frame 0.5 to 5 s. One function (finishedDuration) gives the finished length, so fades, mutes and captions stay right. Unit tests, a real system FFmpeg run (6 s split and swapped stays 6 s; 1.5 s freeze gives 7.5 s; sound and picture within 0.3 s) and real FFmpeg.wasm runs in Chromium. The preview shows the playhead on the original order: reordered parts show after Apply. |
+| Video resizing; Before-and-after preview (2) | Missing or not verified | - | - | - | None | Not built. React Easy Crop was not added. |
 
 ## 14. Part B: recording recovery and local storage
 
