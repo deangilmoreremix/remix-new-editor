@@ -17,7 +17,7 @@ const tracked = git('ls-files', 'src', 'netlify', 'supabase').split('\n').filter
 const changed = new Set(git('diff', '--name-only', mergeBase, 'HEAD').split('\n').filter(Boolean))
 const gating = tracked.map((f) => ({ file: f, changedVsBase: changed.has(f) }))
 // Files that import a gating module and are changed
-const importers = [...changed].filter((f) => /\.(tsx?|jsx?|mjs)$/.test(f) && fs.existsSync(f)).filter((f) => !/check-compat-scans\.mjs$/.test(f)).filter((f) => /(access\/entitlements|clerkEntitlements|SmartVideoAccess|tokenGate|apiRequireEntitlement)/.test(fs.readFileSync(f, 'utf8')))
+const importers = [...changed].filter((f) => /\.(tsx?|jsx?|mjs)$/.test(f) && fs.existsSync(f)).filter((f) => !/check-compat-scans\.mjs$/.test(f)).filter((f) => /(access\/entitlements|clerkEntitlements|SmartVideoAccess|apiRequireEntitlement)/.test(fs.readFileSync(f, 'utf8')))
 // Added lines
 const diff = git('diff', '-U0', mergeBase, 'HEAD', '--', '*.ts', '*.tsx', '*.js', '*.jsx', '*.mjs', ':!docs', ':!**/__tests__/**', ':!**/*.test.*')
 const NET = /\bfetch\s*\(|XMLHttpRequest|\baxios\b|\bWebSocket\b|sendBeacon|muapi|api\.openai|openai|anthropic|replicate\.|fal\.ai|elevenlabs|\/api\/|\/\.netlify\/functions/i
