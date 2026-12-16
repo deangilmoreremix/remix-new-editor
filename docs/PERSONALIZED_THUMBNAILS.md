@@ -210,3 +210,11 @@ In "Find pictures", pick a picture and choose where it goes: business logo, your
 - **Select several layers**: drag a box on empty canvas (anything it touches is selected, turned layers by their turned outline), Shift-click to add, Ctrl or Cmd-click to toggle, Escape to clear. Locked and hidden layers are not selected by the box. This is the same selection as the ticks in Layers.
 - **Groups**: with two or more selected, Group (under the canvas) makes a named group. Clicking any member selects the whole group; dragging moves it, the corner squares scale it with its proportions (text size scales too) and the round knob turns it as one. Duplicate, Lock, Hide, Forward, Backward, To front and To back act on the whole group; Ungroup frees the layers; the name can be changed. Groups are one level: no groups inside groups.
 - **Move around a zoomed canvas**: Ctrl or Cmd with the wheel (or a trackpad pinch) zooms about the pointer, up to 4 times. Hold Space and drag, use the Hand button, or drag with the middle mouse button to move the view; Reset view returns to Fit.
+
+## MP4 preview of an animated thumbnail
+
+Under "Animated GIF and email-ready picture" there is a **Make MP4** button. It draws the same animation frames as the GIF and encodes a real H.264 MP4 in your browser, with no server and no AI credits. It uses the app's existing `mediabunny` dependency, loaded only when you press the button.
+
+- The MP4 plays once; the GIF is the one that loops, and email apps cannot play MP4, so keep using the GIF and JPEG for email.
+- Length and width come from the Seconds and Width boxes. Sides are made even because H.264 needs that.
+- If the browser cannot encode H.264 (it needs WebCodecs on a secure page), the button says "MP4 not supported here". A WebM is never renamed to .mp4.
