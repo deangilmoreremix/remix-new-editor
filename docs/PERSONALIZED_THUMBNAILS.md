@@ -159,3 +159,70 @@ Per-template results (needs, optional assets, static and GIF export sizes, quali
 
 
 **Phone and tablet widths (Chromium emulation, real stylesheet, production build):** the demo page and the designer were opened at 390, 360 and 768 px wide. Content stacks into one column and the designer toolbar wraps; nothing inside the thumbnail pages overflows. At 390 and 360 px the whole app page scrolls sideways by 7 px because two fixed app-shell containers (`#timeline-modal-root`, `#alert-service-root`) are wider than the viewport. That comes from the shell, not these pages (the home page does not show it), and was left alone. Real phones and Safari/Firefox were not tested.
+
+## Bulk tab in the designer (one thumbnail per contact)
+
+The designer has a **Bulk** tab next to Personalize. Pick a layout in Personalize, then paste or upload a `.csv` or `.tsv` list (one contact per row, header row first). Columns are matched by their usual names (name, business, website, logo, screenshot, brand colour, headline, offer, call to action, landing page) and can be changed in **Match columns**.
+
+- **Nothing is made up.** A blank cell stays blank and that spot is left off. A picture link that does not start with `https://` (or is not a data or blob address) is ignored, with a warning on that row. A row with no name and no business is held back ("Needs a name"); a repeated contact is flagged.
+- **Each contact gets only their own pictures.** Only the campaign wording (headline, subtitle, offer, call to action), the presenter and the sender's font carry over from the open design, and only where the row is empty.
+- **Controlled work.** At most two thumbnails are drawn at a time; a picture shared by address is loaded once. Cancel stops the run, Retry redoes the failed rows, and each row has Edit, Download and Make again. The first 50 rows show a preview; all rows are generated.
+- **Output.** PNG, JPEG or WebP at the open design's size (kept under 2 MB each). **Download .zip** holds one file per contact plus `manifest.csv` (row, contact, business, file, status, note, size, landing page link); the manifest escapes cells that would run as spreadsheet formulas.
+- **Wording with fields.** Under **Wording for everyone** write a headline or subtitle once and use **Insert field** (first name, business name, website and so on, from the existing token list). Each contact gets their own; a contact missing a field falls back to the layout's own wording, never a blank or a {{token}}. A headline column in the list wins over it.
+- **Free.** Drawn in the browser with the same renderer as the preview and export. No AI call and no credits.
+- **Not stored.** The list and results are not kept after the page is reloaded, and the zip is built in memory, so for very large lists download in smaller lists.
+
+Code: `designer/BulkPanel.tsx` (screen) and `designer/personalized/bulk.ts` (table reading, column match, per-contact values, manifest; tests in `personalized/__tests__/bulk.test.ts`). Browser-checked in Chromium with 12 rows: all made in about 1 s, 12 different files, each with its own name, logo and colour.
+
+## Favorites and recently used layouts
+
+Every layout card in Personalize has a star. Starred layouts appear under **Your favorites** and the last six used under **Recently used**, above the suggestions (not while searching or filtering). They are kept in this browser only (template ids, nothing about contacts).
+
+## Copy, paste, align, flip and zoom
+
+In the Layers tab each layer has a copy button; "Paste copied layer" (or Ctrl/Cmd+V on the canvas) puts a nudged copy on top, and it also pastes into another design opened in the same tab. The layer's Align buttons snap it to an edge or the middle of the canvas. A picture can be flipped left-right or top-bottom (text and shapes are not mirrored). The Fit / 150% / 200% buttons under the canvas enlarge it inside a scrolling box; dragging still lands where you point. Tick the box on two or more layers to align them to each other, spread three or more out evenly, or delete them together. Grouping so they move as one, drag-selecting on the canvas and pan are not built yet.
+
+## Brand colour from the logo and saved contacts in Bulk
+
+In Personalize > Details, once a business logo is set, "Use the logo's colour" picks the logo's main colour (ignoring white, black and see-through areas) and fills the brand colour. It is read in your browser. If the logo comes from another site that does not allow pixel reading you get a message and can pick the colour by hand. In the Bulk tab, "My Outreach contacts" fills the list from the contacts saved in Video Outreach, including Lead Finder results you added to a campaign.
+
+## Designing a thumbnail from Video Pages, and annotating screenshots
+
+In the Video Pages editor, the picture field of the video slot now has "Design a thumbnail" (or "Edit / redesign thumbnail" when the picture was made here). It opens the same designer in a window, saves the picture to your account with the app's normal upload, and puts its address in the field. If it cannot be saved, the window stays open with a message so nothing is lost.
+
+In the designer, "Annotate a website screenshot" adds highlight boxes and circles, arrows, numbered markers, an underline, a spotlight that dims everything except one region, callout text and the website address. Each is a layer you can move, resize, turn and recolour.
+
+## Compare two saved versions, and resume a bulk batch after a reload
+
+- **Compare**: in Saved designs, tick any two versions and press "Compare ticked versions". They are drawn side by side (older on the left) with a plain-words list of what changed (wording, colours, pictures, moved or resized layers, added or removed layers, background, size, layer order). The list is read from the saved data, not guessed. Each side has "Restore this version": it saves that version again as the newest revision and opens it, so nothing in the history is overwritten. Layers that were renamed-by-reapplying a layout are paired by name so they are not reported as removed and added.
+- **Bulk resume**: the batch you are working on (contact list, column match, wording, per-row edits, finished and failed rows) is kept in this browser. After a reload the Bulk tab offers "Resume"; finished thumbnails stay available and Generate only makes the rest. One batch is kept, up to 120 MB; if it is larger, the oldest finished pictures are dropped and made again on request. Previews on screen are capped at 50; the zip always contains every row.
+
+## Whose brand: theirs, yours or both
+
+Under Contact details, "Whose brand?" has three choices. **Their brand** (default) uses the contact's logo and colour. **My brand** uses only your logo and colour; if you have not added a logo the layout shows none (the contact's logo is never shown as if it were yours). **Both brands** keeps the contact's logo and colour and adds your logo on a small plate in the bottom-left corner. **Apply business branding** takes the colour from the logo when none is set, then redraws the layout you used last with the chosen brand. Layers you locked are kept, and Undo reverses it.
+
+## Approve, hide and give roles to found pictures
+
+In "Find pictures", pick a picture and choose where it goes: business logo, your logo, website screenshot, presenter, contact photo, or a business, product, service, storefront or team photo. The role is remembered and shown on the picture. Product and service photos are handed to the layouts as products and services, so industry layouts pick the right one. "Not this one: hide it" hides a picture from every later search; "Hidden pictures" brings it back. These choices are saved in this browser only.
+
+## Select, group and move around the canvas
+
+- **Select several layers**: drag a box on empty canvas (anything it touches is selected, turned layers by their turned outline), Shift-click to add, Ctrl or Cmd-click to toggle, Escape to clear. Locked and hidden layers are not selected by the box. This is the same selection as the ticks in Layers.
+- **Groups**: with two or more selected, Group (under the canvas) makes a named group. Clicking any member selects the whole group; dragging moves it, the corner squares scale it with its proportions (text size scales too) and the round knob turns it as one. Duplicate, Lock, Hide, Forward, Backward, To front and To back act on the whole group; Ungroup frees the layers; the name can be changed. Groups are one level: no groups inside groups.
+- **Move around a zoomed canvas**: Ctrl or Cmd with the wheel (or a trackpad pinch) zooms about the pointer, up to 4 times. Hold Space and drag, use the Hand button, or drag with the middle mouse button to move the view; Reset view returns to Fit.
+
+## MP4 preview of an animated thumbnail
+
+Under "Animated GIF and email-ready picture" there is a **Make MP4** button. It draws the same animation frames as the GIF and encodes a real H.264 MP4 in your browser, with no server and no AI credits. It uses the app's existing `mediabunny` dependency, loaded only when you press the button.
+
+- The MP4 plays once; the GIF is the one that loops, and email apps cannot play MP4, so keep using the GIF and JPEG for email.
+- Length and width come from the Seconds and Width boxes. Sides are made even because H.264 needs that.
+- If the browser cannot encode H.264 (it needs WebCodecs on a secure page), the button says "MP4 not supported here". A WebM is never renamed to .mp4.
+
+## Movement choices
+
+The Movement box lists only effects that would change your design: pulsing play button, moving presenter, drifting website, greeting fade, headline pop, text drifting sideways and bouncing badge. A design with nothing to move says so. Every effect starts from your full design, so the first frame (and the JPEG for email) is exactly the still. The animation library's motion graphics are for the personalized video, not the thumbnail.
+
+## From a personalized image to a thumbnail
+
+When the Personalization Modal finishes a personalized image that has a web address, a **Design a thumbnail** button sits beside Download and Edit in Image Studio. It opens the same free thumbnail designer with that picture as the background, and shows a link to the saved thumbnail when you finish. If the picture exists only inside your browser the button is not shown. Nothing is sent to an AI model.

@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { Globe, Loader2 } from 'lucide-react';
 import { Hint, chip, inputStyle } from './designerUi';
 import { TIPS } from './personalized/tips';
+import { ROLE_LABELS, getRejected, getRoles, rejectAndForget, restoreAsset, setRole, type AssetRole } from './personalized/assetPrefs';
 import { DiscoveryError, discoverWebsitePictures, type FoundPicture, type PictureKind } from './personalized/websiteDiscovery';
 
 export interface PictureSlot {
@@ -13,6 +14,8 @@ export interface PictureSlot {
   filled: boolean;
   /** The kinds of picture that usually belong here, so the likely choice is highlighted. */
   suggestFor?: PictureKind[];
+  /** The role this slot gives a picture; it is remembered so the picture shows its role next time. */
+  role?: AssetRole;
 }
 
 interface Props {
@@ -103,6 +106,8 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
   const [busySlot, setBusySlot] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [broken, setBroken] = useState<Set<string>>(new Set());
+  const [rejected, setRejected] = useState<string[]>(() => getRejected());
+  const [roles, setRoles] = useState<Record<string, AssetRole>>(() => getRoles());
   const abort = useRef<AbortController | null>(null);
   const { items: library, refresh: refreshLibrary } = useLibraryPictures();
   const uid = useId().replace(/:/g, '');
@@ -128,7 +133,7 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
   };
 
   // A picture that can no longer be seen (its image failed, or the library no longer holds it) is not selected any more.
-  const visible = (list: FoundPicture[]) => list.filter((p) => !broken.has(p.url));
+  const visible = (list: FoundPicture[]) => list.filter((p) => !broken.has(p.url) && !rejected.includes(p.url));
   const choosable = [...visible(found ?? []), ...visible(library)];
   const activeSelected = selected && choosable.some((p) => p.url === selected) ? selected : null;
 
@@ -142,6 +147,8 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
     setBusySlot(slot.key); setError(null); setDone(null);
     try {
       await onUse(selected, slot.key);
+      if (slot.role) setRoles(setRole(selected, slot.role));
+      setRejected(getRejected());
       setDone(`Added as ${slot.label.toLowerCase()}.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That picture could not be used. Upload it instead.');
@@ -154,6 +161,7 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
     <button key={p.url} type="button" aria-pressed={activeSelected === p.url} aria-label={`Picture ${p.name || nameFromUrl(p.url)}`} onClick={() => { setSelected(p.url); setDone(null); }}
       className="relative overflow-hidden rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9ff00]"
       style={{ background: 'rgba(0,0,0,0.35)', border: `2px solid ${activeSelected === p.url ? '#d9ff00' : 'rgba(255,255,255,0.08)'}`, aspectRatio: '4 / 3' }}>
+      {roles[p.url] && <span className="absolute left-0.5 top-0.5 rounded bg-black/70 px-1 text-[9px] text-[#d9ff00]" data-testid="asset-role">{ROLE_LABELS[roles[p.url]]}</span>}
       <img src={p.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { setBroken((b) => new Set(b).add(p.url)); setSelected((cur) => (cur === p.url ? null : cur)); }} className="h-full w-full object-contain" />
     </button>
   );
@@ -168,6 +176,7 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
     );
   };
 
+  const hiddenList = (() => { const seen = new Set<string>(); return [...(found ?? []), ...library].filter((p) => rejected.includes(p.url) && !broken.has(p.url) && !seen.has(p.url) && seen.add(p.url)) as Array<FoundPicture & { name?: string }>; })();
   const hasAnything = (found && visible(found).length > 0) || visible(library).length > 0;
 
   return (
@@ -203,7 +212,21 @@ export default function WebsitePictures({ website, slots, onUse }: Props) {
             ))}
           </div>
           <p className="text-[10px] text-white/40">Only use pictures you have the right to use.</p>
+          <button type="button" data-testid="asset-reject" onClick={() => { rejectAndForget(activeSelected); setRejected(getRejected()); setRoles(getRoles()); setSelected(null); setDone(null); }} className="rounded-lg px-2 py-1 text-[10px] text-red-200 hover:bg-white/10">Not this one: hide it</button>
         </div>
+      )}
+      {hiddenList.length > 0 && (
+        <details className="text-[10px] text-white/60" data-testid="asset-rejected">
+          <summary className="cursor-pointer">Hidden pictures ({hiddenList.length})</summary>
+          <div className="mt-1 grid grid-cols-3 gap-1.5">
+            {hiddenList.map((p) => (
+              <div key={p.url} className="space-y-0.5">
+                <img src={p.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-full rounded-md object-contain opacity-60" style={{ background: 'rgba(0,0,0,0.35)' }} />
+                <button type="button" data-testid="asset-restore" aria-label={`Show ${p.name || nameFromUrl(p.url)} again`} onClick={() => { setRejected(restoreAsset(p.url)); }} className="w-full rounded-md py-0.5 hover:bg-white/10">Show again</button>
+              </div>
+            ))}
+          </div>
+        </details>
       )}
       {done && <p role="status" className="text-[10px] text-emerald-300" data-testid="website-picture-done">{done}</p>}
     </section>
