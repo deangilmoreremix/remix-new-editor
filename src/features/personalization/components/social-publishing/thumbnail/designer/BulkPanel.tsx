@@ -4,12 +4,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Download, Loader2, RefreshCw, Upload, X } from 'lucide-react';
 import { createZip, safeFileName } from '../../../../../../lib/outreach/zipStore.js';
 import { chip, Hint, inputStyle } from './designerUi';
+import { loadDraft } from '../../../../../../lib/outreach/draft.js';
 import { loadImage, naturalSize } from './designerAssets';
 import { exportProject, type ExportFormat } from './exportImage';
 import type { ImageLayer } from './model';
 import type { RenderAssets } from './render';
 import {
-  BULK_FIELDS, CSV_TEMPLATE, FIELD_CHOICES, MAX_BULK_ROWS, compileThumbnail, contactData, contactsFromTable, findDuplicates, guessMapping, manifestCsv,
+  BULK_FIELDS, CSV_TEMPLATE, FIELD_CHOICES, MAX_BULK_ROWS, compileThumbnail, contactData, contactsFromTable, savedContactsTable, findDuplicates, guessMapping, manifestCsv,
   parseTable, retryable, runBatch, type BatchResult, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
 } from './personalized';
 import type { Measure } from './model';
@@ -42,6 +43,8 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const savedTable = useMemo(() => savedContactsTable((loadDraft().contacts ?? []) as never[]), [text]);
+  const savedCount = savedTable ? savedTable.split('\n').length - 1 : 0;
   const [wording, setWording] = useState<{ headline: string; subtitle: string }>({ headline: '', subtitle: '' });
   const headRef = useRef<HTMLInputElement | null>(null);
   const subRef = useRef<HTMLInputElement | null>(null);
@@ -182,6 +185,7 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
       <textarea aria-label="Contact list" value={text} onChange={(e) => load(e.target.value)} placeholder={'name,business,website,logo\nPriya Nair,Nair Dental,https://nairdental.com,https://…/logo.png'} rows={4} className="w-full rounded-lg p-2 font-mono text-[11px]" style={inputStyle} />
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(false)}><Upload size={12} />Upload .csv or .tsv<input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} /></label>
+        <button type="button" data-testid="bulk-load-saved" disabled={savedCount === 0} title={savedCount === 0 ? 'No contacts saved in Video Outreach yet. Add some there, or from Lead Finder, and they will show up here.' : 'Fills the list from the contacts saved in Video Outreach (including Lead Finder results you added)'} onClick={() => load(savedTable)} className="rounded-lg px-3 py-1.5 text-[11px] font-medium disabled:opacity-40" style={chip(false)}>My Outreach contacts{savedCount ? ` (${savedCount})` : ''}</button>
         <button type="button" onClick={() => save(new Blob([CSV_TEMPLATE], { type: 'text/csv' }), 'thumbnail-contacts-template.csv')} className="rounded-lg px-3 py-1.5 text-[11px]" style={chip(false)}>Download a template</button>
         <span className="text-[10px] text-white/40">Up to {MAX_BULK_ROWS} rows. Picture links must start with https://</span>
       </div>

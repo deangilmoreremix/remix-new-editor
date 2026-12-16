@@ -55,3 +55,46 @@ export function flipLayer(p: DesignProject, id: string, axis: 'x' | 'y'): Design
     }),
   }
 }
+
+const movable = (p: DesignProject, ids: readonly string[]) => p.layers.filter((l) => ids.includes(l.id) && !l.locked)
+
+/** Aligns several layers to each other (to the outer edge or middle of the box that holds them all). Locked layers stay put. */
+export function alignMany(p: DesignProject, ids: readonly string[], to: AlignTo): DesignProject {
+  const set = movable(p, ids)
+  if (set.length < 2) return p
+  const left = Math.min(...set.map((l) => l.x)), top = Math.min(...set.map((l) => l.y))
+  const right = Math.max(...set.map((l) => l.x + l.w)), bottom = Math.max(...set.map((l) => l.y + l.h))
+  const pos = (l: Layer): { x?: number; y?: number } => {
+    switch (to) {
+      case 'left': return { x: left }
+      case 'center': return { x: Math.round((left + right - l.w) / 2) }
+      case 'right': return { x: right - l.w }
+      case 'top': return { y: top }
+      case 'middle': return { y: Math.round((top + bottom - l.h) / 2) }
+      default: return { y: bottom - l.h }
+    }
+  }
+  const chosen = new Set(set.map((l) => l.id))
+  return { ...p, layers: p.layers.map((l) => (chosen.has(l.id) ? { ...l, ...pos(l) } : l)) }
+}
+
+/** Spreads three or more layers so the gaps between them are equal; the two outermost stay where they are. */
+export function distributeMany(p: DesignProject, ids: readonly string[], axis: 'x' | 'y'): DesignProject {
+  const set = movable(p, ids)
+  if (set.length < 3) return p
+  const start = axis === 'x' ? 'x' : 'y', size = axis === 'x' ? 'w' : 'h'
+  const sorted = [...set].sort((a, b) => a[start] - b[start])
+  const first = sorted[0], last = sorted[sorted.length - 1]
+  const span = last[start] + last[size] - first[start]
+  const gap = (span - sorted.reduce((n, l) => n + l[size], 0)) / (sorted.length - 1)
+  let cursor = first[start] + first[size] + gap
+  const next = new Map<string, number>()
+  for (const l of sorted.slice(1, -1)) { next.set(l.id, Math.round(cursor)); cursor += l[size] + gap }
+  return { ...p, layers: p.layers.map((l) => (next.has(l.id) ? { ...l, [start]: next.get(l.id)! } : l)) }
+}
+
+/** Removes every unlocked layer in the list. */
+export function removeMany(p: DesignProject, ids: readonly string[]): DesignProject {
+  const gone = new Set(movable(p, ids).map((l) => l.id))
+  return gone.size ? { ...p, layers: p.layers.filter((l) => !gone.has(l.id)) } : p
+}

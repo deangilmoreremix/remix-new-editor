@@ -180,4 +180,8 @@ Every layout card in Personalize has a star. Starred layouts appear under **Your
 
 ## Copy, paste, align, flip and zoom
 
-In the Layers tab each layer has a copy button; "Paste copied layer" (or Ctrl/Cmd+V on the canvas) puts a nudged copy on top, and it also pastes into another design opened in the same tab. The layer's Align buttons snap it to an edge or the middle of the canvas. A picture can be flipped left-right or top-bottom (text and shapes are not mirrored). The Fit / 150% / 200% buttons under the canvas enlarge it inside a scrolling box; dragging still lands where you point. Group, multi-select, distribute and pan are not built yet.
+In the Layers tab each layer has a copy button; "Paste copied layer" (or Ctrl/Cmd+V on the canvas) puts a nudged copy on top, and it also pastes into another design opened in the same tab. The layer's Align buttons snap it to an edge or the middle of the canvas. A picture can be flipped left-right or top-bottom (text and shapes are not mirrored). The Fit / 150% / 200% buttons under the canvas enlarge it inside a scrolling box; dragging still lands where you point. Tick the box on two or more layers to align them to each other, spread three or more out evenly, or delete them together. Grouping so they move as one, drag-selecting on the canvas and pan are not built yet.
+
+## Brand colour from the logo and saved contacts in Bulk
+
+In Personalize > Details, once a business logo is set, "Use the logo's colour" picks the logo's main colour (ignoring white, black and see-through areas) and fills the brand colour. It is read in your browser. If the logo comes from another site that does not allow pixel reading you get a message and can pick the colour by hand. In the Bulk tab, "My Outreach contacts" fills the list from the contacts saved in Video Outreach, including Lead Finder results you added to a campaign.

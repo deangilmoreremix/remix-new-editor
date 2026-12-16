@@ -10,6 +10,7 @@ import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { PUBLIC_DOWNLOAD_ROUTE, downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
 import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
+import { colorFromImage } from './personalized/brandColor';
 import { getFavorites, getRecent, noteRecent, toggleFavorite } from './personalized/shortlist';
 import {
   CATEGORIES, SAMPLE_DATA, TEMPLATES, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
@@ -53,6 +54,7 @@ function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: Th
 }
 
 export default function PersonalizePanel({ width, height, measure, initialData, onApply, editStamp }: PersonalizePanelProps) {
+  const [logoColorNote, setLogoColorNote] = useState<string | null>(null);
   const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', landingUrl: '' });
   const [qr, setQr] = useState('');
   const [fontFamily, setFontFamily] = useState('');
@@ -289,6 +291,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         <div className="relative"><label className="block text-[10px] text-white/50">Brand colour
           <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '#2563eb'} onChange={(e) => setForm((f) => ({ ...f, brandColor: e.target.value }))} aria-label="Brand colour" className="mt-0.5 h-7 w-full rounded-lg" />
         </label><span className="absolute right-0 top-0"><Hint tip={TIPS.brandColor} /></span></div>
+        {pics.logoUrl && <button type="button" data-testid="brand-from-logo" onClick={async () => { setLogoColorNote(null); try { const hex = colorFromImage(await loadImage(pics.logoUrl!.src)); if (hex) setForm((f) => ({ ...f, brandColor: hex })); else setLogoColorNote('Could not read a colour from this logo. Pick one by hand.'); } catch { setLogoColorNote('Could not open the logo to read its colour. Pick one by hand.'); } }} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/80 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Use the logo&rsquo;s colour</button>}
+        {logoColorNote && <p className="col-span-full text-[10px] text-amber-300" role="status">{logoColorNote}</p>}
         {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
       </div>
       <WebsitePictures website={form.website} slots={PIC_FIELDS.map((f) => ({ key: f.key, label: f.label, filled: !!pics[f.key], suggestFor: SLOT_SUGGEST[f.key] }))} onUse={(url, key) => useFoundPicture(url, key as PicKey)} />

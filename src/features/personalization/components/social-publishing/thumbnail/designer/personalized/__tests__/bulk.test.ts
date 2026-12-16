@@ -78,3 +78,16 @@ describe('wording with fields', () => {
     expect(c.data.headline).toBe('Hello Priya!')
   })
 })
+
+import { savedContactsTable } from '../bulk'
+describe('savedContactsTable', () => {
+  it('turns saved Outreach contacts into a table the Bulk tab maps by itself', () => {
+    const t = savedContactsTable([{ firstName: 'Priya', lastName: 'Nair', company: 'Nair, Dental "Care"', website: 'https://nairdental.com' }, { company: 'Only Co' }, {}])
+    const parsed = parseTable(t)
+    expect(parsed).toHaveLength(3)
+    expect(parsed[1]).toEqual(['Priya', 'Nair', 'Nair, Dental "Care"', 'https://nairdental.com'])
+    const m = guessMapping(parsed[0])
+    expect(Object.values(m)).toEqual(['firstName', 'lastName', 'business', 'website'])
+    expect(savedContactsTable([])).toBe('')
+  })
+})

@@ -19,9 +19,9 @@ The designer lives in `src/features/personalization/components/social-publishing
 | 7a | Find pictures from a website (Quick/Deep discovery, cache, provenance) | VERIFIED | Production, signed in: 58 assets for smartvid.app | |
 | 7b | Asset review panel: approve, reject, assign roles, crop | PARTIALLY IMPLEMENTED | Pick a found picture and use it | No reject list, no role assignment panel |
 | 8a | Brand colour and font, contrast-safe text | IMPLEMENTED | `compile.ts`, `brandFont.ts` | |
-| 8b | One-click "Apply business branding", sender / prospect / co-brand modes | NOT STARTED | | |
+| 8b | One-click "Apply business branding", sender / prospect / co-brand modes | PARTIALLY IMPLEMENTED | `personalized/brandColor.ts`, `PersonalizePanel` | New: "Use the logo's colour" reads the brand colour from the logo in the browser. Real Chromium: a green logo on white gave exactly its green (#0a8f3c). Fails with a message for a logo from another site that blocks pixel reading. Sender-only and co-brand modes are NOT built. |
 | 9a | Layer editor: move, resize, rotate, order, duplicate, delete, lock, hide, undo, redo | VERIFIED | Chromium | |
-| 9b | Copy and paste, align to canvas, flip a picture, zoom (Fit / 150% / 200%, scrolls inside its box) | VERIFIED | `designer/layerOps.ts`, `DesignerStage`, `LayerPanel`, `Inspector` | Real Chromium: copy/paste (button and Ctrl+C/V), align left/right, flip checked by sampling canvas pixels, drag still lands right at 200%. Group, multi-select, distribute and pan are NOT built. |
+| 9b | Copy and paste, align (to canvas or to each other), spread out, flip a picture, zoom, delete several at once | VERIFIED | `designer/layerOps.ts`, `DesignerStage`, `LayerPanel`, `Inspector`, `ThumbnailDesigner` | Real Chromium: copy/paste (button and Ctrl+C/V), align, flip checked by sampling canvas pixels, zoom with drag still landing right; ticking three layers and pressing Left lined their left edges up (534,845,842 px to 534,534,534), Delete ticked removed them. Several layers are chosen by ticking boxes in the Layers list: you cannot drag-select them on the canvas, group them so they move as one, or pan. |
 | 9c | Text and image controls (font, outline, shadow, spacing, fit, crop, opacity, blur, rounded, border) | IMPLEMENTED | `Inspector.tsx`, `render.ts` | Not every control in the brief was re-checked |
 | 10 | Background removal and presenter overlay (local) | VERIFIED | MediaPipe cut-out, circular portrait, outline, shadow | Firefox and Safari not run |
 | 11 | Website screenshot thumbnails, browser / phone mockups | PARTIALLY IMPLEMENTED | Screenshot layouts and mockups in templates | Highlighted regions and arrows are not built |
@@ -31,15 +31,15 @@ The designer lives in `src/features/personalization/components/social-publishing
 | 15 | Motion graphics (animated designs, headlines) and compatibility registry | NOT STARTED | | |
 | 16 | Automatic generation: business + contact + template to editable candidates, variations | IMPLEMENTED | Suggestions and looks | No sender profile or campaign picker |
 | 17 | Quality checker | VERIFIED | `quality.ts` and Checks tab | Mobile-size preview exists; automatic fixes are limited |
-| 18 | Bulk: paste or upload csv / tsv, column match, duplicates, per-row edit, progress, cancel, retry, regenerate, zip, manifest | VERIFIED | New in this change: Bulk tab (`BulkPanel.tsx`, `personalized/bulk.ts`). 12 contacts made in Chromium, every file different, each with its own name, logo and colour | Not stored between page reloads; picks up from Lead Finder / saved contacts / Postmill are not connected; zip is built in memory |
+| 18 | Bulk: paste or upload csv / tsv, column match, duplicates, per-row edit, progress, cancel, retry, regenerate, zip, manifest | VERIFIED | New in this change: Bulk tab (`BulkPanel.tsx`, `personalized/bulk.ts`). 12 contacts made in Chromium, every file different, each with its own name, logo and colour | Not stored between page reloads; Postmill Bulk Create is not connected; zip is built in memory. Also: the "My Outreach contacts" button fills the list from contacts saved in Video Outreach (including Lead Finder results added to a campaign); verified in Chromium with 3 saved contacts, all 3 made. |
 | 19 | Personalized Image to thumbnail handoff | NOT STARTED | | |
 | 20 | Video Outreach: attach, copy linked html, replace | INTEGRATED | Outreach Studio | Reopen-and-persist was checked locally, not signed in |
 | 21 | Video Pages with Puck: poster, bind to contact | NOT STARTED | | |
 | 22 | Exports: PNG, JPEG, WebP, GIF, zip, csv manifest | VERIFIED | PNG, JPEG, WebP, GIF, bulk zip and manifest | MP4 animated preview is not built |
 | 23 | Browser support | PARTIALLY IMPLEMENTED | Chromium | Firefox: download blocked in this environment. Safari: not available |
 | 24 | Free mode makes no paid call | VERIFIED | Bulk and designer runs made no AI or hosted request (only fonts.googleapis.com for the page itself) | |
-| 25 | Storage, history, versions, compare | PARTIALLY IMPLEMENTED | Local + cloud saved designs, export history | No version history or compare |
+| 25 | Storage, history, versions, compare | PARTIALLY IMPLEMENTED | Local + cloud saved designs (each name keeps its last 10 revisions you can reopen), export history | No side-by-side compare |
 | 26 | Entitlements and security | VERIFIED | Server checks on Generate (403 without the plan); picture links limited to https, data, blob | |
 | 29 | Acceptance tests A to L | PARTIALLY IMPLEMENTED | A, C, F, G, H, I were run in Chromium in earlier passes (see `docs/PERSONALIZED_THUMBNAILS.md`); only F was re-run in this change | B, D, E, J, K, L are not complete |
 
-Next in line, in order: group / multi-select / distribute in the editor, connect Bulk to saved contacts and Lead Finder results, "open the designer" from Video Pages, then the OpenHiggsBolt port.
+Next in line, in order: "open the designer" from Video Pages, then the OpenHiggsBolt port.

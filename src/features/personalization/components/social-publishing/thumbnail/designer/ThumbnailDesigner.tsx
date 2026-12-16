@@ -15,7 +15,7 @@ import { chip } from './designerUi';
 import DesignerStage from './DesignerStage';
 import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
-import { alignLayer, copyLayer, copiedLayer, flipLayer, pasteLayer, type AlignTo } from './layerOps';
+import { alignLayer, alignMany, distributeMany, removeMany, copyLayer, copiedLayer, flipLayer, pasteLayer, type AlignTo } from './layerOps';
 import type { PictureTool } from './PictureTools';
 import { runAiTool, runFreeTool } from './pictureTools';
 import BackgroundControls from './BackgroundControls';
@@ -267,6 +267,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     commit(r.project);
     setSelectedId(r.id);
   }, [commit]);
+  const [groupIds, setGroupIds] = useState<string[]>([]);
+  useEffect(() => { setGroupIds((g) => { const keep = g.filter((id) => project.layers.some((l) => l.id === id)); return keep.length === g.length ? g : keep; }); }, [project]);
+  const onGroupToggle = useCallback((id: string) => setGroupIds((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id])), []);
   const onAlign = useCallback((id: string, to: AlignTo) => commit(alignLayer(projectRef.current, id, to)), [commit]);
   const onFlip = useCallback((id: string, axis: 'x' | 'y') => commit(flipLayer(projectRef.current, id, axis)), [commit]);
   const onMove = useCallback((id: string, dir: MoveDirection) => commit(moveLayer(projectRef.current, id, dir)), [commit]);
@@ -509,7 +512,25 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
               <PlayButtonPanel project={project} brand={applied.current?.data.brandColor} onChange={(n) => commit(n, 'play-button')} />
-              <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} onCopy={onCopy} />
+              <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} onCopy={onCopy} groupIds={groupIds} onGroupToggle={onGroupToggle} />
+              {groupIds.length > 0 && (
+                <div className="space-y-1.5 rounded-lg p-2" style={{ background: 'rgba(217,255,0,0.06)', border: '1px solid rgba(217,255,0,0.2)' }} data-testid="group-actions">
+                  <p className="text-[11px] text-white/70">{groupIds.length} ticked{groupIds.length < 2 ? ': tick another to align or spread them' : ''}</p>
+                  {groupIds.length >= 2 && (
+                    <div className="flex flex-wrap gap-1">
+                      {([['left', 'Left'], ['center', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']] as const).map(([to, label]) => (
+                        <button key={to} type="button" onClick={() => commit(alignMany(projectRef.current, groupIds, to))} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white" style={{ background: 'rgba(255,255,255,0.05)' }}>{label}</button>
+                      ))}
+                      <button type="button" disabled={groupIds.length < 3} title={groupIds.length < 3 ? 'Needs three layers' : undefined} onClick={() => commit(distributeMany(projectRef.current, groupIds, 'x'))} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>Spread across</button>
+                      <button type="button" disabled={groupIds.length < 3} title={groupIds.length < 3 ? 'Needs three layers' : undefined} onClick={() => commit(distributeMany(projectRef.current, groupIds, 'y'))} className="rounded-lg px-2 py-1 text-[11px] text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-30" style={{ background: 'rgba(255,255,255,0.05)' }}>Spread down</button>
+                    </div>
+                  )}
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => { commit(removeMany(projectRef.current, groupIds)); setGroupIds([]); }} className="rounded-lg px-2 py-1 text-[11px] text-red-300 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Delete ticked</button>
+                    <button type="button" onClick={() => setGroupIds([])} className="rounded-lg px-2 py-1 text-[11px] text-white/60 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Clear ticks</button>
+                  </div>
+                </div>
+              )}
               {hasCopy && (
                 <button type="button" data-testid="paste-layer" onClick={onPaste} className="w-full rounded-lg px-3 py-1.5 text-[11px] font-medium text-white/80 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Paste copied layer</button>
               )}

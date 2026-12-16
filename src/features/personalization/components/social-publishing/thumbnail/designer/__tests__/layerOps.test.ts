@@ -78,3 +78,49 @@ describe('flip', () => {
     expect(flipLayer(locked, img.id, 'x')).toEqual(locked)
   })
 })
+
+import { alignMany, distributeMany, removeMany } from '../layerOps'
+import type { Layer } from '../model'
+
+const boxes = () => {
+  let p = createProject(1000, 600)
+  const mk = (x: number, y: number, w: number, h: number): Layer => ({ ...makeShapeLayer(p, 'rect'), x, y, w, h })
+  const a = mk(0, 0, 100, 50), b = mk(130, 100, 100, 80), c = mk(800, 300, 100, 60)
+  p = { ...p, layers: [a, b, c] }
+  return { p, a, b, c }
+}
+const at = (p: ReturnType<typeof boxes>['p'], id: string) => p.layers.find((l) => l.id === id)!
+
+describe('several layers at once', () => {
+  it('aligns to the group edge or middle, not the canvas', () => {
+    const { p, a, b, c } = boxes()
+    const left = alignMany(p, [a.id, b.id, c.id], 'left')
+    expect([at(left, a.id).x, at(left, b.id).x, at(left, c.id).x]).toEqual([0, 0, 0])
+    const bottom = alignMany(p, [a.id, b.id, c.id], 'bottom')
+    expect(at(bottom, a.id).y + 50).toBe(360)
+    expect(at(bottom, c.id).y + 60).toBe(360)
+    const mid = alignMany(p, [a.id, c.id], 'middle')
+    expect(at(mid, a.id).y + 25).toBe(at(mid, c.id).y + 30)
+  })
+  it('needs two unlocked layers', () => {
+    const { p, a, b } = boxes()
+    expect(alignMany(p, [a.id], 'left')).toBe(p)
+    const locked = { ...p, layers: p.layers.map((l) => (l.id === b.id ? { ...l, locked: true } : l)) }
+    expect(alignMany(locked, [a.id, b.id], 'right')).toBe(locked)
+  })
+  it('distributes with equal gaps and keeps the outer two in place', () => {
+    const { p, a, b, c } = boxes()
+    const d = distributeMany(p, [a.id, b.id, c.id], 'x')
+    expect(at(d, a.id).x).toBe(0)
+    expect(at(d, c.id).x).toBe(800)
+    const gap1 = at(d, b.id).x - (at(d, a.id).x + 100), gap2 = at(d, c.id).x - (at(d, b.id).x + 100)
+    expect(Math.abs(gap1 - gap2)).toBeLessThanOrEqual(1)
+    expect(distributeMany(p, [a.id, b.id], 'x')).toBe(p)
+  })
+  it('removes only unlocked layers', () => {
+    const { p, a, b, c } = boxes()
+    const locked = { ...p, layers: p.layers.map((l) => (l.id === b.id ? { ...l, locked: true } : l)) }
+    const r = removeMany(locked, [a.id, b.id])
+    expect(r.layers.map((l) => l.id)).toEqual([b.id, c.id])
+  })
+})

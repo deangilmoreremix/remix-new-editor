@@ -210,3 +210,20 @@ export function manifestCsv(rows: ManifestRow[]): string {
 }
 
 export const CSV_TEMPLATE = 'name,business,website,logo,screenshot,brand_color,headline,offer,cta,landing_page\r\nPriya Nair,Nair Dental,https://nairdental.com,https://example.com/logo.png,,#1a73e8,A video for Priya,Free first visit,Watch your video,https://example.com/p/abc123\r\n'
+
+/** The few fields of a saved Outreach contact that a thumbnail can use. */
+export interface SavedContact { firstName?: string; lastName?: string; company?: string; website?: string }
+
+const csvCell = (v: unknown) => {
+  const s = String(v ?? '').replace(/\r?\n/g, ' ').trim()
+  return /[",;\t]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
+/** Turns saved Outreach contacts (including Lead Finder results added to a campaign) into the same table the Bulk tab reads from a file. Rows with no name and no business are left out. */
+export function savedContactsTable(contacts: readonly SavedContact[]): string {
+  const rows = contacts
+    .filter((c) => (c.firstName || c.lastName || c.company)?.toString().trim())
+    .slice(0, MAX_BULK_ROWS)
+    .map((c) => [c.firstName, c.lastName, c.company, c.website].map(csvCell).join(','))
+  return rows.length ? ['first name,last name,business,website', ...rows].join('\n') : ''
+}
