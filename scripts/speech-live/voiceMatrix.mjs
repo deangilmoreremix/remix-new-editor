@@ -3,7 +3,7 @@
  * Voice matrix: for every ENABLED voice of every free in-browser engine, generate one short line in its language through the app's own
  * production path (audioGen.generateAudio -> speechRegistry.dispatchSpeech -> the engine), have Whisper listen to it, and record the verdict.
  *
- *   NODE_USE_ENV_PROXY=1 APP=http://127.0.0.1:3205 node scripts/speech-live/voiceMatrix.mjs [--providers local,head,multi,piper] [--chunk 10] [--limit N] [--retest]
+ *   NODE_USE_ENV_PROXY=1 APP=http://127.0.0.1:3205 node scripts/speech-live/voiceMatrix.mjs [--providers local,head,multi,piper] [--chunk 10] [--limit N] [--retest] [--runs N: fresh page per run, majority passes] [--voices id,id] [--except id,id]
  *   --node   run the local (Kokoro) provider in Node instead of the browser (no lock needed)
  *   node scripts/speech-live/voiceMatrix.mjs --report        (no browser: rebuild the generated files from results.json)
  *
@@ -24,6 +24,8 @@ import { withBrowserLock } from './browserLock.mjs';
 import { managedDir, assertFreeMB, removeManaged } from './tempDirs.mjs';
 import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey } from '../../src/lib/editor/agent/speechRegistry.js';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
+import { foldScript } from './scriptFold.mjs';
+import { PIPER_LINES } from './piperLines.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'docs/evidence/smart-speech/voice-matrix');
@@ -42,7 +44,7 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i
 /** One case = one generated line. `scope`: 'voice' decides whether the voice stays on; 'language' only reports on a language of a multilingual engine. */
 export function buildCases({ includeDisabled = false } = {}) {
   const cases = [];
-  const add = (provider, voice, language, scope) => cases.push({ id: `${provider}:${voice}:${language}`, key: voiceKey(provider, voice), provider, voice, language, scope, text: SAMPLE_LINES[language] });
+  const add = (provider, voice, language, scope) => cases.push({ id: `${provider}:${voice}:${language}`, key: voiceKey(provider, voice), provider, voice, language, scope, text: (provider === 'piper' && PIPER_LINES[language]) || SAMPLE_LINES[language] });
   const enabled = (p) => providerVoices(p).filter((v) => includeDisabled || !isOff(p, v.id));
   for (const p of ['local', 'head']) for (const v of enabled(p)) add(p, v.id, 'en', 'voice');
   // Supertonic: every voice in English (the voice verdict) and every language with a rotating voice, so 10 voices x 31 languages are sampled across the grid.
@@ -93,11 +95,16 @@ export function similarity(a, b) {
 const dn = (() => { try { return new Intl.DisplayNames(['en'], { type: 'language' }); } catch { return null; } })();
 const whisperLang = (code) => ({ fa: 'persian', zh: 'chinese', no: 'norwegian' }[code] || (dn ? dn.of(code).toLowerCase() : code));
 let asr = null;
+const LOOP = /(\S+)(\s+\1){5,}/u;
 async function listen(wavPath, language) {
   if (!asr) { const { pipeline } = await import('@huggingface/transformers'); asr = await pipeline('automatic-speech-recognition', WHISPER, { dtype: 'q8' }); }
   const wav = readWav(fs.readFileSync(wavPath));
   const rms = Math.sqrt(wav.samples.reduce((a, v) => a + v * v, 0) / Math.max(1, wav.samples.length));
-  const out = await asr(resample16k(wav), { language: whisperLang(language), task: 'transcribe' });
+  const audio = resample16k(wav);
+  let out = await asr(audio, { language: whisperLang(language), task: 'transcribe' });
+  // Whisper-small sometimes falls into a repetition loop on a language it knows little of ("և և և և ..."); that is the listener failing, not the voice.
+  // Decode again once with a repetition guard. The 0.7 threshold and the comparison are untouched.
+  if (LOOP.test(out.text)) out = await asr(audio, { language: whisperLang(language), task: 'transcribe', no_repeat_ngram_size: 3, repetition_penalty: 1.3 });
   return { heard: out.text.trim(), rms: +rms.toFixed(4), durationSec: +(wav.samples.length / wav.rate).toFixed(2) };
 }
 
@@ -127,7 +134,7 @@ async function runChunk(cases, dir, { app }) {
       const { runPiperTask } = await import('/src/lib/editor/ml/mlClient.js');
       for (const c of list) {
         const t0 = performance.now();
-        const file = `${c.id.replace(/[^\w.-]+/g, '_')}.wav`;
+        const file = `${(c.runId ?? c.id).replace(/[^\w.-]+/g, '_')}.wav`;
         try {
           // the shared model host rate-limits (HTTP 429) when several jobs download at once: wait and try again, up to 3 times
           let url, lastErr;
@@ -141,10 +148,10 @@ async function runChunk(cases, dir, { app }) {
           if (!url) throw lastErr;
           const blob = await (await fetch(url)).blob();
           const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-          await window.__vmReport({ id: c.id, file, genSec: +((performance.now() - t0) / 1000).toFixed(1), b64 });
-        } catch (e) { await window.__vmReport({ id: c.id, file, genSec: +((performance.now() - t0) / 1000).toFixed(1), error: String(e?.message || e) }); }
+          await window.__vmReport({ id: c.runId ?? c.id, file, genSec: +((performance.now() - t0) / 1000).toFixed(1), b64 });
+        } catch (e) { await window.__vmReport({ id: c.runId ?? c.id, file, genSec: +((performance.now() - t0) / 1000).toFixed(1), error: String(e?.message || e) }); }
         // a Piper voice is 20-140 MB in the browser's private file system: free it as soon as the line exists
-        if (c.provider === 'piper') { try { await runPiperTask('remove', { voice: c.voice }); } catch { /* not stored */ } }
+        if (c.provider === 'piper' && c.lastRun !== false) { try { await runPiperTask('remove', { voice: c.voice }); } catch { /* not stored */ } }
       }
     }, cases);
   } finally { await browser.close().catch(() => {}); }
@@ -168,6 +175,8 @@ async function main() {
     const wanted = (opt('providers', 'local,head,multi,piper')).split(',');
     let todo = buildCases({ includeDisabled: flag('retest') }).filter((c) => wanted.includes(c.provider));
     if (!flag('retest')) { const done = new Set(results.cases.map((c) => c.id)); todo = todo.filter((c) => !done.has(c.id)); }
+    if (opt('voices')) { const only = new Set(opt('voices').split(',')); todo = todo.filter((c) => only.has(c.voice)); }
+    if (opt('except')) { const skip = new Set(opt('except').split(',')); todo = todo.filter((c) => !skip.has(c.voice)); }
     if (opt('limit')) todo = todo.slice(0, Number(opt('limit')));
     console.log(`voice matrix: ${todo.length} lines to generate (${[...new Set(todo.map((c) => c.provider))].join(', ')})`);
     if (flag('dry')) { console.log(todo.map((c) => c.id).join('\n')); return; }
@@ -183,23 +192,43 @@ async function main() {
       try {
         console.log(`chunk ${first}: ${chunk.length} lines`);
         const viaNode = first === 'local' && flag('node');
-        const made = viaNode ? await runNode(chunk, dir) : await withBrowserLock('agentD-voiceMatrix', () => runChunk(chunk, dir, { app }));
+        // --runs N: the line is generated N times, each in a FRESH browser page (inside one page every run comes out identical: the noise seed is per page),
+        // and the voice passes when a majority of the runs is heard back. Borderline voices flip between 0.6 and 0.85 from page to page.
+        const runs = Number(opt('runs', 1));
+        const runIdOf = (c, k) => (k ? `${c.id}~${k + 1}` : c.id);
+        const generate = async () => { // every run of the chunk under ONE lock hold: fresh page per run, but no queueing between runs
+          let out = [];
+          for (let k = 0; k < runs; k++) out = out.concat(await runChunk(chunk.map((c) => ({ ...c, runId: runIdOf(c, k), lastRun: true })), dir, { app }));
+          return out;
+        };
+        const made = viaNode ? await runNode(chunk, dir) : await withBrowserLock('agentD-voiceMatrix', generate);
+        // the page stopped, the model host refused (429) or the network dropped: that says nothing about the voice, so the line is not recorded
+        // and the voice is neither passed nor turned off; the next run tries it again
+        const INFRA = /429|too many requests|failed to fetch|failed to load|networkerror|net::|timed out|target (page|closed)|execution context|navigation/i;
         for (const c of chunk) {
-          const m = made.find((x) => x.id === c.id);
+          const ms = Array.from({ length: runs }, (_, k) => made.find((x) => x.id === runIdOf(c, k)));
+          const bad = ms.find((m) => !m || (m.error && INFRA.test(m.error)));
+          if (bad !== undefined || ms.some((m) => !m)) { console.log(`SKIP ${c.id}: ${(ms.find((m) => !m || m.error) || {}).error?.slice(0, 90) ?? 'the page stopped'} (not recorded)`); continue; }
           const row = { ...c, ok: false, ran: viaNode ? 'node: kokoro-js on ONNX Runtime (same model and voice files as the app)' : 'browser: the app\'s own generateAudio' };
-          // the page stopped, the model host refused (429) or the network dropped: that says nothing about the voice, so the line is not recorded
-          // and the voice is neither passed nor turned off; the next run tries it again
-          const INFRA = /429|too many requests|failed to fetch|failed to load|networkerror|net::|timed out|target (page|closed)|execution context|navigation/i;
-          if (!m || (m.error && INFRA.test(m.error))) { console.log(`SKIP ${c.id}: ${m ? m.error.slice(0, 90) : 'the page stopped'} (not recorded)`); continue; }
-          if (m.error) { row.error = m.error; row.genSec = m.genSec; } else {
+          delete row.runId; delete row.lastRun;
+          const fold = (t) => (c.provider === 'piper' ? foldScript(c.language, t) : t); // Serbian/Georgian come back from Whisper in Latin letters
+          const judged = [];
+          for (const m of ms) {
+            if (m.error) { judged.push({ ok: false, sim: null, error: m.error, genSec: m.genSec }); continue; }
             const heard = await listen(path.join(dir, m.file), c.language);
-            const sim = +similarity(heard.heard, c.text).toFixed(2);
-            Object.assign(row, { genSec: m.genSec, ...heard, similarity: sim });
-            row.ok = sim >= THRESHOLD && heard.durationSec >= MIN_SEC && heard.rms >= MIN_RMS;
-            if (!row.ok) row.error = heard.durationSec < MIN_SEC ? 'audio shorter than 0.8 s' : heard.rms < MIN_RMS ? 'silent audio' : `Whisper heard something else (agreement ${sim}, needs ${THRESHOLD})`;
+            const sim = +similarity(fold(heard.heard), fold(c.text)).toFixed(2);
+            const ok = sim >= THRESHOLD && heard.durationSec >= MIN_SEC && heard.rms >= MIN_RMS;
+            judged.push({ ok, sim, genSec: m.genSec, ...heard, error: ok ? undefined : heard.durationSec < MIN_SEC ? 'audio shorter than 0.8 s' : heard.rms < MIN_RMS ? 'silent audio' : `Whisper heard something else (agreement ${sim}, needs ${THRESHOLD})` });
           }
+          const byQuality = [...judged].sort((a, b) => (a.sim ?? -1) - (b.sim ?? -1));
+          const worst = byQuality[Math.floor((byQuality.length - 1) / 2)]; // the median run is the one recorded
+          row.ok = judged.filter((j) => j.ok).length >= Math.floor(runs / 2) + 1;
+          const { sim, ok: _ok, ...rest } = worst;
+          Object.assign(row, rest, sim == null ? {} : { similarity: sim });
+          if (row.ok) delete row.error;
+          if (runs > 1) { row.runs = judged.map((j) => j.sim); row.passedRuns = judged.filter((j) => j.ok).length; if (!row.ok) row.error = `${row.error || 'Whisper heard something else'} (${row.passedRuns} of ${runs} runs heard back)`; }
           results.cases = results.cases.filter((x) => x.id !== c.id); results.cases.push(row);
-          console.log(`${row.ok ? 'PASS' : 'FAIL'} ${c.id} sim=${row.similarity ?? '-'} ${row.error ?? ''}`);
+          console.log(`${row.ok ? 'PASS' : 'FAIL'} ${c.id} sim=${row.similarity ?? '-'}${runs > 1 ? ` runs=${JSON.stringify(row.runs)}` : ''} ${row.error ?? ''}`);
         }
         save(results);
       } finally { removeManaged(dir); }

@@ -11,14 +11,14 @@ import path from 'node:path';
 const DIR = path.join(os.tmpdir(), 'ss-managed', 'browser.lock');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function acquire(owner, { waitMin = 60, staleMin = 45 } = {}) {
+export async function acquire(owner, { waitMin = Number(process.env.SS_LOCK_WAIT_MIN) || 60, staleMin = 45 } = {}) {
   fs.mkdirSync(path.dirname(DIR), { recursive: true });
   const t0 = Date.now();
   for (;;) {
     try { fs.mkdirSync(DIR); fs.writeFileSync(path.join(DIR, 'owner'), `${owner} ${new Date().toISOString()}`); return; } catch { /* held */ }
     try { if (Date.now() - fs.statSync(path.join(DIR, 'owner')).mtimeMs > staleMin * 60000) { fs.rmSync(DIR, { recursive: true, force: true }); continue; } } catch { /* owner file not written yet */ }
     if (Date.now() - t0 > waitMin * 60000) throw new Error(`browser lock still held by: ${status()}`);
-    await sleep(10000);
+    await sleep(Number(process.env.SS_LOCK_POLL_MS) || 10000); // SS_LOCK_POLL_MS=1000 polls as fast as run-locked.mjs, so a waiter is not starved
   }
 }
 export const touch = () => { try { fs.utimesSync(path.join(DIR, 'owner'), new Date(), new Date()); } catch { /* released */ } };

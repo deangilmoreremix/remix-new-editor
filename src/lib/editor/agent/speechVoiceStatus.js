@@ -4,40 +4,13 @@
  * `verified`: voices that passed (key -> { similarity, language }).
  */
 export const VOICE_STATUS = {
-  "generatedAt": "2026-12-16T13:04:20.078Z",
+  "generatedAt": "2026-12-16T18:35:56.105Z",
   "disabled": {
-    "piper:cy_GB-gwryw_gogleddol-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
-    "piper:de_DE-eva_k-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:es_ES-carlfm-x_low": "Whisper heard something else (agreement 0.58, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:fr_FR-gilles-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=141 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:is_IS-bui-medium": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:it_IT-paola-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
-    "piper:ka_GE-natia-medium": "Whisper heard something else (agreement 0, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:sr_RS-serbski_institut-medium": "Whisper heard something else (agreement 0, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:uk_UA-lada-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=142 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:vi_VN-25hours_single-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:zh_CN-huayan-medium": "Whisper heard something else (agreement 0.52, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:de_DE-karlsson-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:is_IS-salka-medium": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:uk_UA-ukrainian_tts-medium": "Whisper heard something else (agreement 0.2, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:vi_VN-vais1000-medium": "Whisper heard something else (agreement 0.69, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:zh_CN-huayan-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:ar_JO-kareem-medium": "Whisper heard something else (agreement 0.62, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:de_DE-kerstin-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:de_DE-pavoque-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:de_DE-ramona-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:de_DE-thorsten-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:en_US-bryce-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
-    "piper:en_US-john-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
-    "piper:en_US-norman-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
-    "piper:es_ES-mls_9972-low": "Whisper heard something else (agreement 0.06, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:fr_FR-mls_1840-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=141 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:fr_FR-siwis-low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=141 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:is_IS-steinn-medium": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:is_IS-ugla-medium": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'Gather_6' Status Message: indices element out of data bounds, idx=149 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:ne_NP-google-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=145 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
-    "piper:nl_NL-mls_7432-low": "Whisper heard something else (agreement 0.44, needs 0.7) (voice-matrix run 2026-12-16)",
-    "piper:vi_VN-vivos-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=132 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)"
+    "piper:el_GR-rapunzelina-low": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
+    "piper:ne_NP-google-x_low": "Whisper heard something else (agreement 0.67, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
+    "piper:zh_CN-huayan-x_low": "Whisper heard something else (agreement 0.64, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
+    "piper:es_ES-mls_9972-low": "Whisper heard something else (agreement 0.08, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
+    "piper:nl_NL-mls_7432-low": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)"
   },
   "verified": {
     "local:af_heart": {
@@ -273,11 +246,11 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:ar_JO-kareem-low": {
-      "similarity": 0.72,
+      "similarity": 0.82,
       "language": "ar"
     },
     "piper:ca_ES-upc_ona-medium": {
-      "similarity": 0.89,
+      "similarity": 0.88,
       "language": "ca"
     },
     "piper:cs_CZ-jirka-low": {
@@ -285,12 +258,8 @@ export const VOICE_STATUS = {
       "language": "cs"
     },
     "piper:da_DK-talesyntese-medium": {
-      "similarity": 0.8,
+      "similarity": 0.83,
       "language": "da"
-    },
-    "piper:el_GR-rapunzelina-low": {
-      "similarity": 0.72,
-      "language": "el"
     },
     "piper:en_GB-alan-low": {
       "similarity": 1,
@@ -301,35 +270,23 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:es_MX-ald-medium": {
-      "similarity": 0.84,
+      "similarity": 0.86,
       "language": "es"
     },
     "piper:fa_IR-amir-medium": {
-      "similarity": 0.7,
+      "similarity": 0.81,
       "language": "fa"
     },
     "piper:fi_FI-harri-low": {
-      "similarity": 0.9,
+      "similarity": 0.92,
       "language": "fi"
     },
     "piper:hu_HU-anna-medium": {
-      "similarity": 0.94,
+      "similarity": 0.86,
       "language": "hu"
     },
-    "piper:kk_KZ-iseke-x_low": {
-      "similarity": 0.74,
-      "language": "kk"
-    },
-    "piper:lb_LU-marylux-medium": {
-      "similarity": 0.7,
-      "language": "lb"
-    },
-    "piper:ne_NP-google-medium": {
-      "similarity": 0.89,
-      "language": "ne"
-    },
     "piper:nl_BE-nathalie-medium": {
-      "similarity": 1,
+      "similarity": 0.98,
       "language": "nl"
     },
     "piper:nl_NL-mls-medium": {
@@ -337,23 +294,23 @@ export const VOICE_STATUS = {
       "language": "nl"
     },
     "piper:no_NO-talesyntese-medium": {
-      "similarity": 0.9,
+      "similarity": 0.84,
       "language": "no"
     },
     "piper:pl_PL-darkman-medium": {
-      "similarity": 1,
+      "similarity": 0.98,
       "language": "pl"
     },
     "piper:pt_BR-edresson-low": {
-      "similarity": 0.78,
+      "similarity": 0.92,
       "language": "pt"
     },
     "piper:pt_PT-tugão-medium": {
-      "similarity": 0.83,
+      "similarity": 0.84,
       "language": "pt"
     },
     "piper:ro_RO-mihai-medium": {
-      "similarity": 0.92,
+      "similarity": 1,
       "language": "ro"
     },
     "piper:ru_RU-denis-medium": {
@@ -365,7 +322,7 @@ export const VOICE_STATUS = {
       "language": "sk"
     },
     "piper:sl_SI-artur-medium": {
-      "similarity": 0.9,
+      "similarity": 0.78,
       "language": "sl"
     },
     "piper:sv_SE-nst-medium": {
@@ -373,51 +330,39 @@ export const VOICE_STATUS = {
       "language": "sv"
     },
     "piper:sw_CD-lanfrica-medium": {
-      "similarity": 0.89,
+      "similarity": 0.71,
       "language": "sw"
     },
     "piper:tr_TR-dfki-medium": {
-      "similarity": 0.95,
+      "similarity": 0.86,
       "language": "tr"
     },
-    "piper:es_ES-davefx-medium": {
-      "similarity": 0.84,
-      "language": "es"
-    },
-    "piper:fr_FR-mls-medium": {
-      "similarity": 0.88,
-      "language": "fr"
-    },
-    "piper:it_IT-riccardo-x_low": {
-      "similarity": 0.85,
-      "language": "it"
-    },
     "piper:ca_ES-upc_ona-x_low": {
-      "similarity": 0.83,
+      "similarity": 0.96,
       "language": "ca"
     },
     "piper:ca_ES-upc_pau-x_low": {
-      "similarity": 0.98,
+      "similarity": 0.86,
       "language": "ca"
     },
     "piper:cs_CZ-jirka-medium": {
-      "similarity": 0.94,
+      "similarity": 0.89,
       "language": "cs"
     },
     "piper:de_DE-mls-medium": {
-      "similarity": 0.85,
+      "similarity": 0.77,
       "language": "de"
     },
     "piper:de_DE-thorsten-high": {
-      "similarity": 0.93,
+      "similarity": 0.95,
       "language": "de"
     },
     "piper:de_DE-thorsten-medium": {
-      "similarity": 0.96,
+      "similarity": 0.88,
       "language": "de"
     },
     "piper:de_DE-thorsten_emotional-medium": {
-      "similarity": 0.95,
+      "similarity": 0.91,
       "language": "de"
     },
     "piper:en_GB-alan-medium": {
@@ -429,7 +374,7 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_GB-aru-medium": {
-      "similarity": 1,
+      "similarity": 0.94,
       "language": "en"
     },
     "piper:en_GB-cori-high": {
@@ -437,7 +382,7 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_GB-cori-medium": {
-      "similarity": 0.96,
+      "similarity": 1,
       "language": "en"
     },
     "piper:en_GB-jenny_dioco-medium": {
@@ -453,11 +398,11 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_GB-southern_english_female-low": {
-      "similarity": 0.92,
+      "similarity": 1,
       "language": "en"
     },
     "piper:en_GB-vctk-medium": {
-      "similarity": 0.96,
+      "similarity": 1,
       "language": "en"
     },
     "piper:en_US-amy-medium": {
@@ -465,7 +410,7 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_US-arctic-medium": {
-      "similarity": 0.94,
+      "similarity": 1,
       "language": "en"
     },
     "piper:en_US-danny-low": {
@@ -485,7 +430,7 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_US-kathleen-low": {
-      "similarity": 1,
+      "similarity": 0.9,
       "language": "en"
     },
     "piper:en_US-kristin-medium": {
@@ -497,11 +442,11 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_US-l2arctic-medium": {
-      "similarity": 0.75,
+      "similarity": 0.73,
       "language": "en"
     },
     "piper:en_US-lessac-high": {
-      "similarity": 0.9,
+      "similarity": 1,
       "language": "en"
     },
     "piper:en_US-lessac-low": {
@@ -513,11 +458,11 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_US-libritts-high": {
-      "similarity": 0.88,
+      "similarity": 1,
       "language": "en"
     },
     "piper:en_US-libritts_r-medium": {
-      "similarity": 0.89,
+      "similarity": 1,
       "language": "en"
     },
     "piper:en_US-ljspeech-high": {
@@ -533,15 +478,19 @@ export const VOICE_STATUS = {
       "language": "en"
     },
     "piper:en_US-ryan-low": {
-      "similarity": 1,
+      "similarity": 0.96,
       "language": "en"
     },
     "piper:en_US-ryan-medium": {
       "similarity": 1,
       "language": "en"
     },
-    "piper:es_ES-mls_10246-low": {
+    "piper:es_ES-davefx-medium": {
       "similarity": 0.82,
+      "language": "es"
+    },
+    "piper:es_ES-mls_10246-low": {
+      "similarity": 0.76,
       "language": "es"
     },
     "piper:es_ES-sharvard-medium": {
@@ -549,7 +498,7 @@ export const VOICE_STATUS = {
       "language": "es"
     },
     "piper:es_MX-claude-high": {
-      "similarity": 0.94,
+      "similarity": 0.85,
       "language": "es"
     },
     "piper:fa_IR-gyro-medium": {
@@ -560,48 +509,56 @@ export const VOICE_STATUS = {
       "similarity": 0.98,
       "language": "fi"
     },
+    "piper:fr_FR-mls-medium": {
+      "similarity": 0.71,
+      "language": "fr"
+    },
     "piper:fr_FR-siwis-medium": {
-      "similarity": 0.89,
-      "language": "fr"
-    },
-    "piper:fr_FR-tom-medium": {
-      "similarity": 0.89,
-      "language": "fr"
-    },
-    "piper:fr_FR-upmc-medium": {
       "similarity": 0.87,
       "language": "fr"
     },
+    "piper:fr_FR-tom-medium": {
+      "similarity": 0.95,
+      "language": "fr"
+    },
+    "piper:fr_FR-upmc-medium": {
+      "similarity": 1,
+      "language": "fr"
+    },
     "piper:hu_HU-berta-medium": {
-      "similarity": 0.9,
+      "similarity": 0.92,
       "language": "hu"
     },
     "piper:hu_HU-imre-medium": {
-      "similarity": 0.83,
+      "similarity": 0.92,
       "language": "hu"
     },
+    "piper:it_IT-riccardo-x_low": {
+      "similarity": 0.89,
+      "language": "it"
+    },
     "piper:kk_KZ-issai-high": {
-      "similarity": 0.82,
+      "similarity": 0.85,
       "language": "kk"
     },
     "piper:kk_KZ-raya-x_low": {
-      "similarity": 0.83,
+      "similarity": 0.85,
       "language": "kk"
     },
     "piper:nl_BE-nathalie-x_low": {
-      "similarity": 0.96,
+      "similarity": 0.98,
       "language": "nl"
     },
     "piper:nl_BE-rdh-medium": {
-      "similarity": 0.82,
+      "similarity": 0.91,
       "language": "nl"
     },
     "piper:nl_BE-rdh-x_low": {
-      "similarity": 0.96,
+      "similarity": 0.86,
       "language": "nl"
     },
     "piper:nl_NL-mls_5809-low": {
-      "similarity": 0.8,
+      "similarity": 0.84,
       "language": "nl"
     },
     "piper:pl_PL-gosia-medium": {
@@ -609,7 +566,7 @@ export const VOICE_STATUS = {
       "language": "pl"
     },
     "piper:pl_PL-mc_speech-medium": {
-      "similarity": 0.95,
+      "similarity": 0.91,
       "language": "pl"
     },
     "piper:pl_PL-mls_6892-low": {
@@ -617,11 +574,11 @@ export const VOICE_STATUS = {
       "language": "pl"
     },
     "piper:pt_BR-faber-medium": {
-      "similarity": 0.9,
+      "similarity": 0.92,
       "language": "pt"
     },
     "piper:ru_RU-dmitri-medium": {
-      "similarity": 0.8,
+      "similarity": 0.78,
       "language": "ru"
     },
     "piper:ru_RU-irina-medium": {
@@ -629,16 +586,140 @@ export const VOICE_STATUS = {
       "language": "ru"
     },
     "piper:ru_RU-ruslan-medium": {
-      "similarity": 0.75,
+      "similarity": 0.78,
       "language": "ru"
     },
     "piper:tr_TR-fahrettin-medium": {
-      "similarity": 0.95,
+      "similarity": 0.96,
       "language": "tr"
     },
     "piper:tr_TR-fettah-medium": {
-      "similarity": 0.95,
+      "similarity": 0.78,
       "language": "tr"
+    },
+    "piper:de_DE-eva_k-x_low": {
+      "similarity": 0.89,
+      "language": "de"
+    },
+    "piper:es_ES-carlfm-x_low": {
+      "similarity": 0.88,
+      "language": "es"
+    },
+    "piper:fr_FR-gilles-low": {
+      "similarity": 0.85,
+      "language": "fr"
+    },
+    "piper:it_IT-paola-medium": {
+      "similarity": 0.92,
+      "language": "it"
+    },
+    "piper:ne_NP-google-medium": {
+      "similarity": 0.81,
+      "language": "ne"
+    },
+    "piper:sr_RS-serbski_institut-medium": {
+      "similarity": 0.9,
+      "language": "sr"
+    },
+    "piper:uk_UA-lada-x_low": {
+      "similarity": 0.89,
+      "language": "uk"
+    },
+    "piper:ar_JO-kareem-medium": {
+      "similarity": 0.86,
+      "language": "ar"
+    },
+    "piper:de_DE-karlsson-low": {
+      "similarity": 0.91,
+      "language": "de"
+    },
+    "piper:de_DE-kerstin-low": {
+      "similarity": 0.93,
+      "language": "de"
+    },
+    "piper:de_DE-pavoque-low": {
+      "similarity": 0.96,
+      "language": "de"
+    },
+    "piper:de_DE-ramona-low": {
+      "similarity": 0.83,
+      "language": "de"
+    },
+    "piper:de_DE-thorsten-low": {
+      "similarity": 0.96,
+      "language": "de"
+    },
+    "piper:en_US-bryce-medium": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "piper:en_US-john-medium": {
+      "similarity": 0.96,
+      "language": "en"
+    },
+    "piper:en_US-norman-medium": {
+      "similarity": 0.98,
+      "language": "en"
+    },
+    "piper:fr_FR-mls_1840-low": {
+      "similarity": 0.8,
+      "language": "fr"
+    },
+    "piper:fr_FR-siwis-low": {
+      "similarity": 0.95,
+      "language": "fr"
+    },
+    "piper:is_IS-salka-medium": {
+      "similarity": 0.95,
+      "language": "is"
+    },
+    "piper:is_IS-steinn-medium": {
+      "similarity": 0.9,
+      "language": "is"
+    },
+    "piper:is_IS-ugla-medium": {
+      "similarity": 0.8,
+      "language": "is"
+    },
+    "piper:uk_UA-ukrainian_tts-medium": {
+      "similarity": 0.95,
+      "language": "uk"
+    },
+    "piper:vi_VN-vais1000-medium": {
+      "similarity": 0.86,
+      "language": "vi"
+    },
+    "piper:vi_VN-vivos-x_low": {
+      "similarity": 0.83,
+      "language": "vi"
+    },
+    "piper:ka_GE-natia-medium": {
+      "similarity": 0.8,
+      "language": "ka"
+    },
+    "piper:is_IS-bui-medium": {
+      "similarity": 0.78,
+      "language": "is"
+    },
+    "piper:kk_KZ-iseke-x_low": {
+      "similarity": 0.76,
+      "language": "kk"
+    },
+    "piper:lb_LU-marylux-medium": {
+      "similarity": 0.72,
+      "language": "lb"
+    },
+    "piper:vi_VN-25hours_single-low": {
+      "similarity": 0.75,
+      "language": "vi"
+    },
+    "piper:cy_GB-gwryw_gogleddol-medium": {
+      "similarity": 0.82,
+      "language": "cy"
+    },
+    "piper:zh_CN-huayan-medium": {
+      "similarity": 1,
+      "language": "zh"
     }
   }
 };
