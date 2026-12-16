@@ -66,12 +66,13 @@ export function withSceneLock(target, locked) {
 /**
  * What the fit did, in the words the window shows. `status`: 'fits' (nothing changed), 'adjusted' (sped up and/or the scene grew) or
  * 'needs-review' (it still does not fit, or a protected phrase could not be confirmed).
- * @param {{ fits: boolean, rate: number, extendSec: number, trimStartSec?: number, warning?: string }} fit
+ * @param {{ fits: boolean, rate: number, stretchRate?: number, extendSec: number, trimStartSec?: number, warning?: string }} fit
  */
 export function describeFit(fit, { audioSec, target, protectedProblems = [], manualRate = null } = {}) {
   const chips = [];
   if (fit.rate > 1.001) chips.push(`${manualRate ? 'Sped up (your setting)' : 'Sped up'} ${fit.rate.toFixed(2)}×`);
   else if (manualRate && manualRate < 0.999) chips.push(`Slowed ${manualRate.toFixed(2)}×`);
+  if (fit.stretchRate > 1.001) chips.push(`Stretched ${fit.stretchRate.toFixed(2)}× (pitch kept)`);
   if (fit.extendSec > 0.01) chips.push(`Scene extended ${fit.extendSec.toFixed(1)} s`);
   if (fit.trimStartSec) chips.push('Silence trimmed');
   const review = [];

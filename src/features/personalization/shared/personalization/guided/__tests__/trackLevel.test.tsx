@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { newAudioTrack, type AudioTrack, type TrackLoudness } from '../../preview/audioMix'
 
+const denoise = vi.fn<(url: string) => Promise<{ blob: Blob; durationSec: number }>>()
+vi.mock('../../../../../../lib/audio/noiseReduce.js', () => ({ denoiseAudio: (u: string) => denoise(u) }))
 const measure = vi.fn<(url: string) => Promise<TrackLoudness | null>>()
 vi.mock('../../localAI/audio/mixPlan', () => ({ measureTrackLoudness: (u: string) => measure(u) }))
 
@@ -71,5 +73,26 @@ describe('TrackLevel (narration level, normalize, readouts)', () => {
     render(<TrackLevel track={newAudioTrack({ id: 'm', url: 'https://x/m.mp3', name: 'song', kind: 'music' })} onChange={() => undefined} />)
     expect(screen.queryByTestId('audio-track-normalize')).toBeNull()
     await waitFor(() => expect(screen.getByTestId('audio-track-meter').textContent).toContain('could not be measured'))
+  })
+
+  it('Reduce background noise swaps the track file for the cleaned copy (kept for Undo), only on narration', async () => {
+    measure.mockResolvedValue(loud())
+    denoise.mockResolvedValue({ blob: new Blob([new Uint8Array(4)], { type: 'audio/wav' }), durationSec: 1 })
+    URL.createObjectURL = vi.fn(() => 'blob:cleaned')
+    const onChange = vi.fn()
+    const t = voice()
+    render(<TrackLevel track={t} onChange={onChange} />)
+    fireEvent.click(screen.getByTestId('audio-track-denoise'))
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith({ url: 'blob:cleaned', originalUrl: t.url, denoised: true, loudness: undefined }))
+    expect(denoise).toHaveBeenCalledWith(t.url)
+    cleanup()
+    const onChange2 = vi.fn()
+    render(<TrackLevel track={voice({ url: 'blob:cleaned', originalUrl: 'https://x/orig.wav', denoised: true })} onChange={onChange2} />)
+    expect((screen.getByTestId('audio-track-denoise') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('audio-track-denoise-undo'))
+    expect(onChange2).toHaveBeenCalledWith({ url: 'https://x/orig.wav', originalUrl: undefined, denoised: false, loudness: undefined })
+    cleanup()
+    render(<TrackLevel track={voice({ kind: 'music' })} onChange={() => undefined} />)
+    expect(screen.queryByTestId('audio-track-denoise')).toBeNull()
   })
 })

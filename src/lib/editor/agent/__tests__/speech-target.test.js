@@ -113,7 +113,7 @@ describe('the Smart Speech window with a target', () => {
     expect(el.textContent).toMatch(/Sped up 1\.50×|Sped up/);
   });
   it('scene lock turns the line into "needs review" instead of extending, and the lock is passed on', async () => {
-    const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 6.5 }) });
+    const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 6.5 }), maxStretch: 1 }); // stretching off: this test is about extending
     m.el.querySelector('[data-act="preview"]').click();
     await wait(() => m.el.querySelector('[data-fit-status]'));
     const ext = m.el.querySelector('[data-k="allowExtend"]');
@@ -124,6 +124,16 @@ describe('the Smart Speech window with a target', () => {
     expect(m.el.querySelector('[data-k="allowExtend"]')).toBeNull();
     expect(m.el.querySelector('[data-fit-status]').dataset.fitStatus).toBe('needs-review');
     expect(m.el.querySelector('[data-fit-status]').textContent).toMatch(/Nothing was cut off/);
+  });
+  it('stretch is on by default (1.25x) and its limit can be changed in the window; the plan names it', async () => {
+    const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 6.5 }) });
+    m.el.querySelector('[data-act="preview"]').click();
+    await wait(() => m.el.querySelector('[data-fit-status]'));
+    expect(m.el.querySelector('[data-fit="maxStretch"]').value).toBe('1.25');
+    expect(m.el.querySelector('[data-fit-status]').textContent).toMatch(/Stretched 1\.04× \(pitch kept\)/);
+    const sel = m.el.querySelector('[data-fit="maxStretch"]');
+    sel.value = '1'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(m.el.querySelector('[data-fit-status]').textContent).not.toMatch(/Stretched/);
   });
   it('a manual speed override is used for the fit and shown as the person\'s setting', async () => {
     const { m } = open();

@@ -190,6 +190,7 @@ export function createModeController(api) {
         ${canRecord ? `<button type="button" class="speech-modal__btn" data-act="${ui.recording ? 'rec-stop' : 'rec-start'}">${ui.recording ? '■ Stop recording' : '● Record with the microphone'}</button>` : ''}
         <label class="speech-modal__btn">Choose an audio file<input type="file" accept="audio/*,video/*" data-human-file hidden/></label>
       </div>
+      <label class="speech-modal__check"><input type="checkbox" data-k="humanDenoise"${ui.humanDenoise ? ' checked' : ''}/> Reduce background noise when it is added <small>(RNNoise, BSD-3-Clause, on this device: hiss, hum and room noise; not other voices or music. <a href="/licenses/third-party-audio.txt" target="_blank" rel="noreferrer">Licences</a>)</small></label>
       ${h ? `<p class="speech-modal__note" data-human-info>${esc(h.name)} · ${fmt(h.duration || 0)}</p><audio controls src="${esc(h.url)}" class="speech-modal__audio"></audio>` : '<p class="speech-modal__empty">Nothing recorded or chosen yet.</p>'}
       <label class="speech-modal__field speech-modal__field--text"><span>What it says (optional: leave empty to have it transcribed)</span>
         <textarea data-k="humanScript" rows="2">${esc(ui.humanScript || '')}</textarea></label></div>`;
@@ -469,15 +470,22 @@ export function createModeController(api) {
     ui.busy = true; ui.errors = []; ui.genController = new AbortController(); draw();
     try {
       const { signal } = ui.genController;
+      // Noise reduction first, so the words are timed on (and the timeline plays) the same cleaned file that the export uses.
+      let blob = h.blob; let src = h.url; let cleaned = false;
+      if (ui.humanDenoise) {
+        const { denoiseAudio } = await import('../../audio/noiseReduce.js');
+        const out = await denoiseAudio(h.blob, { signal });
+        blob = out.blob; src = URL.createObjectURL(out.blob); cleaned = true;
+      }
       let script = String(ui.humanScript || '').trim();
       let words = null;
       if (!script) {
-        const t = await transcribeAudioUrl(h.url, { language: language(), signal, confirmDownload: services.confirmTimingDownload }).catch(() => null);
+        const t = await transcribeAudioUrl(src, { language: language(), signal, confirmDownload: services.confirmTimingDownload }).catch(() => null);
         if (t?.text) { script = t.text; words = t.words; }
       }
-      const timing = script ? await buildTtsTiming({ url: h.url, script, language: language(), confirmDownload: services.confirmTimingDownload }) : null;
-      const url = await services.persistAudio(h.blob, h.name);
-      const tts = { provider: 'human', voice: 'recorded', speed: 1, text: script, fallback: '', personalized: false, human: true, mode: 'human', ...(timing ? { timing } : {}), ...(words && !timing ? { timing: { source: 'transcribed', verified: true, confidence: 0.8, words, captions: [] } } : {}) };
+      const timing = script ? await buildTtsTiming({ url: src, script, language: language(), confirmDownload: services.confirmTimingDownload }) : null;
+      const url = await services.persistAudio(blob, cleaned ? `${h.name} (cleaned)` : h.name);
+      const tts = { provider: 'human', voice: 'recorded', speed: 1, text: script, fallback: '', personalized: false, human: true, mode: 'human', ...(cleaned ? { denoised: true } : {}), ...(timing ? { timing } : {}), ...(words && !timing ? { timing: { source: 'transcribed', verified: true, confidence: 0.8, words, captions: [] } } : {}) };
       services.add?.({ url, duration: h.duration || 3, tts, name: `${h.name}${script ? `: ${script.slice(0, 30)}` : ''}` });
       services.toast?.(timing ? 'Narration added, with word timing for captions.' : 'Narration added. It was not timed, so captions need the words typed in.', timing ? 'success' : 'warning');
       api.close();
@@ -561,6 +569,7 @@ export function createModeController(api) {
     if (t.dataset?.fact) { if (t.checked) ui.approvedFacts.add(t.dataset.fact); else ui.approvedFacts.delete(t.dataset.fact); rebuildWebsite(); draw(); return true; }
     if (t.dataset?.speakerVoice) { ui.speakerVoices[t.dataset.speakerVoice] = t.value; return true; }
     if (t.dataset?.k === 'replaceOriginal') { ui.replaceOriginal = t.value; return true; }
+    if (t.dataset?.k === 'humanDenoise') { ui.humanDenoise = !!t.checked; return true; }
     if (t.dataset?.k === 'verA') { ui.compare.a = t.value; draw(); return true; }
     if (t.dataset?.k === 'verB') { ui.compare.b = t.value; draw(); return true; }
     if (t.dataset?.humanFile !== undefined && t.files?.[0]) { setHuman(t.files[0], t.files[0].name.replace(/\.[^.]+$/, '') || 'Uploaded narration'); return true; }

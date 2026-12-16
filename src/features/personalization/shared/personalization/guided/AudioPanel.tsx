@@ -157,6 +157,9 @@ export function AudioPanel(): React.JSX.Element {
           <SoundEffectsPicker />
           {error && <div role="alert" data-testid="audio-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p style={{ ...hintStyle, margin: 0 }}>Free, no credits. MP3, M4A, WAV, OGG or AAC, up to 25 MB each. Your original video's sound is never changed.</p>
+          <p data-testid="audio-credits" style={{ ...hintStyle, margin: 0, fontSize: 9 }}>
+            Open-source audio: pitch-kept speed fitting uses SoundTouch (LGPL-2.1, replaceable), noise reduction uses RNNoise (BSD-3-Clause). <a href="/licenses/third-party-audio.txt" target="_blank" rel="noreferrer" style={{ color: C.cyan }}>Licences</a>
+          </p>
         </div>
       )}
     </div>

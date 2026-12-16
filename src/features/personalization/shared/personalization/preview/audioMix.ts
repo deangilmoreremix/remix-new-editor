@@ -31,6 +31,9 @@ export interface AudioTrack {
    * clip lands on -16 LUFS. `volume` stays 0..1 (a fader), this one can lift a quiet recording above 1.0 gain.
    */
   gainDb?: number
+  /** Set when "Reduce background noise" replaced `url` with a cleaned copy; the file it came from, so the person can go back. */
+  originalUrl?: string
+  denoised?: boolean
   /** What the last measurement of this clip found (see localAI/audio/loudness.ts). Measured on the whole file, before `gainDb`. */
   loudness?: TrackLoudness
   /** For a Smart Speech voiceover: the script and word timing it was voiced from, so captions and visual cues can follow the speech. */
@@ -135,6 +138,7 @@ export function newAudioTrack(patch: Pick<AudioTrack, 'url' | 'name' | 'kind'> &
     ...(patch.gainDb ? { gainDb: clamp(patch.gainDb, MIN_TRACK_GAIN_DB, MAX_TRACK_GAIN_DB) } : {}),
     ...(patch.loudness ? { loudness: patch.loudness } : {}),
     ...(patch.speech ? { speech: patch.speech } : {}),
+    ...(patch.denoised && patch.originalUrl ? { denoised: true, originalUrl: patch.originalUrl } : {}),
   }
 }
 

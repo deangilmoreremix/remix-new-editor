@@ -1,0 +1,89 @@
+{
+  "line": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation.",
+  "model": "en_US-lessac-medium.onnx",
+  "cleanDurationSec": 5.839833,
+  "stretch": {
+    "rates": {
+      "1.1": {
+        "durationSec": 5.309,
+        "durationRatio": 0.9091,
+        "expectedRatio": 0.9091,
+        "medianF0Hz": 201.7,
+        "f0ShiftSemitones": 0,
+        "rmsDb": -16.277179,
+        "rmsDbOriginal": -16.393327
+      },
+      "1.25": {
+        "durationSec": 4.672,
+        "durationRatio": 0.8,
+        "expectedRatio": 0.8,
+        "medianF0Hz": 202.5,
+        "f0ShiftSemitones": 0.073,
+        "rmsDb": -16.360559,
+        "rmsDbOriginal": -16.393327
+      }
+    },
+    "originalMedianF0Hz": 201.7,
+    "naiveResample125": {
+      "medianF0Hz": 252.6,
+      "note": "asetrate 1.25x for comparison only: pitch rises about 3.9 semitones"
+    }
+  },
+  "denoise": {
+    "processSec": 0.47,
+    "audioSec": 8.24,
+    "realtimeFactor": 0.057,
+    "segments": {
+      "clean": {
+        "speech_rmsDb": -16.210058,
+        "wholeFile": {
+          "rmsDb": -16.393327,
+          "peakDb": 0,
+          "noiseFloorDb": -120,
+          "flatness": 3.521825
+        }
+      },
+      "noisy": {
+        "noiseOnly_lead_rmsDb": -30.474741,
+        "noiseOnly_tail_rmsDb": -30.489677,
+        "noiseOnly_meanRmsDb": -30.48,
+        "speech_rmsDb": -21.636915,
+        "wholeFile": {
+          "rmsDb": -23.069977,
+          "peakDb": -5.186411,
+          "noiseFloorDb": -23.51573,
+          "flatness": 0
+        }
+      },
+      "denoised": {
+        "noiseOnly_lead_rmsDb": -73.043643,
+        "noiseOnly_tail_rmsDb": -120,
+        "noiseOnly_meanRmsDb": -96.52,
+        "speech_rmsDb": -22.434309,
+        "wholeFile": {
+          "rmsDb": -24.117767,
+          "peakDb": -5.965901,
+          "noiseFloorDb": -120,
+          "flatness": 0
+        }
+      }
+    },
+    "noiseReductionDb": 66.04,
+    "speechLevelChangeDb": -0.8,
+    "snrBeforeDb": 8.84,
+    "snrAfterDb": 74.09,
+    "speechSpanSignalToError": {
+      "noisy": {
+        "snrDb": 8.54,
+        "lagSamples": 0,
+        "gain": 1.003
+      },
+      "denoised": {
+        "snrDb": 13.39,
+        "lagSamples": 0,
+        "gain": 0.955
+      },
+      "note": "higher is cleaner; measured only on the words, against the known clean line"
+    }
+  }
+}
