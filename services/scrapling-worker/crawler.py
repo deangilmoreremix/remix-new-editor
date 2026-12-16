@@ -29,6 +29,7 @@ import zlib
 import json
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -162,6 +163,10 @@ class ScraplingCrawler:
         # Called after the homepage and after every page, with the result so far (partial results while running).
         self.on_progress: Optional[Callable[[CrawlResult, int], None]] = None
         self._rendered_pages = 0
+        # What this crawl has used, counted at the one place pages are read (_http_get). Read by the worker's usage accounting.
+        self._usage_lock = threading.Lock()
+        self._pages_fetched = 0
+        self._bytes_fetched = 0
         # What a browser actually showed for the first page it rendered (see _render_sync). None when no page was rendered.
         self._rendered_style: dict | None = None
 
@@ -175,6 +180,14 @@ class ScraplingCrawler:
             self.config.checkpoint_dir,
             f"crawl_{int(self._start_time)}_{os.getpid()}.json",
         )
+
+    def usage_snapshot(self) -> dict:
+        """Pages fetched, bytes read, seconds since start and the mode. Counts only."""
+        with self._usage_lock:
+            pages, size = self._pages_fetched, self._bytes_fetched
+        elapsed = round(time.monotonic() - self._start_time, 2) if self._start_time else 0.0
+        return {"pages_fetched": pages, "bytes_fetched": size, "elapsed_seconds": elapsed,
+                "mode": self.config.depth + ("+render" if self.config.render_js else "")}
 
     async def stop(self) -> None:
         # Static/stealth fetchers use classmethods; nothing to close.
@@ -905,6 +918,9 @@ class ScraplingCrawler:
                             body.extend(chunk)
                             if len(body) > limit:
                                 break
+                        with self._usage_lock:
+                            self._pages_fetched += 1
+                            self._bytes_fetched += min(len(body), limit)
                         return resp.status_code, bytes(body[:limit]).decode(resp.encoding or "utf-8", errors="replace")
         except Exception:
             return None, ""
