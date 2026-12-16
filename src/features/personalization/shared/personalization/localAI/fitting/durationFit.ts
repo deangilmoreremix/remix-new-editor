@@ -3,7 +3,7 @@
  * that makes it fit. Required content (names, prices, URLs, CTA) is never cut: if the only way to fit is to cut it, the scene is
  * flagged for a person instead.
  */
-export type FitStrategy = 'shorten' | 'trim-silence' | 'speed-up' | 'extend-scene' | 'freeze-frame' | 'loop-broll' | 'flag'
+export type FitStrategy = 'shorten' | 'trim-silence' | 'speed-up' | 'stretch' | 'extend-scene' | 'freeze-frame' | 'loop-broll' | 'flag'
 
 export const DEFAULT_FIT_ORDER: readonly FitStrategy[] = ['shorten', 'trim-silence', 'speed-up', 'extend-scene', 'freeze-frame', 'flag']
 
@@ -17,6 +17,12 @@ export interface FitInput {
   sceneLocked: boolean
   /** Highest playback rate that still sounds natural. */
   maxSpeed: number
+  /**
+   * Highest pitch-preserving time-stretch of the finished audio (see lib/audio/timeStretch.js). Used by the 'stretch' strategy, which
+   * only runs after 'speed-up' has used what the voice itself can do. Undefined or 1 = never stretch (the default for callers that
+   * do not ask for it, so existing fits are unchanged).
+   */
+  maxStretch?: number
   /** Longest extension allowed for the scene. */
   maxExtendSec: number
   /** Can the visual be frozen / held on its last frame (false for talking-head). */
@@ -31,6 +37,8 @@ export interface FitStep { strategy: FitStrategy; detail: string }
 export interface FitResult {
   fits: boolean
   playbackRate: number
+  /** Pitch-preserving stretch to apply to the finished audio (1 = none). Separate from `playbackRate`, which re-speaks the line faster. */
+  stretchRate: number
   sceneSec: number
   extendSec: number
   steps: FitStep[]
@@ -47,7 +55,7 @@ export function fitNarration(i: FitInput): FitResult {
   const order = i.order ?? DEFAULT_FIT_ORDER
   let speech = i.speechSec
   let scene = i.sceneSec
-  const r: FitResult = { fits: speech <= scene + EPS, playbackRate: 1, sceneSec: scene, extendSec: 0, steps: [], useShorterScript: false, silenceTrimmedSec: 0 }
+  const r: FitResult = { fits: speech <= scene + EPS, playbackRate: 1, stretchRate: 1, sceneSec: scene, extendSec: 0, steps: [], useShorterScript: false, silenceTrimmedSec: 0 }
   if (r.fits) return r
 
   for (const s of order) {
@@ -65,6 +73,12 @@ export function fitNarration(i: FitInput): FitResult {
       if (rate > 1.001) {
         r.playbackRate = rate; speech = speech / rate
         r.steps.push({ strategy: s, detail: `Speed ${rate.toFixed(2)}x (limit ${i.maxSpeed}x).` })
+      }
+    } else if (s === 'stretch' && (i.maxStretch ?? 1) > 1) {
+      const rate = Math.min(i.maxStretch as number, speech / scene)
+      if (rate > 1.001) {
+        r.stretchRate = rate; speech = speech / rate
+        r.steps.push({ strategy: s, detail: `Stretched ${rate.toFixed(2)}x with the pitch kept (limit ${i.maxStretch}x).` })
       }
     } else if (s === 'extend-scene' && !i.sceneLocked && i.maxExtendSec > 0) {
       const add = Math.min(i.maxExtendSec, speech - scene)

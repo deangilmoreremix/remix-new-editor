@@ -229,6 +229,38 @@ describe('recorded or uploaded narration', () => {
   });
 });
 
+describe('recorded narration: reduce background noise', () => {
+  it('with the box ticked, the cleaned file (not the original) is timed, stored and added, and the clip says it was cleaned', async () => {
+    globalThis.URL.createObjectURL = globalThis.URL.createObjectURL || (() => 'blob:test');
+    const SR = 48000;
+    const hiss = Float32Array.from({ length: 2 * SR }, (_, i) => 0.05 * Math.sin(i * 12.9898) * Math.cos(i * 78.233));
+    const realCtx = globalThis.OfflineAudioContext; const realAudio = globalThis.Audio;
+    globalThis.OfflineAudioContext = class { decodeAudioData() { return Promise.resolve({ length: hiss.length, numberOfChannels: 1, sampleRate: SR, getChannelData: () => hiss }); } };
+    globalThis.Audio = class { set src(_v) { setTimeout(() => { this.duration = 2; this.onloadedmetadata?.(); }, 0); } removeAttribute() {} pause() {} play() { return Promise.resolve(); } };
+    let stored = null;
+    const persistAudio = vi.fn(async (blob) => { stored = blob; return 'https://stored/clean.wav'; });
+    try {
+      const { el, add } = kit({ persistAudio });
+      click(el, '[data-mode="human"]');
+      const input = el.querySelector('[data-human-file]');
+      const original = new File([new Uint8Array([1, 2, 3])], 'noisy.webm', { type: 'audio/webm' });
+      Object.defineProperty(input, 'files', { value: [original] });
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await vi.waitFor(() => expect(el.querySelector('[data-human-info]')).toBeTruthy());
+      const box = el.querySelector('[data-k="humanDenoise"]');
+      expect(box.checked).toBe(false); // off unless asked for: nothing about the recording changes by default
+      box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
+      type(el, '[data-k="humanScript"]', 'Hello from a real person');
+      click(el, '[data-act="add-human"]');
+      await vi.waitFor(() => expect(add).toHaveBeenCalled());
+      expect(stored).not.toBe(original);
+      expect(stored.type).toBe('audio/wav');
+      expect(stored.size).toBe(44 + hiss.length * 2); // same length as the recording: word times stay valid
+      expect(add.mock.calls[0][0].tts).toMatchObject({ human: true, denoised: true });
+    } finally { globalThis.OfflineAudioContext = realCtx; globalThis.Audio = realAudio; }
+  });
+});
+
 describe('website facts (Scrapling)', () => {
   const facts = [
     { key: 'product:whitening', kind: 'product', name: 'Teeth whitening', imageUrl: 'https://acme.example/w.jpg', sourceUrl: 'https://acme.example/whitening' },

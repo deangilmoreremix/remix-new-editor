@@ -56,7 +56,10 @@ Generated numbers (languages, voices) come from the code in `src/lib/editor/agen
 | API | Status | Note |
 |---|---|---|
 | Web Audio / OfflineAudioContext (mix, ducking, limiter, loudness) | IMPLEMENTED AND VERIFIED | audio/ evidence; -16 LUFS measured with ffmpeg |
-| Wavesurfer.js, Demucs, RNNoise, SoundTouchJS, FFmpeg.wasm | NOT STARTED | pitch is kept by re-speaking at the voice's own faster speed, not by time-stretching |
+| SoundTouchJS 0.3.0 (pitch-preserving stretch, LGPL-2.1) | IMPLEMENTED AND VERIFIED | `src/lib/audio/timeStretch.js`; Smart Speech fit chain after the voice's own speed; real Timeline Editor export measured (audio-stretch-rnnoise/) |
+| RNNoise via @jitsi/rnnoise-wasm 0.2.1 | IMPLEMENTED AND VERIFIED (narration and voiceover tracks) | `src/lib/audio/noiseReduce.js`; noise floor measured with ffmpeg astats in real exports (audio-stretch-rnnoise/). Original video sound is not cleaned |
+| FFmpeg.wasm | NOT NEEDED | WebCodecs / Mediabunny cover the export; stretch and noise reduction run on PCM. Already a dependency of other tools |
+| Wavesurfer.js, Demucs | NOT STARTED | |
 
 ## Video intelligence
 
