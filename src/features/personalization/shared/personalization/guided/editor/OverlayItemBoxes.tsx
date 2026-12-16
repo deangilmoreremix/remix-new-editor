@@ -176,11 +176,11 @@ export function OverlayItemBoxes({
                 outline: isSelected || inMulti ? `2px dashed ${C.cyan}` : '1px dashed rgba(255,255,255,.18)', outlineOffset: 2,
                 // Behind the text/picture boxes unless drawn in front of them, so a backing panel never blocks grabbing the text on it.
                 zIndex: isSelected ? 3 : item.front ? 1 : 0,
-                ...(item.source === 'lottie' && !liveOn ? { background: 'rgba(0,229,255,.08)', display: 'grid', placeItems: 'center', fontSize: 10, color: C.muted } : {}),
+                ...(item.source !== 'shape' && !liveOn ? { background: 'rgba(0,229,255,.08)', display: 'grid', placeItems: 'center', fontSize: 10, color: C.muted } : {}),
                 ...(transform ? { transform, transformOrigin: 'center center' } : {}),
               }}
             >
-              {item.source === 'lottie' && !liveOn ? <span aria-hidden style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span> : null}
+              {item.source !== 'shape' && !liveOn ? <span aria-hidden style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span> : null}
               {handles.map((id) => {
                 const h2 = HANDLES.find((x) => x.id === id)!
                 return (

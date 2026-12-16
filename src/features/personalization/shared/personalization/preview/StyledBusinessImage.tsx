@@ -293,7 +293,9 @@ export const ImageCollage: React.FC<{
   ImageComponent?: React.ComponentType<StyledImageProps>
   testId?: string
   motion?: string
-}> = ({ urls, imageStyle, boxWidth, boxHeight, compHeight, compShort, factor = 1, brand, ImageComponent = PlainImg, testId, motion }) => {
+  /** Natural width / height of each picture when known (same order as `urls`). Lets the focal point survive the browser export, which ignores `object-position`. */
+  aspects?: (number | undefined)[]
+}> = ({ urls, imageStyle, boxWidth, boxHeight, compHeight, compShort, factor = 1, brand, ImageComponent = PlainImg, testId, motion, aspects }) => {
   const tiles = collageTiles(urls.length)
   const border = borderPx(imageStyle, compHeight, factor)
   const shadow = shadowCss(imageStyle, compHeight, factor)
@@ -304,10 +306,18 @@ export const ImageCollage: React.FC<{
         const w = t.w * boxWidth
         const h = t.h * boxHeight
         const radius = borderRadiusCss(imageStyle, { width: w, height: h }, comp)
+        // A known picture size places the picture explicitly (same as the single-picture focal point); otherwise CSS object-position as before.
+        const placed = coverPlacement(aspects?.[i], Math.max(1, w - 2 * border), Math.max(1, h - 2 * border), imageStyle.cropX, imageStyle.cropY)
         return (
           <div key={i} data-styled-image="tile" style={{ position: 'absolute', left: t.x * boxWidth, top: t.y * boxHeight, width: w, height: h, borderRadius: radius, boxShadow: shadow }}>
             <div style={{ width: '100%', height: '100%', borderRadius: radius, overflow: 'hidden', boxSizing: 'border-box', border: border ? `${border}px solid ${resolveBorderColor(imageStyle.borderColor, brand)}` : undefined }}>
-              <ImageComponent src={urls[i]} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: objectPosition(imageStyle), display: 'block', ...(motion ? { transform: motion, transformOrigin: 'center center' } : {}) }} />
+              {placed ? (
+                <div data-styled-image="tile-placed" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', ...(motion ? { transform: motion, transformOrigin: 'center center' } : {}) }}>
+                  <ImageComponent src={urls[i]} style={{ position: 'absolute', left: `${placed.left}%`, top: `${placed.top}%`, width: `${placed.width}%`, height: `${placed.height}%`, objectFit: 'fill', display: 'block' }} />
+                </div>
+              ) : (
+                <ImageComponent src={urls[i]} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: objectPosition(imageStyle), display: 'block', ...(motion ? { transform: motion, transformOrigin: 'center center' } : {}) }} />
+              )}
             </div>
           </div>
         )

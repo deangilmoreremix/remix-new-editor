@@ -42,6 +42,7 @@ import { LookPanel } from './LookPanel'
 import { FootageTimingPanel } from './FootageTimingPanel'
 import { ShapesPanel } from './ShapesPanel'
 import { LottiePanel } from './LottiePanel'
+import { VideoLayersPanel } from './VideoLayersPanel'
 import { AudioPanel } from './AudioPanel'
 import { PersonalizationTypePicker } from './PersonalizationTypePicker'
 import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
@@ -408,7 +409,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
   // Shapes and Lottie clips live in their own stores but are edited like layers: this is the selection and the writes for them.
-  const itemSettings = useMemo<ItemSettings>(() => ({ shapes: settings.shapes, lotties: settings.lotties, width: compW, height: compH }), [settings.shapes, settings.lotties, compW, compH])
+  const itemSettings = useMemo<ItemSettings>(() => ({ shapes: settings.shapes, lotties: settings.lotties, videoLayers: settings.videoLayers, width: compW, height: compH }), [settings.shapes, settings.lotties, settings.videoLayers, compW, compH])
   const items = useMemo(() => listOverlayItems(itemSettings), [itemSettings])
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
   const [extraItemIds, setExtraItemIds] = useState<string[]>([])
@@ -933,7 +934,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     look?.style ? (
                       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
                         {look.style.presetId === 'multi-image-collage' ? (
-                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} motion={imageMotionTransform(look.style, 0, 0, 1)} />
+                          <ImageCollage urls={imgUrls.slice(0, 4)} imageStyle={look.style} boxWidth={box.width} boxHeight={box.width} compHeight={compH} compShort={Math.min(compW, compH)} factor={factor} brand={settings.brandColors} motion={imageMotionTransform(look.style, 0, 0, 1)} aspects={imgUrls.slice(0, 4).map((u) => inputProps.settings?.imageHints?.[u]?.aspect)} />
                         ) : (
                           <StyledBusinessImage
                             src={imageUrl}
@@ -1250,9 +1251,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
-          {inputProps.videoUrl && !inputProps.isImageSource && <FootageTimingPanel />}
+          {inputProps.videoUrl && !inputProps.isImageSource && <FootageTimingPanel videoUrl={inputProps.videoUrl} />}
           {/* Shapes and Lottie are advanced graphics: with the other option panels (Advanced Editing), not in the guided steps. */}
           {showOptionPanels && <ShapesPanel inputProps={inputProps} selectedId={selectedItem?.source === 'shape' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
+          {showOptionPanels && <VideoLayersPanel selectedId={selectedItem?.source === 'video' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <LottiePanel selectedId={selectedItem?.source === 'lottie' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
