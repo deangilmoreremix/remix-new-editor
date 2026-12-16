@@ -2,28 +2,63 @@
 // a "Turn on Retarget" button. Turning it on builds the video's project row, after which it shows in the overview below.
 import { useCallback, useEffect, useState } from 'react';
 import { getClient } from '@cinegen/components/leads/use-publish';
-import { enableRetargetForVideo, listUnlinkedVideos } from '@cinegen/lib/leads/project-link';
+import { enableRetargetForVideo, listOrphanedPublished, listUnlinkedVideos, unpublishVideo } from '@cinegen/lib/leads/project-link';
 
 type V = { id: string; title: string; published: boolean };
+type Orphan = { id: string; title: string };
 
 export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
   const [videos, setVideos] = useState<V[]>([]);
+  const [orphans, setOrphans] = useState<Orphan[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [orphanError, setOrphanError] = useState('');
   const load = useCallback(async () => {
     const me = (window as unknown as { Clerk?: { user?: { id?: string } } }).Clerk?.user?.id;
-    if (!me) { setVideos([]); return; }
-    try { setVideos(await listUnlinkedVideos(await getClient(), me)); } catch { setVideos([]); /* the list is a convenience: the overview below still works */ }
+    if (!me) { setVideos([]); setOrphans([]); return; }
+    let client: Awaited<ReturnType<typeof getClient>>;
+    try { client = await getClient(); } catch { setVideos([]); setOrphans([]); return; } // sign-in check failed: show neither list
+    try { setVideos(await listUnlinkedVideos(client, me)); } catch { setVideos([]); /* the list is a convenience: the overview below still works */ }
+    try { setOrphans(await listOrphanedPublished(client, me)); } catch { setOrphans([]); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // A project deleted from the panel below can leave its video live (when unpublishing failed): look again right away.
+  useEffect(() => {
+    const again = () => { void load(); };
+    window.addEventListener('remix:projects-changed', again);
+    return () => window.removeEventListener('remix:projects-changed', again);
+  }, [load]);
   const enable = async (id: string) => {
     setBusy(id); setError('');
     try { await enableRetargetForVideo(await getClient(), id); setVideos((vs) => vs.filter((v) => v.id !== id)); onEnabled?.(); }
     catch (e) { setError((e as Error).message || 'Could not turn on Retarget'); }
     finally { setBusy(''); }
   };
-  if (!videos.length) return null;
+  const unpublish = async (id: string) => {
+    setBusy(id); setOrphanError('');
+    try { await unpublishVideo(await getClient(), id); setOrphans((vs) => vs.filter((v) => v.id !== id)); onEnabled?.(); }
+    catch (e) { setOrphanError((e as Error).message || 'Could not unpublish the video'); }
+    finally { setBusy(''); }
+  };
+  if (!videos.length && !orphans.length) return null;
   return (
+    <>
+    {orphans.length > 0 && (
+      <section className="cg-analytics__empty" data-testid="orphaned-videos" style={{ textAlign: 'left' }}>
+        <h3>Published videos whose project was deleted</h3>
+        <p>These videos are still live at their public link, but their project is gone so they have no card below. Unpublish them to take the link offline.</p>
+        {orphanError && <p role="alert">{orphanError}</p>}
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          {orphans.map((v) => (
+            <li key={v.id} style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', padding: '6px 0' }}>
+              <span>{v.title}</span>
+              <button type="button" className="cg-analytics__btn" disabled={busy === v.id} onClick={() => void unpublish(v.id)}>{busy === v.id ? 'Working…' : 'Unpublish'}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {videos.length > 0 && (
     <section className="cg-analytics__empty" data-testid="unlinked-videos" style={{ textAlign: 'left' }}>
       <h3>Videos without Retarget</h3>
       <p>These published videos are not connected to Analytics and Retarget yet. Turn it on and viewer activity shows up here.</p>
@@ -37,5 +72,7 @@ export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
         ))}
       </ul>
     </section>
+    )}
+    </>
   );
 }
