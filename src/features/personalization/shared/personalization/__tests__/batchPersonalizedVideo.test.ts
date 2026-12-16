@@ -355,6 +355,7 @@ describe('privacy and file safety', () => {
       const text = 'name,b,c,d\n' + Array.from({ length: 6 }, () => hostile[Math.floor(Math.random() * hostile.length)]).join('\n')
       const p = parseCsv(text)
       expect(Array.isArray(p.rows)).toBe(true)
+    // eslint-disable-next-line no-control-regex
       for (const row of p.rows) for (const cell of row) { expect(cell.length).toBeLessThanOrEqual(CSV_LIMITS.maxCellChars); expect(cell).not.toMatch(/[\u0000\u202E\u200B]/) }
     }
     expect(toCsv([['=1+1', '@x', '+9 9', 'ok']])).toBe("'=1+1,'@x,+9 9,ok\r\n")

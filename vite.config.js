@@ -1348,7 +1348,7 @@ export default defineConfig({
         // reloads/restarts mid module-graph load (which corrupts the browser
         // module registry during verification).
         // A git worktree may link node_modules to the main checkout; let the dev server read those real paths (the Timed voice loads a language module from there).
-        fs: { allow: [process.cwd(), ...(() => { try { return [path.dirname(fs.realpathSync(path.join(process.cwd(), 'node_modules')))]; } catch { return []; } })()] },
+        fs: { allow: [path.resolve('.'), ...(() => { try { return [path.dirname(fs.realpathSync(path.resolve('node_modules')))]; } catch { return []; } })()] },
         watch: {
             ignored: ['**/docs/evidence/**', '**/test-results/**', '**/tests/e2e/**', '**/.playwright-mcp/**', '**/.kilo/**'],
         },
