@@ -185,3 +185,9 @@ In the Layers tab each layer has a copy button; "Paste copied layer" (or Ctrl/Cm
 ## Brand colour from the logo and saved contacts in Bulk
 
 In Personalize > Details, once a business logo is set, "Use the logo's colour" picks the logo's main colour (ignoring white, black and see-through areas) and fills the brand colour. It is read in your browser. If the logo comes from another site that does not allow pixel reading you get a message and can pick the colour by hand. In the Bulk tab, "My Outreach contacts" fills the list from the contacts saved in Video Outreach, including Lead Finder results you added to a campaign.
+
+## Designing a thumbnail from Video Pages, and annotating screenshots
+
+In the Video Pages editor, the picture field of the video slot now has "Design a thumbnail" (or "Edit / redesign thumbnail" when the picture was made here). It opens the same designer in a window, saves the picture to your account with the app's normal upload, and puts its address in the field. If it cannot be saved, the window stays open with a message so nothing is lost.
+
+In the designer, "Annotate a website screenshot" adds highlight boxes and circles, arrows, numbered markers, an underline, a spotlight that dims everything except one region, callout text and the website address. Each is a layer you can move, resize, turn and recolour.

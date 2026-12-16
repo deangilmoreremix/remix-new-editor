@@ -11,7 +11,7 @@ import {
 import { exportProject, type ExportFormat } from './exportImage';
 import { renderProject, type RenderAssets } from './render';
 import { MAX_UPLOAD_BYTES, canvasSizeFor, fileToDataUrl, loadImage, makeMeasure, naturalSize, plannedBackdrop, plannedLook } from './designerAssets';
-import { chip } from './designerUi';
+import { chip, Hint } from './designerUi';
 import DesignerStage from './DesignerStage';
 import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
@@ -28,7 +28,7 @@ import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
 import { BulkPanel } from './BulkPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { compileThumbnail, isUniformScale, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, makeAnnotation, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -463,6 +463,15 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           <button key={s.shape} type="button" className={addBtn} style={addStyle} onClick={() => addNew(makeShapeLayer(projectRef.current, s.shape))}><Square size={11} />{s.label}</button>
         ))}
       </div>
+
+      <details className="rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="annotate">
+        <summary className="cursor-pointer text-[11px] font-medium text-white/70">Annotate a website screenshot <Hint tip={{ title: 'Annotate a screenshot', body: 'Draw attention to parts of the screenshot: boxes, circles, arrows, numbered markers, a spotlight, callouts and the web address. Each one is a layer you can move, resize, turn and recolour.' }} /></summary>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="toolbar" aria-label="Annotations">
+          {ANNOTATIONS.map((a) => (
+            <button key={a.kind} type="button" title={a.tip} className={addBtn} style={addStyle} data-annotation={a.kind} onClick={() => addNew(makeAnnotation(projectRef.current, a.kind, { text: a.kind === 'url' ? domainOf(applied.current?.data.website ?? '') : undefined }))}>{a.label}</button>
+          ))}
+        </div>
+      </details>
 
       {message && (
         <p role="alert" className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] text-amber-200" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}><AlertCircle size={13} className="mt-0.5 shrink-0" />{message}</p>
