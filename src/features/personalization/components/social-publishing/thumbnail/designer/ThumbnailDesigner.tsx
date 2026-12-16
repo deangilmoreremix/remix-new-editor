@@ -12,7 +12,7 @@ import { exportProject, type ExportFormat } from './exportImage';
 import { renderProject, type RenderAssets } from './render';
 import { MAX_UPLOAD_BYTES, canvasSizeFor, fileToDataUrl, loadImage, makeMeasure, naturalSize, plannedBackdrop, plannedLook } from './designerAssets';
 import { chip, Hint, inputStyle } from './designerUi';
-import DesignerStage from './DesignerStage';
+import DesignerStage, { MAX_ZOOM, MIN_ZOOM, type StageCommand } from './DesignerStage';
 import LayerPanel from './LayerPanel';
 import Inspector from './Inspector';
 import { alignLayer, alignMany, distributeMany, removeMany, copyLayer, copiedLayer, flipLayer, pasteLayer, type AlignTo } from './layerOps';
@@ -287,6 +287,21 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   const allLocked = setLayers.length > 0 && setLayers.every((l) => l.locked);
   const allHidden = setLayers.length > 0 && setLayers.every((l) => l.hidden);
   const onDeleteMany = useCallback((ids: string[]) => { commit(removeMany(projectRef.current, ids)); setGroupIds([]); setSelectedId(null); }, [commit]);
+  const [snapOn, setSnapOn] = useState(true);
+  // The buttons under the canvas and the keyboard shortcuts (Ctrl/Cmd+G, +Shift+G, +D, +A, +0, +plus, +minus) run the same functions.
+  const doGroup = () => { const g = groupLayers(projectRef.current, setIds); if (g.groupId) commit(g.project); };
+  const doUngroup = () => { let q = projectRef.current; for (const g of groupsIn(q)) if (g.ids.some((id) => setIds.includes(id))) q = ungroup(q, g.id); commit(q); };
+  const doDuplicate = () => { const d = duplicateMany(projectRef.current, setIds); if (d.ids.length) { commit(d.project); setGroupIds(d.ids.length >= 2 ? d.ids : []); setSelectedId(d.ids[d.ids.length - 1]); } };
+  const zoomBy = (step: number) => setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round((z + step) * 100) / 100)));
+  const runCommand = (c: StageCommand) => {
+    if (c === 'group') { if (setIds.length >= 2 && !sharedGroup) doGroup(); }
+    else if (c === 'ungroup') { if (anyGrouped) doUngroup(); }
+    else if (c === 'duplicate') { if (setIds.length >= 2) doDuplicate(); else if (selectedId) onDuplicate(selectedId); }
+    else if (c === 'selectAll') { const ids = projectRef.current.layers.filter((l) => !l.hidden && !l.locked).map((l) => l.id); setGroupIds(ids.length >= 2 ? ids : []); setSelectedId(ids.length ? ids[ids.length - 1] : null); }
+    else if (c === 'fit') { setZoom(1); setHandTool(false); }
+    else if (c === 'zoomIn') zoomBy(0.5);
+    else zoomBy(-0.5);
+  };
   const onAlign = useCallback((id: string, to: AlignTo) => commit(alignLayer(projectRef.current, id, to)), [commit]);
   const onFlip = useCallback((id: string, axis: 'x' | 'y') => commit(flipLayer(projectRef.current, id, axis)), [commit]);
   const onMove = useCallback((id: string, dir: MoveDirection) => commit(moveLayer(projectRef.current, id, dir)), [commit]);
@@ -516,11 +531,14 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
       <div className={compact ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]'}>
         {/* Sticky so the picture stays in view while the long Personalize / Checks panels scroll (side by side only). */}
         <div ref={stageRef} data-testid="designer-stage-wrap" className={compact ? `min-w-0 scroll-mt-2 space-y-2${templatesFirst ? ' order-2' : ''}` : 'min-w-0 space-y-2 lg:sticky lg:top-2 lg:self-start'}>
-          <DesignerStage project={shown} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={(n) => apply(restoreFields(n, projectRef.current))} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} onZoomChange={setZoom} multiIds={groupIds} onMulti={setGroupIds} onDeleteMany={onDeleteMany} handTool={handTool} />
+          <DesignerStage project={shown} assets={assets} selectedId={selectedId} onSelect={setSelectedId} onGestureStart={pushHistory} onChange={(n) => apply(restoreFields(n, projectRef.current))} onDelete={onDelete} onUndo={undo} onRedo={redo} onCopy={onCopy} onPaste={onPaste} zoom={zoom} onZoomChange={setZoom} multiIds={groupIds} onMulti={setGroupIds} onDeleteMany={onDeleteMany} handTool={handTool} snap={snapOn} onCommand={runCommand} />
           <div className="flex items-center justify-center gap-1" role="group" aria-label="Zoom" data-testid="designer-zoom">
+            <button type="button" data-testid="zoom-out" aria-label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => zoomBy(-0.5)} title="Zoom out (Ctrl or Cmd and minus)" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>−</button>
             {[1, 1.5, 2].map((z) => (
               <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: zoom === z ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>{z === 1 ? 'Fit' : `${z * 100}%`}</button>
             ))}
+            <button type="button" data-testid="zoom-in" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => zoomBy(0.5)} title="Zoom in (Ctrl or Cmd and plus)" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>+</button>
+            <button type="button" data-testid="snap-toggle" aria-pressed={snapOn} onClick={() => setSnapOn((v) => !v)} title="Snap: pull a layer onto the canvas edges and centre and onto other layers while you drag it. Hold Alt while dragging to skip it once." className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: snapOn ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Snap</button>
             <button type="button" data-testid="hand-tool" aria-pressed={handTool} onClick={() => setHandTool((v) => !v)} title="Hand tool: drag to move around a zoomed canvas. Holding Space or the middle mouse button does the same." className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white" style={{ background: handTool ? 'rgba(217,255,0,0.18)' : 'rgba(255,255,255,0.05)' }}>Hand</button>
             <button type="button" data-testid="reset-view" disabled={zoom === 1} onClick={() => { setZoom(1); setHandTool(false); }} title="Fit the whole canvas and go back to the start position" className="rounded-lg px-2.5 py-1 text-[11px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40" style={{ background: 'rgba(255,255,255,0.05)' }}>Reset view</button>
           </div>
@@ -536,9 +554,9 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               </div>
               <div className="flex flex-wrap gap-1">
                 {([
-                  ['Group', 'group', setIds.length >= 2 && !sharedGroup, () => { const g = groupLayers(projectRef.current, setIds); if (g.groupId) commit(g.project); }],
-                  ['Ungroup', 'ungroup', anyGrouped, () => { let q = projectRef.current; for (const g of groupsIn(q)) if (g.ids.some((id) => setIds.includes(id))) q = ungroup(q, g.id); commit(q); }],
-                  ['Duplicate', 'duplicate', true, () => { const d = duplicateMany(projectRef.current, setIds); if (d.ids.length) { commit(d.project); setGroupIds(d.ids.length >= 2 ? d.ids : []); setSelectedId(d.ids[d.ids.length - 1]); } }],
+                  ['Group', 'group', setIds.length >= 2 && !sharedGroup, doGroup],
+                  ['Ungroup', 'ungroup', anyGrouped, doUngroup],
+                  ['Duplicate', 'duplicate', true, doDuplicate],
                   [allLocked ? 'Unlock' : 'Lock', 'lock', true, () => commit(setLockedMany(projectRef.current, setIds, !allLocked))],
                   [allHidden ? 'Show' : 'Hide', 'hide', true, () => commit(setHiddenMany(projectRef.current, setIds, !allHidden))],
                   ['Forward', 'forward', true, () => commit(reorderMany(projectRef.current, setIds, 'forward'))],
@@ -552,7 +570,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
               </div>
             </div>
           )}
-          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Drag a box round several layers to select them; Shift-click adds and Ctrl-click toggles. Hold Space to move the view, Ctrl and the wheel zooms. Arrow keys nudge, Delete removes.</p>
+          <p className="text-center text-[10px] text-white/30">Drag to move, use the squares to resize and the round knob to turn. Drag a box round several layers to select them; Shift-click adds and Ctrl-click toggles. Hold Space to move the view, Ctrl and the wheel zooms; on a touch screen pinch with two fingers. Layers snap to the canvas and to each other (hold Alt to skip). Arrow keys nudge, Delete removes. Ctrl or Cmd with G groups, Shift+G ungroups, D duplicates, A selects all, 0 fits the view.</p>
         </div>
 
         <div data-testid="designer-panels" className={`min-w-0 space-y-3 rounded-xl p-3${templatesFirst ? ' order-1' : ''}`} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>

@@ -209,6 +209,9 @@ In "Find pictures", pick a picture and choose where it goes: business logo, your
 
 - **Select several layers**: drag a box on empty canvas (anything it touches is selected, turned layers by their turned outline), Shift-click to add, Ctrl or Cmd-click to toggle, Escape to clear. Locked and hidden layers are not selected by the box. This is the same selection as the ticks in Layers.
 - **Groups**: with two or more selected, Group (under the canvas) makes a named group. Clicking any member selects the whole group; dragging moves it, the corner squares scale it with its proportions (text size scales too) and the round knob turns it as one. Duplicate, Lock, Hide, Forward, Backward, To front and To back act on the whole group; Ungroup frees the layers; the name can be changed. Groups are one level: no groups inside groups.
+- **Snapping guides**: while you drag a layer or a group, its edges and middle pull onto the canvas edges and middle and onto the edges and middle of other layers, and a pink line shows what it caught. The lines are only on screen and never in the exported picture. Hold Alt while dragging to skip the pull, or switch it off with the Snap button. Snapping applies to dragging, not to resizing, turning or arrow-key nudges.
+- **Touch**: pinch with two fingers to zoom, move two fingers together to move the view, tap to select and drag with one finger to move a layer.
+- **Shortcuts** (click the canvas first so it has focus): Ctrl or Cmd with G groups, with Shift+G ungroups, with D duplicates, with A selects everything, with 0 fits the canvas, with + or − zooms, with Z undoes and with Shift+Z or Y redoes. Group changes undo and redo in one step.
 - **Move around a zoomed canvas**: Ctrl or Cmd with the wheel (or a trackpad pinch) zooms about the pointer, up to 4 times. Hold Space and drag, use the Hand button, or drag with the middle mouse button to move the view; Reset view returns to Fit.
 
 ## MP4 preview of an animated thumbnail
