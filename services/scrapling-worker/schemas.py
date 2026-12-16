@@ -166,6 +166,7 @@ class RatingSummary(BaseModel):
     count: Optional[int] = None
     best: Optional[float] = None
     source_url: str
+    method: str = "json-ld"  # json-ld | microdata | page-text (a visible sentence that labels itself a rating)
 
 
 class Offer(BaseModel):
@@ -194,7 +195,7 @@ class FaqItem(BaseModel):
     question: str
     answer: str
     source_url: str
-    method: str  # json-ld | page-markup
+    method: str  # json-ld | microdata | page-markup
     confidence: float
 
 
@@ -205,7 +206,7 @@ class PublishedEvent(BaseModel):
     location: Optional[str] = None
     url: Optional[str] = None
     source_url: str
-    method: str  # json-ld
+    method: str  # json-ld | microdata | page-markup
     confidence: float
 
 
@@ -313,6 +314,14 @@ class DiscoveryResponse(BaseModel):
     error: Optional[str] = None
 
 
+class JobUsage(BaseModel):
+    """What one crawl used: read by the quota code and shown by the status route. Counts only; no price is assumed."""
+    pages_fetched: int = 0
+    bytes_fetched: int = 0
+    elapsed_seconds: float = 0.0
+    mode: str = ""  # the depth, plus "+render" when a browser was allowed
+
+
 # ── Job status ───────────────────────────────────────────────────────────────
 
 class JobStatusResponse(BaseModel):
@@ -327,3 +336,4 @@ class JobStatusResponse(BaseModel):
     error: Optional[str] = None
     # True when this request is reading another request's crawl of the same site instead of starting its own.
     shared_crawl: bool = False
+    usage: Optional[JobUsage] = None
