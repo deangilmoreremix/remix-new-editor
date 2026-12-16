@@ -5,6 +5,7 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Video } from '@remotion/media';
+import { layoutBox, shapeRadius } from './presenterLayout.js';
 
 const REMOTION_LICENSE_KEY = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_REMOTION_LICENSE_KEY) || 'free-license';
 
@@ -34,19 +35,21 @@ export function spotlightAmount(t, spotlights = []) {
 }
 
 /** Where the camera bubble is: bottom-left normally, large and centred in a spotlight. */
-export function bubbleBox(amount) {
-  const size = BUBBLE + (SPOTLIGHT_SIZE - BUBBLE) * amount;
+export function bubbleBox(amount, layout = null) {
+  // `layout` is the presenter window the person placed (presenterLayout.js); default is bottom-left.
+  const home = layout ? layoutBox(layout, WIDTH, HEIGHT) : { size: BUBBLE, left: MARGIN, bottom: MARGIN };
+  const size = home.size + (SPOTLIGHT_SIZE - home.size) * amount;
   return {
     size: Math.round(size),
-    left: Math.round(MARGIN + ((WIDTH - size) / 2 - MARGIN) * amount),
-    bottom: Math.round(MARGIN + ((HEIGHT - size) / 2 - MARGIN) * amount),
+    left: Math.round(home.left + ((WIDTH - size) / 2 - home.left) * amount),
+    bottom: Math.round(home.bottom + ((HEIGHT - size) / 2 - home.bottom) * amount),
   };
 }
 
-export function ScreenWithBubble({ screenSrc, cameraSrc, shape = 'circle', spotlights = [] }) {
+export function ScreenWithBubble({ screenSrc, cameraSrc, shape = 'circle', spotlights = [], layout = null }) {
   const frame = useCurrentFrame();
   const amount = spotlightAmount(frame / FPS, spotlights);
-  const { size, left, bottom } = bubbleBox(amount);
+  const { size, left, bottom } = bubbleBox(amount, layout);
   return (
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
       {/* The screen take has no sound of its own; the microphone is on the camera take. */}
@@ -54,7 +57,7 @@ export function ScreenWithBubble({ screenSrc, cameraSrc, shape = 'circle', spotl
       <div
         style={{
           position: 'absolute', left, bottom, width: size, height: size,
-          borderRadius: shape === 'circle' ? '50%' : Math.round(size * 0.1), overflow: 'hidden',
+          borderRadius: shapeRadius(shape, size), overflow: 'hidden',
           border: `${Math.max(3, Math.round(size * 0.02))}px solid #fff`, boxShadow: '0 8px 30px rgba(0,0,0,.45)',
         }}
       >
@@ -92,7 +95,7 @@ const PROFILES = [
  * screen, camera: Blobs. Resolves to { blob, mimeType } or throws with a readable message.
  * `renderer` is injectable for tests.
  */
-export async function composeBoth({ screen, camera, shape, spotlights = [], seconds, onProgress, signal, renderer }) {
+export async function composeBoth({ screen, camera, shape, spotlights = [], layout = null, seconds, onProgress, signal, renderer }) {
   const r = renderer || await import('@remotion/web-renderer');
   let profile = null;
   for (const p of PROFILES) {
@@ -105,7 +108,7 @@ export async function composeBoth({ screen, camera, shape, spotlights = [], seco
   const screenSrc = URL.createObjectURL(screen);
   const cameraSrc = URL.createObjectURL(camera);
   try {
-    const inputProps = { screenSrc, cameraSrc, shape, spotlights };
+    const inputProps = { screenSrc, cameraSrc, shape, spotlights, layout };
     const result = await r.renderMediaOnWeb({
       composition: { id: 'outreach-both', component: ScreenWithBubble, width: WIDTH, height: HEIGHT, fps: FPS, durationInFrames: Math.max(1, Math.round(duration * FPS)), defaultProps: inputProps },
       inputProps,
