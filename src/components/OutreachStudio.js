@@ -36,6 +36,7 @@ import { chosenModel, chooseModel, modelStates, clearSpeechModel, storageSummary
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
+import { createLocalWriterPanel } from './outreach/LocalWriterPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
 import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
@@ -1126,6 +1127,23 @@ export function OutreachStudio() {
     }
   }
 
+  // "Write with a model on this device": a small model in the browser drafts from approved facts; the person accepts each draft (src/components/outreach/LocalWriterPanel.js).
+  const localWriter = createLocalWriterPanel({
+    getDraft: () => draft,
+    rerender: () => render(),
+    ui: { el, button, field },
+    applyDraft: (task, text, chapters) => {
+      if (task === 'script' || task === 'teleprompter') draft.script = text;
+      else if (task === 'intro') draft.greeting = text.slice(0, 70);
+      else if (task === 'headline' || task === 'landing') draft.header = text;
+      else if (task === 'description') draft.message = text;
+      else if (task === 'cta') draft.cta = { ...draft.cta, label: text.slice(0, 40) };
+      else if (task === 'emailIntro') draft.email = { ...draft.email, body: /\{\{\s*link\s*\}\}/i.test(text) ? text : `${text}\n\n{{link}}` };
+      else if (task === 'thumbnail') draft.email = { ...draft.email, thumbText: text.slice(0, 60) };
+      else if (task === 'chapters' && chapters) draft.chapters = chapters;
+      persist();
+    },
+  });
   // Script + AI writer (Sendspark "Scripts & Teleprompter"). The script shows in the recorder's
   // teleprompter; the writer can also draft the email and the landing page text.
   const writer = { open: false, kind: 'script', audience: '', message: '', language: 'English', useName: true, busy: false };
@@ -1157,7 +1175,7 @@ export function OutreachStudio() {
     const toggle = button(writer.open ? 'Close AI writer' : 'Write with AI', { small: true });
     toggle.setAttribute('data-outreach-ai-writer', '');
     toggle.addEventListener('click', () => { writer.open = !writer.open; render(); });
-    box.append(ta, toggle);
+    box.append(ta, toggle, localWriter.render());
     if (!writer.open) return box;
 
     const w = el('div', 'flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3');
