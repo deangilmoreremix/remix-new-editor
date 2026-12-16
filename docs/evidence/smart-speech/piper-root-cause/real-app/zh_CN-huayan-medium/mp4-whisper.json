@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "v__zh",
+      "similarity": 0.79,
+      "expected": "你好，这个视频是专门为你制作的。",
+      "heard": "你好,这个是平视专门为你制作的。"
+    }
+  ]
+}

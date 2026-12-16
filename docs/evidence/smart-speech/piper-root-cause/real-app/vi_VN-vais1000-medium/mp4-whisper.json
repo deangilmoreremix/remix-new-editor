@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "v__vi",
+      "similarity": 0.89,
+      "expected": "Xin chào, đoạn phim này được làm riêng cho bạn.",
+      "heard": "Xin chào! Đoạn phíng này được làm diên cho bạn."
+    }
+  ]
+}

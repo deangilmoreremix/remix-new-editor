@@ -1,0 +1,47 @@
+{
+  "voice": "sr_RS-serbski_institut-medium",
+  "lang": "sr",
+  "line": "Здраво Алекс, овај видео је направљен само за тебе.",
+  "genSeconds": 6.13,
+  "preview": {
+    "duration": 4.702041,
+    "mean": -24.5,
+    "max": -7.8
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "sr_RS-serbski_institut-medium",
+        "language": "sr",
+        "mode": "wasm",
+        "at": 1797449891954
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -26.9,
+    "max": -7.6
+  },
+  "whisper": {
+    "lang": "v__sr",
+    "similarity": 0.9,
+    "expected": "Здраво Алекс, овај видео је направљен само за тебе.",
+    "heard": "zdravo Alex, uaj video je napravljen samo za tebe.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

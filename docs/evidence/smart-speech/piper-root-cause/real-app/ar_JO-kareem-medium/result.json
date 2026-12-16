@@ -1,0 +1,47 @@
+{
+  "voice": "ar_JO-kareem-medium",
+  "lang": "ar",
+  "line": "مرحبا أليكس، تم إنشاء هذا الفيديو خصيصا لك.",
+  "genSeconds": 6.116,
+  "preview": {
+    "duration": 4.667211,
+    "mean": -23.8,
+    "max": -7.3
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "ar_JO-kareem-medium",
+        "language": "ar",
+        "mode": "wasm",
+        "at": 1797450139879
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -26.2,
+    "max": -7.5
+  },
+  "whisper": {
+    "lang": "v__ar",
+    "similarity": 0.85,
+    "expected": "مرحبا أليكس، تم إنشاء هذا الفيديو خصيصا لك.",
+    "heard": "محباء ليفس تم إن شاء هذا الفيديو خصيص صلكة",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

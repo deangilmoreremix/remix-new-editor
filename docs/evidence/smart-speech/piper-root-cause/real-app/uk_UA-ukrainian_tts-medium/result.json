@@ -1,0 +1,47 @@
+{
+  "voice": "uk_UA-ukrainian_tts-medium",
+  "lang": "uk",
+  "line": "Привіт, Алекс, це відео створено лише для тебе.",
+  "genSeconds": 7.715,
+  "preview": {
+    "duration": 2.995374,
+    "mean": -23.2,
+    "max": -8.9
+  },
+  "dispatched": {
+    "prev": [
+      {
+        "provider": "piper",
+        "voice": "uk_UA-ukrainian_tts-medium",
+        "language": "uk",
+        "mode": "wasm",
+        "at": 1797449654116
+      }
+    ],
+    "add": []
+  },
+  "mp4": {
+    "codecs": "h264/aac",
+    "duration": 8,
+    "mean": -27.5,
+    "max": -9
+  },
+  "whisper": {
+    "lang": "v__uk",
+    "similarity": 0.92,
+    "expected": "Привіт, Алекс, це відео створено лише для тебе.",
+    "heard": "Привіт, Олекс, та відео створено лише для тебе.",
+    "id": "v"
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3209",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ]
+}

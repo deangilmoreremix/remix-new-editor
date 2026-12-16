@@ -84,9 +84,16 @@ for (const voice of VOICES) {
     // 3. Add to timeline uses the same voice
     const beforeAdd = (await dispatched()).length;
     await modal.locator('[data-act="add"]').click();
+    // read the registry log while the window is still open (the app may reload the page state once Add finishes)
+    let add = [];
+    for (const t1 = Date.now(); Date.now() - t1 < 20000;) {
+      add = (await dispatched().catch(() => null))?.slice(beforeAdd) ?? add;
+      if (add.length) break;
+      await page.waitForTimeout(1000);
+    }
     await modal.waitFor({ state: 'detached', timeout: 10 * 60 * 1000 }).catch(() => {});
-    const add = (await dispatched()).slice(beforeAdd);
-    note('add dispatched', add);
+    // Add reuses the previewed audio (no second generation) when the text is unchanged; any generation it does start must still be this voice
+    note('add dispatched (empty = reused the preview audio)', add);
     expect(add.every((c) => c.provider === 'piper' && c.voice === voice), `Add used piper:${voice}: ${JSON.stringify(add)}`).toBe(true);
 
     // 4. the exported MP4

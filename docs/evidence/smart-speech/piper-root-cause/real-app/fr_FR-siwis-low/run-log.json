@@ -1,0 +1,169 @@
+[
+  {
+    "t": "2026-12-16T19:25:10.870Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T19:25:12.134Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:25:13.135Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:25:15.136Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:25:16.809Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T19:25:16.912Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T19:25:16.950Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T19:25:17.275Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T19:25:19.137Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T19:25:21.483Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:25:23.277Z",
+    "k": "dialog",
+    "v": "The Piper voice fr_FR-siwis-low needs a one-time 28 MB download (MIT runtime; the voice has its own licence) to this browser. The text you t"
+  },
+  {
+    "t": "2026-12-16T19:25:23.292Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:25:29.428Z",
+    "k": "preview dispatched",
+    "v": {
+      "genSeconds": 6.151,
+      "prev": [
+        {
+          "provider": "piper",
+          "voice": "fr_FR-siwis-low",
+          "language": "fr",
+          "mode": "wasm",
+          "at": 1797449123272
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T19:25:29.911Z",
+    "k": "dialog",
+    "v": "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is do"
+  },
+  {
+    "t": "2026-12-16T19:25:29.984Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3209/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T19:25:42.299Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T19:25:43.953Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:25:50.027Z",
+    "k": "add dispatched (empty = reused the preview audio)",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T19:25:52.541Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:25:52.611Z",
+    "k": "approved"
+  },
+  {
+    "t": "2026-12-16T19:25:53.088Z",
+    "k": "pre-render check",
+    "v": "Look at these before rendering These can be rendered as they are, but read them first. ✕ Pictures are present. logo, serviceImage are shown but have no picture. Choose a picture or hide the layer. HIDE THESE LAYERS I have read these and want to render anyway. GO BACK AND FIX RENDER ANYWAY"
+  },
+  {
+    "t": "2026-12-16T19:25:53.536Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T19:25:53.802Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/a3d18554-5c05-453e-8a77-7db94450a143"
+  },
+  {
+    "t": "2026-12-16T19:25:53.974Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3209/44b6412b-1a1e-4449-9d32-c495259076e2"
+  },
+  {
+    "t": "2026-12-16T19:25:55.744Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3209/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T19:26:03.309Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/44b6412b-1a1e-4449-9d32-c495259076e2"
+  },
+  {
+    "t": "2026-12-16T19:26:03.443Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3209/a3d18554-5c05-453e-8a77-7db94450a143"
+  },
+  {
+    "t": "2026-12-16T19:26:03.658Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3209/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T19:26:03.680Z",
+    "k": "downloaded",
+    "v": {
+      "bytes": 572819,
+      "renderSeconds": 10.144
+    }
+  },
+  {
+    "t": "2026-12-16T19:26:09.686Z",
+    "k": "whisper heard the MP4",
+    "v": {
+      "lang": "v__fr",
+      "similarity": 0.89,
+      "expected": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+      "heard": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et à Bécérophilie.",
+      "id": "v"
+    }
+  }
+]
