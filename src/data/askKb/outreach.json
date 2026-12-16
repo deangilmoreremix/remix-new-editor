@@ -105,7 +105,12 @@
     "Campaign size (Prospects step): shows which tier the list is in (30, 100, 250 or 500) and a plain safety plan from the limits in the code and what your browser reports; a list over 500 is never cut, the extra contacts are held aside and offered as a CSV for the next batch",
     "Campaign review (Generate & share, once a campaign exists): every prospect with a mark for approved profile, script, thumbnail, video fields, page link and message; filter by ready, missing something (or one missing thing), failed, approved, needs an asset; approve one prospect or all that are ready; per-prospect overrides and needs-an-asset exceptions; download only the approved prospects as a CSV or a ZIP",
     "Free local voice (Voice step): greetings are spoken on your own computer with the Kokoro voice model (Apache-2.0), no credits and no upload; English only. Choose a voice and a speed, add ready-made lines (name, business, place, product, service, offer, call to action), say how a name should sound, and stop, retry or reuse a batch.",
-    "Write with a model on this device (Script tool): an optional small language model that runs in your browser and drafts an outreach script, teleprompter script, video intro, headline, description, call to action, email intro, outreach message, thumbnail headline, landing-page headline, video summary or chapters from the prospect's approved research and your own words; it lists every number, price, name, place or claim it added that is not in your facts, and nothing is used until you press Use this draft"
+    "Write with a model on this device (Script tool): an optional small language model that runs in your browser and drafts an outreach script, teleprompter script, video intro, headline, description, call to action, email intro, outreach message, thumbnail headline, landing-page headline, video summary or chapters from the prospect's approved research and your own words; it lists every number, price, name, place or claim it added that is not in your facts, and nothing is used until you press Use this draft",
+    "Engagement report (Campaigns step): pick a campaign and a date range, filter by prospect or business, see plays, pauses, replays, unique viewers, thumbnail clicks and a rule-based score with its reasons, and export the rows on screen as CSV",
+    "Thumbnail click tracking: the picture in each email links to the prospect's page with a short design tag; the page records one click per viewing session (nothing when the viewer opts out), and the report compares thumbnail designs",
+    "Campaign comparison: campaigns side by side with rates that need a real denominator; a winner is named only when each side has at least 10 prospects",
+    "Browser check: a banner and the Checks list say what this browser lacks (WebGPU, WebCodecs, SIMD, shared memory, OffscreenCanvas, recording formats, camera, storage) and what happens instead",
+    "Calendar booking tracking: a time booked in the embedded Calendly calendar counts as a button click labelled \"Booked a time\" (the invitee's details are never read); other calendars cannot be detected"
   ],
   "featureExplanations": [
     {
@@ -570,6 +575,13 @@
     {
       "feature": "Write with a model on this device",
       "explanation": "In the Script tool, under the script box, open 'Write with a model on this device'. Pick who it is for (their approved research facts are listed, and anything not approved is named as left out), type what you want to say, pick the kind of text and press Write. The first time you need to download the model (SmolLM2 360M Instruct, Apache-2.0 licence): the size is shown first (about 277 MB with WebGPU, about 392 MB without), then a progress bar and a Cancel button while it downloads. It is kept in this browser; 'Delete the model from this device' removes it. Writing runs on your computer, sends your facts and notes nowhere and uses no credits. The draft appears in a box with a note listing every number, price, name, place or claim that is not in your facts. If anything is listed you must tick that you checked it before 'Use this draft' turns on. Nothing is applied or sent until you press Use this draft. On a device without WebGPU, with little memory or without browser storage, the same panel writes from the built-in templates instead and says so (you can choose 'Try the model anyway'). Chapters and the summary are written from your captions, and a chapter time the model makes up is dropped."
+    },
+    {
+      "feature": "Engagement report",
+      "explanation": "On the Campaigns step, choose a campaign and a range (7, 30 or 90 days, or all time), then Show report. Each prospect shows sessions, unique viewers, plays, pauses, replays, how far they got, thumbnail clicks, button clicks and form leads. The score is the follow-up score (form, button click, finishing, 75% watched, play, view, activity in the last day) and lists why. Type in the filter to narrow by prospect or business, then Export CSV saves exactly the rows shown. A thumbnail comparison and a campaign comparison sit below.",
+      "whyToUse": "To see who is engaging, whether pausing or replaying signals interest, and which thumbnail design gets people to press play.",
+      "inputRequired": "A generated campaign whose links have been opened.",
+      "restrictions": "It reads what the page recorded. Unique viewers count a random id kept in the viewer's own browser, only when they allow analytics, so it is an estimate and never a person. Viewers who opt out (Do Not Track, Global Privacy Control, consent off) are not counted. Thumbnail clicks need emails or embeds made after this feature; older links carry no design tag. Form contents are never recorded. The database update for the report must be applied; until then the card says so."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -681,7 +693,9 @@
     "Campaign review approvals are kept with each prospect's finished research. A prospect with no research record cannot be approved, and an exception on a prospect whose research failed stays in this browser only (the account stores finished research).",
     "The campaign size plan uses limits from the code and what the browser reports; the 5 MB draft figure is a cautious planning number, not a measurement, and batches of 100 for small devices are a suggestion, not a tested limit.",
     "The free local voice speaks English only and cannot clone your voice. It needs a one-time download of about 93 MB, and voicing many prospects on a slow computer takes a while.",
-    "Write with a model on this device uses a small model (about 360 million parameters). Its drafts often need editing, English works best, and on a computer without WebGPU it can take half a minute or more per draft. The facts check lists unsupported numbers, names, places, claims and unusual words, but it can miss an invented claim made of ordinary words."
+    "Write with a model on this device uses a small model (about 360 million parameters). Its drafts often need editing, English works best, and on a computer without WebGPU it can take half a minute or more per draft. The facts check lists unsupported numbers, names, places, claims and unusual words, but it can miss an invented claim made of ordinary words.",
+    "Thumbnail click tracking works only for pictures copied or exported after the design tag existed, and a click is recorded when the page opens from that link. A mail app that loads the page in advance can add a click.",
+    "Browser support is verified in Chromium only. Firefox, Safari (WebKit), Edge, Android and iPhone have not been run; docs/BROWSER_COMPATIBILITY_MATRIX.md lists the real status of each feature."
   ],
   "limitationDetails": [
     {
@@ -792,6 +806,18 @@
     {
       "question": "Can the on-device model make things up?",
       "answer": "Yes, small models do. That is why every draft is checked against the facts you supplied and anything not in them (a number, price, name, place or claim) is listed, and why nothing is used until you accept it. The check is a safety net, not a guarantee: read each draft before you use it."
+    },
+    {
+      "question": "How are unique visitors counted?",
+      "answer": "By a random id the viewer's browser keeps, only when analytics is allowed. It is not a fingerprint and not personal data. Someone who clears it, uses another device or opts out is not matched, so treat the number as an estimate."
+    },
+    {
+      "question": "Does pausing or replaying mean someone is interested?",
+      "answer": "The report shows the counts and does not interpret them. The score only uses form, button click, finishing, 75% watched, plays, views and recent activity, with the reasons listed. There are no probabilities."
+    },
+    {
+      "question": "Which thumbnail design is better?",
+      "answer": "The thumbnail comparison shows clicks and what those sessions did next. It names a leader only when two designs each have at least 10 clicks; otherwise it says there is too little data."
     }
   ],
   "glossary": [
@@ -828,7 +854,9 @@
     "Exact MuAPI pricing and sample-length limits for voice cloning.",
     "Cost and speed of research: not measured, so none is stated. The research card has been tested in a simulated browser, not yet on a live deployment.",
     "Campaign tiers above 300 contacts: 500 is the limit in the code but a 500-contact campaign has not been generated end to end in a real browser. Campaign review approvals reach the account tables through the existing sync, which has been tested against a stand-in, not a live signed-in session.",
-    "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested."
+    "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested.",
+    "Recording, export and the studio in Firefox, Safari, Edge, Android and iPhone: not run. Only Chromium was tested.",
+    "A recording interrupted by a crash or a closed tab: chunks are saved to the browser's private storage every 10 seconds, but nothing offers them back on the next visit."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -863,7 +891,13 @@
     "src/components/outreach/LocalWriterPanel.js",
     "src/lib/outreach/localWriter.js",
     "src/lib/outreach/localWriterFallback.js",
-    "src/lib/outreach/localLlm.js"
+    "src/lib/outreach/localLlm.js",
+    "src/lib/outreach/engagementReport.js",
+    "src/components/outreach/EngagementReport.js",
+    "src/lib/outreach/thumbnailTrack.js",
+    "src/lib/outreach/capabilities.js",
+    "supabase/migrations/20261216110000_outreach_engagement_thumbnail_clicks.sql",
+    "src/lib/outreach/bookingTrack.js"
   ],
   "verification": {
     "status": "code-review",

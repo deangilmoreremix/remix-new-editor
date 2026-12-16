@@ -13,6 +13,7 @@ import { peekPitch, takePitch } from '../lib/smartsalesHandoff.js';
 
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { thumbnailTag } from '../lib/outreach/thumbnailTrack.js';
 import { emailFor, mailtoUrl, mailMergeCsv, gmailUrl, outlookUrl, linkedinMessage, csvCell } from '../lib/outreach/email.js';
 import { WRITER_LANGUAGES } from '../lib/outreach/aiWriter.js';
 import { renderProspectTable } from './outreach/ProspectTable.js';
@@ -22,11 +23,12 @@ import { validateContacts, dedupeContacts, restoreDuplicates, mergeFieldReport }
 import { rankProspects, carryFollowUps } from '../lib/outreach/followUp.js';
 import { searchLines, firstPlayableMatch } from '../lib/outreach/transcriptSearch.js';
 import { suggestHeaders, suggestMessages, suggestCtas } from '../lib/outreach/copySuggest.js';
-import { detectCapabilities, summarizeCapabilities } from '../lib/outreach/capabilities.js';
+import { detectCapabilities, summarizeCapabilities, compatWarnings } from '../lib/outreach/capabilities.js';
 import { withRetry } from '../lib/outreach/retry.js';
 import { onOwnerNotification, isOutreachAlertFor } from '../lib/liveAlerts.js';
 import { createHostLine, liveCallSupported } from '../lib/outreach/liveCall.js';
 import { summarizeCampaign, combineSummaries, QUARTILES } from '../lib/outreach/campaignStats.js';
+import { createEngagementReport } from './outreach/EngagementReport.js';
 import { CARD_THEMES } from '../lib/outreach/profileCard.js';
 import { finishWanted, finishedDuration, finishSegments, stepTime, frameReadout, cleanFps } from '../lib/outreach/finishFilters.js';
 import { shiftLines, shiftWords } from '../lib/outreach/captionTiming.js';
@@ -1597,6 +1599,18 @@ export function OutreachStudio() {
     actions: { follow: (o) => editActions.followFace(o), thumbAt: (t) => editActions.thumbAt(t), arrowAt: (p) => editActions.arrowAt(p) },
   });
 
+  // A short banner when this browser lacks something the studio needs, with what happens instead. Blockers and warnings only (the full list is under Checks).
+  function compatBanner() {
+    const list = compatWarnings(detectCapabilities()).filter((w) => w.severity !== 'info');
+    if (!list.length) return null;
+    const box = el('div', `shrink-0 border-b px-5 py-2 text-xs ${list[0].severity === 'blocker' ? 'border-red-400/30 bg-red-400/10 text-red-100' : 'border-amber-300/30 bg-amber-300/10 text-amber-100'}`);
+    box.setAttribute('data-outreach-compat', list[0].severity);
+    box.setAttribute('role', 'status');
+    list.slice(0, 3).forEach((w) => { const p = el('p', ''); p.append(el('strong', '', `${w.title}. `), document.createTextNode(w.message)); box.appendChild(p); });
+    if (list.length > 3) box.appendChild(el('p', 'text-white/60', `${list.length - 3} more in Checks.`));
+    return box;
+  }
+
   function renderChecks() {
     const items = detectCapabilities();
     const sum = summarizeCapabilities(items);
@@ -1604,6 +1618,7 @@ export function OutreachStudio() {
     box.setAttribute('data-editor-checks', '');
     box.append(renderPreflight(), renderSoundCheck(), renderEyeCheck(), presenter.render());
     box.appendChild(el('div', 'text-sm font-bold', 'What this browser can do'));
+    for (const w of compatWarnings(items)) box.appendChild(el('p', `rounded-lg border px-3 py-2 text-xs ${w.severity === 'blocker' ? 'border-red-400/30 text-red-100' : w.severity === 'warning' ? 'border-amber-300/30 text-amber-100' : 'border-white/10 text-white/60'}`, `${w.title}. ${w.message}`));
     box.appendChild(el('p', 'text-xs text-white/55', `${sum.supported} ready, ${sum.permission} need your OK first, ${sum.unavailable} not available here. Nothing is requested by this check.`));
     const LOOK = { supported: ['Ready', 'bg-emerald-400'], permission: ['Needs permission', 'bg-amber-400'], unavailable: ['Not available', 'bg-red-400'], unknown: ['Unknown', 'bg-white/40'] };
     const groups = new Map();
@@ -1978,7 +1993,8 @@ export function OutreachStudio() {
     const stMsg = busy || notice || errs[0] || '';
     const st = el('p', `shrink-0 empty:hidden border-t border-white/10 bg-panel-bg px-5 py-2 text-sm ${busy ? 'text-primary' : notice && !errs.length ? 'text-emerald-300' : 'text-amber-300'}`, stMsg);
     st.setAttribute('data-outreach-busy', ''); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
-    wrap.append(bar, body, st);
+    const compat = compatBanner();
+    wrap.append(bar, ...(compat ? [compat] : []), body, st);
     return wrap;
   }
 
@@ -3651,7 +3667,7 @@ export function OutreachStudio() {
       await setContactPosters(await ownerClient(), page.id, rows);
     } catch { /* the page keeps its shared cover */ }
   }
-  const emailOf = (l) => emailFor({ email: draft.email, fallbacks: draft.fallbacks, contact: contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl });
+  const emailOf = (l) => emailFor({ email: draft.email, fallbacks: draft.fallbacks, contact: contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl, thumbVariant: l.thumbnailUrl ? thumbnailTag(l) : '' });
 
   let prospectFilter = 'all';
   // "Sent" (prospect table): you sent this prospect their video (copied their email or link, opened Gmail…).
@@ -3806,7 +3822,7 @@ export function OutreachStudio() {
   async function openShare(l, tab = 'link') {
     const { openShareModal } = await import('./outreach/ShareModal.js');
     openShareModal({
-      name: l.name || '', link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '', stillUrl: l.stillUrl || '', tab,
+      name: l.name || '', link: linkOf(l), thumbnailUrl: l.thumbnailUrl || '', thumbVariant: l.thumbnailUrl ? thumbnailTag(l) : '', stillUrl: l.stillUrl || '', tab,
       // The embed's muted preview: the campaign video (the GIF stays the poster and the fallback).
       videoUrl: draft.video?.url || '',
       actions: {
@@ -4177,6 +4193,23 @@ export function OutreachStudio() {
 
   const summarize = (rows) => summarizeCampaign(rows);
 
+  // Engagement report card (date range, filters, thumbnail and campaign comparison, CSV). Reads only.
+  const engagementReport = createEngagementReport({
+    ui: { el, button, card },
+    getCampaigns: () => campaigns.rows.map((r) => ({ id: r.id, name: r.campaign?.name || r.title || r.id, contacts: Number(r.campaign?.contacts) || 0, summary: summarize(campaigns.stats[r.id]) })),
+    getPeople: (id) => {
+      const links = draft.campaign?.id === id ? draft.campaign.links : []; // names exist only for the campaign open in this browser
+      return { links: links.length ? links : (campaigns.stats[id] || []).filter((x) => x.contactId).map((x) => ({ contactId: x.contactId, name: '' })), contacts: Object.fromEntries(draft.contacts.map((c) => [c.id, c])) };
+    },
+    load: async (id, range) => {
+      const { fetchContactEngagement, fetchThumbnailPerformance } = await import('../lib/editor/publish/publishClient.js');
+      const client = await ownerClient();
+      const [engagement, thumbnails] = await Promise.all([fetchContactEngagement(client, id, range), fetchThumbnailPerformance(client, id, range)]);
+      return { engagement, thumbnails };
+    },
+    download: (name, text) => downloadText(name, text),
+  });
+
   // "+ New dynamic video": a fresh campaign that keeps your voice, details and button.
   function startNew({ from = draft, keepVideo = false } = {}) {
     const inProgress = !draft.campaign && (draft.video || draft.contacts.length);
@@ -4333,6 +4366,7 @@ export function OutreachStudio() {
     }
     wrap.appendChild(totals);
     wrap.appendChild(renderReach(combineSummaries(all.map((x) => x.s))));
+    wrap.appendChild(engagementReport.render());
 
     const table = card('Results');
     const head = el('div', 'flex flex-wrap gap-2 -mt-2');
