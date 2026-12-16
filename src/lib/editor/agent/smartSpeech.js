@@ -24,16 +24,16 @@ export const PROVIDER_SETTINGS = {
   openai: { voices: OPENAI_VOICES, defaultVoice: 'marin', speed: [0.25, 4], pitch: false, instructions: true },
   // Free, in the browser (Kokoro): no key, no credits. No pitch or delivery controls and no voice cloning.
   local: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
-  // Free, in the browser (Supertonic 3): 31 languages, 10 preset voices. No pitch, delivery, or pronunciation-respelling controls
-  // (the model reads text in the chosen language; respelling rules are English-specific). Longer lines are fine: it is not a per-use API.
+  // Free, in the browser (Supertonic 3): 31 languages, 10 preset voices. No pitch or delivery controls. Pronunciation is
+  // by spelling only, through the pronunciation dictionary (entries are per language; nothing is applied to another language). Longer lines are fine: it is not a per-use API.
   // Free, in the browser (HeadTTS = Kokoro with timing from the model): American English voices, exact word, phoneme and viseme times.
-  head: { voices: HEAD_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
+  head: { voices: HEAD_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true, limit: 500, personalLimit: 300 },
   // Free, in the browser (Piper): 124 voices in 34 languages; the language picks the voices. Speed changes the voice's own pace (pitch is kept); no pitch or delivery controls.
-  piper: { voices: PIPER_VOICES, defaultVoice: 'en_US-lessac-medium', languages: PIPER_LANGUAGES, defaultLanguage: 'en', voiceLanguage: piperLanguageOf, speed: [0.6, 1.6], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
+  piper: { voices: PIPER_VOICES, defaultVoice: 'en_US-lessac-medium', languages: PIPER_LANGUAGES, defaultLanguage: 'en', voiceLanguage: piperLanguageOf, speed: [0.6, 1.6], pitch: false, instructions: false, pronunciation: true, limit: 500, personalLimit: 300 },
   // On-demand GPU worker on the person's own Beam account (paid compute, off until turned on, asked for every job). Built-in voices only.
   chatterbox: { worker: true, voices: CHATTERBOX_VOICES, defaultVoice: 'default', languages: CHATTERBOX_LANGUAGES, defaultLanguage: 'en', extras: CHATTERBOX_EXTRAS, speed: [1, 1], pitch: false, instructions: false, pronunciation: false, limit: 300, personalLimit: 200 },
   qwen3: { worker: true, voices: QWEN3_VOICES, defaultVoice: 'Ryan', languages: QWEN3_LANGUAGES, defaultLanguage: 'en', speed: [1, 1], pitch: false, instructions: true, pronunciation: false, limit: 300, personalLimit: 200 },
-  multi: { voices: MULTI_VOICES, defaultVoice: 'F1', languages: MULTI_LANGUAGES, defaultLanguage: 'en', speed: [0.5, 2], pitch: false, instructions: false, pronunciation: false, limit: 500, personalLimit: 300 },
+  multi: { voices: MULTI_VOICES, defaultVoice: 'F1', languages: MULTI_LANGUAGES, defaultLanguage: 'en', speed: [0.5, 2], pitch: false, instructions: false, pronunciation: true, limit: 500, personalLimit: 300 },
 };
 
 /** Character limits for a provider's lines (the two paid providers keep 150 / 70). */

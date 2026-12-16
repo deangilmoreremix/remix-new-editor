@@ -76,6 +76,11 @@ async function call(body, { fetchImpl = fetch, signal, keyManager = apiKeyManage
  * @returns {Promise<string>} audio URL from the provider
  */
 export async function generateAudio(kind, params, { fetchImpl, signal, pollMs = 3000, timeoutMs = 6 * 60_000, onProgress, keyManager = apiKeyManager } = {}) {
+  // The free voices say the pronunciation dictionary's spoken form of the text; captions and the clip keep the written form (pronunciationDictionary.js).
+  if (kind === 'tts' && ['local', 'head', 'piper', 'multi'].includes(params?.provider)) {
+    const { withPronunciation } = await import('./pronunciationDictionary.js');
+    params = withPronunciation(params).params;
+  }
   // Free local voice: runs in the browser, needs no key and calls no endpoint (localSpeech.js).
   if (kind === 'tts' && params?.provider === 'local') {
     const { generateLocalSpeech } = await import('./localSpeech.js');

@@ -1,0 +1,24 @@
+whisper-base  rep-j-0                | schedule your appointment today.
+whisper-base  rep-j-1                | to get your appointment today.
+whisper-base  rep-j-2                | schedule your appointment today.
+whisper-base  rep-j-3                | schedule your appointment today.
+whisper-base  rep-j-4                | Get your appointment today.
+whisper-base  rep-j-5                | schedule your appointment today.
+whisper-base  rep-j-6                | Get Julia appointment today.
+whisper-base  rep-j-7                | Get your appointment today.
+whisper-base  rep-k-0                | Schedule your appointment today.
+whisper-base  rep-k-1                | Schedule your appointment today.
+whisper-base  rep-k-2                | casual your appointment today.
+whisper-base  rep-k-3                | to get your appointment today.
+whisper-base  rep-k-4                | Schedule your appointment today.
+whisper-base  rep-k-5                | casual your appointment today.
+whisper-base  rep-k-6                | Schedule your appointment today.
+whisper-base  rep-k-7                | Schedule your appointment today.
+whisper-base  rep-h-0                | schedule your appointment today.
+whisper-base  rep-h-1                | schedule your appointment today.
+whisper-base  rep-h-2                | schedule your appointment today.
+whisper-base  rep-h-3                | schedule your appointment today.
+whisper-base  rep-h-4                | schedule your appointment today.
+whisper-base  rep-h-5                | schedule your appointment today.
+whisper-base  rep-h-6                | your appointment today.
+whisper-base  rep-h-7                | schedule your appointment today.

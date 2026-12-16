@@ -128,15 +128,15 @@ describe('Local voice provider (Smart Speech)', () => {
 });
 
 describe('Multilingual voice provider (Smart Speech)', () => {
-  it('lists 31 languages and 10 voices, with its own longer limits and no pitch / delivery / respelling controls', async () => {
+  it('lists 31 languages and 10 voices, with its own longer limits and no pitch / delivery controls, pronunciation by spelling only', async () => {
     const { MULTI_LANGUAGES, MULTI_VOICES } = await import('../localVoices.js');
     const { limitsFor, speechRequest: req, validateSpeech } = await import('../smartSpeech.js');
     expect(MULTI_LANGUAGES).toHaveLength(31);
     expect(MULTI_VOICES).toHaveLength(10);
-    expect(PROVIDER_SETTINGS.multi).toMatchObject({ pitch: false, instructions: false, pronunciation: false, defaultVoice: 'F1', defaultLanguage: 'en' });
+    expect(PROVIDER_SETTINGS.multi).toMatchObject({ pitch: false, instructions: false, pronunciation: true, defaultVoice: 'F1', defaultLanguage: 'en' });
     expect(limitsFor('multi')).toEqual({ limit: 500, personalLimit: 300 });
     expect(limitsFor('openai')).toEqual({ limit: 150, personalLimit: 70 });
-    expect(req({ provider: 'multi', voice: 'M2', language: 'ja', speed: 9, pitch: 3, instructions: 'x', pronunciation: 'a = b' }, 'こんにちは')).toEqual({ provider: 'multi', text: 'こんにちは', voice: 'M2', speed: 2, language: 'ja' });
+    expect(req({ provider: 'multi', voice: 'M2', language: 'ja', speed: 9, pitch: 3, instructions: 'x', pronunciation: 'a = b' }, 'こんにちは')).toEqual({ provider: 'multi', text: 'こんにちは', voice: 'M2', speed: 2, language: 'ja', pronunciation: 'a = b' });
     expect(req({ provider: 'multi', voice: 'nope', language: 'xx' }, 'Hi')).toMatchObject({ voice: 'F1', language: 'en' });
     expect(validateSpeech({ provider: 'multi', text: 'a'.repeat(400) })).toEqual([]);
     expect(validateSpeech({ provider: 'local', text: 'a'.repeat(400) })).not.toEqual([]);

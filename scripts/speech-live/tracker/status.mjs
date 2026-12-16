@@ -29,7 +29,7 @@ set('ENG', 'Voice cloning kept out of scope', EX, { ev: 'no cloning code added' 
 // Library
 set('LIB', 'Voice previews', CN, { src: 'smartSpeechModal.js', ui: 'Preview', rem: 'Not driven in a real browser UI.' });
 set('LIB', 'Speed control', CN, { src: 'smartSpeechModal.js', ui: 'Speed slider' });
-set('LIB', 'Pronunciation dictionary', CN, { src: 'smartSpeechModal.js', ui: 'Pronunciation box (providers that support it)' });
+set('LIB', 'Pronunciation dictionary', IV, { src: 'src/lib/editor/agent/pronunciationDictionary.js, audioGen.js, smartSpeech.js', ui: 'Pronunciation box in the Smart Speech window (Piper, Timed, Multilingual and Local voices)', tests: 'pronunciationDictionary.test.js (9 tests), local-speech.test.js', ev: 'docs/evidence/smart-speech/pronunciation/README.txt: through the real app path, Piper en_US-lessac-medium, Whisper-base heard "schedule" 8/8 with the dictionary and 0/8 without (n=8)', rem: 'Verified for one word, one voice and one recogniser. The layers global/language/provider/business/recipient exist in code and storage but have no editor UI, no import/export UI and no A/B preview button; IPA is refused (these engines take spelling only).' });
 set('LIB', 'Model requirements shown', CN, { src: 'multilingualSpeech.js', ui: 'download confirmation', rem: 'Consent states the size; no persistent requirements panel.' });
 
 // Languages with a Supertonic voice: speech generated and checked; the rest of the row is not

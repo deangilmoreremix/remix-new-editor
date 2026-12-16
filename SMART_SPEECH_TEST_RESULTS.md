@@ -24,3 +24,6 @@ PASSED (1 passed, 2.3 min). Uploaded 12 s video on V1 + Piper narration, Draft 7
 
 ## Exported-MP4 cue timing (smart-speech-cues.spec.js test 1)
 PASSED (57 s). Whisper heard "book" at 2.36 s in the exported audio; the picture changed at 2.42 s (offset 0.06 s, planned 2.30 s). Evidence: docs/evidence/smart-speech/cues/. A run with the shorter headline "Appointment today" showed a 0.86 s lag; not investigated.
+
+## Piper "Schedule" pronunciation (diagnosis + dictionary)
+Cause: the voice (en_US-lessac-medium), not phonemization, normalization or only the recogniser. Respelled "Shedule" through the new pronunciation dictionary: Whisper-base heard "schedule" 8/8 in the real app path versus 0/8 without it (n=8 each). One word, one voice, one recogniser. Evidence: docs/evidence/smart-speech/pronunciation/.
