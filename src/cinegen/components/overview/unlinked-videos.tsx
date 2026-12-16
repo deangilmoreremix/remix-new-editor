@@ -16,11 +16,18 @@ export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
   const load = useCallback(async () => {
     const me = (window as unknown as { Clerk?: { user?: { id?: string } } }).Clerk?.user?.id;
     if (!me) { setVideos([]); setOrphans([]); return; }
-    const client = await getClient();
+    let client: Awaited<ReturnType<typeof getClient>>;
+    try { client = await getClient(); } catch { setVideos([]); setOrphans([]); return; } // sign-in check failed: show neither list
     try { setVideos(await listUnlinkedVideos(client, me)); } catch { setVideos([]); /* the list is a convenience: the overview below still works */ }
     try { setOrphans(await listOrphanedPublished(client, me)); } catch { setOrphans([]); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // A project deleted from the panel below can leave its video live (when unpublishing failed): look again right away.
+  useEffect(() => {
+    const again = () => { void load(); };
+    window.addEventListener('remix:projects-changed', again);
+    return () => window.removeEventListener('remix:projects-changed', again);
+  }, [load]);
   const enable = async (id: string) => {
     setBusy(id); setError('');
     try { await enableRetargetForVideo(await getClient(), id); setVideos((vs) => vs.filter((v) => v.id !== id)); onEnabled?.(); }

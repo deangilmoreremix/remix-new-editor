@@ -430,5 +430,17 @@ describe('projects panel', () => {
       expect(deps.onToast).toHaveBeenCalledWith(expect.stringContaining('could not be unpublished'), 'error');
       vi.unstubAllGlobals();
     });
+
+    it('tells the page a project is gone, including when its video could not be taken offline', async () => {
+      const heard = vi.fn();
+      window.addEventListener('remix:projects-changed', heard);
+      vi.stubGlobal('confirm', () => true);
+      renderProjectsPanel(host, { ...deps, getClient: async () => recordingClient(true), getPublished: async () => ({}) });
+      await tick(); await tick();
+      await remove('b');
+      expect(heard).toHaveBeenCalledTimes(1);
+      window.removeEventListener('remix:projects-changed', heard);
+      vi.unstubAllGlobals();
+    });
   });
 });

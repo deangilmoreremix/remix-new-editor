@@ -3,13 +3,13 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-const { list, enable, orphans, unpub } = vi.hoisted(() => ({ list: vi.fn(), enable: vi.fn(), orphans: vi.fn(), unpub: vi.fn() }));
-vi.mock('@cinegen/components/leads/use-publish', () => ({ getClient: async () => ({}) }));
+const { list, enable, orphans, unpub, client } = vi.hoisted(() => ({ list: vi.fn(), enable: vi.fn(), orphans: vi.fn(), unpub: vi.fn(), client: vi.fn() }));
+vi.mock('@cinegen/components/leads/use-publish', () => ({ getClient: client }));
 vi.mock('@cinegen/lib/leads/project-link', () => ({ listUnlinkedVideos: list, enableRetargetForVideo: enable, listOrphanedPublished: orphans, unpublishVideo: unpub }));
 
 import { UnlinkedVideos } from '@cinegen/components/overview/unlinked-videos';
 
-beforeEach(() => { (window as unknown as { Clerk: unknown }).Clerk = { user: { id: 'u1' } }; list.mockReset(); enable.mockReset(); orphans.mockReset(); orphans.mockResolvedValue([]); unpub.mockReset(); });
+beforeEach(() => { (window as unknown as { Clerk: unknown }).Clerk = { user: { id: 'u1' } }; list.mockReset(); enable.mockReset(); orphans.mockReset(); orphans.mockResolvedValue([]); unpub.mockReset(); client.mockReset(); client.mockResolvedValue({}); });
 afterEach(() => { cleanup(); delete (window as unknown as { Clerk?: unknown }).Clerk; });
 
 describe('Videos without Retarget', () => {
@@ -70,6 +70,22 @@ describe('Published videos whose project was deleted', () => {
     const { container } = render(<UnlinkedVideos />);
     await waitFor(() => expect(orphans).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
+  });
+  it('draws nothing, and raises no unhandled error, when the sign-in check fails', async () => {
+    client.mockRejectedValue(new Error('token'));
+    const { container } = render(<UnlinkedVideos />);
+    await waitFor(() => expect(client).toHaveBeenCalled());
+    expect(list).not.toHaveBeenCalled();
+    expect(container).toBeEmptyDOMElement();
+  });
+  it('looks again when a project is deleted elsewhere on the page', async () => {
+    list.mockResolvedValue([]);
+    orphans.mockResolvedValueOnce([]).mockResolvedValue([{ id: 'o9', title: 'Just deleted' }]);
+    const { container } = render(<UnlinkedVideos />);
+    await waitFor(() => expect(orphans).toHaveBeenCalledTimes(1));
+    expect(container).toBeEmptyDOMElement();
+    window.dispatchEvent(new CustomEvent('remix:projects-changed'));
+    expect(await screen.findByText('Just deleted')).toBeInTheDocument();
   });
   it('shows both lists together, each with its own button', async () => {
     list.mockResolvedValue([{ id: 'a1', title: 'Promo', published: true }]);
