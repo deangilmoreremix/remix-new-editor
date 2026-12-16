@@ -11,7 +11,7 @@ import type { ImageLayer } from './model';
 import type { RenderAssets } from './render';
 import {
   BULK_FIELDS, CSV_TEMPLATE, FIELD_CHOICES, MAX_BULK_ROWS, compileThumbnail, contactData, contactsFromTable, savedContactsTable, findDuplicates, guessMapping, manifestCsv,
-  parseTable, retryable, runBatch, type BatchResult, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
+  clearJob, getTemplate, jobProgress, loadJob, parseTable, retryable, runBatch, saveJob, type BatchResult, type BulkJob, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
 } from './personalized';
 import type { Measure } from './model';
 
@@ -30,7 +30,13 @@ const save = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
 
-export function BulkPanel({ template, baseData, width, height, measure }: { template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
+export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp, height: hProp, measure }: { template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
+  // A batch brought back after a reload keeps the layout, size and campaign details it was made with, whatever the designer has open now.
+  const [resumed, setResumed] = useState<{ template: ThumbTemplate; base: ThumbData | null; width: number; height: number } | null>(null);
+  const template = resumed?.template ?? tplProp;
+  const baseData = resumed ? resumed.base : baseProp;
+  const width = resumed?.width ?? wProp;
+  const height = resumed?.height ?? hProp;
   const [text, setText] = useState('');
   const [table, setTable] = useState<string[][]>([]);
   const [mapping, setMapping] = useState<BulkMapping>({});
@@ -45,6 +51,9 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
   const [editing, setEditing] = useState<string | null>(null);
   const savedTable = useMemo(() => savedContactsTable((loadDraft().contacts ?? []) as never[]), [text]);
   const savedCount = savedTable ? savedTable.split('\n').length - 1 : 0;
+  const [kept, setKept] = useState<BulkJob | null>(null);
+  const jobId = useRef(typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`);
+  useEffect(() => { let live = true; void loadJob().then((j) => { if (live && j && getTemplate(j.templateId)) setKept(j); }); return () => { live = false; }; }, []);
   const [wording, setWording] = useState<{ headline: string; subtitle: string }>({ headline: '', subtitle: '' });
   const headRef = useRef<HTMLInputElement | null>(null);
   const subRef = useRef<HTMLInputElement | null>(null);
@@ -65,9 +74,50 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
   const valid = contacts.filter((c) => (built.get(c.key)?.errors.length ?? 0) === 0);
   const headers = table[0] ?? [];
 
+  // Keep the batch in this browser as it changes, so a reload can pick it up where it stopped.
+  useEffect(() => {
+    if (!template || table.length < 2) return;
+    const t = setTimeout(() => {
+      const rows: BulkJob['rows'] = {};
+      for (const [k, r] of Object.entries(results)) {
+        if (r.status === 'done' && r.result) rows[k] = { status: 'done', blob: r.result.blob, width: r.result.width, height: r.result.height, note: r.result.note };
+        else if (r.status === 'failed') rows[k] = { status: 'failed', error: r.error };
+      }
+      let base: BulkJob['base'] = null;
+      try { const j = JSON.stringify(baseData ?? null); if (j.length <= 300_000) base = JSON.parse(j); } catch { base = null; }
+      void saveJob({ v: 1, id: jobId.current, templateId: template.id, width, height, base, text, mapping, wording, overrides, removed: [...removed], format, rows, createdAt: Date.now(), updatedAt: Date.now() });
+    }, 700);
+    return () => clearTimeout(t);
+  }, [template, table, text, mapping, wording, overrides, removed, format, results, baseData, width, height]);
+
+  const resume = useCallback((j: BulkJob) => {
+    const tpl = getTemplate(j.templateId);
+    if (!tpl) return;
+    const t = parseTable(j.text);
+    jobId.current = j.id;
+    setResumed({ template: tpl, base: (j.base as ThumbData | null) ?? null, width: j.width, height: j.height });
+    setText(j.text); setTable(t); setMapping(j.mapping as BulkMapping); setWording(j.wording); setOverrides(j.overrides); setRemoved(new Set(j.removed)); setFormat(j.format); setEditing(null);
+    const res: Record<string, BatchResult<Made>> = {};
+    for (const [k, r] of Object.entries(j.rows)) {
+      if (r.status === 'done' && r.blob) res[k] = { key: k, status: 'done', result: { blob: r.blob, width: r.width ?? 0, height: r.height ?? 0, bytes: r.blob.size, note: r.note ?? '' } };
+      else if (r.status === 'failed') res[k] = { key: k, status: 'failed', error: r.error };
+    }
+    setResults(res);
+    setPreviews((old) => {
+      Object.values(old).forEach((u) => { URL.revokeObjectURL(u); urls.current.delete(u); });
+      const next: Record<string, string> = {};
+      Object.entries(res).filter(([, r]) => r.status === 'done' && r.result).slice(0, SHOWN).forEach(([k, r]) => { const u = URL.createObjectURL(r.result!.blob); urls.current.add(u); next[k] = u; });
+      return next;
+    });
+    setKept(null);
+    const left = jobProgress(j, parseTable(j.text).length - 1 - j.removed.length);
+    setNotice(`Brought back your batch: ${left.done} made${left.failed ? `, ${left.failed} failed` : ''}${left.left ? `, ${left.left} still to make` : ''}. Press Generate to finish the rest.`);
+  }, []);
+
   const load = useCallback((fileText: string) => {
     const t = parseTable(fileText);
     setText(fileText); setTable(t); setMapping(t[0] ? guessMapping(t[0]) : {}); setResults({}); setRemoved(new Set()); setOverrides({}); setEditing(null);
+    setResumed(null); jobId.current = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `job-${Date.now()}`;
     setPreviews((old) => { Object.values(old).forEach((u) => { URL.revokeObjectURL(u); urls.current.delete(u); }); return {}; });
     setNotice(t.length < 2 ? 'Add a header row and at least one contact.' : null);
   }, []);
@@ -163,6 +213,13 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
     <div className="space-y-3" data-testid="bulk-panel">
       <p className="text-[10px] text-white/45">Free: every thumbnail is drawn in your browser, one list in, one picture per contact out. No AI credits.<Hint tip={{ title: 'Bulk thumbnails', body: 'Paste or upload a list with one contact per row. The layout you picked in Personalize is applied to each contact with their own name, logo and pictures. Nothing is made up: a missing logo or screenshot is simply left out of that thumbnail.' }} /></p>
       {!template && <p role="status" className="rounded-lg p-2 text-[11px] text-amber-200" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}>Pick a layout in Personalize first; bulk uses that layout for every contact.</p>}
+      {kept && table.length < 2 && (
+        <div role="status" data-testid="bulk-resume" className="flex flex-wrap items-center gap-2 rounded-lg p-2 text-[11px]" style={{ background: 'rgba(217,255,0,0.06)', border: '1px solid rgba(217,255,0,0.25)' }}>
+          {(() => { const total = Math.max(0, parseTable(kept.text).length - 1 - kept.removed.length); const pr = jobProgress(kept, total); return <span className="text-white/80">Unfinished batch from {new Date(kept.updatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}: {pr.done} of {total} made{pr.failed ? `, ${pr.failed} failed` : ''}.</span>; })()}
+          <button type="button" data-testid="bulk-resume-btn" onClick={() => resume(kept)} className="rounded-lg px-3 py-1 font-medium" style={chip(true)}>Resume it</button>
+          <button type="button" onClick={() => { void clearJob(); setKept(null); }} className="rounded-lg px-3 py-1 text-white/60 hover:bg-white/10">Discard</button>
+        </div>
+      )}
       {template && <p className="text-[11px] text-white/70">Layout: <strong>{template.name}</strong> at {width} × {height}.</p>}
 
       <div className="grid grid-cols-1 gap-2 rounded-lg p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="bulk-wording">
