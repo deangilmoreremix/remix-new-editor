@@ -143,6 +143,8 @@ function timing(turns: SessionTurn[], reps: RepTurn[]) {
   return { repMs, custMs, durationMs, valid: reps.length > 0 && reps.every((r) => dur(r.turn) > 0) };
 }
 
+const MAX_PLAUSIBLE_WPM = 300;
+
 function wpmMetric(reps: RepTurn[], t: ReturnType<typeof timing>): Metric {
   const voice = reps.filter((r) => r.turn.source !== 'typed' && r.turn.endMs > r.turn.startMs);
   const used = voice.length ? voice : reps.filter((r) => r.turn.endMs > r.turn.startMs);
@@ -153,6 +155,11 @@ function wpmMetric(reps: RepTurn[], t: ReturnType<typeof timing>): Metric {
     return mk('wordsPerMinute', { value: 0, unit: 'wpm', score: null, basis: 'estimated', evidence: [], feedback: 'No timed speech was captured, so pace could not be calculated.' });
   }
   const wpm = words / (ms / 60000);
+  // Typed answers are pasted or typed in moments, so their timing says nothing about how fast you speak.
+  // Past any human speaking rate, report that pace could not be measured instead of a meaningless number.
+  if (basis === 'estimated' && wpm > MAX_PLAUSIBLE_WPM) {
+    return mk('wordsPerMinute', { value: 0, unit: 'wpm', score: null, basis: 'estimated', evidence: [], feedback: 'Your answers were typed, so there is no speaking pace to measure. Speak your replies aloud to get one.' });
+  }
   const lo = 130, hi = 170;
   const dist = wpm < lo ? lo - wpm : wpm > hi ? wpm - hi : 0;
   const best = [...used].sort((a, b) => wordCount(b.turn.text) - wordCount(a.turn.text))[0];
