@@ -59,6 +59,8 @@ export function isRtlText(text: string): boolean {
  * embedded phrase of the other direction.
  */
 export function hasMixedDirection(text: string): boolean {
+  // A number isolated by `normalizeBidiHyphen` (U+2066 ... U+2069) spans several words: it needs the same single bidi run.
+  if (text.includes('\u2066') && isRtlText(text)) return true
   let rtl = false
   let ltr = false
   for (const ch of text) {
