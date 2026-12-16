@@ -19,6 +19,8 @@ export interface ExportJob {
   /** [remix] which path made the file: the full render, or the fast audio-only path that copies the original picture */
   pathUsed?: 'full-render' | 'fast-audio';
   resolution?: string;
+  /** [remix] REN-012..017: the stages of the full render (tokens, timing, layers, captions, mix, encode, mux) */
+  plan?: Array<{ id: string; label: string; status: 'pending' | 'running' | 'done' | 'skipped'; detail: string }>;
   /** [remix] one video per contact: finished / total, the contact being rendered, and per-contact failures */
   done?: number;
   total?: number;

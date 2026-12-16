@@ -8,6 +8,8 @@ import { TimelineViewer } from './timeline-viewer';
 import { ToolSidebar } from './tool-sidebar';
 import { TimelineTabs } from './timeline-tabs';
 import { TimelineBottomBar } from './timeline-bottom-bar';
+import { TimelineWorkflowBar, UI_MODE_KEY, loadUiMode, type UiMode } from './timeline-workflow-bar'; // [remix] TLN rows
+import '../../styles/timeline-workflow.css';
 import { ResizeHandle } from './resize-handle';
 import { activeGlTransition } from '@cinegen/lib/occ/transitions';
 import { useRecorder } from '../../../openchatcut/audio/recorder';
@@ -122,7 +124,11 @@ function persistEditView(projectId: string, view: PersistedEditView): void {
 }
 
 export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpRequest | null }) {
-  const { state, dispatch, projectId } = useWorkspace();
+  const { state, dispatch, projectId, canUndo, canRedo } = useWorkspace();
+  const [uiMode, setUiModeState] = useState<UiMode>(loadUiMode);
+  const setUiMode = useCallback((m: UiMode) => { setUiModeState(m); try { localStorage.setItem(UI_MODE_KEY, m); } catch { /* storage blocked */ } }, []);
+  const [wordMarkers, setWordMarkers] = useState(false);
+  const [phraseMarkers, setPhraseMarkers] = useState(false);
   const selectedOverlayId = useSelectedOverlay();
   const selectedOverlay = state.overlays.find((o) => o.id === selectedOverlayId) ?? null;
   const { layout, setLayout } = useEditorLayout();
@@ -602,7 +608,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
     dispatch({ type: 'REMOVE_TIMELINE', timelineId: id });
   }, [dispatch, state.timelines.length]);
 
-  const handleAddTrack = useCallback((kind: TrackKind | TrackKind[]) => {
+  const handleAddTrack = useCallback((kind: TrackKind | TrackKind[], name?: string) => {
     const kinds = Array.isArray(kind) ? kind : [kind];
     let updated = timeline;
     let pairedColor: string | undefined;
@@ -614,6 +620,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
         pairedColor = lastTrack?.color;
       }
     }
+    if (name && typeof name === 'string') { const last = updated.tracks[updated.tracks.length - 1]; updated = { ...updated, tracks: updated.tracks.map((t) => (t.id === last.id ? { ...t, name } : t)) }; }
     dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: updated });
   }, [dispatch, timeline]);
 
@@ -1106,6 +1113,9 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   return (
     <div
       className="edit-tab"
+      data-ui-mode={uiMode}
+      data-word-markers={wordMarkers ? 'on' : 'off'}
+      data-phrase-markers={phraseMarkers ? 'on' : 'off'}
       data-panel-mode={isCompact ? 'compact' : 'full'}
       data-right-panel={layout.inspectorVisible || selectedOverlay ? 'true' : undefined}
       data-mobile-pane={mobilePane}
@@ -1251,6 +1261,31 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
             snapEnabled={snapEnabled}
             onSnapToggle={() => setSnapEnabled((s) => !s)}
             onAddMarker={handleAddMarker}
+          />
+
+          <TimelineWorkflowBar
+            timeline={timeline}
+            assets={state.assets}
+            selectedClipIds={selectedClipIds}
+            currentTime={currentTime}
+            isPlaying={isPlaying}
+            sequenceDuration={sequenceDuration}
+            seek={seek}
+            play={play}
+            pause={pause}
+            canUndo={!!canUndo}
+            canRedo={!!canRedo}
+            onUndo={() => dispatch({ type: 'UNDO' })}
+            onRedo={() => dispatch({ type: 'REDO' })}
+            mode={uiMode}
+            onModeChange={setUiMode}
+            wordMarkers={wordMarkers}
+            phraseMarkers={phraseMarkers}
+            onWordMarkers={setWordMarkers}
+            onPhraseMarkers={setPhraseMarkers}
+            onSetTimeline={(tl) => dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: tl })}
+            onOpenExport={() => dispatch({ type: 'SET_TAB', tab: 'export' })}
+            exportDone={state.exports.some((e) => e.status === 'complete')}
           />
 
           {/* [remix] Clip tools + Media tools: their own row under the tabs, not floating over the tracks */}

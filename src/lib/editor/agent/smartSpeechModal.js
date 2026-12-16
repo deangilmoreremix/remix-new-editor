@@ -33,6 +33,7 @@ import { workerPanelHtml, workerPanelAction } from './smartSpeechWorkerPanel.js'
 import { pronunciationPanelHtml, pronunciationPanelAction, pronunciationPanelInput } from './pronunciationPanel.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 import { createModeController } from './speechModeUi.js';
+import { availableModes } from './speechModes.js';
 import {
   parseVoiceKey, providerLabel, isFreeProvider, voicesFor, detectCapabilities, knownCapabilities, executionOptions, resolveExecution, modelStatus, selectProvider, languageName, voiceKey, dispatchLog,
 } from './speechRegistry.js';
@@ -78,7 +79,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const ui = { vl: newLibraryState(), notice: '', caps: knownCapabilities(), autoNeeds: false, autoMsg: '', sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', localize: true, detected: null, glossaryOpen: false, undo: null, translating: false, allowExtend: 0, maxSpeedUp: 1.25, lengthMode: 'fixed', shortenUndo: null, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   // The person's default voice for this project (else for this language), set in the voice library. Said out loud, never silent.
-  const dv = defaultVoiceFor({ language: d.language, projectId }, storage);
+  if (services.initialLanguage) d.language = String(services.initialLanguage); // a caller's preset (Timeline Editor simple mode, Regenerate narration) beats the stored defaults
+  const dv = (services.initialVoice || services.initialProvider) ? null : defaultVoiceFor({ language: d.language, projectId }, storage);
+  if (services.initialVoice) d.voice = String(services.initialVoice);
   if (dv) { const p = parseVoiceKey(dv.key); d.provider = p.provider; d.voice = p.voice; d.language = PROVIDER_SETTINGS[p.provider].languages ? d.language : 'en'; ui.notice = `Using your default voice for ${dv.source === 'project' ? 'this project' : languageName(d.language)}: ${voiceInfo(p.provider, p.voice).name} (${providerLabel(p.provider)}).`; }
   detectCapabilities().then((c) => { ui.caps = c; if (!closed) draw(); }).catch(() => {});
   let last = null; // { key, url, duration }
@@ -600,6 +603,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
 
+  if (services.initialMode && availableModes(services).some((m) => m.id === services.initialMode)) ui.mode = services.initialMode;
   mc = createModeController({ d, ui, services, esc, draw, storage, voices, close, setErrors, root: () => backdrop, isClosed: () => closed });
 
   // ---- the voice library panel (speechVoiceLibrary.js) ----------------------------------------------------------------------------

@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "en",
+      "similarity": 0.83,
+      "expected": "Welcome to Acme Dental. Schedule your appointment today.",
+      "heard": "Welcome to Acne Dental, should you your appointment today."
+    }
+  ]
+}

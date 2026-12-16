@@ -2,7 +2,7 @@
 
 import { resolveFit, DEFAULT_ASPECT } from '@cinegen/lib/occ/frame-geometry';
 import { exportClipsOf, exportTotalDuration, exportOverlaysOf, exportTransitionsOf } from '@cinegen/lib/occ/export-args';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useWorkspace, getActiveTimeline } from '@cinegen/components/workspace/workspace-shell';
 import { ExportSettings, type ExportExtras } from './export-settings';
 import { RenderProgress } from './render-progress';
@@ -19,6 +19,13 @@ import { exportNotifier } from '@cinegen/lib/export/export-notify'; // [remix] n
 import { fastAudioEligibility } from '@cinegen/lib/export/fastAudioPath'; // [remix] REN-018
 import { timelineCues, timelineTimingMetadata } from '@cinegen/lib/export/timelineSidecars'; // [remix] REN-032 / REN-033
 import { cuesToJson, cuesToSrt, cuesToVtt, downloadText } from '../../../lib/export/sidecars';
+
+/** [remix] REN-037: the render in progress is written here; a reload or crash leaves it behind and the Export tab offers to run it again */
+const PENDING_KEY = 'remix.render.pending.v1';
+const INTERRUPTED = 'The render was interrupted when the page was closed or reloaded.';
+interface PendingRender { projectId: string | null; timelineId: string; preset: ExportPreset; fps: number; extras?: ExportExtras; startedAt: string; jobId?: string }
+const readPending = (): PendingRender | null => { try { const v = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); return v && v.preset ? v : null; } catch { return null; } };
+const writePending = (v: PendingRender | null) => { try { if (v) localStorage.setItem(PENDING_KEY, JSON.stringify(v)); else localStorage.removeItem(PENDING_KEY); } catch { /* storage unavailable */ } };
 
 export function ExportTab() {
   const { state, dispatch, projectId } = useWorkspace();
@@ -45,11 +52,16 @@ export function ExportTab() {
 
   // [remix] REN-036: the last render's options, so Retry runs the same render again (a new renderer call, not a replay of the old result)
   const lastRender = useRef<{ preset: ExportPreset; fps: number; extras?: ExportExtras } | null>(null);
+  const [interrupted, setInterrupted] = useState<PendingRender | null>(null);
+  // a render that was running when this page was closed or crashed (same project) is offered again
+  useEffect(() => { const p = readPending(); if (p && (p.projectId ?? null) === (projectId ?? null)) setInterrupted(p); }, [projectId]);
   const fastPath = useMemo(() => fastAudioEligibility(exportClips as never, { overlays: (state.overlays ?? []).length, transitions: exportTimeline.transitions?.length ?? 0 }), [exportClips, state.overlays, exportTimeline.transitions]);
   const cues = useMemo(() => timelineCues(exportTimeline), [exportTimeline]);
 
   const handleRender = useCallback(async (preset: ExportPreset, fps: number, extras?: ExportExtras) => {
     lastRender.current = { preset, fps, extras };
+    setInterrupted(null);
+    writePending({ projectId: projectId ?? null, timelineId: activeTimeline.id, preset, fps, extras, startedAt: new Date().toISOString() });
     try {
       const job = await window.electronAPI.export.start({
         preset,
@@ -71,13 +83,20 @@ export function ExportTab() {
         // [remix] OpenChatCut GL transitions on dissolve cuts
         transitions: exportTransitionsFromTimeline(exportTimeline),
       });
+      writePending({ projectId: projectId ?? null, timelineId: activeTimeline.id, preset, fps, extras, startedAt: new Date().toISOString(), jobId: job.id });
       dispatch({ type: 'ADD_EXPORT', exportJob: job });
     } catch (error) {
+      writePending(null);
       console.error('Failed to start render:', error);
       // the export never started, so there is no job: say so (the Export tab shows nothing at all in this case)
       exportNotifier(`start-${Date.now().toString(36)}`, { projectId }).fail(error, { showHere: true });
     }
   }, [dispatch, exportClips, totalDuration, exportTimeline, state.overlays, exportRange, activeTimeline.name, projectId]);
+
+  // a finished, failed or cancelled render is not "interrupted": it was handled in this page
+  useEffect(() => { if (latestJob && latestJob.status !== 'queued' && latestJob.status !== 'rendering' && latestJob.error !== INTERRUPTED) { const p = readPending(); if (p?.jobId === latestJob.id) writePending(null); } }, [latestJob?.status, latestJob?.id]);
+  const recover = useCallback(() => { const p = interrupted; if (!p) return; void handleRender(p.preset, p.fps, p.extras); }, [interrupted, handleRender]);
+  const dismissRecovery = useCallback(() => { writePending(null); setInterrupted(null); }, []);
 
   const cancelRender = useCallback(async () => { if (activeJob) await window.electronAPI.export.cancel(activeJob.id); }, [activeJob]);
   const retryRender = useCallback(() => { const l = lastRender.current; if (l) void handleRender(l.preset, l.fps, l.extras); }, [handleRender]);
@@ -112,6 +131,7 @@ export function ExportTab() {
             pathUsed: updated.pathUsed,
             resolution: updated.resolution,
             warnings: updated.warnings,
+            plan: updated.plan,
           },
         });
         // a finished export is a video the user made: list it in Caption Studio's "Your videos" (a blob: file, so for this visit only)
@@ -119,8 +139,12 @@ export function ExportTab() {
           announced.current.add(activeJob.id);
           void import('../../../lib/captionStudio/videos.js').then((m) => m.announceVideo({ url: updated.outputUrl, title: 'Timeline export', studio: 'cinegen' })).catch(() => {});
         }
-      } catch {
-        /* polling failures are non-fatal */
+      } catch (err) {
+        // [remix] REN-037: a render saved with the project as "rendering" whose job no longer exists (the page was closed or reloaded) is over
+        if (/Unknown export/i.test(err instanceof Error ? err.message : String(err))) {
+          dispatch({ type: 'UPDATE_EXPORT', exportId: activeJob.id, updates: { status: 'failed', error: INTERRUPTED } });
+        }
+        /* other polling failures are non-fatal */
       }
     }, 2000);
 
@@ -172,6 +196,14 @@ export function ExportTab() {
 
           </div>
         </div>
+
+        {interrupted && !activeJob && (
+          <div className="export-tab__hint" role="alert" data-testid="render-recovery" data-preset={interrupted.preset} data-fps={interrupted.fps} style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span>A render started {new Date(interrupted.startedAt).toLocaleTimeString()} ({interrupted.preset}, {interrupted.fps} fps) did not finish: the page was closed or crashed. Nothing was saved.</span>
+            <button type="button" className="mini-btn" data-testid="render-recover" onClick={recover}>Render again with the same options</button>
+            <button type="button" className="mini-btn" data-testid="render-recover-dismiss" onClick={dismissRecovery}>Dismiss</button>
+          </div>
+        )}
 
         {latestJob && (
           <div className="export-tab__progress">

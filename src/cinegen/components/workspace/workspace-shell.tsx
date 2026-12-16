@@ -202,6 +202,9 @@ interface WorkspaceContextValue {
   state: WorkspaceState;
   dispatch: React.Dispatch<WorkspaceAction>;
   projectId: string;
+  /** [remix] TLN-028/029: what the Undo and Redo buttons of the timeline can do right now */
+  canUndo?: boolean;
+  canRedo?: boolean;
 }
 
 export const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -1419,7 +1422,7 @@ export function WorkspaceShell({ projectId, useSqlite = false, onBackToHome }: {
   } }), [state, hydrationComplete, hydrationError, persistWorkspace, projectId, mcpHasRunningJobs]);
 
   return (
-    <WorkspaceContext.Provider value={{ state, dispatch: wrappedDispatch, projectId }}>
+    <WorkspaceContext.Provider value={{ state, dispatch: wrappedDispatch, projectId, canUndo: history.past.length > 0, canRedo: history.future.length > 0 }}>
       <HelpTooltipLayer />
       <TopTabs
         activeTab={state.activeTab}

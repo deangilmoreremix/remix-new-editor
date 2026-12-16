@@ -46,9 +46,16 @@ export interface SmartSpeechHost {
 /** Window event that opens the Smart Speech window (from a Smart Text's "Convert to Smart Speech" button); `detail.text` pre-fills it. */
 export const OPEN_SPEECH_EVENT = 'cinegen:open-smart-speech';
 
-export function openSmartSpeech(host: SmartSpeechHost, initialText = '') {
+/** What a caller can preset in the window: the voice engine, language, voice and mode (the Timeline Editor's simple mode and "Regenerate narration"). */
+export interface SmartSpeechPreset { provider?: string; language?: string; voice?: string; mode?: string }
+
+export function openSmartSpeech(host: SmartSpeechHost, initialText = '', preset: SmartSpeechPreset = {}) {
   return openSmartSpeechModal({
     initialText,
+    ...(preset.provider ? { initialProvider: preset.provider } : {}),
+    ...(preset.language ? { initialLanguage: preset.language } : {}),
+    ...(preset.voice ? { initialVoice: preset.voice } : {}),
+    ...(preset.mode ? { initialMode: preset.mode } : {}),
     hasKey: (provider: string) => {
       const key = provider === 'openai' ? apiKeyManager.getOpenAIKey?.() : apiKeyManager.getMuapiKey?.();
       return !!key && key !== 'dev';

@@ -217,7 +217,7 @@ export function useTimelineDrag({
       const clip = timeline.clips.find(
         (c) => c.trackId === trackId && c.startTime <= time && clipEndTime(c) > time,
       );
-      if (clip) {
+      if (clip && !clip.sceneLocked) { // [remix] TLN-030: a locked scene is not split
         onUpdate(splitClip(timeline, clip.id, time));
       }
     },

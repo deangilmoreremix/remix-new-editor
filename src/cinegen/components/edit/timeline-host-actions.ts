@@ -17,6 +17,16 @@ import { resolveSpeechTarget } from '../../../lib/editor/agent/speechTarget.js';
 // @ts-expect-error plain JS
 import { planRipple } from '../../../lib/editor/agent/speechRipple.js';
 import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
+import { extractWaveformPeaks } from '@cinegen/lib/editor/waveform';
+import { planAutoSync, applyAutoSync, captionsFromSpeech } from '@cinegen/lib/editor/auto-sync';
+import type { SmartSpeechPreset } from '@cinegen/lib/occ/smart-speech';
+import { analyzeTimelineClip } from '../../../features/personalization/shared/personalization/localAI/analysis/timelineAnalyze';
+import { analysisStore } from '../../../features/personalization/shared/personalization/localAI/analysis/indexCache';
+
+/** Window events of the Timeline Editor's workflow bar (timeline-workflow-bar.tsx); the handlers below do the work on the live timeline. */
+export const TL_EVENTS = { addVideo: 'remix:tl-add-video', detectScenes: 'remix:tl-detect-scenes', regenerate: 'remix:tl-regenerate', autoSync: 'remix:tl-auto-sync', captions: 'remix:tl-captions', status: 'remix:tl-status', openSpeech: 'remix:tl-open-speech' } as const;
+export const tlStatus = (id: string, text: string, extra?: Record<string, unknown>) => window.dispatchEvent(new CustomEvent(TL_EVENTS.status, { detail: { id, text, ...extra } }));
+
 
 type Dispatch = (action: any) => void; // the workspace reducer's dispatch (actions are checked at the call sites' reducer)
 
@@ -70,6 +80,26 @@ export function useHostTimelineActions(d: HostActionDeps) {
   const selectedRef = useRef<string[]>(d.selectedClipIds ?? []);
   selectedRef.current = d.selectedClipIds ?? [];
 
+  /** Imports files through the media pool, then places them one after another from `time` (on `trackId`, else the first free track of their kind). */
+  const placeFiles = useCallback(async (files: File[], trackIdIn: string | undefined, timeIn: number) => {
+    let trackId = trackIdIn; let time = timeIn;
+    const imported = await new Promise<Asset[]>((resolve) => {
+      window.dispatchEvent(new CustomEvent('remix:import-files', { detail: { files, resolve } }));
+      setTimeout(() => resolve([]), 60_000);
+    });
+    for (const asset of imported) {
+      // wait until the new asset reaches this editor's state
+      for (let i = 0; i < 60 && !assetsRef.current.some((a) => a.id === asset.id); i += 1) await new Promise((r) => setTimeout(r, 50));
+      const tl = timelineRef.current;
+      const wantKind = asset.type === 'audio' ? 'audio' : 'video';
+      const track = tl.tracks.find((t) => t.id === trackId && !t.locked) ?? tl.tracks.find((t) => t.kind === wantKind && !t.locked);
+      if (!track) continue;
+      handleDropAsset(track.id, asset.id, time);
+      time += asset.duration && asset.duration > 0 ? asset.duration : 5;
+      trackId = track.id;
+    }
+  }, [handleDropAsset, assetsRef, timelineRef]);
+
   // Files dragged in from the desktop: import through the media pool, then place at the drop position.
   const handleDesktopFilesDrop = useCallback((e: React.DragEvent) => {
     const files = Array.from(e.dataTransfer.files).filter((f) => /^(video|audio|image)\//.test(f.type));
@@ -78,26 +108,10 @@ export function useHostTimelineActions(d: HostActionDeps) {
     const target = e.target as Element;
     const trackEl = target.closest?.('.track-row[data-track-id]') as HTMLElement | null;
     const clipsEl = trackEl?.querySelector('.track-row__clips') as HTMLElement | null;
-    let time = clipsEl ? Math.max(0, (e.clientX - clipsEl.getBoundingClientRect().left) / pxPerSecondRef.current) : currentTimeRef.current;
-    let trackId = trackEl?.getAttribute('data-track-id') ?? undefined;
-    void (async () => {
-      const imported = await new Promise<Asset[]>((resolve) => {
-        window.dispatchEvent(new CustomEvent('remix:import-files', { detail: { files, resolve } }));
-        setTimeout(() => resolve([]), 60_000);
-      });
-      for (const asset of imported) {
-        // wait until the new asset reaches this editor's state
-        for (let i = 0; i < 60 && !assetsRef.current.some((a) => a.id === asset.id); i += 1) await new Promise((r) => setTimeout(r, 50));
-        const tl = timelineRef.current;
-        const wantKind = asset.type === 'audio' ? 'audio' : 'video';
-        const track = tl.tracks.find((t) => t.id === trackId && !t.locked) ?? tl.tracks.find((t) => t.kind === wantKind && !t.locked);
-        if (!track) continue;
-        handleDropAsset(track.id, asset.id, time);
-        time += asset.duration && asset.duration > 0 ? asset.duration : 5;
-        trackId = track.id;
-      }
-    })();
-  }, [handleDropAsset, pxPerSecondRef, currentTimeRef, assetsRef, timelineRef]);
+    const time = clipsEl ? Math.max(0, (e.clientX - clipsEl.getBoundingClientRect().left) / pxPerSecondRef.current) : currentTimeRef.current;
+    const trackId = trackEl?.getAttribute('data-track-id') ?? undefined;
+    void placeFiles(files, trackId, time);
+  }, [placeFiles, pxPerSecondRef, currentTimeRef]);
 
   const handleRateStretch = useCallback((clipId: string, speed: number, startTime: number) => {
     const next = rateStretchTimeline(timelineRef.current, clipId, speed, startTime);
@@ -129,7 +143,8 @@ export function useHostTimelineActions(d: HostActionDeps) {
   }, []);
 
   // Smart Speech (classic editor's modal): generated audio -> asset + audio clip at the playhead, settings kept on the clip
-  const handleOpenSpeech = useCallback((text?: unknown) => { // also used as a click handler, so the argument may be an event
+  const handleOpenSpeech = useCallback((text?: unknown, preset?: SmartSpeechPreset & { replaceClipId?: string }) => { // also used as a click handler, so the argument may be an event
+    const replaceId = preset && typeof preset === 'object' && 'replaceClipId' in preset ? preset.replaceClipId : undefined;
     openSmartSpeech({
       clips: () => timelineRef.current.clips,
       target: () => ({ startSec: currentTimeRef.current, videoSec: Math.max(0, ...timelineRef.current.clips.map((c) => clipEndTime(c))) }),
@@ -188,14 +203,28 @@ export function useHostTimelineActions(d: HostActionDeps) {
         // A selected still picture can be held longer without inventing footage, so the host can ripple what follows it (rippleTimeline above).
         // A selected video clip cannot (it would have to be frozen or looped), so those keep the older rule: the video grows only at its end.
         const stillScene = sel.length === 1 && assetsRef.current.find((a) => a.id === sel[0].assetId)?.type === 'image';
-        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? sel[0].id : undefined };
+        // TLN-030: a locked scene is never lengthened (the window opens with "Lock this scene's length" ticked)
+        const ph = currentTimeRef.current;
+        const sceneLocked = tl.clips.some((c) => c.sceneLocked && (sel.some((x) => x.id === c.id) || (ph >= c.startTime && ph < clipEndTime(c))));
+        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? sel[0].id : undefined, ...(sceneLocked ? { locked: true } : {}) };
       },
       add: async ({ url, duration, tts, name, startSec, target, fit }) => {
         // where the line goes: an explicit start (modes), else where the window fitted it, else the playhead
         const at = Number.isFinite(startSec) ? Math.max(0, startSec as number) : Number.isFinite(target?.startSec) ? (target as { startSec: number }).startSec : currentTime;
-        const asset: Asset = { id: generateId(), name, type: 'audio', url, duration, createdAt: new Date().toISOString() };
+        // TLN-018: the narration is drawn as a waveform on its clip (the peaks of the file itself, read here once)
+        const peaks = await extractWaveformPeaks(url, 600).catch(() => [] as number[]);
+        const asset: Asset = { id: generateId(), name, type: 'audio', url, duration, createdAt: new Date().toISOString(), ...(peaks.length ? { metadata: { waveform: peaks.map((p) => Math.round(p * 1000) / 1000) } } : {}) } as Asset;
         dispatch({ type: 'ADD_ASSET', asset });
         void persistLocalMedia(asset.id, url); // the narration is a blob: URL; keep it so the clip still plays after a reload
+        // TLN-032 Regenerate narration: the new audio replaces the old one on the same clip, same place, same track
+        const old = replaceId ? timelineRef.current.clips.find((c) => c.id === replaceId) : undefined;
+        if (old) {
+          const lenSec = asset.duration ?? old.duration;
+          setTimeline({ ...timelineRef.current, clips: timelineRef.current.clips.map((c) => (c.id === old.id ? { ...c, assetId: asset.id, name, duration: lenSec, trimStart: 0, trimEnd: 0, speed: 1, tts } : c)) });
+          window.dispatchEvent(new CustomEvent(QA_AFTER_ADD_EVENT));
+          tlStatus('regenerate', 'The narration was regenerated in place.', { clipId: old.id, done: true });
+          return;
+        }
         // the scene was made longer to fit the line: later clips, layers and cues move later with it (the plan's own ripple), then the line is placed
         let tl = timelineRef.current;
         const rippled = rippleTimeline(tl, target as RippleTarget | undefined, fit?.extendSec);
@@ -203,18 +232,19 @@ export function useHostTimelineActions(d: HostActionDeps) {
           tl = rippled.timeline;
           for (const u of rippled.overlayUpdates) dispatch({ type: 'UPDATE_OVERLAY', overlayId: u.id, updates: { start: u.startSec, ...(u.endSec !== undefined ? { end: u.endSec } : {}) } } as never);
         }
-        // a free audio track at the playhead (the narration must not sit on top of the footage's own audio); add one when none is free
+        // TLN-010: narration lives on its own "Smart Speech" track (one that is free at the playhead, else a new one), never on top of the footage's own audio
         const dur = asset.duration ?? 3;
         const free = (t: { id: string; kind: string; locked?: boolean }) => t.kind === 'audio' && !t.locked && !tl.clips.some((c) => c.trackId === t.id && c.startTime < at + dur && clipEndTime(c) > at);
-        let track = tl.tracks.find(free);
+        let track = tl.tracks.find((t) => free(t) && t.name === 'Smart Speech') ?? tl.tracks.find(free);
         if (!track) { tl = addTrack(tl, 'audio'); track = tl.tracks[tl.tracks.length - 1]; }
+        if (track.name !== 'Smart Speech' && !tl.clips.some((c) => c.trackId === track!.id)) { const tid = track.id; tl = { ...tl, tracks: tl.tracks.map((t) => (t.id === tid ? { ...t, name: 'Smart Speech' } : t)) }; track = tl.tracks.find((t) => t.id === tid)!; }
         const next = addClipToTrack(tl, track.id, asset, at);
         const added = next.clips.find((c) => c.assetId === asset.id);
         setTimeline({ ...next, clips: next.clips.map((c) => (c === added ? { ...c, tts } : c)) });
         // the quality check runs on what was just added; it opens only when something needs attention (see timeline-qa-dialog.tsx)
         window.dispatchEvent(new CustomEvent(QA_AFTER_ADD_EVENT));
       },
-    }, typeof text === 'string' ? text : '');
+    }, typeof text === 'string' ? text : '', preset && typeof preset === 'object' && !('nativeEvent' in (preset as object)) ? preset : {});
   }, [dispatch, setTimeline, timelineRef, currentTime, rippleTimeline]);
 
   // A Smart Text's "Convert to Smart Speech" button asks for the window with its text
@@ -223,6 +253,76 @@ export function useHostTimelineActions(d: HostActionDeps) {
     window.addEventListener(OPEN_SPEECH_EVENT, on);
     return () => window.removeEventListener(OPEN_SPEECH_EVENT, on);
   }, [handleOpenSpeech]);
+
+  // ── The workflow bar's actions (timeline-workflow-bar.tsx): each runs on the live timeline and reports back with a status event ──
+  const SCENE_RX = /^Scene \d+$/;
+  useEffect(() => {
+    const onAddVideo = (e: Event) => {
+      const files = ((e as CustomEvent).detail?.files ?? []) as File[];
+      if (!files.length) return;
+      tlStatus('video', 'Adding the video…', { busy: true });
+      void placeFiles(files, undefined, 0).then(() => tlStatus('video', 'Video added to the timeline.', { done: true }));
+    };
+    const onDetect = async () => {
+      const tl = timelineRef.current;
+      const videos = tl.clips.filter((c) => tl.tracks.find((t) => t.id === c.trackId)?.kind === 'video');
+      const chosen = videos.find((c) => selectedRef.current.includes(c.id)) ?? videos[0];
+      const asset = chosen && assetsRef.current.find((a) => a.id === chosen.assetId);
+      if (!chosen || !asset?.url || asset.type === 'image') { tlStatus('detect', 'Add a video to the timeline first.', { error: true }); return; }
+      tlStatus('detect', 'Looking at the video…', { busy: true });
+      try {
+        const file = await (await fetch(asset.url)).blob();
+        const dur = Math.max(1, ...tl.clips.map((c) => clipEndTime(c)));
+        const done = await analyzeTimelineClip({ file, clip: { id: chosen.id, name: chosen.name, startTime: chosen.startTime, duration: chosen.duration, trimStart: chosen.trimStart ?? 0, speed: chosen.speed }, otherClips: [], titles: [], durationSec: dur, ocr: false, store: analysisStore(),
+          onProgress: (p: { message?: string }) => tlStatus('detect', p.message || 'Looking at the video…', { busy: true }) });
+        const scenes = (done.index?.scenes ?? []) as Array<{ startSec: number; endSec: number }>;
+        const now = timelineRef.current;
+        const keep = (now.markers ?? []).filter((m) => !SCENE_RX.test(m.label ?? ''));
+        const marks = scenes.map((sc, i) => ({ id: generateId(), time: Math.round(sc.startSec * 1000) / 1000, color: '#f5a524', label: `Scene ${i + 1}` }));
+        setTimeline({ ...now, markers: [...keep, ...marks] });
+        tlStatus('detect', `${scenes.length} scene${scenes.length === 1 ? '' : 's'} found${scenes.length ? ': ' + scenes.map((sc) => sc.startSec.toFixed(1) + ' s').join(', ') : ''}.`, { done: true, scenes: scenes.map((sc) => [sc.startSec, sc.endSec]) });
+      } catch (err) { tlStatus('detect', `The video could not be analyzed: ${err instanceof Error ? err.message : String(err)}`, { error: true }); }
+    };
+    const onAutoSync = () => {
+      const tl = timelineRef.current;
+      const starts = (tl.markers ?? []).filter((m) => SCENE_RX.test(m.label ?? '')).map((m) => m.time).sort((a, b) => a - b);
+      const plan = planAutoSync(tl, starts);
+      if (plan.moves.length) setTimeline(applyAutoSync(tl, plan));
+      tlStatus('sync', plan.note, { done: plan.moves.length > 0 || plan.inSync > 0, moves: plan.moves, inSync: plan.inSync });
+    };
+    const onRegenerate = (e: Event) => {
+      const id = String((e as CustomEvent).detail?.clipId ?? '');
+      const clip = timelineRef.current.clips.find((c) => c.id === id && c.tts);
+      if (!clip) { tlStatus('regenerate', 'Select a narration clip first.', { error: true }); return; }
+      const t = clip.tts as { text?: string; provider?: string; voice?: string; language?: string };
+      handleOpenSpeech(t.text ?? '', { provider: t.provider, voice: t.voice, language: t.language, replaceClipId: clip.id });
+    };
+    const onCaptions = (e: Event) => {
+      const id = String((e as CustomEvent).detail?.clipId ?? '');
+      const tl = timelineRef.current;
+      const targets = tl.clips.filter((c) => c.tts && (!id || c.id === id));
+      const made = new Map(targets.map((c) => [c.id, captionsFromSpeech(c)] as const).filter(([, v]) => v));
+      if (!made.size) { tlStatus('captions', 'Select a narration clip with timing first.', { error: true }); return; }
+      setTimeline({ ...tl, clips: tl.clips.map((c) => (made.has(c.id) ? { ...c, captions: made.get(c.id) as Clip['captions'] } : c)) });
+      const n = [...made.values()].reduce((a, v) => a + ((v as { words?: unknown[] }).words?.length ?? 0), 0);
+      tlStatus('captions', `Captions made from the narration: ${n} words, timed like the voice.`, { done: true, words: n });
+    };
+    const onOpenSpeech = (e: Event) => { const dt = (e as CustomEvent).detail ?? {}; handleOpenSpeech(dt.text ?? '', dt.preset ?? {}); };
+    window.addEventListener(TL_EVENTS.addVideo, onAddVideo);
+    window.addEventListener(TL_EVENTS.detectScenes, onDetect);
+    window.addEventListener(TL_EVENTS.autoSync, onAutoSync);
+    window.addEventListener(TL_EVENTS.regenerate, onRegenerate);
+    window.addEventListener(TL_EVENTS.openSpeech, onOpenSpeech);
+    window.addEventListener(TL_EVENTS.captions, onCaptions);
+    return () => {
+      window.removeEventListener(TL_EVENTS.addVideo, onAddVideo);
+      window.removeEventListener(TL_EVENTS.detectScenes, onDetect);
+      window.removeEventListener(TL_EVENTS.autoSync, onAutoSync);
+      window.removeEventListener(TL_EVENTS.regenerate, onRegenerate);
+      window.removeEventListener(TL_EVENTS.openSpeech, onOpenSpeech);
+      window.removeEventListener(TL_EVENTS.captions, onCaptions);
+    };
+  }, [placeFiles, setTimeline, timelineRef, assetsRef, handleOpenSpeech]);
 
   // Template Generator (classic editor's wizard): its composition is placed on this timeline in one undo step
   const handleOpenGenerator = useCallback(async () => {

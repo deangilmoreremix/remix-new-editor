@@ -77,8 +77,9 @@ export function historyReducer(history: HistoryState, action: WorkspaceAction): 
       (action.type === 'SET_TIMELINE' && history.lastPushType === 'SET_TIMELINE' && now - history.lastPushTime < DRAG_DEBOUNCE_MS);
 
     if (isDrag) {
-      // Replace the current state without pushing to undo stack
-      return { ...history, current: next };
+      // Replace the current state without pushing to undo stack. [remix] TLN-028: the window slides with every coalesced dispatch, so a
+      // drag that lasts longer than 300 ms (a slow machine, a long move) is still ONE undo step instead of several.
+      return { ...history, current: next, lastPushTime: now };
     }
 
     return {

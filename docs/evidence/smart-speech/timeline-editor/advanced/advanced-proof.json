@@ -1,0 +1,286 @@
+{
+  "TLN-009": {
+    "v1Clips": 1,
+    "startSec": 0.5
+  },
+  "TLN-011": {
+    "originalAudioClip": "source-video.mp4 (audio) 0:08 ×",
+    "mutedToneDb": -91,
+    "unmutedToneDb": -22.1
+  },
+  "TLN-010": {
+    "trackLabels": [
+      "V2",
+      "V1",
+      "A1",
+      "Smart Speech"
+    ],
+    "speechTrack": "Smart Speech"
+  },
+  "TLN-032": {
+    "clipId": "839d7697-31a6-489f-aa55-b1dea8bc59ae",
+    "startBefore": 0,
+    "startAfter": 0,
+    "lengthBefore": 4.54375,
+    "lengthAfter": 3.9559375,
+    "windowPrefilledWithOldText": true
+  },
+  "TLN-018": {
+    "litPixels": 728
+  },
+  "TLN-022": {
+    "words": [
+      [
+        "Welcome",
+        0.038
+      ],
+      [
+        "back",
+        0.524
+      ],
+      [
+        "Your",
+        0.827
+      ],
+      [
+        "free",
+        1.131
+      ],
+      [
+        "dental",
+        1.434
+      ],
+      [
+        "checkup",
+        1.86
+      ],
+      [
+        "is",
+        2.346
+      ],
+      [
+        "ready",
+        2.527
+      ],
+      [
+        "so",
+        2.892
+      ],
+      [
+        "call",
+        3.074
+      ],
+      [
+        "us",
+        3.377
+      ],
+      [
+        "now",
+        3.56
+      ]
+    ],
+    "clickedWord": "free",
+    "playheadAfterClick": 1.125
+  },
+  "TLN-023": {
+    "phraseStarts": [
+      "Welcome",
+      "Your",
+      "so"
+    ],
+    "visibleWithPhraseOnly": [
+      "Welcome",
+      "Your",
+      "so"
+    ]
+  },
+  "TLN-020": {
+    "clickAt2s": 2,
+    "drag": [
+      3,
+      3.9166666666666665,
+      5,
+      6
+    ]
+  },
+  "TLN-024": {
+    "movedFrom": 0,
+    "movedTo": 2.044,
+    "requested": 1.93
+  },
+  "TLN-027": {
+    "snapOnLandedAt": 2.044,
+    "edgeHit": 6,
+    "onGrid": false,
+    "snapOffLandedAt": 2.417
+  },
+  "TLN-028": {
+    "before": 0,
+    "afterUndo": 0
+  },
+  "TLN-029": {
+    "afterRedo": 2.044
+  },
+  "TLN-019": {
+    "pxPerSecondBefore": 50,
+    "afterSlider": 110.404296875,
+    "afterFit": 66
+  },
+  "TLN-031": {
+    "lockedMovedBy": 0,
+    "unlockedMovedBy": 0.956
+  },
+  "TLN-026": {
+    "pictureSplitAt": 3.9889785051485847,
+    "scenes": [
+      [
+        0.5,
+        3.9889785051485847
+      ],
+      [
+        3.989,
+        8.500021494851415
+      ]
+    ],
+    "narrationSplitInto": [
+      [
+        2.044,
+        4.0091540660115115
+      ],
+      [
+        4.009,
+        5.999838260052465
+      ]
+    ]
+  },
+  "TLN-030": {
+    "lockedSceneMovedBy": 0,
+    "trimmedBy": 0,
+    "splitAttempt": "2 scenes",
+    "voiceWindowSceneLengthLocked": true
+  },
+  "TLN-033": {
+    "sceneStart": 3.989,
+    "sceneEnd": 8.500021494851415,
+    "firstPlayhead": 3.9583333333333335,
+    "stoppedAt": 8.458333333333334
+  },
+  "TLN-034": {
+    "secondsSeen": [
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5,
+      5,
+      5.5,
+      6,
+      6.5,
+      7,
+      7.5,
+      8,
+      8.5,
+      9,
+      9.5,
+      10,
+      10.5,
+      11,
+      11.5,
+      12,
+      12.5,
+      13,
+      13.5,
+      14,
+      14.5,
+      15,
+      15.5,
+      16,
+      16.5,
+      17,
+      17.5,
+      18,
+      18.5
+    ],
+    "stoppedAt": 18.458333333333332
+  },
+  "TLN-025": {
+    "secondPieceEndBefore": 7.499992326063976,
+    "secondPieceEndAfter": 6.990622920010963
+  },
+  "pieces": [
+    {
+      "id": "839d7697-31a6-489f-aa55-b1dea8bc59ae",
+      "x": 530.953125,
+      "w": 98.03125,
+      "y": 879.859375,
+      "h": 63,
+      "st": 2.044,
+      "start": 2.044,
+      "end": 4.0091540660115115,
+      "px": 2.043772757527113
+    },
+    {
+      "id": "51864594-98d4-4595-93ed-ff1b9b166865",
+      "x": 703.359375,
+      "w": 74.359375,
+      "y": 879.859375,
+      "h": 63,
+      "st": 5.5,
+      "start": 5.5,
+      "end": 6.990622920010963,
+      "px": 5.499862965428135
+    }
+  ],
+  "render1": {
+    "soundSegments": [
+      [
+        2.08248,
+        4
+      ],
+      [
+        5.5,
+        7.00012
+      ]
+    ],
+    "silences": [
+      [
+        0,
+        2.08248
+      ],
+      [
+        4,
+        5.5
+      ],
+      [
+        7.00012,
+        8.512
+      ]
+    ],
+    "gapsInsideSpeech": [
+      [
+        4,
+        5.5
+      ]
+    ],
+    "toneLevelWhileMuted": -91,
+    "referenceToneLevel": -21.1,
+    "expectedPieces": [
+      [
+        2.044,
+        4.0091540660115115
+      ],
+      [
+        5.5,
+        6.990622920010963
+      ]
+    ]
+  },
+  "render2": {
+    "toneLevelWhenUnmuted": -22.1
+  }
+}
