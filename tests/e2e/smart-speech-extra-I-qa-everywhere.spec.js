@@ -35,11 +35,11 @@ function noScriptInConsole(sink, note) {
 }
 const rowsOf = (loc) => loc.evaluateAll((els) => els.map((e) => ({ id: e.getAttribute('data-qa-id') || e.getAttribute('data-testid'), cls: e.className || e.getAttribute('data-status'), text: e.innerText.replace(/\s+/g, ' ').slice(0, 240) })));
 
-test('I1: Smart Speech window -> project list -> exported MP4, each listens with Whisper', async ({ browser }) => {
-  const dir = path.join(OUT, 'I1-modal'); fs.mkdirSync(dir, { recursive: true });
-  const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log('[I1]', k, typeof v === 'string' ? v : JSON.stringify(v) ?? ''); };
+test('I1a: Smart Speech window: paid-request line, Listen and check (asks first), wrong price after an edit', async ({ browser }) => {
+  const dir = path.join(OUT, 'I1a-window'); fs.mkdirSync(dir, { recursive: true });
+  const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log('[I1a]', k, typeof v === 'string' ? v : JSON.stringify(v) ?? ''); };
   const sink = { dialogs: [], console: [] };
-  await withBrowserLock('agent-C-I1', async () => {
+  await withBrowserLock('agent-C-I1a', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
     await disableTours(ctx); await warmDevServer(ctx, APP);
     const net = watchNetwork(ctx);
@@ -85,8 +85,39 @@ test('I1: Smart Speech window -> project list -> exported MP4, each listens with
     const priceRow = wrong.find((r) => r.id === 'say-price');
     expect(priceRow, 'the wrong spoken price is named').toBeTruthy();
     expect(priceRow.cls).toMatch(/is-warn|is-review/);
-    // back to the real line, speak it again, add it to the mix
+    // closing the window (no Add): nothing is left running, and the console holds no script text
+    await modal.locator('.speech-modal__close, [aria-label="Close"], button:has-text("✕")').first().click();
+    await modal.waitFor({ state: 'detached', timeout: 30000 });
+    fs.writeFileSync(path.join(dir, 'network-hosts.json'), JSON.stringify({ hosts: [...net.seen].sort(), paid: net.paid }, null, 2));
+    expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
+    noScriptInConsole(sink, note);
+    fs.writeFileSync(path.join(dir, 'run-log.json'), JSON.stringify(log, null, 2));
+    fs.writeFileSync(path.join(dir, 'console-lines.txt'), sink.console.map((l) => l.slice(0, 300)).join('\n'));
+    await ctx.close();
+  });
+});
+
+test('I1b: Smart Speech add -> project list (listen) -> Render -> export panel (listen) -> same MP4 through Whisper in node', async ({ browser }) => {
+  const dir = path.join(OUT, 'I1b-project-export'); fs.mkdirSync(dir, { recursive: true });
+  const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log('[I1b]', k, typeof v === 'string' ? v : JSON.stringify(v) ?? ''); };
+  const sink = { dialogs: [], console: [] };
+  await withBrowserLock('agent-C-I1b', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
+    await disableTours(ctx); await warmDevServer(ctx, APP);
+    const net = watchNetwork(ctx);
+    const page = await ctx.newPage(); watch(page, note, sink);
+    const root = await openPersonalizationModal(page, APP, note);
+    await goToStep3(page, root);
+    await root.locator('[data-testid="free-content-toggle"]').click();
+    await root.locator('[data-testid="fc-script"]').fill(LINE);
+    await root.locator('[data-testid="fc-speak-script"]').click();
+    const modal = page.locator('.speech-modal'); await modal.waitFor({ timeout: 30000 });
+    await modal.locator('[data-provider="piper"]').click();
     await modal.locator('[data-k="text"]').fill(LINE);
+    await modal.locator('[data-act="preview"]').click();
+    await modal.locator('audio.speech-modal__audio').waitFor({ state: 'attached', timeout: 15 * 60000 });
+    await expect.poll(() => modal.locator('audio.speech-modal__audio').evaluate((el) => !el.hidden && !!el.src), { timeout: 15 * 60000, intervals: [2000] }).toBe(true);
+    // add it to the mix
     await modal.locator('[data-act="add"]').click();
     // the app's own timing guard may ask for a second Add ("was not found in the timed words ... Press Add again to add the line anyway")
     await expect.poll(async () => (await modal.count()) === 0 || /Press Add again/.test(await modal.innerText().catch(() => '')), { timeout: 120000, intervals: [1000] }).toBe(true);

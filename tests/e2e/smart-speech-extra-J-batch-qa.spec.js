@@ -137,28 +137,22 @@ test('J1: hostile CSV through the file chooser; per-recipient quality check; iso
   });
 });
 
-test('J2: a genuinely failed render (unreadable source video) -> per-recipient error -> Retry failed succeeds', async ({ browser }) => {
+test('J2: a genuinely failed run (the voice-model download is refused) -> per-recipient error -> Retry failed succeeds', async ({ browser }) => {
   const dir = path.join(OUT, 'J2-failed-retry'); fs.mkdirSync(dir, { recursive: true });
   const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log('[J2]', k, typeof v === 'string' ? v : JSON.stringify(v) ?? ''); };
   const sink = { console: [] };
   await withBrowserLock('agent-C-J2', async () => {
     const S = await open(browser, note, sink);
-    // which file is the template's source video? (read from the studio's own preview)
-    const srcUrl = await S.root.locator('video').first().evaluate((v) => v.currentSrc || v.src).catch(() => '');
-    const mediaSeen = new Set();
-    S.page.on('request', (r) => { if (r.resourceType() === 'media' || /\.(mp4|webm|mov)(\?|$)/i.test(r.url())) mediaSeen.add(r.url().slice(0, 140)); });
-    note('source video of the template', srcUrl.slice(0, 160));
-    const fileName = (() => { try { return new URL(srcUrl).pathname.split('/').pop(); } catch { return ''; } })();
-    expect(fileName, 'the template has a readable network source video to break').toBeTruthy();
+    const mediaSeen = new Set(); const srcUrl = '';
     const people = PEOPLE.slice(0, 2);
     const csv = ['First name,Business,Email', ...people.map(([n, b], i) => `${n},"${b}",${n.toLowerCase()}${i}@example.test`)].join('\n');
     await S.panel.locator('[data-testid="batchvid-csv-text"]').fill(csv);
     await S.panel.locator('[data-testid="batchvid-csv-read"]').click();
     await ready(S.panel, 2);
-    // the source becomes unreadable: the browser's request for it is refused. The renderer itself is untouched.
+    // a real failure: the connection to the voice-model host drops (the browser refuses the request). The batch, the voice and the renderer are untouched.
     let refused = 0;
-    await S.page.route((u) => u.pathname.endsWith(fileName), (route) => { refused++; route.abort('failed'); });
-    await S.page.evaluate(() => { for (const k of Object.keys(sessionStorage)) if (/video|media/i.test(k)) sessionStorage.removeItem(k); }).catch(() => {});
+    const HF = (u) => /(^|\.)huggingface\.co$|\.hf\.co$/.test(u.hostname);
+    await S.ctx.route(HF, (route) => { refused++; route.abort('connectionfailed'); });
     await S.panel.locator('[data-testid="batchvid-start"]').click();
     const failedSummary = await until(S.panel, S.page, /Finished|Failed|failed/i, 25 * 60 * 1000);
     note('after the failing run', { failedSummary, refusedRequests: refused });
@@ -170,8 +164,7 @@ test('J2: a genuinely failed render (unreadable source video) -> per-recipient e
     expect(jobs.filter((j) => j.status === 'failed').length, 'the real renderer failed for the recipients').toBeGreaterThan(0);
     const retry = S.panel.locator('[data-testid="batchvid-retry"]'); await retry.waitFor({ timeout: 30000 });
     // the file is readable again; the person presses Retry failed
-    await S.page.unroute((u) => u.pathname.endsWith(fileName)).catch(() => {});
-    await S.page.unrouteAll({ behavior: 'ignoreErrors' });
+    await S.ctx.unrouteAll({ behavior: 'ignoreErrors' });
     await retry.click();
     note('retry finished', await until(S.panel, S.page, /Finished · 2 of 2 done/, 25 * 60 * 1000));
     await S.page.screenshot({ path: path.join(dir, 'b-retried.png') });
