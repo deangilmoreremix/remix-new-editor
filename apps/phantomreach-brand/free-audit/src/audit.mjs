@@ -66,7 +66,7 @@ export async function runAudit(input, opts = {}) {
   // Free public lookups (map, records, news, social). Off for tests that audit a private fixture, and when passed false.
   const pub = opts.publicApi === false ? null : (opts.publicApi || (opts.allowPrivate ? null : createPublicApi({ fetchImpl: (u, x) => safeFetch(u, { ...fetchOptions, ...x }) })));
   const ctx = {
-    ...site, startUrl, now, pub, edgarEnabled: Boolean(opts.edgar),
+    ...site, startUrl, now, pub, edgarEnabled: Boolean(opts.edgar), keys: opts.keys || {},
     linkLimit: opts.linkLimit,
     fetch: (u, extra = {}) => safeFetch(u, { ...fetchOptions, ...extra }),
     probeTls: opts.probeTls || ((h) => probeTls(h, { allowPrivate: fetchOptions.allowPrivate === true, lookup: opts.lookup })),

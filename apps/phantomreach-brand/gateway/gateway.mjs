@@ -195,6 +195,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.env.FREE_AUDIT !== '0') {
     try {
       const { createFreeAuditRoutes } = await import('../free-audit/src/routes.mjs');
+      // Optional free-tier keys for the market-context lookups (YouTube, Census, GeoNames, FRED, BLS); each is off unless the operator set it.
+      const { keyedConfig } = await import('../free-audit/src/public/keyed.mjs');
       // The browser worker (screenshots, Lighthouse, colour contrast) is a separate local process; with no BROWSER_WORKER_URL the audit runs without it.
       let browser = null;
       try { browser = (await import('../free-audit/src/browser/client.mjs')).createBrowserClient(); } catch (e) { console.warn(`browser worker not used: ${e.message}`); }
@@ -203,7 +205,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const { createKeyStore, createNarrator } = await import('../free-audit/src/narrate.mjs');
       keys = createKeyStore();
       const narrate = createNarrator({ keys, ollamaUrl: process.env.OLLAMA_URL || '', ollamaModel: process.env.OLLAMA_MODEL || 'llama3.2', openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini' });
-      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: browser ? { browser } : {}, narrate });
+      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: { ...(browser ? { browser } : {}), keys: keyedConfig(process.env) }, narrate });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
   }
   createGatewayFromEnv(process.env, { freeAudit, keys }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));

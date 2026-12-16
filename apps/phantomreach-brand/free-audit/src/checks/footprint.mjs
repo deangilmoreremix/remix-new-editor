@@ -3,6 +3,7 @@
 // Mastodon profiles. Small businesses are often simply not in these; that is reported as normal, never as a failure.
 import { clip, finding as f, hostOf, result } from '../util.mjs';
 import { local } from './local.mjs';
+import { market } from './market.mjs';
 import { social } from './social.mjs';
 import { nameMatch } from '../public/api.mjs';
 import * as src from '../public/sources.mjs';
@@ -30,7 +31,9 @@ export async function footprint(ctx) {
   const name = biz.name && biz.name.length >= 3 ? biz.name : null;
   const host = ctx.host;
   const out = [];
-  const data = { geo: null, kind: null, competitors: [], news: [], records: [], profiles: [], skipped: [] };
+  const data = { geo: null, kind: null, competitors: [], news: [], records: [], profiles: [], market: null, skipped: [] };
+  // Resolves as soon as the address lookup is done, so the keyed ZIP/state lookups need not wait for the slower nearby-business query.
+  let resolveGeo; const geoReady = new Promise((r) => { resolveGeo = r; });
   const run = (label, fn, ms = 22_000) => settle(within(fn(), ms)).then((r) => { if (r.error) data.skipped.push(`${label}: ${r.error}`); return r; });
 
   // Map: address -> place -> businesses of the same kind nearby. Two polite calls in a row, so they share one branch.
@@ -40,6 +43,7 @@ export async function footprint(ctx) {
     if (geo.error) return;
     if (!geo.value) { out.push(f('warn', 'The address published on the site could not be found on the map.', 'Check the address is written in full (street, city, postcode) and matches the business’s Google Business Profile.', 2)); return; }
     data.geo = geo.value;
+    resolveGeo(geo.value);
     out.push(f('pass', `The published address is a real, mappable location (${clip(geo.value.label, 90)}).`, undefined, 2));
     const kind = src.kindOf(`${biz.schema || ''} ${ctx.home.$('head > title').text()} ${ctx.home.$('meta[name="description"]').attr('content') || ''}`);
     if (!kind) { out.push(f('info', 'Nearby competitors were not looked up because the kind of business could not be worked out from the site.')); return; }
@@ -51,6 +55,8 @@ export async function footprint(ctx) {
     out.push(others.length ? f('info', `${others.length} other ${kind.plural} are listed on OpenStreetMap within 5 km (nearest: ${clip(others[0].name, 40)}${others[0].distanceM !== null ? `, ${km(others[0].distanceM)}` : ''}). OpenStreetMap coverage varies, so this is a sample, not a full market count.`)
       : f('info', `No other ${kind.plural} are listed on OpenStreetMap within 5 km, which usually means the area is thinly mapped.`));
   })();
+
+  mapBranch.then(() => resolveGeo(data.geo), () => resolveGeo(data.geo));
 
   const recordsBranch = !name ? null : Promise.all([
     run('Wikidata', () => src.wikidata(api, name)), run('GLEIF', () => src.gleif(api, name)),
@@ -86,7 +92,9 @@ export async function footprint(ctx) {
     }
   });
 
-  await Promise.all([mapBranch, recordsBranch, newsBranch, profilesBranch]);
+  const marketBranch = market({ ctx, api, run, out, geoReady, profiles: socialData }).then((m) => { data.market = m; });
+
+  await Promise.all([mapBranch, recordsBranch, newsBranch, profilesBranch, marketBranch]);
   if (data.skipped.length) out.push(f('info', `Some public sources could not be reached and were skipped (${data.skipped.map((x) => x.split(':')[0]).join(', ')}).`));
   if (!out.length) return null;
   return result('footprint', 'Public footprint', out, data);

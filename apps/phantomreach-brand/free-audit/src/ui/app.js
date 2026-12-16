@@ -163,6 +163,30 @@
       cards.push(h('div', { class: 'card' }, h('h3', null, 'Public records'),
         h('ul', { class: 'plain' }, d.records.map(function (x) { return h('li', null, h('strong', null, x.source + ': '), x.name, x.detail ? h('span', { class: 'muted' }, ' — ' + x.detail) : null); }))));
     }
+    var mk = d.market;
+    if (mk) {
+      var rows = [];
+      var num = function (n) { return Number(n).toLocaleString('en-US'); };
+      if (mk.channel) {
+        rows.push(['YouTube channel', mk.channel.title || 'Linked channel']);
+        if (mk.channel.subscribers !== null && mk.channel.subscribers !== undefined) rows.push(['Subscribers', num(mk.channel.subscribers)]);
+        if (mk.channel.videos !== null && mk.channel.videos !== undefined) rows.push(['Videos', num(mk.channel.videos)]);
+        if (mk.channel.lastUpload) rows.push(['Latest video', String(mk.channel.lastUpload).slice(0, 10)]);
+      }
+      if (mk.area) {
+        rows.push(['ZIP code', mk.area.zip]);
+        if (mk.area.population !== null) rows.push(['Residents', num(mk.area.population)]);
+        if (mk.area.medianIncome !== null) rows.push(['Median household income', '$' + num(mk.area.medianIncome)]);
+      }
+      if (mk.place) rows.push(['Nearest place', [mk.place.place, mk.place.region, mk.place.country].filter(Boolean).join(', ') + (mk.place.population ? ' (' + num(mk.place.population) + ' people)' : '')]);
+      (mk.economy || []).forEach(function (e) { rows.push([e.label, e.value + (e.unit || '') + ' (' + e.date + ')']); });
+      if (rows.length || (mk.off && mk.off.length)) {
+        cards.push(h('div', { class: 'card' }, h('h3', null, 'Market context'),
+          rows.length ? h('dl', { class: 'kv' }, rows.map(function (x) { return [h('dt', null, x[0]), h('dd', null, x[1])]; })) : null,
+          rows.length ? h('p', { class: 'muted' }, 'Sources: YouTube Data API, US Census Bureau, GeoNames, FRED (St. Louis Fed) and the Bureau of Labor Statistics, as far as each applies.') : null,
+          mk.off && mk.off.length ? h('p', { class: 'muted' }, 'Not switched on for this service: ' + mk.off.join(', ') + '.') : null));
+      }
+    }
     return cards.length ? h('div', { class: 'grid2' }, cards) : null;
   }
 

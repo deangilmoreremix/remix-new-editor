@@ -48,9 +48,17 @@ export async function mastodon(api, host, user) {
 
 /** An address's place on the map, from OpenStreetMap's Nominatim. */
 export async function geocode(api, address) {
-  const r = await api.json(`https://nominatim.openstreetmap.org/search?q=${q(address)}&format=jsonv2&limit=1`);
+  const r = await api.json(`https://nominatim.openstreetmap.org/search?q=${q(address)}&format=jsonv2&limit=1&addressdetails=1`);
   const p = Array.isArray(r) ? r[0] : null;
-  return p && num(p.lat) !== null && num(p.lon) !== null ? { lat: num(p.lat), lon: num(p.lon), label: str(p.display_name, 140) } : null;
+  if (!p || num(p.lat) === null || num(p.lon) === null) return null;
+  const a = p.address && typeof p.address === 'object' ? p.address : {};
+  const region = /^[A-Z]{2}-([A-Z0-9]{1,3})$/.exec(str(a['ISO3166-2-lvl4'], 12));
+  const postcode = str(a.postcode, 12).match(/^\d{5}/);
+  return {
+    lat: num(p.lat), lon: num(p.lon), label: str(p.display_name, 140),
+    // Only used by the optional keyed lookups (US ZIP and state); empty when OpenStreetMap does not say.
+    postcode: postcode ? postcode[0] : '', region: str(a.state, 60), regionCode: region ? region[1] : '', country: str(a.country_code, 2).toUpperCase(),
+  };
 }
 
 // What to look for on the map, by the kind of business (schema.org type or words the site uses). First match wins.
