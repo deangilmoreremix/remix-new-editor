@@ -1,0 +1,68 @@
+# Smart Speech API integration matrix
+
+Statuses: NOT STARTED · INTEGRATION IN PROGRESS · INSTALLED BUT DISCONNECTED · CONNECTED BUT UNVERIFIED · PARTIALLY WORKING · IMPLEMENTED AND VERIFIED · EXISTING AND VERIFIED · BLOCKED BY EXTERNAL DEPENDENCY.
+"Verified" means a real run in Chromium with real audio or video, checked with ffprobe and an independent recogniser. An installed package is not an integration. Evidence paths are under `docs/evidence/smart-speech/`; per-requirement detail is in `SMART_SPEECH_MASTER_CHECKLIST.md`.
+Generated numbers (languages, voices) come from the code in `src/lib/editor/agent/{localVoices,piperVoices}.js`.
+
+## Speech generation
+
+| API / model | Source | Runtime | Languages | Voices | Status | UI entry point | Evidence | Remaining blocker or gap |
+|---|---|---|---|---|---|---|---|---|
+| Kokoro-82M via kokoro-js ("Local voice") | hexgrad/kokoro | Browser WebGPU/WASM worker | English (American, British) | 28 listed | EXISTING AND VERIFIED for generation; per-voice audio not checked for all 28 | Smart Speech > Local voice | existing | The 54 multilingual voices are NOT integrated: kokoro-js phonemizes English only. Needs a multilingual G2P (misaki / espeak-ng wasm) |
+| HeadTTS ("Timed voice") | met4citizen/HeadTTS | Browser WASM worker | American English | 20 | IMPLEMENTED AND VERIFIED (generation, native word timing in the window); PARTIALLY WORKING for phoneme/viseme (collected, nothing consumes them) | Smart Speech > Timed voice | head/ | 92 MB, 8-bit: less intelligible than Supertonic (Whisper 0.83 vs 0.98). Word times not compared with an independent aligner |
+| Supertonic 3 ("Multilingual") | Supertone/supertonic-3 | ONNX Runtime Web WASM worker | 31 | 10 presets | IMPLEMENTED AND VERIFIED (en, es, ja, ar generation; rendered MP4s) | Smart Speech > Multilingual | multilingual/, real-app/ | 398 MB OpenRAIL-M. WebGPU untested (no WebGPU here). Expression tags (laughter/breath/sigh) not exposed |
+| Piper via @diffusionstudio/vits-web (vendored) | rhasspy/piper-voices | ONNX Runtime Web WASM worker + espeak-ng wasm | 34 | 124 | IMPLEMENTED AND VERIFIED (en rendered MP4s through the real app, zh/ar used in dubbing); other voices not individually tested | Smart Speech > Piper voices | real-app/, real-app-timeline/, dub-arzhja/, pronunciation/ | Not every one of the 124 voices was generated. "Schedule" is weak in en_US voices (pronunciation dictionary fixes it, 8/8 vs 0/8) |
+| Sherpa-ONNX TTS (Kokoro/Matcha/VITS models) | k2-fsa/sherpa-onnx | Browser WASM | - | - | NOT STARTED | none | - | Only recognition and VAD were integrated, not synthesis |
+| Matcha-TTS | shivammehta25/Matcha-TTS | via Sherpa-ONNX | - | - | NOT STARTED | none | - | Depends on Sherpa TTS |
+| Chatterbox | resemble-ai/chatterbox | Beam worker (opt-in, paid) | - | - | BLOCKED BY EXTERNAL DEPENDENCY | Smart Speech > worker panel | client + worker unit tests only | Not deployed. Beam API returned 401 here; needs your approval for GPU spend. No browser build exists |
+| Qwen3-TTS | QwenLM/Qwen3-TTS | Beam worker (opt-in, paid) | - | - | BLOCKED BY EXTERNAL DEPENDENCY | same | same | same |
+| OpenAI TTS / MiniMax Speech (paid BYOK) | existing | cloud | per provider | per provider | EXISTING AND VERIFIED (untouched) | Smart Speech > provider | existing | Never used by the free path; checked by the no-paid-host assertion in every real-app spec |
+
+## Recognition and alignment
+
+| API | Runtime | Status | Evidence / note |
+|---|---|---|---|
+| Whisper (tiny/base/small) via Transformers.js | WASM worker | IMPLEMENTED AND VERIFIED | "Verify timing" (asks before the 80 MB download), Dubbing, QA, test verification. Word times are labelled transcribed |
+| Sherpa-ONNX ASR (Whisper tiny/base, SenseVoice) | WASM | PARTIALLY WORKING | verified in Chromium (sherpa/ evidence); no UI control; SenseVoice licence needs your decision |
+| Sherpa-ONNX VAD (Silero) | WASM | PARTIALLY WORKING | verified on real clips; not exposed in the UI |
+| HeadTTS native timing | in the engine | IMPLEMENTED AND VERIFIED | labelled native |
+| Exported-MP4 cue timing | Whisper on the exported audio + frame differences | IMPLEMENTED AND VERIFIED | cues/: "book" heard 2.36 s, picture changes 2.42 s (0.06 s) |
+| WhisperX, Stable-TS, Montreal Forced Aligner | - | NOT STARTED | no browser build; would need a worker. No SpeechAlignmentProviderRegistry yet |
+| Speaker diarization, punctuation restoration, audio tagging, speech enhancement (Sherpa) | - | NOT STARTED | |
+
+## Pronunciation
+
+| Processor | Status | Note |
+|---|---|---|
+| Layered pronunciation dictionary (builtin/global/language/provider/project/business/recipient) | PARTIALLY WORKING | connected to Piper, Timed, Multilingual, Local; real-app effect measured for one word (pronunciation/). No editor UI for the non-project layers, no import/export UI, no A/B button |
+| espeak-ng (inside Piper's wasm) | EXISTING AND VERIFIED | used by Piper; phonemes checked against espeak-ng 1.51 |
+| URL / phone / currency spoken forms | PARTIALLY WORKING | speechScript.js toSpoken, English only, modes window only |
+| Misaki, phonemizer, G2P-En, Open JTalk, pypinyin, Intl.* number/date speech forms | NOT STARTED | |
+| Mixed-language speech (several providers stitched) | NOT STARTED | |
+
+## Translation
+
+| API | Status | Note |
+|---|---|---|
+| OPUS-MT (Helsinki-NLP) en/es/fr/de pairs | IMPLEMENTED AND VERIFIED | es, fr, de read by a person |
+| M2M100-418M | IMPLEMENTED AND VERIFIED for en to ja/zh/ar (quality gate unchanged) | 480 MB; excluded under 8 GB device memory; fluency not read by a native speaker |
+| Chrome Translator / Language Detector | CONNECTED BUT UNVERIFIED | exist in headless Chromium but return no translation / "unavailable" (translation/chrome-builtin-probe.json) |
+| Qwen / SmolLM local instruction models | NOT STARTED | only the deterministic template script generator exists |
+
+## Audio
+
+| API | Status | Note |
+|---|---|---|
+| Web Audio / OfflineAudioContext (mix, ducking, limiter, loudness) | IMPLEMENTED AND VERIFIED | audio/ evidence; -16 LUFS measured with ffmpeg |
+| Wavesurfer.js, Demucs, RNNoise, SoundTouchJS, FFmpeg.wasm | NOT STARTED | pitch is kept by re-speaking at the voice's own faster speed, not by time-stretching |
+
+## Video intelligence
+
+| API | Status | Note |
+|---|---|---|
+| Mediabunny, Canvas, Tesseract.js, Florence-2, CLIP, Whisper-tiny (analyzer) | IMPLEMENTED AND VERIFIED (real Chromium, 3-scene clip and a presenter clip) | opt-in downloads with sizes shown; labelled as suggestions |
+| PySceneDetect | NOT STARTED | shot detection is done in-browser instead |
+
+## Rendering
+
+H.264 + AAC MP4 through the existing `webExport` / timeline export: IMPLEMENTED AND VERIFIED at 720p (timeline) and 1080x1080 (modal). Default 1080p timeline export: NOT VERIFIED (stalled at 0% in earlier cold runs; cause not isolated). 4K, portrait and WebM matrix: NOT VERIFIED.

@@ -1,10 +1,13 @@
 # Provider matrix
 
-| Provider | Status | Languages | Voices | Timestamps | Execution | Notes |
-|---|---|---|---|---|---|---|
-| Supertonic 3 | Verified (CPU + Chromium WASM) | 31 | 10 presets | none native (aligned afterwards) | Browser WASM; WebGPU untested | 398 MB, OpenRAIL-M licence |
-| Kokoro (existing) | Existing; 28 English voices listed, per-voice not verified | English only via kokoro-js | 28 | none | Browser WebGPU/WASM | |
-| MiniMax / OpenAI (existing) | Existing, optional, paid, own key | per provider | per provider | none | Cloud | Never used by the free path |
-| HeadTTS | Not started | English | - | native word/phoneme/viseme | - | MIT |
-| Sherpa-ONNX / Piper | Not started | - | - | - | - | |
-| Chatterbox, Qwen3-TTS | Blocked (client built, worker not deployed) | - | - | - | your own Beam worker, opt-in, paid, per-job consent | no browser build; no real audio yet, needs owner approval to deploy |
+The full, current matrix (statuses, evidence, gaps) is in `SMART_SPEECH_API_INTEGRATION_MATRIX.md`. Summary of what is verified:
+
+| Provider | Status | Languages | Voices | Timestamps | Execution |
+|---|---|---|---|---|---|
+| Supertonic 3 (Multilingual) | Verified | 31 | 10 | none native (aligned afterwards) | Browser WASM, 398 MB |
+| Piper | Verified (not every voice generated) | 34 | 124 | none native | Browser WASM, per-voice download |
+| HeadTTS (Timed voice) | Verified | American English | 20 | native word, phoneme, viseme | Browser WASM, 92 MB |
+| Kokoro (Local voice) | Existing | English | 28 | none | Browser WebGPU/WASM |
+| MiniMax / OpenAI | Existing, optional, paid, own key | per provider | per provider | none | Cloud; never used by the free path |
+| Chatterbox, Qwen3-TTS | Blocked (worker not deployed) | - | - | - | Your own Beam worker, opt-in, paid |
+| Sherpa-ONNX TTS, Matcha | Not started | - | - | - | - |
