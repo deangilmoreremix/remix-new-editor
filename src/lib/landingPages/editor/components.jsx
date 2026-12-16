@@ -14,6 +14,7 @@ import { fillTokens, splitAccent, prefillFor, safeUrl, safeImageUrl } from '../t
 import { usePage, useThanks, useAfterSubmit, useViewer } from './context.js';
 import { resolveAfterSubmit, scheduleRedirect, linkTarget } from '../afterSubmit.js';
 import { ICON_PATHS } from '../siteIcons.js';
+import { attachHls, isHlsUrl } from './hlsSource.js';
 
 const MARKS = [{ at: 0.25, kind: 'progress_25' }, { at: 0.5, kind: 'progress_50' }, { at: 0.75, kind: 'progress_75' }];
 
@@ -92,6 +93,22 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
     fired.current.add(kind);
     fn?.(kind);
   };
+  // Published pages play https videos only; the editor and previews also play a just-picked local file (blob:),
+  // which "Save as my page" uploads before the page is stored.
+  const blobPreview = preview && /^blob:/i.test(String(page?.video_url || '')) ? String(page.video_url) : '';
+  const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : blobPreview;
+  // "Still only" shows the picture and never plays the video, even when the page has one.
+  const stillOnly = viewer.type === 'still';
+  const src = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
+  // An HLS (.m3u8) playlist is attached with hls.js where the browser cannot play it itself (Safari does, natively).
+  const hlsOn = isHlsUrl(src);
+  const [hlsError, setHlsError] = useState('');
+  useEffect(() => {
+    if (!hlsOn || !ref.current) return undefined;
+    let live = true; let handle = null; setHlsError('');
+    attachHls(ref.current, src, { onError: (m) => { if (live) setHlsError(m); } }).then((h) => { if (live) handle = h; else h.destroy(); });
+    return () => { live = false; handle?.destroy(); };
+  }, [hlsOn, src]);
   // A Video Outreach campaign plays its personal player (each contact's greeting) here.
   const outreachSrc = preview || viewer.type === 'still' ? null : outreachPlayerSrc(page?.video_url);   // "still only" never plays a video, personal player included
   if (outreachSrc) {
@@ -101,13 +118,6 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       </div>
     );
   }
-  // Published pages play https videos only; the editor and previews also play a just-picked local file (blob:),
-  // which "Save as my page" uploads before the page is stored.
-  const blobPreview = preview && /^blob:/i.test(String(page?.video_url || '')) ? String(page.video_url) : '';
-  const pageVideo = isPlayableVideo(page?.video_url) ? page.video_url : blobPreview;
-  // "Still only" shows the picture and never plays the video, even when the page has one.
-  const stillOnly = viewer.type === 'still';
-  const src = stillOnly ? '' : contactVideo || (isPlayableVideo(slotVideo) ? httpsMedia(slotVideo) : '') || pageVideo;
   const pageImage = !pageVideo && httpsMedia(page?.video_url) && IMAGE_PATH.test(pathOf(page.video_url)) ? httpsMedia(page.video_url) : '';
   // A picture can carry a token ({{custom3}}), so every contact's personal link shows their own picture.
   const userImage = contactImage || safeImageUrl(t(slotImage)) || pageImage;
@@ -149,9 +159,10 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
         style={aspect ? { aspectRatio: aspect } : undefined}
         playsInline
         preload="metadata"
-        src={src ? `${src}${fragment}` : undefined}
+        src={src && !hlsOn ? `${src}${fragment}` : undefined}
         poster={posterUrl || undefined}
         aria-label={viewer.alt ? t(viewer.alt) : still || mock ? (page?.title ? `Picture for ${page.title}` : 'Video placeholder') : (page?.title || 'Video')}
+        onError={hlsOn ? () => setHlsError((m) => m || 'This video could not be played.') : undefined}
         onPlay={(e) => { seekToStart(e.currentTarget); setStarted(true); once('play', () => handlers.onPlay?.()); report(e); }}
         onPause={report}
         onTimeUpdate={(e) => {
@@ -169,6 +180,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
       >
         {subtitles ? <track kind="subtitles" src={subtitles} srcLang="en" label="Captions" default /> : null}
       </video>
+      {hlsError ? <p className="pk-status" role="alert">{hlsError}</p> : null}
       {overlay ? <span className="pk-video-overlay">{overlay}</span> : null}
       {ctaOn && (preview || ctaShown) ? <SafeLink className="pk-btn pk-btn--primary pk-video-cta" href={viewer.ctaUrl} onClick={() => { if (!preview) handlers.onCta?.(); }}>{t(viewer.ctaLabel)}</SafeLink> : null}
       {showPlay ? <button type="button" className="pk-video-play" aria-label={src ? 'Play video' : 'Video placeholder: your video goes here'} onClick={play} tabIndex={src ? 0 : -1} /> : null}
