@@ -6,6 +6,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { withBrowserLock } from '../../scripts/speech-live/browserLock.mjs';
 import { newAppContext, watchNetwork, watchPage, openPersonalizationModal, goToStep3, probeFile, volume, whisperFiles } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3100';
@@ -20,6 +21,7 @@ test.setTimeout(60 * 60 * 1000);
 
 test('E: switching provider changes the engine actually used and each makes real audio', async ({ browser }) => {
   fs.mkdirSync(OUT, { recursive: true });
+  await withBrowserLock('agent-C-K', async () => {
   const log = []; const note = (k, v) => { log.push({ t: new Date().toISOString(), k, v }); console.log('[E]', k, typeof v === 'string' ? v : JSON.stringify(v) ?? ''); };
   const ctx = await newAppContext(browser);
   const net = watchNetwork(ctx);
@@ -82,4 +84,5 @@ test('E: switching provider changes the engine actually used and each makes real
   fs.writeFileSync(path.join(OUT, `run-log-${TAG}.json`), JSON.stringify(log, null, 2));
   expect(net.paid, `paid hosts: ${net.paid}`).toEqual([]);
   await ctx.close();
+  });
 });

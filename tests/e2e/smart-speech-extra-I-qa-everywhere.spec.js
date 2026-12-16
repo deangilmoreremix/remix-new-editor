@@ -31,6 +31,7 @@ function noScriptInConsole(sink, note) {
   const text = sink.console.join('\n');
   const leaked = ['Sarah', 'Acme Dental', 'acmedental.com', 'cleaning', '$50'].filter((n) => text.includes(n));
   note('console lines', sink.console.length);
+  if (leaked.length) { const hits = sink.console.filter((l) => leaked.some((n) => l.includes(n))); note('console lines that contain script text', hits.map((l) => l.slice(0, 400))); fs.writeFileSync(path.join(OUT, 'console-leak.txt'), hits.join('\n---\n')); }
   expect(leaked, `console contains script text: ${leaked.join(', ')}`).toEqual([]);
 }
 const rowsOf = (loc) => loc.evaluateAll((els) => els.map((e) => ({ id: e.getAttribute('data-qa-id') || e.getAttribute('data-testid'), cls: e.className || e.getAttribute('data-status'), text: (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 240) })));
