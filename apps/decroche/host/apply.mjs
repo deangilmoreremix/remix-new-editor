@@ -176,6 +176,13 @@ export const PATCHES = [
     why: 'the upstream test pins "never framed"; the hosted app is framed by the SmartVideo shell (and by it alone)',
   },
   {
+    id: 'theme-stylesheet',
+    file: 'assets/app.js',
+    find: "import './styles/app.css';",
+    replace: "import './styles/app.css';\nimport './styles/host-theme.css';",
+    why: "load this app's own palette (dark surfaces, accent colour) after the upstream design system; the README layout and fonts are kept",
+  },
+  {
     id: 'onboarding-hosted-lock',
     file: 'src/Controller/OnboardingController.php',
     find: `    private function account(Request $request, Company $company): Response

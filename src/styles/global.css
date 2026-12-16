@@ -9,7 +9,7 @@
     --color-secondary: #a1a1aa;
     --color-muted: #52525b;
 
-    /* SmartSales AI studio palette (paper and orange): the values are CSS variables declared on `.ss-theme`
+    /* SmartSales AI studio palette (this app's own: dark surfaces, neon lime accent): the values are CSS variables declared on `.ss-theme`
        (src/components/SmartSales/smartsales-theme.css) as RGB channels. Nothing outside `.ss-theme` is affected. */
     --color-ss-bg: rgb(var(--ss-bg));
     --color-ss-surface: rgb(var(--ss-surface));
@@ -21,6 +21,7 @@
     --color-ss-line2: rgb(var(--ss-line-2));
     --color-ss-action: rgb(var(--ss-action));
     --color-ss-brand: rgb(var(--ss-brand));
+    --color-ss-onaction: rgb(var(--ss-on-action));
     --color-ss-brandtext: rgb(var(--ss-brand-text));
     --color-ss-good: rgb(var(--ss-good));
     --color-ss-warn: rgb(var(--ss-warn));

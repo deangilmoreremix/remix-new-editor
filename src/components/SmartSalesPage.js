@@ -105,69 +105,69 @@ export function withContext(baseUrl, context = {}) {
 
 // ---- Styles ---------------------------------------------------------------------------------------------------------------------------
 const STYLE = `
-.ssai{position:absolute;inset:0;display:flex;flex-direction:column;background:#f6f5f1;color:#1c1e23;font-family:Inter,system-ui,sans-serif;font-size:14px;overflow:hidden}
+.ssai{position:absolute;inset:0;display:flex;flex-direction:column;background:#050505;color:#fafafa;font-family:Inter,system-ui,sans-serif;font-size:14px;overflow:hidden}
 .ssai button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
-.ssai :focus-visible{outline:2px solid #cf4019;outline-offset:2px}
-.ssai-tabs{display:flex;gap:4px;padding:8px 14px;background:#f6f5f1;border-bottom:1px solid #e3e0d8;flex:none;overflow-x:auto}
-.ssai-tab{padding:7px 12px;border-radius:12px;color:#4b4f58;white-space:nowrap;font-size:15px;text-align:left}
-.ssai-tab:hover{background:#efede7}
-.ssai-tab[aria-selected="true"]{background:#efede7;color:#1c1e23;font-weight:600;}
+.ssai :focus-visible{outline:2px solid #d9ff00;outline-offset:2px}
+.ssai-tabs{display:flex;gap:4px;padding:8px 14px;background:#050505;border-bottom:1px solid #27272a;flex:none;overflow-x:auto}
+.ssai-tab{padding:7px 12px;border-radius:12px;color:#a1a1aa;white-space:nowrap;font-size:15px;text-align:left}
+.ssai-tab:hover{background:#141414}
+.ssai-tab[aria-selected="true"]{background:#141414;color:#fafafa;font-weight:600;}
 .ssai-panel{flex:1;min-height:0;display:none;flex-direction:column}
 .ssai-panel[data-active="true"]{display:flex}
-.ssai-bar{display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid #e3e0d8;background:#f6f5f1;font-size:12.5px;color:#646871;flex:none;flex-wrap:wrap}
+.ssai-bar{display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid #27272a;background:#050505;font-size:12.5px;color:#8a8a94;flex:none;flex-wrap:wrap}
 .ssai-bar [data-smartsales-status]{flex:1;min-width:0}
-.ssai-act{padding:4px 11px;border:1px solid #cf4019;border-radius:8px;color:#bf3a14;font-weight:600;font-size:12.5px}
+.ssai-act{padding:4px 11px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
 .ssai-act:disabled{opacity:.5;cursor:default}
-.ssai-spin{width:10px;height:10px;border:2px solid #bebab0;border-top-color:#cf4019;border-radius:50%;animation:ssai-spin .9s linear infinite}
-@media (prefers-reduced-motion: reduce){.ssai-spin{animation:none;border-top-color:#cf4019}}
+.ssai-spin{width:10px;height:10px;border:2px solid #52525b;border-top-color:#d9ff00;border-radius:50%;animation:ssai-spin .9s linear infinite}
+@media (prefers-reduced-motion: reduce){.ssai-spin{animation:none;border-top-color:#d9ff00}}
 @keyframes ssai-spin{to{transform:rotate(360deg)}}
-.ssai-stage{flex:1;min-height:0;position:relative;background:#f6f5f1}
-.ssai iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#f6f5f1;display:block}
+.ssai-stage{flex:1;min-height:0;position:relative;background:#050505}
+.ssai iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050505;display:block}
 .ssai-pv{position:absolute;inset:0;display:flex;overflow:auto}
-.ssai-pv-side{width:210px;flex:none;border-right:1px solid #e3e0d8;padding:14px;display:none;flex-direction:column;gap:10px;background:#f6f5f1}
+.ssai-pv-side{width:210px;flex:none;border-right:1px solid #27272a;padding:14px;display:none;flex-direction:column;gap:10px;background:#050505}
 @media (min-width:900px){.ssai-pv-side{display:flex}}
 .ssai-pv-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
 .ssai-logo{width:26px;height:26px;border-radius:7px;background:#10172a;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
 .ssai-nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
-.ssai-nav span{padding:6px 8px;border-radius:7px;color:#646871;font-size:13px}
-.ssai-nav span.on{background:#efede7;color:#1c1e23;font-weight:600}
+.ssai-nav span{padding:6px 8px;border-radius:7px;color:#8a8a94;font-size:13px}
+.ssai-nav span.on{background:#141414;color:#fafafa;font-weight:600}
 .ssai-pv-main{flex:1;min-width:0;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .ssai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ssai-head h1{margin:0;font-size:20px;font-weight:700}
-.ssai-head p{margin:4px 0 0;color:#646871;font-size:13px}
-.ssai-primary{border:1px solid #cf4019;background:#cf4019;color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;white-space:nowrap;font-size:13px}
+.ssai-head p{margin:4px 0 0;color:#8a8a94;font-size:13px}
+.ssai-primary{border:1px solid #d9ff00;background:transparent;color:#d9ff00;border-radius:8px;padding:8px 14px;font-weight:600;white-space:nowrap;font-size:13px}
 .ssai-grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:820px){.ssai-grid{grid-template-columns:1.4fr 1fr}}
-.ssai-card{border:1px solid #e3e0d8;border-radius:14px;padding:14px;background:#ffffff}
-.ssai-card h2{margin:0 0 8px;font-size:13px;font-weight:600;color:#646871;text-transform:uppercase;letter-spacing:.04em}
+.ssai-card{border:1px solid #27272a;border-radius:14px;padding:14px;background:#141414}
+.ssai-card h2{margin:0 0 8px;font-size:13px;font-weight:600;color:#8a8a94;text-transform:uppercase;letter-spacing:.04em}
 .ssai-who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ssai-av{width:38px;height:38px;border-radius:50%;background:#e3e0d8;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#4b4f58}
-.ssai-who small{display:block;color:#646871;font-size:12px}
+.ssai-av{width:38px;height:38px;border-radius:50%;background:#27272a;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#a1a1aa}
+.ssai-who small{display:block;color:#8a8a94;font-size:12px}
 .ssai-wave{display:flex;align-items:flex-end;gap:3px;height:26px;margin:8px 0}
-.ssai-wave i{width:3px;border-radius:2px;background:#bebab0}
-.ssai-timer{font-variant-numeric:tabular-nums;color:#bf3a14;font-weight:700}
-.ssai-obj{display:flex;gap:8px;align-items:flex-start;padding:5px 0;color:#4b4f58;font-size:13px}
-.ssai-obj i{width:14px;height:14px;border:1px solid #bebab0;border-radius:4px;flex:none;margin-top:2px}
+.ssai-wave i{width:3px;border-radius:2px;background:#52525b}
+.ssai-timer{font-variant-numeric:tabular-nums;color:#d9ff00;font-weight:700}
+.ssai-obj{display:flex;gap:8px;align-items:flex-start;padding:5px 0;color:#a1a1aa;font-size:13px}
+.ssai-obj i{width:14px;height:14px;border:1px solid #52525b;border-radius:4px;flex:none;margin-top:2px}
 .ssai-score{display:flex;align-items:baseline;gap:8px}
 .ssai-score b{font-size:34px;line-height:1}
-.ssai-score span{color:#646871;font-size:12px}
-.ssai-crit{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #efede7;font-size:12.5px;color:#4b4f58}
-.ssai-crit em{color:#646871;font-style:normal}
-.ssai-note{color:#646871;font-size:11.5px;margin-top:auto;padding-top:10px}
-.ssai-key{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid #e3e0d8;background:rgba(207,64,25,.06);color:#cf4019;font-size:12.5px}
+.ssai-score span{color:#8a8a94;font-size:12px}
+.ssai-crit{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #141414;font-size:12.5px;color:#a1a1aa}
+.ssai-crit em{color:#8a8a94;font-style:normal}
+.ssai-note{color:#8a8a94;font-size:11.5px;margin-top:auto;padding-top:10px}
+.ssai-key{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 14px;border-bottom:1px solid #27272a;background:rgba(217,255,0,.06);color:#d9ff00;font-size:12.5px}
 .ssai-key[data-show="1"]{display:flex}
-.ssai-key span{flex:1;min-width:180px;color:#4b4f58}
-.ssai-key button{flex:none;padding:4px 11px;border:1px solid #cf4019;border-radius:8px;color:#cf4019;font-weight:600;font-size:12.5px}
-.ssai-key button:hover{background:rgba(207,64,25,.12)}
+.ssai-key span{flex:1;min-width:180px;color:#a1a1aa}
+.ssai-key button{flex:none;padding:4px 11px;border:1px solid #d9ff00;border-radius:8px;color:#d9ff00;font-weight:600;font-size:12.5px}
+.ssai-key button:hover{background:rgba(217,255,0,.12)}
 
-.ssai-side{flex:none;display:flex;flex-direction:column;background:#f6f5f1;border-bottom:1px solid #e3e0d8}
+.ssai-side{flex:none;display:flex;flex-direction:column;background:#050505;border-bottom:1px solid #27272a}
 .ssai-brand{display:flex;align-items:center;gap:12px;padding:12px 16px 4px}
 .ssai-brand b{display:block;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:18px;letter-spacing:-.02em}
-.ssai-brand small{display:none;color:#646871;font-size:14px}
+.ssai-brand small{display:none;color:#8a8a94;font-size:14px}
 .ssai-side .ssai-tabs{border-bottom:0;padding:6px 12px 8px}
 @media (min-width:768px){
 .ssai{flex-direction:row}
-.ssai-side{width:256px;border-bottom:0;border-right:1px solid #e3e0d8;overflow-y:auto}
+.ssai-side{width:256px;border-bottom:0;border-right:1px solid #27272a;overflow-y:auto}
 .ssai-brand{padding:32px 24px 24px}
 .ssai-brand small{display:block}
 .ssai-side .ssai-tabs{flex-direction:column;gap:2px;overflow-x:visible;padding:0 12px}
@@ -237,7 +237,7 @@ function buildPreview() {
   ]) {
     const row = el('div', 'ssai-obj');
     const box = el('i');
-    if (done) box.style.background = '#cf4019';
+    if (done) box.style.background = '#d9ff00';
     row.append(box, el('span', '', text));
     objectives.append(row);
   }
@@ -296,7 +296,7 @@ export function SmartSalesPage() {
   const side = el('aside', 'ssai-side');
   const brand = el('div', 'ssai-brand');
   brand.setAttribute('aria-hidden', 'true');
-  brand.innerHTML = '<svg viewBox="0 0 64 64" width="36" height="36" focusable="false"><rect x="0.5" y="0.5" width="63" height="63" rx="15" fill="#10172a"/><g transform="translate(30 37.5) rotate(-32) scale(0.94) translate(-32 -33)" fill="#fff"><path d="M16.5 31.5C20 21 44 21 47.5 31.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><rect x="9" y="29" width="15" height="10.5" rx="4.2"/><rect x="40" y="29" width="15" height="10.5" rx="4.2"/></g><path d="M47 15.5 53.5 10.5" stroke="#f2542d" stroke-width="4.6" stroke-linecap="round"/></svg><span><b>SmartSales AI</b><small>Sales call practice</small></span>';
+  brand.innerHTML = '<svg viewBox="0 0 64 64" width="36" height="36" focusable="false"><rect x="0.5" y="0.5" width="63" height="63" rx="15" fill="#10172a"/><g transform="translate(30 37.5) rotate(-32) scale(0.94) translate(-32 -33)" fill="#fff"><path d="M16.5 31.5C20 21 44 21 47.5 31.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><rect x="9" y="29" width="15" height="10.5" rx="4.2"/><rect x="40" y="29" width="15" height="10.5" rx="4.2"/></g><path d="M47 15.5 53.5 10.5" stroke="#d9ff00" stroke-width="4.6" stroke-linecap="round"/></svg><span><b>SmartSales AI</b><small>Sales call practice</small></span>';
   const tabBar = el('div', 'ssai-tabs');
   tabBar.setAttribute('role', 'tablist');
   tabBar.setAttribute('aria-label', 'SmartSales AI sections');
@@ -398,9 +398,9 @@ export function SmartSalesPage() {
   const lockCard = (id) => {
     const card = el('div', 'ssai-lockcard');
     card.setAttribute('data-smartsales-locked', id);
-    card.style.cssText = 'margin:auto;max-width:420px;padding:24px;text-align:center;color:#4b4f58';
+    card.style.cssText = 'margin:auto;max-width:420px;padding:24px;text-align:center;color:#a1a1aa';
     const h = el('h2', '', 'Unlock SmartSales AI');
-    h.style.cssText = 'margin:0 0 8px;font-size:18px;color:#1c1e23';
+    h.style.cssText = 'margin:0 0 8px;font-size:18px;color:#fafafa';
     const b = el('button', 'ssai-primary', 'Unlock SmartSales AI');
     b.type = 'button';
     b.addEventListener('click', () => unlock());
