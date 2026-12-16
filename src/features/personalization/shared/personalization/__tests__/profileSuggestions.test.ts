@@ -78,6 +78,25 @@ describe('importedAssetName', () => {
   })
 })
 
+describe('suggestText with product and service benefits', () => {
+  const src = { source_url: 'https://a.example/' }
+  const prof: any = {
+    name: 'Riverside', services: [{ name: 'Leak repair', benefits: ['Fixed the same day'], item_url: 'https://a.example/leak', ...src }],
+    products: [{ name: 'Faucet', benefits: ['Lasts 20 years', 'Easy to clean', 'Third one'], ...src }],
+  }
+  it('offers each item\'s own published benefits as headline lines, with the item page as the source', () => {
+    const t = suggestText(prof, {}).filter((s) => s.field === 'headline').map((s) => s.text)
+    expect(t).toEqual(expect.arrayContaining(['Fixed the same day', 'Lasts 20 years', 'Easy to clean']))
+    expect(t).not.toContain('Third one')
+    expect(suggestText(prof, {}).find((s) => s.text === 'Fixed the same day')?.sourceUrl).toBe('https://a.example/leak')
+  })
+  it('puts the featured item\'s benefits first and never invents any', () => {
+    const t = suggestText(prof, { productService: 'Leak repair' }).filter((s) => s.field === 'headline').map((s) => s.text)
+    expect(t[0]).toBe('Fixed the same day')
+    expect(suggestText({ name: 'X', products: [{ name: 'Faucet', ...src }] } as any, {})).toEqual([])
+  })
+})
+
 describe('discoveredVariables', () => {
   const src = { source_url: 'https://a.example/' }
   const prof: any = {
@@ -94,6 +113,32 @@ describe('discoveredVariables', () => {
     expect(v.productName).toBeUndefined(); expect(v.offer).toBeUndefined(); expect(v.callToAction).toBeUndefined()
   })
   it('returns nothing without a profile', () => { expect(discoveredVariables(null, {})).toEqual({}) })
+  describe('the item the customer chose to feature', () => {
+    const src2 = { source_url: 'https://a.example/' }
+    const multi: any = {
+      services: [{ name: 'Drain cleaning', price: '$99', ...src2 }, { name: 'Leak repair', price: '$149', booking_url: 'https://a.example/book-leak', ...src2 }],
+      products: [{ name: 'Water heater', price: '$899', ...src2 }, { name: 'Faucet', price: '$59', purchase_url: 'https://a.example/buy-faucet', ...src2 }],
+      ctas: [{ text: 'Book online', url: 'https://a.example/b', intent: 'booking', ...src2 }],
+    }
+    it('speaks the chosen service, its price and its own booking link, not the first one listed', () => {
+      const v = discoveredVariables(multi, { productService: 'Leak repair' })
+      expect(v).toMatchObject({ serviceName: 'Leak repair', price: '$149', bookingUrl: 'https://a.example/book-leak' })
+    })
+    it('uses the chosen product price and offers its purchase link only when the page has no booking link', () => {
+      expect(discoveredVariables(multi, { productService: 'Faucet' })).toMatchObject({ price: '$59', bookingUrl: 'https://a.example/b' })
+      const noBook = { ...multi, ctas: [] }
+      expect(discoveredVariables(noBook, { productService: 'Faucet' }).bookingUrl).toBe('https://a.example/buy-faucet')
+    })
+    it('keeps the first listed item when nothing was chosen, and never takes another item\'s price for a chosen one without a price', () => {
+      expect(discoveredVariables(multi, {})).toMatchObject({ serviceName: 'Drain cleaning', price: '$899' })
+      const unpriced: any = { services: [{ name: 'Drain cleaning', ...src2 }], products: [{ name: 'Water heater', price: '$899', ...src2 }] }
+      expect(discoveredVariables(unpriced, { productService: 'Drain cleaning' }).price).toBeUndefined()
+    })
+    it('ignores a non-https booking or purchase link', () => {
+      const bad: any = { services: [{ name: 'Leak repair', booking_url: 'http://a.example/x', ...src2 }] }
+      expect(discoveredVariables(bad, { productService: 'Leak repair' }).bookingUrl).toBeUndefined()
+    })
+  })
 })
 
 

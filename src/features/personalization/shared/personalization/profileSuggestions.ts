@@ -108,7 +108,7 @@ const CTA_ORDER: ProfileCta['intent'][] = ['booking', 'purchase', 'quote', 'cont
 
 export function suggestText(
   profile: BeamBusinessProfile | null | undefined,
-  client: { businessName?: string; location?: string } = {},
+  client: { businessName?: string; location?: string; productService?: string } = {},
   now: Date = new Date(),
 ): TextSuggestion[] {
   if (!profile) return []
@@ -121,6 +121,18 @@ export function suggestText(
   const headline = profile.brand?.headline?.trim()
   if (headline && headline !== slogan) out.push({ text: headline, origin: 'extracted', sourceUrl: srcOf, field: 'headline' })
   for (const p of (profile.selling_points ?? []).slice(0, 3)) out.push({ text: p.text, origin: 'extracted', sourceUrl: p.source_url, field: 'headline' })
+  // What a product or service's own page lists as its benefits (the featured item's first), word for word, with that page as the source.
+  const featured = (client.productService ?? '').split(',').map((n) => norm(n)).filter(Boolean)
+  const items = [...(profile.products ?? []), ...(profile.services ?? [])]
+  items.sort((a, b) => Number(featured.includes(norm(b.name))) - Number(featured.includes(norm(a.name))))
+  let benefitCount = 0
+  for (const it of items) {
+    for (const b of (it.benefits ?? []).slice(0, 2)) {
+      const text = (b ?? '').trim()
+      if (!text || text.length > 90 || benefitCount >= 4) continue
+      out.push({ text, origin: 'extracted', sourceUrl: it.item_url ?? it.source_url ?? srcOf, field: 'headline' }); benefitCount++
+    }
+  }
 
   const offers = (profile.offers ?? []).filter((o) => !isExpired(o.valid_until, now))
   for (const o of offers.slice(0, 3)) {
@@ -205,17 +217,28 @@ export function discoveredVariables(
   if (!profile) return {}
   const out: Record<string, string> = {}
   const put = (k: string, v: string | null | undefined) => { const t = (v ?? '').trim(); if (t) out[k] = t }
-  put('serviceName', profile.services?.[0]?.name)
+  // The item the customer chose to feature ("Feature in video" fills productService) steers the spoken facts; with no
+  // choice the first one the site lists is used, as before. Only what the page published is ever read.
+  const chosen = (client.productService ?? '').split(',').map((n) => norm(n)).filter(Boolean)
+  const pick = <T extends { name?: string | null }>(list: readonly T[] | null | undefined): T | undefined => (list ?? []).find((i) => chosen.includes(norm(i.name))) ?? (list ?? [])[0]
+  const svc = pick(profile.services)
+  const prod = pick(profile.products)
+  const useProduct = chosen.length > 0 && !!(profile.products ?? []).find((i) => chosen.includes(norm(i.name)))
+  const useService = chosen.length > 0 && !!(profile.services ?? []).find((i) => chosen.includes(norm(i.name)))
+  const item = useProduct ? prod : useService ? svc : undefined
+  put('serviceName', svc?.name)
   put('location', profile.locations?.[0]?.city || profile.locations?.[0]?.name)
-  if (!(client.productService ?? '').trim()) put('productName', profile.products?.[0]?.name)
+  if (!(client.productService ?? '').trim()) put('productName', prod?.name)
   if (!(client.offer ?? '').trim()) put('offer', (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))?.text)
   const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
   if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
-  put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
+  const https = (u: string | null | undefined) => (u && /^https:\/\//i.test(u) ? u : undefined)
+  // A chosen service's own booking link wins over the site-wide one; a chosen product's own purchase link is offered when the page has no booking link.
+  put('bookingUrl', https(useService ? (item as { booking_url?: string | null })?.booking_url : undefined) ?? ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url ?? https(useProduct ? (item as { purchase_url?: string | null })?.purchase_url : undefined))
   put('slogan', profile.brand?.slogan)
   const liveOffer = (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))
   put('discount', liveOffer?.discount)
-  put('price', profile.products?.[0]?.price ?? profile.services?.[0]?.price)
+  put('price', item ? item.price : (prod?.price ?? svc?.price))
   if (!(client.industry ?? '').trim()) put('industry', profile.category)
   if (!(client.brandDescription ?? '').trim()) put('brandDescription', profile.about_text)
   if (tone) {
