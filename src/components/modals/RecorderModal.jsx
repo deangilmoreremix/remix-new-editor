@@ -486,6 +486,14 @@ export class RecorderModal extends BaseModal {
     this.syncAssist();
   }
 
+  setRecordingType(type) {
+    this.recordingType = type;
+    if (!this.usesScreen()) this.releaseChosenDisplay();
+    this.notice = '';
+    this.rerender();
+    this.syncAssist(); // a remembered coaching or gesture choice starts (or stops) with the camera
+  }
+
   assistPhase() {
     if (this.counting) return 'countdown';
     if (this.isRecording) return this.isPaused ? 'paused' : 'recording';
@@ -994,10 +1002,7 @@ export class RecorderModal extends BaseModal {
 
     onAll('.type-btn', 'click', (btn) => {
       if (this.phase !== 'setup' || btn.dataset.type === this.recordingType) return;
-      this.recordingType = btn.dataset.type;
-      if (!this.usesScreen()) this.releaseChosenDisplay();
-      this.notice = '';
-      this.rerender();
+      this.setRecordingType(btn.dataset.type);
     });
     onAll('[data-shape]', 'click', (btn) => { this.camShape = btn.dataset.shape; this.rerender(); });
     onAll('.quality-btn', 'click', (btn) => { this.selectedQuality = btn.dataset.quality; this.rerender(); });
