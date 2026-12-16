@@ -267,7 +267,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     saveBtn.addEventListener('click', () => save());
     // one publish path for the top-bar button (toggles) and the embedded editor's own Publish button (always publishes)
     const setPublished = async (want) => {
-      if (publishBtn.disabled) return;
+      if (publishBtn.disabled) { showToast('Saving. Try again in a moment.', 'info', 2500); return; }
       const wasPublished = current.published;
       if (want && !wasPublished && current.config.editor) {
         const tpl = getTemplate(current.config.template);
