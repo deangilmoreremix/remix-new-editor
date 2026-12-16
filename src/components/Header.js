@@ -94,7 +94,7 @@ export function Header(navigate) {
   // Unread alerts (owner-only; hidden when signed out). The bell opens the notification center.
   const bell = createNotificationsBell({
     navigate,
-    onOpen: (btn) => center.toggle(focusAnchorFor(btn)),
+    onOpen: (btn) => center.toggle(() => focusAnchorFor(btn)),
     // A new alert arrived live (this or another device / a server event): refresh the counts and present it once.
     onInsertRow: (row) => {
       notifications.store.refresh();
