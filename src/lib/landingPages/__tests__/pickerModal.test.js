@@ -544,6 +544,19 @@ describe('personalizing for a customer', () => {
     expect(mountPageEditor.mock.calls[1][1].data.root.props.accent).not.toBe('#ff8a1f');
   });
 
+  it('switching to the plain design after a failed save makes a new page, so the customer\'s brand is not kept', async () => {
+    const { createPageFromVideo, updatePage } = open(); await flushAll();
+    pickDesign(); await flushAll();
+    updatePage.mockRejectedValueOnce(new Error('Network down'));
+    save(); await flushAll();
+    expect(document.body.textContent).toContain('Network down');
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Use the plain design').click(); await flushAll();
+    save(); await flushAll();
+    expect(createPageFromVideo).toHaveBeenCalledTimes(2);
+    expect(createPageFromVideo.mock.calls[1][2].brand).not.toEqual(createPageFromVideo.mock.calls[0][2].brand);
+    expect(document.body.textContent).toContain('Saved to Video Pages');
+  });
+
   it('keeps the page when the personal links fail, and says so', async () => {
     const { addContacts } = open(); await flushAll();
     addContacts.mockRejectedValue(new Error('RLS says no'));
@@ -577,5 +590,50 @@ describe('toPickerVideo with pictures', () => {
     expect(toPickerVideo({ url: 'https://cdn.test/a.png', type: 'image' })).toMatchObject({ title: 'My picture', source: { kind: 'image' } });
     expect(toPickerVideo({ url: 'https://cdn.test/b.webp?x=1' })).toMatchObject({ source: { kind: 'image' } });
     expect(toPickerVideo({ url: 'https://cdn.test/c.mp4' })).toMatchObject({ title: 'My video', source: { kind: 'video' } });
+  });
+});
+
+describe('Save again after a failed save', () => {
+  beforeEach(() => { document.body.innerHTML = ''; document.body.style.overflow = ''; });
+  const grid = () => document.querySelector('[data-design-grid]');
+  const setup = (updatePage) => {
+    const mountPageEditor = vi.fn(() => ({ destroy: vi.fn() }));
+    const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+    openLandingPagePicker({ video: VIDEO, deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage } });
+    return { createPageFromVideo };
+  };
+  const btn = (label) => [...document.querySelectorAll('button')].find((b) => b.textContent === label);
+  const save = async () => { btn('Save as my page').click(); await tick(); await tick(); await tick(); };
+
+  it('reuses the page it already created instead of making a second draft', async () => {
+    const updatePage = vi.fn()
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockImplementation(async (_c, id) => ({ id, published: false, config: {} }));
+    const { createPageFromVideo } = setup(updatePage);
+    grid().querySelector('button').click(); await tick(); await tick();
+    await save();
+    expect(document.body.textContent).toContain('Network down');
+    await save();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    expect(updatePage).toHaveBeenCalledTimes(2);
+    expect(updatePage.mock.calls[1][1]).toBe('abcd123456');
+  });
+
+  it('creates a new page when another design is picked after the failure', async () => {
+    const updatePage = vi.fn()
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockImplementation(async (_c, id) => ({ id, published: false, config: {} }));
+    const { createPageFromVideo } = setup(updatePage);
+    const cards = () => [...grid().querySelectorAll('[data-template]')];
+    cards()[0].click(); await tick(); await tick();
+    await save();
+    expect(document.body.textContent).toContain('Network down');
+    btn('← All pages').click(); await tick();
+    cards()[1].click(); await tick(); await tick();
+    await save();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Saved to Video Pages'));
+    expect(createPageFromVideo).toHaveBeenCalledTimes(2);
+    expect(createPageFromVideo.mock.calls[0][2].template).not.toBe(createPageFromVideo.mock.calls[1][2].template);
   });
 });

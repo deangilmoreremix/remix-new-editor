@@ -404,7 +404,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         const tpl = getTemplate(current.config.template);
         const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
-          showToast('Not published. Replace the sample content, then publish.', 'info', 3500);
+          // Declined: keep their edits as a draft (published unchanged, so a live page is never taken offline) and never publish.
+          if (await save({})) showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
           return;
         }
       }
