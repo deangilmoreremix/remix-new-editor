@@ -30,7 +30,8 @@
     "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
     "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
     "Interactive video on the published page: timed buttons with a start and end second, clickable product hotspots over the picture, timed lead forms, chapters, a clickable transcript with captions, 'choose what you want to see' jumps, an end screen and a playlist. Add and edit them in the page editor's Interactive video panel, using Use playhead to copy the time from the preview.",
-    "Multi-step form section: steps with a progress bar, Back and Next, a check on each step, questions that only appear for certain answers, and a personalised thank-you. Answers go to the same Leads list as every other page form, and qualification questions feed your lead-score rules."
+    "Multi-step form section: steps with a progress bar, Back and Next, a check on each step, questions that only appear for certain answers, and a personalised thank-you. Answers go to the same Leads list as every other page form, and qualification questions feed your lead-score rules.",
+    "Version history that follows you: each Save, Publish and autosave is also kept online (the newest 50 per page, visible only to you), and the History panel lists those 'saved online' versions together with the ones kept on 'this device'. Restoring a version loads it into the editor and is only stored when you press Save. Offline, History shows this device's versions only."
   ],
   "featureExplanations": [
     {
