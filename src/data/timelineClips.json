@@ -370,6 +370,236 @@
       "poster": "workspace-tabs.poster.webp",
       "seconds": 29,
       "featureIds": []
+    },
+    {
+      "id": "analytics-views",
+      "title": "Analytics, Audience, Retarget and Alerts",
+      "summary": "A tour of the four Analytics views, ending on Create follow-up.",
+      "keywords": [
+        "analytics",
+        "audience",
+        "retarget",
+        "follow-up",
+        "alerts view",
+        "views"
+      ],
+      "file": "analytics-views.mp4",
+      "poster": "analytics-views.poster.webp",
+      "seconds": 41,
+      "featureIds": [
+        "analytics-tab-and-retarget"
+      ]
+    },
+    {
+      "id": "analytics-overview",
+      "title": "The Analytics overview report",
+      "summary": "What each overview tile means (plays, unique viewers, completion, watch time, CTA clicks, leads) and the period buttons.",
+      "keywords": [
+        "overview",
+        "plays",
+        "unique viewers",
+        "completion rate",
+        "watch time",
+        "cta clicks",
+        "leads captured",
+        "period"
+      ],
+      "file": "analytics-overview.mp4",
+      "poster": "analytics-overview.poster.webp",
+      "seconds": 53,
+      "featureIds": [
+        "analytics-tab-and-retarget"
+      ]
+    },
+    {
+      "id": "analytics-engagement",
+      "title": "Engagement and the retention curve",
+      "summary": "How to read the retention curve, the forms and buttons along it, and the list of most engaged sections.",
+      "keywords": [
+        "engagement",
+        "retention curve",
+        "drop-off",
+        "dips",
+        "engaged sections"
+      ],
+      "file": "analytics-engagement.mp4",
+      "poster": "analytics-engagement.poster.webp",
+      "seconds": 35,
+      "featureIds": [
+        "analytics-tab-and-retarget"
+      ]
+    },
+    {
+      "id": "analytics-heatmaps",
+      "title": "Heatmaps",
+      "summary": "Pick a heatmap type, filter by device and button, export a CSV and print the report.",
+      "keywords": [
+        "heatmap",
+        "heatmaps",
+        "click heatmap",
+        "scroll",
+        "device filter",
+        "export csv",
+        "print report"
+      ],
+      "file": "analytics-heatmaps.mp4",
+      "poster": "analytics-heatmaps.poster.webp",
+      "seconds": 46,
+      "featureIds": [
+        "analytics-tab-and-retarget"
+      ]
+    },
+    {
+      "id": "analytics-demo-videos",
+      "title": "Demo videos and the sample report",
+      "summary": "Open a demo video to see example numbers, remove the demo videos and bring them back.",
+      "keywords": [
+        "demo videos",
+        "sample data",
+        "example report",
+        "remove demo videos"
+      ],
+      "file": "analytics-demo-videos.mp4",
+      "poster": "analytics-demo-videos.poster.webp",
+      "seconds": 34,
+      "featureIds": [
+        "analytics-tab-and-retarget"
+      ]
+    },
+    {
+      "id": "publish-share-leads",
+      "title": "Publish: Share & Leads",
+      "summary": "Publish a video, copy its link, add a custom link, make a tracked link with a campaign and add a QR end card.",
+      "keywords": [
+        "publish",
+        "share link",
+        "copy link",
+        "tracked link",
+        "campaign link",
+        "qr end card",
+        "custom link",
+        "unpublish"
+      ],
+      "file": "publish-share-leads.mp4",
+      "poster": "publish-share-leads.poster.webp",
+      "seconds": 40,
+      "featureIds": [
+        "publish-tab-share-and-leads"
+      ]
+    },
+    {
+      "id": "publish-social",
+      "title": "Publish: Social",
+      "summary": "Choose a video source, filter by shape and open the Publish to Social window.",
+      "keywords": [
+        "social tab",
+        "publish to social",
+        "aspect ratio",
+        "template videos",
+        "your exports",
+        "media pool"
+      ],
+      "file": "publish-social.mp4",
+      "poster": "publish-social.poster.webp",
+      "seconds": 38,
+      "featureIds": [
+        "publish-tab-social-contacts-and-email",
+        "publish-to-social-window"
+      ]
+    },
+    {
+      "id": "publish-contacts",
+      "title": "Publish: Contacts",
+      "summary": "Import a CSV, filter contacts by source, search and download the list.",
+      "keywords": [
+        "contacts",
+        "import csv",
+        "contact list",
+        "filter by source",
+        "download csv"
+      ],
+      "file": "publish-contacts.mp4",
+      "poster": "publish-contacts.poster.webp",
+      "seconds": 29,
+      "featureIds": [
+        "publish-tab-social-contacts-and-email"
+      ]
+    },
+    {
+      "id": "publish-email",
+      "title": "Publish: Email",
+      "summary": "The four steps of the Email tab: connect MailerLite, choose who to email, pick the link and send.",
+      "keywords": [
+        "mailerlite",
+        "email tab",
+        "audience",
+        "campaign",
+        "connect mailerlite"
+      ],
+      "file": "publish-email.mp4",
+      "poster": "publish-email.poster.webp",
+      "seconds": 32,
+      "featureIds": [
+        "publish-tab-social-contacts-and-email"
+      ]
+    },
+    {
+      "id": "leads-table",
+      "title": "The Leads table",
+      "summary": "Filter leads by form and status, sort by score, search, set a status, add tags and notes, and download CSV or Excel.",
+      "keywords": [
+        "leads table",
+        "lead score",
+        "sort by score",
+        "lead status",
+        "lead notes",
+        "tags",
+        "download excel"
+      ],
+      "file": "leads-table.mp4",
+      "poster": "leads-table.poster.webp",
+      "seconds": 62,
+      "featureIds": [
+        "publish-tab-share-and-leads"
+      ]
+    },
+    {
+      "id": "personal-links",
+      "title": "Personal links",
+      "summary": "Create a personal link for each contact, copy it, edit it, give it a new address or turn it off.",
+      "keywords": [
+        "personal links",
+        "personalised link",
+        "contact link",
+        "new link",
+        "turn off link"
+      ],
+      "file": "personal-links.mp4",
+      "poster": "personal-links.poster.webp",
+      "seconds": 39,
+      "featureIds": [
+        "publish-tab-share-and-leads"
+      ]
+    },
+    {
+      "id": "alert-preferences",
+      "title": "Alert preferences",
+      "summary": "Alert and push per type, quiet hours with a time zone, the thresholds, the digest and push on this device.",
+      "keywords": [
+        "alert preferences",
+        "quiet hours",
+        "hot-prospect score",
+        "high-interest threshold",
+        "digest",
+        "push notifications"
+      ],
+      "file": "alert-preferences.mp4",
+      "poster": "alert-preferences.poster.webp",
+      "seconds": 56,
+      "featureIds": [
+        "analytics-tab-and-retarget",
+        "alerts-bell-in-full-screen"
+      ]
     }
   ]
 }
