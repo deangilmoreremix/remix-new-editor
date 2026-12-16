@@ -26,6 +26,9 @@ Whisper agreement (translation vs what Whisper heard) in the earlier default run
 ## Intro and outro overlap (`modes/`)
 Real browser run of `tests/e2e/smart-speech-modes.spec.js` (now asserts it): voiceover cards (px) scene 454-629, Anna 629-739, Ben 747-842, intro 850-935, outro 988-1054. No pairwise overlap; the Timeline QA dialog reported nothing. Before: the old `docs/evidence/smart-speech/modes/run-log.json` shows the clips stacked at the same x. The old code was not re-run, so "before" is that earlier record only.
 
+## After merging agent A's pitch-preserving stretch
+Merged `claude/adoring-hopper-4w4d8y` (6913de511). The chain's `stretch` step now uses A's `maxStretch` (Smart Speech window select, default 1.25) and, in the dub panel, A's SoundTouch `stretchMono` registered through `fitting/stretch.ts` (only after the voice's own faster speed). Unit tests pass (speech-target 18, localAI + agent suites, dubLocalPanel). All browser numbers above were taken BEFORE this merge. A real-browser rerun of the ar dub on the merged code was started with a fresh profile but could not finish: it waited about 75 minutes for the shared browser lock, then the Whisper/translation model download did not complete within the 15 minute analyze limit. So stretch inside a real exported dub is NOT proven.
+
 ## Not proven in a real browser
 - Smart Speech window controls (fixed/flexible length, fastest speed, Use shorter wording): jsdom tests only.
 - Timeline ripple (still-image scenes, captions, cues, overlays): unit tests only.
