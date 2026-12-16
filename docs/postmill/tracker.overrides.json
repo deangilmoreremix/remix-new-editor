@@ -1,0 +1,1097 @@
+{
+  "note": "Hand-kept. A status is only accepted by scripts/postmill-tracker-verify.mjs when its files and evidence exist. Local rehearsal and stubbed tests are never recorded as live-provider verification.",
+  "rules": [
+    {
+      "match": "PM-PROV-SOCIAL-youtube",
+      "shared": {
+        "status": "source-imported",
+        "note": "Candidate for the MuAPI adapter (SmartVideo already publishes to this platform through MuAPI). Adapter not built; provider stays unregistered."
+      }
+    },
+    {
+      "match": "PM-PROV-SOCIAL-tiktok",
+      "shared": {
+        "status": "source-imported",
+        "note": "Candidate for the MuAPI adapter (SmartVideo already publishes to this platform through MuAPI). Adapter not built; provider stays unregistered."
+      }
+    },
+    {
+      "match": "PM-PROV-SOCIAL-instagram",
+      "shared": {
+        "status": "source-imported",
+        "note": "Candidate for the MuAPI adapter (SmartVideo already publishes to this platform through MuAPI). Adapter not built; provider stays unregistered."
+      }
+    },
+    {
+      "match": "PM-PROV-SOCIAL-instagram-standalone",
+      "shared": {
+        "status": "source-imported",
+        "note": "Candidate for the MuAPI adapter (SmartVideo already publishes to this platform through MuAPI). Adapter not built; provider stays unregistered."
+      }
+    },
+    {
+      "match": "PM-PROV-SOCIAL-facebook",
+      "shared": {
+        "status": "source-imported",
+        "note": "Candidate for the MuAPI adapter (SmartVideo already publishes to this platform through MuAPI). Adapter not built; provider stays unregistered."
+      }
+    },
+    {
+      "match": "PM-PROV-SOCIAL-*",
+      "shared": {
+        "status": "excluded",
+        "reason": "Not registered: MuAPI is the only social publisher. Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001) registers no social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
+      },
+      "remix": {
+        "status": "excluded",
+        "reason": "Not registered: MuAPI is the only social publisher. Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001) registers no social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
+      },
+      "ohb": {
+        "status": "excluded",
+        "reason": "Not registered: MuAPI is the only social publisher. Upstream source is preserved unmodified in vendor/postmill; the publish gate (services/postmill/patches/0001) registers no social provider unless SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS names it, and it is empty."
+      }
+    },
+    {
+      "match": "PM-WORKFLOW-post-publish",
+      "shared": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      },
+      "remix": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      },
+      "ohb": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      }
+    },
+    {
+      "match": "PM-WORKFLOW-autopost-process",
+      "shared": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      },
+      "remix": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      },
+      "ohb": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      }
+    },
+    {
+      "match": "PM-WORKFLOW-missing-post-finder",
+      "shared": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      },
+      "remix": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      },
+      "ohb": {
+        "status": "excluded",
+        "reason": "Automatic social publishing is prohibited. The Inngest function is filtered out by services/postmill/patches/0001-smartvideo-publish-gate.patch; there is no setting to re-enable it."
+      }
+    },
+    {
+      "match": "PM-PROV-AUTH-generic*",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real browser (Playwright) against the real upstream Postmill frontend and the local broker; local only, not deployed, no real Clerk session",
+        "targets": [
+          {
+            "file": "services/postmill/broker/src/server.mjs",
+            "symbol": "/userinfo"
+          },
+          {
+            "file": "services/postmill/broker/src/tokens.mjs",
+            "symbol": "verifyHandoffJwt"
+          }
+        ],
+        "tests": [
+          "services/postmill/broker/test/broker.test.mjs"
+        ],
+        "evidence": [
+          "docs/integrations/evidence/postmill-sso-loggedin.png"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/postmill-session.js",
+            "symbol": "signHandoffJwt"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/postmill-session.test.js"
+        ],
+        "note": "Tested against simulated Clerk responses and the broker verifier. Not run against a live Clerk session."
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/postmill-session.js",
+            "symbol": "signHandoffJwt"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/postmill-session.test.js"
+        ],
+        "note": "Tested against simulated Clerk responses and the broker verifier. Not run against a live Clerk session."
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "PM-SV-db-isolation",
+      "title": "Postmill in dedicated schema of the existing Supabase database; migration safety guard",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "local throwaway Postgres only (not Supabase); real upstream Prisma client",
+        "targets": [
+          {
+            "file": "services/postmill/db/guard.mjs",
+            "symbol": "checkMigrationSql"
+          },
+          {
+            "file": "services/postmill/db/migrations/0001_postmill_baseline.sql",
+            "symbol": "CREATE TABLE \"Organization\""
+          }
+        ],
+        "tests": [
+          "services/postmill/db/test/guard.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/db-rehearsal.txt",
+          "docs/postmill/evidence/runtime-targeting.txt"
+        ],
+        "note": "Nothing applied to the real Supabase project; admin step and baseline await approval."
+      },
+      "remix": {
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "services/postmill/db/guard.mjs",
+            "symbol": "checkMigrationSql"
+          }
+        ],
+        "tests": [
+          "services/postmill/db/test/guard.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/db-rehearsal.txt"
+        ]
+      },
+      "ohb": {
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "services/postmill/db/guard.mjs",
+            "symbol": "checkMigrationSql"
+          }
+        ],
+        "tests": [
+          "services/postmill/db/test/guard.test.mjs"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/db-rehearsal.txt"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-sso-handoff",
+      "title": "Clerk session to Postmill handoff function",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/broker/src/tokens.mjs",
+            "symbol": "verifyHandoffJwt"
+          }
+        ],
+        "tests": [
+          "services/postmill/broker/test/broker.test.mjs"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/postmill-session.js",
+            "symbol": "signHandoffJwt"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/postmill-session.test.js"
+        ],
+        "note": "Tested against simulated Clerk responses and the broker verifier. Not run against a live Clerk session."
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/postmill-session.js",
+            "symbol": "signHandoffJwt"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/postmill-session.test.js"
+        ],
+        "note": "Tested against simulated Clerk responses and the broker verifier. Not run against a live Clerk session."
+      }
+    },
+    {
+      "id": "PM-SV-bulk-video-adapter",
+      "title": "Bulk Create rows to personalized video projects; Free/Hybrid/Full generation planning",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/bulkVideoFactory.ts",
+            "symbol": "buildFactoryProjects"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/bulkVideoFactory.ts",
+            "symbol": "createGenerationLedger"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/bulkVideoFactory.test.ts"
+        ],
+        "note": "Logic with a stubbed provider. Not wired to the Bulk Create dialog or the real renderer; no MP4 produced."
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/shared/personalization/bulkVideoFactory.ts",
+            "symbol": "buildFactoryProjects"
+          },
+          {
+            "file": "src/shared/personalization/bulkVideoFactory.ts",
+            "symbol": "createGenerationLedger"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/bulkVideoFactory.test.ts"
+        ],
+        "note": "Logic with a stubbed provider. Not wired to the Bulk Create dialog or the real renderer; no MP4 produced."
+      }
+    },
+    {
+      "id": "PM-SV-bulk-render-queue",
+      "title": "Sequential bulk render coordinator around webExport",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/bulkRenderQueue.ts",
+            "symbol": "createBulkRenderQueue"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/bulkRenderQueue.test.ts"
+        ],
+        "note": "Tested with a fake renderer; never run against webExport in a browser."
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/shared/personalization/bulkRenderQueue.ts",
+            "symbol": "createBulkRenderQueue"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/bulkRenderQueue.test.ts"
+        ],
+        "note": "Tested with a fake renderer; never run against webExport in a browser."
+      }
+    },
+    {
+      "id": "PM-SV-openverse-proxy",
+      "title": "Openverse image and audio proxy on the shared stock infrastructure",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/openverse.js",
+            "symbol": "routes"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/openverse-proxy.test.js"
+        ],
+        "note": "Proxy tested against a fake upstream; not called against the live Openverse API."
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/openverse.js",
+            "symbol": "routes"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/openverse-proxy.test.js"
+        ],
+        "note": "Proxy tested against a fake upstream; not called against the live Openverse API."
+      }
+    },
+    {
+      "id": "PM-SV-openverse-picker",
+      "title": "Openverse picker (images, audio, filters, import, insertion)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-bulk-create-ui",
+      "title": "Original Bulk Create dialog wired to the video adapter and real renderer",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-mp4-free-10",
+      "title": "Ten real free personalized MP4s per application",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-projects-100",
+      "title": "100 editable projects per application",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-muapi-media-adapter",
+      "title": "MuAPI media generation provider adapter",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-muapi-publish-adapter",
+      "title": "MuAPI publishing adapter with explicit approval",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-agent-tools",
+      "title": "Original agents extended with executable SmartVideo tools",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-hosting-eval",
+      "title": "Shared service hosting evaluation and measured idle behavior",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-notifications",
+      "title": "Postmill notifications into the existing SmartVideo notification system",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-render-alignment",
+      "title": "Preview/export text alignment and font parity verified on rendered frames",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-publish-approval-gate",
+      "title": "Backend, SDK, MCP and agent-tool level proof that nothing publishes without approval",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-ohb-claimRenderSlot",
+      "title": "OpenHiggsBolt lacks claimRenderSlot present in remix-new-editor (parity gap)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "integrated",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/webExport.ts",
+            "symbol": "claimRenderSlot"
+          }
+        ]
+      },
+      "ohb": {
+        "status": "not-started",
+        "note": "Verified missing in src/shared/personalization/webExport.ts"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-01",
+      "title": "PM-01 Original source provenance",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "source-imported",
+        "note": "Byte-verified copy at the pinned commit; per-symbol mapping not yet written."
+      },
+      "remix": {
+        "status": "source-imported"
+      },
+      "ohb": {
+        "status": "source-imported"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-02",
+      "title": "PM-02 Shared service runs (frontend, backend, database, Redis, workflow engine)",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-03",
+      "title": "PM-03 Existing database isolation (same project, postmill schema, restricted roles)",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "integration-tested",
+        "verifiedWith": "local throwaway Postgres only",
+        "evidence": [
+          "docs/postmill/evidence/db-rehearsal.txt"
+        ],
+        "targets": [
+          {
+            "file": "services/postmill/db/guard.mjs",
+            "symbol": "checkDatabaseUrl"
+          }
+        ],
+        "tests": [
+          "services/postmill/db/test/guard.test.mjs"
+        ],
+        "note": "Real-database part (same project, actual SQL targets, restricted roles on Supabase) is not done: needs approval."
+      },
+      "remix": {
+        "status": "integration-tested",
+        "verifiedWith": "local throwaway Postgres only",
+        "evidence": [
+          "docs/postmill/evidence/db-rehearsal.txt"
+        ],
+        "targets": [
+          {
+            "file": "services/postmill/db/guard.mjs",
+            "symbol": "checkDatabaseUrl"
+          }
+        ],
+        "tests": [
+          "services/postmill/db/test/guard.test.mjs"
+        ],
+        "note": "Real-database part (same project, actual SQL targets, restricted roles on Supabase) is not done: needs approval."
+      },
+      "ohb": {
+        "status": "integration-tested",
+        "verifiedWith": "local throwaway Postgres only",
+        "evidence": [
+          "docs/postmill/evidence/db-rehearsal.txt"
+        ],
+        "targets": [
+          {
+            "file": "services/postmill/db/guard.mjs",
+            "symbol": "checkDatabaseUrl"
+          }
+        ],
+        "tests": [
+          "services/postmill/db/test/guard.test.mjs"
+        ],
+        "note": "Real-database part (same project, actual SQL targets, restricted roles on Supabase) is not done: needs approval."
+      }
+    },
+    {
+      "id": "PM-TEST-PM-04",
+      "title": "PM-04 Single sign-on from both hosts",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-05",
+      "title": "PM-05 Customer entitlements preserved",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-06",
+      "title": "PM-06 Original dashboard",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-07",
+      "title": "PM-07 Original composer",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-08",
+      "title": "PM-08 Original calendar",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-09",
+      "title": "PM-09 No automatic publication (calendar, jobs, SDK, agents, MCP)",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-10",
+      "title": "PM-10 Actual MuAPI publication",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-11",
+      "title": "PM-11 Original AI agents",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-12",
+      "title": "PM-12 Original AI tools",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-13",
+      "title": "PM-13 Original Designer",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-14",
+      "title": "PM-14 Original AI Designer",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-15",
+      "title": "PM-15 Native video editor and Creative Suite",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-16",
+      "title": "PM-16 Original static Bulk Create (CSV/TSV, PNG export, rerun)",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-17",
+      "title": "PM-17 Ten free personalized MP4s per app",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-18",
+      "title": "PM-18 100-business project creation per app",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-19",
+      "title": "PM-19 Hybrid generation reuses one asset",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-20",
+      "title": "PM-20 Full AI generation with approval and spend limit",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-21",
+      "title": "PM-21 Openverse image import",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-22",
+      "title": "PM-22 Openverse audio import into a rendered video",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-23",
+      "title": "PM-23 Pixabay and Pexels still operational",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-24",
+      "title": "PM-24 Universal media library",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-25",
+      "title": "PM-25 Vertical, square and landscape outputs",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-26",
+      "title": "PM-26 Batch recovery and selective retry",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-27",
+      "title": "PM-27 Project handoff both directions",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-28",
+      "title": "PM-28 Business discovery integration",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-29",
+      "title": "PM-29 Video Outreach and Puck Video Pages",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-30",
+      "title": "PM-30 Agency and client management",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-31",
+      "title": "PM-31 Analytics and social inbox honest states",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-32",
+      "title": "PM-32 Notifications in both apps",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-33",
+      "title": "PM-33 Service recovery (restart, database reconnect)",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-34",
+      "title": "PM-34 Hosting and idle behavior measured",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-35",
+      "title": "PM-35 Security (tenant, permissions, approvals, spend)",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-36",
+      "title": "PM-36 Builds and regressions in both apps and the service",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-TEST-PM-37",
+      "title": "PM-37 Cross-repository parity",
+      "category": "Acceptance test",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started"
+      },
+      "ohb": {
+        "status": "not-started"
+      }
+    }
+  ]
+}
