@@ -35,7 +35,7 @@ describe('upgrade pricing', () => {
     expect(document.body.contains(el)).toBe(false);
   });
   it('every product lists features', () => {
-    for (const p of UPGRADE_PRODUCTS) expect(p.features.flatMap((g) => g.items).length).toBeGreaterThan(2);
+    for (const p of UPGRADE_PRODUCTS) expect(p.features.flatMap((g) => g.items).length).toBeGreaterThan(12);
   });
   it('every plan has a Stripe Payment Link, so no button says "Checkout opening soon"', () => {
     for (const p of UPGRADE_PRODUCTS) {

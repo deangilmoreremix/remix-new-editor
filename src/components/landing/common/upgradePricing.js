@@ -12,6 +12,236 @@ const opt = (product, id, billing, label, price, period, extra = {}) => ({
   checkoutUrl: (env[`VITE_CHECKOUT_${product}_${id}`.toUpperCase().replace(/-/g, '_')] || extra.checkoutUrl || '').trim(),
 });
 
+// Every feature each product includes, grouped. Written to match the pricing pop-up in the OpenHiggsBolt app.
+const FEATURES = {
+  "go-viral": [
+    {
+      "group": "Find the right prompt",
+      "items": [
+        "Search",
+        "Filters and sorting",
+        "15 categories",
+        "Trending, Categories and Providers rails",
+        "Live counters and trending preview"
+      ]
+    },
+    {
+      "group": "Use a prompt",
+      "items": [
+        "Copy Prompt",
+        "Create This Style",
+        "Personalize This Demo",
+        "View Full Prompt",
+        "Source link",
+        "Video preview and detail viewer"
+      ]
+    },
+    {
+      "group": "Stay in control",
+      "items": [
+        "Exclude Chinese toggle",
+        "Export as JSON",
+        "Automatic refresh",
+        "Keyboard shortcuts",
+        "Made for small screens"
+      ]
+    }
+  ],
+  "smart-warmup": [
+    {
+      "group": "Connect and warm up your mailboxes",
+      "items": [
+        "Connect mailboxes",
+        "Invite client to connect",
+        "Automatic warm-up",
+        "Ramp configuration",
+        "Sending window and days",
+        "Where warm-up mail goes",
+        "Domain checks"
+      ]
+    },
+    {
+      "group": "Run campaigns",
+      "items": [
+        "Campaigns and sequences",
+        "Contacts",
+        "Lead finder",
+        "Templates and Forms"
+      ]
+    },
+    {
+      "group": "Handle replies and deals",
+      "items": [
+        "Inbox",
+        "CRM",
+        "Automations",
+        "Integrations"
+      ]
+    },
+    {
+      "group": "Measure and protect deliverability",
+      "items": [
+        "Analytics",
+        "Deliverability",
+        "Placement tests",
+        "Reports"
+      ]
+    },
+    {
+      "group": "Run it as a team",
+      "items": [
+        "Settings",
+        "API keys",
+        "Audit log",
+        "Help"
+      ]
+    }
+  ],
+  "video-outreach": [
+    {
+      "group": "1. Record your video",
+      "items": [
+        "Recorder",
+        "Camera effects",
+        "Script and teleprompter",
+        "Draw, spotlight and float controls",
+        "Audio settings",
+        "Browser check"
+      ]
+    },
+    {
+      "group": "2. Edit and polish",
+      "items": [
+        "Edit the video",
+        "Captions and transcript",
+        "Text, graphics and stickers",
+        "B-roll and backgrounds",
+        "Export presets"
+      ]
+    },
+    {
+      "group": "3. Your voice and greeting",
+      "items": [
+        "Clone your own voice",
+        "Greeting with variables",
+        "Output language",
+        "Lip-sync the greeting",
+        "Check the personal fields"
+      ]
+    },
+    {
+      "group": "4. The landing page",
+      "items": [
+        "Header and message",
+        "33 landing page designs",
+        "Booking button and calendar",
+        "Free suggestions",
+        "Button text test",
+        "Talk live"
+      ]
+    },
+    {
+      "group": "5. Your prospects",
+      "items": [
+        "Import a CSV",
+        "Check your list",
+        "Check websites",
+        "Research card",
+        "Up to 500 contacts per campaign"
+      ]
+    },
+    {
+      "group": "6. Generate and share",
+      "items": [
+        "Generate campaign",
+        "Email and thumbnails",
+        "Share from your own mailbox",
+        "Per-contact MP4 and QR code"
+      ]
+    },
+    {
+      "group": "7. See who watched",
+      "items": [
+        "Live alerts",
+        "Who to follow up first",
+        "Totals and watch depth",
+        "Campaign history",
+        "Needs attention and retries"
+      ]
+    }
+  ],
+  "smart-agent-sdr": [
+    {
+      "group": "Build your lead list",
+      "items": [
+        "Leads database",
+        "Companies",
+        "Tables and enrichment"
+      ]
+    },
+    {
+      "group": "Reach out on every channel",
+      "items": [
+        "Email campaigns",
+        "LinkedIn campaigns",
+        "WhatsApp campaigns",
+        "Follow-up sequences",
+        "Tasks"
+      ]
+    },
+    {
+      "group": "Reply and close",
+      "items": [
+        "Email inbox",
+        "Action required queue",
+        "Pipeline board",
+        "Analytics"
+      ]
+    },
+    {
+      "group": "Set it up once",
+      "items": [
+        "Knowledge base",
+        "Connect your mailboxes",
+        "Private workspace",
+        "SmartAgentSDR Help"
+      ]
+    }
+  ],
+  "ai-apps": [
+    {
+      "group": "The application collection",
+      "items": [
+        "Search and categories",
+        "Try Live Demo",
+        "Deployment Guide",
+        "Source Code",
+        "Deploy on Vercel"
+      ]
+    },
+    {
+      "group": "Included in both packages",
+      "items": [
+        "Every app in the reseller collection",
+        "Complete source code for each app",
+        "Setup documentation and the Deployment Center guide",
+        "Shared Supabase setup and Vercel deployment flow",
+        "Rebrand and set your own pricing"
+      ]
+    },
+    {
+      "group": "Added with Apps + Training",
+      "items": [
+        "Instructor-led training",
+        "Guided implementation lessons",
+        "Reseller Setup Walkthrough",
+        "Launch workshops per app",
+        "Deployment walkthroughs in the Academy"
+      ]
+    }
+  ]
+};
+
 export const UPGRADE_PRODUCTS = [
   {
     id: 'go-viral',
@@ -19,10 +249,7 @@ export const UPGRADE_PRODUCTS = [
     name: 'GO-Viral & Smart Video Viral',
     tagline: 'The viral prompt feed. One payment, yours to keep.',
     options: [opt('GO_VIRAL', 'once', 'once', 'Lifetime access', 99, 'one time', { highlight: true, checkoutUrl: 'https://buy.stripe.com/cNibJ0fBagiI9qdgeQ5Rm1n' })],
-    features: [
-      { group: 'Prompt library', items: ['The full viral prompt feed, searchable and filterable by category and model', 'Seedance video prompts behind videos that already work', 'Copy any prompt to use anywhere'] },
-      { group: 'Send and personalize', items: ['One-click send of any prompt to the studio that can run it', 'Personalize any viral prompt for a client business'] },
-    ],
+    features: FEATURES['go-viral'],
   },
   {
     id: 'smart-warmup',
@@ -33,10 +260,7 @@ export const UPGRADE_PRODUCTS = [
       opt('SMART_WARMUP', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,049 a year vs monthly', checkoutUrl: 'https://buy.stripe.com/9B69AS0Gg3vWdGtfaM5Rm1o' }),
       opt('SMART_WARMUP', 'monthly', 'monthly', 'Monthly', 129, '/month', { checkoutUrl: 'https://buy.stripe.com/9B66oGagQ5E4fOBbYA5Rm1p' }),
     ],
-    features: [
-      { group: 'Warm-up', items: ['Automatic mailbox warm-up on autopilot', 'Connect your own mailboxes', 'Add-on to SmartVideo GO'] },
-      { group: 'Deliverability', items: ['Analytics and deliverability dashboard', 'Every campaign in one dashboard'] },
-    ],
+    features: FEATURES['smart-warmup'],
   },
   {
     id: 'video-outreach',
@@ -47,10 +271,7 @@ export const UPGRADE_PRODUCTS = [
       opt('VIDEO_OUTREACH', 'yearly', 'yearly', 'Yearly', 399, '/year', { highlight: true, blurb: 'Save $789 a year vs monthly', checkoutUrl: 'https://buy.stripe.com/6oU9AS9cM3vW1XLaUw5Rm1q' }),
       opt('VIDEO_OUTREACH', 'monthly', 'monthly', 'Monthly', 99, '/month', { checkoutUrl: 'https://buy.stripe.com/8x200iex6feE6e17Ik5Rm1r' }),
     ],
-    features: [
-      { group: 'Campaigns', items: ['Personalized video campaigns', 'One message with merge tags, one email per person', 'Import your list from a CSV'] },
-      { group: 'Send', items: ['Per-recipient preview', 'Copy and mail-merge export'] },
-    ],
+    features: FEATURES['video-outreach'],
   },
   {
     id: 'smart-agent-sdr',
@@ -61,10 +282,7 @@ export const UPGRADE_PRODUCTS = [
       opt('SMART_AGENT_SDR', 'yearly', 'yearly', 'Yearly', 499, '/year', { highlight: true, blurb: 'Save $1,889 a year vs monthly', checkoutUrl: 'https://buy.stripe.com/aFa6oGex64A09qd0fS5Rm1s' }),
       opt('SMART_AGENT_SDR', 'monthly', 'monthly', 'Monthly', 199, '/month', { checkoutUrl: 'https://buy.stripe.com/28EbJ060AeaAbylaUw5Rm1t' }),
     ],
-    features: [
-      { group: 'Prospecting', items: ['Lead database and enrichment', 'Email and LinkedIn outreach sequences'] },
-      { group: 'Replies and follow-up', items: ['AI drafts every reply, you approve it', 'Your own private workspace'] },
-    ],
+    features: FEATURES['smart-agent-sdr'],
   },
   {
     id: 'ai-apps',
@@ -78,9 +296,7 @@ export const UPGRADE_PRODUCTS = [
         extras: ['Instructor-led training', 'Guided implementation lessons', 'Deployment walkthroughs in the Academy'],
       }),
     ],
-    features: [
-      { group: 'Included in both packages', items: ['Every application in the reseller collection', 'Complete source code for each app', 'Setup documentation and the Deployment Center guide', 'Shared Supabase setup and Vercel deployment flow', 'Rebrand, change the copy and set your own pricing'] },
-    ],
+    features: FEATURES['ai-apps'],
   },
 ];
 
