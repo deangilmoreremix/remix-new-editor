@@ -53,6 +53,22 @@ export function isRtlText(text: string): boolean {
   return false
 }
 
+/**
+ * True when the text has strong letters of both directions (an Arabic or Hebrew phrase beside Latin words). Such a line must stay ONE bidi run:
+ * words drawn as separate `inline-block` boxes are atomic inlines that take the paragraph direction, which reverses the word order of an
+ * embedded phrase of the other direction.
+ */
+export function hasMixedDirection(text: string): boolean {
+  let rtl = false
+  let ltr = false
+  for (const ch of text) {
+    if (RTL_LETTER.test(ch)) rtl = true
+    else if (LTR_LETTER.test(ch)) ltr = true
+    if (rtl && ltr) return true
+  }
+  return false
+}
+
 /** `start`/`end` follow the text direction; the rest are already physical. */
 export function resolvePhysicalAlign(align: HorizontalAlign, rtl: boolean): 'left' | 'center' | 'right' | 'justify' {
   if (align === 'start') return rtl ? 'right' : 'left'

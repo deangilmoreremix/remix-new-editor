@@ -194,6 +194,8 @@ export interface PersonalizationPreviewSettings {
   videoTrimStart?: number
   /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
   videoRate?: number
+  /** A freeze frame on the source video: from `at` seconds into the OUTPUT the picture holds for `hold` seconds (sound muted), then plays on from where it stopped. Absent = no freeze. */
+  videoFreeze?: { at: number; hold: number }
   showEndCard: boolean
   /** The brand's heading and body fonts (embedded fonts only). A layer with its own font keeps it. */
   brandFonts?: {

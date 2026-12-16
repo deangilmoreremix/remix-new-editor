@@ -4,15 +4,17 @@ import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
 import { endCardFrames } from './endCard'
 import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardLogoBox } from './businessLayout'
 import { fitEndCardText } from './endCardFit'
-import { isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
-import { exitFactors, revealFactors } from './imageStyle'
+import { hasMixedDirection, isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
+import { exitFactors, imageMotionTransform, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { brandRoleTypography, effectiveLayerFont, effectiveLayerTypography, useBrandFonts } from '../templates/brandFont'
 import {
   AbsoluteFill,
+  AnimatedImage,
   Easing,
+  Freeze,
   Img,
   interpolate,
   Internals,
@@ -21,7 +23,7 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
-import { trimBeforeFrames, videoPlaybackRate } from './videoTiming'
+import { trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
@@ -487,21 +489,39 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       // (OffthreadVideo is not supported there). `muted={false}` keeps the
       // source video's audio track in the composition so it survives export;
       // playback muting stays a Player-level concern.
-      return (
+      const src = toPlayablePreviewMediaUrl(videoUrl)
+      const trim = trimBeforeFrames(settings)
+      const rate = videoPlaybackRate(settings)
+      const freeze = videoFreezeFrames(settings)
+      const videoEl = (trimBefore: number, volume: number | ((f: number) => number)) => (
         <Video
           // Remote CDNs without CORS (e.g. the AI-viral demo library) are
           // streamed through the same-origin /api/media/remote proxy.
-          src={toPlayablePreviewMediaUrl(videoUrl)}
+          src={src}
           muted={false}
-          volume={(f: number) => videoGainAt(settings, f)}
+          volume={volume}
           // Trim and speed are plain settings, so the preview and the browser export play the same stretch of the source.
-          trimBefore={trimBeforeFrames(settings) || undefined}
-          playbackRate={videoPlaybackRate(settings)}
+          trimBefore={trimBefore || undefined}
+          playbackRate={rate}
           onError={handleMediaError}
           objectFit="cover"
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      if (freeze) {
+        // Freeze frame: play to the freeze point, hold that one picture (sound off), then play on from where it stopped.
+        const at = Math.min(freeze.start, Math.max(0, settings.durationInFrames - 1))
+        const resumeFrom = trim + Math.round(at * rate)
+        const after = at + freeze.hold
+        return (
+          <>
+            {at > 0 && <Sequence from={0} durationInFrames={at} name="Footage">{videoEl(trim, (f: number) => videoGainAt(settings, f))}</Sequence>}
+            <Sequence from={at} durationInFrames={freeze.hold} name="Freeze frame"><Freeze frame={0}>{videoEl(resumeFrom, 0)}</Freeze></Sequence>
+            <Sequence from={after} name="Footage after freeze">{videoEl(resumeFrom, (f: number) => videoGainAt(settings, f + after))}</Sequence>
+          </>
+        )
+      }
+      return videoEl(trim, (f: number) => videoGainAt(settings, f))
     }
     if (mediaFailed && posterUrl) {
       return (
@@ -846,12 +866,14 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               const slide = revealFactors({ reveal: 'wipe' }, frame, layer.startFrame + (layer.animationDelay || 0))
               return (
                 <AbsoluteFill key={layer.id} style={{ zIndex: layerStyle.zIndex, opacity: layer.opacity * exit.opacity * slide.progress, pointerEvents: 'none' }}>
-                  <SplitPanel src={imageUrl} side={side} imageStyle={style} compWidth={compW} compHeight={compH} ImageComponent={Img as never} />
+                  <SplitPanel src={imageUrl} side={side} imageStyle={style} compWidth={compW} compHeight={compH} ImageComponent={Img as never} aspect={hints?.aspect} motion={imageMotionTransform(style, frame, layer.startFrame + (layer.animationDelay || 0), layer.endFrame ?? settings.durationInFrames)} />
                 </AbsoluteFill>
               )
             }
 
             const reveal = style ? revealFactors(style, frame, layer.startFrame + (layer.animationDelay || 0)) : { progress: 1, scale: 1 }
+            // Ken Burns and flip move the picture inside its frame; both are frame-driven, so the preview and the export agree.
+            const motion = style ? imageMotionTransform(style, frame, layer.startFrame + (layer.animationDelay || 0), layer.endFrame ?? settings.durationInFrames) : undefined
             // A reveal replaces the layer's own entrance animation.
             const boxStyle = (style?.reveal === 'wipe' || style?.reveal === 'diagonal') ? { ...layerStyle, opacity: layer.opacity, transform: rotateCss(layer.rotation) || undefined } : layerStyle
             return (
@@ -867,6 +889,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       compShort={Math.min(compW, compH)}
                       brand={brandColors}
                       ImageComponent={Img as never}
+                      motion={motion}
                     />
                   ) : style ? (
                     <StyledBusinessImage
@@ -881,6 +904,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       ImageComponent={Img as never}
                       revealProgress={reveal.progress}
                       revealScale={reveal.scale}
+                      motion={motion}
+                      AnimatedComponent={AnimatedImage as never}
                     />
                   ) : (
                     <Img
@@ -956,21 +981,27 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // layout that sized the box, the selection box and the scrim. Justified text keeps natural wrapping, which it needs to justify.
           const drawLines = box.lines && align !== 'justify' ? box.lines : null
           const wordsOf = (segment: string) => segment.split(/\s+/).filter(Boolean)
-          const renderWords = (segment: string, offset: number) =>
-            wordsOf(segment).map((word, i) => {
+          // A text with both directions keeps its words as plain inline spans (fade only, no lift) so the browser's bidi ordering still sees
+          // one run. Decided for the whole text, not per line: a wrapped line that holds only the Latin words of an Arabic sentence would
+          // otherwise be drawn as atomic inline-blocks in a right-to-left paragraph and read backwards.
+          const mixedText = hasMixedDirection(text)
+          const renderWords = (segment: string, offset: number) => {
+            const mixed = mixedText
+            return wordsOf(segment).map((word, i) => {
               const w = wordEntrance(offset + i, words.length, frame, entryFrame, settings.fps, box.fontSizePx)
               return (
                 <React.Fragment key={offset + i}>
                   {i > 0 ? ' ' : null}
                   <span
                     data-testid="entrance-word"
-                    style={{ display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
+                    style={mixed ? { opacity: w.opacity } : { display: 'inline-block', opacity: w.opacity, transform: w.translateY ? `translateY(${w.translateY}px)` : undefined }}
                   >
                     {word}
                   </span>
                 </React.Fragment>
               )
             })
+          }
           // A staggered text (by character / word / line) fades its units itself, so the box keeps its own transform (and exit) but not the fade.
           const textBoxStyle: React.CSSProperties = wordMode
             ? { ...layerStyle, opacity: layer.opacity * exit.opacity, transform: exit.translateY ? `translateY(${exit.translateY}px)` : undefined }

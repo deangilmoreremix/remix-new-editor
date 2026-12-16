@@ -87,8 +87,52 @@ export interface ImageStyle {
   splitSide?: 'left' | 'right' | 'top' | 'bottom'
   /** The split side was chosen by the system from verified subject zones (re-chosen when they change). */
   splitSideAuto?: boolean
+  /** Mirror the picture left-right / top-bottom (the frame, border and shadow stay put). Absent = not mirrored. */
+  flipX?: boolean
+  flipY?: boolean
+  /** A slow zoom and pan over the picture while the layer is on screen (the frame stays still). Absent = still. */
+  kenBurns?: KenBurns
   /** Chosen by the system; cleared by any customer edit. */
   auto?: boolean
+}
+
+/** Ken Burns on a picture: scale goes 1 -> 1+zoom ('in') or 1+zoom -> 1 ('out'); pan -1..1 is the share of the spare picture edge travelled (0 = stays centred). */
+export interface KenBurns { zoom: number; direction: 'in' | 'out'; panX: number; panY: number }
+
+export const KEN_BURNS_MAX_ZOOM = 0.6
+
+/** Validates a stored Ken Burns; null for anything that is not a visible zoom or pan. */
+export function normalizeKenBurns(raw: unknown): KenBurns | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const r = raw as Record<string, unknown>
+  const zoom = clamp(num(r.zoom, 0), 0, KEN_BURNS_MAX_ZOOM)
+  if (zoom < 0.005) return undefined
+  return { zoom, direction: r.direction === 'out' ? 'out' : 'in', panX: clamp(num(r.panX, 0), -1, 1), panY: clamp(num(r.panY, 0), -1, 1) }
+}
+
+/**
+ * The CSS transform of a picture under Ken Burns and flip at `frame`, or undefined when neither applies. Driven only by the frame number,
+ * so the live preview and the exported video agree. `endFrame` is the layer's end (or the composition's last frame).
+ */
+export function imageMotionTransform(
+  style: Pick<ImageStyle, 'flipX' | 'flipY' | 'kenBurns'>,
+  frame: number,
+  startFrame: number,
+  endFrame: number,
+): string | undefined {
+  const parts: string[] = []
+  const kb = style.kenBurns
+  if (kb && kb.zoom > 0) {
+    const t = clamp((frame - startFrame) / Math.max(1, endFrame - startFrame), 0, 1)
+    const eased = t * t * (3 - 2 * t)
+    const p = kb.direction === 'out' ? 1 - eased : eased
+    const scale = 1 + kb.zoom * p
+    const spare = (scale - 1) * 50 // percent of the element size that the zoom leaves spare on each side
+    parts.push(`translate(${(kb.panX * spare).toFixed(3)}%, ${(kb.panY * spare).toFixed(3)}%)`)
+    parts.push(`scale(${scale.toFixed(5)})`)
+  }
+  if (style.flipX || style.flipY) parts.push(`scale(${style.flipX ? -1 : 1}, ${style.flipY ? -1 : 1})`)
+  return parts.length ? parts.join(' ') : undefined
 }
 
 export const EXIT_FRAMES = 10
@@ -196,6 +240,10 @@ export function normalizeImageStyle(raw: unknown, base: ImageStyle = ROUNDED_REC
   if (r.accent === 'heart') style.accent = 'heart'
   if (r.splitSideAuto === true) style.splitSideAuto = true
   if (r.exit === 'fade' || r.exit === 'shrink' || r.exit === 'none') style.exit = r.exit
+  if (r.flipX === true) style.flipX = true
+  if (r.flipY === true) style.flipY = true
+  const kb = normalizeKenBurns(r.kenBurns)
+  if (kb) style.kenBurns = kb
   if (r.auto === true) style.auto = true
   return style
 }
@@ -350,4 +398,31 @@ export function shadowBleedPx(style: ImageStyle, compH: number): number {
 /** CSS object-position from the crop focus. */
 export function objectPosition(style: ImageStyle): string {
   return `${Math.round(style.cropX * 100)}% ${Math.round(style.cropY * 100)}%`
+}
+
+/**
+ * Where a picture of `aspect` (width / height) sits inside a frame of `frameW` x `frameH` when it covers the frame and the crop focus is
+ * (cropX, cropY), as percentages of the frame. The browser export (@remotion/web-renderer) does not apply CSS `object-position`, so a focal
+ * point set by the customer would be lost in the downloaded video; placing the picture with explicit left/top/width/height draws the same
+ * crop in the live preview and in the export. Null when the aspect is unknown (the caller keeps `object-position`).
+ */
+export function coverPlacement(aspect: number | undefined, frameW: number, frameH: number, cropX: number, cropY: number): { left: number; top: number; width: number; height: number } | null {
+  if (!aspect || !Number.isFinite(aspect) || aspect <= 0 || !(frameW > 0) || !(frameH > 0)) return null
+  const r = frameW / frameH
+  const fx = clamp(num(cropX, 0.5), 0, 1)
+  const fy = clamp(num(cropY, 0.5), 0, 1)
+  if (aspect >= r) {
+    const width = (aspect / r) * 100
+    return { left: (100 - width) * fx + 0, top: 0, width, height: 100 }
+  }
+  const height = (r / aspect) * 100
+  return { left: 0, top: (100 - height) * fy + 0, width: 100, height }
+}
+
+/** True for a GIF or animated-capable WebP source (by extension or data-URL type). Used to draw it frame-accurately instead of as a still picture. */
+export function isAnimatedImageUrl(url: string | undefined | null): boolean {
+  if (typeof url !== 'string' || !url) return false
+  if (/^data:image\/(gif|webp)[;,]/i.test(url)) return true
+  const path = url.split(/[?#]/)[0]
+  return /\.(gif|webp)$/i.test(path)
 }
