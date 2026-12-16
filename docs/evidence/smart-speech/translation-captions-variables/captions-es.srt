@@ -1,0 +1,19 @@
+1
+00:00:00,040 --> 00:00:02,040
+Hola Sarah bienvenido a Acme Dental
+
+2
+00:00:02,088 --> 00:00:05,160
+Consigue un presupuesto gratuito por 49,99 US
+
+3
+00:00:05,160 --> 00:00:06,840
+hasta 14 de marzo de 2026 en
+
+4
+00:00:06,840 --> 00:00:07,336
+AcmeDental
+
+5
+00:00:07,336 --> 00:00:07,640
+com

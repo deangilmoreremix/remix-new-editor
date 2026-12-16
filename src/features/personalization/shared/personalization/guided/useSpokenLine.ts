@@ -20,7 +20,7 @@ import { generateAudio, probeDuration } from '../../../../../lib/editor/agent/au
 // @ts-ignore
 import { apiKeyManager } from '../../../../../lib/apiKeyManager.js'
 // @ts-ignore
-import { TOKEN_DEFS, resolveTokensInText } from '../../../../../components/personalize/tokenSchema.js'
+import { TOKEN_DEFS, canonicalTokenKey, resolveTokensInText } from '../../../../../components/personalize/tokenSchema.js'
 // @ts-ignore -- untyped JS module
 import { resolveSpeechTarget } from '../../../../../lib/editor/agent/speechTarget.js'
 import '../../../../../../styles/timeline-addons.css'
@@ -128,6 +128,7 @@ export function useSpokenLine() {
       listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
       tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
       resolveTokens: (text: string) => resolveTokensInText(text, profile),
+      canonicalToken: (name: string) => canonicalTokenKey(name) as string | null,
       async generate(request: SpeechRequest) {
         const url: string = await generateAudio('tts', request)
         return { url, duration: (await probeDuration(url)) || 3 }

@@ -1,0 +1,448 @@
+[
+  {
+    "t": "2026-12-16T11:56:05.590Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T11:56:13.238Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:56:14.237Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:56:16.238Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:56:20.239Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T11:56:28.797Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3206/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T11:56:28.859Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3206/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T11:56:28.894Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3206/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T11:56:29.010Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T11:56:33.335Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3206/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T11:56:34.687Z",
+    "k": "smart speech open"
+  },
+  {
+    "t": "2026-12-16T11:56:35.261Z",
+    "k": "variables checked",
+    "v": {
+      "varsBefore": "Not a known detail: {{bogus_detail}}. It will be replaced by the fallback line, never spoken. Old spelling: {{first_name}} → {{firstName}}. Update to current names",
+      "migrated": "Hi {{firstName}}, welcome to {{businessName}}. {{bogus_detail}}",
+      "autocomplete": "First Name\n{{firstName}}",
+      "fallbackField": true,
+      "detectEs": "Detected Spanish (by a local check of the words).",
+      "detectAr": "Detected Arabic (by a local check of the words).",
+      "arDir": "rtl",
+      "translateSec": 97.483,
+      "stages": [
+        "initializing",
+        "translating"
+      ],
+      "translated": "Hola Sarah, bienvenida a Acme Dental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "translateNote": "Glossary used: free estimate = presupuesto gratuito. Written the local way: 2026-03-14 to 14 de marzo de 2026; $49.99 to 49,99 US$.",
+      "language": "es",
+      "voice": "es_ES-carlfm-x_low",
+      "memorySec": 0.136,
+      "memoryNote": "Used a saved translation from memory (no model needed).",
+      "rememberNote": "Saved. This wording is used the next time this line is translated (1 saved).",
+      "editedBack": "Hola Sarah, bienvenido a Acme Dental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "speechSec": 4.026,
+      "capSummary": "5 lines · open the Caption Studio to restyle or fix these.",
+      "capTiming": "Timing: transcribed (heard by Whisper), verified.",
+      "capLines0": [
+        "Hola Sarah bienvenido a Acme Dental",
+        "Consigue un presupuesto gratuito por 49,99 US",
+        "hasta 14 de marzo de 2026 en",
+        "AcmeDental",
+        "com"
+      ],
+      "endEdited": {
+        "before": 2.09,
+        "after": 2.04
+      },
+      "badEnd": "Line 1: the end must be after the start and before the next line.",
+      "badTime": "Line 1: the start must be before the end and after the previous line.",
+      "exports": {
+        "srt": "1\n00:00:00,040 --> 00:00:02,040\nHola Sarah bienvenido a Acme Dental\n\n2\n00:00:02,088 --> 00:00:05,160\nConsigue un presupuesto gratuito por 49,99 US\n\n3\n00:00:05,160 --> 00:00:06,840\nhasta 14 de marzo de 2026 en\n\n4\n00:00:06,840 --> 00:00:07,336\nAcmeDental\n\n5\n00:00:07,336 --> 00:00:07,640\ncom\n",
+        "vtt": "WEBVTT\n\n1\n00:00:00.040 --> 00:00:02.040\nHola Sarah bienvenido a Acme Dental\n\n2\n00:00:02.088 --> 00:00:05.160\nConsigue un presupuesto gratuito por 49,99 US\n\n3\n00:00:05.160 --> 00:00:06.840\nhasta 14 de ",
+        "jsonTiming": {
+          "source": "transcribed",
+          "verified": true,
+          "confidence": 0.76
+        },
+        "jsonCues": 5,
+        "jsonFirstWords": [
+          {
+            "text": "Hola",
+            "start": 0.04,
+            "end": 0.318
+          },
+          {
+            "text": "Sarah",
+            "start": 0.318,
+            "end": 0.651
+          },
+          {
+            "text": "bienvenido",
+            "start": 0.651,
+            "end": 1.262
+          }
+        ],
+        "ass": "[Script Info]\n; Script generated by captions/assExport\nScriptType: v4.00+\nWrapStyle: 3\nScaledBorderAndShadow: yes\nPlayRe"
+      },
+      "capTranslateError": "caption translation timeout: no notice"
+    }
+  },
+  {
+    "t": "2026-12-16T11:56:36.101Z",
+    "k": "detect",
+    "v": {
+      "es": "Detected Spanish (by a local check of the words).",
+      "ar": "Detected Arabic (by a local check of the words).",
+      "arDir": "rtl"
+    }
+  },
+  {
+    "t": "2026-12-16T11:56:36.508Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3206/src/lib/editor/ml/ml.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T11:56:37.863Z",
+    "k": "console.warning",
+    "v": "WARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results."
+  },
+  {
+    "t": "2026-12-16T11:58:13.851Z",
+    "k": "translated",
+    "v": {
+      "varsBefore": "Not a known detail: {{bogus_detail}}. It will be replaced by the fallback line, never spoken. Old spelling: {{first_name}} → {{firstName}}. Update to current names",
+      "migrated": "Hi {{firstName}}, welcome to {{businessName}}. {{bogus_detail}}",
+      "autocomplete": "First Name\n{{firstName}}",
+      "fallbackField": true,
+      "detectEs": "Detected Spanish (by a local check of the words).",
+      "detectAr": "Detected Arabic (by a local check of the words).",
+      "arDir": "rtl",
+      "translateSec": 97.483,
+      "stages": [
+        "initializing",
+        "translating"
+      ],
+      "translated": "Hola Sarah, bienvenida a Acme Dental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "translateNote": "Glossary used: free estimate = presupuesto gratuito. Written the local way: 2026-03-14 to 14 de marzo de 2026; $49.99 to 49,99 US$.",
+      "language": "es",
+      "voice": "es_ES-carlfm-x_low",
+      "memorySec": 0.136,
+      "memoryNote": "Used a saved translation from memory (no model needed).",
+      "rememberNote": "Saved. This wording is used the next time this line is translated (1 saved).",
+      "editedBack": "Hola Sarah, bienvenido a Acme Dental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "speechSec": 4.026,
+      "capSummary": "5 lines · open the Caption Studio to restyle or fix these.",
+      "capTiming": "Timing: transcribed (heard by Whisper), verified.",
+      "capLines0": [
+        "Hola Sarah bienvenido a Acme Dental",
+        "Consigue un presupuesto gratuito por 49,99 US",
+        "hasta 14 de marzo de 2026 en",
+        "AcmeDental",
+        "com"
+      ],
+      "endEdited": {
+        "before": 2.09,
+        "after": 2.04
+      },
+      "badEnd": "Line 1: the end must be after the start and before the next line.",
+      "badTime": "Line 1: the start must be before the end and after the previous line.",
+      "exports": {
+        "srt": "1\n00:00:00,040 --> 00:00:02,040\nHola Sarah bienvenido a Acme Dental\n\n2\n00:00:02,088 --> 00:00:05,160\nConsigue un presupuesto gratuito por 49,99 US\n\n3\n00:00:05,160 --> 00:00:06,840\nhasta 14 de marzo de 2026 en\n\n4\n00:00:06,840 --> 00:00:07,336\nAcmeDental\n\n5\n00:00:07,336 --> 00:00:07,640\ncom\n",
+        "vtt": "WEBVTT\n\n1\n00:00:00.040 --> 00:00:02.040\nHola Sarah bienvenido a Acme Dental\n\n2\n00:00:02.088 --> 00:00:05.160\nConsigue un presupuesto gratuito por 49,99 US\n\n3\n00:00:05.160 --> 00:00:06.840\nhasta 14 de ",
+        "jsonTiming": {
+          "source": "transcribed",
+          "verified": true,
+          "confidence": 0.76
+        },
+        "jsonCues": 5,
+        "jsonFirstWords": [
+          {
+            "text": "Hola",
+            "start": 0.04,
+            "end": 0.318
+          },
+          {
+            "text": "Sarah",
+            "start": 0.318,
+            "end": 0.651
+          },
+          {
+            "text": "bienvenido",
+            "start": 0.651,
+            "end": 1.262
+          }
+        ],
+        "ass": "[Script Info]\n; Script generated by captions/assExport\nScriptType: v4.00+\nWrapStyle: 3\nScaledBorderAndShadow: yes\nPlayRe"
+      },
+      "capTranslateError": "caption translation timeout: no notice"
+    }
+  },
+  {
+    "t": "2026-12-16T11:58:14.565Z",
+    "k": "memory",
+    "v": {
+      "varsBefore": "Not a known detail: {{bogus_detail}}. It will be replaced by the fallback line, never spoken. Old spelling: {{first_name}} → {{firstName}}. Update to current names",
+      "migrated": "Hi {{firstName}}, welcome to {{businessName}}. {{bogus_detail}}",
+      "autocomplete": "First Name\n{{firstName}}",
+      "fallbackField": true,
+      "detectEs": "Detected Spanish (by a local check of the words).",
+      "detectAr": "Detected Arabic (by a local check of the words).",
+      "arDir": "rtl",
+      "translateSec": 97.483,
+      "stages": [
+        "initializing",
+        "translating"
+      ],
+      "translated": "Hola Sarah, bienvenida a Acme Dental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "translateNote": "Glossary used: free estimate = presupuesto gratuito. Written the local way: 2026-03-14 to 14 de marzo de 2026; $49.99 to 49,99 US$.",
+      "language": "es",
+      "voice": "es_ES-carlfm-x_low",
+      "memorySec": 0.136,
+      "memoryNote": "Used a saved translation from memory (no model needed).",
+      "rememberNote": "Saved. This wording is used the next time this line is translated (1 saved).",
+      "editedBack": "Hola Sarah, bienvenido a Acme Dental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "speechSec": 4.026,
+      "capSummary": "5 lines · open the Caption Studio to restyle or fix these.",
+      "capTiming": "Timing: transcribed (heard by Whisper), verified.",
+      "capLines0": [
+        "Hola Sarah bienvenido a Acme Dental",
+        "Consigue un presupuesto gratuito por 49,99 US",
+        "hasta 14 de marzo de 2026 en",
+        "AcmeDental",
+        "com"
+      ],
+      "endEdited": {
+        "before": 2.09,
+        "after": 2.04
+      },
+      "badEnd": "Line 1: the end must be after the start and before the next line.",
+      "badTime": "Line 1: the start must be before the end and after the previous line.",
+      "exports": {
+        "srt": "1\n00:00:00,040 --> 00:00:02,040\nHola Sarah bienvenido a Acme Dental\n\n2\n00:00:02,088 --> 00:00:05,160\nConsigue un presupuesto gratuito por 49,99 US\n\n3\n00:00:05,160 --> 00:00:06,840\nhasta 14 de marzo de 2026 en\n\n4\n00:00:06,840 --> 00:00:07,336\nAcmeDental\n\n5\n00:00:07,336 --> 00:00:07,640\ncom\n",
+        "vtt": "WEBVTT\n\n1\n00:00:00.040 --> 00:00:02.040\nHola Sarah bienvenido a Acme Dental\n\n2\n00:00:02.088 --> 00:00:05.160\nConsigue un presupuesto gratuito por 49,99 US\n\n3\n00:00:05.160 --> 00:00:06.840\nhasta 14 de ",
+        "jsonTiming": {
+          "source": "transcribed",
+          "verified": true,
+          "confidence": 0.76
+        },
+        "jsonCues": 5,
+        "jsonFirstWords": [
+          {
+            "text": "Hola",
+            "start": 0.04,
+            "end": 0.318
+          },
+          {
+            "text": "Sarah",
+            "start": 0.318,
+            "end": 0.651
+          },
+          {
+            "text": "bienvenido",
+            "start": 0.651,
+            "end": 1.262
+          }
+        ],
+        "ass": "[Script Info]\n; Script generated by captions/assExport\nScriptType: v4.00+\nWrapStyle: 3\nScaledBorderAndShadow: yes\nPlayRe"
+      },
+      "capTranslateError": "caption translation timeout: no notice"
+    }
+  },
+  {
+    "t": "2026-12-16T11:58:14.635Z",
+    "k": "dialog",
+    "v": "The Piper voice es_ES-carlfm-x_low needs a one-time 28 MB download (MIT runtime; the voice has its own licence) to this browser. The text yo"
+  },
+  {
+    "t": "2026-12-16T11:58:14.674Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3206/src/lib/editor/ml/piper.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T11:58:19.028Z",
+    "k": "dialog",
+    "v": "Auto-captions run on this computer and need to download a speech model (Accurate (≈ 80 MB)) from huggingface.co (Whisper, Apache-2.0 licence"
+  },
+  {
+    "t": "2026-12-16T11:58:19.062Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3206/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T12:02:18.917Z",
+    "k": "add did not close the window",
+    "v": "its the known script to the audio and is more reliable for this language. ◀ C ES Carlfm es-ES, extra low quality, 28 MB PIPER · 1 OF 7 ▶ ☆ Save voice Worker voices (Chatterbox, Qwen3-TTS): off Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so. ▶ Preview ＋ Add to timeline"
+  },
+  {
+    "t": "2026-12-16T12:02:27.410Z",
+    "k": "dialog",
+    "v": "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+  },
+  {
+    "t": "2026-12-16T12:02:27.468Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/personalization-assets/smartvideo-go-browser-mxd1o1/ff6014520b6b11f4382df8cd4b1e9253d9c466f9/Speech--Hola-Sarah--bienvenido-a-Acme-Dental.-Co-.w"
+  },
+  {
+    "t": "2026-12-16T12:02:27.879Z",
+    "k": "added",
+    "v": 4.026
+  },
+  {
+    "t": "2026-12-16T12:02:29.009Z",
+    "k": "captions",
+    "v": {
+      "summary": "5 lines · open the Caption Studio to restyle or fix these.",
+      "timing": "Timing: transcribed (heard by Whisper), verified.",
+      "lines": [
+        "Hola Sarah bienvenido a Acme Dental",
+        "Consigue un presupuesto gratuito por 49,99 US",
+        "hasta 14 de marzo de 2026 en",
+        "AcmeDental",
+        "com"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T12:02:30.869Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3206/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T12:02:31.609Z",
+    "k": "render started"
+  },
+  {
+    "t": "2026-12-16T12:02:31.839Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3206/17734de8-e11c-4ae2-9900-fcb7b85b83c7"
+  },
+  {
+    "t": "2026-12-16T12:02:32.116Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3206/28ed2774-68af-4468-9456-4b19a38851e1"
+  },
+  {
+    "t": "2026-12-16T12:02:33.649Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3206/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T12:02:43.805Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3206/28ed2774-68af-4468-9456-4b19a38851e1"
+  },
+  {
+    "t": "2026-12-16T12:02:43.818Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3206/17734de8-e11c-4ae2-9900-fcb7b85b83c7"
+  },
+  {
+    "t": "2026-12-16T12:02:43.925Z",
+    "k": "downloaded",
+    "v": 819928
+  },
+  {
+    "t": "2026-12-16T12:02:48.603Z",
+    "k": "whisper",
+    "v": {
+      "lang": "es__es",
+      "similarity": 0.99,
+      "expected": "Hola Sarah, bienvenido a Acme Dental. Consigue un presupuesto gratuito por 49,99 US hasta 14 de marzo de 2026 en AcmeDental.com.",
+      "heard": "Hola Sara y bienvenido a Acmedental. Consigue un presupuesto gratuito por 49,99 US$ hasta 14 de marzo de 2026 en acmedental.com.",
+      "id": "es"
+    }
+  },
+  {
+    "t": "2026-12-16T12:02:50.618Z",
+    "k": "frames",
+    "v": [
+      {
+        "t": 0.64,
+        "ocr": "Your personalized video preview HOLA SARAH BIENVENIDO A ACME DENTAL",
+        "file": "frame-0.png"
+      },
+      {
+        "t": 1.04,
+        "ocr": "Your personalized video preview Select a video or image to preview your branding HOLA SARAH BIENVENIDO A ACME DENTAL",
+        "file": "frame-1.png"
+      },
+      {
+        "t": 3.62,
+        "ocr": "Your personalized video preview CONSIGUE UN PRESUPUESTO GRATUITO POR 49,99 US",
+        "file": "frame-2.png"
+      },
+      {
+        "t": 9.14,
+        "ocr": "Your personalized video preview Select a video or image to preview your branding",
+        "file": "frame-3.png"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T12:02:50.623Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3206/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T12:02:50.624Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3206/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T12:02:50.624Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3206/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T12:02:50.624Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3206/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T12:02:51.384Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3206/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-16T12:16:34.887Z",
+    "k": "caption translation step failed",
+    "v": "caption translation timeout: no notice"
+  }
+]

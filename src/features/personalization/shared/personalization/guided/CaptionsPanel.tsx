@@ -16,6 +16,7 @@ import { translateOnDevice } from '../intelligence/localAvailability'
 import { useTracking } from '../intelligence/trackStore'
 import { captionSubjectRect, trackFromStored } from '../intelligence/trackQuality'
 import { captionsToAss } from '../preview/captionAss'
+import { bilingualCues, captionTimingLabel, captionsToJson, editCueText, editCueTime, type CaptionTimingInfo } from '../captions/captionExport'
 import type { PreviewInputProps } from '../preview/types'
 
 /**
@@ -75,6 +76,28 @@ export function CaptionTranslateControls({ caps, set }: { caps: CaptionSettings;
   )
 }
 
+/** Edit the words and the start / end of each line (lines made from speech; Studio-designed captions are edited in the Studio). */
+export function CaptionLineEditor({ caps, set }: { caps: CaptionSettings; set: (c: CaptionSettings) => void }): React.JSX.Element | null {
+  const [err, setErr] = useState<string | null>(null)
+  if (caps.studio) return <p data-testid="caption-lines-note" style={{ ...hintStyle, margin: 0 }}>These lines are drawn as designed in the Caption Studio: edit their words and times there.</p>
+  const field = { background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, fontSize: 11, padding: '3px 6px' } as const
+  return (
+    <div data-testid="caption-lines" style={{ display: 'grid', gap: 4 }}>
+      {caps.cues.slice(0, 24).map((c, i) => (
+        <div key={c.id} data-testid="caption-line" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+          <input aria-label={`Start of line ${i + 1} (seconds)`} data-testid="caption-line-start" type="number" step="0.05" min="0" defaultValue={c.start.toFixed(2)} key={`${c.id}-s-${c.start}`} style={{ ...field, width: 64 }}
+            onBlur={(e) => { const n = editCueTime(caps, i, Number(e.target.value), c.end); if (n) { setErr(null); set(n) } else { setErr(`Line ${i + 1}: the start must be before the end and after the previous line.`); e.target.value = c.start.toFixed(2) } }} />
+          <input aria-label={`End of line ${i + 1} (seconds)`} data-testid="caption-line-end" type="number" step="0.05" min="0" defaultValue={c.end.toFixed(2)} key={`${c.id}-e-${c.end}`} style={{ ...field, width: 64 }}
+            onBlur={(e) => { const n = editCueTime(caps, i, c.start, Number(e.target.value)); if (n) { setErr(null); set(n) } else { setErr(`Line ${i + 1}: the end must be after the start and before the next line.`); e.target.value = c.end.toFixed(2) } }} />
+          <input aria-label={`Words of line ${i + 1}`} data-testid="caption-line-text" type="text" defaultValue={c.text} key={`${c.id}-t-${c.text}`} dir="auto" style={{ ...field, flex: 1, minWidth: 140 }}
+            onBlur={(e) => { if (e.target.value === c.text) return; const n = editCueText(caps, i, e.target.value); if (n) { setErr(null); set(n) } else { setErr(`Line ${i + 1} cannot be empty.`); e.target.value = c.text } }} />
+        </div>
+      ))}
+      {err && <p data-testid="caption-lines-error" role="alert" style={{ ...hintStyle, margin: 0, color: C.text }}>{err}</p>}
+    </div>
+  )
+}
+
 export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps }): React.JSX.Element {
   const { previewSettings, updatePreviewComposition } = useDemoPersonalize()
   const [notice, setNotice] = useState<string | null>(null)
@@ -83,6 +106,12 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   const caps = previewSettings.captions
   const videoUrl = inputProps.videoUrl && !inputProps.isImageSource ? inputProps.videoUrl : null
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
+  // where the timing of these lines came from: the first voiceover that carries speech timing
+  const timing: CaptionTimingInfo | null = (previewSettings.audioTracks ?? []).find((t) => t.kind === 'voiceover' && t.speech)?.speech ?? null
+  const otherKeys = Object.keys(caps?.variants ?? {}).filter((k) => k !== (caps?.language ?? 'original'))
+  const [pair, setPair] = useState<string | null>(null)
+  const pairKey = pair && otherKeys.includes(pair) ? pair : otherKeys[0]
+  const both = caps && pairKey ? bilingualCues(caps, pairKey) : null
 
   // What the captions cover: other layers that are on screen while a caption is.
   const stored = useTracking(videoUrl)
@@ -165,12 +194,18 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
               {clear?.cleared && caps.studio && <button type="button" data-testid="captions-clear-now" onClick={() => set({ ...caps, studio: withPositionY(caps.studio!, clear.positionY) })} style={smallButton}>Move them clear</button>}
             </p>
           )}
+          <p data-testid="captions-timing" role="status" style={{ ...hintStyle, margin: 0, color: timing && timing.source !== 'estimated' && timing.verified ? C.text : undefined }}>{captionTimingLabel(timing)}</p>
           <CaptionTranslateControls caps={caps} set={set} />
+          <CaptionLineEditor caps={caps} set={set} />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="captions-srt" onClick={() => downloadBlob(cuesToSrt(caps.cues), 'captions.srt', 'application/x-subrip')} style={smallButton}><Download size={11} /> Download .srt</button>
             <button type="button" data-testid="captions-vtt" onClick={() => downloadBlob(cuesToVtt(caps.cues), 'captions.vtt', 'text/vtt')} style={smallButton}><Download size={11} /> Download .vtt</button>
             <button type="button" data-testid="captions-txt" onClick={() => downloadBlob(transcriptText(caps.cues.map((c) => c.text)), 'captions.txt', 'text/plain')} style={smallButton}><Download size={11} /> Download .txt</button>
             <button type="button" data-testid="captions-ass" onClick={() => downloadBlob(captionsToAss(caps, { width: previewSettings.width || 1920, height: previewSettings.height || 1080 }), 'captions.ass', 'text/x-ssa')} style={smallButton}><Download size={11} /> Download .ass</button>
+            <button type="button" data-testid="captions-json" onClick={() => downloadBlob(captionsToJson(caps, timing), 'captions.json', 'application/json')} style={smallButton}><Download size={11} /> Download timing .json</button>
+            {both && <button type="button" data-testid="captions-srt-bilingual" onClick={() => downloadBlob(cuesToSrt(both), `captions-${caps.language ?? 'original'}-${pairKey}.srt`, 'application/x-subrip')} style={smallButton}><Download size={11} /> Bilingual .srt</button>}
+            {both && <button type="button" data-testid="captions-vtt-bilingual" onClick={() => downloadBlob(cuesToVtt(both), `captions-${caps.language ?? 'original'}-${pairKey}.vtt`, 'text/vtt')} style={smallButton}><Download size={11} /> Bilingual .vtt</button>}
+            {otherKeys.length > 1 && <select aria-label="Second language for bilingual files" data-testid="captions-pair" value={pairKey} onChange={(e) => setPair(e.target.value)} style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, fontSize: 11 }}>{otherKeys.map((k) => <option key={k} value={k}>{k}</option>)}</select>}
             <button type="button" data-testid="captions-copy" onClick={() => void copy()} style={smallButton}><Copy size={11} /> Copy text</button>
             <button type="button" data-testid="captions-remove" onClick={() => set(undefined)} style={smallButton}><Trash2 size={11} /> Remove captions</button>
             {copied && <span data-testid="captions-copy-note" style={{ ...hintStyle, margin: 0, alignSelf: 'center' }}>{copied === 'copied' ? 'Copied.' : 'Your browser would not copy it. Select the text and copy it yourself.'}</span>}

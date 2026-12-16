@@ -20,6 +20,9 @@ import { nativeTimingFor } from './speechNativeTiming.js';
 import { planSpeechFit, shiftTiming, scaleTiming, DEFAULT_MAX_STRETCH } from './speechFit.js';
 import { qaForLine } from './speechQaRun.js';
 import { translateLine, detectLanguage } from './speechTranslate.js';
+import { detectSourceLanguage, textDirection } from './speechLocale.js';
+import { memoryStore, memorySize, getGlossaryText, setGlossaryText, parseGlossary } from './translationMemory.js';
+import { checkTokens, migrateLegacyTokens } from './speechVars.js';
 import {
   speechProviders, limitsFor, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
@@ -64,7 +67,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const storage = services.storage ?? globalThis.localStorage;
   const startProvider = ['local', 'head', 'piper', 'multi'].includes(services.initialProvider) ? services.initialProvider : 'minimax'; // callers that want the free in-browser voice first say so
   const d = { provider: startProvider, voice: PROVIDER_SETTINGS[startProvider].defaultVoice, language: PROVIDER_SETTINGS[startProvider].defaultLanguage ?? 'en', speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
-  const ui = { sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', undo: null, translating: false, allowExtend: 0, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
+  const ui = { sceneLock: !!services.getTarget?.()?.locked, manualRate: null, maxStretch: Number.isFinite(services.maxStretch) ? services.maxStretch : DEFAULT_MAX_STRETCH, cueSec: 0, timing: null, timingKey: null, timingIssues: [], verifying: false, cutAckKey: null, xlang: 'es', localize: true, detected: null, glossaryOpen: false, undo: null, translating: false, allowExtend: 0, fitAckKey: null, qa: null, qaAckKey: null, tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
   const player = typeof Audio !== 'undefined' ? new Audio() : null;
@@ -173,7 +176,14 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${p.languages ? `<div class="speech-modal__field speech-modal__translate"><span>Translate this line</span>
             <div class="speech-modal__row"><select data-k="xlang" aria-label="Translate into">${p.languages.filter(([c]) => c !== d.language).map(([c, name]) => `<option value="${esc(c)}"${c === ui.xlang ? ' selected' : ''}>${esc(c.toUpperCase())} · ${esc(name)}</option>`).join('')}</select>
             <button type="button" class="speech-modal__btn" data-act="translate"${ui.busy || ui.translating ? ' disabled' : ''}>${ui.translating ? 'Translating…' : 'Translate'}</button>
-            ${ui.translating ? '<button type="button" class="speech-modal__ghost" data-act="stop-translate">Cancel</button>' : ''}${ui.undo ? '<button type="button" class="speech-modal__ghost" data-act="untranslate">Undo</button>' : ''}</div>
+            ${ui.translating ? '<button type="button" class="speech-modal__ghost" data-act="stop-translate">Cancel</button>' : ''}${ui.undo ? '<button type="button" class="speech-modal__ghost" data-act="untranslate">Undo</button><button type="button" class="speech-modal__ghost" data-act="remember" title="Reuse your wording the next time this line is translated">Save my wording to memory</button>' : ''}
+            <button type="button" class="speech-modal__ghost" data-act="detect">Detect language</button></div>
+            <div class="speech-modal__row">
+              <label><input type="checkbox" data-k="localize"${ui.localize ? ' checked' : ''}/> Write dates and prices the local way</label>
+              <button type="button" class="speech-modal__ghost" data-act="glossary-toggle" aria-expanded="${ui.glossaryOpen}">Glossary${parseGlossary(getGlossaryText(ui.xlang, storage)).length ? ` (${parseGlossary(getGlossaryText(ui.xlang, storage)).length})` : ''}</button></div>
+            ${ui.glossaryOpen ? `<label class="speech-modal__field speech-modal__field--text"><span>Glossary for ${esc(ui.xlang.toUpperCase())}</span>
+              <textarea data-k="glossary" rows="3" maxlength="2000" placeholder="One per line: Free estimate = Presupuesto gratis">${esc(getGlossaryText(ui.xlang, storage))}</textarea></label>` : ''}
+            ${ui.detected ? `<small class="speech-modal__detected" data-detected>${esc(ui.detected)}</small>` : ''}
             ${trStatusHtml()}${trNoteHtml()}
             <small>Names, {{tokens}}, links and your protected terms are kept exactly. Runs on this device (free).</small></div>` : ''}
           <div class="speech-modal__sliders">
@@ -191,8 +201,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${pronunciationPanelHtml({ d, ui, text: previewText(), esc, storage })}` : ''}
           ${mc.showsTextBox() ? `
           <label class="speech-modal__field speech-modal__field--text"><span>Text <output data-out="text" class="${d.text.length > limit ? 'is-over' : ''}">${d.text.length}/${limit}</output></span>
-            <textarea data-k="text" rows="3" placeholder="Hi {{firstname}}, thanks for watching!">${esc(d.text)}</textarea></label>
+            <textarea data-k="text" rows="3" dir="${textDirection(d.text, d.language)}" placeholder="Hi {{firstname}}, thanks for watching!">${esc(d.text)}</textarea></label>
           <div class="speech-modal__tokens" data-sug="main" hidden></div>
+          ${varsHtml()}
           <div class="speech-modal__tokenbar">
             <button type="button" class="speech-modal__ghost" data-act="tokens" aria-expanded="${ui.tokenMenu}">✦ Personalize voice</button>
             <span class="speech-modal__hint">Up to ${PERSONAL_LIMIT} characters with personalization, ${LIMIT} without.</span>
@@ -344,6 +355,14 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const speed = t.bytesPerSec ? ` · ${(t.bytesPerSec / 1e6).toFixed(1)} MB/s` : '';
     return `<small class="speech-modal__trstatus" role="status" data-stage="${esc(t.stage)}">${esc(STAGE_TEXT[t.stage] || t.stage)}${pct}${speed}${t.provider ? ` · ${esc(t.provider)}` : ''}</small>`;
   }
+  function varsHtml() {
+    if (!hasTokens(d.text) || !services.canonicalToken) return '';
+    const c = checkTokens(d.text, services.canonicalToken);
+    const bits = [];
+    if (c.unknown.length) bits.push(`<span data-var-unknown>Not a known detail: ${c.unknown.map((n) => `<code>{{${esc(n)}}}</code>`).join(', ')}. It will be replaced by the fallback line, never spoken.</span>`);
+    if (c.legacy.length) bits.push(`<span data-var-legacy>Old spelling: ${c.legacy.map((l) => `<code>{{${esc(l.from)}}}</code> → <code>{{${esc(l.to)}}}</code>`).join(', ')}. <button type="button" class="speech-modal__ghost" data-act="migrate-tokens">Update to current names</button></span>`);
+    return bits.length ? `<div class="speech-modal__hint" role="status" data-vars>${bits.join(' ')}</div>` : '<div class="speech-modal__hint" data-vars>All details in this line are known.</div>';
+  }
   function trNoteHtml() {
     return ui.trNote?.length ? `<small class="speech-modal__trnote" role="note">${ui.trNote.map((n) => esc(n)).join(' ')}</small>` : '';
   }
@@ -482,7 +501,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (pronunciationPanelInput(e, { ui, storage, redraw: draw })) return;
     if (mc.onInput(e)) return;
     const k = e.target.dataset?.k;
-    if (!k || k === 'voice') return;
+    if (k === 'glossary') { setGlossaryText(ui.xlang, e.target.value, storage); return; }
+    if (!k || k === 'voice' || k === 'localize') return;
     d[k] = ['speed', 'pitch', ...(p0().extras || []).map((x) => x.key)].includes(k) ? Number(e.target.value) : e.target.value;
     if ((p0().extras || []).some((x) => x.key === k)) backdrop.querySelector(`[data-out="${k}"]`).textContent = Number(d[k]).toFixed(2);
     if (k === 'speed') backdrop.querySelector('[data-out="speed"]').textContent = `${Number(d.speed).toFixed(2)}×`;
@@ -507,7 +527,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (mc.onChange(e)) return;
     if (pronunciationPanelInput(e, { ui, storage, redraw: draw })) return;
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
-    if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; return; }
+    if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; if (ui.glossaryOpen) draw(); return; }
+    if (e.target.dataset?.k === 'localize') { ui.localize = !!e.target.checked; return; }
     if (e.target.dataset?.wordI !== undefined && ui.timing) {
       const i = Number(e.target.dataset.wordI), v = Number(e.target.value);
       ui.timing = editWordTiming(ui.timing, i, e.target.dataset.wordEdge === 'start' ? { startSec: v } : { endSec: v });
@@ -638,6 +659,23 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       return;
     }
     if (act === 'stop-translate') { ui.trController?.abort(); return; }
+    if (act === 'glossary-toggle') { ui.glossaryOpen = !ui.glossaryOpen; draw(); return; }
+    if (act === 'migrate-tokens' && services.canonicalToken) {
+      const m = migrateLegacyTokens(d.text, services.canonicalToken);
+      d.text = m.text; if (d.fallback) d.fallback = migrateLegacyTokens(d.fallback, services.canonicalToken).text;
+      ui.trNote = m.changes.length ? [`Updated ${m.changes.map((c) => `${c.from} to ${c.to}`).join(', ')}.`] : null; last = null; draw(); return;
+    }
+    if (act === 'detect') {
+      const r = await detectSourceLanguage(d.text, { browserDetect: detectLanguage });
+      const name = (code) => (p0().languages || []).find(([c]) => c === code)?.[1] || code;
+      ui.detected = r.lang ? `Detected ${name(r.lang)} (${r.source === 'browser' ? 'by the browser' : 'by a local check of the words'}).` : 'The language could not be told from this text.';
+      if (r.lang && r.lang !== d.language && (p0().languages || []).some(([c]) => c === r.lang)) { d.language = r.lang; last = null; if (ui.xlang === r.lang) ui.xlang = (p0().languages.find(([c]) => c !== r.lang) || [])[0] || ui.xlang; }
+      draw(); return;
+    }
+    if (act === 'remember' && ui.undo) {
+      memoryStore(ui.undo.language, d.language, ui.undo.text, d.text, { edited: true }, storage);
+      ui.trNote = [`Saved. This wording is used the next time this line is translated (${memorySize(storage)} saved).`]; draw(); return;
+    }
     if (act === 'untranslate' && ui.undo) {
       Object.assign(d, ui.undo); ui.undo = null; ui.trNote = null; last = null; draw();
       return;
@@ -647,16 +685,21 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       ui.translating = true; ui.errors = []; ui.trStatus = null; ui.trController = new AbortController(); draw();
       const onStatus = (st) => { ui.trStatus = st; const el = backdrop.querySelector('.speech-modal__trstatus'); if (el) el.outerHTML = trStatusHtml() || '<small class="speech-modal__trstatus"></small>'; else draw(); };
       try {
-        const detected = await detectLanguage(d.text);
+        const det = await detectSourceLanguage(d.text, { browserDetect: detectLanguage });
+        const detected = det.lang;
         const from = detected && detected !== d.language && p0().languages?.some(([c]) => c === detected) ? detected : d.language;
+        const glossary = parseGlossary(getGlossaryText(ui.xlang, storage));
         const terms = services.protectedTerms?.() || [];
         const ask = async (info) => { const room = await checkStorage(info.sizeMB); if (!room.ok) throw new Error(room.message); return (services.confirmModelDownload ?? ((x) => globalThis.confirm?.(`Translating on this device needs a one-time ${x.sizeMB} MB download (${x.label || 'translation model'}). Your text stays on your device. Download now?`)))(info); };
-        const text = await translateLine({ text: d.text, from, to: ui.xlang, terms, confirmDownload: ask, onStatus, signal: ui.trController.signal });
-        const fallback = d.fallback && hasTokens(d.text) ? await translateLine({ text: d.fallback, from, to: ui.xlang, terms, confirmDownload: ask, onStatus, signal: ui.trController.signal }) : null;
-        ui.trNote = [...(text.warnings || []), ...(text.attribution ? [text.attribution] : [])];
+        const text = await translateLine({ text: d.text, from, to: ui.xlang, terms, glossary, localize: ui.localize, storage, confirmDownload: ask, onStatus, signal: ui.trController.signal });
+        const fallback = d.fallback && hasTokens(d.text) ? await translateLine({ text: d.fallback, from, to: ui.xlang, terms, glossary, localize: ui.localize, storage, confirmDownload: ask, onStatus, signal: ui.trController.signal }) : null;
+        ui.trNote = [...(text.fromMemory ? [text.edited ? 'Used your saved wording from translation memory.' : 'Used a saved translation from memory (no model needed).'] : []), ...(text.glossaryUsed?.length ? [`Glossary used: ${text.glossaryUsed.join('; ')}.`] : []), ...((text.formats || []).length ? [`Written the local way: ${text.formats.map((f) => `${f.from} to ${f.to}`).join('; ')}.`] : []), ...(text.warnings || []), ...(text.attribution ? [text.attribution] : [])];
+        ui.detected = detected ? `Detected ${(p0().languages || []).find(([c]) => c === detected)?.[1] || detected} (${det.source === 'browser' ? 'by the browser' : 'by a local check of the words'}).` : null;
         ui.undo = { text: d.text, fallback: d.fallback, language: d.language };
         d.text = text.text; if (fallback) d.fallback = fallback.text;
         d.language = ui.xlang; last = null;
+        // the voice must speak the new language: keep it when it does, else take the first voice for the language
+        if (p0().voiceLanguage && !voices().some(([id]) => id === d.voice)) d.voice = voices()[0]?.[0] ?? d.voice;
         ui.xlang = (p0().languages.find(([c]) => c !== d.language) || [])[0] || ui.xlang;
       } catch (err) {
         ui.errors = [err?.name === 'AbortError' ? 'Not translated.' : (err?.message || 'Translation failed')];
