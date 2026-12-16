@@ -140,7 +140,7 @@ const pageLoaders = {
   workbench: () => import('../components/studios/WorkbenchStudio/WorkbenchStudio.js').then(m => m.WorkbenchStudio()),
   // SmartWarmupAI studio: email warmup, outreach, inbox, CRM and automations (apps/warmbly-web, rebranded at build time).
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
-  // Phantom Reach (upstream PhantomReach): local business audits (apps/phantomreach), framed from its own origin (VITE_PHANTOMREACH_URL).
+  // Phantom Reach (upstream PhantomReach): local business audits (apps/phantomreach), framed from its own origin (PHANTOMREACH_URL, via netlify/functions/phantomreach-session.mjs).
   phantomreach: () => import('../components/PhantomReachPage.js').then(m => m.PhantomReachPage()),
   // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),

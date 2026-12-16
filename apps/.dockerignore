@@ -1,0 +1,8 @@
+# Build context for apps/phantomreach-brand/Dockerfile and its Beam pod (context_dir="apps"): only the two folders it copies.
+*
+!phantomreach
+!phantomreach-brand
+**/node_modules
+**/.next
+**/data
+**/.git

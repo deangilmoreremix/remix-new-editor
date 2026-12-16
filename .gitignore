@@ -196,7 +196,6 @@ package-lock.json
 !apps/smartwarmupai-help/package-lock.json
 !apps/smartagentsdr-help/package-lock.json
 !apps/phantomreach/package-lock.json
-!apps/phantomreach-brand/gateway/package-lock.json
 !apps/warmbly-server/**/package-lock.json
 !backend/beam-gate/package-lock.json
 test-results/

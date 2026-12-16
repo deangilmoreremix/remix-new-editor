@@ -1,137 +1,97 @@
 // Access gate in front of the vendored Phantom Reach service (apps/phantomreach).
 //
-// Upstream has no sign-in: it assumes one person on 127.0.0.1, and its Settings page stores API keys and its audits spend Google and
-// AI quota. So the service is never exposed directly. This gateway listens on the public port and forwards a request to the service
-// only when the caller is signed in with the host site's Clerk AND is a SmartVideo buyer. It is the same rule as the host app
-// (src/lib/clerkEntitlements.js hasPaidAccess, netlify/functions/_shared/paidAccess.mjs):
-//   - the Clerk Billing feature `smartvideo_full_access` in the session token's `fea` claim, OR
-//   - user.public_metadata.legacy_access === true, read from the Clerk Backend API.
-// Anything that cannot be checked (no token, bad token, Clerk unreachable or not configured) is refused: it never lets a request through.
+// Upstream has no sign-in: it assumes one person on 127.0.0.1, its Settings page stores API keys, and audits spend Google and AI quota. So the
+// service is never exposed directly. This gateway listens on the public port and forwards a request only for someone SmartVideo has let in:
 //
-// The Clerk session cookie (`__session`) is set on the site's own domain, so the service must run on a sibling subdomain of the site
-// (for example phantomreach.example.com) for the browser to send it. Settings, all from the environment:
-//   CLERK_PUBLISHABLE_KEY  the host site's publishable key (gives the Clerk frontend API, whose keys sign the session token)
-//   CLERK_SECRET_KEY       the host site's secret key (legacy_access lookups)
-//   HOST_ORIGINS           comma-separated origins allowed to hold the session (`azp`) and to frame this service
-//   UPSTREAM_URL           the Phantom Reach server, default http://127.0.0.1:3001
-//   PORT                   this gateway's port, default 3000
+//   1. The Phantom Reach page of smartvid.app or go.smartvid.app asks its own server for a way in (netlify/functions/phantomreach-session.js,
+//      app/api/phantomreach/session/route.ts). That server checks the Clerk session and the paid access, then returns this gateway's
+//      /_gate/exchange URL carrying a token signed for 60 seconds (ssoToken.mjs).
+//   2. The page loads that URL in its iframe. The gateway verifies the token (signature, audience, expiry, never used before), sets a signed
+//      session cookie and redirects to /audits.
+//   3. Every other request needs that cookie. Without it: 401, and an in-frame page that asks the host page for a new way in.
+//
+// The pod holds no Clerk keys: its only secret is PHANTOMREACH_SSO_SECRET (at least 32 characters, the same value on both SmartVideo sites).
+// Settings (environment):
+//   PHANTOMREACH_SSO_SECRET   shared signing secret; without it every request is refused
+//   HOST_ORIGINS              comma-separated origins that may frame this service (the SmartVideo sites)
+//   UPSTREAM_URL              the Phantom Reach server, default http://127.0.0.1:3001
+//   PORT                      this gateway's port, default 3000
+//   INSECURE_COOKIES=1        local testing over http only: omit the Secure flag
 import http from 'node:http';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { MIN_SECRET_LENGTH, signSession, verifySession, verifyToken } from './ssoToken.mjs';
 
-export const PAID_FEATURE = 'smartvideo_full_access';
-const CLERK_API = 'https://api.clerk.com/v1';
-const LOOKUP_TIMEOUT_MS = 5000;
-const LEGACY_CACHE_MS = 60_000;
-const LEGACY_CACHE_MAX = 1000;
-const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host']);
+export const COOKIE = 'pr_session';
+const SESSION_SECONDS = 12 * 60 * 60;
+const USED_MAX = 5000; // single-use token ids remembered at once (one instance, so memory is enough)
+const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
 
-/** The Clerk frontend API domain inside a publishable key (`pk_live_<base64 of "domain$">`), or null. */
-export function frontendApiFromKey(key) {
-  const m = /^pk_(?:live|test)_(.+)$/.exec(String(key || ''));
-  if (!m) return null;
-  try { return Buffer.from(m[1], 'base64').toString('utf8').replace(/\$$/, '') || null; } catch { return null; }
-}
-
-/** The `fea` claim is "u:slug,o:slug"; a JWT template may instead give `features` as slugs or { slug }. */
-export function claimsHavePaidFeature(claims, feature = PAID_FEATURE) {
-  const slugOf = (e) => {
-    if (e && typeof e === 'object') return String(e.slug || '');
-    const s = String(e ?? '').trim();
-    return s.includes(':') ? s.slice(s.indexOf(':') + 1) : s;
-  };
-  const list = (raw) => (Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(',') : raw ? [raw] : []);
-  return [...list(claims?.fea), ...list(claims?.features)].some((e) => slugOf(e) === feature);
-}
-
-export function sessionToken(headers) {
-  const bearer = /^Bearer\s+(.+)$/i.exec(String(headers.authorization || '').trim());
-  if (bearer) return bearer[1].trim();
-  const cookie = /(?:^|;\s*)__session=([^;]+)/.exec(String(headers.cookie || ''));
-  return cookie ? decodeURIComponent(cookie[1]) : null;
-}
-
-/** Builds the verifier + paid check from settings. Returns async (token) => { ok:true, userId } | { ok:false, status, error }. */
-export function createAccessCheck({ publishableKey, secretKey, hostOrigins = [], fetchImpl = globalThis.fetch, now = Date.now, verify } = {}) {
-  const domain = frontendApiFromKey(publishableKey);
-  const issuer = domain ? `https://${domain}` : null;
-  const jwks = domain ? createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`)) : null;
-  const verifyToken = verify || (async (token) => {
-    const { payload } = await jwtVerify(token, jwks, { issuer, clockTolerance: 5 });
-    return payload;
-  });
-  const cache = new Map(); // userId -> { legacy, until }
-
-  async function legacyAccess(userId) {
-    const hit = cache.get(userId);
-    if (hit && hit.until > now()) return hit.legacy;
-    if (!secretKey) throw new Error('CLERK_SECRET_KEY is not configured');
-    const res = await fetchImpl(`${CLERK_API}/users/${encodeURIComponent(userId)}`, {
-      headers: { Authorization: `Bearer ${secretKey}` },
-      signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`Clerk user lookup failed (${res.status})`);
-    const legacy = (await res.json())?.public_metadata?.legacy_access === true;
-    const t = now();
-    for (const [id, e] of cache) if (e.until <= t) cache.delete(id);
-    while (cache.size >= LEGACY_CACHE_MAX) cache.delete(cache.keys().next().value);
-    cache.set(userId, { legacy, until: t + LEGACY_CACHE_MS });
-    return legacy;
-  }
-
-  return async function check(token) {
-    if (!token) return { ok: false, status: 401, error: 'SIGN_IN_REQUIRED' };
-    if (!verify && !domain) return { ok: false, status: 503, error: 'NOT_CONFIGURED' };
-    let claims;
-    try { claims = await verifyToken(token); } catch { return { ok: false, status: 401, error: 'SIGN_IN_REQUIRED' }; }
-    const userId = String(claims?.sub || '');
-    if (!userId) return { ok: false, status: 401, error: 'SIGN_IN_REQUIRED' };
-    // A token minted for another site must not open this one.
-    if (hostOrigins.length && claims.azp && !hostOrigins.includes(claims.azp)) return { ok: false, status: 401, error: 'SIGN_IN_REQUIRED' };
-    if (claimsHavePaidFeature(claims)) return { ok: true, userId };
-    try {
-      return (await legacyAccess(userId)) ? { ok: true, userId } : { ok: false, status: 403, error: 'PAYMENT_REQUIRED' };
-    } catch {
-      return { ok: false, status: 503, error: 'ACCESS_CHECK_UNAVAILABLE' }; // fails closed
-    }
-  };
+export function cookieValue(header, name = COOKIE) {
+  const m = new RegExp(`(?:^|;\\s*)${name}=([^;]+)`).exec(String(header || ''));
+  return m ? m[1] : null;
 }
 
 const MESSAGES = {
-  SIGN_IN_REQUIRED: 'Sign in to SmartVideo, then reload this page.',
-  PAYMENT_REQUIRED: 'Phantom Reach is included with SmartVideo full access.',
-  ACCESS_CHECK_UNAVAILABLE: 'Your access could not be checked just now. Try again in a moment.',
+  SIGN_IN_REQUIRED: 'Open Phantom Reach from SmartVideo to sign in.',
   NOT_CONFIGURED: 'This service is not configured.',
+  TOKEN_REJECTED: 'That sign-in link is not valid any more. Open Phantom Reach again from SmartVideo.',
 };
 
-function refuse(req, res, { status, error }, frameAncestors) {
-  const wantsHtml = String(req.headers.accept || '').includes('text/html');
+function refuse(req, res, status, error, frameAncestors) {
   const message = MESSAGES[error] || 'Refused.';
   const headers = { 'Cache-Control': 'no-store', 'Content-Security-Policy': `frame-ancestors ${frameAncestors}` };
-  if (wantsHtml) {
+  if (String(req.headers.accept || '').includes('text/html')) {
     res.writeHead(status, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(`<!doctype html><meta charset="utf-8"><title>Phantom Reach</title><body style="font:16px system-ui;background:#111214;color:#e8e8e8;display:grid;place-items:center;height:100vh;margin:0"><p>${message}</p>`);
+    // Asks the SmartVideo page around this frame for a new way in (it answers at most a few times a minute).
+    res.end(`<!doctype html><meta charset="utf-8"><title>Phantom Reach</title><body style="font:16px system-ui;background:#111214;color:#e8e8e8;display:grid;place-items:center;height:100vh;margin:0"><p>${message}</p><script>try{parent.postMessage({type:'phantomreach:reauth'},'*')}catch(e){}</script>`);
   } else {
     res.writeHead(status, { ...headers, 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error, message, upgrade: status === 403 }));
+    res.end(JSON.stringify({ error, message }));
   }
 }
 
 /** The request handler: gate, then forward to the Phantom Reach server. */
-export function createHandler({ check, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'" }) {
+export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true }) {
   const target = new URL(upstream);
-  return async (req, res) => {
-    if (req.url === '/_gate/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
-    const access = await check(sessionToken(req.headers));
-    if (!access.ok) { refuse(req, res, access, frameAncestors); return; }
+  const configured = typeof secret === 'string' && secret.length >= MIN_SECRET_LENGTH;
+  const used = new Map(); // jti -> exp (seconds)
+
+  const remember = (jti, exp) => {
+    const t = Math.floor(now() / 1000);
+    for (const [id, e] of used) if (e <= t) used.delete(id);
+    if (used.size >= USED_MAX) return false; // refuse rather than forget: a flood of tokens cannot make a used one valid again
+    used.set(jti, exp);
+    return true;
+  };
+
+  return (req, res) => {
+    const url = new URL(req.url, 'http://gateway');
+    if (url.pathname === '/_gate/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
+    if (!configured) { refuse(req, res, 503, 'NOT_CONFIGURED', frameAncestors); return; }
+
+    if (url.pathname === '/_gate/exchange') {
+      const claims = req.method === 'GET' ? verifyToken(url.searchParams.get('token'), secret, now()) : null;
+      if (!claims || used.has(claims.jti) || !remember(claims.jti, claims.exp)) { refuse(req, res, 401, 'TOKEN_REJECTED', frameAncestors); return; }
+      const exp = Math.floor(now() / 1000) + SESSION_SECONDS;
+      res.writeHead(302, {
+        Location: '/audits',
+        'Cache-Control': 'no-store',
+        'Set-Cookie': `${COOKIE}=${signSession({ sub: claims.sub, exp }, secret)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_SECONDS}${secureCookies ? '; Secure' : ''}`,
+        'Content-Security-Policy': `frame-ancestors ${frameAncestors}`,
+      });
+      res.end();
+      return;
+    }
+
+    const session = verifySession(cookieValue(req.headers.cookie), secret, now());
+    if (!session) { refuse(req, res, 401, 'SIGN_IN_REQUIRED', frameAncestors); return; }
 
     const headers = {};
     for (const [k, v] of Object.entries(req.headers)) if (!HOP.has(k)) headers[k] = v;
-    delete headers.authorization; // the service has no use for the session; do not hand it on
-    headers.cookie = String(req.headers.cookie || '').split(/;\s*/).filter((c) => c && !c.startsWith('__session=') && !c.startsWith('__client_uat')).join('; ');
+    delete headers.authorization; // never handed on
+    headers.cookie = String(req.headers.cookie || '').split(/;\s*/).filter((c) => c && !c.startsWith(`${COOKIE}=`)).join('; ');
     if (!headers.cookie) delete headers.cookie;
-    headers.host = req.headers.host; // the service builds absolute URLs from the host the browser used
     headers['x-forwarded-for'] = req.socket.remoteAddress || '';
-    headers['x-forwarded-user'] = access.userId; // overwrites any value the client sent
+    headers['x-forwarded-user'] = session.sub; // overwrites any value the client sent
 
     const out = http.request({ hostname: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers }, (up) => {
       const h = {};
@@ -147,8 +107,12 @@ export function createHandler({ check, upstream = 'http://127.0.0.1:3001', frame
 
 export function createGatewayFromEnv(env = process.env) {
   const origins = String(env.HOST_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const check = createAccessCheck({ publishableKey: env.CLERK_PUBLISHABLE_KEY, secretKey: env.CLERK_SECRET_KEY, hostOrigins: origins });
-  return http.createServer(createHandler({ check, upstream: env.UPSTREAM_URL || 'http://127.0.0.1:3001', frameAncestors: ["'self'", ...origins].join(' ') }));
+  return http.createServer(createHandler({
+    secret: env.PHANTOMREACH_SSO_SECRET,
+    upstream: env.UPSTREAM_URL || 'http://127.0.0.1:3001',
+    frameAncestors: ["'self'", ...origins].join(' '),
+    secureCookies: env.INSECURE_COOKIES !== '1',
+  }));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

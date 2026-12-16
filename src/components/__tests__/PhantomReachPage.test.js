@@ -1,19 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { phantomReachOrigin } from '../PhantomReachPage.js';
+import { readSessionAnswer } from '../PhantomReachPage.js';
 
-describe('phantomReachOrigin', () => {
-  it('accepts an https origin and drops the path', () => {
-    expect(phantomReachOrigin('https://phantomreach.example.com/audits')).toBe('https://phantomreach.example.com');
+describe('readSessionAnswer', () => {
+  it('opens an https URL from the session endpoint, and reports its origin', () => {
+    const r = readSessionAnswer(200, { url: 'https://phantomreach.example.com/_gate/exchange?token=abc' });
+    expect(r.url).toBe('https://phantomreach.example.com/_gate/exchange?token=abc');
+    expect(r.origin).toBe('https://phantomreach.example.com');
   });
   it('accepts http only for localhost', () => {
-    expect(phantomReachOrigin('http://localhost:3000')).toBe('http://localhost:3000');
-    expect(phantomReachOrigin('http://127.0.0.1:3000')).toBe('http://127.0.0.1:3000');
-    expect(phantomReachOrigin('http://phantomreach.example.com')).toBe('');
+    expect(readSessionAnswer(200, { url: 'http://localhost:3000/_gate/exchange?token=a' }).origin).toBe('http://localhost:3000');
+    expect(readSessionAnswer(200, { url: 'http://phantomreach.example.com/x' })).toEqual({ problem: 'unavailable' });
   });
-  it('is empty when unset or not a web address', () => {
-    expect(phantomReachOrigin('')).toBe('');
-    expect(phantomReachOrigin(undefined)).toBe('');
-    expect(phantomReachOrigin('javascript:alert(1)')).toBe('');
-    expect(phantomReachOrigin('not a url')).toBe('');
+  it('never frames something that is not a web address', () => {
+    expect(readSessionAnswer(200, { url: 'javascript:alert(1)' })).toEqual({ problem: 'unavailable' });
+    expect(readSessionAnswer(200, { url: 'nonsense' })).toEqual({ problem: 'unavailable' });
+    expect(readSessionAnswer(200, {})).toEqual({ problem: 'unavailable' });
+  });
+  it('tells locked, not set up and a plain failure apart', () => {
+    expect(readSessionAnswer(401, {})).toEqual({ problem: 'locked' });
+    expect(readSessionAnswer(403, { error: 'PAYMENT_REQUIRED' })).toEqual({ problem: 'locked' });
+    expect(readSessionAnswer(503, { error: 'not_configured' })).toEqual({ problem: 'not_configured' });
+    expect(readSessionAnswer(503, { error: 'ACCESS_CHECK_UNAVAILABLE' })).toEqual({ problem: 'unavailable' });
+    expect(readSessionAnswer(500, {})).toEqual({ problem: 'unavailable' });
   });
 });

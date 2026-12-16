@@ -4,7 +4,7 @@
   "route": "#/phantomreach",
   "description": "Local business audits: type a business name and get a report on its Google Business Profile, reviews, competitors, website speed, tech stack and social presence, with an optional AI-written summary, exported as PDF, Word, PowerPoint or Excel.",
   "shortDescription": "Audit a local business and export the report.",
-  "fullDescription": "Phantom Reach (#/phantomreach, under Marketing & Outreach in the side menu) is a local business audit tool. You enter a business name, and optionally a city and state. It collects public data (Google Business Profile, reviews, competitors, PageSpeed, tech stack, social presence and business details) and shows one report. An AI model can write a consultant-style narrative on top. A module whose key is missing is marked unavailable. It never fills the gap with made-up data.\n\nThe studio frames the Phantom Reach service, which runs on its own address and opens on the Audits page. Its own menu has Audits, Scouts and Settings. Reports can be downloaded as PDF, DOCX, PPTX or XLSX. The service keeps its reports and saved keys in its own database, which is shared by everyone who can open it on this site.\n\nIt is included with SmartVideo full access. Anyone can open the page; people who have not bought it see an Unlock button instead of the service. The service is open-source (AGPL-3.0) and the page links to its source code.",
+  "fullDescription": "Phantom Reach (#/phantomreach, under Marketing & Outreach in the side menu) is a local business audit tool. You enter a business name, and optionally a city and state. It collects public data (Google Business Profile, reviews, competitors, PageSpeed, tech stack, social presence and business details) and shows one report. An AI model can write a consultant-style narrative on top. A module whose key is missing is marked unavailable. It never fills the gap with made-up data.\n\nThe studio frames the Phantom Reach service, which runs on its own address (a Beam pod shared with the go.smartvid.app site) and opens on the Audits page. Its own menu has Audits, Scouts and Settings. Reports can be downloaded as PDF, DOCX, PPTX or XLSX. The service keeps its reports and saved keys in its own database, which is shared by everyone who can open it, on both sites.\n\nIt is included with SmartVideo full access. Anyone can open the page; people who have not bought it see an Unlock button instead of the service. The service is open-source (AGPL-3.0) and the page links to its source code.",
   "bestFor": "Agencies and freelancers who want a quick, data-backed audit of a local business to use in a pitch or a review.",
   "whenToUse": [
     "You are pitching a local business and want facts about its profile, reviews and website.",
@@ -81,7 +81,7 @@
   ],
   "limitations": [
     "Sections whose data-source key is missing are marked unavailable.",
-    "Reports and saved keys are shared by everyone who can open Phantom Reach on this site; there are no separate accounts inside it.",
+    "Reports and saved keys are shared by everyone who can open Phantom Reach, on smartvid.app and go.smartvid.app; there are no separate accounts inside it.",
     "The service runs on its own address, so it can be unavailable even when the rest of the site works."
   ],
   "limitationDetails": [
@@ -92,9 +92,10 @@
     }
   ],
   "troubleshooting": [
-    "'Phantom Reach is not set up on this site yet.': the service address has not been configured for this deployment; ask the person running the app.",
+    "'Phantom Reach is not set up on this site yet.': the service address or the sign-in secret has not been configured for this deployment; ask the person running the app.",
     "'Sign in or unlock it': Phantom Reach needs SmartVideo full access; use the Unlock button.",
-    "A blank frame or an error page: the service may be starting or down; reload after a minute."
+    "A blank frame or an error page: the service may be starting or down; reload after a minute.",
+    "'Could not open Phantom Reach': the sign-in request failed or the service is starting after being idle; use Try again after a few seconds."
   ],
   "troubleshootingSteps": [
     {
@@ -179,11 +180,15 @@
     "apps/phantomreach/UPSTREAM.md",
     "apps/phantomreach-brand/README.md",
     "apps/phantomreach-brand/brand.json",
-    "apps/phantomreach-brand/gateway/gateway.mjs"
+    "apps/phantomreach-brand/gateway/gateway.mjs",
+    "netlify/functions/phantomreach-session.mjs",
+    "apps/phantomreach-brand/gateway/ssoToken.mjs",
+    "apps/phantomreach-brand/beam/app.py",
+    "docs/PHANTOMREACH_DEPLOYMENT.md"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read the studio page, the gateway and the upstream README and routes (audits, scouts, settings, report exports). Built the upstream app and ran the gateway tests. Not run in a browser and not deployed.",
+    "evidence": "Read the studio page, the session function, the gateway and the upstream README and routes (audits, scouts, settings, report exports). Built the upstream app, ran the gateway, session-function and page tests, and ran the built upstream behind the gateway locally. Not run in a browser, not built as a Docker image and not deployed to Beam.",
     "verifiedAt": "2026-12-16",
     "verifiedBy": "Code review (LLM-assisted)"
   }
