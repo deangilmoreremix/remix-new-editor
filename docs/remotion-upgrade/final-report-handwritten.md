@@ -52,7 +52,7 @@ Not measured: real source video/audio in a batch, Firefox/Safari, a GPU browser,
 
 | Slice | Branch | Commit | PR |
 |---|---|---|---|
-| Integration branch (this report) | `claude/stoic-mendel-5dps8c` | `<commit hash: to be filled>` | `<PR link: to be filled>` |
+| Integration branch (this report) | `claude/stoic-mendel-5dps8c` | `c918fe04e` (docs commit; later commits in `git log`) | [remix-new-editor#560](https://github.com/deangilmoreremix/remix-new-editor/pull/560) to `develop`; [OpenHiggsBolt#403](https://github.com/deangilmoreremix/OpenHiggsBolt/pull/403) to `main` (port commit `41c8960d`) |
 | typo | `worktree-agent-a2e88f3fdc20dc94b` | merged into the integration branch | n/a |
 | avcap | `claude/avcap` | merged into the integration branch | n/a |
 | fx | `claude/fx` | merged into the integration branch | n/a |
