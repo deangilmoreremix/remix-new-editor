@@ -258,8 +258,10 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
         if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
+        return true;
       } catch (err) {
         showToast(err.message || 'Could not save', 'error', 4000);
+        return false;
       } finally {
         saveBtn.disabled = publishBtn.disabled = false;
       }
@@ -273,7 +275,8 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         const tpl = getTemplate(current.config.template);
         const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
         if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
-          showToast('Not published. Replace the sample content, then publish.', 'info', 3500);
+          // Declined: keep their edits as a draft (published unchanged, so a live page is never taken offline) and never publish.
+          if (await save({})) showToast('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
           return;
         }
       }

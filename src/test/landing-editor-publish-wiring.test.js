@@ -76,9 +76,22 @@ describe("Video Pages studio: the editor's own Publish button", () => {
     h.editorOpts.onPublish();
     await flush();
     expect(window.confirm).toHaveBeenCalled();
-    expect(h.updatePage).not.toHaveBeenCalled();
-    expect(showToast).toHaveBeenCalledWith('Not published. Replace the sample content, then publish.', 'info', 3500);
+    expect(h.updatePage).toHaveBeenCalledTimes(1); // the edits are saved as a draft
+    expect(h.updatePage.mock.calls[0][2].published).toBeUndefined(); // no change to published
+    expect(h.updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
+    expect(showToast).toHaveBeenCalledWith('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
     expect(btn('Publish')).toBeTruthy(); // still a draft
+  });
+
+  it('declining when the draft save fails shows the save error, not the draft toast', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await openEditor(makePage());
+    h.updatePage.mockRejectedValueOnce(new Error('Network down'));
+    h.editorOpts.onPublish();
+    await flush();
+    expect(showToast).toHaveBeenCalledWith('Network down', 'error', 4000);
+    expect(showToast).not.toHaveBeenCalledWith('Saved as a draft. Replace the sample content, then publish.', 'info', 3500);
+    expect(h.updatePage.mock.calls.some((c) => c[2]?.published === true)).toBe(false);
   });
 
   it('publishes without a prompt when no sample content is left', async () => {
