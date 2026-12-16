@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Loader2, Mail } from 'lucide-react';
 import type { DesignProject } from './model';
 import type { RenderAssets } from './render';
 import { Hint, chip, inputStyle } from './designerUi';
-import { OUTPUT_FORMATS, TIPS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, recordExport, isUniformScale, type AnimationKind, type GifExportResult, type OutputFormat } from './personalized';
+import { OUTPUT_FORMATS, TIPS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, exportMp4, canExportMp4, applicableEffects, recordExport, isUniformScale, type AnimationKind, type GifExportResult, type Mp4Result, type OutputFormat } from './personalized';
 
-const ANIMS: { id: AnimationKind; label: string }[] = [
-  { id: 'play-pulse', label: 'Pulsing play button' }, { id: 'presenter-bob', label: 'Moving presenter' }, { id: 'website-pan', label: 'Drifting website' }, { id: 'greeting-sweep', label: 'Greeting fade' },
-];
 const MIN_SIDE = 200;
 const MAX_SIDE = 4096;
 const mb = (n: number) => `${(n / 1048576).toFixed(2)} MB`;
@@ -47,18 +44,26 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
   const [width, setWidth] = useState(EMAIL_GIF_DEFAULT.width);
   const [maxMb, setMaxMb] = useState(EMAIL_GIF_MAX_BYTES / 1048576);
   const [anim, setAnim] = useState<AnimationKind>(defaultAnimation ?? 'play-pulse');
+  const effects = useMemo(() => applicableEffects(project), [project]);
   const [auto, setAuto] = useState(true);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GifExportResult | null>(null);
   const [gifUrl, setGifUrl] = useState<string | null>(null);
+  const [mp4Ok, setMp4Ok] = useState<boolean | null>(null);
+  const [mp4, setMp4] = useState<Mp4Result | null>(null);
+  const [mp4Url, setMp4Url] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => { abort.current?.abort(); }, []);
+  // Keep the chosen movement to one this design can really show.
+  useEffect(() => { if (effects.length && !effects.some((e) => e.id === anim)) setAnim(effects[0].id); }, [effects, anim]);
   // A template that moves something (for example the presenter) sets its own movement; a later manual choice stays until another template is applied.
   useEffect(() => { if (defaultAnimation) setAnim(defaultAnimation); }, [defaultAnimation]);
   useEffect(() => () => { if (gifUrl) URL.revokeObjectURL(gifUrl); }, [gifUrl]);
+  useEffect(() => () => { if (mp4Url) URL.revokeObjectURL(mp4Url); }, [mp4Url]);
+  useEffect(() => { let on = true; canExportMp4().then((ok) => { if (on) setMp4Ok(ok); }); return () => { on = false; }; }, []);
 
   const email = () => { setSeconds(3); setFps(8); setColors(256); setWidth(600); setMaxMb(2); setAuto(true); };
   const shapeOk = (f: Pick<OutputFormat, 'width' | 'height'>) => isUniformScale(f, project) || canRelayout;
@@ -79,6 +84,20 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
     } catch (e) {
       setStatus(null);
       if ((e as Error)?.name !== 'AbortError') setError(e instanceof Error && !/tainted|insecure/i.test(e.message) ? e.message : 'The GIF could not be made. A picture in the design may come from a site that blocks editing; upload it as a photo instead.');
+    } finally { setBusy(false); abort.current = null; }
+  };
+
+  const runMp4 = async () => {
+    if (pictureProblem) { setError(pictureProblem); return; }
+    setError(null); setBusy(true); setStatus('Starting…');
+    const ac = new AbortController(); abort.current = ac;
+    try {
+      const r = await exportMp4(compiledFromProject(project, anim), assets, { seconds, fps: Math.max(fps, 12), width, backgrounds: videoFrames, signal: ac.signal, onProgress: setStatus });
+      if (mp4Url) URL.revokeObjectURL(mp4Url);
+      setMp4Url(URL.createObjectURL(r.mp4)); setMp4(r); setStatus(null);
+    } catch (e) {
+      setStatus(null);
+      if ((e as Error)?.name !== 'AbortError') setError(e instanceof Error && !/tainted|insecure/i.test(e.message) ? e.message : 'The MP4 could not be made. A picture in the design may come from a site that blocks editing; upload it instead.');
     } finally { setBusy(false); abort.current = null; }
   };
 
@@ -127,7 +146,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
             </label>
             <div>{num('Max size (MB)', maxMb, setMaxMb, 0.2, 10, 0.1)}<span className="text-[10px] text-white/40">Why a limit?<Hint tip={TIPS.gifLimit} /></span></div>
             <label className="block text-[10px] text-white/50">Movement
-              <select value={anim} onChange={(e) => setAnim(e.target.value as AnimationKind)} className="mt-0.5 w-full rounded-lg px-2 py-1 text-[11px]" style={inputStyle}>{ANIMS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select>
+              <select value={anim} onChange={(e) => setAnim(e.target.value as AnimationKind)} className="mt-0.5 w-full rounded-lg px-2 py-1 text-[11px]" style={inputStyle}>{effects.length === 0 && <option value={anim}>Nothing to move in this design</option>}{effects.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select>
             </label>
           </div>
           <label className="flex items-center gap-1.5 text-[10px] text-white/60"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />Make it smaller automatically if it is over the limit</label>
@@ -135,10 +154,20 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
           <p className="text-[10px] text-white/40">The GIF always loops.</p>
           <div className="flex gap-2">
             <button type="button" onClick={run} disabled={busy} className="flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-xs font-semibold disabled:opacity-50 bg-primary border border-[#d9ff00]/55 text-[#d9ff00]">{busy ? <><Loader2 size={13} className="animate-spin" />Making…</> : 'Create GIF'}</button>
+            {mp4Ok !== null && (
+              <button type="button" onClick={runMp4} disabled={busy || !mp4Ok} data-testid="mp4-make" title={mp4Ok ? 'A real MP4 video of the animation, made in your browser. It plays once.' : 'This browser cannot make an MP4. The GIF works everywhere.'} className="rounded-xl px-3 text-xs text-white/80 hover:bg-white/10 disabled:opacity-40" style={chip(false)}>{mp4Ok ? 'Make MP4' : 'MP4 not supported here'}</button>
+            )}
             {busy && <button type="button" onClick={() => abort.current?.abort()} className="rounded-xl px-3 text-xs text-white/70 hover:bg-white/10">Cancel</button>}
           </div>
           {status && <p role="status" className="text-[10px] text-white/55">{status}</p>}
           {error && <p role="alert" className="rounded-lg p-2 text-[11px] text-red-200" style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)' }}>{error}</p>}
+          {mp4 && mp4Url && (
+            <div className="space-y-1.5" data-testid="mp4-result">
+              <video src={mp4Url} controls loop muted playsInline className="block w-full max-w-[300px] rounded-md" aria-label="Your MP4 preview" />
+              <p className="text-[10px] text-emerald-300">{mp4.plan.width}×{mp4.plan.height}, {mp4.plan.frames} frames, {mp4.plan.seconds.toFixed(1)} s, {mb(mp4.bytes)}. Plays once in most apps; use the GIF where you need a loop.</p>
+              <button type="button" onClick={() => download(mp4.mp4, `thumbnail-${Date.now()}.mp4`)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)} data-testid="mp4-download"><Download size={11} />Download MP4</button>
+            </div>
+          )}
           {result && gifUrl && (
             <div className="space-y-1.5" data-testid="gif-result">
               <img src={gifUrl} alt="Your animated thumbnail" className="block w-full max-w-[300px] rounded-md" />

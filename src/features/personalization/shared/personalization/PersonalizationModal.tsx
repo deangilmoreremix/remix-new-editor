@@ -101,6 +101,9 @@ import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
+import { VideoPracticeAction } from './guided/VideoPracticeAction'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested with the action
+import { videoPracticeProfile } from '../../../../lib/smartsalesLinks.js'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
@@ -826,6 +829,14 @@ export default function PersonalizationModal() {
   // step 2 lets the person pick one.
   const hasGuidedWizard = source?.mediaType !== 'prompt-only' || source?.sourceType === 'studio-project'
   const simpleModeActive = viewMode === 'simple' && guidedApiAvailable && hasGuidedWizard
+
+  // Practice selling this video: the business's own id and the saved project row, when this session has them.
+  // Partial test contexts have no loadedProject; the helper omits anything that is not a real id.
+  const practiceProfile = videoPracticeProfile({
+    clientId: clientForm?.id || selectedClientId || ctx.loadedProject?.clientId || null,
+    videoId: ctx.loadedProject?.id || null,
+    businessName: clientForm?.businessName || clientForm?.name || null,
+  })
 
   // Access mode for this session ('anonymous' on the free landing surface).
   // The server remains the authority; this decides which paid/AI affordances
@@ -1714,6 +1725,7 @@ export default function PersonalizationModal() {
               eligibleModes={eligibleModes}
               mode={mode}
               setMode={setMode}
+              practiceProfile={practiceProfile}
             />
           ) : generation.status === 'error' ? (
             <ErrorView
@@ -1961,6 +1973,7 @@ export function ResultView(props: any) {
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
     canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
+    practiceProfile = null,
   } = props
   // The captions the video was made with become the viewer's transcript (none if it has no captions).
   const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
@@ -1968,6 +1981,22 @@ export function ResultView(props: any) {
   // the video, the end card and a closing scene are real parts of it. A plain AI clip has none, so it gets none.
   const rendered = (result?.metadata as { exportStatus?: { render?: string } } | undefined)?.exportStatus?.render === 'ok'
   const viewerChapters = useMemo(() => chaptersFromSettings(previewSettings, { rendered }), [previewSettings, rendered])
+  // "Design a thumbnail": opens the app's one free thumbnail designer on this personalized picture (drawn in the browser, no credits).
+  // Offered only for a web address the designer can load; a picture that exists only inside this browser cannot be handed over.
+  const designable = result?.type === 'image' && typeof result?.url === 'string' && /^https:\/\//i.test(result.url)
+  const [thumb, setThumb] = useState<{ busy: boolean; url: string; error: string }>({ busy: false, url: '', error: '' })
+  const designThumbnail = useCallback(async () => {
+    if (!designable) return
+    setThumb((t) => ({ ...t, busy: true, error: '' }))
+    try {
+      // @ts-expect-error plain JS module
+      const { openThumbnailDesigner } = await import('../../../../components/thumbnail-free/designerDialog.js')
+      const r = await openThumbnailDesigner({ source: 'personalized-image', backgroundImageUrl: result.url })
+      setThumb({ busy: false, url: r?.url || '', error: '' })
+    } catch (e) {
+      setThumb({ busy: false, url: '', error: e instanceof Error ? e.message : 'The thumbnail designer could not open.' })
+    }
+  }, [designable, result?.url])
   // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
   const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
   const getShareLink = useCallback(async () => {
@@ -2082,11 +2111,22 @@ export function ResultView(props: any) {
             <button onClick={editInImageStudio} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               Edit in Image Studio
             </button>
+            {designable && (
+              <button type="button" data-testid="pz-design-thumbnail" onClick={designThumbnail} disabled={thumb.busy} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-50">
+                {thumb.busy ? 'Opening…' : 'Design a thumbnail'}
+              </button>
+            )}
             {/* Only offered where publishing is available on this page. */}
             {canPublish && (
               <button onClick={publish} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold" style={{ background: 'transparent', border: `1px solid ${C.cyan}`, color: C.cyan }}>
                 <Share2 size={14} /> Publish
               </button>
+            )}
+            {thumb.error && <span role="alert" data-testid="pz-design-error" className="self-center text-xs text-red-300">{thumb.error}</span>}
+            {thumb.url && (
+              <span data-testid="pz-design-result" className="self-center text-xs" style={{ color: C.muted }}>
+                Thumbnail saved: <a href={thumb.url} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.cyan }}>open it</a>
+              </span>
             )}
             {!canPublish && publishNote && (
               <span data-testid="pz-publish-note" className="self-center text-xs" style={{ color: C.muted }}>{publishNote}</span>
@@ -2148,6 +2188,8 @@ export function ResultView(props: any) {
               Back to editing
             </button>
           </div>
+          {/* Practice this finished video for the business it was made for. No email, no project change. */}
+          <VideoPracticeAction profile={practiceProfile} />
         </div>
       )}
 

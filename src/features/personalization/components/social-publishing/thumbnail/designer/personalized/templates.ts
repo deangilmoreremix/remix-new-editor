@@ -10,7 +10,7 @@ export type LayoutId = 'screenshot' | 'greeting' | 'spotlight' | 'before-after' 
 export type Slot = 'screenshot' | 'presenter' | 'logo' | 'photo' | 'contact' | 'before' | 'after' | 'qr'
 export type Category = 'Website' | 'Greeting' | 'Industry' | 'Brand' | 'Offer' | 'Customer' | 'Social' | 'Animated'
 export type Purpose = 'prospect' | 'customer' | 'announce' | 'promo' | 'meeting'
-export type AnimationKind = 'play-pulse' | 'presenter-bob' | 'website-pan' | 'greeting-sweep'
+export type AnimationKind = 'play-pulse' | 'presenter-bob' | 'website-pan' | 'greeting-sweep' | 'headline-pop' | 'headline-drift' | 'badge-bounce'
 export type FontStyle = 'impact' | 'serif' | 'sans' | 'hand' | 'marker'
 
 export interface ThumbTemplate {

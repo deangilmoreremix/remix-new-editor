@@ -1,0 +1,912 @@
+[
+  {
+    "id": "img-prod-169-reflow",
+    "aspect": "16:9",
+    "frame": {
+      "w": 960,
+      "h": 540
+    },
+    "overflowCount": 0,
+    "lineOverlaps": 0,
+    "lineCount": 2,
+    "capOverlaps": 0,
+    "capCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "Northwind Heating and Cooling",
+        "left": 292.6,
+        "right": 667.4,
+        "top": 244.5,
+        "bottom": 274,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 329.5,
+        "right": 630.5,
+        "top": 280,
+        "bottom": 295.5,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Reliable",
+        "left": 66.7,
+        "right": 159,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "comfort",
+        "left": 163.9,
+        "right": 257.8,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "for",
+        "left": 262.7,
+        "right": 296.3,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 301.2,
+        "right": 368.2,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "home",
+        "left": 373.1,
+        "right": 439.3,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 444.1,
+        "right": 488.3,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 493.1,
+        "right": 560.2,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "season",
+        "left": 565,
+        "right": 650.3,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 655.2,
+        "right": 679.4,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "the",
+        "left": 684.3,
+        "right": 722.5,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "year",
+        "left": 727.4,
+        "right": 779.8,
+        "top": 191,
+        "bottom": 220.5,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Save $250 on any new system installed th",
+        "left": 42.3,
+        "right": 642.7,
+        "top": 288.5,
+        "bottom": 318,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1920x1080"
+  },
+  {
+    "id": "img-logo-11",
+    "aspect": "1:1",
+    "frame": {
+      "w": 960,
+      "h": 960
+    },
+    "overflowCount": 0,
+    "lineOverlaps": 0,
+    "lineCount": 4,
+    "capOverlaps": 0,
+    "capCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "Northwind Heating and Cooling",
+        "left": 146.8,
+        "right": 813.2,
+        "top": 434.7,
+        "bottom": 487.1,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 212.4,
+        "right": 747.6,
+        "top": 497.8,
+        "bottom": 525.3,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Reliable",
+        "left": 148.8,
+        "right": 312.9,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "comfort",
+        "left": 321.6,
+        "right": 488.6,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "for",
+        "left": 497.3,
+        "right": 557,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 565.7,
+        "right": 684.8,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "home",
+        "left": 693.5,
+        "right": 811.2,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 181.6,
+        "right": 260.1,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 268.7,
+        "right": 387.9,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "season",
+        "left": 396.5,
+        "right": 548.1,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 556.8,
+        "right": 599.8,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "the",
+        "left": 608.5,
+        "right": 676.5,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "year",
+        "left": 685.2,
+        "right": 778.4,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Save $250 on any new",
+        "left": 218.6,
+        "right": 741.4,
+        "top": 271.1,
+        "bottom": 328.9,
+        "lines": 1,
+        "fontSize": "54px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "system installed this month",
+        "left": 158.3,
+        "right": 801.7,
+        "top": 323.9,
+        "bottom": 381.7,
+        "lines": 1,
+        "fontSize": "54px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1080x1080"
+  },
+  {
+    "id": "img-logo-11-reflow",
+    "aspect": "1:1",
+    "frame": {
+      "w": 960,
+      "h": 960
+    },
+    "overflowCount": 0,
+    "lineOverlaps": 0,
+    "lineCount": 4,
+    "capOverlaps": 0,
+    "capCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "Northwind Heating and Cooling",
+        "left": 146.8,
+        "right": 813.2,
+        "top": 434.7,
+        "bottom": 487.1,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 212.4,
+        "right": 747.6,
+        "top": 497.8,
+        "bottom": 525.3,
+        "lines": 1,
+        "fontSize": "26px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Reliable",
+        "left": 148.8,
+        "right": 312.9,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "comfort",
+        "left": 321.6,
+        "right": 488.6,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "for",
+        "left": 497.3,
+        "right": 557,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 565.7,
+        "right": 684.8,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "home",
+        "left": 693.5,
+        "right": 811.2,
+        "top": 147.6,
+        "bottom": 200,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 181.6,
+        "right": 260.1,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 268.7,
+        "right": 387.9,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "season",
+        "left": 396.5,
+        "right": 548.1,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 556.8,
+        "right": 599.8,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "the",
+        "left": 608.5,
+        "right": 676.5,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "year",
+        "left": 685.2,
+        "right": 778.4,
+        "top": 194.6,
+        "bottom": 247,
+        "lines": 1,
+        "fontSize": "49px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Save $250 on any new",
+        "left": 218.6,
+        "right": 741.4,
+        "top": 271.1,
+        "bottom": 328.9,
+        "lines": 1,
+        "fontSize": "54px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "system installed this month",
+        "left": 158.3,
+        "right": 801.7,
+        "top": 323.9,
+        "bottom": 381.7,
+        "lines": 1,
+        "fontSize": "54px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1080x1080"
+  },
+  {
+    "id": "img-prod-916",
+    "aspect": "9:16",
+    "frame": {
+      "w": 960,
+      "h": 1706.7
+    },
+    "overflowCount": 0,
+    "lineOverlaps": 1,
+    "lineCount": 6,
+    "capOverlaps": 0,
+    "capCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "Northwind Heating and Cooling",
+        "left": 127.2,
+        "right": 832.7,
+        "top": 705.8,
+        "bottom": 890.7,
+        "lines": 2,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 98.1,
+        "right": 861.9,
+        "top": 901.3,
+        "bottom": 1000.9,
+        "lines": 2,
+        "fontSize": "46px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Reliable",
+        "left": 121.8,
+        "right": 409.9,
+        "top": 434.7,
+        "bottom": 527.1,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "comfort",
+        "left": 425.1,
+        "right": 718.2,
+        "top": 434.7,
+        "bottom": 527.1,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "for",
+        "left": 733.4,
+        "right": 838.2,
+        "top": 434.7,
+        "bottom": 527.1,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 75.9,
+        "right": 285.1,
+        "top": 517.2,
+        "bottom": 609.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "home",
+        "left": 300.3,
+        "right": 506.8,
+        "top": 517.2,
+        "bottom": 609.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 522,
+        "right": 659.7,
+        "top": 517.2,
+        "bottom": 609.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 674.9,
+        "right": 884.1,
+        "top": 517.2,
+        "bottom": 609.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "season",
+        "left": 144.9,
+        "right": 410.9,
+        "top": 599.8,
+        "bottom": 692.2,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 426.1,
+        "right": 501.7,
+        "top": 599.8,
+        "bottom": 692.2,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "the",
+        "left": 516.9,
+        "right": 636.3,
+        "top": 599.8,
+        "bottom": 692.2,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "year",
+        "left": 651.5,
+        "right": 815,
+        "top": 599.8,
+        "bottom": 692.2,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Save $250 on any",
+        "left": 111.9,
+        "right": 848.1,
+        "top": 634.7,
+        "bottom": 737.8,
+        "lines": 1,
+        "fontSize": "96px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "new system",
+        "left": 229.5,
+        "right": 730.5,
+        "top": 728.5,
+        "bottom": 831.6,
+        "lines": 1,
+        "fontSize": "96px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "installed this month",
+        "left": 70.9,
+        "right": 889.1,
+        "top": 822.4,
+        "bottom": 925.5,
+        "lines": 1,
+        "fontSize": "96px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1080x1920"
+  },
+  {
+    "id": "img-prod-916-reflow",
+    "aspect": "9:16",
+    "frame": {
+      "w": 960,
+      "h": 1706.7
+    },
+    "overflowCount": 0,
+    "lineOverlaps": 0,
+    "lineCount": 5,
+    "capOverlaps": 0,
+    "capCount": 0,
+    "overflow": [],
+    "texts": [
+      {
+        "text": "Northwind Heating and Cooling",
+        "left": 127.2,
+        "right": 832.7,
+        "top": 705.8,
+        "bottom": 890.7,
+        "lines": 2,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(219, 234, 254)"
+      },
+      {
+        "text": "Select a video or image to preview your ",
+        "left": 98.1,
+        "right": 861.9,
+        "top": 901.3,
+        "bottom": 1000.9,
+        "lines": 2,
+        "fontSize": "46px",
+        "textAlign": "center",
+        "color": "rgba(219, 234, 254, 0.6)"
+      },
+      {
+        "text": "Reliable",
+        "left": 121.8,
+        "right": 409.9,
+        "top": 383.1,
+        "bottom": 475.6,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "comfort",
+        "left": 425.1,
+        "right": 718.2,
+        "top": 383.1,
+        "bottom": 475.6,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "for",
+        "left": 733.4,
+        "right": 838.2,
+        "top": 383.1,
+        "bottom": 475.6,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 75.9,
+        "right": 285.1,
+        "top": 465.7,
+        "bottom": 558.1,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "home",
+        "left": 300.3,
+        "right": 506.8,
+        "top": 465.7,
+        "bottom": 558.1,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "and",
+        "left": 522,
+        "right": 659.7,
+        "top": 465.7,
+        "bottom": 558.1,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "every",
+        "left": 674.9,
+        "right": 884.1,
+        "top": 465.7,
+        "bottom": 558.1,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "season",
+        "left": 144.9,
+        "right": 410.9,
+        "top": 548.2,
+        "bottom": 640.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "of",
+        "left": 426.1,
+        "right": 501.7,
+        "top": 548.2,
+        "bottom": 640.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "the",
+        "left": 516.9,
+        "right": 636.3,
+        "top": 548.2,
+        "bottom": 640.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "year",
+        "left": 651.5,
+        "right": 815,
+        "top": 548.2,
+        "bottom": 640.7,
+        "lines": 1,
+        "fontSize": "86px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Save $250 on any new",
+        "left": 129,
+        "right": 831,
+        "top": 1465.8,
+        "bottom": 1543.1,
+        "lines": 1,
+        "fontSize": "72.53px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "system installed this month",
+        "left": 48.1,
+        "right": 911.9,
+        "top": 1536.7,
+        "bottom": 1614,
+        "lines": 1,
+        "fontSize": "72.53px",
+        "textAlign": "center",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "export": "1080x1920"
+  }
+]

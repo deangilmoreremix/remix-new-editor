@@ -1,0 +1,74 @@
+/* SmartSales AI — SmartVideo theme.
+ *
+ * Décroche ships a light, paper-and-orange design system driven almost entirely by CSS variables (assets/styles/app.css).
+ * This file re-declares those variables with SmartVideo's palette and fixes the handful of component rules that hard-code
+ * white ink, so the framed studio looks like the rest of the product: near-black surfaces, lime accent, Inter.
+ *
+ * Loaded after app.css (see the `theme-stylesheet` patch in host/apply.mjs). No upstream file is edited.
+ *
+ * SmartVideo tokens (src/styles/global.css): primary #d9ff00, hover #c4e600, app bg #050505, panel #0a0a0a, card #141414,
+ * secondary #a1a1aa, muted #52525b.
+ */
+:root {
+    /* Force the dark palette regardless of the OS preference: the studio is always framed by SmartVideo's dark shell. */
+    color-scheme: dark;
+
+    --brand: #d9ff00;
+    --action: #d9ff00;
+    --action-hover: #c4e600;
+    --brand-text: #d9ff00;
+
+    --bg: #050505;
+    --surface: #0d0d10;
+    --sunken: #0a0a0a;
+    --ink: #fafafa;
+    --ink-2: #a1a1aa;
+    --ink-3: #71717a;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.22);
+
+    --good: #4ade80;
+    --good-soft: rgba(74, 222, 128, 0.12);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.12);
+    --bad: #f87171;
+    --bad-soft: rgba(248, 113, 113, 0.12);
+
+    /* The seller's document stays a "sheet", but dark: a white panel inside a black console glares. */
+    --paper: #0e0e12;
+    --paper-ink: #e4e4e7;
+    --paper-line: #27272a;
+
+    /* Call keys keep their meaning (answer / hang up); answer takes the product accent with black ink. */
+    --pickup: #d9ff00;
+    --pickup-hover: #c4e600;
+    --hangup: #f87171;
+    --hangup-hover: #ef4444;
+
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 16px 40px -16px rgb(0 0 0 / 0.75);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Lime is a light colour: anything printed on it must be near-black, not white. */
+.btn.primary {
+    --b-ink: #0a0a0a;
+}
+.cs-send {
+    color: #0a0a0a;
+}
+
+/* Focus ring in the product accent, visible on both surfaces. */
+:focus-visible {
+    outline-color: #d9ff00;
+}
+
+/* The transcription/phone surfaces use a faint paper gradient in light mode; keep them flat on black. */
+body {
+    background: var(--bg);
+}
+
+/* Selection matches the shell. */
+::selection {
+    background: rgba(217, 255, 0, 0.28);
+    color: #fafafa;
+}

@@ -120,7 +120,8 @@ describe('layerBoxMetrics', () => {
 
   it('estimates text height from the line height and the wrap count', () => {
     const short = layerBoxMetrics(createLayer('headline', { scale: 0.05, text: 'Hi' }), 1920, 1080)
-    expect(short.heightPx).toBe(Math.round(54 * 1.15))
+    // A headline is drawn at line-height 1.08 (ROLE_TEXT_METRICS), not the old generic 1.15.
+    expect(short.heightPx).toBe(Math.round(54 * 1.08))
     const wrapping = layerBoxMetrics(
       createLayer('headline', { scale: 0.05, text: 'word '.repeat(40).trim() }),
       1920,

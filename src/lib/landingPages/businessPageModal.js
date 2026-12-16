@@ -44,8 +44,13 @@ export function planFromChoices({ profile, videoUrl, posterUrl = '', approvedUrl
   const built = buildPageFromBusiness(profile, { videoUrl, posterUrl, approved: { assetUrls: approvedUrls, testimonials: approvedQuotes }, bookingUrl, purchaseUrl, now });
   const matches = recommendTemplates(profile, { hasVideo: !!videoUrl, testimonialsAvailable: approvedQuotes.length > 0 });
   const chosen = designId && matches.some((m) => m.id === designId) ? designId : matches[0]?.id || 'clean';
-  const checks = prePublishChecks(built.editorData, {});
-  return { ...built, matches, chosen, checks };
+  // The chosen look sets the page's design and its colours; the business's own brand colour (when one was found) and fonts are kept.
+  const rp = getTemplate(chosen)?.editorData?.root?.props;
+  const editorData = rp?.design
+    ? { ...built.editorData, root: { props: { ...built.editorData.root.props, design: rp.design, background: rp.background ?? built.editorData.root.props.background, text: rp.text ?? built.editorData.root.props.text, surface: rp.surface ?? '', accent: built.brandAccent ? built.editorData.root.props.accent : (rp.accent || built.editorData.root.props.accent) } } }
+    : built.editorData;
+  const checks = prePublishChecks(editorData, {});
+  return { ...built, editorData, matches, chosen, checks };
 }
 
 export function openBusinessPageModal({ zIndex = 2300, onCreated, client = createResearchClient(), store = createResearchStore(), getSupabase = async () => { await primeSupabaseIdentity(); return supabase; } } = {}) {

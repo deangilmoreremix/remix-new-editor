@@ -3,17 +3,7 @@ import { AbsoluteFill, continueRender, delayRender } from 'remotion'
 import { embeddedFont, fontStack, loadEmbeddedFont, resolveWeight } from '../captions/studioFonts'
 import { activePageAt, layoutCaptionFrame, WEIGHT_MOTION, HEAVY_WEIGHT } from '../captions/studioLayout'
 import type { StudioCaptions } from '../captions/studioCaptions'
-
-/** Shared scratch canvas: text is measured here so the layout is computed with the same font the DOM then draws with. */
-let scratch: CanvasRenderingContext2D | null | undefined
-function measurer(font: string): ((text: string) => number) | null {
-  if (typeof document === 'undefined') return null // server render: the client draws the captions
-  if (scratch === undefined) scratch = document.createElement('canvas').getContext('2d')
-  if (!scratch) return null
-  scratch.font = font
-  const ctx = scratch
-  return (text) => ctx.measureText(text).width
-}
+import { canvasMeasurer } from '../captions/studioMeasure'
 
 /** Hard 8-direction outline (no filters, so it rasterizes reliably in the browser exporter), plus the soft shadow. */
 function textShadow(outlinePx: number, outlineColor: string | null, shadow: { color: string; blur: number; offsetY: number } | null): string | undefined {
@@ -51,7 +41,7 @@ export const StudioCaptionLine: React.FC<{ studio: StudioCaptions; ms: number; w
   if (!page) return null
   const fontPx = (Math.max(1, st.fontSize) / 100) * height
   const stack = fontStack(st.fontFamily, fallbackStack)
-  const measure = measurer(`${italic ? 'italic ' : ''}${motion ? HEAVY_WEIGHT : weight} ${fontPx}px ${stack}`)
+  const measure = canvasMeasurer(`${italic ? 'italic ' : ''}${motion ? HEAVY_WEIGHT : weight} ${fontPx}px ${stack}`)
   if (!measure) return null
   const frame = layoutCaptionFrame({ page, style: st, ms, width, height, measure })
   if (!frame) return null

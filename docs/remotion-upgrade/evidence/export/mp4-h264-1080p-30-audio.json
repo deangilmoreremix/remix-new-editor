@@ -1,0 +1,17 @@
+{
+ "opts": {
+  "aspect": "16:9",
+  "seconds": 2,
+  "withAudio": true,
+  "tag": "mp4-h264-1080p-30-audio"
+ },
+ "seconds": 2.709,
+ "ok": true,
+ "ext": "mp4",
+ "mime": "video/mp4",
+ "warning": null,
+ "ms": 2677,
+ "bytes": 182215,
+ "frames": 60,
+ "fps": 30
+}
