@@ -73,6 +73,11 @@ export interface PreviewLayer {
   verticalAlign?: import('./textLayout').VerticalAlign
   /** Most lines the text may wrap to; the font is reduced to honor it. Absent = unlimited. */
   maxLines?: number
+  /**
+   * Optional text typography (tracking, line spacing, case, opacity, outline, shadow, gradient, background box, manual size, fit, anchor).
+   * Absent = the layer is drawn exactly as before. See `textTypography.ts`.
+   */
+  typography?: import('./textTypography').LayerTypography
   /** Anchor image URL for image layers (resolved by the caller). */
   imageUrl?: string
   /**

@@ -80,7 +80,9 @@ const WORD_STAGGER_MAX = 3
 export function usesWordEntrance(layer: PreviewLayer): boolean {
   return (
     (layer.kind === 'headline' || layer.kind === 'businessName') &&
-    (layer.animation === 'slide-up' || layer.animation === 'fade')
+    (layer.animation === 'slide-up' || layer.animation === 'fade') &&
+    // Gradient text is clipped to its own letters; words that fade/move on their own would fall outside that clip, so the layer's own entrance is used.
+    !layer.typography?.gradient
   )
 }
 

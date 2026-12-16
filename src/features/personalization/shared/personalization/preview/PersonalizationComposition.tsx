@@ -31,6 +31,8 @@ import { LookLayers } from './LookLayers'
 import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
+import { TextBackgroundBox } from './TextBackgroundBox'
+import { applyTextCase } from './textTypography'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
@@ -586,7 +588,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           const isText = TEXT_LAYER_KINDS.includes(layer.kind)
           const isDesign = layer.kind === 'design'
           if (!isImage && !isText && !isDesign) return null
-          const text = isText ? resolveLayerText(layer, brand) : ''
+          const text = isText ? applyTextCase(resolveLayerText(layer, brand), layer.typography?.textCase) : ''
           const imageUrl = isImage ? resolveLayerImageUrl(layer, brand) : ''
           if (isText && !text.trim()) return null
           // A headline/tagline with no text of its own that would only repeat
@@ -790,6 +792,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       fontSizePx: box.fontSizePx,
                       ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight('cta')),
                       rotation: layer.rotation,
+                      typography: layer.typography,
                     })}
                   >
                     {/* The measured rows, so the pill is exactly as wide/tall as its box and never leaves the frame. */}
@@ -817,6 +820,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, ((cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame : trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
           const align = textAlignFor(layer, box, compW, text)
+          // The rounded multi-line text background (and the gradient's glyph extent) come from the same measured metrics the editor uses.
+          const typoMetrics = layer.typography && (layer.typography.background || layer.typography.gradient) ? layerBoxMetrics(layer, compW, compH, text, settings.brandFonts) : null
           const ruleStyle = metrics
             ? accentRuleStyle(
                 layer.kind, layer.animation,
@@ -863,8 +868,14 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                 </AbsoluteFill>
               ) : null}
               <AbsoluteFill style={textBoxStyle}>
+                {/* Inside the text's own wrapper, so the box moves, fades and takes effects with the text it sits behind. */}
+                {typoMetrics && layer.typography?.background ? (
+                  <TextBackgroundBox background={layer.typography.background} metrics={typoMetrics} align={align} rotation={layer.rotation} origin={{ leftPx: box.leftPx, topPx: box.topPx }} />
+                ) : null}
                 <div
                   style={layerTextStyle(layer.kind as TextStyleKind, {
+                    typography: layer.typography,
+                    ink: typoMetrics ? { offsetLeftPx: (typoMetrics.inkLeftPx ?? typoMetrics.leftPx) - typoMetrics.leftPx, widthPx: typoMetrics.inkWidthPx ?? typoMetrics.widthPx, heightPx: typoMetrics.heightPx } : undefined,
                     fontSizePx: box.fontSizePx,
                     color: textColor,
                     ...effectiveLayerTypography(layer, settings.brandFonts, roleFontWeight(layer.kind as TextStyleKind)),

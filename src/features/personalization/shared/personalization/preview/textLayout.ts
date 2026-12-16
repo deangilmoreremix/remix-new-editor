@@ -172,6 +172,8 @@ export interface TextLayoutResult {
   lineCount: number
   /** Width of the widest line. */
   widthPx: number
+  /** Width of each line, in the same order as `lines` (the text background hugs these). */
+  lineWidthsPx: number[]
   /** lines x fontSize x lineHeight. */
   heightPx: number
   lineHeightPx: number
@@ -296,8 +298,9 @@ function wrapAt(text: string, maxWidthPx: number, font: TextFont, fontSizePx: nu
     }
     lines.push(current.trimEnd())
   }
-  const widest = Math.max(0, ...lines.map((l) => meter.width(l)))
-  return { lines, widest, longestToken, measured: meter.measured }
+  const lineWidths = lines.map((l) => meter.width(l))
+  const widest = Math.max(0, ...lineWidths)
+  return { lines, lineWidths, widest, longestToken, measured: meter.measured }
 }
 
 const key = (i: TextLayoutInput) =>
@@ -386,6 +389,7 @@ export function layoutText(input: TextLayoutInput): TextLayoutResult {
     lines: wrapped.lines,
     lineCount: Math.max(1, wrapped.lines.length),
     widthPx: Math.min(wrapped.widest, Number.MAX_SAFE_INTEGER),
+    lineWidthsPx: wrapped.lineWidths,
     heightPx: Math.max(1, wrapped.lines.length) * size * lh,
     lineHeightPx: size * lh,
     overflow,

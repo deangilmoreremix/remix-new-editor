@@ -44,6 +44,7 @@
 
 import { TEXT_CHAR_WIDTH_RATIO, isImageLayerKind, toBox } from '../preview/presets'
 import { ROLE_TEXT_METRICS, type TextRole } from '../preview/textLayout'
+import { backgroundPaddingPx, effectiveLineHeight } from '../preview/textTypography'
 import { textAlignFor } from '../preview/textStyle'
 import { layerWidthFactor, type BrandFonts } from '../templates/brandFont'
 import { isRotated, rotatedExtent } from '../preview/rotation'
@@ -102,6 +103,12 @@ export interface LayerBoxMetrics {
   /** Text layers, measured: the extent the glyphs actually occupy (widest line, placed by the text alignment) inside the layout box. Collision checks use this, not the layout box. */
   inkLeftPx?: number
   inkWidthPx?: number
+  /** Text layers, measured: width of each drawn line and the line pitch, for the text background box. */
+  lineWidthsPx?: number[]
+  lineHeightPx?: number
+  /** How far the text's background box extends beyond `inkLeftPx/inkWidthPx/topPx/heightPx` (0 when there is none). Collision checks add it. */
+  bleedXPx?: number
+  bleedYPx?: number
   isImage: boolean
   /** Design layers have an explicit box (the video's own shape, scaled). */
   isDesign: boolean
@@ -221,7 +228,8 @@ export function layerBoxMetrics(
   }
   // The measured layout the composition draws with: same font, size, wrap and role line height, so the selection box matches the text.
   const drawn = resolvedText ?? layer.text ?? ''
-  const lineHeight = ROLE_TEXT_METRICS[layer.kind as TextRole]?.lineHeight ?? TEXT_LINE_HEIGHT
+  const lineHeight = effectiveLineHeight(ROLE_TEXT_METRICS[layer.kind as TextRole]?.lineHeight ?? TEXT_LINE_HEIGHT, layer.typography)
+  const pad = backgroundPaddingPx(layer.typography?.background, box.fontSizePx)
   if (box.lineCount !== undefined && box.heightPx !== undefined) {
     return {
       leftPx: box.leftPx,
@@ -231,7 +239,10 @@ export function layerBoxMetrics(
       anchorHeightPx: box.fontSizePx,
       fontSizePx: box.fontSizePx,
       lines: box.lines,
+      lineWidthsPx: box.lineWidthsPx,
+      lineHeightPx: box.lineHeightPx,
       ...inkExtent(layer, box, width, drawn),
+      ...(pad.x > 0 ? { bleedXPx: pad.x, bleedYPx: pad.y } : {}),
       isImage: false,
       isDesign: false,
     }
@@ -248,6 +259,7 @@ export function layerBoxMetrics(
     heightPx: Math.round(box.fontSizePx * lineHeight * lines),
     anchorHeightPx: box.fontSizePx,
     fontSizePx: box.fontSizePx,
+    ...(pad.x > 0 ? { bleedXPx: pad.x, bleedYPx: pad.y } : {}),
     isImage: false,
     isDesign: false,
   }
