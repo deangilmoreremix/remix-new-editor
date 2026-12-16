@@ -1,4 +1,4 @@
-// The Phantom Reach single sign-on token, one implementation for both sides: the SmartVideo servers sign it (netlify/functions/phantomreach-session.js
+// The Phantom Reach single sign-on token, one implementation for both sides: the SmartVideo servers sign it (netlify/functions/phantomreach-session.mjs
 // in remix-new-editor, app/api/phantomreach/session/route.ts in OpenHiggsBolt) and the gateway in the pod verifies it (gateway.mjs).
 // Same format as SmartAgentSDR's token: base64url(JSON claims) + "." + base64url(HMAC-SHA256(secret, base64url(JSON claims))).
 // Only Node built-ins, so a Netlify function can import this file as it is.

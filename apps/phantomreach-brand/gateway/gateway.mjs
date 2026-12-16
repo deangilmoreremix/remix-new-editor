@@ -3,7 +3,7 @@
 // Upstream has no sign-in: it assumes one person on 127.0.0.1, its Settings page stores API keys, and audits spend Google and AI quota. So the
 // service is never exposed directly. This gateway listens on the public port and forwards a request only for someone SmartVideo has let in:
 //
-//   1. The Phantom Reach page of smartvid.app or go.smartvid.app asks its own server for a way in (netlify/functions/phantomreach-session.js,
+//   1. The Phantom Reach page of smartvid.app or go.smartvid.app asks its own server for a way in (netlify/functions/phantomreach-session.mjs,
 //      app/api/phantomreach/session/route.ts). That server checks the Clerk session and the paid access, then returns this gateway's
 //      /_gate/exchange URL carrying a token signed for 60 seconds (ssoToken.mjs).
 //   2. The page loads that URL in its iframe. The gateway verifies the token (signature, audience, expiry, never used before), sets a signed
