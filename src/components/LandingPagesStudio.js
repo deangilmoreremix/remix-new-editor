@@ -243,10 +243,22 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       const copyBtn = el('button', BTN, 'Copy link');
       const embedBtn = el('button', BTN, 'Copy embed');
-      [copyBtn, embedBtn].forEach((b) => { b.type = 'button'; });
+      const qrBtn = el('button', BTN, 'Download QR');
+      qrBtn.title = 'A QR code of this page\u2019s link (SVG), made in your browser';
+      [copyBtn, embedBtn, qrBtn].forEach((b) => { b.type = 'button'; });
       copyBtn.addEventListener('click', () => copy(url, 'Link'));
       embedBtn.addEventListener('click', () => copy(embedCode(current.id), 'Embed code'));
-      shareRow.append(a, copyBtn, embedBtn);
+      qrBtn.addEventListener('click', async () => {
+        try {
+          const { qrSvg } = await import('../lib/outreach/qrPack.js');
+          const svg = await qrSvg(url);
+          const href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          const dl = el('a'); dl.href = href; dl.download = `${(titleInput.value || 'page').replace(/[^\w-]+/g, '-').slice(0, 40) || 'page'}-qr.svg`;
+          document.body.appendChild(dl); dl.click(); dl.remove();
+          setTimeout(() => URL.revokeObjectURL(href), 1000);
+        } catch (err) { showToast(err.message || 'Could not make the QR code', 'error', 4000); }
+      });
+      shareRow.append(a, copyBtn, embedBtn, qrBtn);
       if (rt) shareRow.append(rt);
     };
 

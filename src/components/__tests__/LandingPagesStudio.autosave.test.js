@@ -19,6 +19,7 @@ vi.mock('../../lib/landingPages/client.js', async (orig) => {
   const real = await orig();
   return {
     ...real,
+    pageUrl: (id) => `https://smartvid.app/p/${id}`,
     listPages: async () => store.rows,
     updatePage: async (_c, id, patch) => {
       store.updates.push({ id, ...patch });
@@ -128,5 +129,22 @@ describe('My Video Pages: recovery and history', () => {
     await flush();
     expect(titleField(c).value).toBe('Version one');
     expect(status(c)).toMatch(/Unsaved|Saving|Saved/);
+  });
+});
+
+describe('My Video Pages: QR code', () => {
+  it('a live page offers a QR download that encodes its link; a draft does not', async () => {
+    let c = await mount(); await openEditor(c);
+    expect([...c.querySelectorAll('button')].some((b) => b.textContent === 'Download QR')).toBe(false);
+    document.body.innerHTML = '';
+    store.rows[0].published = true;
+    c = await mount(); await openEditor(c);
+    const blobs = [];
+    URL.createObjectURL = (b) => { blobs.push(b); return 'blob:x'; };
+    URL.revokeObjectURL = () => {};
+    [...c.querySelectorAll('button')].find((b) => b.textContent === 'Download QR').click();
+    await vi.waitFor(() => expect(blobs).toHaveLength(1), { timeout: 3000 });
+    expect(blobs[0].type).toBe('image/svg+xml');
+    expect(blobs[0].size).toBeGreaterThan(300); // a real SVG, not an empty file
   });
 });
