@@ -202,3 +202,102 @@ function CanvasVignette() {
     </AbsoluteFill>
   )
 }
+
+// ---- Phase 19 compatibility probes (slice tplfix): 3D transforms, 2D transforms, SVG, gradients, text paint, WebGL ----
+const FaceText: React.FC<{ bg: string; label: string; style?: React.CSSProperties }> = ({ bg, label, style }) => (
+  <div style={{ position: 'absolute', left: 120, top: 60, width: 400, height: 240, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', font: '800 70px sans-serif', ...style }}>{label}</div>
+)
+const T3D = (id: string, label: string, Component: React.FC, frame?: number): Probe => ({ id, label, group: '3d', frame, baseline: 't3d-flat', Component })
+const FlipCard: React.FC<{ angle: number; persp: 'prop' | 'fn' | 'none'; preserve: boolean }> = ({ angle, persp, preserve }) => (
+  <AbsoluteFill style={{ background: '#14141f', ...(persp === 'prop' ? { perspective: 900 } : {}) }}>
+    <div style={{ position: 'absolute', inset: 0, ...(preserve ? { transformStyle: 'preserve-3d' } : {}), transform: `${persp === 'fn' ? 'perspective(900px) ' : ''}rotateY(${angle}deg)` }}>
+      <FaceText bg="#d97706" label="FRONT" style={{ backfaceVisibility: 'hidden' }} />
+      <FaceText bg="#2563eb" label="BACK" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }} />
+    </div>
+  </AbsoluteFill>
+)
+const Tf: React.FC<{ transform?: string; origin?: string; extra?: React.CSSProperties }> = ({ transform, origin, extra }) => (
+  <AbsoluteFill style={{ background: '#808080' }}><FaceText bg="#16a34a" label="Tf" style={{ transform, transformOrigin: origin, ...extra }} /></AbsoluteFill>
+)
+const SvgInline: React.FC = () => (
+  <AbsoluteFill style={{ background: '#808080' }}>
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }}>
+      <defs>
+        <linearGradient id="sg" x1="0" x2="1"><stop offset="0" stopColor="#1e3a8a" /><stop offset="1" stopColor="#dc2626" /></linearGradient>
+        <clipPath id="sc"><circle cx="460" cy="120" r="70" /></clipPath>
+        <mask id="sm"><rect width="640" height="360" fill="#000" /><circle cx="140" cy="260" r="70" fill="#fff" /></mask>
+      </defs>
+      <path d="M40 40 L260 40 Q300 120 200 160 L60 150 Z" fill="url(#sg)" stroke="#fff" strokeWidth="6" strokeLinejoin="round" />
+      <rect x="380" y="40" width="160" height="160" fill="#eab308" clipPath="url(#sc)" />
+      <rect x="40" y="190" width="200" height="140" fill="#0ea5e9" mask="url(#sm)" />
+      <text x="300" y="300" fontSize="64" fontWeight="800" fill="#fff" fontFamily="sans-serif">SVG</text>
+    </svg>
+  </AbsoluteFill>
+)
+const WebGlCanvas: React.FC = () => {
+  const ref = React.useRef<HTMLCanvasElement>(null)
+  React.useLayoutEffect(() => {
+    const c = ref.current
+    const gl = c?.getContext('webgl', { preserveDrawingBuffer: true })
+    if (!c || !gl) return
+    gl.clearColor(0.1, 0.1, 0.3, 1); gl.clear(gl.COLOR_BUFFER_BIT)
+    const mk = (t: number, src: string) => { const sh = gl.createShader(t)!; gl.shaderSource(sh, src); gl.compileShader(sh); return sh }
+    const pr = gl.createProgram()!
+    gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 v; void main(){ v=p; gl_Position=vec4(p,0.,1.); }'))
+    gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec2 v; void main(){ gl_FragColor=vec4(v*.5+.5,1.-v.x*.5,1.); }'))
+    gl.linkProgram(pr); gl.useProgram(pr)
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.8, -0.8, 0.8, -0.8, 0, 0.8]), gl.STATIC_DRAW)
+    const l = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }, [])
+  return <AbsoluteFill style={{ background: '#808080' }}><canvas ref={ref} width={400} height={300} style={{ position: 'absolute', left: 120, top: 30, width: 400, height: 300 }} /></AbsoluteFill>
+}
+const TextPaint: React.FC<{ kind: 'clip' | 'stroke' }> = ({ kind }) => (
+  <AbsoluteFill style={{ background: '#222' }}>
+    <div style={{ position: 'absolute', left: 40, top: 90, font: '900 120px sans-serif', ...(kind === 'clip' ? { background: 'linear-gradient(90deg,#f43f5e,#facc15)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent' } : { color: 'transparent', WebkitTextStroke: '4px #fff' }) }}>Paint</div>
+  </AbsoluteFill>
+)
+export const COMPAT_PROBES: Probe[] = [
+  T3D('t3d-flat', 'rotateY(0) (reference)', () => <FlipCard angle={0} persp="none" preserve />),
+  T3D('t3d-rotate-only', 'rotateY(50deg), no perspective', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'rotateY(50deg)' }} /></AbsoluteFill>),
+  T3D('t3d-persp-fn', 'transform: perspective(900px) rotateY(50deg)', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(50deg)' }} /></AbsoluteFill>),
+  T3D('t3d-persp-prop', 'perspective: 900px on the parent + child rotateY(50deg)', () => <AbsoluteFill style={{ background: '#14141f', perspective: 900 }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'rotateY(50deg)' }} /></AbsoluteFill>),
+  T3D('t3d-flip-prop-50', 'card flip: perspective prop + preserve-3d + faces, 50deg', () => <FlipCard angle={50} persp="prop" preserve />),
+  T3D('t3d-flip-prop-155', 'card flip: perspective prop + preserve-3d + faces, 155deg (back face expected)', () => <FlipCard angle={155} persp="prop" preserve />),
+  T3D('t3d-flip-fn-50', 'card flip: perspective() in transform + preserve-3d + faces, 50deg', () => <FlipCard angle={50} persp="fn" preserve />),
+  T3D('t3d-flip-fn-155', 'card flip: perspective() in transform + faces, 155deg (back face expected)', () => <FlipCard angle={155} persp="fn" preserve />),
+  T3D('t3d-flip-none-155', 'card flip: no perspective, 155deg (back face expected)', () => <FlipCard angle={155} persp="none" preserve />),
+  T3D('t3d-flip-fn-nopreserve-155', 'card flip: perspective() + faces WITHOUT preserve-3d, 155deg', () => <FlipCard angle={155} persp="fn" preserve={false} />),
+  { id: 'tf-2d', label: '2D transform: rotate + skewX + scale', group: 'transform', baseline: 'tf-none', Component: () => <Tf transform="rotate(12deg) skewX(10deg) scale(1.1)" /> },
+  { id: 'tf-none', label: 'no transform (reference)', group: 'transform', Component: () => <Tf /> },
+  { id: 'tf-origin', label: 'rotate(20deg) about transform-origin: top left', group: 'transform', baseline: 'tf-none', Component: () => <Tf transform="rotate(20deg)" origin="top left" /> },
+  { id: 'tf-matrix', label: 'matrix(1, 0.2, -0.3, 1, 30, 10)', group: 'transform', baseline: 'tf-none', Component: () => <Tf transform="matrix(1, 0.2, -0.3, 1, 30, 10)" /> },
+  { id: 'tf-individual', label: 'individual rotate / scale / translate properties', group: 'transform', baseline: 'tf-none', Component: () => <Tf extra={{ rotate: '10deg', scale: '1.15', translate: '20px 10px' }} /> },
+  { id: 'svg-inline', label: 'inline SVG: path + gradient + stroke, clipPath, mask, text', group: 'svg', Component: SvgInline },
+  { id: 'gradient-conic', label: 'CSS conic-gradient', group: 'gradient', Component: () => <AbsoluteFill style={{ background: 'conic-gradient(from 0deg at 50% 50%, #ef4444, #eab308, #22c55e, #3b82f6, #ef4444)' }} /> },
+  { id: 'gradient-repeating', label: 'CSS repeating-linear-gradient (hard stripes)', group: 'gradient', Component: () => <AbsoluteFill style={{ background: 'repeating-linear-gradient(45deg,#1e3a8a 0 20px,#eab308 20px 40px)' }} /> },
+  { id: 'gradient-radial-2', label: 'CSS radial-gradient, 2 stops', group: 'gradient', Component: () => <AbsoluteFill style={{ background: 'radial-gradient(circle at 30% 40%, #fde047, #7c3aed)' }} /> },
+  { id: 'text-bgclip', label: 'gradient text via background-clip: text', group: 'text paint', Component: () => <TextPaint kind="clip" /> },
+  { id: 'text-stroke', label: '-webkit-text-stroke outline text', group: 'text paint', Component: () => <TextPaint kind="stroke" /> },
+  { id: 'webgl-canvas', label: '<canvas> with a WebGL context (triangle shader)', group: 'canvas', Component: WebGlCanvas },
+]
+COMPAT_PROBES.push(
+  T3D('t3d-bf-single-parent', 'single face, backface hidden, parent rotateY(155)', () => <AbsoluteFill style={{ background: '#14141f' }}><div style={{ position: 'absolute', inset: 0, transform: 'rotateY(155deg)' }}><FaceText bg="#d97706" label="FRONT" style={{ backfaceVisibility: 'hidden' }} /></div></AbsoluteFill>),
+  T3D('t3d-bf-single-self', 'single element rotateY(155) with backface hidden on itself', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(155deg)' }} /></AbsoluteFill>),
+  T3D('t3d-bf-two-self', 'two sibling elements: own rotateY(155) hidden, and rotateY(335) hidden', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(155deg)' }} /><FaceText bg="#2563eb" label="BACK" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(335deg)' }} /></AbsoluteFill>),
+  T3D('t3d-bf-parent-not-flat', 'parent rotateY(155) carries the faces; faces rotateY(0) / rotateY(180)', () => <AbsoluteFill style={{ background: '#14141f' }}><div style={{ position: 'absolute', inset: 0, transform: 'rotateY(155deg)' }}><FaceText bg="#d97706" label="FRONT" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(0deg)' }} /><FaceText bg="#2563eb" label="BACK" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }} /></div></AbsoluteFill>),
+)
+COMPAT_PROBES.push(
+  T3D('t3d-opacity-60', 'perspective() rotateY(60deg) + opacity 0.4 on the same element', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(60deg)', opacity: 0.4 }} /></AbsoluteFill>),
+  T3D('t3d-opacity-parent', 'opacity 0.4 on the parent of a perspective() rotateY(60deg) child', () => <AbsoluteFill style={{ background: '#14141f' }}><div style={{ position: 'absolute', inset: 0, opacity: 0.4 }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(60deg)' }} /></div></AbsoluteFill>),
+  T3D('t3d-opacity-bg-alpha', 'rgba background alpha 0.4 instead of opacity, perspective() rotateY(60deg)', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="rgba(217,119,6,0.4)" label="FRONT" style={{ transform: 'perspective(900px) rotateY(60deg)' }} /></AbsoluteFill>),
+  T3D('t3d-opacity-95', 'perspective() rotateY(85deg) + opacity 0.4', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(85deg)', opacity: 0.4 }} /></AbsoluteFill>),
+)
+COMPAT_PROBES.push(
+  T3D('t3d-95-noop', 'perspective() rotateY(85deg), no opacity', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(85deg)' }} /></AbsoluteFill>),
+  T3D('t3d-75-op', 'perspective() rotateY(75deg), opacity 0.8', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(75deg)', opacity: 0.8 }} /></AbsoluteFill>),
+  T3D('t3d-75-noop', 'perspective() rotateY(75deg), no opacity', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(75deg)' }} /></AbsoluteFill>),
+  T3D('t3d-neg-75', 'perspective() rotateY(-75deg), no opacity', () => <AbsoluteFill style={{ background: '#14141f' }}><FaceText bg="#d97706" label="FRONT" style={{ transform: 'perspective(900px) rotateY(-75deg)' }} /></AbsoluteFill>),
+)
+PROBES.push(...COMPAT_PROBES)

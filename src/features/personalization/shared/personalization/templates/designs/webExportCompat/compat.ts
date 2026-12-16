@@ -1,0 +1,242 @@
+/**
+ * Web-renderer compatibility helpers (Phase 16 / 19).
+ *
+ * The MP4/PNG export draws every frame with `@remotion/web-renderer` (4.0.540), which re-implements CSS painting on a canvas instead of
+ * letting the browser paint it. A few CSS features that the live preview (plain browser rendering) supports are NOT implemented there.
+ * Each one was reproduced with a probe (`docs/remotion-upgrade/harness/fx-probes.tsx`, see BROWSER_RENDERER_COMPAT.md):
+ *
+ *  - the `perspective` PROPERTY on a parent is ignored (3D looks flat); the `perspective()` transform FUNCTION works;
+ *  - `transform-style: preserve-3d` is ignored, so a face's `backface-visibility: hidden` is judged from its OWN transform only (the
+ *    nested "card flip" shows the mirrored front face instead of the back face);
+ *  - `radial-gradient(... at X% Y%)` (any centre other than the middle) and `conic-gradient` draw NOTHING, `repeating-linear-gradient`
+ *    draws a wrong smooth gradient;
+ *  - `mask-image: radial-gradient(...)` is ignored (the unmasked picture is drawn). `clip-path: path(evenodd, ...)` IS supported.
+ *
+ * Designs that depend on one of these keep their artistic design: the live preview is untouched, and ONLY while exporting
+ * (`useRemotionEnvironment().isRendering`, i.e. inside the web renderer) an equivalent, renderer-friendly structure is drawn. The pure
+ * helpers below build those equivalents so they can be unit tested without a browser.
+ */
+import { useRemotionEnvironment } from 'remotion'
+
+let forced: boolean | null = null
+
+/** Harness/test hook: force the export-compatible structure on (true), off (false) or follow the real environment (null). */
+export function forceWebExportCompat(value: boolean | null): void {
+  forced = value
+}
+
+/** True while a frame is being drawn by the web renderer (export), or when forced by a test or harness. */
+export function useWebExportCompat(): boolean {
+  const env = useRemotionEnvironment()
+  return forced ?? Boolean(env.isRendering)
+}
+
+export interface Point {
+  x: number
+  y: number
+}
+
+/**
+ * The `transform` prefix that reproduces a PARENT's `perspective: Ppx` (+ `perspective-origin`) on a child that has its own
+ * `transform-origin`.
+ *
+ * Browser: the vanishing point is the parent's perspective-origin. A transform written on the child is applied about the child's
+ * transform-origin `o`. With the vanishing point `p`, the equivalent child transform is `translate(p-o) perspective(P) translate(o-p)`
+ * followed by the child's own transform. When `p == o` (both default to the box centre) the translates vanish.
+ * Coordinates are in the child's own box (px, origin top-left).
+ */
+export function perspectiveTransform(options: { perspective: number; vanishingPoint?: Point; transformOrigin?: Point }): string {
+  const { perspective, vanishingPoint, transformOrigin } = options
+  const p = Math.max(1, perspective)
+  const dx = vanishingPoint && transformOrigin ? vanishingPoint.x - transformOrigin.x : 0
+  const dy = vanishingPoint && transformOrigin ? vanishingPoint.y - transformOrigin.y : 0
+  const persp = `perspective(${trim(p)}px)`
+  if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return persp
+  return `translate(${trim(dx)}px, ${trim(dy)}px) ${persp} translate(${trim(-dx)}px, ${trim(-dy)}px)`
+}
+
+/** Column-major 4x4 matrix with DOMMatrix field order (m11, m12, m13, m14, m21, ...): `x' = m11 x + m21 y + m31 z + m41`, `w' = m14 x + m24 y + m34 z + m44`. */
+type Mat4 = number[]
+const IDENTITY: Mat4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+const mul = (a: Mat4, b: Mat4): Mat4 => {
+  const out: Mat4 = new Array(16).fill(0)
+  for (let col = 0; col < 4; col++) for (let row = 0; row < 4; row++) for (let k = 0; k < 4; k++) out[col * 4 + row] += a[k * 4 + row] * b[col * 4 + k]
+  return out
+}
+const translateM = (x: number, y: number): Mat4 => { const m = IDENTITY.slice(); m[12] = x; m[13] = y; return m }
+const perspectiveM = (d: number): Mat4 => { const m = IDENTITY.slice(); m[11] = -1 / d; return m }
+const rotateYM = (deg: number): Mat4 => {
+  const r = (deg * Math.PI) / 180
+  const m = IDENTITY.slice(); m[0] = Math.cos(r); m[2] = -Math.sin(r); m[8] = Math.sin(r); m[10] = Math.cos(r); return m
+}
+const rotateXM = (deg: number): Mat4 => {
+  const r = (deg * Math.PI) / 180
+  const m = IDENTITY.slice(); m[5] = Math.cos(r); m[6] = Math.sin(r); m[9] = -Math.sin(r); m[10] = Math.cos(r); return m
+}
+
+/**
+ * Can the web renderer draw an element with this page-space matrix? It back-projects the four corners of the frame through the
+ * matrix to find the part of the element that can be seen (`getPreTransformRect`). When the plane's horizon line crosses the frame
+ * (a face turned far enough that part of the frame lies "beyond the horizon"), a corner back-projects behind the camera, the rectangle
+ * is garbage, and the element is silently NOT drawn: the face disappears for a few frames in the export while the preview shows it.
+ * (Reproduced: `perspective(900px) rotateY(a)` in a 640x360 frame draws up to 70 degrees and nothing from 72; probes t3d-95-noop,
+ * t3d-75-noop in BROWSER_RENDERER_COMPAT.md.) A back-projected corner is usable only while its `w` is positive. Also mirrors the
+ * renderer's own `isScaleTooBig` guard (a plane seen almost edge-on).
+ */
+export function webRendererCanDraw3d(matrix: Mat4, frame: { width: number; height: number }): boolean {
+  const [m11, m12, , m14, m21, m22, , m24, , , , , m41, m42, , m44] = matrix
+  for (const [xp, yp] of [[0, 0], [frame.width, 0], [frame.width, frame.height], [0, frame.height]] as const) {
+    const A = m11 - xp * m14
+    const B = m21 - xp * m24
+    const C = xp * m44 - m41
+    const D = m12 - yp * m14
+    const E = m22 - yp * m24
+    const F = yp * m44 - m42
+    const det = A * E - B * D
+    if (Math.abs(det) < 1e-10) return false
+    const x = (C * E - B * F) / det
+    const y = (A * F - C * D) / det
+    if (!(m14 * x + m24 * y + m44 > 1e-6)) return false
+  }
+  // isScaleTooBig: basis vectors of the matrix at the page origin.
+  const project = (x: number, y: number) => {
+    const w = m14 * x + m24 * y + m44
+    return { x: (m11 * x + m21 * y + m41) / w, y: (m12 * x + m22 * y + m42) / w }
+  }
+  const o = project(0, 0)
+  const ux = project(1, 0)
+  const uy = project(0, 1)
+  const sx = 1 / Math.hypot(ux.x - o.x, ux.y - o.y)
+  const sy = 1 / Math.hypot(uy.x - o.x, uy.y - o.y)
+  return Number.isFinite(sx) && Number.isFinite(sy) && Math.max(sx, sy) <= 50
+}
+
+export interface RotatedFace {
+  /** The CSS `transform` to write on the element. */
+  transform: string
+  /** True when the perspective was weakened (a farther `perspective()`) because the web renderer cannot draw this angle at the design's own. */
+  flattened: boolean
+  /** The perspective distance (px) actually written; 0 when the turn is drawn without perspective at all. */
+  perspective: number
+}
+
+/**
+ * `rotateY(angle)` of an element about `transformOrigin`, seen through the parent's `perspective`, written so the web renderer can draw
+ * it: `translate(p-o) perspective(P) translate(o-p) rotateY(angle)` while the renderer can project it (see `webRendererCanDraw3d`).
+ * On the frames where it cannot (a face turned far enough that the plane's horizon crosses the frame) the perspective distance is pushed
+ * out just far enough for the renderer to draw it (found by bisection): the turn keeps its foreshortened width and a weaker keystone
+ * instead of vanishing; at exactly edge-on it is drawn without perspective. `transformOrigin` and `vanishingPoint` are in frame
+ * coordinates (px); the element's own box is assumed to start at the frame origin (it fills the stage).
+ */
+export function rotateYForWebRenderer(options: {
+  angle: number
+  perspective: number
+  frame: { width: number; height: number }
+  transformOrigin: Point
+  vanishingPoint?: Point
+  /** Turn about the X axis instead (window blinds, flaps); the default is Y. */
+  axis?: 'x' | 'y'
+}): RotatedFace {
+  return rotateForWebRenderer({ ...options, axis: options.axis ?? 'y' })
+}
+
+function rotateForWebRenderer(options: {
+  axis: 'x' | 'y'
+  angle: number
+  perspective: number
+  frame: { width: number; height: number }
+  transformOrigin: Point
+  vanishingPoint?: Point
+}): RotatedFace {
+  const { angle, frame, transformOrigin } = options
+  const design = Math.max(1, options.perspective)
+  const v = options.vanishingPoint ?? transformOrigin
+  const rot = `rotate${options.axis === 'x' ? 'X' : 'Y'}(${trim(angle)}deg)`
+  const rotM = options.axis === 'x' ? rotateXM : rotateYM
+  const dx = v.x - transformOrigin.x
+  const dy = v.y - transformOrigin.y
+  const drawable = (d: number): boolean => {
+    const x = mul(mul(mul(translateM(dx, dy), perspectiveM(d)), translateM(-dx, -dy)), rotM(angle))
+    return webRendererCanDraw3d(mul(mul(translateM(transformOrigin.x, transformOrigin.y), x), translateM(-transformOrigin.x, -transformOrigin.y)), frame)
+  }
+  const write = (d: number): string => `${perspectiveTransform({ perspective: d, vanishingPoint: v, transformOrigin })} ${rot}`
+  if (drawable(design)) return { transform: write(design), flattened: false, perspective: design }
+  let lo = design
+  let hi = design * 2
+  const limit = design * 400
+  while (!drawable(hi)) {
+    lo = hi
+    hi *= 2
+    if (hi > limit) return { transform: rot, flattened: true, perspective: 0 }
+  }
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (drawable(mid)) hi = mid
+    else lo = mid
+  }
+  // 3 % past the bisection edge so rounding in the renderer's own maths cannot tip it back over.
+  const d = Math.ceil(hi * 1.03)
+  return { transform: write(d), flattened: true, perspective: d }
+}
+
+export interface RadialStop {
+  /** Any CSS colour. */
+  color: string
+  /** Position along the radius, 0..1 (1 = the gradient's radius). */
+  at: number
+}
+
+export interface OffCenterRadial {
+  /** Absolute box (px, relative to the gradient's container) that, when drawn, is centred on the gradient centre. */
+  left: number
+  top: number
+  width: number
+  height: number
+  /** `radial-gradient(...)` for that box: centred, default size, so the web renderer supports it. */
+  background: string
+  /** The CSS radii (px) the original gradient had (equal for a circle). */
+  radiusX: number
+  radiusY: number
+}
+
+/**
+ * A `radial-gradient(circle|ellipse at cx cy, stops...)` (default size `farthest-corner`) over a `width x height` container, as a
+ * centred gradient inside a larger box. The renderer only draws a radial gradient centred in its element, so the gradient is moved by
+ * moving the element: a box of twice the gradient radius centred on (cx, cy), with the stops rescaled by 1/sqrt(2) because the
+ * renderer measures the radius to the corner of that box (`radius * sqrt(2)`).
+ */
+export function offCenterRadial(options: { shape?: 'circle' | 'ellipse'; width: number; height: number; cx: number; cy: number; stops: RadialStop[] }): OffCenterRadial {
+  const { width, height, cx, cy, stops } = options
+  const shape = options.shape ?? 'circle'
+  const farX = Math.max(cx, width - cx)
+  const farY = Math.max(cy, height - cy)
+  // farthest-corner: a circle reaches the farthest corner; an ellipse keeps the farthest-side ratio and is scaled to pass through it.
+  const radiusX = shape === 'circle' ? Math.hypot(farX, farY) : farX * Math.SQRT2
+  const radiusY = shape === 'circle' ? radiusX : farY * Math.SQRT2
+  const k = 1 / Math.SQRT2
+  const list = stops.map((s) => `${s.color} ${trim(Math.max(0, Math.min(1, s.at)) * k * 100)}%`).join(', ')
+  return { left: cx - radiusX, top: cy - radiusY, width: radiusX * 2, height: radiusY * 2, background: `radial-gradient(${shape}, ${list})`, radiusX, radiusY }
+}
+
+/** Same colour at alpha 0 (a `transparent` stop interpolates through black in a canvas gradient, a premultiplied browser one does not). */
+export function fadeToSelf(rgbTriplet: string, alpha: number): string {
+  return `rgba(${rgbTriplet}, ${trim(Math.max(0, Math.min(1, alpha)))})`
+}
+
+/**
+ * `clip-path` that keeps everything EXCEPT a circular hole (a punched iris): the outer rectangle plus the circle, filled with the
+ * even-odd rule. The renderer does not draw `mask-image: radial-gradient`, but it does draw `clip-path: path(evenodd, ...)`.
+ * Coordinates are in the clipped element's own box.
+ */
+export function irisHoleClipPath(options: { width: number; height: number; cx: number; cy: number; radius: number }): string | undefined {
+  const { width, height, cx, cy, radius } = options
+  if (!(radius > 0)) return undefined
+  const r = trim(radius)
+  const outer = `M0 0H${trim(width)}V${trim(height)}H0Z`
+  const hole = `M${trim(cx - radius)} ${trim(cy)}a${r} ${r} 0 1 0 ${trim(radius * 2)} 0a${r} ${r} 0 1 0 ${trim(-radius * 2)} 0Z`
+  return `path(evenodd, "${outer}${hole}")`
+}
+
+function trim(n: number): string {
+  return String(Math.round(n * 1000) / 1000)
+}
