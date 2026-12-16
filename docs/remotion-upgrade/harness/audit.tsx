@@ -1,0 +1,217 @@
+/**
+ * Template audit hooks (Phase 16). For one registered design x aspect x data size: mounts the production composition in the production
+ * Player, measures every visible text line (DOM Range rects) against the frame, scans the text for unresolved tokens and duplicated
+ * business names, and takes the real export still (captureCompositionFrame) to prove it is not empty.
+ */
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { Player } from '@remotion/player'
+import type { PlayerRef } from '@remotion/player'
+import { PersonalizationComposition } from '../../../src/features/personalization/shared/personalization/preview/PersonalizationComposition'
+import { createDefaultPreviewSettings, applyDesignTemplate, totalDurationInFrames, sceneWindow } from '../../../src/features/personalization/shared/personalization/preview/presets'
+import { captureCompositionFrame } from '../../../src/features/personalization/shared/personalization/preview/webStill'
+import { listRemotionDesignTemplates, getRemotionDesignTemplate, isRemotionDesignTemplateSupported } from '../../../src/features/personalization/shared/personalization/templates'
+import { ALL_CAPTION_PRESETS } from '../../../src/features/personalization/shared/personalization/preview/captions'
+import { PREVIEW_ASPECT_RATIOS } from '../../../src/features/personalization/shared/personalization/preview/types'
+import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
+
+const LONG = 'The International Association of Certified Heating, Ventilation and Air Conditioning Contractors of Greater Metropolitan Springfield'
+export const AUDIT_DATA: Record<string, Record<string, string>> = {
+  short: { businessName: 'Acme', headline: 'Fast roofing', offer: '10% off', cta: 'Call now', phone: '555-0100', website: 'acme.com', tagline: 'Since 1985' },
+  medium: { businessName: 'Smith & Sons Plumbing and Heating', headline: 'Same-day repairs you can trust', offer: '20% off this week', cta: 'Book online today', phone: '+1 (555) 010-9999', website: 'www.smithandsons.com', tagline: 'Family owned since 1985' },
+  long: { businessName: LONG, headline: 'Reliable comfort for every home and every season of the year', offer: 'Save $250 on any new system installed before the end of the month', cta: 'Request your free in-home estimate today', phone: '+1 (555) 010-9999 ext. 1234', website: 'www.averyveryverylongcompanynamedotcomforroofingandsiding.com', tagline: 'Proudly serving Greater Metropolitan Springfield since 1985' },
+}
+const svg = (w: number, h: number, fill: string, label: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="24" fill="${fill}"/><text x="50%" y="55%" font-size="${Math.round(h / 4)}" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`)}`
+const POSTER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#4a4f5c"/></linearGradient></defs><rect width="1600" height="1600" fill="url(#g)"/></svg>')}`
+const IMG = { logo: svg(600, 200, '#e11d48', 'LOGO'), product: svg(600, 600, '#2563eb', 'PRODUCT'), service: svg(600, 400, '#059669', 'SERVICE') }
+
+const w = window as unknown as Record<string, unknown>
+w.__auditCatalog = () => ({
+  designs: listRemotionDesignTemplates().map((t) => ({ id: t.id, category: t.category, role: t.role ?? 'overlay', aspects: t.aspectRatios ?? PREVIEW_ASPECT_RATIOS })),
+  captionLooks: ALL_CAPTION_PRESETS.length,
+  aspects: PREVIEW_ASPECT_RATIOS,
+})
+
+function buildDesign(id: string, aspect: string, dataKey: string): { props: PreviewInputProps; frame: number } | null {
+  const d = getRemotionDesignTemplate(id)
+  if (!d) return null
+  const data = AUDIT_DATA[dataKey]
+  const brand = { ...data, logoUrl: IMG.logo, productUrl: IMG.product, serviceUrl: IMG.service } as unknown as PreviewInputProps['brand']
+  const base = createDefaultPreviewSettings({ aspectRatio: aspect as never, showEndCard: false })
+  const ctx = { ...data, logoUrl: IMG.logo, productUrl: IMG.product, serviceUrl: IMG.service }
+  const isScene = d.role === 'scene'
+  let settings = applyDesignTemplate(base, id, ctx as never, isScene ? 'intro' : 'overlay')
+  settings = { ...settings, showEndCard: false }
+  const dur = Math.max(1, Math.round(settings.durationInFrames))
+  let rest = Math.round(settings.fps * 1.5)
+  if (isScene) rest = Math.round(sceneWindow(d, settings).endFrame * 0.6)
+  else if (typeof d.placement?.endFrame === 'number' && d.placement.endFrame > 0) rest = Math.round(d.placement.endFrame * (d.category === 'transition' ? 0.3 : 0.55)) // a transition is sampled early (30%), while its cover is still drawn
+  else if (d.animation) rest = Math.round((d.animation.delayInFrames + d.animation.durationInFrames) * 0.7)
+  if (typeof d.posterFrame === 'number') rest = d.posterFrame
+  rest = Math.max(0, Math.min(Math.round(dur * 0.6), rest))
+  return { props: { videoUrl: null, posterUrl: POSTER, isImageSource: true, audioUrl: null, settings, brand }, frame: rest }
+}
+
+let baseline: Record<string, Uint8ClampedArray> = {}
+async function pixels(blob: Blob): Promise<{ w: number; h: number; data: Uint8ClampedArray; canvas: HTMLCanvasElement }> {
+  const bmp = await createImageBitmap(blob)
+  const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height
+  const cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0)
+  return { w: bmp.width, h: bmp.height, data: cx.getImageData(0, 0, bmp.width, bmp.height).data, canvas: cv }
+}
+async function emptyBaseline(aspect: string): Promise<Uint8ClampedArray> {
+  if (baseline[aspect]) return baseline[aspect]
+  const s = createDefaultPreviewSettings({ aspectRatio: aspect as never, showEndCard: false })
+  const props: PreviewInputProps = { videoUrl: null, posterUrl: POSTER, isImageSource: true, audioUrl: null, settings: { ...s, layers: [] }, brand: { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '' } as never }
+  const r = await captureCompositionFrame({ inputProps: props, frame: 30 })
+  if (!r.ok) throw new Error('baseline capture failed: ' + r.error)
+  baseline[aspect] = (await pixels(r.blob)).data
+  return baseline[aspect]
+}
+
+const TOKEN_RE = /\{\{|\}\}|\[\[|\]\]|\{[A-Za-z_][A-Za-z0-9_.]*\}|%[a-z_]+%|\bundefined\b|\bnull\b|\bNaN\b|\[object /
+
+w.__auditDesign = async (c: { id: string; aspect: string; data: string; wantPng?: boolean }) => {
+  const built = buildDesign(c.id, c.aspect, c.data)
+  if (!built) return { status: 'blocked', failures: ['unknown design'] }
+  const { props } = built
+  const frame = typeof (c as { frame?: number }).frame === 'number' ? (c as { frame: number }).frame : built.frame
+  const s = props.settings
+  const failures: string[] = []
+  const warnings: string[] = []
+  // 1. Preview DOM measurement (first at the rest frame; text that is outside is re-measured at two neighbouring frames).
+  const root = document.getElementById('root')!
+  root.innerHTML = ''
+  const host = document.createElement('div'); root.appendChild(host)
+  const reactRoot = createRoot(host)
+  const pageErrors: string[] = []
+  const onErr = (e: ErrorEvent) => pageErrors.push(e.message)
+  window.addEventListener('error', onErr)
+  const playerRef = React.createRef<PlayerRef>()
+  reactRoot.render(
+    <Player ref={playerRef} component={PersonalizationComposition as never} inputProps={props as never} compositionWidth={s.width} compositionHeight={s.height} fps={s.fps} durationInFrames={totalDurationInFrames(s)} initialFrame={frame} style={{ width: 960, aspectRatio: `${s.width}/${s.height}` }} controls={false} acknowledgeRemotionLicense />,
+  )
+  try { await (document as unknown as { fonts: { ready: Promise<unknown> } }).fonts.ready } catch { /* ignore */ }
+  await new Promise((r) => setTimeout(r, 450))
+  const W = s.width, H = s.height, tol = 2
+  type TB = { clippedPct: number; src: string; text: string; left: number; right: number; top: number; bottom: number }
+  const measure = (): TB[] | null => {
+    const player = [...root.querySelectorAll('div')].find((d) => d.getBoundingClientRect().width >= 900 && (d as HTMLElement).style.aspectRatio) as HTMLElement | undefined
+    if (!player) return null
+    const out: TB[] = []
+    const fr = player.getBoundingClientRect()
+    const k = s.width / fr.width
+    const walker = document.createTreeWalker(player, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const t = (n.textContent ?? '').trim(); if (!t) continue
+      const el = n.parentElement!
+      let hidden = false
+      for (let e: HTMLElement | null = el; e && e !== player; e = e.parentElement) {
+        const cs = getComputedStyle(e)
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) { hidden = true; break }
+      }
+      if (hidden) continue
+      if (/^Select a video or image to preview/.test(t)) continue
+      if (el.tagName === 'STYLE' || el.tagName === 'SCRIPT' || el.tagName === 'TITLE') continue
+      const range = document.createRange(); range.selectNodeContents(n)
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0)
+      if (!rects.length) continue
+      // Clip the line by every overflow-clipping ancestor: text shown only through a clipped window (blinds, wipes, marquees) is judged by what is visible.
+      let cl = Math.min(...rects.map((r) => r.left)), cr = Math.max(...rects.map((r) => r.right)), ct = Math.min(...rects.map((r) => r.top)), cb = Math.max(...rects.map((r) => r.bottom))
+      const fullArea = Math.max(1, (cr - cl) * (cb - ct))
+      for (let e: HTMLElement | null = el; e; e = e.parentElement) {
+        const cs = getComputedStyle(e)
+        if (cs.overflow !== 'visible' || cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.clipPath !== 'none') {
+          const b = e.getBoundingClientRect()
+          cl = Math.max(cl, b.left); cr = Math.min(cr, b.right); ct = Math.max(ct, b.top); cb = Math.min(cb, b.bottom)
+        }
+        if (e === player) break
+      }
+      if (cr <= cl || cb <= ct) continue // clipped away completely: not visible
+      const visArea = (cr - cl) * (cb - ct)
+      out.push({ clippedPct: Math.round(100 * (1 - visArea / fullArea)), src: el.tagName.toLowerCase() + (el.getAttribute('data-testid') ? '[' + el.getAttribute('data-testid') + ']' : ''), text: t, left: (cl - fr.left) * k, right: (cr - fr.left) * k, top: (ct - fr.top) * k, bottom: (cb - fr.top) * k })
+    }
+    return out
+  }
+  const isOut = (t: TB) => t.left < -tol || t.right > W + tol || t.top < -tol || t.bottom > H + tol
+  const m0 = measure()
+  if (!m0) failures.push('player did not mount')
+  let texts: TB[] = m0 ?? []
+  // Identical text drawn at the identical rectangle is a glow / shadow stack (e.g. neon signs), one visible line.
+  const seenRect = new Set<string>()
+  texts = texts.filter((t) => { const key = `${t.text}|${Math.round(t.left)}|${Math.round(t.top)}`; if (seenRect.has(key)) return false; seenRect.add(key); return true })
+  const outside = texts.filter(isOut)
+  if (outside.length) {
+    // Persistent = still outside at neighbouring frames. Text that only passes through the edge while it animates is reported as a warning.
+    const dur = totalDurationInFrames(s)
+    const others: Set<string>[] = []
+    for (const df of [-10, 10]) {
+      try { playerRef.current?.seekTo(Math.max(0, Math.min(dur - 1, frame + df))) } catch { /* ignore */ }
+      await new Promise((r) => setTimeout(r, 250))
+      others.push(new Set((measure() ?? []).filter(isOut).map((t) => t.text)))
+    }
+    for (const t of outside) {
+      const msg = `"${t.text.slice(0, 40)}" box [${Math.round(t.left)},${Math.round(t.top)},${Math.round(t.right)},${Math.round(t.bottom)}] frame ${W}x${H}`
+      if (others.every((o) => o.has(t.text))) failures.push('text outside frame: ' + msg)
+      else warnings.push('text crosses the frame edge only while animating (not at neighbouring frames): ' + msg)
+    }
+  }
+  window.removeEventListener('error', onErr)
+  const all = texts.map((t) => t.text).join(' ')
+  const tok = all.match(TOKEN_RE)
+  if (tok) failures.push(`unresolved token/placeholder text: "${tok[0]}"`)
+  const norm = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').trim()
+  const bn = norm(AUDIT_DATA[c.data].businessName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // Whole-name matches only: not inside a handle (@acme), a domain (acme.com) or a longer word.
+  const dupRe = new RegExp(`(?<![\\p{L}\\p{N}@./])${bn}(?![\\p{L}\\p{N}]|\\.[\\p{L}])`, 'gu')
+  const dup = (norm(all).match(dupRe) ?? []).length
+  if (dup > 1) failures.push(`business name appears ${dup} times in the drawn text`)
+  const clipped = texts.filter((x) => x.clippedPct >= 35)
+  if (clipped.length) {
+    // Text that is cut off by its own container at the rest frame AND the neighbouring frames is a layout defect; clipping that changes frame to frame is the animation (wipes, blinds).
+    const dur = totalDurationInFrames(s)
+    const stillClipped = clipped.map((t) => ({ t, n: 0 }))
+    for (const df of [-10, 10]) {
+      try { playerRef.current?.seekTo(Math.max(0, Math.min(dur - 1, frame + df))) } catch { /* ignore */ }
+      await new Promise((r) => setTimeout(r, 250))
+      const m = measure() ?? []
+      for (const e of stillClipped) if (m.some((x) => x.text === e.t.text && x.clippedPct >= 35 && Math.abs(x.clippedPct - e.t.clippedPct) <= 10)) e.n++
+    }
+    for (const e of stillClipped.slice(0, 6)) {
+      const msg = `text clipped ${e.t.clippedPct}% by a container: "${e.t.text.slice(0, 40)}"`
+      if (e.n === 2) failures.push(msg + ' (same at neighbouring frames)')
+      else warnings.push(msg + ' (changes with the animation)')
+    }
+  }
+  if (texts.length === 0) warnings.push('no text drawn at the measured frame (graphic-only design or hidden)')
+  if (pageErrors.length) failures.push('page error: ' + pageErrors[0])
+  if (!(c as { keep?: boolean }).keep) reactRoot.unmount()
+  // 2. Real export still.
+  let nonEmpty = -1, inkBox: number[] | null = null, png: string | undefined, exportMs = 0
+  const t0 = performance.now()
+  const cap = await captureCompositionFrame({ inputProps: props, frame })
+  exportMs = Math.round(performance.now() - t0)
+  if (!cap.ok) failures.push('export still failed: ' + cap.error)
+  else {
+    const px = await pixels(cap.blob)
+    const base = await emptyBaseline(c.aspect)
+    let diff = 0, x0 = px.w, y0 = px.h, x1 = -1, y1 = -1
+    for (let i = 0; i < px.data.length; i += 4) {
+      if (Math.abs(px.data[i] - base[i]) + Math.abs(px.data[i + 1] - base[i + 1]) + Math.abs(px.data[i + 2] - base[i + 2]) > 24) {
+        diff++
+        const p = i / 4, x = p % px.w, y = (p / px.w) | 0
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
+      }
+    }
+    nonEmpty = diff / (px.w * px.h)
+    if (diff > 0) inkBox = [x0, y0, x1, y1]
+    if (nonEmpty < 0.0005) failures.push(`export still is empty (${(nonEmpty * 100).toFixed(3)}% of pixels differ from the empty frame)`)
+    if (px.w !== W || px.h !== H) failures.push(`export size ${px.w}x${px.h} != ${W}x${H}`)
+    if (c.wantPng || failures.length) {
+      const blob: Blob = await new Promise((res) => px.canvas.toBlob((b) => res(b!), 'image/png'))
+      const buf = new Uint8Array(await blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); png = btoa(bin)
+    }
+  }
+  return { status: failures.length ? 'fail' : 'pass', failures, warnings, frame, texts: texts.length, textDump: failures.length ? texts.map((t) => t.src + ': ' + t.text.slice(0, 50)) : undefined, nonEmptyFraction: +nonEmpty.toFixed(4), inkBox, exportMs, png }
+}
+w.__auditSupported = (id: string, aspect: string) => isRemotionDesignTemplateSupported(id, aspect as never)

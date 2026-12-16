@@ -77,6 +77,25 @@ export interface WebExportOptions {
    * and cover changes in the file. Default false: the file is exactly the project's design.
    */
   applyViewerAdjustments?: boolean
+  /**
+   * OPTIONAL output size factor, 0.25..1 (default 1 = the project's own size). A 720p file from a 1080p project is
+   * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
+   */
+  scale?: number
+}
+
+/** Output resolutions by SHORT side (a 9:16 project at 720p is 720x1280). */
+export type WebExportResolution = '720p' | '1080p'
+export const WEB_EXPORT_RESOLUTION_SHORT_SIDE: Record<WebExportResolution, number> = { '720p': 720, '1080p': 1080 }
+
+/** The `scale` that makes the shorter side of the project `resolution` pixels; never enlarges (max 1). */
+export function exportScaleForResolution(settings: { width: number, height: number }, resolution: WebExportResolution): number {
+  const short = Math.max(1, Math.min(settings.width, settings.height))
+  return Math.max(0.25, Math.min(1, WEB_EXPORT_RESOLUTION_SHORT_SIDE[resolution] / short))
+}
+
+function clampExportScale(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.max(0.25, Math.min(1, value)) : 1
 }
 
 export interface WebExportSuccess {
@@ -137,6 +156,7 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    scale?: number
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
@@ -213,7 +233,20 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     }),
   )
   if (converted.size === 0) return inputProps
+  return applyConvertedImages(inputProps, converted)
+}
+
+/**
+ * Swaps converted image URLs into the input props. What is KNOWN about an image (its measured aspect, transparent corners, light logo...) is
+ * keyed by URL in `settings.imageHints`, so the hint is carried over to the converted URL: without that the export would style the PNG copy
+ * of a logo differently from the preview (an end-card logo box that ignored a wide or tall logo, a transparent logo put on a tile).
+ */
+export function applyConvertedImages(inputProps: PreviewInputProps, converted: ReadonlyMap<string, string>): PreviewInputProps {
   const swap = (url: string | null | undefined) => (url && converted.get(url)) || url
+  const hints = inputProps.settings.imageHints
+  const swappedHints = hints
+    ? { ...hints, ...Object.fromEntries(Object.entries(hints).filter(([k]) => converted.has(k)).map(([k, v]) => [converted.get(k) as string, v])) }
+    : hints
   return {
     ...inputProps,
     brand: {
@@ -224,6 +257,7 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     },
     settings: {
       ...inputProps.settings,
+      ...(swappedHints ? { imageHints: swappedHints } : {}),
       layers: inputProps.settings.layers.map((layer) =>
         layer.imageUrl && converted.has(layer.imageUrl) ? { ...layer, imageUrl: converted.get(layer.imageUrl) } : layer,
       ),
@@ -364,6 +398,8 @@ export async function exportPersonalizedVideo(
   // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
   const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
   const settings = inputProps.settings
+  // Library animations are drawn by a second pass at full size, so a smaller output size is not applied to a project that uses them.
+  const scale = settings && hasLibraryAnimations(settings) ? 1 : clampExportScale(options.scale)
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
@@ -429,8 +465,9 @@ export async function exportPersonalizedVideo(
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
-      width,
-      height,
+      width: evenDimension(settings?.width ?? 0),
+      height: evenDimension(settings?.height ?? 0),
+      ...(scale < 1 ? { scale } : {}),
       muted: plan.muted,
     })
   } catch (error) {
@@ -485,12 +522,14 @@ export async function exportPersonalizedVideo(
       composition: {
         id: PERSONALIZATION_COMPOSITION_ID,
         component: PersonalizationComposition,
-        width,
-        height,
+        // The composition keeps its own size; `scale` makes the file smaller (720p) without re-laying the text out.
+        width: evenDimension(settings?.width ?? 0),
+        height: evenDimension(settings?.height ?? 0),
         fps,
         durationInFrames,
         defaultProps: inputProps,
       },
+      ...(scale < 1 ? { scale } : {}),
       inputProps,
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,
