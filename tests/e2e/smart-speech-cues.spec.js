@@ -37,8 +37,10 @@ async function openModalToStep3(page, root, btn, note = () => {}) {
   await btn(/^continue/i).waitFor({ timeout: 30000 });
   // the headline layer shows this text; the window times it to the moment the words are spoken
   note('step 2');
-  await root.locator('#guided-headline').fill('Schedule your appointment today', { timeout: 60000 });
   await btn(/^continue/i).click();
+  // step 3 (StepPersonalize) holds the headline field
+  note('step 3');
+  await root.locator('#guided-headline').fill('Schedule your appointment today', { timeout: 60000 });
   await root.locator('[data-testid="free-content-toggle"]').waitFor({ timeout: 60000 });
 }
 
