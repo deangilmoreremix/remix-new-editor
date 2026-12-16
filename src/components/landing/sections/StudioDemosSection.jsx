@@ -6,7 +6,7 @@ import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
 import { createDemoPlayer, tourFor, reelFor, promoFor, formatDuration } from '../common/demoPlayer.js';
 import { attachClipPreviews, startClip, stopClip } from '../common/clipPreview.js';
 import { onAnchorClick } from '../common/scrollToSection.js';
-import { upgradeProductFor, openUpgradePricing } from '../common/upgradePricing.js';
+import { upgradeProductFor, openUpgradePricing, upgradePriceSummary, watchUpgradeExit } from '../common/upgradePricing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -71,6 +71,14 @@ export function StudioDemosSection() {
           <button type="button" data-demo-mode-btn="tour" aria-pressed="false" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Narrated tour</button>
           <button type="button" data-demo-mode-btn="promo" aria-pressed="false" hidden class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Promo video</button>
         </div>
+        <div data-demo-upgrade-card hidden class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-400/10 to-purple-500/10 p-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-300">Upgrade</p>
+            <p data-demo-upgrade-name class="text-lg font-black text-white"></p>
+            <p data-demo-upgrade-price class="text-sm text-white/70"></p>
+          </div>
+          <button type="button" data-demo-upgrade-cta class="rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 px-5 py-2 text-sm font-bold text-black hover:opacity-90">See every feature and buy</button>
+        </div>
         <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2" aria-live="polite">
           <div>
             <h3 data-demo-name class="text-xl font-bold text-white"></h3>
@@ -105,6 +113,8 @@ export function StudioDemosSection() {
   featuresEl.addEventListener('click', onAnchorClick('timeline-editor-demos'));
   const upgradeEl = section.querySelector('[data-demo-upgrade]');
   upgradeEl.addEventListener('click', () => openUpgradePricing(currentSlug));
+  const upgradeCard = section.querySelector('[data-demo-upgrade-card]');
+  section.querySelector('[data-demo-upgrade-cta]').addEventListener('click', () => openUpgradePricing(currentSlug));
   const picker = section.querySelector('[data-demo-picker]');
   const tabButtons = Array.from(section.querySelectorAll('[data-demo-tab]'));
   const modeBox = section.querySelector('[data-demo-mode]');
@@ -156,7 +166,13 @@ export function StudioDemosSection() {
     descEl.textContent = guide.shortDescription || '';
     guideEl.href = `/studios/${guide.slug}/`;
     featuresEl.hidden = guide.slug !== 'timeline-editor';
-    upgradeEl.hidden = !upgradeProductFor(guide.slug);
+    const up = upgradeProductFor(guide.slug);
+    upgradeEl.hidden = !up;
+    upgradeCard.hidden = !up;
+    if (up) {
+      section.querySelector('[data-demo-upgrade-name]').textContent = up.name;
+      section.querySelector('[data-demo-upgrade-price]').textContent = upgradePriceSummary(up);
+    }
     markSelected();
   };
 
@@ -213,7 +229,10 @@ export function StudioDemosSection() {
   window.addEventListener('hashchange', onHash);
   window.addEventListener('studio-demos:select', onSelect);
 
+  const stopExitWatch = watchUpgradeExit(() => currentSlug);
+
   section.cleanup = () => {
+    stopExitWatch();
     window.removeEventListener('hashchange', onHash);
     window.removeEventListener('studio-demos:select', onSelect);
     if (current) current.stop();

@@ -1,6 +1,14 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { UPGRADE_PRODUCTS, upgradeProductFor, openUpgradePricing } from '../common/upgradePricing.js';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { UPGRADE_PRODUCTS, upgradeProductFor, openUpgradePricing, openUpgradeExitOffer, watchUpgradeExit, upgradePriceSummary } from '../common/upgradePricing.js';
 
+// The shared test setup stubs sessionStorage with no-ops; the once-per-session rule needs a real store.
+beforeEach(() => {
+  const m = new Map();
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), clear: () => m.clear() },
+  });
+});
 afterEach(() => { document.body.innerHTML = ''; });
 const price = (id, opt) => upgradeProductFor(id).options.find((o) => o.id === opt).price;
 
@@ -35,5 +43,38 @@ describe('upgrade pricing', () => {
     }
     const urls = UPGRADE_PRODUCTS.flatMap((p) => p.options.map((o) => o.checkoutUrl));
     expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it('summarises prices for the CTA card', () => {
+    expect(upgradePriceSummary(upgradeProductFor('smart-agent-sdr'))).toBe('$499/year or $199/month');
+    expect(upgradePriceSummary(upgradeProductFor('go-viral'))).toBe('$99 one time');
+  });
+  it('exit offer lists every feature and the price, and "No thanks" closes it', () => {
+    const el = openUpgradeExitOffer('video-outreach');
+    const p = upgradeProductFor('video-outreach');
+    for (const f of p.features.flatMap((g) => g.items)) expect(el.textContent).toContain(f);
+    expect(el.textContent).toContain('$399');
+    expect(el.textContent).toContain('$99/month');
+    el.querySelector('button[data-close].text-center').click();
+    expect(document.body.contains(el)).toBe(false);
+  });
+  it('exit intent opens the offer once per session, not for non-upgrade studios, and not over the pricing pop-up', () => {
+    let key = 'video-studio';
+    const stop = watchUpgradeExit(() => key, { minMs: 0 });
+    const leave = () => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -5, relatedTarget: null, bubbles: true }));
+    leave();
+    expect(document.querySelector('[data-testid="upgrade-exit-popup"]')).toBeNull();
+    key = 'smartagentsdr';
+    const pricing = openUpgradePricing(key);
+    leave();
+    expect(document.querySelector('[data-testid="upgrade-exit-popup"]')).toBeNull();
+    pricing.remove();
+    leave();
+    const popup = document.querySelector('[data-testid="upgrade-exit-popup"]');
+    expect(popup).not.toBeNull();
+    popup.remove();
+    leave();
+    expect(document.querySelector('[data-testid="upgrade-exit-popup"]')).toBeNull();
+    stop();
   });
 });

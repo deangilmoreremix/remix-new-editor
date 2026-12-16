@@ -138,3 +138,78 @@ export function openUpgradePricing(key) {
   overlay.querySelector('[data-close]').focus();
   return overlay;
 }
+
+
+const priceLine = (o) => `${formatUpgradePrice(o.price)}${o.billing === 'once' ? ' one time' : o.period}`;
+
+/** Short "from $X" text for a product's CTA card, e.g. "$499/year or $129/month". */
+export const upgradePriceSummary = (p) => p.options.map(priceLine).join(' or ');
+
+const seenKey = (id) => `offer-exit-seen:${id}`;
+const seen = (id) => { try { return sessionStorage.getItem(seenKey(id)) === '1'; } catch { return false; } };
+const markSeen = (id) => { try { sessionStorage.setItem(seenKey(id), '1'); } catch { /* private mode: show again is fine */ } };
+
+/** Exit-intent offer for a product, in the Cyber Week layout: every feature on the left, price and buy buttons on the right. */
+export function openUpgradeExitOffer(key) {
+  const p = upgradeProductFor(key);
+  if (!p) return null;
+  markSeen(p.id);
+  const prev = document.activeElement;
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 z-[310] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm';
+  overlay.setAttribute('data-testid', 'upgrade-exit-popup');
+  overlay.innerHTML = `
+    <div role="dialog" aria-modal="true" aria-label="Before you go: ${esc(p.name)}" class="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-cyan-400/30 bg-[#0a0a0a] shadow-2xl md:grid-cols-[1.1fr_1fr]">
+      <button type="button" data-close aria-label="Close" class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-lg text-xl leading-none text-white/40 hover:bg-white/10 hover:text-white">&times;</button>
+      <div class="bg-gradient-to-br from-cyan-400/10 to-purple-500/10 p-6">
+        <p class="text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">Before you go</p>
+        <h2 class="mt-1 text-2xl font-black text-white">${esc(p.name)}</h2>
+        <p class="mt-1 text-sm text-white/70">${esc(p.tagline)}</p>
+        <div class="mt-4 space-y-3">${p.features.map((g) => `<section aria-label="${esc(g.group)}"><h3 class="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">${esc(g.group)}</h3><ul class="mt-1.5 space-y-1">${g.items.map((f) => `<li class="flex items-start gap-2 text-sm text-white/80"><span class="text-cyan-300" aria-hidden="true">✓</span>${esc(f)}</li>`).join('')}</ul></section>`).join('')}</div>
+      </div>
+      <div class="flex flex-col justify-center gap-3 p-6">
+        <p class="text-xs font-bold uppercase tracking-[0.25em] text-white/50">Your price</p>
+        ${p.options.map(optionHtml).join('')}
+        <p class="text-center text-xs text-white/40">Secure checkout by Stripe.</p>
+        <button type="button" data-close class="text-center text-sm text-white/50 underline hover:text-white">No thanks, maybe later</button>
+      </div>
+    </div>`;
+  const prevOverflow = document.body.style.overflow;
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    document.body.style.overflow = prevOverflow;
+    overlay.remove();
+    if (prev && prev.focus) prev.focus();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.body.style.overflow = 'hidden';
+  overlay.addEventListener('click', (e) => { if (e.target === overlay || e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(overlay);
+  overlay.querySelector('[data-close]').focus();
+  return overlay;
+}
+
+/**
+ * Opens the exit offer once per session per product when the mouse leaves through the top of the window
+ * (after `minMs` on the page), or when a touch device's tab has been hidden for `hiddenMs`.
+ * `getKey()` returns the product the visitor is looking at now, or a falsy value. Returns a stop function.
+ */
+export function watchUpgradeExit(getKey, { minMs = 4000, hiddenMs = 60000 } = {}) {
+  const t0 = Date.now();
+  let hiddenAt = 0;
+  const fire = () => {
+    const p = upgradeProductFor(getKey());
+    if (!p || seen(p.id) || document.querySelector('[data-testid="upgrade-pricing-modal"], [data-testid="upgrade-exit-popup"]')) return;
+    openUpgradeExitOffer(p.id);
+  };
+  const onOut = (e) => { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - t0 >= minMs) fire(); };
+  const onVis = () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt >= hiddenMs && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) fire();
+    hiddenAt = 0;
+  };
+  document.addEventListener('mouseout', onOut);
+  document.addEventListener('visibilitychange', onVis);
+  return () => { document.removeEventListener('mouseout', onOut); document.removeEventListener('visibilitychange', onVis); };
+}
