@@ -1,9 +1,9 @@
 /**
- * Thin, typed adapter over the Timeline Editor's free in-browser AI (`src/lib/editor/ml`, `src/lib/editor/remotion`).
+ * Thin, typed adapter over the free in-browser AI (the app's on-device ML modules, located by `./mlModules`).
  * Everything runs on the viewer's own device through Transformers.js: no paid API, no server. Model weights download
  * once from the Hugging Face hub and are then cached by the browser.
  *
- * The editor modules are plain JS and heavy, so they are imported lazily here: nothing in this file lands in the main
+ * The ML modules are plain JS and heavy, so they are imported lazily here: nothing in this file lands in the main
  * bundle until a tool is actually used. Tests mock this whole module.
  */
 
@@ -40,19 +40,7 @@ export interface FrameImage { width: number; height: number; data: Uint8ClampedA
 export interface CaptionLine { text: string; startMs: number; endMs: number }
 export interface Progress { stage?: string; progress?: number; message?: string }
 
-type AnyModule = Record<string, any>
-
-// The editor modules are untyped JS; the loaders keep that in one place.
-// @ts-ignore -- untyped JS module
-const loadClient = (): Promise<AnyModule> => import('../../../../../lib/editor/ml/mlClient.js')
-// @ts-ignore -- untyped JS module
-const loadRegistry = (): Promise<AnyModule> => import('../../../../../lib/editor/ml/modelRegistry.js')
-// @ts-ignore -- untyped JS module
-const loadFrames = (): Promise<AnyModule> => import('../../../../../lib/editor/ml/frameGrab.js')
-// @ts-ignore -- untyped JS module
-const loadLocalAI = (): Promise<AnyModule> => import('../../../../../lib/editor/ml/localAI.js')
-// @ts-ignore -- untyped JS module
-const loadTranscribe = (): Promise<AnyModule> => import('../../../../../lib/editor/remotion/transcribe.js')
+import { loadClient, loadRegistry, loadFrames, loadUpscale, loadTranscribe } from './mlModules'
 
 export async function modelInfo(key: ModelKey): Promise<ModelInfo> {
   if (key === 'whisper') return WHISPER_INFO
@@ -105,7 +93,7 @@ export async function detectObjects(frame: FrameImage, opts: { threshold?: numbe
 
 /** 2x sharper copy of an image (tiled, so it works on larger pictures). */
 export async function upscaleImage(src: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<Blob> {
-  const { upscaleImage: up } = await loadLocalAI()
+  const { upscaleImage: up } = await loadUpscale()
   return up(src, { maxInput: 1024, tile: 256, ...opts })
 }
 

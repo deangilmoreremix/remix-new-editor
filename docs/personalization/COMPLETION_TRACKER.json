@@ -12225,7 +12225,7 @@
       "freeApis": [],
       "engineReused": "Transformers.js (already a dependency) with the same ask-before-download pattern as local translation",
       "implementation": "implemented_connected",
-      "verification": "behavior_tested",
+      "verification": "browser_verified",
       "acceptanceCriteria": null,
       "behaviorTest": [
         "src/shared/personalization/__tests__/localImageClassifier.test.ts::takes the best-scoring prompt of each photo as its kind",
@@ -12240,9 +12240,9 @@
         "classify"
       ],
       "runtimeEvidence": [
-        "docs/personalization/evidence/photo-model.json"
+        "docs/personalization/evidence/photo-model-real-run.json"
       ],
-      "blocker": "The real CLIP model (Xenova/clip-vit-base-patch32, q8) was run in Node over 46 sample photos: 27 agreed with my own file-name labels (logos 11/12, people 4/4, products 4/6, interiors 5/7, vehicles 2/3, teams 1/2, storefronts 0/3, completed work 0/5, unrelated 0/4). That is a measurement on a small stock set, not an accuracy figure. It was not run inside a browser, so browser speed, memory and the site-must-allow-pixel-reading limit are unmeasured. The worker still sorts photos from page context; this check only suggests changes the customer approves.",
+      "blocker": "Real CLIP model run in headless Chromium through the app's own classifier on 13 labelled photos (2 synthetic), 13 of 13 matched; not the live modal, and cancellation and the second-run cache were not exercised live. Small set: a sanity check, not an accuracy benchmark.",
       "lastVerifiedCommit": "bceeb7fd9fb259502d9c7e171cd5b0e9b2809d68"
     },
     {

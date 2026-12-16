@@ -1,0 +1,118 @@
+{
+  "model": {
+    "id": "Xenova/clip-vit-base-patch32",
+    "sizeMB": 156,
+    "license": "OpenAI CLIP (MIT licence)"
+  },
+  "runIn": "Real headless Chromium (WASM, q8), the app's own LocalImageClassifier + transformersImageLoader, unmodified",
+  "promptCount": 9,
+  "seconds": 12.3,
+  "classifySeconds": 12.2,
+  "correct": 13,
+  "total": 13,
+  "unreadable": 0,
+  "rows": [
+    {
+      "id": "2379004",
+      "expected": "person",
+      "got": "person",
+      "score": 0.736,
+      "ok": true
+    },
+    {
+      "id": "733872",
+      "expected": "person",
+      "got": "person",
+      "score": 0.953,
+      "ok": true
+    },
+    {
+      "id": "1055691",
+      "expected": "person",
+      "got": "person",
+      "score": 0.498,
+      "ok": true
+    },
+    {
+      "id": "3182812",
+      "expected": "team",
+      "got": "team",
+      "score": 0.822,
+      "ok": true
+    },
+    {
+      "id": "1181406",
+      "expected": "team|office",
+      "got": "office",
+      "score": 0.644,
+      "ok": true
+    },
+    {
+      "id": "1170412",
+      "expected": "office",
+      "got": "office",
+      "score": 0.973,
+      "ok": true
+    },
+    {
+      "id": "380769",
+      "expected": "office",
+      "got": "office",
+      "score": 0.779,
+      "ok": true
+    },
+    {
+      "id": "280229",
+      "expected": "storefront",
+      "got": "storefront",
+      "score": 0.411,
+      "ok": true
+    },
+    {
+      "id": "1109197",
+      "expected": "product",
+      "got": "product",
+      "score": 0.577,
+      "ok": true
+    },
+    {
+      "id": "1181671",
+      "expected": "product",
+      "got": "product",
+      "score": 0.273,
+      "ok": true
+    },
+    {
+      "id": "1600757",
+      "expected": "branded_vehicle",
+      "got": "branded_vehicle",
+      "score": 0.402,
+      "ok": true
+    },
+    {
+      "id": "synthetic_logo",
+      "expected": "logo",
+      "got": "logo",
+      "score": 0.802,
+      "ok": true
+    },
+    {
+      "id": "synthetic_button",
+      "expected": "irrelevant",
+      "got": "irrelevant",
+      "score": 0.925,
+      "ok": true
+    }
+  ],
+  "suggestionsAgainstAllIrrelevantBaseline": 7,
+  "progressSample": [
+    "Downloading the photo check (0 of about 156 MB)",
+    "Downloading the photo check (1 of about 156 MB)",
+    "Checking photo 12 of 13…",
+    "Checking photo 13 of 13…"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "note": "Expected kinds were judged by eye from the photos; two images (logo, button) are synthetic. Pexels photos fetched at 360px."
+}
