@@ -61,7 +61,11 @@ describe('fact-grounding post-check', () => {
     const r = checkGeneratedLine('Dr. Smith greets every patient in Dallas.', ctx())
     expect(r.ok).toBe(false)
     expect(r.reasons.join(' ')).toMatch(/Smith|Dallas/)
-    expect(checkGeneratedLine('Meet our friendly team at Acme Dental.', ctx()).ok).toBe(true) // Acme Dental is a supplied name
+    expect(checkGeneratedLine('Acme Dental in Austin.', ctx()).ok).toBe(true) // both are supplied names
+    const flattering = checkGeneratedLine('Meet our friendly team at Acme Dental.', ctx())
+    expect(flattering.ok).toBe(false) // "friendly" and "team" are words nobody supplied
+    expect(flattering.reasons.join(' ')).toMatch(/"friendly" is not in the facts/)
+    expect(checkGeneratedLine('Family dental cares.', ctx()).ok).toBe(true) // same word stem as a supplied word
   })
   it('rejects an invented web address, and accepts a supplied one', () => {
     expect(checkGeneratedLine('Learn more at example-dental.com.', ctx()).ok).toBe(false)
@@ -107,13 +111,13 @@ describe('writing every scene, with the template as the fallback', () => {
     expect(r.every((x) => x.writtenBy === 'template')).toBe(true)
   })
   it('uses a checked model line, and the template for a rejected one', async () => {
-    const answers = ['Family dental care for your whole family.', 'Cleanings from only $29, free today!', 'Smiling dentist.']
+    const answers = ['Family Dental Care in Austin.', 'Cleanings from only $29, free today!', 'Smiling dentist.']
     let i = 0
     const gen: GenerateFn = async () => answers[i++]
     const r = await llmNarrationForScenes(index, facts, gen)
     const by = (n: number) => r.find((x) => x.sceneIndex === n)!
     expect(by(0).writtenBy).toBe('model')
-    expect(by(0).text).toBe('Family dental care for your whole family.')
+    expect(by(0).text).toBe('Family Dental Care in Austin.')
     expect(by(1).writtenBy).toBe('template')
     expect(by(1).text).toBe(template[1].text)
     expect(by(1).rejected?.join(' ')).toMatch(/number|money|claim/)

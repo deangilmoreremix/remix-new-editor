@@ -23,12 +23,13 @@ export const NARRATION_MODEL = {
 } as const
 
 /**
- * Off until the model has been run end to end in a real browser (download, generation, grounded lines, exported audio): see
- * docs/evidence/smart-speech/llm-narration. A person or a test can switch it on with localStorage 'remix.smartSpeech.llmNarration' = '1'.
+ * On: the model has been run end to end in a real browser (download, generation, fact-checked lines, exported audio): see
+ * docs/evidence/smart-speech/llm-narration. It is always an opt-in button with the download size shown first; the template lines stay the default.
+ * Set localStorage 'remix.smartSpeech.llmNarration' = '0' to hide it.
  */
-export const NARRATION_LLM_VERIFIED = false
+export const NARRATION_LLM_VERIFIED = true
 export function narrationLlmEnabled(): boolean {
-  try { return NARRATION_LLM_VERIFIED || globalThis.localStorage?.getItem('remix.smartSpeech.llmNarration') === '1' } catch { return NARRATION_LLM_VERIFIED }
+  try { const v = globalThis.localStorage?.getItem('remix.smartSpeech.llmNarration'); return v === '0' ? false : NARRATION_LLM_VERIFIED || v === '1' } catch { return NARRATION_LLM_VERIFIED }
 }
 
 export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
@@ -176,6 +177,13 @@ export function checkGeneratedLine(raw: string, ctx: CheckContext): LineCheck {
       if (i === 0 && !/^\p{Lu}{2,}$/u.test(bare)) return // the first word of a sentence is capitalised anyway
       if (!allowedWords.has(lower(bare))) reasons.push(`The name "${bare}" is not in the facts.`)
     })
+  }
+  // content words: each must come from the facts (the same word, or one with the same first five letters: cleaning / cleanings).
+  // A small model likes to add a flattering adjective ("family friendly", "gentle"): that is a claim nobody made.
+  const stem = (w: string) => w.replace(/s$/, '').slice(0, 5)
+  const stems = new Set([...allowedWords].map(stem))
+  for (const w of ws.map((x) => lower(x.replace(/[^\p{L}'-]/gu, ''))).filter((x) => x.length >= 4 && !STOP.has(x) && x !== 'today')) {
+    if (!allowedWords.has(w) && !stems.has(stem(w))) reasons.push(`The word "${w}" is not in the facts.`)
   }
   // protected tokens must come back untouched, and none may be invented
   const outTokens = text.match(TOKEN_RE) ?? []

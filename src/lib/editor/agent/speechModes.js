@@ -118,7 +118,7 @@ export function regenerateUnapproved(segments) {
  */
 export function scenesToSegments(scenes) {
   return scenes.map((s) => makeSegment({
-    sceneIndex: s.index, startSec: s.startSec, endSec: s.endSec, wordBudget: s.wordBudget,
+    sceneIndex: s.sceneIndex ?? s.index, startSec: s.startSec, endSec: s.endSec, wordBudget: s.wordBudget,
     text: s.text || '', origin: s.text ? 'generated' : 'typed', approved: false,
     basis: s.basis, source: s.source, recommendation: s.recommendation, needsConfirmation: s.needsConfirmation || [],
     gen: s.text ? { type: 'scene', variant: 0, args: { text: s.text, source: s.source } } : undefined,

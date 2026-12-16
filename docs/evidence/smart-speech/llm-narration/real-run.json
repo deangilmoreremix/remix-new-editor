@@ -1,0 +1,131 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "dtype": "q4",
+  "runtime": "onnxruntime-node (CPU) via Transformers.js",
+  "loadSeconds": 2.489,
+  "rssMB": 1021,
+  "lines": 9,
+  "writtenByModel": 1,
+  "rejected": 8,
+  "secondsPerLine": 1.0907777777777778,
+  "results": [
+    {
+      "case": "dental",
+      "scenes": [
+        {
+          "scene": 0,
+          "writtenBy": "template",
+          "text": "Family Dental Care.",
+          "template": "Family Dental Care.",
+          "rejected": [
+            "The word \"located\" is not in the facts."
+          ],
+          "modelSeconds": 1.031
+        },
+        {
+          "scene": 1,
+          "writtenBy": "template",
+          "text": "Gentle cleanings and whitening.",
+          "template": "Gentle cleanings and whitening.",
+          "rejected": [
+            "The word \"offer\" makes a claim the facts do not make.",
+            "The word \"offer\" is not in the facts.",
+            "The word \"services\" is not in the facts.",
+            "The word \"patients\" is not in the facts.",
+            "Too long: 13 words for room for 12."
+          ],
+          "modelSeconds": 1.14
+        },
+        {
+          "scene": 2,
+          "writtenBy": "template",
+          "text": "Book your visit today.",
+          "template": "Book your visit today.",
+          "rejected": [
+            "The word \"appointment\" is not in the facts."
+          ],
+          "modelSeconds": 1.006
+        }
+      ]
+    },
+    {
+      "case": "bakery",
+      "scenes": [
+        {
+          "scene": 0,
+          "writtenBy": "model",
+          "text": "Bread from Sunrise Bakery, fresh every morning.",
+          "template": "Fresh bread every morning.",
+          "rejected": null,
+          "modelSeconds": 1.006
+        },
+        {
+          "scene": 1,
+          "writtenBy": "template",
+          "text": "Custom wedding cakes.",
+          "template": "Custom wedding cakes.",
+          "rejected": [
+            "The name \"Portland's\" is not in the facts.",
+            "The word \"premier\" is not in the facts.",
+            "The word \"company\" is not in the facts."
+          ],
+          "modelSeconds": 1.062
+        },
+        {
+          "scene": 2,
+          "writtenBy": "template",
+          "text": "A baker placing loaves on a wooden rack.",
+          "template": "A baker placing loaves on a wooden rack.",
+          "rejected": [
+            "The name \"Portland's\" is not in the facts.",
+            "The word \"finest\" is not in the facts."
+          ],
+          "modelSeconds": 0.971
+        }
+      ]
+    },
+    {
+      "case": "plumber",
+      "scenes": [
+        {
+          "scene": 0,
+          "writtenBy": "template",
+          "text": "Emergency repairs, day or night.",
+          "template": "Emergency repairs, day or night.",
+          "rejected": [
+            "The number 24 is not in the facts.",
+            "The number 7 is not in the facts.",
+            "The word \"services\" is not in the facts.",
+            "The word \"available\" is not in the facts."
+          ],
+          "modelSeconds": 1.061
+        },
+        {
+          "scene": 1,
+          "writtenBy": "template",
+          "text": "Licensed and insured.",
+          "template": "Licensed and insured.",
+          "rejected": [
+            "The word \"location\" is not in the facts."
+          ],
+          "modelSeconds": 0.988
+        },
+        {
+          "scene": 2,
+          "writtenBy": "template",
+          "text": "Call us now.",
+          "template": "Call us now.",
+          "rejected": [
+            "The number 1 is not in the facts.",
+            "The number 800 is not in the facts.",
+            "The number 555 is not in the facts.",
+            "The number 777 is not in the facts.",
+            "The word \"were\" is not in the facts.",
+            "The word \"help\" is not in the facts."
+          ],
+          "modelSeconds": 1.552
+        }
+      ]
+    }
+  ]
+}

@@ -107,6 +107,13 @@ describe('modes', () => {
     expect(regenerateSegment(segs[0]).text).toBe('Take a look: Grand opening sale.');
     expect(needsApproval(segs)).toHaveLength(1);
   });
+  it('keeps the scene number whether the scene calls it sceneIndex (the analyzer) or index', () => {
+    const segs = scenesToSegments([
+      { sceneIndex: 2, startSec: 0, endSec: 4, text: 'A.', source: 'on-screen-text', basis: 'x' },
+      { index: 5, startSec: 4, endSec: 8, text: 'B.', source: 'on-screen-text', basis: 'y' },
+    ]);
+    expect(segs.map((s) => s.sceneIndex)).toEqual([2, 5]);
+  });
   it('speaker script', () => {
     expect(parseSpeakerScript('Anna: Hello there\nand welcome\nBen: Thanks, Anna.')).toEqual([
       { speaker: 'Anna', text: 'Hello there' }, { speaker: 'Anna', text: 'and welcome' }, { speaker: 'Ben', text: 'Thanks, Anna.' }]);
