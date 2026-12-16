@@ -72,9 +72,18 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 export const isHexColor = (v: string): boolean => HEX.test(v)
 
 /** Remote media must be plain https URLs (no data:, javascript:, file:, credentials, or private hosts). */
-export function isSafeMediaUrl(value: string): boolean {
+export interface MediaUrlOptions {
+  /**
+   * Exact origins (e.g. `http://localhost:5199`) that may be used even though they are not public https. For local QA and
+   * tests only: the production caller never passes it, and it never widens hosts, private ranges or schemes in general.
+   */
+  extraAllowedOrigins?: readonly string[]
+}
+
+export function isSafeMediaUrl(value: string, opts: MediaUrlOptions = {}): boolean {
   let u: URL
   try { u = new URL(value) } catch { return false }
+  if (opts.extraAllowedOrigins?.includes(u.origin) && !u.username && !u.password) return true
   if (u.protocol !== 'https:' || u.username || u.password) return false
   const host = u.hostname.toLowerCase()
   if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal') || host.endsWith('.local')) return false
@@ -91,7 +100,7 @@ export interface RowIssue { column: string; target: FieldTarget | null; message:
 export interface ResolvedRow { values: Partial<Record<FieldTarget, string>>; issues: RowIssue[] }
 
 /** Read one row through the mapping and validate it. Nothing is invented: a missing value stays missing. */
-export function resolveRow(row: Record<string, unknown>, map: FieldMap): ResolvedRow {
+export function resolveRow(row: Record<string, unknown>, map: FieldMap, opts: MediaUrlOptions = {}): ResolvedRow {
   const values: Partial<Record<FieldTarget, string>> = {}
   const issues: RowIssue[] = []
   for (const [column, target] of Object.entries(map)) {
@@ -100,7 +109,7 @@ export function resolveRow(row: Record<string, unknown>, map: FieldMap): Resolve
     if (!value) continue
     const kind = FIELD_KIND[target]
     if (kind === 'color' && !isHexColor(value)) { issues.push({ column, target, message: `“${value}” is not a hex color like #2B5CD3.` }); continue }
-    if ((kind === 'image' || kind === 'video' || kind === 'audio') && !isSafeMediaUrl(value)) { issues.push({ column, target, message: 'Media must be a public https URL.' }); continue }
+    if ((kind === 'image' || kind === 'video' || kind === 'audio') && !isSafeMediaUrl(value, opts)) { issues.push({ column, target, message: 'Media must be a public https URL.' }); continue }
     values[target] = kind === 'text' ? neutralizeFormula(value).replace(/^'/, '') : value
   }
   for (const target of REQUIRED) {
@@ -135,13 +144,30 @@ export function applyRowToMaster(master: PreviewInputProps, values: ResolvedRow[
   if (values.primaryColor) brandColors.primary = values.primaryColor
   if (values.accentColor) brandColors.accent = values.accentColor
   if (values.textColor) brandColors.text = values.textColor
+  // A real master usually has text already written onto its layers (the preview seeds them), and a layer's own text beats the
+  // brand fallback in the renderer: without this every row would still show the master's words. Only layers that carry text
+  // are changed, and only for fields the row supplies.
+  const LAYER_FIELD: Partial<Record<string, 'businessName' | 'headline' | 'offer' | 'cta'>> = { businessName: 'businessName', headline: 'headline', offer: 'offer', cta: 'cta' }
+  const layers = Array.isArray(master.settings.layers) ? master.settings.layers.map((layer) => {
+    const field = LAYER_FIELD[layer.kind]
+    const next = { ...layer }
+    if (field && layer.text !== undefined && layer.text !== '' && values[field] !== undefined) next.text = values[field]
+    // The tagline is the business-name line when it still holds the master's business name.
+    if (layer.kind === 'tagline' && values.businessName !== undefined && layer.text && layer.text === master.brand.businessName) next.text = values.businessName
+    if (layer.imageUrl) {
+      if (layer.kind === 'productImage' && values.productUrl) next.imageUrl = values.productUrl
+      if (layer.kind === 'serviceImage' && values.serviceUrl) next.imageUrl = values.serviceUrl
+      if (layer.kind === 'logo' && values.logoUrl) next.imageUrl = values.logoUrl
+    }
+    return next
+  }) : master.settings.layers
   return {
     ...master,
     videoUrl: values.backgroundUrl ?? master.videoUrl,
     isImageSource: values.backgroundUrl ? false : master.isImageSource,
     audioUrl: values.audioUrl ?? master.audioUrl,
     brand,
-    settings: { ...master.settings, brandColors },
+    settings: { ...master.settings, layers, brandColors },
   }
 }
 
@@ -162,10 +188,10 @@ export interface FactoryProject {
 export interface BuildResult { projects: FactoryProject[]; counts: { rows: number; ready: number; invalid: number; duplicates: number } }
 
 /** Rows → one editable project each. Reports invalid rows and exact duplicates instead of silently dropping or merging them. */
-export function buildFactoryProjects(masterId: string, master: PreviewInputProps, rows: Array<Record<string, unknown>>, map: FieldMap): BuildResult {
+export function buildFactoryProjects(masterId: string, master: PreviewInputProps, rows: Array<Record<string, unknown>>, map: FieldMap, opts: MediaUrlOptions = {}): BuildResult {
   const seen = new Map<string, string>()
   const projects = rows.map((row, rowIndex): FactoryProject => {
-    const { values, issues } = resolveRow(row, map)
+    const { values, issues } = resolveRow(row, map, opts)
     const key = fingerprint({ masterId, values })
     const id = `${masterId}:${key}`
     const duplicateOf = seen.get(key) ?? null

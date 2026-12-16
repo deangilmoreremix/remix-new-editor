@@ -4,6 +4,7 @@ import {
   inferFieldMap, readCell, neutralizeFormula, isSafeMediaUrl, resolveRow, buildFactoryProjects, applyRowToMaster, fingerprint,
   planGeneration, createGenerationLedger, type FieldMap,
 } from '../bulkVideoFactory'
+import { applyLayoutPreset, createDefaultPreviewSettings } from '../preview/presets'
 
 const master = {
   videoUrl: 'https://cdn.example.com/master.mp4', posterUrl: null, isImageSource: false,
@@ -112,5 +113,21 @@ describe('generation modes', () => {
     await expect(ledger.run(plan.requests[0])).rejects.toThrow('timeout')
     await expect(ledger.run(plan.requests[0])).rejects.toThrow('timeout')
     expect(provider).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('applyRowToMaster with a master whose layers already carry text', () => {
+  it("replaces the master's words on the layers, not only the brand fallback", () => {
+    const base = applyLayoutPreset(createDefaultPreviewSettings({ aspectRatio: '16:9' }), 'product-showcase', { productUrl: 'https://cdn.example.com/master.jpg', offer: 'Master offer' })
+    // as the preview does once a person has written their words on the layers
+    const settings = { ...base, layers: base.layers.map((l) => (l.kind === 'headline' ? { ...l, text: 'Master headline' } : l)) }
+    const master = { videoUrl: 'https://cdn.example.com/m.mp4', posterUrl: null, isImageSource: false, settings, brand: { businessName: 'Master Co', headline: 'Master headline', offer: 'Master offer', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null }, audioUrl: null } as Parameters<typeof applyRowToMaster>[0]
+    const out = applyRowToMaster(master, { headline: 'Row headline', offer: 'Row offer', productUrl: 'https://cdn.example.com/row.jpg' })
+    const text = (kind: string) => out.settings.layers.find((l) => l.kind === kind)?.text
+    expect(text('headline')).toBe('Row headline')
+    expect(text('offer')).toBe('Row offer')
+    expect(out.settings.layers.find((l) => l.kind === 'productImage')?.imageUrl).toBe('https://cdn.example.com/row.jpg')
+    // the master itself is untouched
+    expect(master.settings.layers.find((l) => l.kind === 'headline')?.text).toBe('Master headline')
   })
 })
