@@ -176,6 +176,20 @@ describe('ingest', () => {
     await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, {})).rejects.toMatchObject({ code: 'no_upload' });
   });
 
+  it('gives up on a download that stalls (headers sent, body never finishes), so the picker is never held shut', async () => {
+    const upload = vi.fn();
+    let signal;
+    const never = new Promise(() => {});
+    const stalledBody = vi.fn(async (_url, opts) => { signal = opts?.signal; return { ok: true, blob: () => never }; });
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: stalledBody, timeoutMs: 30 }))
+      .rejects.toMatchObject({ code: 'fetch_timeout' });
+    expect(signal?.aborted).toBe(true);                       // the request is cancelled too
+    expect(upload).not.toHaveBeenCalled();
+    const stalledHeaders = vi.fn(() => never);
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: stalledHeaders, timeoutMs: 30 }))
+      .rejects.toMatchObject({ code: 'fetch_timeout' });
+  });
+
   it('creates a draft page from a video', async () => {
     const inserted = [];
     const client = {

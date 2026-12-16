@@ -23,16 +23,32 @@ export class IngestError extends Error {
   }
 }
 
-async function toBlob(video, fetchImpl) {
+// A provider that sends headers and then stalls must not hold the picker (which waits for this copy) shut forever.
+export const DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+
+async function toBlob(video, fetchImpl, timeoutMs = DOWNLOAD_TIMEOUT_MS) {
   if (video.file) return video.file;
-  let res;
-  try {
-    res = await fetchImpl(video.url);
-  } catch {
-    throw new IngestError('Could not copy this video (its host blocks downloads). Download it and upload the file instead.', 'fetch_blocked');
-  }
-  if (!res.ok) throw new IngestError(`Could not copy this video (HTTP ${res.status}). Expired links must be regenerated or re-uploaded.`, 'fetch_failed');
-  return res.blob();
+  const ctl = typeof AbortController === 'undefined' ? null : new AbortController();
+  let timer;
+  // One deadline for the whole download: the request, the headers and reading the body.
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { ctl?.abort(); } catch { /* already settled */ }
+      reject(new IngestError('Copying this video took too long. Try again, or download it and upload the file instead.', 'fetch_timeout'));
+    }, timeoutMs);
+  });
+  const download = (async () => {
+    let res;
+    try {
+      res = await fetchImpl(video.url, ctl ? { signal: ctl.signal } : undefined);
+    } catch {
+      throw new IngestError('Could not copy this video (its host blocks downloads). Download it and upload the file instead.', 'fetch_blocked');
+    }
+    if (!res.ok) throw new IngestError(`Could not copy this video (HTTP ${res.status}). Expired links must be regenerated or re-uploaded.`, 'fetch_failed');
+    return res.blob();
+  })();
+  download.catch(() => {});   // if the deadline wins, a late failure here is not an unhandled rejection
+  try { return await Promise.race([download, expired]); } finally { clearTimeout(timer); }
 }
 
 /**
@@ -40,12 +56,12 @@ async function toBlob(video, fetchImpl) {
  * @param {object} deps  { upload(File) -> {url}, fetchImpl }
  * @returns {Promise<string>} permanent https URL
  */
-export async function ensurePermanent(video, { upload, fetchImpl = globalThis.fetch } = {}) {
+export async function ensurePermanent(video, { upload, fetchImpl = globalThis.fetch, timeoutMs } = {}) {
   if (!video?.url) throw new IngestError('No video selected', 'no_video');
   if (isPermanentUrl(video.url)) return video.url;
   if (typeof upload !== 'function') throw new IngestError('Upload is not available', 'no_upload');
 
-  const blob = await toBlob(video, fetchImpl);
+  const blob = await toBlob(video, fetchImpl, timeoutMs);
   if (!blob.size) throw new IngestError('The video file is empty', 'empty');
   if (blob.size > MAX_VIDEO_BYTES) {
     throw new IngestError(`This video is ${Math.round(blob.size / 1048576)}MB; the limit is ${MAX_VIDEO_BYTES / 1048576}MB. Compress it first.`, 'too_large');
