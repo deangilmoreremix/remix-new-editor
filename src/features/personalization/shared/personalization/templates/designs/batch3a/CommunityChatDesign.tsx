@@ -21,7 +21,7 @@ import React from 'react'
 import { CommunityChat, type CommunityChatMessage } from '../../_upstream/community-chat/CommunityChat'
 import { useDesignFonts } from '../fonts'
 import { DesignStage, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
-import { ScopedUpstream, brandPalette, deepShade, scopeSelector, useScopeId } from './batch3aShared'
+import { InlinePerspective, ScopedUpstream, brandPalette, deepShade, scopeSelector, useScopeId } from './batch3aShared'
 
 const MAX_NAME_LENGTH = 24
 const MAX_MESSAGE_LENGTH = 90
@@ -56,11 +56,14 @@ export const CommunityChatDesign: React.FC<DesignAdapterProps> = (props) => {
   return (
     <DesignStage designId="community-chat" props={props}>
       <ScopedUpstream scopeId={scopeId} css={css}>
-        <CommunityChat
-          workspaceName={author}
-          channelName="announcements"
-          messages={messages}
-        />
+        {/* The upstream tilts the window under a parent `perspective`, which the exported video ignores. */}
+        <InlinePerspective perspectivePx={1500}>
+          <CommunityChat
+            workspaceName={author}
+            channelName="announcements"
+            messages={messages}
+          />
+        </InlinePerspective>
       </ScopedUpstream>
     </DesignStage>
   )

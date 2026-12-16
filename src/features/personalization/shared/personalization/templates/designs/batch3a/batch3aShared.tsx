@@ -20,7 +20,7 @@
  */
 
 import React from 'react'
-import { AbsoluteFill } from 'remotion'
+import { AbsoluteFill, useCurrentFrame } from 'remotion'
 import type { RemotionDesignComponentProps, RemotionDesignSource } from '../../types'
 import { slotText, slotValue, truncateText } from '../shared'
 
@@ -231,6 +231,45 @@ export function ScopedUpstream({
       {children}
       {css ? <style data-batch3a-style>{css}</style> : null}
     </AbsoluteFill>
+  )
+}
+
+/**
+ * The Remotion web renderer (the downloaded video) does not honour a `perspective`
+ * set on a PARENT element, while the live preview does — so an upstream that tilts
+ * a child in 3D under `perspective: N` renders flatter in the export than in the
+ * preview. This wrapper gives the tilted child the same perspective as part of its
+ * own `transform` (`perspective(Npx) rotateX() rotateY()`), which both draw alike,
+ * and clears the parent's, so the preview is unchanged and the export now matches.
+ *
+ * The upstream's root element must be this component's only child, and the tilted
+ * element that root's first child (true of `community-chat`). It reads the current
+ * frame so it re-applies the prefix every frame, after the upstream rewrites the
+ * transform.
+ */
+export function InlinePerspective({
+  perspectivePx,
+  children,
+}: {
+  perspectivePx: number
+  children: React.ReactNode
+}): React.ReactElement {
+  useCurrentFrame()
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const root = ref.current?.firstElementChild as HTMLElement | null
+    const tilted = root?.firstElementChild as HTMLElement | null
+    if (!root || !tilted) return
+    root.style.perspective = 'none'
+    const prefix = `perspective(${perspectivePx}px) `
+    if (!tilted.style.transform.startsWith('perspective(')) {
+      tilted.style.transform = prefix + tilted.style.transform
+    }
+  })
+  return (
+    <div ref={ref} style={{ display: 'contents' }}>
+      {children}
+    </div>
   )
 }
 
