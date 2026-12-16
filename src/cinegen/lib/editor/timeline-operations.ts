@@ -64,9 +64,13 @@ export function paddedSequenceDuration(timelineDuration: number): number {
   return Math.max(timelineDuration + Math.max(10, timelineDuration * 0.5), 1);
 }
 
-/** [remix] End of the content as the viewer shows it (end timecode, scrubber, go-to-end): the real timeline duration, with none of the lane headroom. */
-export function viewerEndTime(timeline: Pick<Timeline, 'duration'>): number {
-  return Math.max(0, timeline.duration);
+/**
+ * [remix] End of the content as the viewer shows it (end timecode, scrubber, go-to-end): the real timeline duration or the last timed overlay's end,
+ * whichever is later (publishing counts overlay ends the same way), with none of the lane headroom. The List Builder wall covers the whole video, so it is skipped.
+ */
+export function viewerEndTime(timeline: Pick<Timeline, 'duration'>, overlays: ReadonlyArray<{ type?: string; end?: number }> = []): number {
+  const overlayEnds = overlays.filter((o) => o && o.type !== 'list-builder' && Number.isFinite(o.end)).map((o) => o.end as number);
+  return Math.max(0, timeline.duration, ...overlayEnds);
 }
 
 function withDuration(timeline: Timeline): Timeline {

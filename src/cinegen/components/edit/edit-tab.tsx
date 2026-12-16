@@ -1200,7 +1200,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
           activeClip={activeClip ? (timeline.clips.find((c) => c.id === activeClip.id) ?? activeClip) : null}
           currentTime={currentTime}
           onSeek={seek}
-          duration={viewerEndTime(timeline)}
+          duration={viewerEndTime(timeline, state.overlays)}
           isPlaying={isPlaying}
           onPlayPause={togglePlayPause}
           proxyMode={proxyMode}

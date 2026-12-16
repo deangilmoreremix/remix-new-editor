@@ -16,12 +16,19 @@ describe('viewer end time', () => {
     const withDuration = { ...tl, duration: calculateTimelineDuration(tl) };
     expect(withDuration.duration).toBe(18);
     // a 5 s call-to-action overlay ending at 18.0 s does not extend it
-    const overlay = { start: 13, end: 18 };
-    expect(Math.max(viewerEndTime(withDuration), overlay.end)).toBe(18);
+    expect(viewerEndTime(withDuration, [{ type: 'overlay-text', end: 18 }])).toBe(18);
     expect(viewerEndTime(withDuration)).toBe(18);
     expect(formatTimecode(viewerEndTime(withDuration))).toBe('00:00:18:00');
     // the lanes keep their headroom
     expect(paddedSequenceDuration(18)).toBe(28);
     expect(paddedSequenceDuration(6)).toBe(16);
+  });
+
+  it('reaches a timed overlay that runs past the last clip, but not the whole-video List Builder wall', () => {
+    const tl = { duration: 6 };
+    expect(viewerEndTime(tl, [{ type: 'overlay-text', end: 10 }])).toBe(10);
+    expect(viewerEndTime(tl, [{ type: 'list-builder', end: 600 }])).toBe(6);
+    expect(viewerEndTime({ duration: 0 }, [{ type: 'overlay-text', end: 4 }])).toBe(4); // an overlay-only project stays seekable
+    expect(viewerEndTime(tl)).toBe(6);
   });
 });
