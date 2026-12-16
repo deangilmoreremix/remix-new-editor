@@ -37,11 +37,12 @@ export async function generateHeadSpeech(request, { signal, confirmDownload = de
     if (!(await confirmDownload({ sizeMB: HEAD_MODEL_MB }))) {
       throw Object.assign(new Error('The voice model was not downloaded. Pick another voice provider or try again.'), { name: 'AbortError' });
     }
-    try { storage?.setItem(DOWNLOADED_KEY, '1'); } catch { /* storage blocked */ }
   }
   const synth = run ?? (await import('./headRuntime.js')).synthesizeHead;
   const out = await synth({ text: String(request.text || ''), voice: request.voice, speed: request.speed }, { signal, onProgress });
   if (!out?.wav) throw new Error('The voice returned no audio. Try different text or another voice.');
+  // Remembered only after the model really produced audio, so "downloaded" in the voice library is true.
+  try { storage?.setItem(DOWNLOADED_KEY, '1'); } catch { /* storage blocked */ }
   const url = URL.createObjectURL(out.wav);
   rememberNativeTiming(url, nativeTimingFromHead(out.timing, out.duration));
   return url;

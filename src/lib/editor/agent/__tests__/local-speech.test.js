@@ -42,7 +42,9 @@ describe('Local voice provider (Smart Speech)', () => {
 
   it('shapes requests within the local engine range and never sends pitch or delivery', () => {
     expect(speechRequest({ provider: 'local', voice: 'am_michael', speed: 3, pitch: 5, instructions: 'x' }, 'Hi')).toEqual({ provider: 'local', text: 'Hi', voice: 'am_michael', speed: 1.5 });
-    expect(speechRequest({ provider: 'local', voice: 'not_a_voice', speed: 0.1 }, 'Hi')).toMatchObject({ voice: 'af_heart', speed: 0.6 });
+    // policy: an unknown voice is passed on as chosen and reported; it is never swapped for another voice
+    expect(speechRequest({ provider: 'local', voice: 'not_a_voice', speed: 0.1 }, 'Hi')).toMatchObject({ voice: 'not_a_voice', speed: 0.6 });
+    expect(validateSpeech({ provider: 'local', voice: 'not_a_voice', speed: 1, text: 'Hello' }).join(' ')).toMatch(/not one of Local|not one of/);
     expect(speechRequest({ provider: 'local', voice: 'af_heart', speed: 1, cloneVoiceId: 'my_cloned_voice_1' }, 'Hi').cloneVoiceId).toBeUndefined();
     expect(validateSpeech({ provider: 'local', voice: 'af_heart', speed: 1, text: 'Hello' })).toEqual([]);
     expect(ttsMeta({ provider: 'local', voice: 'af_heart', speed: 1, text: 'Hi {{firstname}}', fallback: 'Hi there' })).toMatchObject({ provider: 'local', personalized: true });
@@ -137,7 +139,8 @@ describe('Multilingual voice provider (Smart Speech)', () => {
     expect(limitsFor('multi')).toEqual({ limit: 500, personalLimit: 300 });
     expect(limitsFor('openai')).toEqual({ limit: 150, personalLimit: 70 });
     expect(req({ provider: 'multi', voice: 'M2', language: 'ja', speed: 9, pitch: 3, instructions: 'x', pronunciation: 'a = b' }, 'こんにちは')).toEqual({ provider: 'multi', text: 'こんにちは', voice: 'M2', speed: 2, language: 'ja', pronunciation: 'a = b' });
-    expect(req({ provider: 'multi', voice: 'nope', language: 'xx' }, 'Hi')).toMatchObject({ voice: 'F1', language: 'en' });
+    expect(req({ provider: 'multi', voice: 'nope', language: 'xx' }, 'Hi')).toMatchObject({ voice: 'nope', language: 'xx' });
+    expect(validateSpeech({ provider: 'multi', voice: 'F1', language: 'xx', text: 'Hi' }).join(' ')).toMatch(/does not offer/);
     expect(validateSpeech({ provider: 'multi', text: 'a'.repeat(400) })).toEqual([]);
     expect(validateSpeech({ provider: 'local', text: 'a'.repeat(400) })).not.toEqual([]);
   });

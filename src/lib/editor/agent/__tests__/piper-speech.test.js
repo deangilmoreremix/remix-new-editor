@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { generatePiperSpeech } from '../piperSpeech.js';
 import { PIPER_VOICE_ROWS, PIPER_LANGUAGES, piperVoiceMB } from '../piperVoices.js';
-import { PROVIDER_SETTINGS, speechRequest } from '../smartSpeech.js';
+import { PROVIDER_SETTINGS, speechRequest, validateSpeech } from '../smartSpeech.js';
 
 const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 if (!URL.createObjectURL) URL.createObjectURL = () => 'blob:x';
@@ -15,9 +15,10 @@ describe('Piper provider', () => {
     expect(codes).toEqual(expect.arrayContaining(['ar', 'zh', 'es', 'de', 'ru']));
     expect(PROVIDER_SETTINGS.piper.voices.length).toBe(124);
   });
-  it('picks a voice of the chosen language when the current voice is of another', () => {
+  it('refuses a voice of another language instead of swapping it', () => {
     const req = speechRequest({ provider: 'piper', voice: 'en_US-lessac-medium', language: 'ar', speed: 1 }, 'مرحبا');
-    expect(req.voice.startsWith('ar_')).toBe(true);
+    expect(req.voice).toBe('en_US-lessac-medium');
+    expect(validateSpeech({ provider: 'piper', voice: 'en_US-lessac-medium', language: 'ar', text: 'مرحبا' }).join(' ')).toMatch(/does not speak Arabic/);
     expect(speechRequest({ provider: 'piper', voice: 'es_ES-davefx-medium', language: 'es', speed: 5 }, 'Hola')).toMatchObject({ voice: 'es_ES-davefx-medium', speed: 1.6, language: 'es' });
   });
   it('asks per voice with its size, remembers the yes, and generates', async () => {

@@ -25,9 +25,9 @@ export const KOKORO_VOICES: readonly VoiceOption[] = (LOCAL_VOICES as ReadonlyAr
 
 /** The slice of AudioModelManager this engine uses (so tests can inject a fake). */
 export interface VoiceModelManager {
-  getState(id: string): { status: string; consent: boolean; cached: boolean; progress: number; message: string }
+  getState(id: string): { status: string; consent: boolean; cached: boolean; progress: number; message: string; device?: string }
   grantConsent(id: string, opts?: { nonCommercialAck?: boolean }): void
-  install(id: string): Promise<void>
+  install(id: string, opts?: { device?: 'webgpu' | 'wasm' }): Promise<void>
   /** Optional: notified when download/load state changes (the real AudioModelManager has it). */
   subscribe?(fn: () => void): () => void
   generate(
@@ -109,9 +109,9 @@ export class LocalVoiceEngine {
   subscribe(fn: () => void): () => void { return this.manager.subscribe ? this.manager.subscribe(fn) : () => undefined }
 
   /** Record the user's download consent and load the model (progress comes from the manager's state). */
-  async prepare(): Promise<void> {
+  async prepare(opts: { device?: 'webgpu' | 'wasm' } = {}): Promise<void> {
     if (!this.manager.getState(this.modelId).consent) this.manager.grantConsent(this.modelId)
-    await this.manager.install(this.modelId)
+    await this.manager.install(this.modelId, opts)
   }
 
   /** Cancel every running synthesis. */

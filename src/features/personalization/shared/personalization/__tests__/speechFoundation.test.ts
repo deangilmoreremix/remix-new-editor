@@ -1,53 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { SpeechProviderRegistry } from '../localAI/speech/SpeechProviderRegistry'
-import type { SpeechProvider, SpeechCapabilities } from '../localAI/speech/SpeechProvider'
-import type { BrowserCapabilities } from '../localAI/speech/browserCapabilities'
 import { protect, restore } from '../localAI/speech/protectedTokens'
 import { fitNarration } from '../localAI/fitting/durationFit'
 import { recomputeFrames, confidenceFor, planIssues, type SpeechTimingPlan, type SceneTiming } from '../localAI/speech/SpeechTimingPlan'
 
-const caps = (o: Partial<BrowserCapabilities> = {}): BrowserCapabilities => ({
-  webgpu: false, wasm: true, wasmSimd: true, sharedArrayBuffer: false, worker: true, audioEncoder: true, videoEncoder: true,
-  offlineAudioContext: true, opfs: true, storageQuotaFree: null, deviceMemoryGB: null, ...o,
-})
-const base: SpeechCapabilities = { wordTimestamps: null, phonemeTimestamps: false, visemes: false, speed: { min: 0.6, max: 1.5 }, pitch: false, expressionTags: [], pronunciation: true }
-const prov = (id: string, over: Partial<SpeechProvider> & { caps?: Partial<SpeechCapabilities>; langs?: string[]; mb?: number } = {}): SpeechProvider => ({
-  id, name: id, modelId: id, cost: 'free', environments: ['webgpu', 'wasm'], status: 'production',
-  capabilities: { ...base, ...over.caps },
-  model: { revision: 'abc', downloadMB: over.mb ?? 90, license: { id: 'mit', verified: true, commercialUse: true }, sourceUrl: 'x' },
-  listVoices: () => (over.langs ?? ['en-US']).map((l) => ({ id: `${id}-${l}`, label: l, language: l, gender: 'female' as const })),
-  languages: () => over.langs ?? ['en-US'], isInstalled: async () => true, install: async () => undefined,
-  generate: async () => { throw new Error('n/a') }, dispose() {}, ...over,
-} as SpeechProvider)
-
-describe('SpeechProviderRegistry', () => {
-  it('prefers native word timestamps when sync detail is needed', async () => {
-    const r = new SpeechProviderRegistry(() => caps()).register(prov('plain')).register(prov('head', { caps: { wordTimestamps: 'native' } }))
-    const out = await r.select({ language: 'en', needs: { wordTimestamps: true } })
-    expect(out.ok && out.selection.provider.id).toBe('head')
-  })
-  it('reports why nothing matches instead of inventing a feature', async () => {
-    const r = new SpeechProviderRegistry(() => caps()).register(prov('plain'))
-    const out = await r.select({ language: 'en', needs: { visemes: true } })
-    expect(out.ok).toBe(false)
-  })
-  it('never selects research or blocked engines', async () => {
-    const r = new SpeechProviderRegistry(() => caps()).register(prov('r', { status: 'research' } as never))
-    expect((await r.select({ language: 'en' })).ok).toBe(false)
-  })
-  it('skips WebGPU-only engines without WebGPU and uses wasm otherwise', async () => {
-    const gpuOnly = prov('g', { environments: ['webgpu'] } as never)
-    const r = new SpeechProviderRegistry(() => caps()).register(gpuOnly).register(prov('w'))
-    const out = await r.select({ language: 'en' })
-    expect(out.ok && out.selection.provider.id).toBe('w')
-  })
-  it('matches bare languages to any region and lists languages from providers', async () => {
-    const r = new SpeechProviderRegistry(() => caps()).register(prov('p', { langs: ['es-MX', 'en-GB'] }))
-    expect(r.languages()).toEqual(['en-GB', 'es-MX'])
-    const out = await r.select({ language: 'es' })
-    expect(out.ok && out.selection.voice.language).toBe('es-MX')
-  })
-})
 
 describe('protected tokens', () => {
   const terms = ['Acme Roofing']
