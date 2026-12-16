@@ -20,11 +20,13 @@
 --     if kind not in ('view','play','progress_25','progress_50','progress_75','complete','cta_click','lead','like') then return; end if;
 --     if contact_id is not null and contact_id !~ '^[A-Za-z0-9_-]{1,80}$' then contact_id := null; end if;
 --     insert into public.landing_page_events (page_id, contact_id, kind)
---     select p.id, record_page_event.contact_id, record_page_event.kind from public.landing_pages p where p.id = record_page_event.page_id and p.published = true;
+--     select p.id, record_page_event.contact_id, record_page_event.kind from public.landing_pages p where p.id = record_page_event.page_id and public.landing_page_is_live(p.published, p.go_live_at, p.expires_at);
 --     if kind = 'view' then
---       update public.landing_pages set view_count = view_count + 1 where id = record_page_event.page_id and published = true;
+--       update public.landing_pages set view_count = view_count + 1 where id = record_page_event.page_id and public.landing_page_is_live(published, go_live_at, expires_at);
 --     end if;
 --   end; $f$;
+-- DEPENDS ON 20261216090000_landing_page_schedule_expiry.sql (landing_page_is_live, go_live_at, expires_at); apply that first.
+-- APPLIED to project bzxohkrxcwodllketcpz on 2026-12-16 as page_form_funnel_ab_events, then page_funnel_stats_revoke_anon (revoke execute from anon).
 -- ===========================================================================
 
 alter table public.landing_page_events drop constraint if exists landing_page_events_kind_check;
@@ -44,9 +46,9 @@ begin
   if contact_id is not null and contact_id !~ '^[A-Za-z0-9_-]{1,80}$' then contact_id := null; end if;
   insert into public.landing_page_events (page_id, contact_id, kind)
   select p.id, record_page_event.contact_id, record_page_event.kind from public.landing_pages p
-   where p.id = record_page_event.page_id and p.published = true;
+   where p.id = record_page_event.page_id and public.landing_page_is_live(p.published, p.go_live_at, p.expires_at);
   if kind = 'view' then
-    update public.landing_pages set view_count = view_count + 1 where id = record_page_event.page_id and published = true;
+    update public.landing_pages set view_count = view_count + 1 where id = record_page_event.page_id and public.landing_page_is_live(published, go_live_at, expires_at);
   end if;
 end; $$;
 
@@ -69,3 +71,5 @@ $$;
 
 revoke all on function public.page_funnel_stats(text) from public;
 grant execute on function public.page_funnel_stats(text) to authenticated;
+
+revoke execute on function public.page_funnel_stats(text) from anon;
