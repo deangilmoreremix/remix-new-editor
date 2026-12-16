@@ -206,6 +206,29 @@ describe('ingest', () => {
     await expect(ensurePermanent({ url: 'https://cdn/y.mp4' }, { upload, fetchImpl: goesQuiet, idleMs: 40 })).rejects.toMatchObject({ code: 'fetch_timeout' });
   });
 
+  it('a host that keeps trickling bytes is stopped by the total limit, with its own wording', async () => {
+    const upload = vi.fn();
+    const trickle = async () => ({
+      ok: true, headers: { get: () => '' },
+      body: { getReader: () => ({ read: async () => { await new Promise((r) => setTimeout(r, 10)); return { done: false, value: new Uint8Array([1]) }; } }) },
+    });
+    const err = await ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: trickle, idleMs: 200, totalMs: 80 }).catch((e) => e);
+    expect(err).toMatchObject({ name: 'IngestError', code: 'fetch_timeout' });
+    expect(err.message).toMatch(/taking too long/);
+    expect(err.message).not.toMatch(/stalled/);
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('time spent waiting for the host to answer does not use up the total limit', async () => {
+    const upload = vi.fn(async () => ({ url: PERM }));
+    let n = 0;
+    const slowToAnswer = async () => {
+      await new Promise((r) => setTimeout(r, 90));   // longer than totalMs, shorter than idleMs
+      return { ok: true, headers: { get: () => 'video/mp4' }, body: { getReader: () => ({ read: async () => (n++ === 0 ? { done: false, value: new Uint8Array([1, 2]) } : { done: true }) }) } };
+    };
+    await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: slowToAnswer, idleMs: 300, totalMs: 60 })).resolves.toBe(PERM);
+  });
+
   it('a connection that drops while the body is downloading gives the same plain message as a blocked download', async () => {
     const upload = vi.fn();
     await expect(ensurePermanent({ url: 'https://cdn/x.mp4' }, { upload, fetchImpl: async () => ({ ok: true, blob: async () => { throw new TypeError('network error'); } }) }))

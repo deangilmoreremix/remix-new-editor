@@ -26,7 +26,7 @@ export class IngestError extends Error {
 // A host that stalls (sends headers, then no more bytes) must not hold the picker, which waits for this copy, shut forever.
 // The limit is on silence, not on the whole transfer: a big video on a slow line that keeps sending bytes is left alone.
 export const DOWNLOAD_IDLE_TIMEOUT_MS = 60 * 1000;
-// Backstop for a host that trickles bytes forever.
+// Backstop for a host that trickles bytes forever. It counts from when the host starts sending the video, so connecting and waiting for headers are covered by the idle limit alone.
 export const DOWNLOAD_TOTAL_TIMEOUT_MS = 20 * 60 * 1000;
 
 const BLOCKED = 'Could not copy this video (its host blocks downloads). Download it and upload the file instead.';
@@ -34,15 +34,16 @@ const BLOCKED = 'Could not copy this video (its host blocks downloads). Download
 async function toBlob(video, fetchImpl, { idleMs = DOWNLOAD_IDLE_TIMEOUT_MS, totalMs = DOWNLOAD_TOTAL_TIMEOUT_MS } = {}) {
   if (video.file) return video.file;
   const ctl = typeof AbortController === 'undefined' ? null : new AbortController();
-  let idleTimer; let giveUp;
+  let idleTimer; let totalTimer; let giveUp;
   const expired = new Promise((_, reject) => { giveUp = reject; });
-  const stop = () => {
+  const stop = (message) => () => {
     try { ctl?.abort(); } catch { /* already settled */ }
-    giveUp(new IngestError('Copying this video stalled. Try again, or download it and upload the file instead.', 'fetch_timeout'));
+    giveUp(new IngestError(`${message} Try again, or download it and upload the file instead.`, 'fetch_timeout'));
   };
+  const stalled = stop('Copying this video stalled.');
+  const tooSlow = stop('Copying this video is taking too long.');
   // Every byte that arrives restarts the idle clock.
-  const arm = () => { clearTimeout(idleTimer); idleTimer = setTimeout(stop, idleMs); };
-  const totalTimer = setTimeout(stop, totalMs);
+  const arm = () => { clearTimeout(idleTimer); idleTimer = setTimeout(stalled, idleMs); };
   arm();
   const download = (async () => {
     let res;
@@ -53,6 +54,7 @@ async function toBlob(video, fetchImpl, { idleMs = DOWNLOAD_IDLE_TIMEOUT_MS, tot
     }
     if (!res.ok) throw new IngestError(`Could not copy this video (HTTP ${res.status}). Expired links must be regenerated or re-uploaded.`, 'fetch_failed');
     arm();
+    totalTimer = setTimeout(tooSlow, totalMs);
     try {
       const reader = res.body?.getReader?.();
       if (!reader) return await res.blob();   // no stream to watch: the idle clock still covers the wait
@@ -64,8 +66,7 @@ async function toBlob(video, fetchImpl, { idleMs = DOWNLOAD_IDLE_TIMEOUT_MS, tot
         arm();
       }
       return new Blob(chunks, { type: res.headers?.get?.('content-type') || '' });
-    } catch (err) {
-      if (err instanceof IngestError) throw err;
+    } catch {
       throw new IngestError(BLOCKED, 'fetch_blocked');   // the connection dropped part-way through the body
     }
   })();
