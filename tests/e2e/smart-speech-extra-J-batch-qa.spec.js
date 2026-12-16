@@ -110,7 +110,7 @@ test('J1: hostile CSV through the file chooser; per-recipient quality check; iso
     // recipient isolation in the manifest: each spoken line has only its own name and business
     manifest.items.forEach((it, i) => PEOPLE.forEach(([n, b], j) => { if (i !== j) { expect(it.spokenText).not.toContain(n); expect(it.spokenText).not.toContain(b); } else { expect(it.spokenText).toContain(n); expect(it.spokenText).toContain(b); } }));
     // ZIP: manifest.csv has no live formula
-    const dz = S.page.waitForEvent('download', { timeout: 120000 });
+    const dz = S.page.waitForEvent('download', { timeout: 90000 });
     await S.panel.locator('[data-testid="batchvid-zip"]').click();
     const zf = path.join(dir, 'batch.zip'); await (await dz).saveAs(zf);
     execFileSync('unzip', ['-tq', zf]);

@@ -1348,7 +1348,7 @@ export default defineConfig({
         // reloads/restarts mid module-graph load (which corrupts the browser
         // module registry during verification).
         watch: {
-            ignored: ['**/.playwright-mcp/**', '**/.kilo/**'],
+            ignored: ['**/docs/evidence/**', '**/test-results/**', '**/.playwright-mcp/**', '**/.kilo/**'],
         },
         proxy: {
             // Media Hub: vendored VidBee, gated by the Express backend (see backend/services/vidbeeProxy.js).

@@ -64,7 +64,7 @@ test('I1: Smart Speech window -> project list -> exported MP4, each listens with
     // (b) Listen and check: asks first (a real browser confirm naming the size), then the real Whisper model hears the real audio
     const t0 = Date.now();
     await modal.locator('[data-act="listen"]').click();
-    await (expect.poll(async () => (await modal.locator('[data-listen-results]').count()) || ((await modal.locator('[data-listen-note]').innerText().catch(() => '')).startsWith('The check could not run') ? -1 : 0), { timeout: 10 * 60000, intervals: [2000], message: 'listen finishes with rows' }).not.toBe(0)).catch(async (e) => { note('window: listen note at failure', await modal.locator('[data-listen-note]').innerText().catch(() => '(none)')); throw e; });
+    await (expect.poll(async () => (await modal.locator('[data-listen-results]').count()) || ((await modal.locator('[data-listen-note]').innerText().catch(() => '')).startsWith('The check could not run') ? -1 : 0), { timeout: 4 * 60000, intervals: [2000], message: 'listen finishes with rows' }).not.toBe(0)).catch(async (e) => { note('window: listen note at failure', await modal.locator('[data-listen-note]').innerText().catch(() => '(none)')); throw e; });
     expect(await modal.locator('[data-listen-results]').count(), 'listen produced rows, note: ' + await modal.locator('[data-listen-note]').innerText().catch(() => '')).toBeGreaterThan(0);
     note('window: first listen', { seconds: (Date.now() - t0) / 1000, dialogs: sink.dialogs });
     expect(sink.dialogs.some((m) => /80 MB/.test(m) && /downloaded once/.test(m) && /what is actually spoken/.test(m)), 'a confirmation that names the size and the purpose came first').toBe(true);
