@@ -222,3 +222,7 @@ Under "Animated GIF and email-ready picture" there is a **Make MP4** button. It 
 ## Movement choices
 
 The Movement box lists only effects that would change your design: pulsing play button, moving presenter, drifting website, greeting fade, headline pop, text drifting sideways and bouncing badge. A design with nothing to move says so. Every effect starts from your full design, so the first frame (and the JPEG for email) is exactly the still. The animation library's motion graphics are for the personalized video, not the thumbnail.
+
+## From a personalized image to a thumbnail
+
+When the Personalization Modal finishes a personalized image that has a web address, a **Design a thumbnail** button sits beside Download and Edit in Image Studio. It opens the same free thumbnail designer with that picture as the background, and shows a link to the saved thumbnail when you finish. If the picture exists only inside your browser the button is not shown. Nothing is sent to an AI model.
