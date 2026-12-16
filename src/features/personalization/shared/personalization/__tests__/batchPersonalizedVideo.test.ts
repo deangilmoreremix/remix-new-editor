@@ -301,3 +301,63 @@ describe('batch run', () => {
     expect(text).toContain('manifest.json'); expect(text).toContain('r0__Person_0.mp4'); expect(text).toContain('"sha256"')
   })
 })
+
+describe('quality check per recipient, connected to the batch', () => {
+  it('every finished video carries its own quality check, shown in the job and written to the manifest', async () => {
+    const f = fakeDeps()
+    const { run } = await VideoBatchRun.create({ config: config({ batchId: 'qa1' }), recipients: people(3), template: baseProps(), approvedSignature: 's', concurrency: 1 }, { deps: f.deps, blobs: memoryBlobStore(), store: memoryQueueStore(), cache: new SpeechCache(memorySpeechKv()) })
+    run.start(); await vi.waitFor(() => expect(run.queue.getState()).toBe('finished'), { timeout: 5000 })
+    for (const j of run.jobs()) {
+      expect(j.result!.qa.checks.map((c) => c.id)).toContain('tokens')
+      expect(j.result!.qa.checks.map((c) => c.id)).toContain('recipientBusiness')
+      expect(j.result!.qa.summary.fail).toBe(0)
+    }
+    const m = await run.buildManifest() as { items: Array<{ qa: { ok: boolean; checks: Array<{ id: string }> } }> }
+    expect(m.items.every((x) => x.qa.ok && x.qa.checks.length > 3)).toBe(true)
+    const z = await run.downloadZip()
+    const text = new TextDecoder('latin1').decode(new Uint8Array(await z.blob!.arrayBuffer()))
+    expect(text).toContain('qa_first_problem')
+  })
+  it('a recipient whose business name never reaches the video text is marked to fix, the others are not', async () => {
+    const f = fakeDeps()
+    const rs = people(2)
+    rs[1].variables.businessName = 'Zed Plumbing'
+    // the on-screen template shows the business of recipient 0 only: a deliberately wrong template for recipient 1
+    const { run } = await VideoBatchRun.create({ config: config({ batchId: 'qa2', script: 'Hi {{firstName}}.', visual: { businessName: 'Biz0' } }), recipients: rs, template: baseProps(), approvedSignature: 's', concurrency: 1 }, { deps: f.deps, blobs: memoryBlobStore(), store: memoryQueueStore(), cache: new SpeechCache(memorySpeechKv()) })
+    run.start(); await vi.waitFor(() => expect(run.queue.getState()).toBe('finished'), { timeout: 5000 })
+    const [a, b] = run.jobs()
+    expect(a.result!.qa.ok).toBe(true)
+    expect(b.result!.qa.ok).toBe(false)
+    expect(b.result!.qa.firstProblem).toMatch(/Zed Plumbing/)
+  })
+})
+
+describe('privacy and file safety', () => {
+  it('writes nothing about a recipient to the console while a batch runs', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((k) => vi.spyOn(console, k).mockImplementation(() => undefined))
+    try {
+      const f = fakeDeps()
+      const { run } = await VideoBatchRun.create({ config: config({ batchId: 'priv1' }), recipients: people(3), template: baseProps(), approvedSignature: 's', concurrency: 1 }, { deps: f.deps, blobs: memoryBlobStore(), store: memoryQueueStore(), cache: new SpeechCache(memorySpeechKv()) })
+      run.start(); await vi.waitFor(() => expect(run.queue.getState()).toBe('finished'), { timeout: 5000 })
+      await run.buildManifest({ hashes: true }); await run.downloadZip()
+      const out = spies.flatMap((s) => s.mock.calls).map((c) => c.map(String).join(' ')).join('\n')
+      for (const needle of ['First0', 'Biz1', 'p2@x.test', 'welcome']) expect(out).not.toContain(needle)
+    } finally { spies.forEach((s) => s.mockRestore()) }
+  })
+  it('file names made from hostile recipient names cannot leave the folder or break the ZIP', () => {
+    const names = zipNames(['../../etc/passwd', '..\\..\\win.ini', 'C:\\Windows\\x.mp4', 'a/b.mp4', '.hidden', 'x\u0000y.mp4', 'same.mp4', 'same.mp4', 'e'.repeat(300) + '.mp4'])
+    for (const n of names) { expect(n).not.toMatch(/[\\/:*?"<>|]/); expect(n.startsWith('.')).toBe(false); expect(n.length).toBeLessThanOrEqual(130); expect(n).not.toContain('\u0000') }
+    expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length)
+  })
+  it('a hostile CSV never throws, never keeps control or direction characters, and cannot inject a token', () => {
+    const hostile = ["=cmd|' /C calc'!A0,+1+1,@SUM(1),-2+3", '\u202Egpj.exe,{{email}},\u0000,\u200B', '"""",",",\r\n\r', 'a'.repeat(5000)]
+    for (let i = 0; i < 50; i++) {
+      const text = 'name,b,c,d\n' + Array.from({ length: 6 }, () => hostile[Math.floor(Math.random() * hostile.length)]).join('\n')
+      const p = parseCsv(text)
+      expect(Array.isArray(p.rows)).toBe(true)
+    // eslint-disable-next-line no-control-regex
+      for (const row of p.rows) for (const cell of row) { expect(cell.length).toBeLessThanOrEqual(CSV_LIMITS.maxCellChars); expect(cell).not.toMatch(/[\u0000\u202E\u200B]/) }
+    }
+    expect(toCsv([['=1+1', '@x', '+9 9', 'ok']])).toBe("'=1+1,'@x,+9 9,ok\r\n")
+  })
+})

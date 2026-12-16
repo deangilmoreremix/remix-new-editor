@@ -19,7 +19,7 @@ export const QaShownAbove = createContext(false)
 export function ProjectQaPanel({ qa, title = 'Quality check', renderAgain }: { qa?: ProjectQa; title?: string; renderAgain?: () => void }): React.JSX.Element {
   const own = useProjectQa()
   const q = qa ?? own
-  const run = useQaActions({ probes: q.probes, refreshTiming: q.refreshTiming, renderAgain })
+  const run = useQaActions({ probes: q.probes, refreshTiming: q.refreshTiming, renderAgain, setHeard: q.setHeard })
   const [busyId, setBusyId] = useState<string | null>(null)
   const [rechecking, setRechecking] = useState(false)
   const [note, setNote] = useState('')
@@ -45,7 +45,7 @@ export function ProjectQaPanel({ qa, title = 'Quality check', renderAgain }: { q
  */
 export function useQaRenderGate(renderAgain?: () => void) {
   const qa = useProjectQa()
-  const run = useQaActions({ probes: qa.probes, refreshTiming: qa.refreshTiming, renderAgain })
+  const run = useQaActions({ probes: qa.probes, refreshTiming: qa.refreshTiming, renderAgain, setHeard: qa.setHeard })
   const pending = useRef<null | (() => void | Promise<void>)>(null)
   const [list, setList] = useState<QaCheck[] | null>(null)
   const [checking, setChecking] = useState(false)

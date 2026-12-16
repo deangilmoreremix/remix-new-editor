@@ -1347,8 +1347,10 @@ export default defineConfig({
         // Ignore tool/test scratch dirs so their writes don't trigger dev-server
         // reloads/restarts mid module-graph load (which corrupts the browser
         // module registry during verification).
+        // A git worktree may link node_modules to the main checkout; let the dev server read those real paths (the Timed voice loads a language module from there).
+        fs: { allow: [path.resolve('.'), ...(() => { try { return [path.dirname(fs.realpathSync(path.resolve('node_modules')))]; } catch { return []; } })()] },
         watch: {
-            ignored: ['**/.playwright-mcp/**', '**/.kilo/**'],
+            ignored: ['**/docs/evidence/**', '**/test-results/**', '**/tests/e2e/**', '**/.playwright-mcp/**', '**/.kilo/**'],
         },
         proxy: {
             // Media Hub: vendored VidBee, gated by the Express backend (see backend/services/vidbeeProxy.js).

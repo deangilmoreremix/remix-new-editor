@@ -1,0 +1,210 @@
+[
+  {
+    "t": "2026-12-16T13:06:35.965Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?"
+  },
+  {
+    "t": "2026-12-16T13:06:47.467Z",
+    "k": "timeline dialog: listen button",
+    "v": "LISTEN AND CHECK (DOWNLOADS WHISPER, 80 MB)"
+  },
+  {
+    "t": "2026-12-16T13:06:57.422Z",
+    "k": "timeline dialog after listen",
+    "v": [
+      {
+        "id": "tqa-heard-missing-9eae3657-cc7b-4224-b143-8063b89d1aa2",
+        "cls": "review",
+        "text": "?Voiceover: No words missing. 1 word in the script were not heard: \"dental\".Listen to the line; speak it again if words are skipped.Open Smart Speech"
+      },
+      {
+        "id": "tqa-pass-heard-agree-9eae3657-cc7b-4224-b143-8063b89d1aa2",
+        "cls": null,
+        "text": "Voiceover: Heard by an independent listener. The recogniser matched 94% of the words in the script (16 of 17)."
+      },
+      {
+        "id": "tqa-pass-heard-repeat-9eae3657-cc7b-4224-b143-8063b89d1aa2",
+        "cls": null,
+        "text": "Voiceover: No repeated words. No word was heard twice in a row."
+      },
+      {
+        "id": "tqa-pass-heard-extra-9eae3657-cc7b-4224-b143-8063b89d1aa2",
+        "cls": null,
+        "text": "Voiceover: No unexpected words. One extra word (\"dentle\"), within what the recogniser mishears."
+      },
+      {
+        "id": "tqa-pass-say-price-9eae3657-cc7b-4224-b143-8063b89d1aa2",
+        "cls": null,
+        "text": "Voiceover: Says the price. \"$50\" was heard in the audio."
+      },
+      {
+        "id": "tqa-pass-say-url-9eae3657-cc7b-4224-b143-8063b89d1aa2",
+        "cls": null,
+        "text": "Voiceover: Says the web address. \"acmedental.com\" was heard in the audio."
+      },
+      {
+        "id": "tqa-pass-heard-language-9eae3657-cc7b-4224-b143-8063b89d1aa2",
+        "cls": null,
+        "text": "Voiceover: Spoken in the right language. The words heard look like en."
+      },
+      {
+        "id": "tqa-pass-paid",
+        "cls": null,
+        "text": "No paid AI used. 1933 requests this session; none to a paid AI service."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T13:06:57.763Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T13:07:10.181Z",
+    "k": "export tab: file checks",
+    "v": [
+      {
+        "id": "tl-export-qa-blackFrames",
+        "cls": "not-checked",
+        "text": "–No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+      },
+      {
+        "id": "tl-export-qa-exportHeard",
+        "cls": "not-checked",
+        "text": "–Spoken words in the finished video. Not checked. Nobody has listened to the finished file yet, so what it says is not confirmed.Listen to the exported file and compare it with the narration script.Listen and check the video (downloads Whis"
+      },
+      {
+        "id": "tl-export-qa-pass-container",
+        "cls": null,
+        "text": "File can be opened. MP4 read back, 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-videoStream",
+        "cls": null,
+        "text": "Video stream present. avc, 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-audioStream",
+        "cls": null,
+        "text": "Audio stream present. aac, 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-duration",
+        "cls": null,
+        "text": "Length matches the plan. 12.50 s vs 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-drift",
+        "cls": null,
+        "text": "Audio and video stay in step. 0.001 s apart."
+      },
+      {
+        "id": "tl-export-qa-pass-exportSilent",
+        "cls": null,
+        "text": "Audio is not silent. Level 0.049 (RMS), 58% silent windows."
+      },
+      {
+        "id": "tl-export-qa-pass-exportClip",
+        "cls": null,
+        "text": "Audio is not clipped. Peak 0.57."
+      },
+      {
+        "id": "tl-export-qa-pass-paid",
+        "cls": null,
+        "text": "No paid AI used. 1939 requests this session; none to a paid AI service."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T13:07:15.018Z",
+    "k": "export tab after listen",
+    "v": [
+      {
+        "id": "tl-export-qa-heard-extra-export",
+        "cls": "warn",
+        "text": "!Finished video: No unexpected words. Words that are not in the script were heard: \"dentle acmedentle\".Listen to the line; speak it again if the voice added or changed words.Open Smart Speech"
+      },
+      {
+        "id": "tl-export-qa-say-url-export",
+        "cls": "warn",
+        "text": "!Finished video: Says the web address. the recogniser did not hear \"acmedental.com\" (it heard \"Hi Sarah, welcome to ACME DENTLE. Book your cleaning for $50 at acmedentle.com today.\"). Names and web addresses are often misheard, so listen be"
+      },
+      {
+        "id": "tl-export-qa-heard-missing-export",
+        "cls": "review",
+        "text": "?Finished video: No words missing. 2 words in the script were not heard: \"dental acmedental\".Listen to the line; speak it again if words are skipped.Open Smart Speech"
+      },
+      {
+        "id": "tl-export-qa-blackFrames",
+        "cls": "not-checked",
+        "text": "–No black frames. Not checked. The frames could not be decoded in this browser, so the start, middle and end were not looked at."
+      },
+      {
+        "id": "tl-export-qa-pass-container",
+        "cls": null,
+        "text": "File can be opened. MP4 read back, 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-videoStream",
+        "cls": null,
+        "text": "Video stream present. avc, 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-audioStream",
+        "cls": null,
+        "text": "Audio stream present. aac, 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-duration",
+        "cls": null,
+        "text": "Length matches the plan. 12.50 s vs 12.50 s."
+      },
+      {
+        "id": "tl-export-qa-pass-drift",
+        "cls": null,
+        "text": "Audio and video stay in step. 0.001 s apart."
+      },
+      {
+        "id": "tl-export-qa-pass-exportSilent",
+        "cls": null,
+        "text": "Audio is not silent. Level 0.049 (RMS), 58% silent windows."
+      },
+      {
+        "id": "tl-export-qa-pass-exportClip",
+        "cls": null,
+        "text": "Audio is not clipped. Peak 0.57."
+      },
+      {
+        "id": "tl-export-qa-pass-paid",
+        "cls": null,
+        "text": "No paid AI used. 1939 requests this session; none to a paid AI service."
+      },
+      {
+        "id": "tl-export-qa-pass-heard-agree-export",
+        "cls": null,
+        "text": "Finished video: Heard by an independent listener. The recogniser matched 88% of the words in the script (15 of 17)."
+      },
+      {
+        "id": "tl-export-qa-pass-heard-repeat-export",
+        "cls": null,
+        "text": "Finished video: No repeated words. No word was heard twice in a row."
+      },
+      {
+        "id": "tl-export-qa-pass-say-price-export",
+        "cls": null,
+        "text": "Finished video: Says the price. \"$50\" was heard in the audio."
+      },
+      {
+        "id": "tl-export-qa-pass-heard-language-export",
+        "cls": null,
+        "text": "Finished video: Spoken in the right language. The words heard look like en."
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T13:07:15.083Z",
+    "k": "console lines",
+    "v": 68
+  }
+]

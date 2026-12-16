@@ -12,6 +12,7 @@ import { checkTranslation, pairNote } from '../translation/quality'
 import { planVisualSync } from '../speech/applySpeech'
 import { runSpeechQa, type QaAction, type QaCheck } from './speechQa'
 import type { PaidReport } from './paidHosts'
+import { heardChecks, expectedInScript, type ExpectedSpoken } from './transcriptDiff'
 
 /** What reading a file from this page told us. 'unknown' = the browser would not let this page look (another site, no permission). */
 export interface AssetProbe { state: 'ok' | 'missing' | 'unknown'; seconds?: number; rms?: number; peak?: number; clippedFraction?: number }
@@ -33,6 +34,12 @@ export interface ProjectQaInput {
   recipient?: { name?: string; business?: string }
   /** What an independent recogniser heard, by track id. */
   heard?: Readonly<Record<string, string>>
+  /** What the line must say besides the recipient's name and business: price, web address, call to action (see listenCheck.expectedFromFields). */
+  expectedSpoken?: ExpectedSpoken
+  /** False where this surface cannot run the "Listen and check" action, so no button is offered. */
+  listenAvailable?: boolean
+  /** True when the recogniser model is already in this browser (no download to ask for). */
+  listenCached?: boolean
   translations?: ReadonlyArray<{ source: string; output: string; from: string; to: string }>
   paid?: PaidReport | null
   /** Whether the timing recogniser is already in this browser, and how big its download is. */
@@ -61,6 +68,14 @@ export function overlappingVoiceovers(tracks: readonly AudioTrack[]): Array<{ fi
     if (o > 0.05) out.push({ first: w[i], second: w[j], overlapSec: o })
   }
   return out
+}
+
+/** The paid-request detector as a row of the quality list (every surface that shows the list shows this row). */
+export function paidCheck(paid: PaidReport | null | undefined): QaCheck {
+  if (!paid) return { id: 'paid', label: 'No paid AI used', status: 'not-checked', detail: 'The session\'s network use was not recorded.' }
+  if (paid.calls.length) return { id: 'paid', label: 'No paid AI used', status: 'warn', detail: `This session contacted ${paid.calls.map((c) => `${c.service} (${c.count} request${c.count === 1 ? '' : 's'})`).join(', ')}. That is expected only if you chose a paid voice or AI generation.`, fix: 'Use the free local voice, timing and translation to avoid charges.' }
+  if (!paid.complete) return { id: 'paid', label: 'No paid AI used', status: 'not-checked', detail: `${paid.inspected} requests were inspected, but the browser had already dropped older ones, so a paid call earlier in the session cannot be ruled out.` }
+  return { id: 'paid', label: 'No paid AI used', status: 'pass', detail: `${paid.inspected} requests this session; none to a paid AI service.` }
 }
 
 export function runProjectQa(i: ProjectQaInput): QaCheck[] {
@@ -164,8 +179,14 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
     const heard = i.heard?.[t.id]
     const per = runSpeechQa({
       script: sp.script, timing: sp, startSec: t.start, sceneSec: videoSec, captions: cues.length ? cues : undefined, videoSec,
-      ...(heard !== undefined ? { heardText: heard, expected: { name: i.recipient?.name, business: i.recipient?.business } } : {}),
-    }).filter((c) => !['tokens', 'silent', 'clip', 'overlap', 'captionBounds'].includes(c.id) && (heard !== undefined || !c.id.startsWith('say-')))
+    }).filter((c) => !['tokens', 'silent', 'clip', 'overlap', 'captionBounds'].includes(c.id) && !c.id.startsWith('say-'))
+    if (heard !== undefined) {
+      const want = expectedInScript(sp.script, { name: i.recipient?.name, business: i.recipient?.business, ...i.expectedSpoken })
+      for (const c of heardChecks({ script: sp.script, heard, language: sp.language, expected: want, label: nameOf(t), idSuffix: t.id, target: t.id })) add(c)
+    } else if (i.listenAvailable !== false && t.url) {
+      add({ id: `listen-${t.id}`, label: `${nameOf(t)}: heard by an independent listener`, status: 'not-checked', detail: 'Nobody has listened to this audio yet, so the spoken name, business, price, web address and call to action are not confirmed.', fix: 'Listen and compare with the script.',
+        action: act({ kind: 'verify', op: 'listenCheck', label: i.listenCached ? 'Listen and check' : `Listen and check (downloads Whisper, ${i.timingMB ?? 80} MB)`, target: t.id, ...(i.listenCached ? {} : { sizeMB: i.timingMB ?? 80 }) }) })
+    }
     for (const c of per) {
       const withAction: QaCheck = { ...c, label: `${nameOf(t)}: ${c.label}` }
       if (c.id === 'timing' && c.status === 'review') {
@@ -223,11 +244,7 @@ export function runProjectQa(i: ProjectQaInput): QaCheck[] {
     if (off) add({ id: 'languageMix', label: 'Overlay and speech language', status: 'review', detail: `The speech is written in ${dominant} script but ${off} overlay text${off === 1 ? ' is' : 's are'} in another. That is correct only if you meant to mix languages (a brand name is normal).` })
   }
 
-  // ── 9. no unintended paid inference ──────────────────────────────────────────────────────────────────────────────────
-  if (!i.paid) add({ id: 'paid', label: 'No paid AI used', status: 'not-checked', detail: 'The session\'s network use was not recorded.' })
-  else if (i.paid.calls.length) add({ id: 'paid', label: 'No paid AI used', status: 'warn', detail: `This session contacted ${i.paid.calls.map((c) => `${c.service} (${c.count} request${c.count === 1 ? '' : 's'})`).join(', ')}. That is expected only if you chose a paid voice or AI generation.`, fix: 'Use the free local voice, timing and translation to avoid charges.' })
-  else if (!i.paid.complete) add({ id: 'paid', label: 'No paid AI used', status: 'not-checked', detail: `${i.paid.inspected} requests were inspected, but the browser had already dropped older ones, so a paid call earlier in the session cannot be ruled out.` })
-  else add({ id: 'paid', label: 'No paid AI used', status: 'pass', detail: `${i.paid.inspected} requests this session; none to a paid AI service.` })
+  add(paidCheck(i.paid))
   return out
 }
 

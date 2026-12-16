@@ -124,7 +124,7 @@ export function useSpokenLine() {
       },
       cueControls: true,
       // Word timing needs a speech recogniser. It is only downloaded after a yes.
-      confirmTimingDownload: ({ sizeMB, model, forced, license }: { sizeMB: number; model?: string; forced?: boolean; license?: string }) => !!globalThis.confirm?.(forced ? `To fit your script to the audio word by word, the alignment model ${model || ''} (about ${sizeMB} MB${license ? `, ${license}` : ''}) is downloaded once to this browser. The audio and text stay on this device. Download it? If not, the timing stays as it is.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
+      confirmTimingDownload: ({ sizeMB, model, forced, license, purpose }: { sizeMB: number; model?: string; forced?: boolean; license?: string; purpose?: string }) => !!globalThis.confirm?.(purpose === 'listen' ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.` : forced ? `To fit your script to the audio word by word, the alignment model ${model || ''} (about ${sizeMB} MB${license ? `, ${license}` : ''}) is downloaded once to this browser. The audio and text stay on this device. Download it? If not, the timing stays as it is.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
       listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
       tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
       resolveTokens: (text: string) => resolveTokensInText(text, profile),
@@ -158,7 +158,9 @@ export function useSpokenLine() {
           const speech: SpeechTrackInfo | undefined = timing && timing.words?.length
             ? { language: tts.language || 'en', script: String(tts.fallback || tts.text || ''), source: timing.source, verified: !!timing.verified, confidence: timing.confidence, words: timing.words, ...(fit ? { fit: { rate: fit.rate, extendSec: fit.extendSec } } : {}) }
             : undefined
-          await addAudioTrack(new File([blob], `${name.slice(0, 60) || 'Speech'}.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover', {
+          // the file name becomes a storage object name and shows in network logs, so it never carries the script; the track keeps its readable name
+          await addAudioTrack(new File([blob], `Speech.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover', {
+            ...(name.trim() ? { name: name.slice(0, 60) } : {}),
             start: startSec,
             ...(fit?.trimStartSec ? { trimStart: fit.trimStartSec } : {}),
             ...(fit?.lengthSec ? { length: fit.lengthSec } : {}),

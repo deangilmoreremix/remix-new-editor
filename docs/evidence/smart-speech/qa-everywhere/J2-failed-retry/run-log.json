@@ -1,0 +1,38 @@
+[
+  {
+    "t": "2026-12-16T12:29:33.796Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T12:29:42.931Z",
+    "k": "after the failing run",
+    "v": {
+      "failedSummary": "Finished · 0 of 2 done · 2 failed",
+      "refusedRequests": 4
+    }
+  },
+  {
+    "t": "2026-12-16T12:29:43.088Z",
+    "k": "jobs after the failing run",
+    "v": [
+      {
+        "status": "failed",
+        "text": "Maple Dental Failed: Failed to fetch"
+      },
+      {
+        "status": "failed",
+        "text": "Blue Lake, Veterinary Failed: Failed to fetch"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T12:29:43.088Z",
+    "k": "media requests seen",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T12:30:02.943Z",
+    "k": "retry finished",
+    "v": "Finished · 2 of 2 done"
+  }
+]

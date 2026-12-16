@@ -58,7 +58,7 @@ describe('Speak this script', () => {
     await act(async () => { await h.services!.add({ url: 'blob:line', tts: {}, name: 'Sunny Dental intro' }) })
     expect(h.addAudioTrack).toHaveBeenCalledTimes(1)
     const [file, kind] = h.addAudioTrack.mock.calls[0] as unknown as [File, string]
-    expect(kind).toBe('voiceover'); expect(file.name).toMatch(/^Sunny Dental intro\.wav$/)
+    expect(kind).toBe('voiceover'); expect(file.name).toBe("Speech.wav") /* the script text must never reach the upload name */
     expect(screen.getByTestId('fc-speak-status').textContent).toMatch(/Added to the audio mix as a voiceover/)
   })
 

@@ -8,6 +8,7 @@
 
 import { getExportResolution, scaleForResolution } from './exportResolution'
 import { exportChecks, type QaCheck } from './localAI/qa/speechQa'
+import { listenTargetFor } from './localAI/qa/listenCheck'
 import { retargetFocusTrack } from './preview/focusTrack'
 import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrack, type AudioTrackKind } from './preview/audioMix'
@@ -1198,7 +1199,9 @@ export type DemoPersonalizeContextValue = {
    /** Resolves false (and adds nothing) when the video already has the most audio tracks it can hold. */
    /** Checks of the last exported video, or null before one is exported. */
   exportQa: QaCheck[] | null
-  addAudioTrack: (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume'>>) => Promise<boolean>
+  /** The finished file and the line(s) it should say, so the export check can listen to it ("Listen and check" on the finished video). */
+  exportListen: { url: string; script: string; language: string } | null
+  addAudioTrack: (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume' | 'name'>>) => Promise<boolean>
    removeAudioTrack: (id: string) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
@@ -1628,6 +1631,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [source, setSource] = useState<PersonalizationSource | null>(null)
   /** What the last finished video really contains, read back after rendering (streams, codecs, length). */
   const [exportQa, setExportQa] = useState<QaCheck[] | null>(null)
+  const [exportListen, setExportListen] = useState<{ url: string; script: string; language: string } | null>(null)
   const [sourceTypeLabel, setSourceTypeLabel] = useState<string | undefined>(undefined)
   // Which discovery backend this session may call. Seeded from the mount prop
   // (or the ?demo=1 landing flag) and re-set by the caller of openPersonalize;
@@ -6004,6 +6008,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
             const problems = fileChecks.filter((c) => c.status === 'fail' || c.status === 'warn').map((c) => c.detail)
             if (problems.length) exportWarning = [exportWarning, `Checked the finished video: ${problems.join(' ')}`].filter(Boolean).join(' ')
             setExportQa(fileChecks)
+            setExportListen((prev) => { if (prev) URL.revokeObjectURL(prev.url); return listenTargetFor(exported.blob, built.settings?.audioTracks) })
             const fileName = `personalized-${Date.now().toString(36)}.${exported.extension}`
             downloadWebExportBlob(exported.blob, fileName)
             // The previous layered video (if any) is no longer shown.
@@ -6778,6 +6783,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
     setResult(null)
     setExportQa(null)
+    setExportListen(null)
     setResultTab('prompt')
     const notice = personalizationRunNotice({ flow: 'final', viewMode: viewModeRef.current, runId: `${frozenSource?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
@@ -6844,6 +6850,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         audioExpected: Boolean(included.props.audioUrl) || (exportedSettings?.audioTracks ?? []).length > 0,
       })
       setExportQa(fileChecks)
+      setExportListen((prev) => { if (prev) URL.revokeObjectURL(prev.url); return listenTargetFor(exported.blob, exportedSettings?.audioTracks) })
       const fileProblems = fileChecks.filter((c) => c.status === 'fail' || c.status === 'warn').map((c) => c.detail)
       const fileWarning = fileProblems.length ? `Checked the finished video: ${fileProblems.join(' ')}` : ''
 
@@ -6962,7 +6969,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   useEffect(() => {
     audioTrackCountRef.current = (previewSettings.audioTracks ?? []).length
   }, [previewSettings.audioTracks])
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume'>>): Promise<boolean> => {
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind, opts?: Partial<Pick<AudioTrack, 'start' | 'length' | 'trimStart' | 'speech' | 'volume' | 'name'>>): Promise<boolean> => {
     if (audioTrackCountRef.current >= MAX_AUDIO_TRACKS) {
       setPreviewAudioError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
       return false
@@ -6971,6 +6978,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
+    // the track may be shown under its own name (opts.name) while the file, which becomes a storage object name, stays neutral
     const track = newAudioTrack({ url: blobUrl, name: file.name, kind, ...(opts ?? {}) })
     const audioAsset: PersonalizationAsset = {
       id: `asset_${track.id}`,
@@ -7483,6 +7491,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      setPreviewAudio,
      addAudioTrack,
      exportQa,
+     exportListen,
      removeAudioTrack,
      addLibraryAnimation,
      removeLibraryAnimation,

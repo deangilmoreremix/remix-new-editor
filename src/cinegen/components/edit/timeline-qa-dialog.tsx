@@ -9,13 +9,14 @@ import { QaList, summaryText } from '../../../features/personalization/shared/pe
 import { renderBlockers, type AssetProbe } from '../../../features/personalization/shared/personalization/localAI/qa/projectQa';
 import type { QaCheck } from '../../../features/personalization/shared/personalization/localAI/qa/speechQa';
 import { probeAudio, probeImage, probeVideo } from '../../../features/personalization/shared/personalization/localAI/qa/assetProbe';
+import { expectedFromFields } from '../../../features/personalization/shared/personalization/localAI/qa/listenCheck';
 import { paidReport, startPaidWatch } from '../../../features/personalization/shared/personalization/localAI/qa/paidWatch';
 import { runTimelineQa, timelineFileUrls } from '@cinegen/lib/occ/timeline-qa';
 import { usePreviewContact } from '@cinegen/lib/personalize/preview-contact';
 // @ts-expect-error plain JS token resolver
 import { resolveOverlayText } from '../../../lib/editor/addons/overlayRender.js';
 // @ts-expect-error plain JS timing
-import { TIMING_MODEL_MB, timingModelCached, buildTtsTiming } from '../../../lib/editor/agent/speechTiming.js';
+import { TIMING_MODEL_MB, timingModelCached, buildTtsTiming, transcribeAudioUrl } from '../../../lib/editor/agent/speechTiming.js';
 
 /** Event that opens the dialog after a Smart Speech line was added; it closes itself again when nothing needs attention. */
 export const QA_AFTER_ADD_EVENT = 'cinegen:qa-after-add';
@@ -36,9 +37,13 @@ export function TimelineQaDialog({ timeline, assets, overlays, setTimeline, onOp
   const [checks, setChecks] = useState<QaCheck[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  /** What the recogniser heard per narration clip; only valid while the clip's audio and spoken text are unchanged. */
+  const [heard, setHeard] = useState<Record<string, { url: string; script: string; text: string }>>({});
   const live = useRef({ timeline, assets, overlays });
   live.current = { timeline, assets, overlays };
   const resolveText = useCallback((t: string) => String(resolveOverlayText(t, contact.profile)), [contact.profile]);
+  const heardRef = useRef(heard);
+  heardRef.current = heard;
   const resolveRef = useRef(resolveText);
   resolveRef.current = resolveText;
 
@@ -55,14 +60,20 @@ export function TimelineQaDialog({ timeline, assets, overlays, setTimeline, onOp
     const cached = !!(await Promise.resolve(timingModelCached()).catch(() => false));
     const resolve = resolveRef.current;
     const name = resolve('{{firstName}}'), business = resolve('{{businessName}}');
+    const valid: Record<string, string> = {};
+    for (const c of tl.clips) {
+      const e = heardRef.current[c.id]; const a = as.find((x) => x.id === c.assetId); const t = (c.tts ?? {}) as { text?: string; fallback?: string; personalized?: boolean };
+      if (e && a && e.url === a.url && e.script === resolve(String(t.personalized ? (t.fallback || t.text || '') : (t.text || '')))) valid[c.id] = e.text;
+    }
     setChecks(runTimelineQa({
-      timeline: tl, assets: as, overlays: ov, resolveText: resolve, assetProbes: next, paid: paidReport(), timingCached: cached, timingMB: TIMING_MODEL_MB,
+      timeline: tl, assets: as, overlays: ov, resolveText: resolve, assetProbes: next, paid: paidReport(), timingCached: cached, timingMB: TIMING_MODEL_MB, heard: valid,
+      expectedSpoken: expectedFromFields({ name: name.includes('{{') ? undefined : name, business: business.includes('{{') ? undefined : business, website: resolve('{{website}}').includes('{{') ? undefined : resolve('{{website}}'), cta: resolve('{{callToAction}}').includes('{{') ? undefined : resolve('{{callToAction}}'), offer: resolve('{{offer}}').includes('{{') ? undefined : resolve('{{offer}}') }),
       recipient: { name: name.includes('{{') ? undefined : name, business: business.includes('{{') ? undefined : business },
     }));
   }, []);
 
   // checks on open, and again shortly after the timeline, the overlays or the previewed contact change
-  useEffect(() => { const t = setTimeout(() => { void compute(); }, 350); return () => clearTimeout(t); }, [compute, timeline, assets, overlays, contact.version]);
+  useEffect(() => { const t = setTimeout(() => { void compute(); }, 350); return () => clearTimeout(t); }, [compute, timeline, assets, overlays, contact.version, heard]);
 
   const blockers = checks ? renderBlockers(checks) : null;
   const clear = !!checks && !blockers!.hard.length && !blockers!.soft.length;
@@ -90,6 +101,16 @@ export function TimelineQaDialog({ timeline, assets, overlays, setTimeline, onOp
         return 'The second narration now starts after the first.';
       }
       case 'speakAgain': { const t = (clip(a.target)?.tts ?? {}) as { text?: string }; onClose(); onOpenSpeech(t.text); return ''; }
+      case 'listenCheck': {
+        const c = clip(a.target); const asset = assets.find((x) => x.id === c?.assetId);
+        const t = (c?.tts ?? {}) as { text?: string; fallback?: string; personalized?: boolean; language?: string };
+        if (!c || !asset) return '';
+        // pressing this button is the consent: its label named the download size first
+        const res = await transcribeAudioUrl(asset.url, { language: (t.language || 'en').split('-')[0], confirmDownload: async () => true });
+        if (!res) return 'Nothing was checked: the speech recogniser was not downloaded.';
+        setHeard((h) => ({ ...h, [c.id]: { url: asset.url, script: resolveText(String(t.personalized ? t.fallback || t.text : t.text)), text: res.text } }));
+        return res.text ? `Listened: the recogniser wrote "${res.text.slice(0, 80)}${res.text.length > 80 ? '…' : ''}". The result is in the list above.` : 'The recogniser heard no words in this audio.';
+      }
       case 'verifyTiming': {
         const c = clip(a.target); const asset = assets.find((x) => x.id === c?.assetId);
         const t = (c?.tts ?? {}) as { text?: string; fallback?: string; personalized?: boolean; language?: string };

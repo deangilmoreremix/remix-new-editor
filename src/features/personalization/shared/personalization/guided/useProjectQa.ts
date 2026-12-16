@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
 import { runProjectQa, type AssetProbe } from '../localAI/qa/projectQa'
 import type { QaCheck } from '../localAI/qa/speechQa'
 import { probeAudio, probeImage, probeVideo } from '../localAI/qa/assetProbe'
 import { paidReport, startPaidWatch } from '../localAI/qa/paidWatch'
+import { expectedFromFields } from '../localAI/qa/listenCheck'
+import type { ExpectedSpoken } from '../localAI/qa/transcriptDiff'
 // @ts-ignore -- untyped JS module
 import { TIMING_MODEL_MB, timingModelCached } from '../../../../../lib/editor/agent/speechTiming.js'
 
@@ -13,6 +15,18 @@ const RECHECK_CAP_MS = 6000
 const DEBOUNCE_MS = 350
 /** Files already read this session, by address. A blob or same-site file is checked again (cheaply) on every recompute in case it was removed. */
 const cache = new Map<string, AssetProbe>()
+
+/**
+ * What the recogniser heard, by voiceover, shared by every list in the window (the panel, the render gate). An entry only counts while the
+ * track still has the same audio file and the same script: after the person changes either, the line is "not listened to" again.
+ */
+interface HeardEntry { url: string; script: string; text: string }
+let heardStore: Readonly<Record<string, HeardEntry>> = {}
+const heardListeners = new Set<() => void>()
+export function recordHeard(trackId: string, e: HeardEntry): void { heardStore = { ...heardStore, [trackId]: e }; heardListeners.forEach((l) => l()) }
+export function clearHeard(): void { heardStore = {}; heardListeners.forEach((l) => l()) }
+const subscribeHeard = (l: () => void) => { heardListeners.add(l); return () => { heardListeners.delete(l) } }
+const heardSnapshot = () => heardStore
 
 const local = (u: string) => /^blob:/i.test(u) || (() => { try { return new URL(u, location.href).origin === location.origin } catch { return false } })()
 
@@ -38,17 +52,44 @@ export interface ProjectQa {
   probes: Readonly<Record<string, AssetProbe>>
   /** Re-reads whether the timing recogniser is in this browser (after a verification). */
   refreshTiming: () => void
+  /** Keeps what the recogniser heard in a voiceover (set by the "Listen and check" action), so the list recomputes with it. */
+  setHeard: (trackId: string, text: string) => void
+  /** What each voiceover's recogniser heard, by track id. */
+  heard: Readonly<Record<string, string>>
+  /** What a spoken line must say for this recipient (name, business, price, address, call to action). */
+  expectedSpoken: ExpectedSpoken
 }
 
 /**
  * The quality check over the project as it is now. It recomputes shortly after any change (voiceovers, captions, layers, the text of
  * the form), reads every picture and audio file the video uses, and can be forced fresh with `recheck()` right before a render.
  */
+/** What a spoken line must say for this recipient: name, business, price, web address and call to action from the form and brand. */
+export function useExpectedSpoken(): ExpectedSpoken {
+  const { source, previewSettings, previewVideo, clientForm = {}, assets } = useDemoPersonalize()
+  return useMemo(() => {
+    const f = clientForm as { name?: string; businessName?: string; offer?: string; callToAction?: string; website?: string }
+    let brand: { offer?: string; cta?: string; website?: string } | undefined
+    try { brand = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets }).brand } catch { brand = undefined }
+    return expectedFromFields({ name: f.name, business: f.businessName, offer: brand?.offer || f.offer, cta: brand?.cta || f.callToAction, website: brand?.website || f.website })
+  }, [source, previewSettings, previewVideo, clientForm, assets])
+}
+
 export function useProjectQa(): ProjectQa {
   const { source, previewSettings, previewVideo, clientForm = {}, assets } = useDemoPersonalize()
   const [probes, setProbes] = useState<Record<string, AssetProbe>>({})
   const [timingCached, setTimingCached] = useState(false)
   const [busy, setBusy] = useState(false)
+  const store = useSyncExternalStore(subscribeHeard, heardSnapshot)
+  const heard = useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const t of previewSettings.audioTracks ?? []) { const e = store[t.id]; if (e && t.speech && e.url === t.url && e.script === t.speech.script) out[t.id] = e.text }
+    return out
+  }, [store, previewSettings.audioTracks])
+  const setHeard = useCallback((id: string, text: string) => {
+    const t = (latest.current.tracks ?? []).find((x) => x.id === id)
+    if (t?.speech) recordHeard(id, { url: t.url, script: t.speech.script, text })
+  }, [])
   const alive = useRef(true)
   useEffect(() => { alive.current = true; startPaidWatch(); return () => { alive.current = false } }, [])
   const refreshTiming = useCallback(() => { void Promise.resolve(timingModelCached()).then((v: boolean) => { if (alive.current) setTimingCached(!!v) }).catch(() => undefined) }, [])
@@ -73,6 +114,7 @@ export function useProjectQa(): ProjectQa {
       imageUrls: [...new Set([...imageUrls, ...(sourceUrl && source?.mediaType === 'image' ? [sourceUrl] : [])])], audioUrls: [...new Set(audioUrls)], videoUrls: sourceUrl && source?.mediaType !== 'image' ? [sourceUrl] : [],
     }
   }, [previewSettings, brand, clientForm, previewVideo, source])
+  const expectedSpoken = useExpectedSpoken()
   const debounced = useDebounced(input, DEBOUNCE_MS)
   const latest = useRef(input)
   latest.current = input
@@ -106,7 +148,8 @@ export function useProjectQa(): ProjectQa {
   const compute = useCallback((i: typeof debounced, a: Record<string, AssetProbe>) => runProjectQa({
     fps: i.fps, durationInFrames: i.durationInFrames, layers: i.layers, texts: i.texts, brandImages: i.brandImages, tracks: i.tracks, media: i.media,
     captions: i.captions, assets: a, recipient: i.recipient, paid: paidReport(), timingCached, timingMB: TIMING_MODEL_MB,
-  }), [timingCached])
+    heard, expectedSpoken, listenCached: timingCached,
+  }), [timingCached, heard, expectedSpoken])
   const checks = useMemo(() => compute(debounced, probes), [compute, debounced, probes])
 
   const recheck = useCallback(async () => {
@@ -118,5 +161,5 @@ export function useProjectQa(): ProjectQa {
     return compute(i, next)
   }, [compute, readFiles])
 
-  return { checks, computing: busy || debounced !== input, recheck, probes, refreshTiming }
+  return { checks, computing: busy || debounced !== input, recheck, probes, refreshTiming, setHeard, heard, expectedSpoken }
 }

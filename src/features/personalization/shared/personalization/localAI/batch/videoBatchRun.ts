@@ -191,7 +191,7 @@ export class VideoBatchRun {
         let sha256: string | undefined
         if (opts.hashes && globalThis.crypto?.subtle) { const b = await this.blobs.get(j.result.videoKey); if (b) sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())), (x) => x.toString(16).padStart(2, '0')).join('') }
         const x = j.result
-        items.push({ ...base, file: x.fileName, bytes: x.bytes, ...(sha256 ? { sha256 } : {}), spokenText: x.spokenText, onScreen: x.onScreen, language: x.language, voice: x.voice, provider: x.provider, speed: x.speed, modelRevision: x.modelRevision, speechKey: x.speechKey, speechCacheHit: x.speechCacheHit, speechSec: x.speechSec, timing: { source: x.timingSource, verified: x.timingVerified }, output: x.output, ms: x.ms, warnings: x.warnings })
+        items.push({ ...base, file: x.fileName, bytes: x.bytes, ...(sha256 ? { sha256 } : {}), spokenText: x.spokenText, onScreen: x.onScreen, language: x.language, voice: x.voice, provider: x.provider, speed: x.speed, modelRevision: x.modelRevision, speechKey: x.speechKey, speechCacheHit: x.speechCacheHit, speechSec: x.speechSec, qa: x.qa, timing: { source: x.timingSource, verified: x.timingVerified }, output: x.output, ms: x.ms, warnings: x.warnings })
       } else items.push({ ...base, error: j.error ?? null, attempts: j.attempts })
     }
     return {
@@ -203,8 +203,8 @@ export class VideoBatchRun {
   }
 
   private manifestCsv(manifest: { items: Array<Record<string, unknown>> }): string {
-    const rows: unknown[][] = [['recipient_id', 'label', 'email', 'status', 'file', 'duration_s', 'spoken_text', 'error']]
-    for (const it of manifest.items as Array<{ recipientId: string; label: string; email: string | null; status: string; file?: string; output?: { durationSec: number }; spokenText?: string; error?: string }>) rows.push([it.recipientId, it.label, it.email ?? '', it.status, it.file ?? '', it.output?.durationSec ?? '', it.spokenText ?? '', it.error ?? ''])
+    const rows: unknown[][] = [['recipient_id', 'label', 'email', 'status', 'file', 'duration_s', 'spoken_text', 'error', 'qa', 'qa_first_problem']]
+    for (const it of manifest.items as Array<{ recipientId: string; label: string; email: string | null; status: string; file?: string; output?: { durationSec: number }; spokenText?: string; error?: string; qa?: { ok: boolean; firstProblem?: string } }>) rows.push([it.recipientId, it.label, it.email ?? '', it.status, it.file ?? '', it.output?.durationSec ?? '', it.spokenText ?? '', it.error ?? '', it.qa ? (it.qa.ok ? 'ok' : 'to fix') : '', it.qa?.firstProblem ?? ''])
     return toCsv(rows)
   }
 

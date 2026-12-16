@@ -3,6 +3,9 @@
  * timing, and the real room the host has for it. Nothing here is a canned result; checks that cannot run say so.
  */
 import { runSpeechQa, qaSummary } from '../../../features/personalization/shared/personalization/localAI/qa/speechQa';
+import { listenCheck, expectedInScript } from '../../../features/personalization/shared/personalization/localAI/qa/listenCheck';
+import { paidCheck } from '../../../features/personalization/shared/personalization/localAI/qa/projectQa';
+import { paidReport, startPaidWatch } from '../../../features/personalization/shared/personalization/localAI/qa/paidWatch';
 import { speechCaptionCues } from '../../../features/personalization/shared/personalization/localAI/speech/applySpeech';
 
 async function decode(url) {
@@ -37,6 +40,18 @@ export async function qaForLine({ url, script, timing, target, expected, fit, de
     otherWindows: target?.otherWindows,
   });
   if (decodeError) checks.unshift({ id: 'decode', label: 'Audio can be read', status: 'warn', detail: `${decodeError} The audio level and clipping were not checked.`, fix: 'Preview the line and listen to it.' });
+  startPaidWatch();
+  checks.push(paidCheck(paidReport()));
   if (!timing) checks.push({ id: 'timing', label: 'Word timing is measured', status: 'not-checked', detail: 'No timing is available for this line, so captions and visual cues will not be synchronised.' });
   return { checks, summary: qaSummary(checks) };
+}
+
+/**
+ * "Listen and check" for the line just generated: the recogniser (Whisper) writes down what it hears in the audio and it is compared
+ * with the script (wrong name / price / address / call to action, missing, repeated or extra words, wrong language). Asks before the
+ * model is downloaded (`confirmDownload`); resolves null when the person says no.
+ * @returns {Promise<{ heard: string, checks: object[] } | null>}
+ */
+export async function listenLine({ url, script, language, expected, confirmDownload, signal, transcribe }) {
+  return listenCheck({ url, script, language, expected: expectedInScript(script, expected || {}), confirmDownload, signal, transcribe });
 }

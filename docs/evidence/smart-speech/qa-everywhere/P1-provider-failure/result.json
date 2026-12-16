@@ -1,0 +1,20 @@
+{
+  "errors": [
+    "Could not reach the worker. Check its URL, that it is deployed, and that it allows this site (ALLOWED_ORIGINS)."
+  ],
+  "selected": "chatterbox",
+  "hasAudio": false,
+  "dialogs": [
+    "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you type stays on your device. Download now?"
+  ],
+  "hostsDuringFailure": [
+    "api.beam.cloud"
+  ],
+  "hostsDuringFreeFlow": [
+    "",
+    "127.0.0.1:3204",
+    "cdn.jsdelivr.net",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ]
+}

@@ -14,6 +14,7 @@ import { exportClipsFromTimeline, exportTracksFromTimeline, exportTransitionsFro
 import { applyExportRange, applyRangeToOverlays, resolveTimelineRange } from '@cinegen/lib/editor/range/timeline-range'; // [remix] Fix B2: export range
 import { exportBlockers, describeBlockers } from '@cinegen/lib/export-blockers';
 import { PersonalizedOutput } from './personalized-output';
+import { ExportFileQa } from './export-file-qa'; // [remix] quality check of the finished file
 import { exportNotifier } from '@cinegen/lib/export/export-notify'; // [remix] notifications
 import { fastAudioEligibility } from '@cinegen/lib/export/fastAudioPath'; // [remix] REN-018
 import { timelineCues, timelineTimingMetadata } from '@cinegen/lib/export/timelineSidecars'; // [remix] REN-032 / REN-033
@@ -175,6 +176,7 @@ export function ExportTab() {
         {latestJob && (
           <div className="export-tab__progress">
             <RenderProgress job={latestJob} onCancel={() => { void cancelRender(); }} onRetry={lastRender.current ? retryRender : undefined} />
+            <ExportFileQa job={latestJob} timeline={activeTimeline} assets={state.assets} planSec={totalDuration} />
           </div>
         )}
 

@@ -9,6 +9,14 @@ import { LOCAL_MODELS } from './modelRegistry.js';
 
 const abortError = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
 
+/**
+ * A worker that says nothing for this long (no result and no progress message, which model downloads and long jobs send) is stopped and
+ * the call fails with a plain message, instead of leaving the window "working" for ever. Model downloads report progress, so they are
+ * not cut off while they are moving.
+ */
+export const WORKER_STALL_MS = 5 * 60_000;
+const stalledError = (ms) => Object.assign(new Error(`The local AI worker stopped responding for ${Math.round(ms / 60000) || '<1'} minute${ms >= 90000 ? 's' : ''}, so it was stopped. Try again, or choose a lighter model.`), { name: 'TimeoutError', code: 'worker-timeout' });
+
 /** A small RPC client around a lazily created Worker. */
 export function createWorkerClient(factory) {
   let worker = null;
@@ -32,7 +40,7 @@ export function createWorkerClient(factory) {
     worker.addEventListener('message', ({ data }) => {
       const job = pending.get(data?.id);
       if (!job) return;
-      if (data.type === 'progress') { job.onProgress?.(data); return; }
+      if (data.type === 'progress') { job.touch?.(); job.onProgress?.(data); return; }
       pending.delete(data.id);
       job.cleanup?.();
       if (data.type === 'error') {
@@ -51,7 +59,7 @@ export function createWorkerClient(factory) {
     return worker;
   }
 
-  function run(task, input = {}, { transfer = [], onProgress, signal } = {}) {
+  function run(task, input = {}, { transfer = [], onProgress, signal, stallMs = WORKER_STALL_MS } = {}) {
     if (signal?.aborted) return Promise.reject(abortError());
     const w = getWorker();
     const id = ++seq;
@@ -61,8 +69,11 @@ export function createWorkerClient(factory) {
         reject(abortError());
         terminate();
       };
-      const cleanup = () => signal?.removeEventListener?.('abort', onAbort);
-      pending.set(id, { resolve, reject, onProgress, cleanup });
+      let timer = null;
+      const arm = () => { if (timer) clearTimeout(timer); if (stallMs > 0 && Number.isFinite(stallMs)) timer = setTimeout(() => { pending.delete(id); signal?.removeEventListener?.('abort', onAbort); reject(stalledError(stallMs)); terminate(); }, stallMs); };
+      const cleanup = () => { if (timer) clearTimeout(timer); signal?.removeEventListener?.('abort', onAbort); };
+      pending.set(id, { resolve, reject, onProgress, cleanup, touch: arm });
+      arm();
       signal?.addEventListener?.('abort', onAbort, { once: true });
       w.postMessage({ id, task, input }, transfer);
     });
