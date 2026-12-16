@@ -18,6 +18,7 @@
 //   knowledgeCheck { question, options: [3..5], answer: <one of options>, explanation }
 //   next          id of the suggested next lesson (or null for the last of a track)
 //
+// (Practice ids were reconciled to the ids exported by industries.js so every launch resolves.)
 // `practice.industry` is a kebab-case id for one of the 25 verticals in src/data/smartsales/industries.js, and
 // `practice.objection` is one of the twelve standard objection ids used by the practice library.
 export const LESSONS = [
@@ -44,7 +45,7 @@ Treat sales as a process with five observable stages: a target list, research, a
       'Continuing to talk after the buyer has already told you the next step.',
     ],
     exercise: `Write your one-sentence answer to "what do you sell and who is it for?" as: I help [specific buyer] get [specific outcome] without [specific pain]. Then take your most recent lost deal and rewrite it as one sentence: the buyer needed X, we offered Y, the gap was Z. Put both sentences somewhere you will see them before your next call.`,
-    practice: { industry: 'accountants', objection: 'not-now', difficulty: 'easy' },
+    practice: { industry: 'accountants', objection: 'interested-but-not-ready', difficulty: 'easy' },
     evaluation: [
       'Opens without pitching in the first twenty seconds.',
       'Asks at least two questions about the buyer\u2019s current situation before offering anything.',
@@ -89,7 +90,7 @@ A narrow profile still produces enough volume because relevance beats reach. A l
       'Asking customers what they want instead of studying which past clients actually worked.',
     ],
     exercise: `Score your last ten clients from one to five on pain urgency, budget, decision speed, retention, and referral potential. Sum each. Describe the pattern shared by your top three rather than the average of all ten. Then name two segments you will stop pursuing this quarter and one list you will build inside the profile.`,
-    practice: { industry: 'dentists', objection: 'send-me-info', difficulty: 'easy' },
+    practice: { industry: 'dentists', objection: 'send-me-information', difficulty: 'easy' },
     evaluation: [
       'Names a specific segment and the evidence behind it rather than a broad market.',
       'Asks about decision rights and existing marketing spend.',
@@ -133,7 +134,7 @@ Use sources with different biases. Public reviews give you the language buyers u
       'Using the same "observation" for every prospect in a vertical.',
     ],
     exercise: `Pick three prospects. For each, write five lines: trigger, decision maker, one public piece of evidence, one hypothesis about what that costs them, and one opening sentence. Then cross out any sentence that could be sent unchanged to a different company. Rewrite those until they cannot.`,
-    practice: { industry: 'roofing', objection: 'no-time', difficulty: 'easy' },
+    practice: { industry: 'roofing-companies', objection: 'no-time', difficulty: 'easy' },
     evaluation: [
       'Opens with a specific, verifiable observation rather than a generic compliment.',
       'Connects the observation to a cost the buyer recognises.',
@@ -177,7 +178,7 @@ Gatekeepers are not obstacles; they are people doing a job. Ask for help rather 
       'Leaving voicemails with no reason to call back and no time you will try again.',
     ],
     exercise: `Record yourself answering these three questions in under twelve seconds each: who are you, why are you calling me, and what do you want. Listen back and cut every word that is not doing work. Then make ten real dials from a list of ten businesses within a mile of your office and log the outcome of each.`,
-    practice: { industry: 'plumbers', objection: 'happy-with-current', difficulty: 'medium' },
+    practice: { industry: 'plumbers', objection: 'already-using-another-provider', difficulty: 'medium' },
     evaluation: [
       'Identifies themselves and admits it is a cold call within the first ten seconds.',
       'Gives a reason tied to the specific business.',
@@ -221,7 +222,7 @@ Sequences beat single sends. Plan four touches over about twelve days, and make 
       'Continuing the sequence after someone has replied.',
     ],
     exercise: `Write one email in this shape: line one is evidence from research, line two is what that costs them, line three is what you do in a single clause, line four is a yes-or-no question. Delete every adjective. Then send five of them to real prospects and log opens and replies.`,
-    practice: { industry: 'hvac', objection: 'send-me-info', difficulty: 'medium' },
+    practice: { industry: 'hvac-companies', objection: 'send-me-information', difficulty: 'medium' },
     evaluation: [
       'Subject and first line reference something specific to the company.',
       'Keeps the body under roughly one hundred words.',
@@ -266,7 +267,7 @@ Scale comes from process, not from pretending. Build a small set of reusable scr
       'Sending video to a list that never asked for video and calling it inbound.',
     ],
     exercise: `Record one sixty-second video for a real prospect using the four beats, then write the subject line and the first line of the call you will make twenty-four hours later. Watch it back once and cut anything that is about you rather than them.`,
-    practice: { industry: 'landscaping', objection: 'not-now', difficulty: 'medium' },
+    practice: { industry: 'landscaping-companies', objection: 'interested-but-not-ready', difficulty: 'medium' },
     evaluation: [
       'Video stays under ninety seconds and leads with a specific observation.',
       'Shows or describes an artifact relevant to that prospect.',
@@ -354,7 +355,7 @@ Silence is part of the technique. After an answer, wait three seconds before spe
       'Never asking what happens if nothing changes.',
     ],
     exercise: `Take one objection you hear often. Write an open question, a clarifying question, and an implication question for it. Then say them out loud in a roleplay, and hold three seconds of silence after each answer before moving on.`,
-    practice: { industry: 'chiropractors', objection: 'happy-with-current', difficulty: 'medium' },
+    practice: { industry: 'chiropractors', objection: 'already-using-another-provider', difficulty: 'medium' },
     evaluation: [
       'Uses open questions before narrowing.',
       'Asks at least one implication question about cost.',
@@ -398,7 +399,7 @@ Then write a problem statement and read it back. The statement has three parts: 
       'Skipping buyer sign-off and building a proposal on your own assumptions.',
     ],
     exercise: `Pick a current opportunity. Write five "why" layers for the symptom the buyer described, then a three-part problem statement with one number attached. Send it to the buyer and ask whether it is fair. Note their correction, because the correction is the useful part.`,
-    practice: { industry: 'auto-dealerships', objection: 'results-uncertain', difficulty: 'medium' },
+    practice: { industry: 'auto-dealerships', objection: 'concerned-about-results', difficulty: 'medium' },
     evaluation: [
       'Moves past the stated symptom to a mechanism.',
       'Quantifies the cost in money, time, or risk.',
@@ -487,7 +488,7 @@ Present the value before the price, and always compare the price to the cost of 
       'Guaranteeing an outcome instead of showing a range of scenarios.',
     ],
     exercise: `Take one offer and build a three-line value model using a real buyer\u2019s numbers: their baseline, a conservative lift, and the annual value. Then write one sentence that states the price and the ratio together. Check whether the model still works at half the lift.`,
-    practice: { industry: 'cleaning', objection: 'too-expensive', difficulty: 'medium' },
+    practice: { industry: 'cleaning-companies', objection: 'too-expensive', difficulty: 'medium' },
     evaluation: [
       'Uses the buyer\u2019s own baseline numbers.',
       'States assumptions and uses a conservative case.',
@@ -575,7 +576,7 @@ Some objections are genuinely no. If the buyer cannot afford it, has no authorit
       'Accepting "let me think about it" without finding out what is undecided.',
     ],
     exercise: `List the three objections you hear most. For each, write the label sentence, one piece of evidence you will use, and the check question that closes the loop. Then record yourself running the full loop on the hardest one.`,
-    practice: { industry: 'restaurants', objection: 'already-have-a-vendor', difficulty: 'medium' },
+    practice: { industry: 'restaurants', objection: 'already-using-another-provider', difficulty: 'medium' },
     evaluation: [
       'Labels and validates the objection before responding.',
       'Isolates whether the objection is the only thing in the way.',
@@ -708,7 +709,7 @@ The final touch matters more than people think. A short, respectful close ("I wi
       'Continuing to chase after a clear, respectful no.',
     ],
     exercise: `Design your eight-touch cadence and write what value each touch adds. Then draft the final "closing the loop" message, the one that gives the buyer permission to say no without losing the relationship.`,
-    practice: { industry: 'accountants', objection: 'not-now', difficulty: 'medium' },
+    practice: { industry: 'accountants', objection: 'interested-but-not-ready', difficulty: 'medium' },
     evaluation: [
       'Adds new information on every touch.',
       'Varies channel across the cadence.',
@@ -752,7 +753,7 @@ Keep a menu of adjacent outcomes, each with its own price and success measure. S
       'Never measuring whether the expansion worked.',
     ],
     exercise: `For your three biggest clients, write one expansion offer each: the trigger, the outcome, the price, and how you will measure it in ninety days. Then draft the opening sentence you will use in the next review.`,
-    practice: { industry: 'e-commerce', objection: 'no-budget', difficulty: 'medium' },
+    practice: { industry: 'e-commerce-businesses', objection: 'no-budget', difficulty: 'medium' },
     evaluation: [
       'Anchors the expansion in a proven result.',
       'Names a specific trigger from the client\u2019s business.',
@@ -841,7 +842,7 @@ Run a pilot on real work with a real deadline. Two clients, three deliverables, 
       'Skipping the pilot review and jumping straight to a big contract.',
     ],
     exercise: `Write a one-page partner brief: what you do, turnaround, revision policy, margin the agency can expect, and the pilot you will offer. Then name three agencies you will send it to and the specific client work you would propose as the pilot.`,
-    practice: { industry: 'marketing-agencies', objection: 'diy-in-house', difficulty: 'hard' },
+    practice: { industry: 'marketing-agencies', objection: 'can-i-do-this-myself', difficulty: 'hard' },
     evaluation: [
       'Frames the offer as capacity and margin rather than competition.',
       'States turnaround, revision policy, and escalation clearly.',
@@ -885,7 +886,7 @@ A proof of concept needs written success criteria and an end date before it star
       'Pushing annual prepay before the pilot has proven anything.',
     ],
     exercise: `Map the four people in your next software deal and write one question for each. Then write the pilot success criteria you will agree in writing before it starts: the metric, the baseline, the target, the end date, and who decides.`,
-    practice: { industry: 'consultants', objection: 'no-authority', difficulty: 'hard' },
+    practice: { industry: 'consultants', objection: 'need-to-speak-to-my-partner', difficulty: 'hard' },
     evaluation: [
       'Runs discovery before showing product.',
       'Identifies champion, economic buyer, and technical reviewer.',
@@ -973,7 +974,7 @@ Price in three parts: a setup fee that covers branding, configuration, and train
       'Tying expansion to the contract date instead of the first client win.',
     ],
     exercise: `Write the first-thirty-days launch plan you would hand a white-label buyer: four milestones, who owns each, and what "done" looks like. Then write the one-sentence answer to "why not build it ourselves?"`,
-    practice: { industry: 'coaches', objection: 'results-uncertain', difficulty: 'hard' },
+    practice: { industry: 'coaches', objection: 'concerned-about-results', difficulty: 'hard' },
     evaluation: [
       'Addresses reliability, data ownership, and exit terms early.',
       'Prices setup, platform, and usage separately.',

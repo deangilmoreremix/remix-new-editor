@@ -40,7 +40,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
  * written against the patched tree (run `node host/apply.mjs --apply` first, or run inside the Docker image): the tenant
  * comes from TenantContext, exactly as TenantProvisioner and HostRequestListener set it.
  */
-final class TenantIsolationTest extends FunctionalTestCase
+class TenantIsolationTest extends FunctionalTestCase
 {
     private Tenant $alpha;
     private Tenant $beta;
@@ -209,8 +209,8 @@ final class TenantIsolationTest extends FunctionalTestCase
         self::assertSame(MemberRole::Seller, $seller->role);
         self::assertSame($hash, $seller->getPassword(), 'Another customer must not get a new password for this member.');
         self::assertSame($this->beta->id, $seller->tenant?->id);
-        self::assertInstanceOf(Mission::class, $em->find(Mission::class, $this->betaMission->id));
-        self::assertInstanceOf(Invitation::class, $em->find(Invitation::class, $this->betaInvitation->id));
+        self::assertInstanceOf(Mission::class, $this->asSystem(fn () => $em->find(Mission::class, $this->betaMission->id)));
+        self::assertInstanceOf(Invitation::class, $this->asSystem(fn () => $em->find(Invitation::class, $this->betaInvitation->id)));
     }
 
     public function testAManagerCannotViewAnotherWorkspacesCallOrEditTheirScenario(): void
@@ -232,17 +232,29 @@ final class TenantIsolationTest extends FunctionalTestCase
         self::assertStringContainsString('Alpha discovery', $html);
 
         $this->client->request('GET', '/library/'.$this->betaScenario->id);
-        self::assertResponseStatusCodeSame(403);
+        $this->assertRefused();
         $this->client->request('GET', '/library/'.$this->betaScenario->id.'/edit');
-        self::assertResponseStatusCodeSame(403);
+        $this->assertRefused();
 
         $archive = $this->csrfToken('archive-'.$this->betaScenario->id);
         $this->client->request('POST', '/library/'.$this->betaScenario->id.'/archive', ['_token' => $archive]);
-        self::assertResponseStatusCodeSame(403);
+        $this->assertRefused();
 
         $em = $this->service(EntityManagerInterface::class);
         $em->clear();
-        self::assertTrue($em->find(Scenario::class, $this->betaScenario->id)?->active, 'Another customer must not archive this scenario.');
+        self::assertTrue($this->asSystem(fn () => $em->find(Scenario::class, $this->betaScenario->id))?->active, 'Another customer must not archive this scenario.');
+    }
+
+    /** Reads that the test makes as the operator, outside any workspace (a no-op here; PostgresRlsIsolationTest makes it a system scope). */
+    protected function asSystem(callable $read): mixed
+    {
+        return $read();
+    }
+
+    /** A request that has to be refused: 403 from the application's policy, or 404 when the row level security already hides the row. */
+    protected function assertRefused(): void
+    {
+        self::assertResponseStatusCodeSame(403);
     }
 
     public function testProvisioningIsIdempotent(): void
@@ -254,7 +266,7 @@ final class TenantIsolationTest extends FunctionalTestCase
         self::assertSame($this->alpha->id, $member->tenant?->id);
         self::assertCount(2, $this->service(TenantRepository::class)->findAll(), 'Signing in again must not create another tenant.');
         self::assertCount(4, $this->service(MemberRepository::class)->findAll(), 'Signing in again must not create another member.');
-        self::assertCount(2, $this->service(CompanyRepository::class)->findAll(), 'Signing in again must not create another company.');
+        self::assertCount(2, $this->asSystem(fn () => $this->service(CompanyRepository::class)->findAll()), 'Signing in again must not create another company.');
     }
 
     public function testProvisioningRefusesAnEmailThatBelongsToAnotherWorkspace(): void

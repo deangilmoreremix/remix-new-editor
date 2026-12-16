@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Host;
 
 use App\Entity\Member;
+use App\Host\Database\DatabasePlatform;
 use App\Enum\MemberRole;
 use App\Repository\CompanyRepository;
 use App\Team\TeamManager;
@@ -31,19 +32,51 @@ final class TenantProvisioner
 
     public function provision(string $externalId, string $email, string $name): Member
     {
-        $tenant = $this->tenants->findForExternalId($externalId);
-        if (null === $tenant) {
-            $tenant = new Tenant($externalId, $email, $name);
-            $this->em->persist($tenant);
-            $this->em->flush();
-        } else {
-            $tenant->identify($email, $name);
+        // System scope: this is the one request that has to look across tenants (is the address someone else's?) and create the
+        // workspace before there is a tenant to scope to. Row-Level Security lets it through; nothing else in a request does.
+        return TenantContext::runAsSystem(function () use ($externalId, $email, $name): Member {
+            $connection = $this->em->getConnection();
+            $connection->beginTransaction();
+            try {
+                $member = $this->provisionLocked($externalId, $email, $name);
+                $connection->commit();
+
+                return $member;
+            } catch (\Throwable $e) {
+                $connection->rollBack();
+                throw $e;
+            }
+        });
+    }
+
+    private function provisionLocked(string $externalId, string $email, string $name): Member
+    {
+        $connection = $this->em->getConnection();
+        if (DatabasePlatform::isPostgres($connection)) {
+            // Two sign-ins of the same new customer at once (two tabs) would both find "no tenant, no member" and both insert: the
+            // second would die on a unique key. Serialise them on the identity, then on the address, always in that order.
+            foreach ([$externalId, mb_strtolower(trim($email))] as $key) {
+                $connection->executeStatement('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['smartsales.provision:'.$key]);
+            }
         }
+
+        // Atomic find-or-create of the tenant row: ON CONFLICT DO NOTHING instead of "read, then insert", which races.
+        $fresh = new Tenant($externalId, $email, $name);
+        $connection->executeStatement(
+            'INSERT INTO tenant (external_id, email, name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (external_id) DO NOTHING',
+            [$externalId, $fresh->email, $fresh->name, $fresh->createdAt->format('Y-m-d H:i:s')],
+        );
+        $tenant = $this->tenants->findForExternalId($externalId) ?? throw new HostSsoException('tenant_missing');
+        $tenant->identify($email, $name);
 
         return TenantContext::runAs($tenant, function () use ($tenant, $email, $name): Member {
             $members = $this->em->getRepository(Member::class);
 
-            $mine = $members->findOneBy(['email' => $email, 'tenant' => $tenant]);
+            // The Clerk identity IS the workspace, its e-mail is only an attribute: a customer who changed their primary address in
+            // Clerk comes back to their own owner member (and their calls, scenarios and team), not to a second, empty manager.
+            // The owner is the workspace's oldest manager: the one this method created when the identity first signed in.
+            $mine = $members->findOneBy(['tenant' => $tenant, 'role' => MemberRole::Manager], ['id' => 'ASC'])
+                ?? $members->findOneBy(['email' => $email, 'tenant' => $tenant]);
             if (null === $mine) {
                 // Someone else's workspace already uses this address: refuse, never move an account between tenants.
                 if (null !== $members->findOneBy(['email' => $email])) {

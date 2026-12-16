@@ -170,7 +170,9 @@ final readonly class LanguageModel
                 self::bag($system, [['role' => 'user', 'content' => $user]]),
                 [PlatformSubscriber::RESPONSE_FORMAT => $shape] + self::options($model, $temperature, $reasoning),
             )->asObject();
-        } catch (ExceptionInterface $e) {
+        } catch (ExceptionInterface|\JsonException $e) {
+            // A provider (or a gateway in front of it) answering something that is not JSON, or redirecting, raises the HTTP
+            // client's JsonException, which is neither a platform exception nor a RuntimeException: uncaught, the page was a 500.
             throw new ModelException('The model did not answer in the expected shape: '.$e->getMessage(), previous: $e);
         }
 
