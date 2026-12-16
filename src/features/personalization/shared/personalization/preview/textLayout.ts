@@ -201,7 +201,13 @@ const UNSPACED = /[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u
  * hyphen (so "schedule-your-appointment" can wrap but "a.com/path" and phone numbers cannot split at "." or "/"), and between words of
  * scripts written without spaces (Chinese, Japanese, Thai...). A token that still does not fit is split by grapheme as the last resort.
  */
-function breakTokens(paragraph: string): string[] {
+/** A website or e-mail address: one unbroken run that people still read fine when wrapped at its separators. */
+const URLISH = /^(?:[a-z][a-z0-9+.-]*:\/\/|www\.)|[A-Za-z0-9-]\.[A-Za-z]{2,}(?:[/?#]|$)|^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/i
+/** Where a URL may wrap without changing what it says: after / ? & = # _ - @ and before a ".label". */
+const URL_SAFE_BREAK = /(?<=[/?&=#_@-])(?=[^/?&=#_@-])|(?<=[A-Za-z0-9])(?=\.[A-Za-z0-9])/
+export const hasUrlLikeRun = (text: string): boolean => text.split(/\s+/).some((w) => w.length > 6 && URLISH.test(w))
+
+function breakTokens(paragraph: string, safeUrlBreaks = false): string[] {
   const Seg = (Intl as unknown as { Segmenter?: new (l?: string, o?: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter
   const tokens: string[] = []
   for (const chunk of paragraph.split(/(\s+)/).filter(Boolean)) {
@@ -215,6 +221,11 @@ function breakTokens(paragraph: string): string[] {
         if (tokens.length && !/\s$/.test(tokens[tokens.length - 1]!) && /^[,.;:!?)\]}%»”’\u3001\u3002\uFF0C\uFF0E\uFF09\u300D]+$/.test(piece)) tokens[tokens.length - 1] += piece
         else tokens.push(piece)
       }
+      continue
+    }
+    // Last resort for a web address wider than the box at the smallest size: wrap it at its own separators, not mid-word.
+    if (safeUrlBreaks && chunk.length > 6 && URLISH.test(chunk)) {
+      for (const part of chunk.split(URL_SAFE_BREAK)) if (part) tokens.push(part)
       continue
     }
     // After each hyphen, but not before a digit run like "555-1234" (kept whole) and not a lone dash.
@@ -256,7 +267,7 @@ function lineWidthFn(font: TextFont, fontSizePx: number, widthFactor: number): {
 }
 
 /** Greedy wrap of already-resolved text at one font size. Explicit line breaks are kept. */
-function wrapAt(text: string, maxWidthPx: number, font: TextFont, fontSizePx: number, widthFactor: number) {
+function wrapAt(text: string, maxWidthPx: number, font: TextFont, fontSizePx: number, widthFactor: number, safeUrlBreaks = false) {
   const meter = lineWidthFn(font, fontSizePx, widthFactor)
   const lines: string[] = []
   let longestToken = 0
@@ -266,7 +277,7 @@ function wrapAt(text: string, maxWidthPx: number, font: TextFont, fontSizePx: nu
       continue
     }
     let current = ''
-    for (const token of breakTokens(paragraph.trim())) {
+    for (const token of breakTokens(paragraph.trim(), safeUrlBreaks)) {
       const tokenWidth = meter.width(token.trimEnd())
       longestToken = Math.max(longestToken, tokenWidth)
       const candidate = current + token
@@ -324,7 +335,8 @@ export function layoutText(input: TextLayoutInput): TextLayoutResult {
   const lh = input.lineHeight
   const warnings: string[] = []
 
-  const run = (size: number) => wrapAt(text, maxWidth, input.font, size, widthFactor)
+  let safeUrl = false
+  const run = (size: number) => wrapAt(text, maxWidth, input.font, size, widthFactor, safeUrl)
   const fits = (size: number, w: ReturnType<typeof wrapAt>) =>
     w.longestToken <= maxWidth + 0.01 &&
     (input.maxLines === undefined || w.lines.length <= input.maxLines) &&
@@ -355,6 +367,12 @@ export function layoutText(input: TextLayoutInput): TextLayoutResult {
       wrapped = atMin
     }
   }
+  // A web address that still does not fit on one line at the smallest size wraps at its separators (/ ? & = - and before .com) instead of
+  // being cut mid-word. The size stays where the fit settled (the "shrink to minimum readable, then wrap" order).
+  if (wrapped.longestToken > maxWidth + 0.01 && hasUrlLikeRun(text)) {
+    safeUrl = true
+    wrapped = run(size)
+  }
   // Whole-pixel sizes: the drawn size and the measured size must be the same number, or a fractional size wraps differently.
   const rounded = Math.max(1, Math.floor(size * 100) / 100)
   if (rounded !== size) {
@@ -370,7 +388,7 @@ export function layoutText(input: TextLayoutInput): TextLayoutResult {
     let best = wrapped
     for (let i = 0; i < 12 && hi - lo > 0.5; i += 1) {
       const mid = (lo + hi) / 2
-      const w = wrapAt(text, mid, input.font, size, widthFactor)
+      const w = wrapAt(text, mid, input.font, size, widthFactor, safeUrl)
       if (w.lines.length <= target) {
         best = w
         hi = mid

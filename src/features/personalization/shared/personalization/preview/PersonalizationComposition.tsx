@@ -2,6 +2,7 @@ import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
 import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
 import { endCardFrames } from './endCard'
+import { cleanCta, cleanFieldText, dedupeOffer, endCardContactLine, endCardLogoBox } from './businessLayout'
 import { fitEndCardText } from './endCardFit'
 import { isRtlText, textLayoutEpoch, type TextLayoutResult } from './textLayout'
 import { exitFactors, revealFactors } from './imageStyle'
@@ -195,15 +196,20 @@ const EndCard: React.FC<{
     easing: Easing.out(Easing.cubic),
   })
   const logoUrl = brand.logoUrl
-  const contactLine = [brand.phone, brand.website].filter((value) => value && value.trim()).join('   ·   ')
-  const ctaText = brand.cta && brand.cta.trim() ? brand.cta : ''
+  // Missing / junk values draw nothing; the contact line never repeats what the call to action already says (businessLayout.ts).
+  const nameText = cleanFieldText(brand.businessName)
+  const contactLine = endCardContactLine(brand)
+  const extraText = cleanFieldText(brand.contactExtra, { maxChars: 140 })
+  const ctaText = cleanCta(brand.cta)
+  // A very wide or very tall logo gets a box in its own shape instead of a thin sliver inside a square.
+  const logoBox = endCardLogoBox(logoUrl ? settings.imageHints?.[logoUrl]?.aspect : undefined, settings.width, settings.height)
   // Dark text on a light brand color, white on a dark one (was always dark).
   const onPrimary = readableTextOn(settings.brandColors.primary, PILL_TEXT_COLOR)
   const rise = Math.round(settings.height * 0.03)
   // Measured fit per element (see endCardFit.ts): the design size when it fits, smaller when a long name, URL or offer would not.
-  const fitName = fitEndCardText('name', brand.businessName ?? '', settings.width, settings.height, settings.brandFonts)
+  const fitName = fitEndCardText('name', nameText, settings.width, settings.height, settings.brandFonts)
   const fitContact = fitEndCardText('contact', contactLine, settings.width, settings.height, settings.brandFonts)
-  const fitExtra = fitEndCardText('extra', brand.contactExtra ?? '', settings.width, settings.height, settings.brandFonts)
+  const fitExtra = fitEndCardText('extra', extraText, settings.width, settings.height, settings.brandFonts)
   const fitCta = fitEndCardText('cta', ctaText, settings.width, settings.height, settings.brandFonts)
   const item = (index: number): React.CSSProperties => {
     const e = itemEntrance(index, frame, settings.fps, rise)
@@ -227,14 +233,14 @@ const EndCard: React.FC<{
         <Img
           src={logoUrl}
           style={{
-            width: Math.round(settings.width * 0.18),
-            height: Math.round(settings.width * 0.18),
+            width: logoBox.width,
+            height: logoBox.height,
             objectFit: 'contain',
             ...item(0),
           }}
         />
       ) : null}
-      {brand.businessName ? (
+      {nameText ? (
         <div
           style={{
             fontFamily: fontStackById(settings.brandFonts?.heading),
@@ -250,7 +256,7 @@ const EndCard: React.FC<{
             ...item(1),
           }}
         >
-          <FitLines fit={fitName} text={brand.businessName} />
+          <FitLines fit={fitName} text={nameText} />
         </div>
       ) : null}
       {contactLine ? (
@@ -271,7 +277,7 @@ const EndCard: React.FC<{
           <FitLines fit={fitContact} text={contactLine} />
         </div>
       ) : null}
-      {brand.contactExtra ? (
+      {extraText ? (
         <div
           data-testid="pz-endcard-extra"
           style={{
@@ -288,7 +294,7 @@ const EndCard: React.FC<{
             ...item(2),
           }}
         >
-          <FitLines fit={fitExtra} text={brand.contactExtra} />
+          <FitLines fit={fitExtra} text={extraText} />
         </div>
       ) : null}
       {ctaText ? (
@@ -523,7 +529,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   )
   // The business name is on screen right now: its layer shows the brand
   // name itself (not custom text) and has faded in.
-  const brandName = brand.businessName.trim().toLowerCase()
+  const brandName = cleanFieldText(brand.businessName, { multiline: true }).toLowerCase()
   const businessNameShown = Boolean(brandName) && visibleLayers.some(
     (layer) =>
       layer.kind === 'businessName' &&
@@ -593,13 +599,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           const text = isText ? applyTextCase(resolveLayerText(layer, brand), layer.typography?.textCase) : ''
           const imageUrl = isImage ? resolveLayerImageUrl(layer, brand) : ''
           if (isText && !text.trim()) return null
+          // An offer that only falls back to a value identical to the headline or the name adds nothing (businessLayout.ts).
+          if (layer.kind === 'offer' && ownText(layer) == null && !dedupeOffer(text, { headline: cleanFieldText(brand.headline), businessName: cleanFieldText(brand.businessName) })) return null
           // A headline/tagline with no text of its own that would only repeat
           // the business name already on screen isn't drawn twice.
           if (
             (layer.kind === 'headline' || layer.kind === 'tagline') &&
             ownText(layer) == null &&
             businessNameShown &&
-            text.trim().toLowerCase() === brand.businessName.trim().toLowerCase()
+            text.trim().toLowerCase() === brandName
           ) return null
           if (isImage && !imageUrl) return null
           // A headline/tagline that falls back to the SAME text an earlier

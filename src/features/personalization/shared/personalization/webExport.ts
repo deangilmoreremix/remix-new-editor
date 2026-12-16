@@ -213,7 +213,20 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     }),
   )
   if (converted.size === 0) return inputProps
+  return applyConvertedImages(inputProps, converted)
+}
+
+/**
+ * Swaps converted image URLs into the input props. What is KNOWN about an image (its measured aspect, transparent corners, light logo...) is
+ * keyed by URL in `settings.imageHints`, so the hint is carried over to the converted URL: without that the export would style the PNG copy
+ * of a logo differently from the preview (an end-card logo box that ignored a wide or tall logo, a transparent logo put on a tile).
+ */
+export function applyConvertedImages(inputProps: PreviewInputProps, converted: ReadonlyMap<string, string>): PreviewInputProps {
   const swap = (url: string | null | undefined) => (url && converted.get(url)) || url
+  const hints = inputProps.settings.imageHints
+  const swappedHints = hints
+    ? { ...hints, ...Object.fromEntries(Object.entries(hints).filter(([k]) => converted.has(k)).map(([k, v]) => [converted.get(k) as string, v])) }
+    : hints
   return {
     ...inputProps,
     brand: {
@@ -224,6 +237,7 @@ export async function rasterizeSvgImages(inputProps: PreviewInputProps): Promise
     },
     settings: {
       ...inputProps.settings,
+      ...(swappedHints ? { imageHints: swappedHints } : {}),
       layers: inputProps.settings.layers.map((layer) =>
         layer.imageUrl && converted.has(layer.imageUrl) ? { ...layer, imageUrl: converted.get(layer.imageUrl) } : layer,
       ),
