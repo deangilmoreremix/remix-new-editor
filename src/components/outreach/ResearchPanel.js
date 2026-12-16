@@ -11,7 +11,7 @@ import { summarize, suggestOpportunities } from '../../lib/outreach/research/opp
 import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
 import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
-import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
+import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges, ENABLED_BATCH, QUICK_BATCH } from '../../lib/outreach/research/state.js';
 import { registerTokenSource, registerVariableSource, backgroundNote, GREETING_LIMIT } from '../../lib/outreach/draft.js';
 import { picturesFor, itemForPicture, categoryLabel, logoFormat } from '../../lib/outreach/research/pictures.js';
 import { thumbFontFamily } from '../../lib/outreach/thumbnail.js';
@@ -28,10 +28,9 @@ import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground, applyBrandCard, branchChoices } from '../../lib/outreach/research/apply.js';
 
-/** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
-export const ENABLED_BATCH = 30;
-/** Quick scans are free and run a few at a time, so a whole list can be started at once (up to 50 new websites at once; a longer list runs in several rounds). A Deep or Complete profile scan uses paid worker time, so it stays at 30 until a larger run has been measured. */
-export const QUICK_BATCH = 50; // the browser keeps 60 profiles (research/store.js), so a bigger run would lose the first ones before it finished
+
+// ENABLED_BATCH (30) and QUICK_BATCH (50) live in research/state.js so the campaign tiers read the same numbers; re-exported here.
+export { ENABLED_BATCH, QUICK_BATCH };
 export const batchLimit = (depth) => (depth === 'quick' ? QUICK_BATCH : ENABLED_BATCH);
 export const DEPTH_LABELS = Object.freeze({
   quick: ['Quick', 'Reads the home page and a few key pages in your browser’s own request. Fast.'],

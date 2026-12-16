@@ -99,7 +99,9 @@
     "Captions timing: if the words show a little early or late, press 0.5 s earlier or 0.5 s later (up to 5 seconds) and every caption line and the speech coach's word times move together.",
     "Finishing touches for sound (Edit, Audio): mild steady-noise reduction, a clearer-voice curve, an even-out for loud and quiet words, fade in and fade out, turning the sound off for chosen seconds, and Bass and Treble sliders (about 8 dB either way). They run in your browser with FFmpeg when you press Apply, and loudness (if you chose it) is set last.",
     "Step, split, reorder and freeze (Edit, Cut): the Previous frame and Next frame buttons under the preview (or the , and . keys) move one frame at a time, at the clip's own frame rate when the browser can tell it, else 30 fps, with a frame number and time shown. Split at playhead cuts the video in two at that moment (up to 12 parts); Earlier and Later change the order and Delete part removes one; Join all parts puts it back. Freeze frame at playhead holds that picture for 0.5 to 5 seconds, with silence meanwhile. FFmpeg builds the new video when you press Apply edits; the finished length, fades, muted seconds and captions follow the new order. The preview itself keeps the original order.",
-    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots, and a Playback speed from half to double (sound and picture stay together; a fade out and the muted seconds count from the finished, faster or slower, video). These are ordinary filters, not AI, and skin smoothing is not offered."
+    "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots, and a Playback speed from half to double (sound and picture stay together; a fade out and the muted seconds count from the finished, faster or slower, video). These are ordinary filters, not AI, and skin smoothing is not offered.",
+    "Campaign size (Prospects step): shows which tier the list is in (30, 100, 250 or 500) and a plain safety plan from the limits in the code and what your browser reports; a list over 500 is never cut, the extra contacts are held aside and offered as a CSV for the next batch",
+    "Campaign review (Generate & share, once a campaign exists): every prospect with a mark for approved profile, script, thumbnail, video fields, page link and message; filter by ready, missing something (or one missing thing), failed, approved, needs an asset; approve one prospect or all that are ready; per-prospect overrides and needs-an-asset exceptions; download only the approved prospects as a CSV or a ZIP"
   ],
   "featureExplanations": [
     {
@@ -540,6 +542,14 @@
       "whyToUse": "Fine-tune any design by hand: add a badge, a second line, a logo in a different place, without a separate design tool.",
       "inputRequired": "A recorded video. A picture item needs the prospect to have that picture.",
       "restrictions": "Up to 12 items. The items are the same for every prospect (their words and pictures change); you cannot give one prospect different items. The design's own text and shapes cannot be moved, only what you add on top. A picture item is left out for a prospect who has no such picture, and the list says so. It loads a small editing library only when you turn editing on."
+    },
+    {
+      "feature": "Campaign size and tiers",
+      "explanation": "On the Prospects step, the Campaign size card shows which tier your list is in: up to 30, 100, 250 or 500 contacts (500 is the most one campaign holds). Under it is a short plan, each line naming where its number comes from: how many websites research reads per run (50 quick, 30 deep, 3 at a time), how many business profiles this browser keeps (60), how many paid voice and lip-sync requests the greetings need (3 lip-syncs at a time), the largest animated thumbnail (1.5 MB), how big your saved draft is and would be, how much free space this site has and what your device reports. When your browser does not say, the card says unknown. If an import has more contacts than fit, the first ones fill the campaign and the rest are held aside (never dropped): Download the ones that did not fit gives them back as a CSV for the next campaign. Held-aside contacts are kept only until you leave the page. What was run: lists up to 300 contacts have been generated in a real browser with stand-in services; 500 is the limit in the code and has not been run end to end."
+    },
+    {
+      "feature": "Campaign review",
+      "explanation": "After you generate, Campaign review lists every prospect. The marks are for: approved profile (research finished and something from it approved or typed in), script (every detail the greeting, header and message need is known), thumbnail (animated and still made), video fields (a link, the greeting voiced, their own website behind the camera, no failure), page link (only when the campaign uses pages) and message (an email address and a link). A tick is ready, a dash is missing, ! is failed, ~ is overridden. Use the filter to see ready, failed, approved or needs-an-asset prospects, or only those missing one thing. Approve approves one prospect; Approve all ready approves every prospect whose marks are all fine, and only those. Override skips one missing check for one prospect, with a note saying why (a failed check cannot be skipped; retry it). Needs asset flags a prospect that cannot go until a logo, picture or page exists. An approval is kept with the prospect's research, so it is saved in this browser and, when you are signed in, in your account with the same newer-copy-wins rule as the rest of the research (another device that saved first is kept, and you are told). If anything the approval was based on changes (the thumbnail, link, message, approved facts), the prospect shows Changed since approved and must be approved again; Approve all ready does not re-approve it. Download approved links (CSV) and Download approved pack (.zip: the same links as CSV and JSON, plus a README) include only approved prospects, and hold links and picture addresses only. Nothing is sent or published from this card."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -548,8 +558,8 @@
     "Record: record or upload your video.",
     "AI intro: clone your voice or choose a stock voice, and write the greeting with the variable chips.",
     "Page: write the header and message, your details and the booking button.",
-    "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time.",
-    "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn.",
+    "Prospects: add a CSV (LinkedIn URL column optional), Lead Finder leads, or one at a time. The Campaign size card tells you which tier (30, 100, 250, 500) the list is in.",
+    "Generate & share: generate, then send each prospect their link by email, Gmail or LinkedIn. Then use Campaign review to approve each prospect (or all that are ready) before you send, and download the approved list.",
     "Back on Videos, open any dynamic video again and see who watched and clicked."
   ],
   "gettingStarted": [
@@ -642,7 +652,9 @@
     "Prospect research is saved to your account, but the campaign draft (contacts, recording, settings) is kept in this browser, so another device sees a campaign’s approvals only when it has the same campaign.",
     "Speech coach needs captions made after it was added; older captions keep only sentences, so it asks you to make them again. Word times are estimates from the speech model, which sometimes leaves out an \"um\". Cut history for Undo lasts until you leave the page.",
     "The audio-only download is speech quality (16 kHz mono) of the whole recording, not of your edited cut, and it is not a replacement for the full export.",
-    "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply."
+    "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply.",
+    "Campaign review approvals are kept with each prospect's finished research. A prospect with no research record cannot be approved, and an exception on a prospect whose research failed stays in this browser only (the account stores finished research).",
+    "The campaign size plan uses limits from the code and what the browser reports; the 5 MB draft figure is a cautious planning number, not a measurement, and batches of 100 for small devices are a suggestion, not a tested limit."
   ],
   "limitationDetails": [
     {
@@ -771,7 +783,8 @@
   ],
   "notConfirmed": [
     "Exact MuAPI pricing and sample-length limits for voice cloning.",
-    "Cost and speed of research: not measured, so none is stated. The research card has been tested in a simulated browser, not yet on a live deployment."
+    "Cost and speed of research: not measured, so none is stated. The research card has been tested in a simulated browser, not yet on a live deployment.",
+    "Campaign tiers above 300 contacts: 500 is the limit in the code but a 500-contact campaign has not been generated end to end in a real browser. Campaign review approvals reach the account tables through the existing sync, which has been tested against a stand-in, not a live signed-in session."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -798,7 +811,9 @@
     "src/lib/outreach/captionTiming.js",
     "src/lib/outreach/finishFilters.js",
     "src/lib/outreach/thumbnail.js",
-    "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts"
+    "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts",
+    "src/components/outreach/CampaignReviewPanel.js",
+    "src/lib/outreach/campaignReview.js"
   ],
   "verification": {
     "status": "code-review",

@@ -15,13 +15,13 @@ Master file for the checklist "Video Outreach Studio — Coding Agent Master Che
 
 | Status | Lines |
 |---|---|
-| Complete and verified | 363 |
+| Complete and verified | 375 |
 | PARTIAL — Requires additional implementation | 84 |
-| Missing or not verified | 119 |
+| Missing or not verified | 124 |
 | BLOCKED — Requires a technical dependency or decision | 9 |
 | BROKEN — Requires repair | 0 |
 | PRODUCTION VERIFIED | 0 |
-| **All checklist lines** | **575** |
+| **All checklist lines** | **592** |
 
 So the checklist is **not complete**: the lines that are not "Complete and verified" are listed below with the reason.
 
@@ -49,12 +49,13 @@ So the checklist is **not complete**: the lines that are not "Complete and verif
 | 20. Part E: personalized speech and voiceovers | 0 | 12 | 7 | 0 |
 | 21. Part E: personalized lip-sync and dubbing | 11 | 1 | 5 | 4 |
 | 22. Part E: AI-powered personalized outreach content | 4 | 9 | 7 | 0 |
-| 23. Part F: one recording, 100+ personalized outreach experiences | 24 | 7 | 0 | 0 |
+| 23. Part F: one recording, 100+ personalized outreach experiences | 38 | 7 | 3 | 0 |
 | 24. Production testing | 11 | 8 | 9 | 1 |
 | 25. Coding agent completion report | 1 | 2 | 0 | 0 |
 
 ## What was built in this pass
 
+- **Campaign tiers and campaign-wide review** (section 23): a size card with a plain safety plan, a review table with approve, override and needs-an-asset, and an approved-only CSV and ZIP. See `src/lib/outreach/campaignReview.js`.
 - **Speech coach** (section 11): pace, "um" sounds, repeats, long pauses, speaking against silence, a timeline, play-and-tick cuts into the existing cut list, and undo. `src/lib/outreach/speechCoach.js`, `src/components/outreach/SpeechCoachPanel.js`. The words are kept in `draft.speechWords` (this browser only; never published).
 - **Storage usage** (section 14): a plain readout of how much browser storage the site is using. `modelManager.js` `storageSummary`.
 - **Test harness**: `outreach-speech.spec.js` and a `draftExtra` option in `tests/e2e/outreach-scale/studio.js`.
@@ -337,6 +338,9 @@ Run in a real browser with stand-in services at 100 and 300 contacts; not run ag
 | Enhance presenter appearance; Enhance audio; Generate personalized scripts where required; Generate personalized video landing pages (4) | PARTIAL — Requires additional implementation | - | - | - | None | Touch-up and level control exist but no automatic enhancement; scripts are suggestions; pages are made one prospect at a time. |
 | Verify the workflow with 100 prospects (1) | Complete and verified | tests/e2e/outreach-scale | - | - | None | 100 contacts in about 36 s and 300 contacts, free, with stand-ins. |
 | Verify the workflow with 10 prospects; Verify the workflow with 50 prospects; Measure processing time and infrastructure costs (3) | PARTIAL — Requires additional implementation | - | - | - | None | Smaller sizes were not run on their own; times were measured against stand-ins; no infrastructure cost was measured. |
+| Campaign size tiers 30, 100, 250 and 500 with a tier card; A safety plan from the limits in the code (research batch sizes, parallel reads, the 60-profile browser cap, lip-sync parallel limit, thumbnail size cap, saved-draft size, free space, device); Split a list above 500 into batches and keep every contact (3) | Complete and verified | lib/outreach/campaignReview.js, components/outreach/CampaignReviewPanel.js, OutreachStudio.js (Prospects step), research/state.js | navigator.storage.estimate (when the browser has it) | Browser | None | Tests: campaignReview (tiers, edges, split, overflow, plan), CampaignReviewPanel (jsdom). Real Chromium: 30 contacts show tier 30 and the plan (outreach-campaign-review.spec.js). Limits: only the 30-contact tier was shown in a real browser here; the 100/250/500 plans are unit-tested, and 500 has not been run end to end. The 5 MB draft figure and batches of 100 for small devices are cautious suggestions, not measurements. An import over the limit used to cut the extra contacts and count them as duplicates; it now holds them aside with a CSV. |
+| Campaign-wide review table (approved profile, script, thumbnail, video fields, page link, message); Filters (ready, missing, failed, approved, needs an asset, one missing thing); Approve one prospect; Approve all ready; Needs-an-asset exceptions; Individual overrides with a note; Approvals saved in the research approval store and account sync; Export approved links as CSV; Export approved pack as ZIP; Cancel, resume and retry-failed leave finished prospects alone; Running a batch twice duplicates nothing; Every output stays with its own contact (11) | Complete and verified | lib/outreach/campaignReview.js, CampaignReviewPanel.js, research/{state,review,cloudSync}.js | - | Browser (+ account sync when signed in) | None | Tests: campaignReview (45), campaignRunner (queue run twice, stop, retry-failed), state (second run skips finished prospects), CampaignReviewPanel (15, jsdom), and real Chromium with 30 contacts (approve, override, exception, export, reload, regenerate: no new voice or capture, one video, one prospect row each). Approvals live in each prospect's research record, so they use the existing revision rules; a decision goes stale when what was reviewed changes. Account sync was tested against a stand-in table, not the live database. No auto-send, no auto-publish, no paid call. |
+| A 500-contact campaign generated end to end in a real browser; The review table with 500 rows in a real browser; Approvals saved to the live account tables from a real signed-in session (3) | Missing or not verified | - | - | - | None | Not run. The review pages 100 rows at a time and is unit-tested at 130; 100 and 300 contacts were generated earlier with stand-ins. |
 
 ## 24. Production testing
 
