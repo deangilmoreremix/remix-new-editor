@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/pixel-kit/fx.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose).
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -20,7 +20,8 @@
  * All deterministic. Reuse origin: rv-template-crt-boot / 8bit-rpg-dialog / dither-floyd.
  */
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { sizedRadialPercent, stripeRects, useWebExportCompat } from "../../designs/webExportCompat/compat";
 import { cyclePalette, rgb, type RGB } from "./palette";
 import { layoutText, measureText, GLYPH_H } from "./font";
 
@@ -160,25 +161,52 @@ export function fxSvgStyle(blend: React.CSSProperties["mixBlendMode"], iw: numbe
 // ===========================================================================
 // Final-resolution CRT overlays (laid over the upscaled pixel layer).
 // ===========================================================================
-export const CrtScanlines: React.FC<{ opacity?: number; gap?: number }> = ({ opacity = 0.55, gap = 5 }) => (
-  <AbsoluteFill
-    style={{
-      pointerEvents: "none",
-      background: `repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0px, rgba(0,0,0,0.32) 2px, transparent 2px, transparent ${gap}px)`,
-      mixBlendMode: "multiply",
-      opacity,
-    }}
-  />
-);
+export const CrtScanlines: React.FC<{ opacity?: number; gap?: number }> = ({ opacity = 0.55, gap = 5 }) => {
+  // ADDED (export only): the web renderer draws a repeating-linear-gradient as one smooth wrong gradient, so the same stripes are rects.
+  const exporting = useWebExportCompat();
+  const { width, height } = useVideoConfig();
+  if (exporting) {
+    const rects = stripeRects({ width, height, direction: "up", period: gap, stripes: [{ offset: 0, size: 2, color: "rgba(0,0,0,0.32)" }] });
+    return (
+      <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "multiply", opacity }}>
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: "absolute", inset: 0 }}>
+          {rects.map((r, i) => <rect key={i} {...r} />)}
+        </svg>
+      </AbsoluteFill>
+    );
+  }
+  return (
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        background: `repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0px, rgba(0,0,0,0.32) 2px, transparent 2px, transparent ${gap}px)`,
+        mixBlendMode: "multiply",
+        opacity,
+      }}
+    />
+  );
+};
 
-export const CrtVignette: React.FC<{ strength?: number }> = ({ strength = 0.85 }) => (
-  <AbsoluteFill
-    style={{
-      pointerEvents: "none",
-      background: `radial-gradient(ellipse 78% 72% at 50% 48%, transparent 52%, rgba(0,0,0,${strength}) 100%)`,
-    }}
-  />
-);
+export const CrtVignette: React.FC<{ strength?: number }> = ({ strength = 0.85 }) => {
+  // ADDED (export only): the web renderer does not draw an off-centre radial gradient; the same ellipse is a centred one in a moved box.
+  const exporting = useWebExportCompat();
+  if (exporting) {
+    const g = sizedRadialPercent({ rx: 0.78, ry: 0.72, cx: 0.5, cy: 0.48, stops: [{ color: "rgba(0,0,0,0)", at: 0.52 }, { color: `rgba(0,0,0,${strength})`, at: 1 }] });
+    return (
+      <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+        <div style={{ position: "absolute", ...g }} />
+      </AbsoluteFill>
+    );
+  }
+  return (
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        background: `radial-gradient(ellipse 78% 72% at 50% 48%, transparent 52%, rgba(0,0,0,${strength}) 100%)`,
+      }}
+    />
+  );
+};
 
 export const CrtNoise: React.FC<{ opacity?: number }> = ({ opacity = 0.06 }) => {
   const frame = useCurrentFrame();

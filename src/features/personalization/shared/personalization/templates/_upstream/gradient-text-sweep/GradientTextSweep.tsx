@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/components/gradient-text-sweep/GradientTextSweep.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose).
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -16,6 +16,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { mixTowardsHex, offCenterRadial } from "../../designs/webExportCompat/compat";
+import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 110;
@@ -26,6 +28,13 @@ export type GradientTextSweepProps = {
   textColor: string;
   headline: string;
   subline: string;
+  /**
+   * ADDED (export only). The web renderer (1) draws nothing for the off-centre ambient `radial-gradient(circle at 50% 46%, ...)` and (2) paints a
+   * `text-shadow` UNDER a transparent-fill gradient-clipped text, while a browser paints it OVER the gradient inside the glyphs (measured: the
+   * glyph interior is tinted about 18 % towards the accent colour). Export-only: the glow is a centred gradient in a moved box and the gradient
+   * text colours carry that tint.
+   */
+  exportCompat?: boolean;
 };
 
 export const defaultGradientTextSweepProps: GradientTextSweepProps = {
@@ -44,6 +53,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
   textColor,
   headline,
   subline,
+  exportCompat = false,
 }) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
@@ -80,13 +90,17 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
 
   // The text gradient: base text color with a moving accent-colored highlight.
   const sheen = sweepActive ? 1 : 0;
-  const textGradient = `linear-gradient(100deg, ${textColor} 0%, ${textColor} ${Math.max(
+  const glyphColor = exportCompat ? mixTowardsHex(textColor, accentColor, 0.18) : textColor;
+  const textGradient = `linear-gradient(100deg, ${glyphColor} 0%, ${glyphColor} ${Math.max(
     0,
     bandPos - 18
-  )}%, ${accentColor} ${bandPos}%, ${textColor} ${Math.min(
+  )}%, ${accentColor} ${bandPos}%, ${glyphColor} ${Math.min(
     100,
     bandPos + 18
-  )}%, ${textColor} 100%)`;
+  )}%, ${glyphColor} 100%)`;
+  const ambient = exportCompat
+    ? offCenterRadial({ shape: "circle", width, height, cx: width * 0.5, cy: height * 0.46, stops: [{ color: `${accentColor}26`, at: 0 }, { color: `${accentColor}00`, at: 0.58 }] })
+    : null;
 
   // Underline accent that draws in after the headline lands.
   const underline = spring({
@@ -131,12 +145,18 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
       }}
     >
       {/* Ambient radial glow */}
+      {ambient ? (
+        <AbsoluteFill style={{ opacity: 0.5, overflow: "hidden" }}>
+          <div style={{ position: "absolute", left: ambient.left, top: ambient.top, width: ambient.width, height: ambient.height, background: ambient.background }} />
+        </AbsoluteFill>
+      ) : (
       <AbsoluteFill
         style={{
           background: `radial-gradient(circle at 50% 46%, ${accentColor}26 0%, ${accentColor}00 58%)`,
           opacity: 0.5,
         }}
       />
+      )}
 
       <div
         style={{
@@ -148,6 +168,7 @@ export const GradientTextSweep: React.FC<GradientTextSweepProps> = ({
           opacity: enterOpacity,
         }}
       >
+        <ExportGroupMarker />
         <span
           style={{
             fontSize,

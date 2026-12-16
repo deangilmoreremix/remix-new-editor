@@ -13,28 +13,25 @@ import { rotateYForWebRenderer } from './compat'
 
 const Face: React.FC<{ face: CardFlipFace; perspectivePx: number; cardAngle: number; faceAngle: number; vanishingPoint: { x: number; y: number } }> = ({ face, perspectivePx, cardAngle, faceAngle, vanishingPoint }) => {
   const { width, height } = useVideoConfig()
-  const { transform } = rotateYForWebRenderer({ angle: cardAngle + faceAngle, perspective: perspectivePx, frame: { width, height }, transformOrigin: { x: width / 2, y: height / 2 }, vanishingPoint })
-  return (
-  <div
-    style={{
-      position: 'absolute',
-      width: '100%',
-      height: '100%',
-      backfaceVisibility: 'hidden',
-      background: face.background,
-      borderRadius: face.borderRadius,
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      fontSize: face.fontSize,
-      fontWeight: face.fontWeight,
-      color: face.color,
-      transform,
-    }}
-  >
-    {face.content !== undefined ? face.content : face.text}
-  </div>
-  )
+  const { transform, strips, hidden } = rotateYForWebRenderer({ angle: cardAngle + faceAngle, perspective: perspectivePx, frame: { width, height }, transformOrigin: { x: width / 2, y: height / 2 }, vanishingPoint, approximate: true })
+  const style: React.CSSProperties = {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    backfaceVisibility: 'hidden',
+    background: face.background,
+    borderRadius: face.borderRadius,
+    display: hidden ? 'none' : 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    fontSize: face.fontSize,
+    fontWeight: face.fontWeight,
+    color: face.color,
+  }
+  const content = face.content !== undefined ? face.content : face.text
+  // Nearly edge-on (the renderer cannot draw it at this perspective): vertical strips mapped to the exact projected silhouette (see `silhouetteOfFace`).
+  if (strips) return <>{strips.map((strip, i) => <div key={i} style={{ ...style, transform: strip.transform, transformOrigin: '0 0', clipPath: strip.clipPath }}>{content}</div>)}</>
+  return <div style={{ ...style, transform }}>{content}</div>
 }
 
 export const RveCardFlipExport: React.FC<CardFlipProps> = ({

@@ -45,6 +45,24 @@ Before failures by design: `rve-popping-text` 3, `shatter-reveal` 12, `community
 - Case results: **1689 pass, 0 fail, 63 blocked** (blocked = the design declares it does not support that aspect, `aspectRatios`; those cases were not rendered). Per design x aspect: 563 pass, 0 fail, 21 blocked.
 - 316 warnings (text that only crosses the frame edge while it animates, graphic-only frames with no text) are kept in the JSON; they do not fail a case.
 
+## Slice designs2: re-run, thumbnail pixels and animated preview
+
+Re-run of the full 1752-case audit after the export-compat changes of slice designs2 (`harness/audit-templates.mjs`, raw `evidence/designs2/template-audit-raw.json.gz`, 427 s, 3 workers):
+
+| Cases of 1752 | Before this slice (= "After" above) | After slice designs2 |
+|---|---|---|
+| pass | 1689 | **1689** |
+| fail | 0 | **0** |
+| blocked | 63 | **63** |
+| design x aspect pass / fail / blocked | 563 / 0 / 21 | 563 / 0 / 21 |
+
+The audit counts are unchanged: it asserts DOM and export-still properties (non-empty, tokens, text inside the frame, ...), not pixel parity with the preview, so it does not move when the export differences are fixed. It still passes with the shatter-reveal headline cap raised from 28 to 48 characters. The preview-vs-export pixel comparison is the separate whole-catalog run in `BROWSER_RENDERER_COMPAT.md`: designs above 5%: 22 before this slice, **0 after** (6 frames per design); above 1%: 45 before, 26 after. The new list of designs above 5% is empty.
+
+Audit gaps closed (script `harness/thumb-pixels.mjs`, data `evidence/designs2/thumb-pixels.json`):
+
+- **Thumbnail pixel check.** The real `DesignGallery` (overlay slot, 134 cards; the DOM check of every card reports 0 failures) was mounted; 30 cards spread evenly over the gallery were screenshotted (the thumbnail box, still frame) and the pixels analysed: luminance standard deviation above 3, more than 8 distinct colours and more than 3% of pixels away from the placeholder colour. Result: **30 of 30 non-blank** (luminance std-dev 19.6 to 68.9, 82 to 487 distinct colours). This is a sample of 30 of 134 overlay cards, not all of them; the intro/outro slot galleries were checked by DOM only.
+- **Animated preview works.** For the same 30 cards the mouse was moved onto the card (the gallery plays only the hovered card) and the thumbnail was screenshotted at about 350 ms and again at about 950 ms. Result: **30 of 30 animate** (hover frame differs from the still frame by 7.3 to 98.6% of pixels, and the two hover frames differ from each other by 0 to 97.8%; "Film Grain" differs between the still and the hover but its two hover frames are identical 0.00%, so for that card the movement was seen between still and hover only). "Animates" means pixels changed over time; it does not judge whether the motion looks good.
+
 ### Limits of this audit (read before trusting a pass)
 
 - One frame per case (plus two neighbouring frames only when a problem was found). Text that overflows at another moment of the animation is not seen.

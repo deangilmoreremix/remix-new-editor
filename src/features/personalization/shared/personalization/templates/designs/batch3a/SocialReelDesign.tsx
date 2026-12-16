@@ -26,6 +26,7 @@ import React from 'react'
 import { AbsoluteFill } from 'remotion'
 import { SocialReel } from '../../_upstream/social-reel/SocialReel'
 import { useDesignFonts } from '../fonts'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import { DesignStage, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import { brandPalette, deepShade, mixHex, ScopedUpstream, scopeSelector, useScopeId } from './batch3aShared'
 
@@ -71,6 +72,8 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
   const scopeId = useScopeId('social-reel')
   const hideFakeCount = `${scopeSelector(scopeId)} [style*="right: 28px"][style*="bottom: 130px"] > div:nth-child(2) > span { visibility: hidden !important; }`
 
+  // Export only: the web renderer draws nothing for the upstream's off-centre radial gradients (stage backdrop, vignette).
+  const exportRadials = useWebExportCompat()
   return (
     <DesignStage designId="social-reel" props={props}>
       <AbsoluteFill
@@ -105,6 +108,7 @@ export const SocialReelDesign: React.FC<DesignAdapterProps> = (props) => {
           bgTo={deepShade(palette.accent, 0.74)}
           caption={website || offer}
           likeCount="Like"
+          exportRadials={exportRadials}
         />
         </ScopedUpstream>
       </div>

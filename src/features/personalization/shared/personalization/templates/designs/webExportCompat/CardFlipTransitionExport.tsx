@@ -17,23 +17,20 @@ const PERSPECTIVE = 2200
 
 const Face: React.FC<{ bg: string; label: string; textColor: string; cardAngle: number; faceAngle: number }> = ({ bg, label, textColor, cardAngle, faceAngle }) => {
   const { width, height } = useVideoConfig()
-  const { transform } = rotateYForWebRenderer({ angle: cardAngle + faceAngle, perspective: PERSPECTIVE, frame: { width, height }, transformOrigin: { x: width / 2, y: height / 2 } })
-  return (
-  <div
-    style={{
-      position: 'absolute',
-      inset: 0,
-      backgroundColor: bg,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backfaceVisibility: 'hidden',
-      transform,
-    }}
-  >
-    <div style={{ fontFamily: FONT_EN, fontSize: 180, fontWeight: 800, letterSpacing: 6, color: textColor, textShadow: '0 4px 24px rgba(0,0,0,0.35)' }}>{label}</div>
-  </div>
-  )
+  const { transform, strips, hidden } = rotateYForWebRenderer({ angle: cardAngle + faceAngle, perspective: PERSPECTIVE, frame: { width, height }, transformOrigin: { x: width / 2, y: height / 2 }, approximate: true })
+  const style: React.CSSProperties = {
+    position: 'absolute',
+    inset: 0,
+    backgroundColor: bg,
+    display: hidden ? 'none' : 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backfaceVisibility: 'hidden',
+  }
+  const content = <div style={{ fontFamily: FONT_EN, fontSize: 180, fontWeight: 800, letterSpacing: 6, color: textColor, textShadow: '0 4px 24px rgba(0,0,0,0.35)' }}>{label}</div>
+  // Nearly edge-on (the renderer cannot draw it at this perspective): vertical strips mapped to the exact projected silhouette (see `silhouetteOfFace`).
+  if (strips) return <>{strips.map((strip, i) => <div key={i} style={{ ...style, transform: strip.transform, transformOrigin: '0 0', clipPath: strip.clipPath }}>{content}</div>)}</>
+  return <div style={{ ...style, transform }}>{content}</div>
 }
 
 export const CardFlipTransitionExport: React.FC<CardFlipTransitionProps> = ({ colorBefore, colorAfter, labelBefore, labelAfter, textColor, backdropColor = DEFAULT_BACKDROP }) => {

@@ -69,6 +69,7 @@
 "use client";
 
 import React from "react";
+import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
 import { useCurrentFrame, interpolate, useVideoConfig } from "remotion";
 
 export type ImageCarouselSlide = {
@@ -200,6 +201,7 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
                 ...(centerSlides ? { marginLeft: `calc(${slideWidth} / -2)` } : null),
               }}
             >
+              <ExportGroupMarker />
               {hasContent ? slide.content : null}
               <span
                 style={{

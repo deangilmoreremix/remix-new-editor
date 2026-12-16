@@ -74,6 +74,8 @@ export type IrisTransitionProps = {
   backgroundColor?: string;
   /** Colour painted outside the iris (overlay use). Upstream: not rendered. */
   irisOutsideColor?: string;
+  /** ADDED (export only): replaces the sized radial-gradient layer by a style the web renderer can draw. Default: the upstream gradient. */
+  outsideStyle?: (circle: { radiusPx: number; width: number; height: number }) => React.CSSProperties;
   sceneA?: IrisTransitionScene;
   sceneB?: IrisTransitionScene;
 };
@@ -153,6 +155,7 @@ const SceneContent: React.FC<{ scene: IrisTransitionScene }> = ({ scene }) => {
 export const IrisTransition: React.FC<IrisTransitionProps> = ({
   backgroundColor = defaultIrisTransitionProps.backgroundColor,
   irisOutsideColor = defaultIrisTransitionProps.irisOutsideColor,
+  outsideStyle,
   sceneA: sceneAOverride,
   sceneB: sceneBOverride,
 }) => {
@@ -235,6 +238,7 @@ export const IrisTransition: React.FC<IrisTransitionProps> = ({
             inset: 0,
             background: `radial-gradient(circle ${Math.max(1, radiusPx)}px at 50% 50%, transparent ${Math.max(0, radiusPx - 1)}px, ${irisOutsideColor} ${Math.max(0, radiusPx)}px)`,
             pointerEvents: "none",
+            ...(outsideStyle ? outsideStyle({ radiusPx, width, height }) : null),
           }}
         />
       )}

@@ -23,6 +23,7 @@ import React from 'react'
 import { FloatingBubbleText } from '../../_upstream/rve-floating-bubble-text/FloatingBubbleText'
 import { type DesignAdapterProps } from '../shared'
 import { RveDesignStage } from '../rveSharedDesign'
+import { useWebExportCompat } from '../webExportCompat/compat'
 import {
   brandAccent,
   brandPrimary,
@@ -54,6 +55,8 @@ export const RveFloatingBubbleTextDesign: React.FC<DesignAdapterProps> = (props)
   )
 
   const primary = brandPrimary(props)
+  // Export only: the web renderer ignores negative z-index, which would paint the (normally hidden) rim over the pill's fill.
+  const exporting = useWebExportCompat()
 
   return (
     <RveDesignStage designId={RVE_FLOATING_BUBBLE_TEXT_ID} props={props}>
@@ -70,6 +73,7 @@ export const RveFloatingBubbleTextDesign: React.FC<DesignAdapterProps> = (props)
         borderRadius={px(24 * unit)}
         borderWidth={px(Math.max(2, 3 * unit))}
         floatDistance={20 * unit}
+        omitRim={exporting}
       />
     </RveDesignStage>
   )

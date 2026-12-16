@@ -118,6 +118,15 @@ export interface RotatedFace {
   flattened: boolean
   /** The perspective distance (px) actually written; 0 when the turn is drawn without perspective at all. */
   perspective: number
+  /**
+   * Only with `approximate`, on frames where the renderer cannot draw the design's own perspective (a face nearly edge-on): the face is
+   * drawn as vertical strips, each a flat 2D copy of the face mapped to the exact projected position, width and height of that part of the
+   * turned face (a piecewise-linear stand-in for the perspective). Write each strip with `transform-origin: 0 0`, its `transform` and its
+   * `clip-path`; `transform` is then ignored.
+   */
+  strips?: Array<{ transform: string; clipPath: string }>
+  /** With `strips`: the face is turned away from the viewer (a browser would cull it with `backface-visibility: hidden`); do not draw it. */
+  hidden?: boolean
 }
 
 /**
@@ -136,6 +145,12 @@ export function rotateYForWebRenderer(options: {
   vanishingPoint?: Point
   /** Turn about the X axis instead (window blinds, flaps); the default is Y. */
   axis?: 'x' | 'y'
+  /**
+   * Y axis only. Where the renderer cannot draw the design's own perspective (a face nearly edge-on), draw the face's exact projected
+   * silhouette as a flat 2D shape (`silhouette`) instead of weakening the perspective: the width, height, position and keystone of the
+   * turned face then match the preview; only the picture inside is not keystoned (it is scaled flat, which is invisible in a sliver).
+   */
+  approximate?: boolean
 }): RotatedFace {
   return rotateForWebRenderer({ ...options, axis: options.axis ?? 'y' })
 }
@@ -147,6 +162,7 @@ function rotateForWebRenderer(options: {
   frame: { width: number; height: number }
   transformOrigin: Point
   vanishingPoint?: Point
+  approximate?: boolean
 }): RotatedFace {
   const { angle, frame, transformOrigin } = options
   const design = Math.max(1, options.perspective)
@@ -161,6 +177,11 @@ function rotateForWebRenderer(options: {
   }
   const write = (d: number): string => `${perspectiveTransform({ perspective: d, vanishingPoint: v, transformOrigin })} ${rot}`
   if (drawable(design)) return { transform: write(design), flattened: false, perspective: design }
+  if (options.approximate && options.axis === 'y') {
+    const full = mul(mul(mul(translateM(transformOrigin.x, transformOrigin.y), mul(mul(translateM(dx, dy), perspectiveM(design)), translateM(-dx, -dy))), rotM(angle)), translateM(-transformOrigin.x, -transformOrigin.y))
+    const sil = silhouetteOfFace(full, frame)
+    if (sil) return { transform: 'none', flattened: true, perspective: design, strips: sil.strips, hidden: sil.hidden }
+  }
   let lo = design
   let hi = design * 2
   const limit = design * 400
@@ -177,6 +198,47 @@ function rotateForWebRenderer(options: {
   // 3 % past the bisection edge so rounding in the renderer's own maths cannot tip it back over.
   const d = Math.ceil(hi * 1.03)
   return { transform: write(d), flattened: true, perspective: d }
+}
+
+/**
+ * The projection of a face (a `frame`-sized rectangle at the frame origin) through a page-space matrix as `count` vertical strips. Strip k
+ * covers local x in [x_k, x_k+1]; it is a 2D affine copy of the face that maps that x range onto the projected (screen) x range of the
+ * turned face and scales y to the projected height of the face at the strip centre, so width, height, position and keystone of the
+ * silhouette are those of the real 3D turn (continuous between strips), and the picture is foreshortened strip by strip. Returns null when a
+ * corner is behind the camera.
+ */
+export function silhouetteOfFace(matrix: Mat4, frame: { width: number; height: number }, count = 48): { strips: Array<{ transform: string; clipPath: string }>; hidden: boolean } | null {
+  const [m11, m12, , m14, m21, m22, , m24, , , , , m41, m42, , m44] = matrix
+  const project = (x: number, y: number): { x: number; y: number; w: number } => {
+    const w = m14 * x + m24 * y + m44
+    return { x: (m11 * x + m21 * y + m41) / w, y: (m12 * x + m22 * y + m42) / w, w }
+  }
+  const { width: W, height: H } = frame
+  const corners = [project(0, 0), project(0, H), project(W, 0), project(W, H)]
+  if (corners.some((p) => !(p.w > 1e-6) || !Number.isFinite(p.x) || !Number.isFinite(p.y))) return null
+  const hidden = !(project(W, H / 2).x > project(0, H / 2).x)
+  const strips: Array<{ transform: string; clipPath: string }> = []
+  for (let k = 0; k < count; k++) {
+    const x0 = (W * k) / count
+    const x1 = (W * (k + 1)) / count
+    const xc = (x0 + x1) / 2
+    const p0 = project(x0, H / 2)
+    const p1 = project(x1, H / 2)
+    const top = project(xc, 0)
+    const bottom = project(xc, H)
+    const mid = project(xc, H / 2)
+    const a = (p1.x - p0.x) / (x1 - x0)
+    if (!(Math.abs(a) > 1e-9)) continue
+    const d = Math.max(1e-3, (bottom.y - top.y) / H)
+    const e = p0.x - a * x0
+    const f = mid.y - (d * H) / 2
+    // 0.6 screen px of overlap on each side hides the seam between neighbouring strips.
+    const pad = 0.6 / Math.abs(a)
+    const lx0 = trim(x0 - (k === 0 ? 0 : pad))
+    const lx1 = trim(x1 + (k === count - 1 ? 0 : pad))
+    strips.push({ transform: `matrix(${sig(a)}, 0, 0, ${sig(d)}, ${trim(e)}, ${trim(f)})`, clipPath: `polygon(${lx0}px 0px, ${lx1}px 0px, ${lx1}px ${trim(H)}px, ${lx0}px ${trim(H)}px)` })
+  }
+  return { strips, hidden }
 }
 
 export interface RadialStop {
@@ -218,6 +280,63 @@ export function offCenterRadial(options: { shape?: 'circle' | 'ellipse'; width: 
   return { left: cx - radiusX, top: cy - radiusY, width: radiusX * 2, height: radiusY * 2, background: `radial-gradient(${shape}, ${list})`, radiusX, radiusY }
 }
 
+/**
+ * A `radial-gradient(RXpx RYpx at cx cy, stops...)` with EXPLICIT radii (an ellipse, or a circle when equal) as a centred gradient in a box.
+ * Same trick as `offCenterRadial` (box of twice the radii centred on the gradient centre, stops rescaled by 1/sqrt(2)); use it for
+ * `radial-gradient(120% 120% at 50% 0%, ...)` and `circle 120px at ...`, which the renderer does not draw.
+ */
+export function sizedRadial(options: { radiusX: number; radiusY: number; cx: number; cy: number; stops: RadialStop[] }): OffCenterRadial {
+  const { radiusX, radiusY, cx, cy, stops } = options
+  const k = 1 / Math.SQRT2
+  const list = stops.map((s) => `${s.color} ${trim(Math.max(0, Math.min(1, s.at)) * k * 100)}%`).join(', ')
+  const shape = Math.abs(radiusX - radiusY) < 1e-6 ? 'circle' : 'ellipse'
+  return { left: cx - radiusX, top: cy - radiusY, width: radiusX * 2, height: radiusY * 2, background: `radial-gradient(${shape}, ${list})`, radiusX, radiusY }
+}
+
+/**
+ * `radial-gradient(ellipse RX RY at cx cy, stops...)` where RX, RY, cx, cy are FRACTIONS of the container (0.78 = 78%), as a centred gradient in
+ * a moved box written in percentages, so it needs no pixel size. Put the returned box inside an `overflow: hidden` container.
+ */
+export function sizedRadialPercent(options: { rx: number; ry: number; cx: number; cy: number; stops: RadialStop[] }): { left: string; top: string; width: string; height: string; background: string } {
+  const { rx, ry, cx, cy, stops } = options
+  const k = 1 / Math.SQRT2
+  const list = stops.map((s) => `${s.color} ${trim(Math.max(0, Math.min(1, s.at)) * k * 100)}%`).join(', ')
+  return { left: `${trim((cx - rx) * 100)}%`, top: `${trim((cy - ry) * 100)}%`, width: `${trim(rx * 200)}%`, height: `${trim(ry * 200)}%`, background: `radial-gradient(ellipse, ${list})` }
+}
+
+/**
+ * Evenly spaced hard stripes (what `repeating-linear-gradient(0deg|90deg, ...)` draws), as an inline SVG of rects with explicit pixel size.
+ * The renderer draws a `repeating-linear-gradient` as one smooth wrong gradient. `direction` "up" starts at the bottom edge like `0deg`,
+ * "right" starts at the left edge like `90deg`. `stripe` and `period` are in px; `colors` (one per stripe within a period) default to one.
+ */
+export function stripeRects(options: { width: number; height: number; direction: 'up' | 'right'; period: number; stripes: Array<{ offset: number; size: number; color: string }> }): Array<{ x: number; y: number; width: number; height: number; fill: string }> {
+  const { width, height, direction, period, stripes } = options
+  const out: Array<{ x: number; y: number; width: number; height: number; fill: string }> = []
+  const length = direction === 'up' ? height : width
+  for (let start = 0; start < length; start += period) {
+    for (const st of stripes) {
+      const a = start + st.offset
+      if (a >= length) continue
+      const size = Math.min(st.size, length - a)
+      out.push(direction === 'up' ? { x: 0, y: height - a - size, width, height: size, fill: st.color } : { x: a, y: 0, width: size, height, fill: st.color })
+    }
+  }
+  return out
+}
+
+/** `#rrggbb` mixed towards `#rrggbb` by `t` (0..1); anything that is not a six-digit hex is returned unchanged. */
+export function mixTowardsHex(from: string, to: string, t: number): string {
+  const parse = (v: string): [number, number, number] | null => {
+    const m = /^#([0-9a-f]{6})$/i.exec(v.trim())
+    return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : null
+  }
+  const a = parse(from)
+  const b = parse(to)
+  if (!a || !b) return from
+  const k = Math.max(0, Math.min(1, t))
+  return `#${a.map((c, i) => Math.round(c + (b[i] - c) * k).toString(16).padStart(2, '0')).join('')}`
+}
+
 /** Same colour at alpha 0 (a `transparent` stop interpolates through black in a canvas gradient, a premultiplied browser one does not). */
 export function fadeToSelf(rgbTriplet: string, alpha: number): string {
   return `rgba(${rgbTriplet}, ${trim(Math.max(0, Math.min(1, alpha)))})`
@@ -235,6 +354,23 @@ export function irisHoleClipPath(options: { width: number; height: number; cx: n
   const outer = `M0 0H${trim(width)}V${trim(height)}H0Z`
   const hole = `M${trim(cx - radius)} ${trim(cy)}a${r} ${r} 0 1 0 ${trim(radius * 2)} 0a${r} ${r} 0 1 0 ${trim(-radius * 2)} 0Z`
   return `path(evenodd, "${outer}${hole}")`
+}
+
+/**
+ * Export-only style of a "colour everywhere except a circle" layer (`radial-gradient(circle Rpx at 50% 50%, transparent, colour)`).
+ * The renderer draws nothing for a sized radial gradient, so the layer is a solid fill with the circle punched out by a clip-path hole.
+ * `radius` in px; a radius of 0 or less is a plain full fill.
+ */
+export function outsideCircleStyle(options: { width: number; height: number; radius: number; color: string }): { background: string; clipPath: string | undefined; display?: 'none' } {
+  const { width, height, radius, color } = options
+  // the hole already covers the whole frame (corner distance): nothing is left to paint
+  if (radius >= Math.hypot(width / 2, height / 2)) return { background: color, clipPath: undefined, display: 'none' }
+  return { background: color, clipPath: irisHoleClipPath({ width, height, cx: width / 2, cy: height / 2, radius }) }
+}
+
+/** 6 significant digits (a strip of a face turned almost edge-on has an x scale of about 0.002, which three decimals would round away). */
+function sig(n: number): string {
+  return String(Number(n.toPrecision(6)))
 }
 
 function trim(n: number): string {

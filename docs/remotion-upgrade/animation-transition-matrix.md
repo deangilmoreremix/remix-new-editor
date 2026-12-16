@@ -133,9 +133,9 @@ Measured in real Chromium, preview (Remotion Player screenshot at native size) v
 
 | id | Root cause (reproduced by a probe, see `BROWSER_RENDERER_COMPAT.md`) | Max pixel difference before | After |
 |---|---|---|---|
-| card-flip-transition | CSS `perspective` property and `preserve-3d` are ignored; a 3D face is not drawn at all once it is past the horizon of the frame | 97.7% | 0.34 to 0.43% (anti-aliasing) on most frames; frames 49 to 52 (near edge-on) 4 to 10% |
-| flip-page-transition | same, plus the page turn crosses the horizon from frame 58 | 27% | 0.19 to 0.4%; frames 58 to 72 (near edge-on) 5 to 14% |
-| rve-card-flip | same; the mirrored back face showed because `backface-visibility` is judged from the element's own transform only | 99.99% | 0.27 to 0.44%; frame 28 11.9% |
+| card-flip-transition | CSS `perspective` property and `preserve-3d` are ignored; a 3D face is not drawn at all once it is past the horizon of the frame | 97.7% | 0.34 to 0.43% (anti-aliasing) on most frames; frames 49 to 52 (near edge-on) 4 to 10%. Slice designs2 (48-strip approximation of the projection, `approximate: true`): every third frame 0 to 0.68% (frames 49 to 52 were 6.95 / 9.53 / 8.39 / 3.67, now 0.93 / 0.85 / 0.70 / 0.46 in the n=8-frame check) |
+| flip-page-transition | same, plus the page turn crosses the horizon from frame 58 | 27% | 0.19 to 0.4%; frames 58 to 72 (near edge-on) 5 to 14%. Slice designs2 (strips): every third frame 0 to 0.49% (frames 58 to 72: 0.11 to 0.71% in the earlier check) |
+| rve-card-flip | same; the mirrored back face showed because `backface-visibility` is judged from the element's own transform only | 99.99% | 0.27 to 0.44%; frame 28 11.9%. Slice designs2 (strips): every third frame 0 to 0.40% |
 | rve-film-burn | off-centre `radial-gradient(... at X% Y%)` paints nothing in the web renderer | 92% | 0.30 to 0.35% |
 | transition-circle-wipe | `mask-image: radial-gradient` is ignored (the export drew the full frame) | 100% | 0 to 0.11% |
 

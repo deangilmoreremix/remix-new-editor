@@ -335,3 +335,87 @@ PROBES.push(
   { id: 'motionblur-hic', label: '@remotion/motion-blur HtmlInCanvasMotionBlur on a moving box', group: 'motion blur', baseline: 'motionblur-none', frame: 20, Component: () => <AbsoluteFill style={{ background: '#222' }}><HtmlInCanvasMotionBlur width={640} height={360} samples={8} shutterAngle={180}><DocsMovingBox /></HtmlInCanvasMotionBlur></AbsoluteFill> },
   { id: 'motionblur-none', label: 'the same moving box without motion blur (reference)', group: 'motion blur', frame: 20, Component: () => <AbsoluteFill style={{ background: '#222' }}><DocsMovingBox /></AbsoluteFill> },
 )
+// ---- slice designs2: probes behind the remaining >5% preview-vs-export designs ----
+const IMG = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#2563eb"/><text x="50%" y="55%" font-size="100" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">IMG</text></svg>')}`
+const OpCard: React.FC<{ style?: React.CSSProperties; child?: 'img' | 'div' | 'none' | 'text'; wrapStyle?: React.CSSProperties }> = ({ style, child = 'img', wrapStyle }) => (
+  <AbsoluteFill style={{ background: '#101820', ...wrapStyle }}>
+    <div style={{ position: 'absolute', left: 120, top: 50, width: 400, height: 260, background: 'linear-gradient(135deg,#d9ff00,#778c00)', borderRadius: 14, opacity: 0.5, ...style }}>
+      {child === 'img' && <img src={IMG} style={{ position: 'absolute', left: '14%', top: '14%', width: '72%', height: '72%', objectFit: 'cover' }} />}
+      {child === 'div' && <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg,#e1ff33,#d9ff00)' }}><img src={IMG} style={{ position: 'absolute', left: '14%', top: '14%', width: '72%', height: '72%' }} /></div>}
+      {child === 'text' && <div style={{ position: 'absolute', left: 30, top: 100, fontSize: 80, fontWeight: 800, color: '#fff', fontFamily: 'sans-serif' }}>Text</div>}
+    </div>
+  </AbsoluteFill>
+)
+const Mark: React.FC = () => <div aria-hidden style={{ position: 'absolute', left: 0, top: 0, width: 1, height: 1, mixBlendMode: 'multiply', pointerEvents: 'none' }} />
+const OpCardM: React.FC<{ style?: React.CSSProperties; child?: 'img' | 'div' }> = ({ style, child = 'img' }) => (
+  <AbsoluteFill style={{ background: '#101820' }}>
+    <div style={{ position: 'absolute', left: 120, top: 50, width: 400, height: 260, background: 'linear-gradient(135deg,#d9ff00,#778c00)', borderRadius: 14, opacity: 0.5, ...style }}>
+      <Mark />
+      {child === 'img' && <img src={IMG} style={{ position: 'absolute', left: '14%', top: '14%', width: '72%', height: '72%', objectFit: 'cover' }} />}
+      {child === 'div' && <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg,#e1ff33,#d9ff00)' }}><img src={IMG} style={{ position: 'absolute', left: '14%', top: '14%', width: '72%', height: '72%' }} /></div>}
+    </div>
+  </AbsoluteFill>
+)
+const D2: Probe[] = [
+  { id: 'd2-mark-ovh-img', label: 'opacity .5 + overflow hidden + img child + group marker (invisible multiply child)', group: 'designs2', Component: () => <OpCardM style={{ overflow: 'hidden' }} child="img" /> },
+  { id: 'd2-mark-ovh-div', label: 'opacity .5 + overflow hidden + div+img child + group marker', group: 'designs2', Component: () => <OpCardM style={{ overflow: 'hidden' }} child="div" /> },
+  { id: 'd2-mark-scale-ovh-img', label: 'opacity .5 + scale + overflow hidden + img + group marker', group: 'designs2', Component: () => <OpCardM style={{ overflow: 'hidden', transform: 'scale(0.9)' }} child="img" /> },
+  { id: 'd2-op-ovh-img', label: 'opacity .5 + overflow hidden + radius + img child', group: 'designs2', Component: () => <OpCard style={{ overflow: 'hidden' }} child="img" /> },
+  { id: 'd2-op-ovh-div', label: 'opacity .5 + overflow hidden + div(gradient)+img child', group: 'designs2', Component: () => <OpCard style={{ overflow: 'hidden' }} child="div" /> },
+  { id: 'd2-op-noovh-img', label: 'opacity .5, no overflow, img child', group: 'designs2', Component: () => <OpCard child="img" /> },
+  { id: 'd2-op-scale-ovh-img', label: 'opacity .5 + scale + overflow hidden + img', group: 'designs2', Component: () => <OpCard style={{ overflow: 'hidden', transform: 'scale(0.9)' }} child="img" /> },
+  { id: 'd2-op-scale-ovh-text', label: 'opacity .5 + scale + overflow hidden + text child', group: 'designs2', Component: () => <OpCard style={{ overflow: 'hidden', transform: 'scale(0.9)' }} child="text" /> },
+  { id: 'd2-op-none', label: 'opacity .5, no child', group: 'designs2', Component: () => <OpCard child="none" /> },
+]
+const Scan: React.FC<{ kind: 'css' | 'svg' | 'grad' | 'rects' | 'bands' }> = ({ kind }) => (
+  <AbsoluteFill style={{ background: 'linear-gradient(90deg,#1e3a8a,#059669,#eab308,#dc2626)' }}>
+    {kind === 'css' && <AbsoluteFill style={{ background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0px, rgba(0,0,0,0.32) 2px, transparent 2px, transparent 5px)', mixBlendMode: 'multiply', opacity: 3 > 2 ? 1 : 0.32 }} />}
+    {kind === 'svg' && (
+      <AbsoluteFill style={{ mixBlendMode: 'multiply' }}>
+        <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
+          <defs><pattern id="scan" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="translate(0 0)"><rect x="0" y="3" width="5" height="2" fill="rgba(0,0,0,0.32)" /></pattern></defs>
+          <rect width="100%" height="100%" fill="url(#scan)" />
+        </svg>
+      </AbsoluteFill>
+    )}
+    {kind === 'rects' && (
+      <AbsoluteFill style={{ mixBlendMode: 'multiply' }}>
+        <svg width={640} height={360} viewBox="0 0 640 360" style={{ position: 'absolute', inset: 0 }}>
+          {Array.from({ length: 72 }, (_, i) => <rect key={i} x={0} y={360 - 5 * i - 2} width={640} height={2} fill="rgba(0,0,0,0.32)" />)}
+        </svg>
+      </AbsoluteFill>
+    )}
+    {kind === 'bands' && (
+      <AbsoluteFill style={{ mixBlendMode: 'multiply', background: `linear-gradient(0deg, ${Array.from({ length: 72 }, (_, i) => `rgba(0,0,0,0.32) ${(i * 5 / 360 * 100).toFixed(4)}%, rgba(0,0,0,0.32) ${((i * 5 + 2) / 360 * 100).toFixed(4)}%, rgba(0,0,0,0) ${((i * 5 + 2) / 360 * 100).toFixed(4)}%, rgba(0,0,0,0) ${(((i + 1) * 5) / 360 * 100).toFixed(4)}%`).join(', ')})` }} />
+    )}
+  </AbsoluteFill>
+)
+const Vig: React.FC<{ kind: 'css' | 'box' }> = ({ kind }) => (
+  <AbsoluteFill style={{ background: '#e5e7eb' }}>
+    {kind === 'css' && <AbsoluteFill style={{ background: 'radial-gradient(ellipse 78% 72% at 50% 48%, transparent 52%, rgba(0,0,0,0.72) 100%)' }} />}
+    {kind === 'box' && (
+      <AbsoluteFill style={{ overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', left: '-28%', top: '-24%', width: '156%', height: '144%', background: `radial-gradient(ellipse, rgba(0,0,0,0) ${0.52 * 100 / Math.SQRT2}%, rgba(0,0,0,0.72) ${100 / Math.SQRT2}%)` }} />
+      </AbsoluteFill>
+    )}
+  </AbsoluteFill>
+)
+D2.push(
+  { id: 'd2-scan-rects', label: 'svg rects scanlines (multiply)', group: 'designs2', Component: () => <Scan kind="rects" /> },
+  { id: 'd2-scan-bands', label: 'hard-stop linear-gradient bands scanlines', group: 'designs2', Component: () => <Scan kind="bands" /> },
+  { id: 'd2-scan-css', label: 'repeating-linear-gradient scanlines (multiply)', group: 'designs2', Component: () => <Scan kind="css" /> },
+  { id: 'd2-scan-svg', label: 'svg pattern scanlines (multiply)', group: 'designs2', Component: () => <Scan kind="svg" /> },
+  { id: 'd2-vig-css', label: 'radial-gradient(ellipse 78% 72% at 50% 48%) vignette', group: 'designs2', Component: () => <Vig kind="css" /> },
+  { id: 'd2-vig-box', label: 'the same vignette as a centred gradient in a moved percent box', group: 'designs2', Component: () => <Vig kind="box" /> },
+)
+const GText: React.FC<{ shadow?: string; fill?: string; extra?: React.CSSProperties }> = ({ shadow, fill = 'transparent', extra }) => (
+  <AbsoluteFill style={{ background: '#1a2210', alignItems: 'center', justifyContent: 'center', display: 'flex' }}>
+    <span style={{ fontSize: 90, fontWeight: 800, fontFamily: 'sans-serif', color: '#ffffff', backgroundImage: 'linear-gradient(100deg, #ffffff 0%, #ffffff 20%, #28c98b 38%, #ffffff 56%, #ffffff 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: fill, textShadow: shadow, ...extra }}>SAME DAY</span>
+  </AbsoluteFill>
+)
+D2.push(
+  { id: 'd2-gt-plain', label: 'gradient text (clip + transparent fill), no shadow', group: 'designs2', Component: () => <GText /> },
+  { id: 'd2-gt-shadow', label: 'gradient text + text-shadow 0 0 16px accent33', group: 'designs2', Component: () => <GText shadow="0 0 16px #28c98b55" /> },
+  { id: 'd2-gt-shadow-solid', label: 'solid white text + the same text-shadow', group: 'designs2', Component: () => <GText shadow="0 0 16px #28c98b55" fill="#ffffff" extra={{ backgroundImage: 'none' }} /> },
+)
+PROBES.push(...D2)
