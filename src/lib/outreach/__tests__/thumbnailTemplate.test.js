@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { createCanvas } from '@napi-rs/canvas';
 import { thumbSettings } from '../thumbnail.js';
-import { outreachData, outreachTemplates, compileOutreach, outreachGifFrames } from '../../../features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts';
+import { outreachData, outreachTemplates, templateNeedsQr, compileOutreach, outreachGifFrames } from '../../../features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts';
 
 describe('template look for outreach thumbnails', () => {
   it('keeps only a valid template id', () => {
@@ -13,6 +13,15 @@ describe('template look for outreach thumbnails', () => {
   it('lists every template that can be drawn truthfully here, and not the QR card that needs a landing link', () => {
     const ids = outreachTemplates().map((t) => t.id);
     expect(ids).toHaveLength(29); expect(ids).not.toContain('qr-card');
+  });
+  it('offers all 30 once the prospects\' own links exist: the QR card joins, and only it needs a QR', () => {
+    const all = outreachTemplates({ qr: true });
+    expect(all).toHaveLength(30); expect(all.map((t) => t.id)).toContain('qr-card');
+    expect(all.filter((t) => templateNeedsQr(t.id)).map((t) => t.id)).toEqual(['qr-card']);
+  });
+  it('draws the QR card with the picture it is given, and marks the QR as present', () => {
+    expect(outreachData({ templateId: 'qr-card', contact: { company: 'Acme' }, qr: createCanvas(64, 64), width: 960, height: 540 }).qrUrl).not.toBe('');
+    expect(outreachData({ templateId: 'qr-card', contact: { company: 'Acme' }, width: 960, height: 540 }).qrUrl).toBe('');
   });
   it('uses only what the prospect really has, never an invented name', () => {
     const d = outreachData({ templateId: 'personal-greeting', contact: { company: 'Acme' }, width: 960, height: 540 });

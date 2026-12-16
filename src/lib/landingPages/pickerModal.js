@@ -9,7 +9,7 @@
 // `doneLabel` adds a button on the "Page saved" screen that just closes.
 // Edit only (Video Outreach, where the page belongs to the video): `onEdit(data)` with `template` and `data` opens
 // straight in the editor; "Save page" hands back the edited page and closes. Nothing is saved in Video Pages.
-import { peekSalesHandoff, clearSalesHandoff, applyPageCopyToEditor } from '../smartsales/handoffs.ts';
+import { peekSalesHandoff, clearSalesHandoff, applyPageCopyToPuck } from '../smartsales/handoffs.ts';
 import { supabase, primeSupabaseIdentity, getClerkUserId } from '../supabase.js';
 import { uploadFileToSupabase } from '../uploadService.js';
 import { listBrands } from '../brandStore.js';
@@ -419,7 +419,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
       try {
         const copy = peekSalesHandoff('page-copy');
         if (copy) {
-          const r = applyPageCopyToEditor(data, copy);
+          const r = applyPageCopyToPuck(data, copy);
           if (r.applied.length) {
             data = r.data;
             clearSalesHandoff('page-copy');
