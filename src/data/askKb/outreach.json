@@ -103,7 +103,8 @@
     "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots, and a Playback speed from half to double (sound and picture stay together; a fade out and the muted seconds count from the finished, faster or slower, video). These are ordinary filters, not AI, and skin smoothing is not offered.",
     "Campaign size (Prospects step): shows which tier the list is in (30, 100, 250 or 500) and a plain safety plan from the limits in the code and what your browser reports; a list over 500 is never cut, the extra contacts are held aside and offered as a CSV for the next batch",
     "Campaign review (Generate & share, once a campaign exists): every prospect with a mark for approved profile, script, thumbnail, video fields, page link and message; filter by ready, missing something (or one missing thing), failed, approved, needs an asset; approve one prospect or all that are ready; per-prospect overrides and needs-an-asset exceptions; download only the approved prospects as a CSV or a ZIP",
-    "Free local voice (Voice step): greetings are spoken on your own computer with the Kokoro voice model (Apache-2.0), no credits and no upload; English only. Choose a voice and a speed, add ready-made lines (name, business, place, product, service, offer, call to action), say how a name should sound, and stop, retry or reuse a batch."
+    "Free local voice (Voice step): greetings are spoken on your own computer with the Kokoro voice model (Apache-2.0), no credits and no upload; English only. Choose a voice and a speed, add ready-made lines (name, business, place, product, service, offer, call to action), say how a name should sound, and stop, retry or reuse a batch.",
+    "Write with a model on this device (Script tool): an optional small language model that runs in your browser and drafts an outreach script, teleprompter script, video intro, headline, description, call to action, email intro, outreach message, thumbnail headline, landing-page headline, video summary or chapters from the prospect's approved research and your own words; it lists every number, price, name, place or claim it added that is not in your facts, and nothing is used until you press Use this draft"
   ],
   "featureExplanations": [
     {
@@ -564,6 +565,10 @@
       "whyToUse": "Voice every prospect without credits and without sending their names to a speech service.",
       "inputRequired": "A computer with WebAssembly; about 93 MB for the one-time download.",
       "restrictions": "English only (other languages need your cloned or stock voice). No voice cloning. Old or low-memory devices can be slow, and the studio says so. Respellings are what you type; they are not guessed."
+    },
+    {
+      "feature": "Write with a model on this device",
+      "explanation": "In the Script tool, under the script box, open 'Write with a model on this device'. Pick who it is for (their approved research facts are listed, and anything not approved is named as left out), type what you want to say, pick the kind of text and press Write. The first time you need to download the model (SmolLM2 360M Instruct, Apache-2.0 licence): the size is shown first (about 277 MB with WebGPU, about 392 MB without), then a progress bar and a Cancel button while it downloads. It is kept in this browser; 'Delete the model from this device' removes it. Writing runs on your computer, sends your facts and notes nowhere and uses no credits. The draft appears in a box with a note listing every number, price, name, place or claim that is not in your facts. If anything is listed you must tick that you checked it before 'Use this draft' turns on. Nothing is applied or sent until you press Use this draft. On a device without WebGPU, with little memory or without browser storage, the same panel writes from the built-in templates instead and says so (you can choose 'Try the model anyway'). Chapters and the summary are written from your captions, and a chapter time the model makes up is dropped."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -674,7 +679,8 @@
     "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply.",
     "Campaign review approvals are kept with each prospect's finished research. A prospect with no research record cannot be approved, and an exception on a prospect whose research failed stays in this browser only (the account stores finished research).",
     "The campaign size plan uses limits from the code and what the browser reports; the 5 MB draft figure is a cautious planning number, not a measurement, and batches of 100 for small devices are a suggestion, not a tested limit.",
-    "The free local voice speaks English only and cannot clone your voice. It needs a one-time download of about 93 MB, and voicing many prospects on a slow computer takes a while."
+    "The free local voice speaks English only and cannot clone your voice. It needs a one-time download of about 93 MB, and voicing many prospects on a slow computer takes a while.",
+    "Write with a model on this device uses a small model (about 360 million parameters). Its drafts often need editing, English works best, and on a computer without WebGPU it can take half a minute or more per draft. The facts check lists unsupported numbers, names, places, claims and unusual words, but it can miss an invented claim made of ordinary words."
   ],
   "limitationDetails": [
     {
@@ -777,6 +783,14 @@
     {
       "question": "How do I make the voice say a name correctly?",
       "answer": "Under the local voice, type the name and how it sounds on one line, for example 'Nguyen = win'. Use the second box for one prospect only. Play the preview to check it; the studio does not guess pronunciations."
+    },
+    {
+      "question": "Does 'Write with a model on this device' use credits or send my data anywhere?",
+      "answer": "No. After the one-time download from huggingface.co the model runs in your browser. Your facts and notes are not sent anywhere and no paid service is called."
+    },
+    {
+      "question": "Can the on-device model make things up?",
+      "answer": "Yes, small models do. That is why every draft is checked against the facts you supplied and anything not in them (a number, price, name, place or claim) is listed, and why nothing is used until you accept it. The check is a safety net, not a guarantee: read each draft before you use it."
     }
   ],
   "glossary": [
@@ -812,7 +826,8 @@
   "notConfirmed": [
     "Exact MuAPI pricing and sample-length limits for voice cloning.",
     "Cost and speed of research: not measured, so none is stated. The research card has been tested in a simulated browser, not yet on a live deployment.",
-    "Campaign tiers above 300 contacts: 500 is the limit in the code but a 500-contact campaign has not been generated end to end in a real browser. Campaign review approvals reach the account tables through the existing sync, which has been tested against a stand-in, not a live signed-in session."
+    "Campaign tiers above 300 contacts: 500 is the limit in the code but a 500-contact campaign has not been generated end to end in a real browser. Campaign review approvals reach the account tables through the existing sync, which has been tested against a stand-in, not a live signed-in session.",
+    "Speed of the on-device writer with WebGPU: measured only on a CPU in a test machine (about 5 to 10 tokens a second), not on a GPU or in a browser. The quality of drafts in other languages was not tested."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -843,7 +858,11 @@
     "src/components/outreach/CampaignReviewPanel.js",
     "src/lib/outreach/campaignReview.js",
     "src/components/outreach/LocalVoicePanel.js",
-    "src/lib/outreach/localVoiceover.js"
+    "src/lib/outreach/localVoiceover.js",
+    "src/components/outreach/LocalWriterPanel.js",
+    "src/lib/outreach/localWriter.js",
+    "src/lib/outreach/localWriterFallback.js",
+    "src/lib/outreach/localLlm.js"
   ],
   "verification": {
     "status": "code-review",
