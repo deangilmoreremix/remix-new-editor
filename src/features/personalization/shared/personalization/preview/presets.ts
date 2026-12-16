@@ -1449,6 +1449,12 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (captions) out.captions = captions
   const textStyles = normalizeTextStyles(raw.textStyles)
   if (textStyles) out.textStyles = textStyles
+  // Trim and speed survive a save and reload, so a trimmed project does not reopen at 0s and 1x.
+  if (typeof raw.videoTrimStart === 'number' && Number.isFinite(raw.videoTrimStart) && raw.videoTrimStart > 0) out.videoTrimStart = raw.videoTrimStart
+  if (typeof raw.videoRate === 'number' && Number.isFinite(raw.videoRate) && raw.videoRate > 0) {
+    const rate = Math.min(4, Math.max(0.25, raw.videoRate))
+    if (rate !== 1) out.videoRate = rate
+  }
   const cutout = normalizeCutout(raw.cutout)
   if (cutout) out.cutout = cutout
   const hints = normalizeImageHints(raw.imageHints)

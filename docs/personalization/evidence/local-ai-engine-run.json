@@ -1,0 +1,57 @@
+{
+  "repo": "remix-new-editor",
+  "transformers": "4.3.1",
+  "runIn": "Real headless Chromium (WASM) through engine.ts -> mlModules -> ml worker",
+  "totalSeconds": 163.1,
+  "upscaleInfo": {
+    "key": "upscale",
+    "label": "Upscale stills 2× (Swin2SR)",
+    "feature": "Sharper, larger image clips",
+    "sizeMB": 4,
+    "license": "Apache-2.0"
+  },
+  "detrInfo": {
+    "key": "detr",
+    "label": "Object detection (DETR)",
+    "feature": "Tags the objects seen in media",
+    "sizeMB": 45,
+    "license": "Apache-2.0"
+  },
+  "upscale": {
+    "type": "image/png",
+    "bytes": 974657,
+    "w": 720,
+    "h": 720,
+    "source": "360x360 synthetic logo",
+    "progressSteps": 4,
+    "seconds": 151.2
+  },
+  "detect": {
+    "frame": [
+      360,
+      360
+    ],
+    "found": [
+      "laptop:0.99",
+      "person:0.83",
+      "cell phone:0.74",
+      "book:0.62",
+      "person:0.94",
+      "person:0.98",
+      "person:0.99",
+      "dining table:0.87",
+      "person:0.81",
+      "dining table:0.75",
+      "person:0.93",
+      "person:0.99"
+    ],
+    "seconds": 11.9
+  },
+  "cachedAfter": {
+    "upscale": true,
+    "detr": true
+  },
+  "pageErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

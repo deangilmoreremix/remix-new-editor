@@ -4,7 +4,7 @@
  * speech detection (Silero VAD) can only PROTECT: a region that overlaps detected speech is dropped, never created from it,
  * because on real recordings the model finds only part of the speech.
  */
-import { detectSilentSpans, type SilenceParams } from '../../../../../openchatcut/audio/silence'
+import { detectSilentSpans, type SilenceParams } from './dspModules'
 
 export interface SilenceRegion { id: string; startMs: number; endMs: number; source: 'auto' | 'manual' }
 export interface SpeechSpan { startMs: number; endMs: number }

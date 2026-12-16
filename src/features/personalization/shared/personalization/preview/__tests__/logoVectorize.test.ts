@@ -43,7 +43,7 @@ describe('traceLogo', () => {
     expect(out.dataUrl.startsWith('data:image/svg+xml;base64,')).toBe(true)
   })
   it('clamps the colour count to 2..16', async () => {
-    const tracer = { imagedataToSVG: vi.fn(() => SVG) }
+    const tracer = { imagedataToSVG: vi.fn((_image: unknown, _options?: unknown) => SVG) }
     await traceLogo(new Blob(['x']), { tracer, readPixels: reader(10, 10), colors: 99 })
     await traceLogo(new Blob(['x']), { tracer, readPixels: reader(10, 10), colors: 0 })
     expect(tracer.imagedataToSVG.mock.calls.map((c) => (c[1] as any).numberofcolors)).toEqual([16, 2])

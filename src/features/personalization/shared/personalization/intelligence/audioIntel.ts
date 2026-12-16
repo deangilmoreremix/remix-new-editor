@@ -3,8 +3,8 @@
  * Reuses the editor's loudness and silence cores (no second implementation). Analysis only: the customer chooses
  * whether to apply the recommended volume, and silence is reported as suggested cuts, never removed.
  */
-import { integratedLoudnessFromSamples } from '../../../../../openchatcut/audio/loudness'
-import { detectSilentSpans, rmsEnvelope, type SilenceSpan } from '../../../../../openchatcut/audio/silence'
+import { integratedLoudnessFromSamples } from './dspModules'
+import { detectSilentSpans, rmsEnvelope, type SilenceSpan } from './dspModules'
 
 export interface AudioReport {
   durationSec: number

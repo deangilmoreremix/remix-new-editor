@@ -71,6 +71,22 @@ export function getPresenterBounds(url: string | null | undefined): { bounds: Re
   return { bounds: e.bounds, aspect: e.result.width / Math.max(1, e.result.height) }
 }
 
+/** The measured masks for a video, or null until measured. For tools that save them (see maskFile.ts); the editor never needs this. */
+export function getMaskResult(url: string | null | undefined): SegmentResult | null {
+  return (url ? entries.get(url)?.result : null) ?? null
+}
+
+/**
+ * Puts masks that were measured earlier (and saved with maskFile.ts) into the store as if this page had just measured them, so a
+ * render does not have to run the segmentation model again in every browser tab. Nothing in the editor uses this: customers always
+ * measure in their own browser, and masks are never saved with a project.
+ */
+export function injectMasks(url: string, result: SegmentResult): void {
+  if (result.masks.length === 0) throw new Error('There are no masks to inject.')
+  entries.set(url, { state: 'ready', progress: 1, result, bounds: presenterBounds(result.masks), controller: null, promise: null })
+  notify()
+}
+
 export interface EnsureOptions {
   signal?: AbortSignal
   /** Test hooks. */

@@ -26,6 +26,9 @@ import {
   sceneBackground,
 } from './media'
 
+/** Divider reaches 95 % at this time (30 fps → frame 45); the rest of the card holds on "after". */
+const SWEEP_SECONDS = 1.5
+
 const BEFORE_PLACEHOLDER = 'linear-gradient(135deg, #1e293b, #374151, #4b5563)'
 
 export const RveImageComparisonSliderDesign: React.FC<DesignAdapterProps> = (props) => {
@@ -48,6 +51,9 @@ export const RveImageComparisonSliderDesign: React.FC<DesignAdapterProps> = (pro
   return (
     <RveDesignStage designId="rve-image-comparison-slider" props={props}>
       <ImageComparisonSlider
+        // Upstream sweeps for 3 s and the card ended 1 s later, so the full
+        // "after" was on screen for ~1 s. Sweep faster and hold on "after".
+        sweepSeconds={SWEEP_SECONDS}
         background={sceneBackground(props)}
         frameRadius={`${Math.round(12 * f)}px`}
         afterBackground={gradients[0]}
