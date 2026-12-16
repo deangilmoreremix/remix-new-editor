@@ -1,6 +1,7 @@
 // The free site audit: crawl a public website, run every check, blend the scores and rank the fixes. No API keys anywhere.
 import { accessibility } from './checks/accessibility.mjs';
 import { brand } from './checks/brand.mjs';
+import { mergeContrast, performance, visual } from './checks/browser.mjs';
 import { content } from './checks/content.mjs';
 import { conversion } from './checks/conversion.mjs';
 import { domain } from './checks/domain.mjs';
@@ -14,10 +15,10 @@ import { dnsResolver, probeTls, rdapLookup } from './probes.mjs';
 import { FetchError, safeFetch } from './safeFetch.mjs';
 import { finding, result } from './util.mjs';
 
-export const REPORT_VERSION = 1;
+export const REPORT_VERSION = 2;
 
 // How much each category counts towards the overall score.
-const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3 };
+const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3, performance: 14, visual: 6 };
 const IMPACT_WORD = (n) => (n >= 6 ? 'high' : n >= 3 ? 'medium' : 'low');
 
 /** Turns whatever a person typed into an https address, or throws FetchError('BAD_URL'). */
@@ -42,7 +43,9 @@ const CHECKS = [
 
 /**
  * Audits one website. Options (all optional): maxPages, onProgress(stage, fraction), now, allowPrivate and lookup (tests only), and replacements
- * for the network probes: probeTls, rdap, resolver.
+ * for the network probes: probeTls, rdap, resolver. With `browser` (the browser worker's client) the page is also opened in a real browser for
+ * screenshots, Lighthouse and colour contrast; `saveAsset(name, buffer, type)` stores the screenshots. A browser that is missing or fails never
+ * fails the audit: that layer is skipped and the report says so.
  */
 export async function runAudit(input, opts = {}) {
   const now = opts.now || Date.now;
@@ -63,6 +66,12 @@ export async function runAudit(input, opts = {}) {
     resolver: opts.resolver || dnsResolver,
   };
 
+  // The browser layer runs alongside the checks. Lighthouse also looks at up to two more pages that answered.
+  const lhPages = [site.home.url, ...site.pages.filter((p) => p !== site.home && p.status === 200 && !p.error && p.url !== site.home.url).slice(0, 2).map((p) => p.url)];
+  const browserRun = opts.browser
+    ? Promise.resolve().then(() => opts.browser(site.home.url, { lighthousePages: lhPages })).then((r) => ({ r }), (e) => ({ error: String((e && e.message) || e).slice(0, 160) }))
+    : null;
+
   let done = 0;
   const categories = await Promise.all(CHECKS.map(async ([id, run]) => {
     let r;
@@ -71,7 +80,32 @@ export async function runAudit(input, opts = {}) {
     progress(`Checked ${r.title}`, 0.15 + (0.8 * ++done) / CHECKS.length);
     return r;
   }));
-  categories.sort((a, b) => CHECKS.findIndex(([i]) => i === a.id) - CHECKS.findIndex(([i]) => i === b.id));
+  let browserNote = null;
+  const screenshots = [];
+  if (browserRun) {
+    progress('Waiting for the browser checks (screenshots and Lighthouse)', 0.95);
+    const b = await browserRun;
+    if (b.error || !b.r) browserNote = `The browser checks (screenshots, Lighthouse, colour contrast) were skipped: ${b.error || 'no answer from the browser'}.`;
+    else {
+      ctx.browser = b.r;
+      for (const side of ['desktop', 'mobile']) {
+        for (const shot of (b.r[side] && b.r[side].shots) || []) {
+          let saved = false;
+          try { saved = opts.saveAsset ? await opts.saveAsset(shot.name, shot.buffer, 'image/jpeg') : false; } catch { saved = false; }
+          if (saved) screenshots.push({ name: shot.name, label: shot.label, width: shot.width, cut: Boolean(shot.cut) });
+        }
+      }
+      for (const [id, run] of [['performance', performance], ['visual', visual]]) {
+        let r = null;
+        try { r = run(ctx); } catch { r = null; }
+        if (r) { r.weight = WEIGHT[id]; if (id === 'visual') r.data.screenshots = r.data.screenshots.filter((x) => screenshots.some((y) => y.name === x.name)); categories.push(r); }
+      }
+      mergeContrast(categories.find((c) => c.id === 'accessibility'), b.r.desktop && b.r.desktop.axe);
+      if (b.r.blocked && b.r.blocked.length) browserNote = `The browser was stopped from loading ${b.r.blocked.length} address${b.r.blocked.length > 1 ? 'es' : ''} that are not public websites.`;
+    }
+  }
+  const ORDER = [...CHECKS.map(([i]) => i), 'performance', 'visual'];
+  categories.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
   const scored = categories.filter((c) => c.score !== null);
   const wsum = scored.reduce((n, c) => n + c.weight, 0);
@@ -85,7 +119,10 @@ export async function runAudit(input, opts = {}) {
   }
   fixes.sort((a, b) => b.rank - a.rank);
 
-  const notes = ['This audit reads the public pages the site serves, without running its JavaScript, so sites that draw their content in the browser are only partly visible.'];
+  const notes = [ctx.browser
+    ? 'The page checks read what the site serves without running its JavaScript; speed, screenshots and colour contrast come from a real browser.'
+    : 'This audit reads the public pages the site serves, without running its JavaScript, so sites that draw their content in the browser are only partly visible.'];
+  if (browserNote) notes.push(browserNote);
   if (site.robotsBlocked) notes.push(`${site.robotsBlocked} page${site.robotsBlocked > 1 ? 's were' : ' was'} skipped because the site’s robots.txt asks crawlers to stay out.`);
   if (site.home.truncated) notes.push('The homepage was very large, so only the first part was read.');
 
@@ -100,6 +137,7 @@ export async function runAudit(input, opts = {}) {
     counts: { fail: fixes.filter((x) => x.severity === 'fail').length, warn: fixes.filter((x) => x.severity === 'warn').length },
     pages: site.pages.map((p) => ({ url: p.url, status: p.status, bytes: p.bytes, ms: p.ms, title: (p.$ && p.$('head > title').first().text().replace(/\s+/g, ' ').trim()) || null, error: p.error || null })),
     palette: ((categories.find((c) => c.id === 'brand') || {}).data || {}).palette || [],
+    screenshots,
     notes,
   };
 }

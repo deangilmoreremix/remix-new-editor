@@ -16,7 +16,7 @@ import net from 'node:net';
 import zlib from 'node:zlib';
 
 export const USER_AGENT = 'PhantomReachSiteAudit/1.0 (public website audit)';
-const WEB_PORTS = new Set([80, 443, 8080, 8443]);
+export const WEB_PORTS = new Set([80, 443, 8080, 8443]);
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const CERT_ERRORS = new Set([
   'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'CERT_HAS_EXPIRED', 'CERT_NOT_YET_VALID', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',

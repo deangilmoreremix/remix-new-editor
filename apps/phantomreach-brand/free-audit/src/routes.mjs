@@ -3,16 +3,19 @@
 //   POST   /_gate/free-audit/api/jobs        { url }  start an audit        -> 202 { id }
 //   GET    /_gate/free-audit/api/jobs        your recent audits
 //   GET    /_gate/free-audit/api/jobs/<id>   progress, then the report
+//   GET    /_gate/free-audit/api/jobs/<id>/assets/<name>   a screenshot from one of your audits (desktop-fold.jpg and so on)
 //   DELETE /_gate/free-audit/api/jobs/<id>   remove one of your audits
 // An audit takes up to a minute and the Netlify proxy in front of the pod cuts requests at about 26 seconds, so audits run as background jobs and
 // the page polls. People only ever see their own audits.
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runAudit, normalizeUrl } from './audit.mjs';
 
 export const BASE = '/_gate/free-audit';
 const ID = /^[a-f0-9]{32}$/;
+const ASSET_NAME = /^(desktop|mobile)-(fold|full)\.jpg$/;
+const ASSET_MAX = 2_500_000;
 const DAY = 86_400_000;
 const ASSET_DIR = new URL('./ui/', import.meta.url);
 const ASSETS = {
@@ -29,7 +32,7 @@ class Refusal extends Error {
 
 /** Runs audits in the background, a couple at a time, and keeps finished ones on disk. */
 export function createJobStore({
-  dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = 150_000,
+  dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = auditOptions.browser ? 300_000 : 150_000,
   retentionMs = 60 * DAY, keep = 300, now = Date.now,
 } = {}) {
   const jobs = new Map();
@@ -38,7 +41,10 @@ export function createJobStore({
   let running = 0;
   if (dir) { try { mkdirSync(dir, { recursive: true }); } catch { /* memory only */ } }
 
+  const memAssets = new Map(); // id -> Map(name -> { buf, type }), used when there is no disk
   const file = (id) => join(dir, `${id}.json`);
+  const assetDir = (id) => join(dir, `${id}.assets`);
+  const dropAssets = (id) => { memAssets.delete(id); if (dir) { try { rmSync(assetDir(id), { recursive: true, force: true }); } catch { /* already gone */ } } };
   const summary = (j) => ({ id: j.id, url: j.url, status: j.status, createdAt: j.createdAt, finishedAt: j.finishedAt || null, overall: j.report ? j.report.overall : null, grade: j.report ? j.report.grade : null, host: j.report ? j.report.host : null });
 
   function persist(j) {
@@ -50,7 +56,7 @@ export function createJobStore({
     if (!dir) return;
     try {
       const files = readdirSync(dir).filter((n) => /^[a-f0-9]{32}\.json$/.test(n)).map((n) => ({ n, t: statSync(join(dir, n)).mtimeMs })).sort((a, b) => b.t - a.t);
-      files.forEach((f, i) => { if (i >= keep || now() - f.t > retentionMs) { unlinkSync(join(dir, f.n)); jobs.delete(f.n.slice(0, 32)); } });
+      files.forEach((f, i) => { if (i >= keep || now() - f.t > retentionMs) { unlinkSync(join(dir, f.n)); jobs.delete(f.n.slice(0, 32)); dropAssets(f.n.slice(0, 32)); } });
     } catch { /* best effort */ }
   }
 
@@ -60,13 +66,23 @@ export function createJobStore({
     try { const j = JSON.parse(readFileSync(file(id), 'utf8')); jobs.set(id, j); return j; } catch { return null; }
   }
 
+  function saveAsset(id, name, buf, type) {
+    if (!ASSET_NAME.test(name) || !Buffer.isBuffer(buf) || buf.length > ASSET_MAX) return false;
+    if (dir) {
+      try { mkdirSync(assetDir(id), { recursive: true, mode: 0o700 }); writeFileSync(join(assetDir(id), name), buf, { mode: 0o600 }); return true; } catch { /* fall back to memory */ }
+    }
+    if (!memAssets.has(id)) memAssets.set(id, new Map());
+    memAssets.get(id).set(name, { buf, type });
+    return true;
+  }
+
   async function execute(j) {
     j.status = 'running';
     j.progress = 0.02;
     let timer;
     try {
       const report = await Promise.race([
-        run(j.url, { ...auditOptions, onProgress: (stage, fraction) => { j.stage = stage; j.progress = Math.max(j.progress, fraction); } }),
+        run(j.url, { ...auditOptions, onProgress: (stage, fraction) => { j.stage = stage; j.progress = Math.max(j.progress, fraction); }, saveAsset: (name, buf, type) => saveAsset(j.id, name, buf, type) }),
         new Promise((_, reject) => { timer = setTimeout(() => reject(new Refusal(504, 'TIMEOUT', 'The audit took too long. The site may be very slow or very large.')), jobTimeoutMs); timer.unref(); }),
       ]);
       j.report = report;
@@ -123,7 +139,17 @@ export function createJobStore({
       if (!j || j.status === 'running' || j.status === 'queued') return false;
       jobs.delete(id);
       try { if (dir) unlinkSync(file(id)); } catch { /* already gone */ }
+      dropAssets(id);
       return true;
+    },
+    /** A screenshot of one of this person's finished audits, as { buf, type }, or null. */
+    asset(sub, id, name) {
+      const j = this.get(sub, id);
+      if (!j || !ASSET_NAME.test(name)) return null;
+      const m = memAssets.get(id) && memAssets.get(id).get(name);
+      if (m) return m;
+      if (!dir) return null;
+      try { return { buf: readFileSync(join(assetDir(id), name)), type: 'image/jpeg' }; } catch { return null; }
     },
     publicView(j) { return j.status === 'done' ? { ...summary(j), stage: 'Done', progress: 1, report: j.report } : { ...summary(j), stage: j.stage, progress: j.progress, error: j.error || null }; },
   };
@@ -168,6 +194,13 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, .
       if (rest === '/api/jobs' && req.method === 'GET') return json(res, 200, { jobs: jobs.list(session.sub) });
       const m = /^\/api\/jobs\/([a-f0-9]{32})$/.exec(rest);
       if (m && req.method === 'GET') { const j = jobs.get(session.sub, m[1]); return j ? json(res, 200, jobs.publicView(j)) : json(res, 404, { error: 'NOT_FOUND', message: 'No such audit.' }); }
+      const a = /^\/api\/jobs\/([a-f0-9]{32})\/assets\/([a-z-]+\.jpg)$/.exec(rest);
+      if (a && req.method === 'GET') {
+        const img = jobs.asset(session.sub, a[1], a[2]);
+        if (!img) return json(res, 404, { error: 'NOT_FOUND', message: 'No such screenshot.' });
+        res.writeHead(200, { ...common, 'Content-Type': img.type, 'Cache-Control': 'private, max-age=3600', 'Content-Length': img.buf.length });
+        return res.end(img.buf);
+      }
       if (m && req.method === 'DELETE') return jobs.remove(session.sub, m[1]) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       return json(res, 404, { error: 'NOT_FOUND', message: 'Not found.' });
     } catch (e) {

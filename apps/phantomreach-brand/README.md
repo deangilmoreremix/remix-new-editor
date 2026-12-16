@@ -26,11 +26,13 @@ pod reads its public pages and checks them. The gateway serves it behind the sam
 | Security and trust | https and the http-to-https redirect, security headers, the TLS certificate (validity, protocol), mixed content, version disclosure |
 | Email and domain health | MX, SPF, DMARC, DKIM (common selectors) over public DNS; domain age and expiry from RDAP |
 | Broken links | up to 45 links across the crawled pages, soft-404 detection |
-| Accessibility | axe-core on the homepage inside jsdom (page scripts are never run); colour contrast is not measured |
+| Accessibility | axe-core on the homepage inside jsdom (page scripts are never run), plus colour contrast measured in a real browser when the browser layer is on |
 | Conversion | calls to action, tap-to-call, forms, contact page, chat/booking widgets, social proof, analytics and ad pixels |
 | Content and video | thin pages, reading ease, keyword/title match, blog activity from the feed, copyright year, video present or not |
 | Brand | logo, icons, share image, colour palette and fonts read from the site's CSS |
 | Local business | name, phone, email, address, hours, map, LocalBusiness structured data |
+| Speed & performance *(browser layer)* | Lighthouse on a phone for the homepage and up to two more pages (scores, Largest Contentful Paint, layout shift, blocking time, biggest savings), page weight, request count, console errors, failed files |
+| Look & mobile experience *(browser layer)* | desktop and phone screenshots, whether visitors see the content once scripts have run, sideways scrolling on a phone, small tap targets, tiny text, a call to action on the first screen |
 
 The result is a 0 to 100 score with a letter grade, a ranked "Fix these first" list (each with how to fix it), a printable report (browser Print saves a PDF) and a JSON download.
 Audits run as background jobs (the Netlify proxy cuts requests at about 26 seconds) and the page polls; finished audits are kept 60 days under `FREE_AUDIT_DIR`, and each person sees only their own.
@@ -41,8 +43,15 @@ every address a host name resolves to must be public (loopback, private, link-lo
 the address that was checked, every redirect is checked again, and time and size are capped. Whatever an audited site says is shown as text, never as HTML, under a strict content policy.
 `robots.txt` is honoured for every page after the homepage.
 
-**Not included yet** (needs Chromium, a bigger image or model downloads): screenshots and Lighthouse, in-browser colour contrast, local AI summaries (Transformers.js / Ollama), OCR, video reports.
-Tests: `npm run test:phantomreach-free-audit` (70 tests: the fetch guard, every check against two fixture sites, the job store and routes).
+**Browser layer.** The image also carries Chromium, and `start.sh` runs a small browser worker (`free-audit/src/browser/worker.mjs`, on `127.0.0.1:3002`) that renders each audited page
+at desktop and phone size, takes screenshots, runs axe-core in the real page (colour contrast) and runs Lighthouse 12 (open source, no key). The worker runs as its own `browser` user with an empty
+environment and `/data` private to the `node` user: Chromium needs `--no-sandbox` in a container, so a page that broke out of it would find no secret, no saved API key and no audit data. All of its traffic goes
+through a guarded proxy (`browser/proxy.mjs`) that applies the same rules as `safeFetch` to every connection the page makes, so a page cannot reach the Phantom Reach server, the worker or the private network.
+If the worker is missing or fails, the audit still completes without that layer and says so in its notes. `BROWSER_WORKER=0` turns it off; the pod then needs about 2Gi instead of 4Gi.
+Screenshots are stored with the audit (`<id>.assets/`), served only to their owner, and deleted with it.
+
+**Not included yet** (needs model downloads or has licence conditions): local AI summaries (Transformers.js / Ollama), OCR, video reports (Remotion).
+Tests: `npm run test:phantomreach-free-audit` (91 tests: the fetch guard, the browser proxy, every check against two fixture sites, the job store and routes, and the browser worker against real Chromium where one is installed).
 
 ## Why a separate service behind a gateway
 

@@ -21,6 +21,7 @@
 //   PORT                      this gateway's port, default 3000
 //   INSECURE_COOKIES=1        local testing over http only: omit the Secure flag
 //   THEME_FILE                the stylesheet to inject, default ./theme.css next to this file (missing: the UI is left as upstream draws it)
+//   BROWSER_WORKER_URL        where the browser worker listens (start.sh sets http://127.0.0.1:3002); without it the free audit skips screenshots and Lighthouse
 //   FREE_AUDIT=0              turn the free site audit (../free-audit) off; FREE_AUDIT_DIR is where its finished audits are kept (default /data/free-audits)
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -173,11 +174,16 @@ export function createGatewayFromEnv(env = process.env, { freeAudit = null } = {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT || 3000);
   let freeAudit = null;
+  let browserOn = false;
   if (process.env.FREE_AUDIT !== '0') {
     try {
       const { createFreeAuditRoutes } = await import('../free-audit/src/routes.mjs');
-      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors });
+      // The browser worker (screenshots, Lighthouse, colour contrast) is a separate local process; with no BROWSER_WORKER_URL the audit runs without it.
+      let browser = null;
+      try { browser = (await import('../free-audit/src/browser/client.mjs')).createBrowserClient(); } catch (e) { console.warn(`browser worker not used: ${e.message}`); }
+      browserOn = Boolean(browser);
+      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: browser ? { browser } : {} });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
   }
-  createGatewayFromEnv(process.env, { freeAudit }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ' (free site audit on)' : ''}`));
+  createGatewayFromEnv(process.env, { freeAudit }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));
 }

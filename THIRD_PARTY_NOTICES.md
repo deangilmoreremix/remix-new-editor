@@ -72,5 +72,8 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
 - **cheerio** 1.x — MIT. <https://github.com/cheeriojs/cheerio>
 - **jsdom** 26.x — MIT. <https://github.com/jsdom/jsdom>
 - **axe-core** 4.x — Mozilla Public License 2.0 (file-level copyleft; used as published, not modified). Source: <https://github.com/dequelabs/axe-core>
+- **playwright-core** 1.x — Apache License 2.0. <https://github.com/microsoft/playwright>
+- **Lighthouse** 12.x — Apache License 2.0. <https://github.com/GoogleChrome/lighthouse>
+- **Chromium** (installed in the container image, used headless) — BSD-style licences. <https://www.chromium.org/>
 
 It runs on the server inside the Phantom Reach container and calls no paid or keyed API.

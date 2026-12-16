@@ -78,6 +78,63 @@
       })));
   }
 
+  function gauge(label, score) {
+    var r = 26; var c = 2 * Math.PI * r;
+    var box = svg('svg', { viewBox: '0 0 64 64', class: 'gauge ' + tone(score), role: 'img', 'aria-label': label + ' ' + (score === null ? 'not scored' : score + ' out of 100') });
+    box.appendChild(svg('circle', { cx: 32, cy: 32, r: r, class: 'ring-bg', 'stroke-width': 6 }));
+    box.appendChild(svg('circle', { cx: 32, cy: 32, r: r, class: 'ring-fg', 'stroke-width': 6, 'stroke-dasharray': ((score || 0) / 100 * c).toFixed(1) + ' ' + c.toFixed(1), transform: 'rotate(-90 32 32)' }));
+    var t = svg('text', { x: 32, y: 38, class: 'gauge-n', 'text-anchor': 'middle' }); t.textContent = score === null ? '–' : String(score); box.appendChild(t);
+    return h('div', { class: 'gauge-box' }, box, h('span', { class: 'muted' }, label));
+  }
+  var ms = function (v) { return v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'; };
+  function metricText(m) { return m.id === 'cumulative-layout-shift' ? m.value.toFixed(2) : ms(m.value); }
+
+  // What the page looked like in a real browser, desktop and phone.
+  function looks(r, id) {
+    var shots = r.screenshots || [];
+    if (!shots.length) return null;
+    var by = {}; shots.forEach(function (x) { by[x.name] = x; });
+    function pic(name, alt) {
+      if (!by[name]) return null;
+      return h('a', { href: API + '/' + id + '/assets/' + name, target: '_blank', rel: 'noopener', class: 'shot-link', 'aria-label': 'Open ' + alt + ' in a new tab' },
+        h('img', { src: API + '/' + id + '/assets/' + name, alt: alt, loading: 'lazy', class: 'shot' }));
+    }
+    var full = ['desktop-full.jpg', 'mobile-full.jpg'].filter(function (n) { return by[n]; }).map(function (n) {
+      return h('a', { href: API + '/' + id + '/assets/' + n, target: '_blank', rel: 'noopener' }, by[n].label + (by[n].cut ? ' (cut off at the bottom)' : ''));
+    });
+    return h('div', { class: 'card' }, h('h3', null, 'How it looks'),
+      h('div', { class: 'shots' },
+        by['desktop-fold.jpg'] ? h('figure', { class: 'fig desk' }, pic('desktop-fold.jpg', 'First screen of the homepage on a desktop'), h('figcaption', { class: 'muted' }, 'Desktop, first screen')) : null,
+        by['mobile-fold.jpg'] ? h('figure', { class: 'fig phone' }, pic('mobile-fold.jpg', 'First screen of the homepage on a phone'), h('figcaption', { class: 'muted' }, 'Phone, first screen')) : null),
+      full.length ? h('p', { class: 'muted' }, 'Full-page pictures: ', full.map(function (a, i) { return [i ? ' · ' : '', a]; })) : null);
+  }
+
+  // Lighthouse scores and the speed numbers behind them.
+  function speed(r) {
+    var perf = r.categories.filter(function (c) { return c.id === 'performance'; })[0];
+    var runs = perf && perf.data && perf.data.lighthouse || [];
+    if (!runs.length) return null;
+    var lh = runs[0];
+    var s = lh.scores;
+    return h('div', { class: 'card' }, h('h3', null, 'Lighthouse (phone)'),
+      h('div', { class: 'gauges' }, gauge('Speed', s.performance), gauge('Accessibility', s.accessibility), gauge('Best practices', s.bestPractices), gauge('SEO', s.seo)),
+      lh.metrics.length ? h('dl', { class: 'kv' }, lh.metrics.map(function (m) { return [h('dt', null, m.label), h('dd', null, metricText(m))]; })) : null,
+      lh.opportunities.length ? h('div', null, h('h3', null, 'Biggest time savings'), h('ul', { class: 'plain' }, lh.opportunities.map(function (o) { return h('li', null, o.title, o.display ? h('span', { class: 'muted' }, ' — ' + o.display) : null); }))) : null,
+      runs.length > 1 ? h('table', { class: 'pages' }, h('thead', null, h('tr', null, ['Page', 'Speed', 'Access.', 'Practices', 'SEO'].map(function (x) { return h('th', null, x); }))),
+        h('tbody', null, runs.map(function (x) { return h('tr', null, h('td', null, h('span', { class: 'muted' }, x.url)), [x.scores.performance, x.scores.accessibility, x.scores.bestPractices, x.scores.seo].map(function (n) { return h('td', null, n === null ? '–' : String(n)); })); }))) : null);
+  }
+
+  // Each area's score as a bar, lowest first, so the weak spots show at a glance.
+  function bars(r) {
+    var scored = r.categories.filter(function (c) { return c.score !== null; }).sort(function (a, b) { return a.score - b.score; });
+    if (!scored.length) return null;
+    return h('div', { class: 'card' }, h('h3', null, 'Score by area'),
+      h('div', { class: 'bars', role: 'list' }, scored.map(function (c) {
+        var fill = h('div', { class: 'bar-fill ' + tone(c.score) }); fill.style.width = c.score + '%';
+        return h('div', { class: 'brow', role: 'listitem' }, h('span', { class: 'bl' }, c.title), h('div', { class: 'bar-track thick' }, fill), h('span', { class: 'bn' }, String(c.score)));
+      })));
+  }
+
   function report(r, id) {
     var top = r.priorityFixes || [];
     return h('section', { class: 'report' },
@@ -91,6 +148,9 @@
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
           return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);
         }))) : h('div', { class: 'card' }, h('h3', null, 'Nothing urgent to fix'), h('p', { class: 'muted' }, 'This site passes every check that needs no API key.')),
+      bars(r),
+      looks(r, id),
+      speed(r),
       h('div', { class: 'grid2' }, snapshot(r), palette(r)),
       h('h3', { class: 'sect' }, 'Every check'),
       r.categories.map(category),

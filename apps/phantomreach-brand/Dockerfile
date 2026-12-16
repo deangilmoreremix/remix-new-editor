@@ -19,8 +19,11 @@ RUN npm run build && npm prune --omit=dev && npm install --no-save --omit=dev --
 
 FROM node:22-bookworm-slim
 # tini reaps child processes and passes signals on; setpriv (util-linux) lets start.sh drop root after it has fixed the /data disk's owner.
-RUN apt-get update && apt-get install -y --no-install-recommends tini && rm -rf /var/lib/apt/lists/*
-ENV NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000 FREE_AUDIT_DIR=/data/free-audits
+# chromium and fonts are for the browser worker (screenshots, Lighthouse, colour contrast), which runs as its own "browser" user (see start.sh).
+RUN apt-get update && apt-get install -y --no-install-recommends tini chromium fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin browser
+ENV NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000 FREE_AUDIT_DIR=/data/free-audits CHROMIUM_PATH=/usr/bin/chromium
 WORKDIR /app
 COPY --from=build /app/phantomreach /app/service
 COPY phantomreach-brand/gateway/gateway.mjs phantomreach-brand/gateway/ssoToken.mjs phantomreach-brand/gateway/package.json /app/gateway/

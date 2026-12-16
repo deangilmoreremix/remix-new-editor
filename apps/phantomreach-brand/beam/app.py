@@ -21,7 +21,7 @@ pod = Pod(
     entrypoint=["tini", "--", "/app/start.sh"],
     cpu=1,
     cpu_tier="shared",  # not preemptible, about a third of the performance tier's price
-    memory="2Gi",
+    memory="4Gi",  # Chromium (screenshots, Lighthouse) needs room next to the server; 2Gi is enough with BROWSER_WORKER=0
     disks=[DurableDisk(name="phantomreach-data", size="5Gi", mount_path="/data")],
     secrets=SECRETS,
     env={"HOST_ORIGINS": HOST_ORIGINS},

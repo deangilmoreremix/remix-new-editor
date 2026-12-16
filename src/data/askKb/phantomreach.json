@@ -17,7 +17,7 @@
     "Use Personalizer (#/personalizer) to build a personalized page for a prospect."
   ],
   "keyFeatures": [
-    "Free site audit: enter any business website and get a scored report on search visibility, security, accessibility, broken links, email setup, conversion, content, video and brand with no API keys",
+    "Free site audit: enter any business website and get a scored report on search visibility, security, accessibility, broken links, email setup, conversion, content, video, brand, speed (Lighthouse) and how it looks on desktop and phone, with screenshots, and no API keys",
     "Audit from a business name (and optional city and state)",
     "Google Business Profile, reviews, competitors, PageSpeed, tech stack and social presence in one report",
     "Optional AI-written narrative",
@@ -28,7 +28,7 @@
   "featureExplanations": [
     {
       "feature": "Free site audit",
-      "explanation": "Choose Free site audit in the sidebar, type a business website and run it. Phantom Reach reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and the TLS certificate, accessibility, broken links, email domain setup (SPF, DMARC), conversion, content, video use, brand colours and local business details. It needs no API keys. Print the page to save a PDF, or download the JSON."
+      "explanation": "Choose Free site audit in the sidebar, type a business website and run it. Phantom Reach reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and the TLS certificate, accessibility, broken links, email domain setup (SPF, DMARC), conversion, content, video use, brand colours and local business details. It also opens the site in a real browser for desktop and phone screenshots, Lighthouse speed scores, colour contrast, and mobile layout problems; if the browser is unavailable that part is skipped and the report says so. It needs no API keys. Print the page to save a PDF, or download the JSON."
     },
     {
       "feature": "Run an audit",
@@ -93,7 +93,7 @@
     "The overall score is still calculated when most sources are unavailable (an audit with no keys scores about 71/100). Check the Audit Coverage section before trusting a score or sending a report.",
     "A few labels come from upstream's hosted edition and do not apply here, for example 'Custom Research Direction (Pro/Agency)' and 'Uses 1 audit credit'. There are no credits or plans in this deployment.",
     "The default report branding colors in Settings are upstream's purple (#8b5cf6 and #d8b4fe); exported PDF, Word, PowerPoint and Excel reports use them until you change them under Report Branding.",
-    "The free site audit reads the pages a site serves without running its JavaScript, so sites that draw their content in the browser are only partly visible; it does not measure colour contrast, take screenshots or include Google reviews and competitors.",
+    "The free site audit's page checks read what a site serves without running its JavaScript, so sites that draw their content in the browser are only partly visible to them; speed, screenshots and colour contrast come from a real browser. It does not include Google reviews and competitors.",
     "The written AI summary is only available when whoever runs the service has set an AI key on it; a key typed into Settings is tested but not used for the summary."
   ],
   "limitationDetails": [
@@ -109,7 +109,7 @@
     },
     {
       "limitation": "Free audit covers public website facts only",
-      "impact": "No reviews, competitor data or private analytics, and no screenshots or browser-measured performance.",
+      "impact": "No reviews, competitor data or private analytics.",
       "workaround": "Run the main audit (Audits) with the Google keys set for reviews and competitors."
     }
   ],
@@ -225,11 +225,14 @@
     "apps/phantomreach-brand/next.config.js",
     "apps/phantomreach-brand/free-audit/src/audit.mjs",
     "apps/phantomreach-brand/free-audit/src/safeFetch.mjs",
-    "apps/phantomreach-brand/free-audit/src/routes.mjs"
+    "apps/phantomreach-brand/free-audit/src/routes.mjs",
+    "apps/phantomreach-brand/free-audit/src/browser/worker.mjs",
+    "apps/phantomreach-brand/free-audit/src/browser/proxy.mjs",
+    "apps/phantomreach-brand/free-audit/src/checks/browser.mjs"
   ],
   "verification": {
     "status": "tested-locally",
-    "evidence": "Run in Chromium against a local production build of the vendored app behind the real access gateway: sign-in handoff, a keyless audit end to end, the report, DOCX, PPTX, XLSX and PDF downloads (checked as valid files), Settings key save and test (a fake key is reported as denied), audits and saved keys surviving a restart, and screenshots of every page in the SmartVideo theme. Not tested: audits with real Google, PageSpeed or AI keys; the Beam deployment; a real SmartVideo sign-in. The free site audit was run in Chromium behind the real gateway against local fixture sites (sidebar entry, refused private addresses, full audit, history, reload, print layout, a hostile site, mobile width) and its 70 tests pass; it was not run against real internet sites.",
+    "evidence": "Run in Chromium against a local production build of the vendored app behind the real access gateway: sign-in handoff, a keyless audit end to end, the report, DOCX, PPTX, XLSX and PDF downloads (checked as valid files), Settings key save and test (a fake key is reported as denied), audits and saved keys surviving a restart, and screenshots of every page in the SmartVideo theme. Not tested: audits with real Google, PageSpeed or AI keys; the Beam deployment; a real SmartVideo sign-in. The free site audit was run in Chromium behind the real gateway against local fixture sites (sidebar entry, refused private addresses, full audit, history, reload, print layout, a hostile site, mobile width) and its 91 tests pass. Its browser layer (screenshots, Lighthouse, colour contrast) was run through the real gateway with Chromium, including with the worker as a separate user with an empty environment; it was not run against real internet sites, and the Chromium that the container image installs could not be built here.",
     "verifiedAt": "2026-12-16",
     "verifiedBy": "Claude Code"
   }
