@@ -112,7 +112,7 @@
     },
     {
       "feature": "Image, video and file inputs",
-      "explanation": "A field that takes an image, video or audio file has up to four tabs.\n\nUpload lets you drop a file or click, with prompts such as 'Drop image or click to upload'. Stock has 'Browse Stock Media' for Pexels, Pixabay and Giphy images, or Pexels and Pixabay videos. Library lets you pick from your library. URL lets you paste a link such as https://example.com/image.jpg and press 'Add URL'.\n\nPicked files show as small thumbnails with a remove button.",
+      "explanation": "A field that takes an image, video or audio file has up to four tabs.\n\nUpload lets you drop a file or click, with prompts such as 'Drop image or click to upload'. Stock has 'Browse Stock Media' for Pexels, Pixabay, Openverse and Giphy images, or Pexels and Pixabay videos. Openverse shows only openly licensed pictures that may be used commercially and edited (Creative Commons Zero, public domain and plain Creative Commons Attribution); a picture under the Attribution licence has to be credited to its creator, and the credit text comes with the pick. Library lets you pick from your library. URL lets you paste a link such as https://example.com/image.jpg and press 'Add URL'.\n\nPicked files show as small thumbnails with a remove button.",
       "whyToUse": "Give image-to-video, edit and lip-sync models their source pictures, clips or sounds.",
       "inputRequired": "A file, a stock pick or a web address.",
       "restrictions": "The Library tab currently only shows four placeholder tiles (IMG 1 to IMG 4) and does not list your real media. Which tabs appear depends on the field type."

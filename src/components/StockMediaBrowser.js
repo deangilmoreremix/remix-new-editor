@@ -15,6 +15,7 @@
  */
 
 import { searchPhotos, searchVideos, getCuratedPhotos, getPopularVideos, getFeaturedCollections, getMyCollections, getCollectionMedia, clearPexelsCache } from '../lib/pexelsApi.js';
+import { searchOpenverseImages } from '../lib/openverseApi.js';
 import { searchPixabayImages, searchPixabayVideos, getCuratedPixabayImages, getPopularPixabayVideos, clearPixabayCache } from '../lib/pixabayApi.js';
 import { searchGiphy, getTrendingGiphy, clearGiphyCache, normalizeGiphyItem } from '../lib/giphyApi.js';
 import { createSafeImage, safeSetText } from '../lib/security.js';
@@ -23,6 +24,7 @@ import { showToast } from '../lib/loading.js';
 const PROVIDERS = {
   PEXELS: 'pexels',
   PIXABAY: 'pixabay',
+  OPENVERSE: 'openverse',
   GIPHY: 'giphy',
 };
 
@@ -50,6 +52,8 @@ export function openStockMediaBrowser({
       availableProviders.push(PROVIDERS.PEXELS);
       availableProviders.push(PROVIDERS.PIXABAY);
     }
+    // Openly licensed images (no video); only offered when images are wanted.
+    if (accept.includes('image')) availableProviders.push(PROVIDERS.OPENVERSE);
     if (accept.includes('gif') || accept.includes('sticker')) {
       availableProviders.push(PROVIDERS.GIPHY);
     }
@@ -125,7 +129,7 @@ export function openStockMediaBrowser({
   const footer = document.createElement('div');
   footer.className = 'px-4 md:px-8 py-3 border-t border-white/5 shrink-0 flex items-center justify-between';
   footer.innerHTML = `
-    <span class="text-[10px] text-muted">Media provided by <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pexels</a>, <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pixabay</a>, and <a href="https://giphy.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Giphy</a></span>
+    <span class="text-[10px] text-muted">Media provided by <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pexels</a>, <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Pixabay</a>, <a href="https://openverse.org" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Openverse</a> (openly licensed: credit the creator where the licence asks), and <a href="https://giphy.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Giphy</a></span>
   `;
   overlay.appendChild(footer);
 
@@ -150,6 +154,7 @@ export function openStockMediaBrowser({
   const providerTabs = {
     [PROVIDERS.PEXELS]: ['search', 'curated', 'popular', 'collections', 'my-collections'],
     [PROVIDERS.PIXABAY]: ['search', 'curated'],
+    [PROVIDERS.OPENVERSE]: ['search'],
     [PROVIDERS.GIPHY]: ['search', 'trending'],
   };
 
@@ -222,7 +227,7 @@ export function openStockMediaBrowser({
       // The video search APIs reject empty queries, so an empty Search tab
       // (the default when the modal opens) shows the curated/trending feed.
       const emptySearch = activeTab === 'search' && !searchQuery.trim();
-      const tab = emptySearch ? (activeProvider === PROVIDERS.GIPHY ? 'trending' : 'curated') : activeTab;
+      const tab = emptySearch && activeProvider !== PROVIDERS.OPENVERSE ? (activeProvider === PROVIDERS.GIPHY ? 'trending' : 'curated') : activeTab;
 
       if (activeProvider === PROVIDERS.PEXELS) {
         if (tab === 'search') {
@@ -331,6 +336,11 @@ export function openStockMediaBrowser({
             total = data.totalHits || 0;
           }
         }
+      } else if (activeProvider === PROVIDERS.OPENVERSE) {
+        // Images only, and only work that may be used commercially and edited (credit text rides along on the picked item).
+        const data = await searchOpenverseImages({ query: searchQuery, page: currentPage, per_page: 20 });
+        items = filterType === 'video' ? [] : data.items;
+        total = data.total;
       } else if (activeProvider === PROVIDERS.GIPHY) {
         if (tab === 'search') {
           const giphyType = filterType === 'sticker' ? 'stickers' : 'gifs';
