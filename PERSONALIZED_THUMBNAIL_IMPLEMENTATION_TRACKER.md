@@ -2,7 +2,7 @@
 
 Repository: `deangilmoreremix/remix-new-editor` (SmartVideo AI, `develop`). Written from the code and from real-browser runs, not from file counts. Statuses: NOT STARTED, PARTIALLY IMPLEMENTED, IMPLEMENTED, INTEGRATED, VERIFIED, BLOCKED. VERIFIED means it was used through the real interface and produced a real output.
 
-`OpenHiggsBolt` (`main`) has its own copy of the designer from an earlier merge. Nothing in this table has been ported to it or re-verified there, so every row is **NOT VERIFIED** for that repository.
+`OpenHiggsBolt` (`main`) has its own copy of the designer from an earlier merge. PR deangilmoreremix/OpenHiggsBolt#412 ports the canvas editing (group, marquee, zoom, pan), version compare, MP4 export and the effect registry to it, checked in Chromium with the designer mounted on its own (not inside the full Next.js app, no `next build`). Bulk, cloud saved designs, found pictures and picture tools are not ported (that repository lacks the libraries they use). Every other row is **NOT VERIFIED** for that repository.
 
 The designer lives in `src/features/personalization/components/social-publishing/thumbnail/designer`. Studios open it from the Thumbnail button (`TemplateThumbnailModal`) and the Library; `#/thumbnail-demo` is the demonstration page.
 
