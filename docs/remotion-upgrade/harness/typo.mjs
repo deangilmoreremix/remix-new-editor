@@ -38,7 +38,8 @@ const cases = [
   { id: 'line-base', ...h({ scale: 0.06 }, MULTI) },
   { id: 'combo', ...h({ scale: 0.07, typography: { letterSpacing: 0.08, textCase: 'upper', outline: { color: '#ff0000', width: 0.04 }, background: { color: '#0000ff', opacity: 1, padding: 0.35, radius: 0.3 } } }, MULTI) },
 ]
-const ctaPatch = (patch, text = 'Book your visit today') => ({ aspect: ASPECT, layout: 'special-offer', layerId: 'cta', kind: 'cta', brand: { businessName: '', headline: '', cta: text }, layerPatch: { ...HIDE, cta: { visible: true, color: '#22c55e', x: 0.5, y: 0.3, scale: 0.06, ...patch } } })
+const CTA_TEXT = ['16:9', '21:9'].includes(ASPECT) ? 'Book your visit today' : 'Book now' // one line, so the letter-spacing / ring / shadow checks measure a single row
+const ctaPatch = (patch, text = CTA_TEXT) => ({ aspect: ASPECT, layout: 'special-offer', layerId: 'cta', kind: 'cta', brand: { businessName: '', headline: '', cta: text }, layerPatch: { ...HIDE, cta: { visible: true, color: '#22c55e', x: 0.5, y: 0.3, scale: 0.06, ...patch } } })
 cases.push(
   { id: 'opacity-outline', ...h({ y: 0.1, typography: { textOpacity: 0.5, outline: { color: '#ff0000', width: 0.05 } } }) },
   { id: 'opacity-shadow-ring', ...h({ y: 0.1, typography: { textOpacity: 0.5, outline: { color: '#ff0000', width: 0.04 }, shadow: { color: '#00ff00', distance: 0.1, softness: 0 } } }) },

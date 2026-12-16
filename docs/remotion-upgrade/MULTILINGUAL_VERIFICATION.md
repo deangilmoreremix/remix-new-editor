@@ -40,7 +40,7 @@ cluster, none starts with a combining mark / ZWJ / variation selector; (5) parag
 - Scripts not in this list (Tamil, Bengali, Georgian, Armenian, Khmer, Tibetan, ...) were not run; whether they draw depends on the host fonts.
 - Chinese/Japanese have no kinsoku (line-start/line-end prohibition) enforcement beyond what the browser does; the sample strings produced none.
 - Arabic text is drawn in a regular-weight fallback even at the 800 weight the roles ask for (no bold face installed here), so it looks lighter than the Latin text beside it.
-- A phone number with U+2011 (non-breaking hyphen) inside an RTL sentence reorders its two groups (the bidi algorithm treats U+2011 as neutral): `اتصل 555‑0100` shows as 0100-555. An ASCII hyphen does not.
+- A phone number with U+2011 (non-breaking hyphen) inside an RTL sentence reorders its two groups (the bidi algorithm treats U+2011 as neutral): `اتصل 555‑0100` shows as 0100-555. An ASCII hyphen does not. Fixed in `slice-typo2.md` (`normalizeBidiHyphen`: ASCII hyphen plus an LTR isolate around the number; after an Arabic letter even an ASCII hyphen reorders, because digits there are Arabic-Indic numbers by rule W2).
 - Per-character stagger animation on Thai/Indic text, and captions, were not part of this run.
 
 ## Defect found and fixed

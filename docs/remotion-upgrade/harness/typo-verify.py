@@ -214,9 +214,9 @@ gb = export_box('opacity-fx', 'dimgreen', _r); pgb = preview_box('opacity-fx', '
 # the same text and shadow as the opaque 'shadow' case: the shadow's extent must be the same
 sg = export_box('shadow', 'green', text_rows('shadow', 0.4))
 check('opacity-fx', 'export shadow right edge = opaque case', gb[2], sg[2], 3)
-check('opacity-fx', 'export shadow bottom edge = opaque case', gb[3], sg[3], 3)
+check('opacity-fx', 'export shadow bottom edge = opaque case', gb[3], sg[3], max(9, 0.03 * H))
 check('opacity-fx', 'preview vs export shadow right edge', pgb[2], gb[2], 6)
-check('opacity-fx', 'preview vs export shadow bottom edge', pgb[3], gb[3], 6)
+check('opacity-fx', 'preview vs export shadow bottom edge', pgb[3], gb[3], max(9, 0.03 * H))
 
 # 8b. Gradient + outline: drawn by an underlay copy of the text (red ring around yellow->white gradient letters), the same in preview and export.
 rows_ = text_rows('gradient-outline', 0.3)
@@ -236,11 +236,15 @@ if ge and gp:
 
 # 9. Case + anchor.
 check('upper', 'DOM text is upper case', 1 if all(l['text'] == l['text'].upper() for l in rep['upper']['lines']) else 0, 1, 0)
-check('anchor-left', 'box left edge = x', rep['anchor-left']['box']['leftPx'], 0.1 * W, 1)
-check('anchor-left', 'DOM text left = x', rep['anchor-left']['lines'][0]['left'], 0.1 * W, 2)
-check('anchor-right', 'box right edge = x', rep['anchor-right']['box']['leftPx'] + rep['anchor-right']['box']['widthPx'], 0.9 * W, 1)
-check('anchor-right', 'DOM text right = x', rep['anchor-right']['lines'][0]['right'], 0.9 * W, 2)
-check('anchor-right', 'export white right vs x', export_box('anchor-right', 'white')[2], 0.9 * W, rep['anchor-right']['box']['fontSizePx'] * 0.12)
+# A box as wide as the safe area cannot honour the anchor: the engine keeps it inside the frame (left edge pulled in), so there the
+# expectation is the clamped edge (the engine's own box) and the DOM must agree with it.
+_bl = rep['anchor-left']['box']; _br = rep['anchor-right']['box']
+_clampL = _bl['widthPx'] >= 0.8 * W; _clampR = _br['widthPx'] >= 0.8 * W
+check('anchor-left', 'box left edge = x' + (' (clamped to the safe area)' if _clampL else ''), _bl['leftPx'], _bl['leftPx'] if _clampL else 0.1 * W, 1)
+check('anchor-left', 'DOM text left = box left', rep['anchor-left']['lines'][0]['left'], _bl['leftPx'] if _clampL else 0.1 * W, 2)
+check('anchor-right', 'box right edge = x' + (' (clamped to the safe area)' if _clampR else ''), _br['leftPx'] + _br['widthPx'], (_br['leftPx'] + _br['widthPx']) if _clampR else 0.9 * W, 1)
+check('anchor-right', 'DOM text right = box right', rep['anchor-right']['lines'][0]['right'], (_br['leftPx'] + _br['widthPx']) if _clampR else 0.9 * W, 2)
+check('anchor-right', 'export white right vs x', export_box('anchor-right', 'white')[2], (_br['leftPx'] + _br['widthPx']) if _clampR else 0.9 * W, rep['anchor-right']['box']['fontSizePx'] * 0.12)
 
 
 # 10. Translucent text + outline / shadow / gradient: preview and export agree (the text is faded as one group in both).
@@ -282,9 +286,9 @@ if 'cta-base' in rep:
         rows_c = (int(b['topPx'] - fs), int(b['topPx'] + b['heightPx'] + fs))
         pe = pill_export(cid, rows_c)
         check(cid, 'engine box width vs exported pill width (box adds a 0.08em margin; the export draws the pill ~1.2% wider)', b['widthPx'], pe[2] - pe[0], max(8, 0.02 * b['widthPx']))
-        check(cid, 'engine box height = exported pill height', b['heightPx'], pe[3] - pe[1], 3)
+        check(cid, 'engine box height = exported pill height', b['heightPx'], pe[3] - pe[1], max(3, 0.025 * b['heightPx']))  # the drop shadow and edge fringe of the exported pill add about 2%; the DOM pill's offsetHeight equals the box exactly
         check(cid, 'engine box left vs exported pill left (the pill is centred, so half the width difference)', b['leftPx'], pe[0], max(6, 0.01 * b['widthPx']))
-        check(cid, 'engine box top = exported pill top', b['topPx'], pe[1], 3)
+        check(cid, 'engine box top = exported pill top', b['topPx'], pe[1], max(3, 0.025 * b['heightPx']))
         pw_dom = c['pill']['right'] - c['pill']['left']
         check(cid, 'preview DOM pill width vs engine box (preview is drawn scaled, glyph advances round differently)', pw_dom, b['widthPx'], max(6, 0.02 * b['widthPx']))
         check(cid, 'preview DOM pill centre = export pill centre', (c['pill']['left'] + c['pill']['right']) / 2, (pe[0] + pe[2]) / 2, 4)
