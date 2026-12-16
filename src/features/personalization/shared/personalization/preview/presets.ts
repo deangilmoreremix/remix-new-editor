@@ -482,7 +482,9 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
     '16:9': landscape(image),
     '9:16': stacked(image, 0.22, 0.4, 0.65, 0.46),
     '4:5': stacked(image, 0.2, 0.34, 0.64, 0.42),
-    '1:1': stacked(image, 0.18, 0.31, 0.66, 0.4),
+    // Square: the logo's bottom edge is at ~0.15 of the height, so the headline's centre sits at 0.22 (a one-line headline
+    // starts at ~0.20; a wrapped one grows both ways) and clears the logo; the image drops to match.
+    '1:1': stacked(image, 0.22, 0.35, 0.68, 0.4),
   })
   // Business Introduction sits as a lower-third (name over headline, bottom-left) so the
   // subject of the footage stays clear. Only the two text layers move; the logo keeps its

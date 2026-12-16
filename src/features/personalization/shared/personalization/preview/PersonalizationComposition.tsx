@@ -1,7 +1,9 @@
 import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
 import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
-import { endCardFrames } from './endCard'
+import { contactRows, endCardFrames } from './endCard'
+import { logoPlateStyle } from './logoPlate'
+import { useLogoNeedsPlate } from './useLogoPlate'
 import { exitFactors, revealFactors } from './imageStyle'
 import { presetStyle, resolveImageLook } from './imagePresets'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from './StyledBusinessImage'
@@ -174,7 +176,12 @@ const EndCard: React.FC<{
     easing: Easing.out(Easing.cubic),
   })
   const logoUrl = brand.logoUrl
-  const contactLine = [brand.phone, brand.website].filter((value) => value && value.trim()).join('   ·   ')
+  const contactFontPx = Math.round(settings.height * 0.032)
+  // Phone and website share a row only when it fits; on a narrow card they stack without a separator (no dangling dot).
+  const contactLines = contactRows([brand.phone, brand.website], settings.width * 0.88, contactFontPx)
+  const logoSide = Math.round(settings.width * 0.18)
+  // A logo tile in the brand colour vanishes on the brand-coloured card: give it a light plate.
+  const logoNeedsPlate = useLogoNeedsPlate(logoUrl, settings.brandColors.primary)
   const ctaText = brand.cta && brand.cta.trim() ? brand.cta : ''
   // Dark text on a light brand color, white on a dark one (was always dark).
   const onPrimary = readableTextOn(settings.brandColors.primary, PILL_TEXT_COLOR)
@@ -200,10 +207,13 @@ const EndCard: React.FC<{
       {logoUrl ? (
         <Img
           src={logoUrl}
+          data-testid="pz-endcard-logo"
+          data-plate={logoNeedsPlate ? 'true' : 'false'}
           style={{
-            width: Math.round(settings.width * 0.18),
-            height: Math.round(settings.width * 0.18),
+            width: logoSide,
+            height: logoSide,
             objectFit: 'contain',
+            ...(logoNeedsPlate ? logoPlateStyle(logoSide) : null),
             ...item(0),
           }}
         />
@@ -227,21 +237,26 @@ const EndCard: React.FC<{
           {brand.businessName}
         </div>
       ) : null}
-      {contactLine ? (
+      {contactLines.length ? (
         <div
+          data-testid="pz-endcard-contact"
           style={{
             fontFamily: fontStackById(settings.brandFonts?.body),
             color: onPrimary,
-            fontSize: Math.round(settings.height * 0.032),
+            fontSize: contactFontPx,
             fontWeight: 600,
             ...brandRoleTypography(settings.brandFonts, 'body', 600),
             lineHeight: 1.2,
             letterSpacing: '0.02em',
             textAlign: 'center',
+            maxWidth: '92%',
+            wordBreak: 'break-word',
             ...item(2),
           }}
         >
-          {contactLine}
+          {contactLines.map((line) => (
+            <div key={line} style={{ whiteSpace: line.length * contactFontPx * 0.6 > settings.width * 0.9 ? 'normal' : 'nowrap' }}>{line}</div>
+          ))}
         </div>
       ) : null}
       {brand.contactExtra ? (
