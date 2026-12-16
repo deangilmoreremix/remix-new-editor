@@ -22,13 +22,21 @@ const page = await browser.newPage()
 await page.goto(`http://localhost:${vitePort}/tools/postmill-render-harness/credits-defects.html`)
 await page.waitForFunction(() => document.getElementById('log')?.textContent === 'ready', null, { timeout: 180000 })
 const masterUrl = `http://localhost:${vitePort}/tools/postmill-render-harness/_assets-credits-defects/master-16x9.mp4`
+// ffprobe does not surface the iTunes-style description atom, so read it from the MP4's ilst box directly.
+const ilstDescription = (buf) => {
+  const i = buf.indexOf(Buffer.from([0xa9, 0x64, 0x65, 0x73]))
+  if (i < 4) return null
+  const size = buf.readUInt32BE(i - 4)
+  const dataAtom = buf.subarray(i + 4, i - 4 + size)
+  return dataAtom.subarray(16).toString('utf8')
+}
 const result = {}
 for (const withProvenance of [true, false]) {
   const b64 = await page.evaluate((o) => window.__credits.run(o), { masterUrl, withProvenance })
   const file = join(out, `credits-${withProvenance ? 'with' : 'without'}.mp4`)
   writeFileSync(file, Buffer.from(b64, 'base64'))
   const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_format', '-of', 'json', file]).toString())
-  result[withProvenance ? 'withProvenance' : 'withoutProvenance'] = { file, tags: probe.format.tags ?? null }
+  result[withProvenance ? 'withProvenance' : 'withoutProvenance'] = { file, ffprobeTags: probe.format.tags ?? null, descriptionAtom: ilstDescription(Buffer.from(b64, 'base64')) }
 }
 writeFileSync(join(out, 'credits-report.json'), JSON.stringify(result, null, 2))
 console.log(JSON.stringify(result, null, 2))

@@ -120,7 +120,7 @@ export function createBridgeClient(options: BridgeClientOptions) {
     if (!appId) return; // not one of our hosts: ignore silently
     if (options.target && e.source !== undefined && e.source !== options.target) return;
     const parsed = parseEnvelope(e.data, { direction: 'to-postmill', now: now() });
-    if (!parsed.ok) return;
+    if (parsed.ok === false) return;
     const msg = parsed.envelope;
     if (msg.appId !== appId || msg.batchId !== batchId) return;
     if (nonces.reserve(`${e.origin}:${msg.nonce}`, msg.expiresAt, now()) !== true) return;
@@ -169,7 +169,7 @@ export function createBridgeClient(options: BridgeClientOptions) {
     const appId = hosts.get(hostOrigin)!;
     const envelope = buildEnvelope(type, appId, batchId, payload as never, { now: now(), token: token.value });
     const check = parseEnvelope(envelope, { direction: 'to-host', now: now() });
-    if (!check.ok) {
+    if (check.ok === false) {
       return { ok: false, error: check.code === 'forbidden-content'
         ? 'A cell holds something that cannot be sent to SmartVideo. Only plain text and https links are allowed.'
         : `The request was not valid (${check.code}).` };
