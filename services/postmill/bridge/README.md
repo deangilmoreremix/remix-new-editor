@@ -22,11 +22,12 @@ Envelope: `{ v:1, type, appId:'smartvid'|'go', batchId, nonce, expiresAt(ms, <= 
 | type | direction | payload |
 | --- | --- | --- |
 | `hello` | Postmill -> host | `{client, protocol:1}`; no token |
-| `capabilities` | host -> Postmill | `{token, tokenExpiresAt, aspectRatios, modes, fields, masters, maxRows, spendAuthorization?}` |
+| `capabilities` | host -> Postmill | `{token, tokenExpiresAt, aspectRatios, modes, fields, masters, maxRows, spendAuthorization?, features?}` (`features`: `status`, `retry-all`; a host without it is an older host and the dialog hides what needs it) |
 | `start-batch` | Postmill -> host | `{masterId, mode:'free'\|'hybrid'\|'full', aspectRatios, fieldMap, rows}` (rows already keyed by video field) |
 | `progress` | host -> Postmill | `{state, counts, current?}` |
 | `row-done` | host -> Postmill | `{rowIndex, aspect\|null, status:'done'\|'failed'\|'invalid'\|'cancelled', label, error?, issues?, delivery?}` |
-| `cancel` / `retry-row` | Postmill -> host | `{}` / `{rowIndex, aspect?}` (token required) |
+| `cancel` / `status` | Postmill -> host | `{}` (token required). `status` is the dialog's liveness poll: the host answers `progress`, or `error unknown-batch` if it no longer knows the batch. |
+| `retry-row` | Postmill -> host | `{rowIndex, aspect?}` or `{all:true}` (token required). Retries `failed` **and `cancelled`** rows only (finished rows are never re-rendered); `{all:true}` needs the `retry-all` feature. Answers `error nothing-to-retry` / `busy` / `unknown-batch`. |
 | `error` | host -> Postmill | `{code, message, fatal}` |
 
 ## Security model (host side, `verifier.ts` + `token.ts`)
@@ -45,9 +46,20 @@ Envelope: `{ v:1, type, appId:'smartvid'|'go', batchId, nonce, expiresAt(ms, <= 
 ## Result delivery (`row-done.payload.delivery`)
 
 * `uploaded` (preferred): the host uploaded the MP4 through its existing storage (`uploadPersonalizationAsset`, durable https URL)
-  and sends only that URL. This is the only form Postmill can open.
+  and sends only that URL. This is the only form Postmill can open. `downloadUrl` (optional, https, same origin as `url`) is a URL the
+  storage serves as an attachment; the runner derives it for clean Supabase public-object URLs (`?download=<name>`), and the dialog
+  uses it as a plain "Download" link (cross-origin `<a download>` is ignored by browsers, and a script fetch is blocked by Postmill's
+  CSP `connect-src` and needs CORS, so neither is assumed). Without it the dialog tries a CORS fetch into a blob and, if the browser
+  blocks that, says so and keeps "Open video".
 * `blob-url` (fallback, no uploader): a `blob:` URL created in the host window. Blob URLs are origin-scoped, so Postmill shows the
   row as rendered but cannot fetch it; the file stays in the host window. File bytes are never sent over `postMessage`.
+
+## Host restarts (`unknown-batch`)
+
+While a batch runs the client polls `status` (every 4 s). If the host window was reloaded and does not know the batch it answers
+`unknown-batch`: the dialog shows "Reconnecting to SmartVideo..." for 20 s (a host that resumes the SAME batch id answers `progress`
+and the dialog re-attaches by itself), then "The SmartVideo window restarted; this batch is no longer running there." with
+"Start a new batch". No answer at all for 45 s ends the same way. Finished rows keep their links.
 
 ## Host wiring
 
