@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { gradeOf, normalizeUrl, runAudit } from '../src/audit.mjs';
 import { parseRobots, parseSitemap } from '../src/crawl.mjs';
@@ -49,6 +50,27 @@ describe('crawl helpers', () => {
     assert.equal(topKeywords('plumber austin plumber austin plumber the and boiler repair boiler repair').at(0).word.includes('plumber'), true);
   });
   it('gradeOf', () => { assert.deepEqual([95, 85, 75, 65, 10, null].map(gradeOf), ['A', 'B', 'C', 'D', 'F', '–']); });
+});
+
+describe('links to pages that refuse robots', () => {
+  it('a crawled page that answers 403 is "could not be verified", not broken; a real 404 still is', async () => {
+    const body = '<html><head><title>Refusal fixture</title></head><body><h1>Refusal fixture</h1><p>' + 'A page with enough words to read. '.repeat(20) + '</p><a href="/contact">Contact</a> <a href="/gone">Old page</a></body></html>';
+    const { server, port } = await listen((p) => http.createServer((req, res) => {
+      const path = new URL(req.url, `http://127.0.0.1:${p}`).pathname;
+      if (path === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(body); }
+      if (path === '/contact') { res.writeHead(403, { 'content-type': 'text/html' }); return res.end('<h1>Forbidden</h1>'); }
+      res.writeHead(404, { 'content-type': 'text/html' }); return res.end('<h1>Not found</h1>');
+    }).listen(p, '127.0.0.1'));
+    try {
+      const r = await runAudit(`http://127.0.0.1:${port}/`, { ...fakes, allowPrivate: ['127.0.0.1'] });
+      const l = find(r, 'links');
+      const broken = l.data.broken.map((b) => new URL(b.url).pathname);
+      assert.deepEqual(broken, ['/gone'], `broken: ${broken}`);
+      assert.equal(l.data.blocked, 1);
+      assert.match(texts(r, 'links'), /1 link refuse automated checks/);
+      assert.doesNotMatch(texts(r, 'links'), /contact/);
+    } finally { server.close(); }
+  });
 });
 
 describe('a reasonably built site', () => {

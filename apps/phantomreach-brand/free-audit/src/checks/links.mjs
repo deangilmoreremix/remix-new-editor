@@ -40,7 +40,13 @@ export async function links(ctx) {
       else if (typeof s !== 'number' || s >= 400) broken.push({ url: u, status: s, from, internal: sameSite(u, home.url) });
     }
   }));
-  for (const p of pages) if (p.status >= 400 || p.error) broken.push({ url: p.url, status: p.status || p.error, from: home.url, internal: true });
+  for (const p of pages) {
+    if (p.status >= 400 || p.error) {
+      // A crawled page gets the same benefit of the doubt as a probed link: "I won't tell a robot" is not "broken".
+      if (BLOCKS_BOTS.has(p.status)) blocked.push(p.url);
+      else broken.push({ url: p.url, status: p.status || p.error, from: home.url, internal: true });
+    }
+  }
 
   const out = [];
   if (!broken.length) out.push(f('pass', `No broken links found (${queue.length} checked${all.length > queue.length ? ` of ${all.length}` : ''}).`, undefined, 3));
