@@ -20,8 +20,8 @@ async function decode(url) {
 }
 
 const TIMING_MODEL = 'onnx-community/whisper-base_timestamped'; // 80 MB: measured about 0.25 s late on word starts, better than tiny
-export const TIMING_MODEL_MB = 80;
-export const TIMING_MODEL_LABEL = 'Whisper base';
+import { TIMING_MODEL_MB, TIMING_MODEL_LABEL, selectAlignment } from './speechAlignmentRegistry.js';
+export { TIMING_MODEL_MB, TIMING_MODEL_LABEL };
 
 export async function timingModelCached() {
   try {
@@ -55,17 +55,22 @@ async function cachedTranscriber(url, signal, confirmDownload) {
 export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber, confirmDownload, onIssue }) {
   // The voice engine measured its own timing (HeadTTS): use it as is, labelled native.
   const native = nativeTimingFor(url);
-  if (native) return { ...native, captions: captionCues(native.words), notes: ['Timing came from the voice model itself.'] };
+  if (native) return { ...native, aligner: 'native', captions: captionCues(native.words), notes: ['Timing came from the voice model itself.'] };
   try {
     const { samples, sampleRate } = await decodeAudio(url);
     // zh, yue, ja, ko, en: word times from SenseVoice when the person already has it on this device (never downloaded from here)
     const sherpa = transcriber ? undefined : (await import('./sherpaSpeech.js')).sherpaTranscriberIfReady(language, { signal });
     const transcribe = transcriber ?? sherpa ?? (await cachedTranscriber(url, signal, confirmDownload).catch(() => undefined));
     if (!transcribe) onIssue?.(`Word timing is estimated: the speech recogniser (${TIMING_MODEL_LABEL}, about ${TIMING_MODEL_MB} MB) was not used. Use "Verify timing" to measure it.`);
+    // which provider the registry would pick given what is on this device; the one actually used is recorded with the timing
+    const used = !transcribe ? 'estimated' : transcriber ? 'whisper' : sherpa ? 'sensevoice' : 'whisper';
+    const sel = selectAlignment({ url, language, ready: { sensevoice: !!sherpa, whisper: !!transcribe } });
     const a = await alignNarration({ script, language, samples, sampleRate, transcribe });
     if (transcribe && a.source === 'estimated') onIssue?.('The recogniser could not match the spoken words to the script, so the timing is estimated.');
     return {
       source: a.source,
+      aligner: a.source === 'estimated' ? 'estimated' : used,
+      alignerChoice: sel.pick?.id ?? 'estimated',
       confidence: Number(a.confidence.toFixed(2)),
       verified: a.source !== 'estimated',
       speechStartSec: Number(a.speechStartSec.toFixed(3)),
