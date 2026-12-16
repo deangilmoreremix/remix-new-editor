@@ -7,7 +7,8 @@ import path from 'node:path';
 
 const root = process.env.TIMELINE_DEMO_DIR || 'node_modules/.cache/timeline-demo';
 const dir = path.join(root, 'narration');
-const script = JSON.parse(fs.readFileSync('tests/e2e/timeline-demo/narration.json', 'utf8'));
+// NARRATION_SCRIPT points at another narration file (the production help videos use tests/e2e/help-videos/narration.json).
+const script = JSON.parse(fs.readFileSync(process.env.NARRATION_SCRIPT || 'tests/e2e/timeline-demo/narration.json', 'utf8'));
 const out = {};
 let missing = 0;
 for (const [chapter, steps] of Object.entries(script)) {

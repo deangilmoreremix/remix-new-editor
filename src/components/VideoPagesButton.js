@@ -22,8 +22,8 @@ export function pickLatest(history) {
 
 const HISTORY_WAIT_MS = 1500;
 
-/** Opens the landing page picker with `latest` (a video/picture) loaded, else your newest creation in the history. Used by each studio's own button. */
-export async function openVideoPages(latest = null) {
+/** Opens the landing page picker with `latest` (a video/picture) loaded, else your newest creation in the history. Used by each studio's own button. `extra` adds picker options such as the studio's own `customers`. */
+export async function openVideoPages(latest = null, extra = {}) {
   // The window opens whatever happens: a slow or failing history (cloud sync, sign-in) is waited for 1.5 seconds at most.
   let history = [];
   try {
@@ -37,9 +37,11 @@ export async function openVideoPages(latest = null) {
     const { recentItems } = await import('./studio/landingPageAction.js');
     const main = video && toPickerVideo(video) ? video : null;
     // the next five wait in the editor's content tray
-    openLandingPagePicker({ video: main, items: await recentItems({ exclude: [main?.url], load: async () => history }) });
-  } catch {
+    // `extra` is what the calling studio knows beyond the video (for Outreach: the campaign's contacts); the video and tray stay the picker's own.
+    openLandingPagePicker({ ...extra, video: main, items: await recentItems({ exclude: [main?.url], load: async () => history }) });
+  } catch (err) {
+    console.warn('[Video Pages] opening with the video and history failed; opening without them:', err);
     const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
-    openLandingPagePicker({});
+    openLandingPagePicker({ ...extra });
   }
 }
