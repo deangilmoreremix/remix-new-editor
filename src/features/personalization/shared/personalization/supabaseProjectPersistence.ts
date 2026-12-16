@@ -133,6 +133,10 @@ export interface PersonalizationProjectState {
   previewVideo?: PreviewVideoRef | null
   /** The discovered business video the customer approved as source footage (a reference; the file itself is not saved). */
   approvedFootage?: unknown
+  /** The business details of this project (name, website, phone, featured product ...), so "Continue" brings back what the form held even when the business was never saved as a client. */
+  clientForm?: Record<string, string>
+  /** Which products and services the video is about, and the chosen wording tone (names only). */
+  planSelection?: PlanSelectionSnapshot
   guidedStep?: number
   viewMode?: PersonalizationViewMode
   /** The saved output is the generated clip without the on-video layers the
@@ -140,6 +144,37 @@ export interface PersonalizationProjectState {
   layersMissing?: boolean
   /** When the saved output was generated (ISO). Lets other apps pick the newest generated picture instead of the most recently saved project. */
   outputGeneratedAt?: string
+}
+
+export interface PlanSelectionSnapshot { products: string[]; services: string[]; tone: string | null }
+
+/** The business-detail fields a project keeps (text only; never the saved profile or media). */
+const SAVED_FORM_KEYS = [
+  'businessName', 'industry', 'location', 'productService', 'offer', 'ctaHeadline', 'callToAction', 'phone', 'website',
+  'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok', 'address', 'openingHours', 'rating', 'reviewCount', 'ratingSource', 'brandDescription',
+] as const
+const SAVED_FORM_VALUE_MAX = 600
+
+/** Keeps only the known text fields of the business form, trimmed in length; anything else is dropped. */
+export function pickSavedForm(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const source = value as Record<string, unknown>
+  const out: Record<string, string> = {}
+  for (const key of SAVED_FORM_KEYS) {
+    const raw = source[key]
+    if (typeof raw === 'string') out[key] = raw.slice(0, SAVED_FORM_VALUE_MAX)
+  }
+  return Object.keys(out).length ? out : undefined
+}
+
+/** A valid plan selection (lists of names, a tone id or null), or undefined. */
+export function pickPlanSelection(value: unknown): PlanSelectionSnapshot | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const v = value as Record<string, unknown>
+  const names = (x: unknown): string[] => (Array.isArray(x) ? x.filter((n): n is string => typeof n === 'string' && n.trim() !== '').map((n) => n.slice(0, 200)).slice(0, 50) : [])
+  const products = names(v.products); const services = names(v.services)
+  const tone = typeof v.tone === 'string' && v.tone ? v.tone.slice(0, 40) : null
+  return products.length || services.length || tone ? { products, services, tone } : undefined
 }
 
 const API_ROUTE = '/api/personalization/project'
@@ -240,6 +275,7 @@ export function projectStateFromRow(row: unknown): PersonalizationProjectState |
     'previewSettings',
     'previewVideo',
     'approvedFootage',
+    'planSelection',
     'guidedStep',
     'viewMode',
     'layersMissing',
@@ -250,6 +286,8 @@ export function projectStateFromRow(row: unknown): PersonalizationProjectState |
   const previewSettings = isEnvelope ? generation.previewSettings : undefined
   const previewVideo = isEnvelope ? generation.previewVideo : undefined
   const approvedFootage = isEnvelope ? generation.approvedFootage : undefined
+  const planSelection = isEnvelope ? pickPlanSelection(generation.planSelection) : undefined
+  const clientForm = pickSavedForm(client.form)
   const guidedStep = isEnvelope ? generation.guidedStep : undefined
   const viewMode = isEnvelope ? generation.viewMode : undefined
   const layersMissing = isEnvelope && generation.layersMissing === true
@@ -327,6 +365,8 @@ export function projectStateFromRow(row: unknown): PersonalizationProjectState |
     previewSettings: (previewSettings as PersonalizationPreviewSettings | null | undefined) ?? null,
     previewVideo: (previewVideo as PreviewVideoRef | null | undefined) ?? null,
     ...(approvedFootage ? { approvedFootage } : {}),
+    ...(clientForm ? { clientForm } : {}),
+    ...(planSelection ? { planSelection } : {}),
     guidedStep: typeof guidedStep === 'number' ? guidedStep : undefined,
     viewMode: viewMode as PersonalizationViewMode | undefined,
     ...(layersMissing ? { layersMissing: true } : {}),
@@ -362,6 +402,7 @@ export function projectRowFromState(state: PersonalizationProjectState): SavedPr
       clientId: state.clientId ?? null,
       ctaHeadline: state.ctaHeadline ?? null,
       callToAction: state.callToAction ?? null,
+      ...(pickSavedForm(state.clientForm) ? { form: pickSavedForm(state.clientForm) } : {}),
     },
     assets: {
       identityAssetIds: state.identityAssetIds ?? [],
@@ -384,6 +425,7 @@ export function projectRowFromState(state: PersonalizationProjectState): SavedPr
       previewSettings: state.previewSettings ?? null,
       previewVideo: state.previewVideo ?? null,
       ...(state.approvedFootage ? { approvedFootage: state.approvedFootage } : {}),
+      ...(pickPlanSelection(state.planSelection) ? { planSelection: pickPlanSelection(state.planSelection) } : {}),
       guidedStep: state.guidedStep ?? null,
       viewMode: state.viewMode ?? null,
       ...(state.layersMissing ? { layersMissing: true } : {}),

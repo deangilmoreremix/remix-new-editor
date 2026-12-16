@@ -117,7 +117,9 @@ import { ALL_ASPECT_RATIOS, exportAllAspects } from './exportAllAspects'
 import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 
 import { normalizeUrl, TRACKING_PARAMS } from './urlNormalizer'
-import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestoredAssetUrl, type LoadProjectResult, type PersonalizationProjectState } from './supabaseProjectPersistence'
+import { createProjectPersistence, durableAssetUrls, loadProject, pickPlanSelection, pickSavedForm, resolveRestoredAssetUrl, type LoadProjectResult, type PersonalizationProjectState } from './supabaseProjectPersistence'
+import { setPlanSelection, setPlanTone, usePlanSelection, usePlanTone } from './planUiStore'
+import { isToneId } from './brandTone'
 import { imageLoadsInBrowser } from './imageLoadProbe'
 import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
@@ -1975,6 +1977,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   previewSettingsRef.current = previewSettings
   const [previewVideo, setPreviewVideo] = useState<PreviewVideoRef | null>(null)
   const [approvedFootage, setApprovedFootage] = useState<ApprovedFootage | null>(null)
+  // Which products and services the video is about (shared with the plan panels); saved with the project.
+  const [planSelectionNow] = usePlanSelection()
+  const [planToneNow] = usePlanTone()
 
   // ── Full Body Recast (Advanced Editing tab) ────────────────────────────────
   // The video shown before a recast was applied, so "Use original video" can
@@ -2546,6 +2551,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     previewSettings,
     previewVideo: previewVideo && previewVideo.url && !previewVideo.url.startsWith('blob:') ? previewVideo : null,
     approvedFootage,
+    clientForm: pickSavedForm(clientForm),
+    planSelection: pickPlanSelection({ ...planSelectionNow, tone: planToneNow }),
     guidedStep,
     viewMode,
     ...((result?.metadata as Record<string, unknown> | undefined)?.layersMissing === true ? { layersMissing: true } : {}),
@@ -2562,8 +2569,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     result?.url,
     result?.urls,
     result?.metadata,
-    clientForm.ctaHeadline,
-    clientForm.callToAction,
+    clientForm,
+    planSelectionNow,
+    planToneNow,
     genOptions,
     previewSettings,
     previewVideo,
@@ -2744,7 +2752,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       ? clients.find((c) => c.id === entry.clientId) ?? loadClients().find((c) => c.id === entry.clientId)
       : null
 
-    const clientFormPatch: Partial<ClientProfile> = { ...(savedClient ?? {}) }
+    // The project's own snapshot of the form is newer than a saved client (it is written on every change), so it wins; a project
+    // that was never saved as a client still gets its business name, website, phone and featured product back.
+    const clientFormPatch: Partial<ClientProfile> = { ...(savedClient ?? {}), ...(entry.clientForm ?? {}) }
+    if (entry.planSelection) {
+      setPlanSelection({ products: entry.planSelection.products, services: entry.planSelection.services })
+      setPlanTone(isToneId(entry.planSelection.tone) ? entry.planSelection.tone : null)
+    }
     if (entry.ctaHeadline) clientFormPatch.ctaHeadline = entry.ctaHeadline
     if (entry.callToAction) clientFormPatch.callToAction = entry.callToAction
     setClientForm(clientFormPatch)
@@ -6604,8 +6618,13 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setOutputType(type)
   }, [markSessionStarted])
 
+  // The modal clears the chosen mode every time it mounts for a source. When nothing is chosen that changes nothing, so it must
+  // not count as an edit: the first open after a page load (the modal is loaded on first use) would otherwise end the fresh
+  // start and remove the "Continue with ..." offer for the saved project, and autosave would start on an empty form.
+  const modeRef = useRef(mode)
+  modeRef.current = mode
   const chooseMode = useCallback((next: VideoPersonalizationMode | ImagePersonalizationMode | null) => {
-    markSessionStarted()
+    if (next !== null || modeRef.current !== null) markSessionStarted()
     setMode(next)
   }, [markSessionStarted])
 

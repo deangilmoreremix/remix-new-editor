@@ -87,6 +87,7 @@ vi.mock('../PersonalizationModal', () => ({ default: () => null }))
 vi.mock('../editedAssetPersistence', () => ({ persistEditedPersonalizationAsset: vi.fn() }))
 
 const { DemoPersonalizeProvider, useDemoPersonalize } = await import('../DemoPersonalizeProvider')
+const { getPlanSelection, getPlanTone, setPlanSelection, setPlanTone } = await import('../planUiStore')
 
 const RESTORED_ID = '11111111-2222-4333-8444-555555555555'
 const INSERTED_ID = '99999999-8888-4777-8666-555555555555'
@@ -621,5 +622,81 @@ describe('the output belongs to the customer it was made for', () => {
   it('saves when the output was generated, and keeps a restored stamp', async () => {
     await restoreCustomerA({ generation: undefined, outputGeneratedAt: '2026-11-09T10:00:00.000Z' })
     expect(lastWrite().generation?.outputGeneratedAt).toBe('2026-11-09T10:00:00.000Z')
+  })
+})
+
+describe('what a reload keeps', () => {
+  const SAVED = {
+    id: RESTORED_ID,
+    sourceType: 'go-ai-viral-video',
+    sourceDemoId: SOURCE.id,
+    originalPrompt: 'Original prompt',
+    personalizedPrompt: '',
+    identityAssetIds: [],
+    logoAssetIds: [],
+    productAssetIds: [],
+    brandReferenceAssetIds: [],
+    outputUrls: [],
+    outputType: 'video',
+    clientForm: { businessName: 'Cedar Furniture', website: 'https://cedar.example/', phone: '+1 512 555 0177', productService: 'Walnut desk' },
+    planSelection: { products: ['Walnut desk'], services: [], tone: 'friendly' },
+  }
+
+  beforeEach(() => { setPlanSelection({ products: [], services: [] }); setPlanTone(null) })
+
+  it('clearing an empty mode (the modal does it on every mount) does not remove the Continue offer', async () => {
+    persistenceSpy.loadProject.mockResolvedValue({ ok: true, data: SAVED })
+    await mount()
+    await open()
+    expect(ctx().resumableProject).not.toBeNull()
+
+    await act(async () => { ctx().setMode(null) })
+    await settle()
+    expect(ctx().resumableProject).not.toBeNull()
+    expect(projectWrites()).toHaveLength(0)
+
+    // Really choosing a mode is an edit: the fresh start ends.
+    await act(async () => { ctx().setMode('face_only') })
+    await settle()
+    expect(ctx().resumableProject).toBeNull()
+  })
+
+  it('Continue brings back the business details and the chosen product, even when the business was never saved as a client', async () => {
+    persistenceSpy.loadProject.mockResolvedValue({ ok: true, data: SAVED })
+    await mount()
+    await open()
+    expect(ctx().clientForm.businessName).toBeFalsy()
+
+    await act(async () => { await ctx().resumeLastProject() })
+    await settle()
+    expect(ctx().clientForm.businessName).toBe('Cedar Furniture')
+    expect(ctx().clientForm.website).toBe('https://cedar.example/')
+    expect(ctx().clientForm.phone).toBe('+1 512 555 0177')
+    expect(ctx().clientForm.productService).toBe('Walnut desk')
+    expect(getPlanSelection().products).toEqual(['Walnut desk'])
+    expect(getPlanSelection().services).toEqual([])
+    expect(getPlanTone()).toBe('friendly')
+  })
+
+  it('a saved project from before these fields existed still continues', async () => {
+    const { clientForm: _f, planSelection: _p, ...old } = SAVED
+    persistenceSpy.loadProject.mockResolvedValue({ ok: true, data: { ...old, ctaHeadline: 'Explore', callToAction: 'Visit' } })
+    await mount()
+    await open()
+    await act(async () => { await ctx().resumeLastProject() })
+    await settle()
+    expect(ctx().clientForm.ctaHeadline).toBe('Explore')
+    expect(getPlanSelection().products).toEqual([])
+  })
+
+  it('the autosave carries the business details and the chosen product', async () => {
+    await mount()
+    await open()
+    await act(async () => { ctx().updateClientForm({ businessName: 'Cedar Furniture', productService: 'Walnut desk' }) })
+    await act(async () => { setPlanSelection({ products: ['Walnut desk'], services: ['Furniture assembly'] }); setPlanTone('friendly') })
+    await settle()
+    const last = projectWrites().at(-1)!.project as { client?: { form?: Record<string, string> }; generation?: { planSelection?: unknown } }
+    expect(last.client?.form).toMatchObject({ businessName: 'Cedar Furniture', productService: 'Walnut desk' })
+    expect(last.generation?.planSelection).toEqual({ products: ['Walnut desk'], services: ['Furniture assembly'], tone: 'friendly' })
   })
 })
