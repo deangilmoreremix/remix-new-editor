@@ -14,6 +14,7 @@ import React from 'react'
 import { Sequence, interpolate, useCurrentFrame } from 'remotion'
 import type { RemotionDesignTemplate } from '../../types'
 import { hasGlyph } from '../../_upstream/pixel-kit'
+import { ExportGroupMarker } from '../webExportCompat/ExportGroupMarker'
 
 /* -------------------------------------------------------------------------- */
 /* Provenance                                                                  */
@@ -221,6 +222,8 @@ export function FadeOut({
       data-batch3b-fade
       style={{ position: 'absolute', inset: 0, opacity }}
     >
+      {/* Export only: composite the faded scene as one group (the renderer fades every descendant separately, so the layer underneath shows through). */}
+      <ExportGroupMarker />
       {children}
     </div>
   )

@@ -18,6 +18,7 @@ import { GradientTextSweep } from '../../_upstream/gradient-text-sweep/GradientT
 import { useDesignFonts } from '../fonts'
 import { DesignStage, TRANSPARENT, slotText, slotValue, truncateText, type DesignAdapterProps } from '../shared'
 import { ScopedUpstream, brandPalette, fitFontSize, scopeSelector, useScopeId } from './batch3aShared'
+import { useWebExportCompat } from '../webExportCompat/compat'
 
 const MAX_HEADLINE_LENGTH = 32
 const MAX_SUBLINE_LENGTH = 28
@@ -56,6 +57,7 @@ export const GradientTextSweepDesign: React.FC<DesignAdapterProps> = (props) => 
     <DesignStage designId="gradient-text-sweep" props={props}>
       <ScopedUpstream scopeId={scopeId} css={css}>
         <GradientTextSweep
+          exportCompat={useWebExportCompat()}
           backgroundColor={TRANSPARENT}
           accentColor={palette.accent}
           textColor={palette.text}

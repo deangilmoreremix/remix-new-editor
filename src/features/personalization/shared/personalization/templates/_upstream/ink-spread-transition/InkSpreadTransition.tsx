@@ -4,7 +4,7 @@
 // upstream    : https://github.com/deangilmoreremix/free-remotion-templates (main @ f648980e528defb7594e24c6447055f0540f340b)
 // upstream src: src/components/ink-spread-transition/InkSpreadTransition.tsx
 // license     : MIT License — Copyright (c) 2026 Trimora Inc. (RenderComp). The MIT copyright notice and permission notice must be retained in all copies or substantial portions of the software.
-// Upstream code is reproduced verbatim apart from this header comment.
+// Upstream code is reproduced verbatim apart from this header comment and the export-only additions marked `ADDED (export only)` (slice designs2: edited copy, hash re-pinned on purpose).
 // ---------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Trimora Inc.
 // SPDX-License-Identifier: MIT
@@ -27,6 +27,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { ExportGroupMarker } from "../../designs/webExportCompat/ExportGroupMarker";
 
 export const FPS = 30;
 export const DURATION_FRAMES = 120;
@@ -334,6 +335,8 @@ export const InkSpreadTransition: React.FC<InkSpreadTransitionProps> = ({
           pointerEvents: "none",
         }}
       >
+        {/* ADDED (export only): composite the faded label (text + shadow) as a group. */}
+        <ExportGroupMarker />
         <div
           style={{
             fontFamily: FONT,

@@ -375,4 +375,14 @@ D2.push(
   { id: 'd2-vig-css', label: 'radial-gradient(ellipse 78% 72% at 50% 48%) vignette', group: 'designs2', Component: () => <Vig kind="css" /> },
   { id: 'd2-vig-box', label: 'the same vignette as a centred gradient in a moved percent box', group: 'designs2', Component: () => <Vig kind="box" /> },
 )
+const GText: React.FC<{ shadow?: string; fill?: string; extra?: React.CSSProperties }> = ({ shadow, fill = 'transparent', extra }) => (
+  <AbsoluteFill style={{ background: '#1a2210', alignItems: 'center', justifyContent: 'center', display: 'flex' }}>
+    <span style={{ fontSize: 90, fontWeight: 800, fontFamily: 'sans-serif', color: '#ffffff', backgroundImage: 'linear-gradient(100deg, #ffffff 0%, #ffffff 20%, #28c98b 38%, #ffffff 56%, #ffffff 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: fill, textShadow: shadow, ...extra }}>SAME DAY</span>
+  </AbsoluteFill>
+)
+D2.push(
+  { id: 'd2-gt-plain', label: 'gradient text (clip + transparent fill), no shadow', group: 'designs2', Component: () => <GText /> },
+  { id: 'd2-gt-shadow', label: 'gradient text + text-shadow 0 0 16px accent33', group: 'designs2', Component: () => <GText shadow="0 0 16px #28c98b55" /> },
+  { id: 'd2-gt-shadow-solid', label: 'solid white text + the same text-shadow', group: 'designs2', Component: () => <GText shadow="0 0 16px #28c98b55" fill="#ffffff" extra={{ backgroundImage: 'none' }} /> },
+)
 PROBES.push(...D2)

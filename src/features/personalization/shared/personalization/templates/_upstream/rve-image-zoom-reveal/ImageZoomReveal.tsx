@@ -85,6 +85,11 @@ export type ImageZoomRevealProps = {
   labelWhiteSpace?: React.CSSProperties["whiteSpace"];
   /** ADDED: node drawn inside the zooming layer. */
   content?: React.ReactNode;
+  /**
+   * ADDED (export only): a CSS `filter: blur(b)` on a scaled element is applied BEFORE the transform in a browser (screen blur = b x scale), but the
+   * web renderer draws it with a canvas filter AFTER the transform (screen blur = b). With this on, the blur radius is multiplied by the scale.
+   */
+  exportCompat?: boolean;
 };
 
 export const defaultImageZoomRevealProps = {
@@ -123,6 +128,7 @@ export const ImageZoomReveal: React.FC<ImageZoomRevealProps> = ({
   labelShadow = defaultImageZoomRevealProps.labelShadow,
   labelWhiteSpace,
   content,
+  exportCompat = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -174,7 +180,7 @@ export const ImageZoomReveal: React.FC<ImageZoomRevealProps> = ({
             height: "100%",
             background: imageBackground,
             transform: `scale(${scale})`,
-            filter: `blur(${blur}px)`,
+            filter: `blur(${exportCompat ? blur * scale : blur}px)`,
             display: "flex",
             justifyContent: "center",
             alignItems: "center",

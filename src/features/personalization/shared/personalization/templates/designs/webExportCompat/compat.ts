@@ -262,6 +262,19 @@ export function stripeRects(options: { width: number; height: number; direction:
   return out
 }
 
+/** `#rrggbb` mixed towards `#rrggbb` by `t` (0..1); anything that is not a six-digit hex is returned unchanged. */
+export function mixTowardsHex(from: string, to: string, t: number): string {
+  const parse = (v: string): [number, number, number] | null => {
+    const m = /^#([0-9a-f]{6})$/i.exec(v.trim())
+    return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : null
+  }
+  const a = parse(from)
+  const b = parse(to)
+  if (!a || !b) return from
+  const k = Math.max(0, Math.min(1, t))
+  return `#${a.map((c, i) => Math.round(c + (b[i] - c) * k).toString(16).padStart(2, '0')).join('')}`
+}
+
 /** Same colour at alpha 0 (a `transparent` stop interpolates through black in a canvas gradient, a premultiplied browser one does not). */
 export function fadeToSelf(rgbTriplet: string, alpha: number): string {
   return `rgba(${rgbTriplet}, ${trim(Math.max(0, Math.min(1, alpha)))})`
