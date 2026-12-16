@@ -662,7 +662,7 @@ describe('protected application files — byte-for-byte integrity baseline', () 
     // merge-tag / recipient-list options and the "remember the published link" step through the pure
     // src/lib/editor/publish/shareEmailBridge.js. No upload call site, provider key or fetch was added. Semantic coverage in section 5.
     // (Hash recorded for the file as merged with the approved Retarget-link-on-publish work already on develop.)
-        ['src/components/TimelineEditorPage.jsx', 'd65b8c74fd6c25de73ef328a23eca4b3a3c869dcb0873c036a8b73214d97075c'], // re-recorded for the approved, merged #332 (save every video-producing path to the Library) and #340 (Video Studio personalization modal from Timeline)
+        ['src/components/TimelineEditorPage.jsx', 'd6fb0d5bce944c2ca141434eab9f0b8ae73b71e4a32cd2fc3db8089e484ed904'], // re-recorded for the approved, merged #332 (save every video-producing path to the Library) and #340 (Video Studio personalization modal from Timeline)
     ['src/components/ChatStudio.js', 'eaa16413b85735695edc1205677a1d4155d769e8f358bc93e719acefc246354a'],
     ['src/components/chat/ChatStudio.jsx', '596d60a5d1b78b38c4041af4c4606ff2e13ce667ef232218dc984b3e6943f909'],
     ['src/components/chat/ChatInput.jsx', '5401123b227dab3fe16b9e6124995b34edb96d0dcd2d54a149e8165a57a18693'],
@@ -1096,6 +1096,20 @@ describe('protected files — semantic integrity assertions', () => {
     expect(bridge).not.toMatch(/\bfetch\(|XMLHttpRequest|muapi|uploadFileToStorage|uploadService/);
     expect(bridge).not.toMatch(DIRECT_PROVIDER_FETCH);
     expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
+  });
+
+  it('TimelineEditorPage.jsx adds the MCP tab bridge without a new upload or provider path', () => {
+    // Re-recorded for the approved MCP live-tab bridge. The page only registers the editor's own agent tools
+    // with the bridge module (src/lib/mcpBridge); nothing is announced until the user switches it on in the tab.
+    const source = readSource('src/components/TimelineEditorPage.jsx');
+    expect(source).toContain("import('../lib/mcpBridge/index.js')");
+    expect(source).toContain("import('../lib/editor/agent/bridgeTools.js')");
+    expect(source).toContain("setBridgeTools('timeline', list)");
+    expect(source).toContain("mcpBridgeStop?.()");
+    const added = source.slice(source.indexOf('async function initMcpBridge()'), source.indexOf('var mcpBridgeStop'));
+    expect(added).not.toMatch(/fetch\(|uploadFile|muapi\./);
+    expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
+    expect(source).not.toMatch(BROWSER_EXPOSED_KEY);
   });
 
   it('TimelineEditorPage.jsx keeps the image-finder personalization wiring', () => {

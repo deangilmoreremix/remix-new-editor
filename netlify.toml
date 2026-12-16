@@ -60,6 +60,17 @@
 
 # Brand Studio site scraper (POST /api/scrape): headless Chromium behind the
 # discovery SSRF guard. Declares its own path, so no redirect is needed.
+# SmartVid MCP gateway and hosted MCP endpoint. Bundled with esbuild so the MCP SDK (a dependency of the
+# workspace package packages/studio-mcp-core, not of the root) is inlined instead of traced at runtime.
+# The gateway also runs the Lead Finder / brand-scrape handlers in-process, so the browser packages stay external.
+[functions."mcp-gateway"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
+
+[functions."mcp-http"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
+
 [functions."brand-scrape"]
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
@@ -86,6 +97,34 @@
 # The Director (VideoDB) finishing backend is reached through netlify/functions/director-api.mjs, which reads
 # director-backend's current Beam address from public.service_endpoints at runtime (a ${DIRECTOR_API_URL} redirect
 # here was never substituted by Netlify, so every /director-api call returned the site's 404).
+
+# Branded gateway for the SmartVid MCP server (mcp/). BYOK: the caller's key is used per request.
+# Create / list / revoke SmartVid MCP keys (Clerk session required).
+[[redirects]]
+  from = "/api/mcp-keys"
+  to = "/.netlify/functions/mcp-keys"
+  status = 200
+  force = true
+
+# The browser tab half of MCP tab control (Clerk session required).
+[[redirects]]
+  from = "/api/mcp-bridge"
+  to = "/.netlify/functions/mcp-bridge"
+  status = 200
+  force = true
+
+# Hosted MCP over streamable HTTP (claude mcp add --transport http).
+[[redirects]]
+  from = "/api/mcp"
+  to = "/.netlify/functions/mcp-http"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/mcp-gateway/*"
+  to = "/.netlify/functions/mcp-gateway/:splat"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/api/model-catalog"
