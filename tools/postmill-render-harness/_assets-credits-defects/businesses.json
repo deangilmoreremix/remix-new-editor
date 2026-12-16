@@ -1,0 +1,122 @@
+[
+ {
+  "business_name": "Bright Smile Dental",
+  "logo_url": "__BASE__/biz01-logo.png",
+  "product_image_url": "__BASE__/biz01-product.jpg",
+  "primary_color": "#0ea5e9",
+  "accent_color": "#f97316",
+  "headline": "Bright Smile Dental: New patients",
+  "offer": "New patients: free whitening",
+  "cta": "Book your first visit",
+  "phone": "(555) 010-0101",
+  "website": "brightsmile.example"
+ },
+ {
+  "business_name": "Harbor Coffee Roasters",
+  "logo_url": "__BASE__/biz02-logo.png",
+  "product_image_url": "__BASE__/biz02-product.jpg",
+  "primary_color": "#92400e",
+  "accent_color": "#fbbf24",
+  "headline": "Harbor Coffee Roasters: Buy one bag, get one half off",
+  "offer": "Buy one bag, get one half off",
+  "cta": "Order beans online",
+  "phone": "(555) 010-0102",
+  "website": "harborcoffee.example"
+ },
+ {
+  "business_name": "Summit Roofing Co",
+  "logo_url": "__BASE__/biz03-logo.png",
+  "product_image_url": "__BASE__/biz03-product.jpg",
+  "primary_color": "#dc2626",
+  "accent_color": "#111827",
+  "headline": "Summit Roofing Co: Free roof inspection this week",
+  "offer": "Free roof inspection this week",
+  "cta": "Call for a free quote",
+  "phone": "(555) 010-0103",
+  "website": "summitroofing.example"
+ },
+ {
+  "business_name": "Green Leaf Landscaping",
+  "logo_url": "__BASE__/biz04-logo.png",
+  "product_image_url": "__BASE__/biz04-product.jpg",
+  "primary_color": "#16a34a",
+  "accent_color": "#84cc16",
+  "headline": "Green Leaf Landscaping: Spring cleanup from $99",
+  "offer": "Spring cleanup from $99",
+  "cta": "Get your yard quote",
+  "phone": "(555) 010-0104",
+  "website": "greenleaf.example"
+ },
+ {
+  "business_name": "Pixel Perfect Print",
+  "logo_url": "__BASE__/biz05-logo.png",
+  "product_image_url": "__BASE__/biz05-product.jpg",
+  "primary_color": "#7c3aed",
+  "accent_color": "#ec4899",
+  "headline": "Pixel Perfect Print: 20% off first print order",
+  "offer": "20% off first print order",
+  "cta": "Upload your design",
+  "phone": "(555) 010-0105",
+  "website": "pixelprint.example"
+ },
+ {
+  "business_name": "Maple Street Bakery",
+  "logo_url": "__BASE__/biz06-logo.png",
+  "product_image_url": "__BASE__/biz06-product.jpg",
+  "primary_color": "#b45309",
+  "accent_color": "#f59e0b",
+  "headline": "Maple Street Bakery: Fresh sourdough every morning",
+  "offer": "Fresh sourdough every morning",
+  "cta": "Reserve your loaf",
+  "phone": "(555) 010-0106",
+  "website": "maplestreet.example"
+ },
+ {
+  "business_name": "Northwind Plumbing",
+  "logo_url": "__BASE__/biz07-logo.png",
+  "product_image_url": "__BASE__/biz07-product.jpg",
+  "primary_color": "#1d4ed8",
+  "accent_color": "#06b6d4",
+  "headline": "Northwind Plumbing: Same-day leak repair",
+  "offer": "Same-day leak repair",
+  "cta": "Call now, we answer 24/7",
+  "phone": "(555) 010-0107",
+  "website": "northwind.example"
+ },
+ {
+  "business_name": "Lotus Yoga Studio",
+  "logo_url": "__BASE__/biz08-logo.png",
+  "product_image_url": "__BASE__/biz08-product.jpg",
+  "primary_color": "#be185d",
+  "accent_color": "#a78bfa",
+  "headline": "Lotus Yoga Studio: First class free",
+  "offer": "First class free",
+  "cta": "Join a class today",
+  "phone": "(555) 010-0108",
+  "website": "lotusyoga.example"
+ },
+ {
+  "business_name": "Ironclad Auto Repair",
+  "logo_url": "__BASE__/biz09-logo.png",
+  "product_image_url": "__BASE__/biz09-product.jpg",
+  "primary_color": "#334155",
+  "accent_color": "#ef4444",
+  "headline": "Ironclad Auto Repair: Free brake check",
+  "offer": "Free brake check",
+  "cta": "Schedule your service",
+  "phone": "(555) 010-0109",
+  "website": "ironcladauto.example"
+ },
+ {
+  "business_name": "Sunrise Realty Group",
+  "logo_url": "__BASE__/biz10-logo.png",
+  "product_image_url": "__BASE__/biz10-product.jpg",
+  "primary_color": "#ea580c",
+  "accent_color": "#facc15",
+  "headline": "Sunrise Realty Group: Free home valuation",
+  "offer": "Free home valuation",
+  "cta": "Talk to an agent",
+  "phone": "(555) 010-0110",
+  "website": "sunriserealty.example"
+ }
+]
