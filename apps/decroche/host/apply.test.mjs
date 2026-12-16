@@ -19,6 +19,11 @@ const TOUCHED = [
   'config/packages/security.yaml',
   'config/packages/doctrine.yaml',
   'config/services.yaml',
+  'templates/components/Brand.html.twig',
+  'templates/base.html.twig',
+  'templates/onboarding/waiting.html.twig',
+  'translations/messages.en.yaml',
+  'translations/messages.fr.yaml',
   'src/Entity/Company.php',
   'src/Entity/Member.php',
   'src/Entity/Invitation.php',
@@ -58,7 +63,7 @@ test('every anchor still matches the vendored upstream tree', () => {
   const result = plan({ target: APP });
   assert.deepEqual(result.errors, [], 'anchors drifted from upstream: update host/apply.mjs');
   assert.equal(result.patches.length, PATCHES.length);
-  assert.equal(result.copies.length, 52, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
+  assert.equal(result.copies.length, 54, 'overlay file count changed; keep UPSTREAM.md and the Dockerfile in sync');
 });
 
 test('applying on a copy patches everything, and checking it then passes', () => {
@@ -352,4 +357,26 @@ test('the overlay carries both migration histories and the PostgreSQL row-level 
 
   const finder = readFileSync(join(APP, 'host/overlay/src/Host/Database/PlatformMigrationFinder.php'), 'utf8');
   assert.match(finder, /DoctrineMigrationsPgsql/);
+});
+
+test('every customer-facing page says SmartSales AI, and nothing else was renamed', () => {
+  const dir = fixture();
+  try {
+    apply({ target: dir });
+    const visible = ['templates/components/Brand.html.twig', 'templates/base.html.twig', 'templates/onboarding/waiting.html.twig'];
+    for (const rel of visible) assert.doesNotMatch(readFileSync(join(dir, rel), 'utf8'), /Décroche/, `${rel} still shows the upstream name`);
+    for (const rel of ['translations/messages.en.yaml', 'translations/messages.fr.yaml']) {
+      const text = readFileSync(join(dir, rel), 'utf8');
+      const shown = text.split('\n').filter((line) => !line.trimStart().startsWith('#'));
+      assert.deepEqual(shown.filter((line) => /\bDécroche\b/.test(line)), [], `${rel} still shows the upstream name`);
+      assert.match(text, /SmartSales AI/);
+    }
+    assert.match(readFileSync(join(dir, 'translations/messages.fr.yaml'), 'utf8'), /pick_up_name: 'Décrocher'/, 'the French verb must survive');
+    assert.match(readFileSync(join(dir, 'public/site.webmanifest'), 'utf8'), /"name": "SmartSales AI"/);
+    assert.doesNotMatch(readFileSync(join(dir, 'public/brand/logo.svg'), 'utf8'), /f2542d|aria-label="Décroche"/);
+    // The upstream tree itself stays pristine: the rename only exists in the build copy.
+    assert.match(readFileSync(join(APP, 'templates/base.html.twig'), 'utf8'), /Décroche/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

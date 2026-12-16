@@ -22,6 +22,19 @@ import { installSmartSalesKeySync } from '../lib/smartsalesKeySync.js';
 import { peekBriefing } from '../lib/smartsales/briefing.ts';
 import './SmartSales/smartsales-theme.css';
 
+// Sidebar icons (Lucide, ISC licence), the same set the OpenHiggsBolt studio uses, drawn as inline SVG so the page needs no icon package.
+const TAB_ICONS = {
+  free: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  local: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+  practice: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  academy: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  library: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  dashboard: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+  history: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+};
+const tabIcon = (id) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TAB_ICONS[id] || ''}</svg>`;
+
 // The preview needs nothing from Clerk and the page follows Clerk when it arrives, so the first paint does not wait for it.
 export const opensBeforeClerk = true;
 
@@ -109,7 +122,9 @@ const STYLE = `
 .ssai button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
 .ssai :focus-visible{outline:2px solid #d9ff00;outline-offset:2px}
 .ssai-tabs{display:flex;gap:4px;padding:8px 14px;background:#050505;border-bottom:1px solid #27272a;flex:none;overflow-x:auto}
-.ssai-tab{padding:7px 12px;border-radius:12px;color:#a1a1aa;white-space:nowrap;font-size:15px;text-align:left}
+.ssai-tab{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:12px;color:#a1a1aa;white-space:nowrap;font-size:15px;text-align:left}
+.ssai-tab svg{flex:none;width:18px;height:18px}
+.ssai-manage{display:none;padding:24px 12px 4px;color:#8a8a94;font-size:14px}
 .ssai-tab:hover{background:#141414}
 .ssai-tab[aria-selected="true"]{background:#141414;color:#fafafa;font-weight:600;}
 .ssai-panel{flex:1;min-height:0;display:none;flex-direction:column}
@@ -170,6 +185,7 @@ const STYLE = `
 .ssai-side{width:256px;border-bottom:0;border-right:1px solid #27272a;overflow-y:auto}
 .ssai-brand{padding:32px 24px 24px}
 .ssai-brand small{display:block}
+.ssai-manage{display:block}
 .ssai-side .ssai-tabs{flex-direction:column;gap:2px;overflow-x:visible;padding:0 12px}
 .ssai-panel{min-width:0}
 }
@@ -327,7 +343,14 @@ export function SmartSalesPage() {
     }
   };
   tabs.forEach((t, index) => {
-    const button = el('button', 'ssai-tab', t.label);
+    if (t.id === 'history') {
+      const manage = el('p', 'ssai-manage', 'Manage');
+      manage.setAttribute('aria-hidden', 'true');
+      tabBar.append(manage);
+    }
+    const button = el('button', 'ssai-tab');
+    button.insertAdjacentHTML('afterbegin', tabIcon(t.id));
+    button.append(el('span', '', t.label));
     button.type = 'button';
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-controls', `ssai-panel-${t.id}`);

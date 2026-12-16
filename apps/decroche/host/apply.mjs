@@ -175,6 +175,58 @@ export const PATCHES = [
         self::assertStringContainsString("frame-ancestors 'self' https://smartvid.app https://www.smartvid.app", $csp);`,
     why: 'the upstream test pins "never framed"; the hosted app is framed by the SmartVideo shell (and by it alone)',
   },
+  // ---- Product name: every page a customer sees says SmartSales AI, not the upstream name. Only text that is shown to people is
+  // rewritten (templates, interface translations). The agents' prompts, the MCP server's name and the licence notices keep
+  // the upstream name on purpose (prompts are pinned byte for byte; the AGPL source link stays in the footer). `pattern` patches
+  // rewrite every match and fail closed when the count drifts, so an upstream change cannot slip past unseen.
+  {
+    id: 'brand-name-sidebar',
+    file: 'templates/components/Brand.html.twig',
+    pattern: /<span>Décroche/g,
+    expect: 1,
+    replace: '<span>SmartSales AI',
+    why: 'the sidebar mark on every signed-in page',
+  },
+  {
+    id: 'brand-name-layout',
+    file: 'templates/base.html.twig',
+    pattern: /Décroche/g,
+    expect: 5,
+    replace: 'SmartSales AI',
+    why: 'browser tab title, application name, home-screen title and social card name',
+  },
+  {
+    id: 'brand-name-waiting',
+    file: 'templates/onboarding/waiting.html.twig',
+    pattern: /'Décroche'/g,
+    expect: 1,
+    replace: "'SmartSales AI'",
+    why: 'the analysis-in-progress page falls back to the product name',
+  },
+  {
+    id: 'brand-name-messages-en',
+    file: 'translations/messages.en.yaml',
+    pattern: /(?<=^[^#\n]*)\bDécroche\b/gm,
+    expect: 9,
+    replace: 'SmartSales AI',
+    why: 'every English interface string (comments keep the upstream name)',
+  },
+  {
+    id: 'brand-name-messages-fr',
+    file: 'translations/messages.fr.yaml',
+    pattern: /(?<=^[^#\n]*)\bDécroche\b/gm,
+    expect: 9,
+    replace: 'SmartSales AI',
+    why: 'every French interface string (the verb "Décrocher" is untouched)',
+  },
+  {
+    id: 'brand-theme-color',
+    file: 'templates/base.html.twig',
+    pattern: /(<meta name="theme-color" content=")#(?:f6f5f1|14161b)/g,
+    expect: 2,
+    replace: '$1#050505',
+    why: "the browser toolbar colour follows this app's dark surfaces in both colour schemes",
+  },
   {
     id: 'theme-stylesheet',
     file: 'assets/app.js',
@@ -996,6 +1048,13 @@ export function plan({ target = APP } = {}) {
       continue;
     }
     const text = readFileSync(path, 'utf8');
+    if (patch.pattern) {
+      const hits = (text.match(patch.pattern) || []).length;
+      if (hits === 0) patches.push({ ...patch, state: 'applied' });
+      else if (hits !== patch.expect) errors.push(`${patch.id}: ${hits} matches in ${patch.file}, expected ${patch.expect} — upstream changed; update host/apply.mjs`);
+      else patches.push({ ...patch, state: 'pending', path });
+      continue;
+    }
     if (text.includes(patch.replace)) {
       patches.push({ ...patch, state: 'applied' });
       continue;
@@ -1027,7 +1086,7 @@ export function apply({ target = APP } = {}) {
   for (const patch of result.patches) {
     if (patch.state !== 'pending') continue;
     const text = readFileSync(patch.path, 'utf8');
-    writeFileSync(patch.path, text.replace(patch.find, patch.replace));
+    writeFileSync(patch.path, patch.pattern ? text.replace(patch.pattern, patch.replace) : text.replace(patch.find, patch.replace));
   }
 
   return plan({ target });

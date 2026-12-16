@@ -22,7 +22,7 @@ coach grades the call. It is **not** part of the root npm install or Vite build 
 
 | File | Purpose |
 |---|---|
-| `host/` | SmartVideo integration: Clerk-backed single sign-on (no Décroche login page), per-customer tenant provisioning and isolation, per-tenant BYOK keys, health check, framing policy, OpenAI provider defaults, the coaching dashboard's training summary, and the practice deep links' scenario preparation. Applied to the build copy by `host/apply.mjs` (fail-closed, 38 anchored patches + 52 overlay files: new `src/Host/` classes, SQLite and PostgreSQL migrations and PHPUnit tests). See `host/README.md`. |
+| `host/` | SmartVideo integration: Clerk-backed single sign-on (no Décroche login page), per-customer tenant provisioning and isolation, per-tenant BYOK keys, health check, framing policy, OpenAI provider defaults, the coaching dashboard's training summary, and the practice deep links' scenario preparation. Applied to the build copy by `host/apply.mjs` (fail-closed, 44 anchored patches + 54 overlay files: new `src/Host/` classes, SQLite and PostgreSQL migrations and PHPUnit tests). See `host/README.md`. |
 | `Dockerfile.beam` | Beam-compatible single container (FrankenPHP + SQLite on the Beam durable disk + Pocket TTS), healthcheck, migration-on-boot. |
 | `UPSTREAM.md` | This file |
 | `src/Ai/OpenAiKey*.php`, `CredentialUrl.php`, `TenantCredentialProvider.php`, `src/Controller/AiKeyController.php`, `src/Command/RotateOpenAiKeyCommand.php`, `config/packages/smartsales_byok.yaml` | BYOK: the one `ai.http_client` decorator (destination allow-list, no redirects, fail closed), AES-256-GCM key storage with rotation, the write-only `/settings/ai-key` page. New files; upstream's `services.yaml` and `SettingsController` are untouched |
@@ -44,7 +44,7 @@ Provider-path hardening and its test seams (all BYOK-side, none touches a prompt
 git clone --depth 1 https://github.com/mbetixio/decroche /tmp/decroche-new
 rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude 'host/' --exclude 'UPSTREAM.md' \
       --exclude 'Dockerfile.beam' --exclude 'docker/beam-entrypoint.sh' /tmp/decroche-new/ apps/decroche/
-# see which anchors are pending for the new upstream tree (38 patches, 52 overlay files). The build applies them; the repository
+# see which anchors are pending for the new upstream tree (44 patches, 54 overlay files). The build applies them; the repository
 # keeps upstream files pristine. A changed anchor is reported by file and patch id, and fails the Docker build.
 node apps/decroche/host/apply.mjs
 # prove the overlay still applies cleanly, on a copy:
