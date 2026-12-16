@@ -13,3 +13,8 @@ Pass 3: real Chromium MP4 export with Supertonic speech: ffprobe H.264+AAC, Whis
 | 2026-12-13 | `npx playwright test -c playwright.smart-speech.config.js` (real app, Piper) | 1 passed (1.2 min, models cached): the file saved from the app's own download is h264 1080x1080 + aac, 12.01 s, mean -25.8 dB, Whisper similarity 1; no inference host requested. Evidence: `docs/evidence/smart-speech/real-app/`. |
 
 Note on the real-app run: two earlier attempts timed out. The cause was in my test, not the app: the Preview player was re-hidden after a redraw (fixed in the app and unit-tested), and the app's pre-render check was waiting for "Render anyway" (the spec now does what a customer does). The "79%" I logged earlier came from other page text, not the renderer.
+
+## Full lint and build on the merged branch (5ae065d34 plus the lint fix)
+- `npm run lint`: 0 errors, 185 warnings; `check:docs` up to date (38 studios, 15 inside pages, 797 features).
+- `npm run build`: exit 0 (the Vite build finished in 3m 9s). The build prints stub notices for legacy `@material-ui/icons` imports; those were already there.
+- `npx vitest run src/lib/editor/agent`: 68 files, 742 tests pass. The personalization, guided and cinegen test folders were not re-run as a whole on the merge (a combined run timed out); the earlier known failures (`stepFindBusinessDeep`, `stepFindBusinessEditWithAi`, `useAllCutouts`, one `webExport.test.ts` case) are unrelated to this work.
