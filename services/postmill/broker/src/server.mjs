@@ -1,0 +1,85 @@
+// Identity broker: host-app handoff -> cookie -> OIDC authorize/token/userinfo for Postmill's generic provider.
+import { createServer } from 'node:http'
+import { timingSafeEqual } from 'node:crypto'
+import { signToken, verifyToken, verifyHandoffJwt } from './tokens.mjs'
+import { toPostmillIdentity } from './identity.mjs'
+
+const CODE_TTL = 60
+const COOKIE_TTL = 600
+const ACCESS_TTL = 3600
+const COOKIE_NAME = 'sv_sso'
+
+export function loadConfig(env = process.env) {
+  const need = (k) => { if (!env[k]) throw new Error(`${k} is required`); return env[k] }
+  const hostApps = JSON.parse(need('SSO_HOST_APPS')) // { "smartvid": { "publicKeyPem": "...", "label": "SmartVideo AI", "home": "https://smartvid.app" }, ... }
+  return {
+    secret: need('SSO_SIGNING_SECRET'),
+    clientId: need('SSO_CLIENT_ID'),
+    clientSecret: need('SSO_CLIENT_SECRET'),
+    frontendUrl: need('FRONTEND_URL').replace(/\/$/, ''),
+    secureCookie: env.SSO_INSECURE_COOKIE !== '1',
+    hostApps,
+  }
+}
+
+const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y) }
+const readCookie = (req, name) => (req.headers.cookie || '').split(/;\s*/).map((c) => c.split('=')).find(([k]) => k === name)?.[1]
+const readBody = (req) => new Promise((resolve) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 16_384) req.destroy() }); req.on('end', () => resolve(new URLSearchParams(d))) })
+const json = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)) }
+const redirect = (res, location, headers = {}) => { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', ...headers }); res.end() }
+
+export function createHandler(config) {
+  return async function handler(req, res) {
+    const url = new URL(req.url, 'http://broker.local')
+    const path = url.pathname.replace(/^\/sso/, '') || '/'
+    try {
+      // 1. Host app hands the browser over with a short-lived signed token.
+      if (req.method === 'GET' && path === '/handoff') {
+        const r = verifyHandoffJwt(url.searchParams.get('token'), config.hostApps)
+        if (!r.ok) return json(res, 401, { error: 'invalid_handoff', reason: r.reason })
+        const cookie = signToken(config.secret, 'session', { identity: toPostmillIdentity(r.claims) }, COOKIE_TTL)
+        const flags = `HttpOnly; SameSite=Lax; Path=/sso; Max-Age=${COOKIE_TTL}${config.secureCookie ? '; Secure' : ''}`
+        return redirect(res, `${config.frontendUrl}/`, { 'Set-Cookie': `${COOKIE_NAME}=${cookie}; ${flags}` })
+      }
+      // 2. Postmill sends the browser here (generic OIDC authUrl).
+      if (req.method === 'GET' && path === '/authorize') {
+        const redirectUri = url.searchParams.get('redirect_uri')
+        if (url.searchParams.get('client_id') !== config.clientId || url.searchParams.get('response_type') !== 'code') return json(res, 400, { error: 'invalid_request' })
+        if (redirectUri !== `${config.frontendUrl}/settings`) return json(res, 400, { error: 'invalid_redirect_uri' })
+        const session = verifyToken(config.secret, 'session', readCookie(req, COOKIE_NAME))
+        if (!session) return json(res, 401, { error: 'login_required', message: 'Open Postmill from inside your SmartVideo app so your sign-in can be passed along.' })
+        const code = signToken(config.secret, 'code', { identity: session.identity, redirectUri }, CODE_TTL)
+        const back = new URL(redirectUri)
+        back.searchParams.set('code', code)
+        const state = url.searchParams.get('state')
+        if (state) back.searchParams.set('state', state)
+        return redirect(res, back.toString())
+      }
+      // 3. Postmill's backend exchanges the code.
+      if (req.method === 'POST' && path === '/token') {
+        const form = await readBody(req)
+        if (form.get('grant_type') !== 'authorization_code' || form.get('client_id') !== config.clientId || !safeEq(form.get('client_secret') || '', config.clientSecret)) return json(res, 401, { error: 'invalid_client' })
+        const code = verifyToken(config.secret, 'code', form.get('code'))
+        if (!code || code.redirectUri !== form.get('redirect_uri')) return json(res, 400, { error: 'invalid_grant' })
+        return json(res, 200, { access_token: signToken(config.secret, 'access', { identity: code.identity }, ACCESS_TTL), token_type: 'Bearer', expires_in: ACCESS_TTL })
+      }
+      // 4. Postmill's backend reads the profile.
+      if (req.method === 'GET' && path === '/userinfo') {
+        const token = (req.headers.authorization || '').replace(/^Bearer /, '')
+        const access = verifyToken(config.secret, 'access', token)
+        if (!access) return json(res, 401, { error: 'invalid_token' })
+        return json(res, 200, access.identity)
+      }
+      if (path === '/health') return json(res, 200, { status: 'ok' })
+      return json(res, 404, { error: 'not_found' })
+    } catch (err) {
+      return json(res, 500, { error: 'server_error' })
+    }
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const config = loadConfig()
+  const port = Number(process.env.SSO_PORT || 5100)
+  createServer(createHandler(config)).listen(port, () => console.log(`sso broker on :${port}`))
+}

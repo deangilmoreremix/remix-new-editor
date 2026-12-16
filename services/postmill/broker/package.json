@@ -1,0 +1,9 @@
+{
+  "name": "smartvideo-postmill-sso-broker",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Identity broker between the SmartVideo apps (Clerk) and the shared Postmill service (generic OIDC). No dependencies.",
+  "scripts": { "start": "node src/server.mjs", "test": "node --test test/broker.test.mjs" },
+  "engines": { "node": ">=22" }
+}

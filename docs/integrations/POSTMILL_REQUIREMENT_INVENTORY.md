@@ -16,7 +16,7 @@ E-R existing and reusable · E-I existing but incomplete · E-V existing, awaiti
 ## Requirements (both repos unless noted)
 | # | Requirement | Class | Notes / where |
 |---|---|---|---|
-| 1 | Pin upstream commit in both | PM | Pin recorded above; source import not done yet |
+| 1 | Pin upstream commit in both | **Done** | Verbatim snapshot in `vendor/postmill` (5,142 files, byte-verified), same SHA in both repos |
 | 2 | Browser video rendering (`webExport.ts`) | E-R | Both repos; single-slot renderer returns `busy`; cancel + settle grace exist |
 | 2a | Bulk render coordinator (sequential/bounded) | NEW | Not built. Must queue behind `claimRenderSlot`, never concurrent |
 | 2b | Text alignment and preview/export parity | E-I | Tracker: PM-15-19 compares code paths only, no pixel diff of live preview vs export |
@@ -61,3 +61,11 @@ E-R existing and reusable · E-I existing but incomplete · E-V existing, awaiti
 - Live Beam redeploy and scale-to-zero evidence; live Scrapling runs on real websites; two-account approval test; 100-business live campaign inside a compute budget; live dubbing/lip-sync (spends credits); headed-browser walkthrough (from `docs/personalization/FINAL_VERIFICATION_REPORT.md`).
 - Live MuAPI/Openverse tokens and QA-account sign-in need explicit owner approval before use. Paid generation and publishing are never run without it.
 - Upstream Postmill's own stack (NestJS, Prisma, Redis, Temporal, its own auth and DB) cannot be dropped "verbatim" into either app: it needs to run as its own service, or be ported module by module behind adapters. That architecture decision comes next.
+
+## Update 2026-12-16 (architecture approved: one shared Postmill service)
+See `POSTMILL_SHARED_SERVICE_ARCHITECTURE.md`. New and changed status:
+- Original Postmill built and run locally (frontend, backend, Postgres+pgvector, Redis): **verified locally**, not deployed.
+- SSO broker (`services/postmill/broker`) + real-Postmill login test: **verified with a simulated host app**; host-side Clerk handoff **not built**.
+- Publish gate (carried patch): **verified on the running app**; MuAPI provider and approval flow **not built**.
+- Bulk render coordinator (`bulkRenderQueue.ts`): built, 7 tests pass in both repos; not yet wired to Bulk Create.
+- Still not started: hosting evaluation, database placement, MuAPI provider, agents' SmartVideo tools, Bulk Create adapter, Openverse picker, `social.smartvid.app`.
