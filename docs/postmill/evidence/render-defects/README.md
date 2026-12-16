@@ -57,3 +57,9 @@ same render without provenance has no description atom. `ffprobe` does not surfa
   business name (data choice). Not changed.
 - Test inputs are synthetic (generated logos, product photos and footage); no real customer assets were rendered.
 
+
+## Tests (jsdom)
+
+`npx vitest run src/features/personalization src/cinegen/components/edit`: 547 files passed, 5587 tests passed, 10 skipped,
+0 failed (includes the new `provenanceWiring` 13, `endCardLayoutDefects` 12, `webExport.credits` 3 and
+`PersonalizationModalProvenance` 6 tests). No pre-existing failures in this run.
