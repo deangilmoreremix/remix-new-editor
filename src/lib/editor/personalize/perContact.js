@@ -152,7 +152,7 @@ const throwIfStopped = (signal) => {
   if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
 };
 
-export async function voiceForContacts({ text, contacts, generate, onProgress, signal }) {
+export async function voiceForContacts({ text, contacts, generate, onProgress, signal, keyFor = (line) => line }) {
   const variants = {};
   const skipped = [];
   const byText = new Map();
@@ -163,12 +163,13 @@ export async function voiceForContacts({ text, contacts, generate, onProgress, s
     if (!line) {
       skipped.push({ id: profile.id, name: contactName(profile) });
     } else {
-      let audio = byText.get(line);
+      const cacheKey = keyFor(line, profile);
+      let audio = byText.get(cacheKey);
       if (!audio) {
-        audio = await generate(line);
+        audio = await generate(line, profile);
         // Stop pressed while this request was in flight: discard its result.
         throwIfStopped(signal);
-        byText.set(line, audio);
+        byText.set(cacheKey, audio);
       }
       variants[String(profile.id)] = { url: audio.url, duration: audio.duration, text: line, name: contactName(profile) };
     }

@@ -1,0 +1,390 @@
+[
+  {
+    "t": "2026-12-16T13:15:00.871Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T13:15:01.877Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:15:02.878Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:15:04.879Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:15:06.597Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T13:15:06.697Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T13:15:06.733Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3205/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T13:15:07.011Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T13:15:08.880Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:15:11.230Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T13:15:12.660Z",
+    "k": "Pick an engine for me (English, no special need)",
+    "v": {
+      "provider": "piper",
+      "message": ""
+    }
+  },
+  {
+    "t": "2026-12-16T13:15:12.910Z",
+    "k": "Pick an engine for me (needs the voice itself to time each word)",
+    "v": {
+      "provider": "head",
+      "message": ""
+    }
+  },
+  {
+    "t": "2026-12-16T13:15:13.330Z",
+    "k": "Pick an engine for me (Spanish)",
+    "v": {
+      "provider": "piper",
+      "message": ""
+    }
+  },
+  {
+    "t": "2026-12-16T13:15:13.476Z",
+    "k": "accents offered for Spanish",
+    "v": [
+      {
+        "value": "",
+        "text": "Any"
+      },
+      {
+        "value": "American",
+        "text": "American"
+      },
+      {
+        "value": "Belgian (Flemish)",
+        "text": "Belgian (Flemish)"
+      },
+      {
+        "value": "Brazilian",
+        "text": "Brazilian"
+      },
+      {
+        "value": "British",
+        "text": "British"
+      },
+      {
+        "value": "Congo - Kinshasa",
+        "text": "Congo - Kinshasa"
+      },
+      {
+        "value": "Czechia",
+        "text": "Czechia"
+      },
+      {
+        "value": "Denmark",
+        "text": "Denmark"
+      },
+      {
+        "value": "Dutch (Netherlands)",
+        "text": "Dutch (Netherlands)"
+      },
+      {
+        "value": "European Portuguese",
+        "text": "European Portuguese"
+      },
+      {
+        "value": "European Spanish",
+        "text": "European Spanish"
+      },
+      {
+        "value": "Finland",
+        "text": "Finland"
+      },
+      {
+        "value": "French (France)",
+        "text": "French (France)"
+      },
+      {
+        "value": "German (Germany)",
+        "text": "German (Germany)"
+      },
+      {
+        "value": "Greece",
+        "text": "Greece"
+      },
+      {
+        "value": "Hungary",
+        "text": "Hungary"
+      },
+      {
+        "value": "Iran",
+        "text": "Iran"
+      },
+      {
+        "value": "Italy",
+        "text": "Italy"
+      },
+      {
+        "value": "Jordan",
+        "text": "Jordan"
+      },
+      {
+        "value": "Kazakhstan",
+        "text": "Kazakhstan"
+      },
+      {
+        "value": "Luxembourg",
+        "text": "Luxembourg"
+      },
+      {
+        "value": "Mexican",
+        "text": "Mexican"
+      },
+      {
+        "value": "Nepal",
+        "text": "Nepal"
+      },
+      {
+        "value": "Norway",
+        "text": "Norway"
+      },
+      {
+        "value": "Poland",
+        "text": "Poland"
+      },
+      {
+        "value": "Regional Chinese",
+        "text": "Regional Chinese"
+      },
+      {
+        "value": "Romania",
+        "text": "Romania"
+      },
+      {
+        "value": "Russia",
+        "text": "Russia"
+      },
+      {
+        "value": "Slovakia",
+        "text": "Slovakia"
+      },
+      {
+        "value": "Slovenia",
+        "text": "Slovenia"
+      },
+      {
+        "value": "Spain",
+        "text": "Spain"
+      },
+      {
+        "value": "Sweden",
+        "text": "Sweden"
+      },
+      {
+        "value": "Türkiye",
+        "text": "Türkiye"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T13:15:13.512Z",
+    "k": "Mexican Spanish rows",
+    "v": [
+      "piper:es_MX-ald-medium",
+      "piper:es_MX-claude-high"
+    ]
+  },
+  {
+    "t": "2026-12-16T13:15:13.625Z",
+    "k": "where it runs options",
+    "v": [
+      "",
+      "local",
+      "worker",
+      "cloud"
+    ]
+  },
+  {
+    "t": "2026-12-16T13:15:13.650Z",
+    "k": "download state options",
+    "v": [
+      {
+        "value": "",
+        "text": "Any"
+      },
+      {
+        "value": "downloaded",
+        "text": "Downloaded"
+      },
+      {
+        "value": "not-downloaded",
+        "text": "Needs download"
+      },
+      {
+        "value": "not-needed",
+        "text": "No download (cloud / worker)"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T13:15:13.654Z",
+    "k": "styles offered (only what an engine can produce)",
+    "v": [
+      "Professional",
+      "Friendly",
+      "Promotional",
+      "Conversational",
+      "Storytelling",
+      "Energetic",
+      "Calm",
+      "Corporate",
+      "Educational",
+      "Documentary",
+      "Customer service",
+      "Sales presentation",
+      "Video outreach",
+      "Podcast narration"
+    ]
+  },
+  {
+    "t": "2026-12-16T13:15:14.055Z",
+    "k": "recommended for exact word timing",
+    "v": [
+      "head:am_adam",
+      "head:af_alloy",
+      "head:af_aoede",
+      "head:af_bella",
+      "head:am_echo",
+      "head:am_eric",
+      "head:am_fenrir",
+      "head:af_heart",
+      "head:af_jessica",
+      "head:af_kore",
+      "head:am_liam",
+      "head:am_michael",
+      "head:af_nicole",
+      "head:af_nova",
+      "head:am_onyx",
+      "head:am_puck",
+      "head:af_river",
+      "head:am_santa",
+      "head:af_sarah",
+      "head:af_sky"
+    ]
+  },
+  {
+    "t": "2026-12-16T13:15:15.355Z",
+    "k": "stored",
+    "v": {
+      "favorites": [
+        "piper:es_ES-davefx-medium"
+      ],
+      "recent": [
+        {
+          "key": "piper:es_ES-davefx-medium",
+          "language": "es",
+          "at": 1797426914485
+        }
+      ],
+      "defaults": {
+        "language": {
+          "es": "piper:es_ES-davefx-medium"
+        },
+        "project": {
+          "this-project": "piper:es_ES-davefx-medium"
+        }
+      }
+    }
+  },
+  {
+    "t": "2026-12-16T13:15:15.374Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3205/src/features/personalization/shared/personalizat"
+  },
+  {
+    "t": "2026-12-16T13:15:16.277Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T13:15:17.284Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:15:18.285Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:15:20.286Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:15:22.050Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T13:15:22.153Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T13:15:22.221Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3205/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T13:15:22.522Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T13:15:22.588Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T13:15:24.111Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3205/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T13:15:24.291Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T13:16:55.428Z",
+    "k": "window after reload",
+    "v": {
+      "notice": "",
+      "provider": "local"
+    }
+  }
+]

@@ -22,10 +22,10 @@ export async function generatePiperSpeech(request, { signal, confirmDownload = d
     if (!(await confirmDownload({ sizeMB: piperVoiceMB(voice), voice }))) {
       throw Object.assign(new Error('The voice was not downloaded. Pick another voice provider or try again.'), { name: 'AbortError' });
     }
-    try { storage?.setItem(KEY(voice), '1'); } catch { /* storage blocked */ }
   }
   const go = run ?? (await import('../ml/mlClient.js')).runPiperTask;
   const out = await go('speak', { text: String(request.text || ''), voice, speed: request.speed }, { signal, onProgress });
   if (!out?.wav) throw new Error('The voice returned no audio. Try different text or another voice.');
+  try { storage?.setItem(KEY(voice), '1'); } catch { /* storage blocked */ }
   return URL.createObjectURL(out.wav);
 }

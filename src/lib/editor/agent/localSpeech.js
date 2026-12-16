@@ -38,7 +38,7 @@ const defaultConfirm = ({ sizeMB }) => (typeof globalThis.confirm === 'function'
  * @param {{ text: string, voice?: string, speed?: number }} request  already-resolved text (Smart Speech resolves tokens before this)
  * @returns {Promise<string>} a blob: URL of a WAV (callers copy it to storage with persistAudio, like any provider's result)
  */
-export async function generateLocalSpeech(request, { signal, confirmDownload = defaultConfirm } = {}) {
+export async function generateLocalSpeech(request, { signal, confirmDownload = defaultConfirm, exec } = {}) {
   const abort = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
   if (signal?.aborted) throw abort();
   const engine = await getEngine();
@@ -48,7 +48,10 @@ export async function generateLocalSpeech(request, { signal, confirmDownload = d
   const onAbort = () => engine.cancelAll();
   signal?.addEventListener('abort', onAbort, { once: true });
   try {
-    await engine.prepare();
+    // exec ('webgpu' | 'wasm'): the mode the person chose. The model manager loads exactly that mode or reports why it cannot; it is never swapped.
+    await engine.prepare(exec ? { device: exec } : {});
+    const ran = engine.modelState().device;
+    if (exec && ran && ran !== exec) throw new Error(`The voice was asked to run on ${exec.toUpperCase()} but ran on ${ran.toUpperCase()}. Nothing was added; choose Automatic or the other mode yourself.`);
     const out = await engine.synthesize({ script: String(request.text || ''), profile: null, voice: request.voice, speed: request.speed, pronunciations: parsePronunciations(request.pronunciation) });
     return URL.createObjectURL(engine.toWav(out));
   } catch (e) {

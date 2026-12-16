@@ -1,0 +1,2 @@
+file '/home/user/remix-new-editor/.claude/worktrees/agent-acf0c4904b6df2e26/docs/evidence/smart-speech/provider-registry-voice-library/mixed-language/mixed-0-16k.wav'
+file '/home/user/remix-new-editor/.claude/worktrees/agent-acf0c4904b6df2e26/docs/evidence/smart-speech/provider-registry-voice-library/mixed-language/mixed-1-16k.wav'

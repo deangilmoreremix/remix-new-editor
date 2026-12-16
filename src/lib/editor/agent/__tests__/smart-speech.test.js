@@ -18,7 +18,7 @@ describe('Smart Speech', () => {
 
   it('builds provider-specific requests and clip metadata', () => {
     expect(speechRequest({ provider: 'minimax', voice: 'Calm_Woman', speed: 3, pitch: 4 }, 'Hi')).toEqual({ provider: 'minimax', text: 'Hi', voice: 'Calm_Woman', speed: 2, pitch: 4 });
-    expect(speechRequest({ provider: 'openai', voice: 'Calm_Woman', speed: 3, instructions: ' warm ' }, 'Hi')).toEqual({ provider: 'openai', text: 'Hi', voice: 'marin', speed: 3, instructions: 'warm' });
+    expect(speechRequest({ provider: 'openai', voice: 'Calm_Woman', speed: 3, instructions: ' warm ' }, 'Hi')).toEqual({ provider: 'openai', text: 'Hi', voice: 'Calm_Woman', speed: 3, instructions: 'warm' });
     expect(ttsMeta({ provider: 'openai', voice: 'cedar', speed: 1, text: 'Hi {{firstname}}', fallback: 'Hi there' })).toMatchObject({ provider: 'openai', voice: 'cedar', text: 'Hi {{firstname}}', fallback: 'Hi there', personalized: true });
     expect(previewLine({ text: 'Hi {{firstname}}', fallback: 'Hi there' }, () => 'Hi Ann')).toBe('Hi Ann');
     expect(previewLine({ text: 'Hi {{firstname}}', fallback: 'Hi there' }, (t) => t)).toBe('Hi there');

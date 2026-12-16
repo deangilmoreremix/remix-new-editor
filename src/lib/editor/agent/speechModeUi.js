@@ -14,6 +14,7 @@ import {
   tokenSuggestions, applyTokenSuggestion, assertNoTokens, sanitizeUntrusted,
 } from './speechScript.js';
 import { speechRequest, ttsMeta, limitsFor, PROVIDER_SETTINGS } from './smartSpeech.js';
+import { listVoices, languageList, languageName, providerLabel, voiceKey, parseVoiceKey, checkChoice, isFreeProvider, providerLanguages } from './speechRegistry.js';
 import { buildTtsTiming, transcribeAudioUrl } from './speechTiming.js';
 import { planSpeechFit } from './speechFit.js';
 import { visualCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
@@ -115,6 +116,23 @@ export function createModeController(api) {
 
   const stateBadge = (s) => (s.approved ? '<em class="speech-seg__badge is-ok">Approved</em>' : s.origin === 'generated' ? '<em class="speech-seg__badge">Written for you: check, then approve</em>' : s.origin === 'edited' ? '<em class="speech-seg__badge">Edited by you</em>' : '');
 
+  /** Voice and language for one line (mixed-language speech: each line carries its own language + voice; "Same as the window" keeps the window's). */
+  const VOICE_MODES = ['scenes', 'video', 'bookends', 'replace', 'website'];
+  function segVoiceHtml(s) {
+    if (!VOICE_MODES.includes(ui.mode)) return '';
+    const L = s.language || d.language;
+    const langs = languageList({ kinds: ['free'] });
+    const here = listVoices().filter((v) => v.languages.includes(L) && (isFreeProvider(v.provider) || v.provider === d.provider));
+    const byProv = new Map();
+    for (const v of here) { if (!byProv.has(v.provider)) byProv.set(v.provider, []); byProv.get(v.provider).push(v); }
+    const winKey = voiceKey(d.provider, d.voice);
+    return `<div class="speech-seg__voice" data-seg-voice-row="${s.id}">
+      <label>Language <select data-seg-lang="${s.id}" aria-label="Language of this line"><option value=""${!s.language ? ' selected' : ''}>Same as the window (${esc(languageName(d.language))})</option>${langs.map((l) => `<option value="${esc(l.code)}"${s.language === l.code ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+      <label>Voice <select data-seg-voice="${s.id}" aria-label="Voice of this line"><option value=""${!s.voiceKey ? ' selected' : ''}>Same as the window (${esc(voiceInfoName(d.provider, d.voice))})</option>${[...byProv].map(([p, vs]) => `<optgroup label="${esc(providerLabel(p))}">${vs.map((v) => `<option value="${esc(v.key)}"${s.voiceKey === v.key ? ' selected' : ''}>${esc(v.name)}${v.accent ? ` · ${esc(v.accent)}` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      ${s.voiceKey && s.voiceKey !== winKey ? `<small data-seg-voice-note>${esc(providerLabel(parseVoiceKey(s.voiceKey).provider))} voice for this line only</small>` : ''}</div>`;
+  }
+  const voiceInfoName = (provider, id) => { const e = (PROVIDER_SETTINGS[provider]?.voices || []).find(([v]) => v === id); const label = e?.[1] || id; return String(label).split(' — ')[0]; };
+
   function segHtml(s, i) {
     const L = limits();
     const personal = hasToken(s.text);
@@ -128,6 +146,7 @@ export function createModeController(api) {
       <div class="speech-seg__head"><b>${esc(label)}${esc(when)}</b>${speakerSel}${stateBadge(s)}</div>
       <textarea data-seg-text="${s.id}" rows="2" aria-label="${esc(label || 'Line')}" placeholder="${ui.mode === 'speakers' ? 'What this speaker says' : 'What the voice says'}">${esc(s.text)}</textarea>
       <div class="speech-modal__tokens" data-sug="${s.id}" hidden></div>
+      ${segVoiceHtml(s)}
       ${personal ? `<input type="text" class="speech-seg__fallback" data-seg-fallback="${s.id}" value="${esc(s.fallback || '')}" placeholder="Fallback line for viewers without these details" aria-label="Fallback line"/>` : ''}
       ${miss.length && !personal ? '' : ''}
       <div class="speech-seg__meta"><span data-seg-count="${s.id}" class="${s.text.length > limit ? 'is-over' : ''}">${s.text.length}/${limit}</span>
@@ -347,6 +366,13 @@ export function createModeController(api) {
         else if (hasToken(fb)) errors.push(`${tag}: the fallback line can’t contain {{tokens}}.`);
       }
     });
+    ls.forEach((l, i) => {
+      if (!String(l.text || '').trim()) return;
+      const b = draftFor(l);
+      const c = checkChoice({ provider: b.provider, voice: b.voice, language: PROVIDER_SETTINGS[b.provider].languages ? b.language : undefined });
+      if (!c.ok) errors.push(`Line ${i + 1}: ${c.reason}`);
+      else if (l.language && !providerLanguages(b.provider).includes(l.language)) errors.push(`Line ${i + 1}: ${providerLabel(b.provider)} does not speak ${languageName(l.language)}. Pick a voice that does.`);
+    });
     const pending = needsApproval(ls);
     if (pending.length) errors.push(`Approve the ${pending.length} line${pending.length === 1 ? '' : 's'} written for you (tick Approve, or Approve all) before they are voiced.`);
     return errors;
@@ -359,12 +385,20 @@ export function createModeController(api) {
   /** The exact words a voice will read for one line, for a recipient (or the fallback). Never contains a token. */
   function spokenFor(seg, { recipient = true } = {}) {
     const r = recipient ? resolveScript(seg.text, { resolve: resolver, fallback: seg.fallback }) : { text: hasToken(seg.text) ? String(seg.fallback || '') : seg.text };
-    const text = toSpoken(r.text, { pronunciations: pairs(), language: language() });
+    const text = toSpoken(r.text, { pronunciations: pairs(), language: draftFor(seg).language || language() });
     return assertNoTokens(text, 'This line');
   }
   /** Written → spoken for one string: pronunciation rules, URL/phone/price wording, and a guard that no {{token}} is left. */
   const speakable = (text) => assertNoTokens(toSpoken(text, { pronunciations: pairs(), language: language() }), 'This line');
-  const requestFor = (seg, text, speed) => speechRequest({ ...d, voice: voiceFor(seg), ...(speed ? { speed } : {}) }, text);
+  /** The draft one line is voiced with: the window's, with this line's own voice and language when it has them (never mixed up with another line's). */
+  function draftFor(seg) {
+    const base = { ...d, voice: voiceFor(seg) };
+    if (seg.voiceKey) { const p = parseVoiceKey(seg.voiceKey); if (p) { base.provider = p.provider; base.voice = p.voice; base.exec = 'auto'; } }
+    if (seg.language) base.language = seg.language;
+    else if (seg.voiceKey && !PROVIDER_SETTINGS[base.provider].languages) base.language = providerLanguages(base.provider)[0];
+    return base;
+  }
+  const requestFor = (seg, text, speed, recipientId) => { const b = { ...draftFor(seg), ...(recipientId ? { recipientId: String(recipientId) } : {}) }; return speechRequest({ ...b, ...(speed ? { speed: Math.max(PROVIDER_SETTINGS[b.provider].speed[0], Math.min(PROVIDER_SETTINGS[b.provider].speed[1], speed)) } : {}) }, text); };
 
   async function voiceLines({ forTimeline, signal, onProgress }) {
     const out = [];
@@ -430,11 +464,11 @@ export function createModeController(api) {
       const personal = hasToken(seg.text);
       const fbText = spokenFor(seg, { recipient: false });
       let audio = await services.generate(requestFor(seg, fbText), { signal });
-      let timing = await buildTtsTiming({ url: audio.url, script: fbText, language: language(), confirmDownload: services.confirmTimingDownload });
+      let timing = await buildTtsTiming({ url: audio.url, script: fbText, language: draftFor(seg).language || language(), confirmDownload: services.confirmTimingDownload });
       const windowSec = seg.endSec !== undefined && seg.startSec !== undefined && (ui.mode === 'scenes' || ui.mode === 'replace') ? seg.endSec - seg.startSec : null;
       let fit = null;
       if (windowSec) {
-        const speedMax = PROVIDER_SETTINGS[d.provider].speed[1];
+        const speedMax = PROVIDER_SETTINGS[draftFor(seg).provider].speed[1];
         fit = planSpeechFit({ audioSec: audio.duration, timing, target: { availableSec: windowSec, canTrim: false, canExtend: false }, speed: d.speed, speedMax, allowExtendSec: 0 });
         if (fit.rate > 1.001) {
           const faster = await services.generate(requestFor(seg, fbText, Math.min(speedMax, d.speed * fit.rate)), { signal });
@@ -452,7 +486,7 @@ export function createModeController(api) {
           if (!line) continue;
           const key = String(c.id);
           const spoken = assertNoTokens(toSpoken(line, { pronunciations: pairs(), language: language() }), 'This line');
-          variants[key] = await services.generate(requestFor(seg, spoken), { signal });
+          variants[key] = await services.generate(requestFor(seg, spoken, undefined, c.id), { signal });
         }
       }
       const taken = [...(target?.otherWindows ?? []), ...added.map((a) => ({ startSec: a.startSec, endSec: a.startSec + a.duration }))];
@@ -463,7 +497,7 @@ export function createModeController(api) {
         startSec = b.startSec;
         if (b.note) warnings.push(b.note);
       } else startSec = (ui.mode === 'scenes' || ui.mode === 'replace') && Number.isFinite(seg.startSec) ? seg.startSec : clearOfVoiceovers(cursor, audio.duration, taken);
-      const tts = { ...ttsMeta({ ...d, voice: voiceFor(seg), text: seg.text, fallback: seg.fallback }), ...(timing ? { timing } : {}), mode: ui.mode, ...(seg.speaker ? { speaker: seg.speaker } : {}), ...(seg.provenance ? { sources: seg.provenance.map((p) => p.sourceUrl).filter(Boolean) } : {}) };
+      const tts = { ...ttsMeta({ ...draftFor(seg), text: seg.text, fallback: seg.fallback }), ...(timing ? { timing } : {}), mode: ui.mode, ...(seg.speaker ? { speaker: seg.speaker } : {}), ...(seg.provenance ? { sources: seg.provenance.map((p) => p.sourceUrl).filter(Boolean) } : {}) };
       if (variants && Object.keys(variants).length) tts.variants = variants;
       // From the website: the approved facts this line speaks are drawn on the video's own layers at the spoken words (picture, logo, offer, call to action)
       if (ui.mode === 'website' && services.cueLayers) {
@@ -623,6 +657,22 @@ export function createModeController(api) {
     if (t.dataset?.fact) { if (t.checked) ui.approvedFacts.add(t.dataset.fact); else ui.approvedFacts.delete(t.dataset.fact); rebuildWebsite(); draw(); return true; }
     if (t.dataset?.speakerVoice) { ui.speakerVoices[t.dataset.speakerVoice] = t.value; return true; }
     if (t.dataset?.analyzeOcr !== undefined) { ui.analyzeOcr = t.checked; return true; }
+    if (t.dataset?.segLang !== undefined) {
+      const sg = seg(t.dataset.segLang);
+      if (sg) {
+        sg.language = t.value || undefined;
+        // the line's own voice must speak its language; if it does not, the first voice that does is shown (the person sees it change)
+        const L = sg.language || d.language;
+        const cur = sg.voiceKey && listVoices().find((v) => v.key === sg.voiceKey);
+        if (sg.language && (!cur || !cur.languages.includes(L))) {
+          const pick = listVoices().find((v) => v.languages.includes(L) && (isFreeProvider(v.provider)) && v.provider === (cur?.provider || d.provider)) || listVoices().find((v) => v.languages.includes(L) && isFreeProvider(v.provider));
+          sg.voiceKey = pick ? pick.key : undefined;
+          ui.note = pick ? `Line voice set to ${pick.name} (${providerLabel(pick.provider)}) because it speaks ${languageName(L)}.` : `No free voice speaks ${languageName(L)}.`;
+        }
+      }
+      draw(); return true;
+    }
+    if (t.dataset?.segVoice !== undefined) { const sg = seg(t.dataset.segVoice); if (sg) { sg.voiceKey = t.value || undefined; if (t.value) { const v = listVoices().find((x) => x.key === t.value); if (v && !(sg.language || d.language) ) sg.language = v.languages[0]; if (v && !v.languages.includes(sg.language || d.language)) sg.language = v.languages[0]; } } draw(); return true; }
     if (t.dataset?.k === 'replaceOriginal') { ui.replaceOriginal = t.value; return true; }
     if (t.dataset?.k === 'humanDenoise') { ui.humanDenoise = !!t.checked; return true; }
     if (t.dataset?.k === 'verA') { ui.compare.a = t.value; draw(); return true; }

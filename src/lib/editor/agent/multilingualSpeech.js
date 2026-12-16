@@ -26,9 +26,9 @@ export async function generateMultilingualSpeech(request, { signal, confirmDownl
     if (!(await confirmDownload({ sizeMB: MULTI_MODEL_MB }))) {
       throw Object.assign(new Error('The voice model was not downloaded. Pick another voice provider or try again.'), { name: 'AbortError' });
     }
-    try { storage?.setItem(DOWNLOADED_KEY, '1'); } catch { /* storage blocked */ }
   }
   const out = await run('speak', { text: String(request.text || ''), voice: request.voice, language: request.language, speed: request.speed }, { signal });
   if (!out?.wav) throw new Error('The voice returned no audio. Try different text or another voice.');
+  try { storage?.setItem(DOWNLOADED_KEY, '1'); } catch { /* storage blocked */ }
   return URL.createObjectURL(out.wav);
 }

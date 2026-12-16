@@ -104,8 +104,12 @@ export class AudioModelManager {
   }
 
   /** Download (if needed) and load the model. Idempotent while an install is running. Rejects with ManagerError. */
-  install(id: string): Promise<void> {
+  install(id: string, opts: { device?: Device } = {}): Promise<void> {
     const m = this.model(id);
+    // [remix] a person who chose an execution mode (Smart Speech "Run on") gets exactly that mode: a model already loaded on the other one is unloaded and loaded again.
+    if (this.runtimes.has(id) && opts.device && this.getState(id).device && this.getState(id).device !== opts.device) {
+      const old = this.runtimes.get(id); this.runtimes.delete(id); void old?.dispose().catch(() => undefined);
+    }
     if (this.runtimes.has(id)) return Promise.resolve();
     const running = this.installs.get(id); if (running) return running.promise;
     const ctl = new AbortController();
@@ -114,7 +118,8 @@ export class AudioModelManager {
       const bad = await this.preflight(id);
       if (bad) { this.patch(id, { status: 'error', error: bad.message, message: bad.message }); throw bad; }
       const cap = await this.deps.capability();
-      const usable = m.loader.devices.filter((d) => (d === 'webgpu' ? cap.webgpu : cap.wasm));
+      const usable = m.loader.devices.filter((d) => (d === 'webgpu' ? cap.webgpu : cap.wasm) && (!opts.device || d === opts.device));
+      if (opts.device && !usable.length) { const e = new ManagerError('unsupported', `${opts.device === 'webgpu' ? 'WebGPU' : 'WASM'} is not available for ${m.name} in this browser. Nothing was switched to the other mode.`); this.patch(id, { status: 'error', error: e.message, message: e.message }); throw e; }
       const device: Device = usable[0] ?? 'wasm';
       const cached = this.getState(id).cached;
       this.patch(id, { status: 'downloading', progress: 0, error: undefined, device, message: cached ? 'Loading from cache…' : `Downloading ${m.name} (${m.sizeMB} MB)…` });
@@ -124,7 +129,7 @@ export class AudioModelManager {
         let rt: ModelRuntime;
         try { rt = await this.deps.load(m, device, io); } catch (e) {
           // the GPU path can fail at session creation even when an adapter exists: retry once on WASM (the files are cached by then)
-          if (ctl.signal.aborted || device === 'wasm' || !cap.wasm || !m.loader.devices.includes('wasm')) throw e;
+          if (ctl.signal.aborted || opts.device || device === 'wasm' || !cap.wasm || !m.loader.devices.includes('wasm')) throw e;
           used = 'wasm'; this.patch(id, { device: 'wasm', message: 'WebGPU failed, retrying on WASM (CPU)…' });
           rt = await this.deps.load(m, 'wasm', io);
         }

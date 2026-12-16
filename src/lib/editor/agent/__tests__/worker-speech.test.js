@@ -43,7 +43,7 @@ describe('worker voices', () => {
   });
   it('builds requests: Chatterbox expressiveness clamped, Qwen3 speaker and instruction', () => {
     const c = speechRequest({ provider: 'chatterbox', voice: 'x', language: 'fr', exaggeration: 9, cfg: 0.3 }, 'Bonjour');
-    expect(c).toMatchObject({ provider: 'chatterbox', voice: 'default', language: 'fr', exaggeration: 2, cfg: 0.3 });
+    expect(c).toMatchObject({ provider: 'chatterbox', voice: 'x', language: 'fr', exaggeration: 2, cfg: 0.3 });
     expect(workerBody(c)).toEqual({ text: 'Bonjour', language: 'fr', exaggeration: 2, cfg: 0.3 });
     const q = speechRequest({ provider: 'qwen3', voice: 'Vivian', language: 'zh', instructions: 'Very happy.' }, '你好');
     expect(workerBody(q)).toEqual({ text: '你好', language: 'zh', speaker: 'Vivian', instruct: 'Very happy.' });

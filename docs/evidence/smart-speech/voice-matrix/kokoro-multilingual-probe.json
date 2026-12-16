@@ -1,0 +1,154 @@
+{
+ "at": "2026-12-16T06:56:28.135Z",
+ "package": "kokoro-js 1.2.1 + phonemizer (eSpeak NG WASM)",
+ "model": "onnx-community/Kokoro-82M-v1.0-ONNX q8, ONNX Runtime on CPU in Node",
+ "blocked": {
+  "j": "Japanese: misaki uses pyopenjtalk (Python/MeCab), no npm equivalent",
+  "z": "Mandarin: misaki uses pypinyin + jieba (Python), no npm equivalent"
+ },
+ "rows": [
+  {
+   "voice": "ef_dora",
+   "lang": "es",
+   "line": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+   "phonemes": "ˈola alˈeks, ˈeste βiðˈeo fwˈe ˈeʧo sˈolo paɾa tˈi i paɾa a βˈe θˈe roˈofiŋ.",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-ef_dora.wav",
+   "genSec": 2.8,
+   "heard": "Hola Alex, este video fue hecho solo para ti y para a veces robo-offing.",
+   "similarity": 0.88,
+   "durationSec": 3.88
+  },
+  {
+   "voice": "em_alex",
+   "lang": "es",
+   "line": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+   "phonemes": "ˈola alˈeks, ˈeste βiðˈeo fwˈe ˈeʧo sˈolo paɾa tˈi i paɾa a βˈe θˈe roˈofiŋ.",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-em_alex.wav",
+   "genSec": 2.5,
+   "heard": "Hola Alex, este video fue hecho solo para ti y para ver Serro Offing.",
+   "similarity": 0.87,
+   "durationSec": 4.03
+  },
+  {
+   "voice": "em_santa",
+   "lang": "es",
+   "line": "Hola Alex, este video fue hecho solo para ti y para ABC Roofing.",
+   "phonemes": "ˈola alˈeks, ˈeste βiðˈeo fwˈe ˈeʧo sˈolo paɾa tˈi i paɾa a βˈe θˈe roˈofiŋ.",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-em_santa.wav",
+   "genSec": 2.5,
+   "heard": "Hola Alex, este video fue hecho solo para ti y para a veces rooffing.",
+   "similarity": 0.91,
+   "durationSec": 4.08
+  },
+  {
+   "voice": "ff_siwis",
+   "lang": "fr",
+   "line": "Bonjour Alex, cette vidéo a été réalisée rien que pour vous et ABC Roofing.",
+   "phonemes": "bɔːnʒˈʊəɹ ˈalɪks sˈɛt vˈɪdeɪˌəʊ ɐ ˈeɪtˈeɪ ɹˌeɪɐlɪsˈeɪ ɹˈiːn kwˈɛ pˈɔː vˈuːz ˈɛt ˌeɪbˌiːsˈiː ɹˈuːfɪŋ",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-ff_siwis.wav",
+   "genSec": 3.9,
+   "heard": "Bonjour Alex, cette vidéo a été réalisée en Rhine, quoi pour vous, à TBC Roofing?",
+   "similarity": 0.86,
+   "durationSec": 6.1
+  },
+  {
+   "voice": "hf_alpha",
+   "lang": "hi",
+   "line": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+   "phonemes": "nəmˈʌsteː eːlˈeːks jˌəh ʋˈiːɖɪjˌoː sˈɪɾpʰ ˌaːpkˌeː ɔːɾ ˈeɪ bˈiː sˈiː ɾuːpʰˈĩɡ keː lˈɪeː bənˈaːjaː ɡˈʌjaː hɛː",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-hf_alpha.wav",
+   "genSec": 4.3,
+   "heard": "नमस्ते एलेक्स यह वीडियो सर्प आपके और आबी सी रूप्हिंग के लिए बनाया गया है",
+   "similarity": 0.84,
+   "durationSec": 6.8
+  },
+  {
+   "voice": "hf_beta",
+   "lang": "hi",
+   "line": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+   "phonemes": "nəmˈʌsteː eːlˈeːks jˌəh ʋˈiːɖɪjˌoː sˈɪɾpʰ ˌaːpkˌeː ɔːɾ ˈeɪ bˈiː sˈiː ɾuːpʰˈĩɡ keː lˈɪeː bənˈaːjaː ɡˈʌjaː hɛː",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-hf_beta.wav",
+   "genSec": 4.1,
+   "heard": "नमस्ते एलेक्स यह वीडियो सिर्प आपके और एबीसी रूप्हिंके लिए बनाया गया है",
+   "similarity": 0.83,
+   "durationSec": 5.95
+  },
+  {
+   "voice": "hm_omega",
+   "lang": "hi",
+   "line": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+   "phonemes": "nəmˈʌsteː eːlˈeːks jˌəh ʋˈiːɖɪjˌoː sˈɪɾpʰ ˌaːpkˌeː ɔːɾ ˈeɪ bˈiː sˈiː ɾuːpʰˈĩɡ keː lˈɪeː bənˈaːjaː ɡˈʌjaː hɛː",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-hm_omega.wav",
+   "genSec": 4.4,
+   "heard": "नमस्ते एलेक्स यह वीरीो सर्प आपके और आबी सी रूपहिंग के लिए बनाया गया है.",
+   "similarity": 0.78,
+   "durationSec": 7.08
+  },
+  {
+   "voice": "hm_psi",
+   "lang": "hi",
+   "line": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+   "phonemes": "nəmˈʌsteː eːlˈeːks jˌəh ʋˈiːɖɪjˌoː sˈɪɾpʰ ˌaːpkˌeː ɔːɾ ˈeɪ bˈiː sˈiː ɾuːpʰˈĩɡ keː lˈɪeː bənˈaːjaː ɡˈʌjaː hɛː",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-hm_psi.wav",
+   "genSec": 4.5,
+   "heard": "नमस्ते लेक्स यह वीटीो सर्प आपके और आबी सी रूपिंके लिए बनाया गया है.",
+   "similarity": 0.75,
+   "durationSec": 7.2
+  },
+  {
+   "voice": "if_sara",
+   "lang": "it",
+   "line": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
+   "phonemes": "ʧˈao ˈaleks kwˌesto vˈideo e stˈato fˈatːo sˈolo peɹ te e peɹ a bɪ ʧˈi ɹoˈofiŋɡ",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-if_sara.wav",
+   "genSec": 2.9,
+   "heard": "Ciao Alex, questo video è stato fatto solo per te e per Abiciro Ofing.",
+   "similarity": 0.96,
+   "durationSec": 4.53
+  },
+  {
+   "voice": "im_nicola",
+   "lang": "it",
+   "line": "Ciao Alex, questo video è stato fatto solo per te e per ABC Roofing.",
+   "phonemes": "ʧˈao ˈaleks kwˌesto vˈideo e stˈato fˈatːo sˈolo peɹ te e peɹ a bɪ ʧˈi ɹoˈofiŋɡ",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-im_nicola.wav",
+   "genSec": 3,
+   "heard": "Ciao Alex questo video è stato fatto solo per te e per Abici Roofing.",
+   "similarity": 0.96,
+   "durationSec": 4.83
+  },
+  {
+   "voice": "pf_dora",
+   "lang": "pt",
+   "line": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+   "phonemes": "ɔlˈa ɐlˈɛks ˈɛʃtɨ vˈidiʊ foɪ fˈeɪtʊ sˈɔ pˌɐɾɐ vosˌe i pˌɐɾɐ ɐ ˌɐbˌesˈe ɹˈuːfɪŋ",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-pf_dora.wav",
+   "genSec": 2.5,
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+   "similarity": 1,
+   "durationSec": 3.92
+  },
+  {
+   "voice": "pm_alex",
+   "lang": "pt",
+   "line": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+   "phonemes": "ɔlˈa ɐlˈɛks ˈɛʃtɨ vˈidiʊ foɪ fˈeɪtʊ sˈɔ pˌɐɾɐ vosˌe i pˌɐɾɐ ɐ ˌɐbˌesˈe ɹˈuːfɪŋ",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-pm_alex.wav",
+   "genSec": 2.4,
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a BC Roofing.",
+   "similarity": 0.98,
+   "durationSec": 3.95
+  },
+  {
+   "voice": "pm_santa",
+   "lang": "pt",
+   "line": "Olá Alex, este vídeo foi feito só para você e para a ABC Roofing.",
+   "phonemes": "ɔlˈa ɐlˈɛks ˈɛʃtɨ vˈidiʊ foɪ fˈeɪtʊ sˈɔ pˌɐɾɐ vosˌe i pˌɐɾɐ ɐ ˌɐbˌesˈe ɹˈuːfɪŋ",
+   "file": "/tmp/ss-managed/probe-x/kokoro-ml-pm_santa.wav",
+   "genSec": 2.5,
+   "heard": "Olá Alex, este vídeo foi feito só para você e para a BC Roofing.",
+   "similarity": 0.98,
+   "durationSec": 4
+  }
+ ]
+}
