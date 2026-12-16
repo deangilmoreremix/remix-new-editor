@@ -6,6 +6,6 @@
   "description": "Single-sign-on gate in front of the vendored Phantom Reach service (Node built-ins only)",
   "scripts": {
     "start": "node gateway.mjs",
-    "test": "node --test gateway.test.mjs"
+    "test": "node --test gateway.test.mjs ../patches/per-person-openai.test.mjs"
   }
 }

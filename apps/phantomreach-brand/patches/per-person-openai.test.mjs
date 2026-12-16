@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { applyTo, FILES, MARK } from './per-person-openai.mjs';
+
+const vendored = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../phantomreach');
+const dirs = [];
+function copy() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-patch-test-'));
+  dirs.push(root);
+  for (const rel of Object.keys(FILES)) { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.copyFileSync(path.join(vendored, rel), path.join(root, rel)); }
+  return root;
+}
+after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); });
+const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+describe('per-person OpenAI patch', () => {
+  it('applies to the vendored upstream files and changes nothing in the vendored copy', () => {
+    const before = Object.keys(FILES).map((f) => read(vendored, f));
+    const root = copy();
+    assert.equal(applyTo(root), 2);
+    assert.deepEqual(Object.keys(FILES).map((f) => read(vendored, f)), before);
+    const provider = read(root, 'src/lib/ai/providers/openai.ts');
+    const route = read(root, 'src/app/api/audit/route.ts');
+    assert.ok(provider.includes(MARK) && route.includes(MARK));
+    assert.match(route, /runWithPersonOpenAIKey\(request\.headers\.get\("x-pr-openai-key"\), \(\) => runAuditPipeline\(\{/);
+    assert.match(route, /\}\)\)\n\s+\.then\(async \(\{ result, scores \}\)/);
+  });
+
+  it('leaves no way to use a key of the pod\'s own', () => {
+    const provider = read((() => { const r = copy(); applyTo(r); return r; })(), 'src/lib/ai/providers/openai.ts');
+    // Codex logins and the environment's key and OAuth token are only reachable after an early return in person-only mode.
+    assert.match(provider, /function getCodexCreds\(\): CodexCredentials \| null \{\n  if \(PERSON_KEYS_ONLY\) return null;/);
+    assert.match(provider, /if \(scope\) return scope\.apiKey \? .*: null;\n  if \(PERSON_KEYS_ONLY\) return null;\n\n  if \(_client !== undefined\)/);
+    assert.match(provider, /export function isUsingCodex\(\): boolean \{\n  if \(PERSON_KEYS_ONLY\) return false;/);
+    assert.match(provider, /const PERSON_KEYS_ONLY = true;/);
+    // The per-person client never carries the pod's organisation id.
+    const build = provider.slice(provider.indexOf('function buildPersonClient'), provider.indexOf('// Codex state'));
+    assert.ok(!/OPENAI_ORG_ID|OPENAI_API_KEY|OPENAI_OAUTH_TOKEN/.test(build));
+  });
+
+  it('refuses to apply twice, and changes nothing when it refuses', () => {
+    const root = copy(); applyTo(root);
+    const snapshot = Object.keys(FILES).map((f) => read(root, f));
+    assert.throws(() => applyTo(root), /already patched/);
+    assert.deepEqual(Object.keys(FILES).map((f) => read(root, f)), snapshot);
+  });
+
+  it('fails loudly, writing nothing, when upstream has moved the code it expects', () => {
+    const root = copy();
+    const route = path.join(root, 'src/app/api/audit/route.ts');
+    fs.writeFileSync(route, fs.readFileSync(route, 'utf8').replace('runAuditPipeline({', 'runAuditPipelineV2({'));
+    const providerBefore = read(root, 'src/lib/ai/providers/openai.ts');
+    assert.throws(() => applyTo(root), /matched 0 places.*Upstream changed/);
+    assert.equal(read(root, 'src/lib/ai/providers/openai.ts'), providerBefore, 'the first file must not be half-patched');
+  });
+
+  it('fails when a file is missing', () => {
+    const root = copy(); fs.rmSync(path.join(root, 'src/app/api/audit/route.ts'));
+    assert.throws(() => applyTo(root), /route\.ts not found/);
+  });
+});

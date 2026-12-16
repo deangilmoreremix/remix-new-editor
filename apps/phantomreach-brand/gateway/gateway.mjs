@@ -145,6 +145,13 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
     if (!headers.cookie) delete headers.cookie;
     headers['x-forwarded-for'] = req.socket.remoteAddress || '';
     headers['x-forwarded-user'] = session.sub; // overwrites any value the client sent
+    // Internal x-pr-* headers are ours alone: whatever a browser sent is dropped, then the person's own saved OpenAI key (never anyone else's) is added
+    // for starting an audit, where the patched Phantom Reach server (patches/per-person-openai.mjs) reads it. It stays in memory and on loopback.
+    for (const k of Object.keys(headers)) if (k.toLowerCase().startsWith('x-pr-')) delete headers[k];
+    if (keys && req.method === 'POST' && url.pathname === '/api/audit') {
+      const personal = keys.get(session.sub);
+      if (personal) headers['x-pr-openai-key'] = personal;
+    }
 
     const out = http.request({ hostname: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers }, (up) => {
       const h = {};

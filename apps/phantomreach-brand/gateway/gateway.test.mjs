@@ -228,3 +228,46 @@ test('key push: without a key store the endpoint does not exist, and without a s
   open.close();
   assert.equal(verifyKeyPush(push(), 'short', NOW), null);
 });
+
+// ---- per-person OpenAI key handed to the patched Phantom Reach server (patches/per-person-openai.mjs) ----
+async function withKeyGateway(run) {
+  const seen = [];
+  const upstream = http.createServer((req, res) => { seen.push({ method: req.method, url: req.url, headers: req.headers }); res.writeHead(200); res.end('ok'); });
+  const upPort = await listen(upstream);
+  const keys = createKeyStore({ now: () => NOW });
+  keys.set('user_1', 'sk-person-one-key-aaaaaaaaaaaa');
+  keys.set('user_2', 'sk-person-two-key-bbbbbbbbbbbb');
+  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, keys }));
+  const port = await listen(gw);
+  const cookieFor = (sub) => `${COOKIE}=${signSession({ sub, exp: t + 100 }, SECRET)}`;
+  const send = (sub, method, path, headers = {}) => new Promise((resolve, reject) => {
+    const r = http.request({ port, path, method, headers: { cookie: cookieFor(sub), ...headers } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    r.on('error', reject); r.end(method === 'POST' ? '{}' : undefined);
+  });
+  try { await run({ send, seen, keys }); } finally { gw.close(); upstream.close(); }
+}
+
+test('key hand-over: POST /api/audit carries only the signed-in person\'s own key', () => withKeyGateway(async ({ send, seen }) => {
+  await send('user_1', 'POST', '/api/audit');
+  await send('user_2', 'POST', '/api/audit');
+  assert.equal(seen[0].headers['x-pr-openai-key'], 'sk-person-one-key-aaaaaaaaaaaa');
+  assert.equal(seen[1].headers['x-pr-openai-key'], 'sk-person-two-key-bbbbbbbbbbbb');
+}));
+
+test('key hand-over: nobody can send their own x-pr-* header, and nothing else carries the key', () => withKeyGateway(async ({ send, seen }) => {
+  await send('user_3', 'POST', '/api/audit', { 'x-pr-openai-key': 'sk-attacker-supplied-key-1234567', 'X-PR-Other': '1' }); // signed in, no saved key
+  await send('user_1', 'GET', '/api/audit', { 'x-pr-openai-key': 'sk-attacker-supplied-key-1234567' });
+  await send('user_1', 'POST', '/api/reports', { 'x-pr-openai-key': 'sk-attacker-supplied-key-1234567' });
+  await send('user_1', 'POST', '/api/audit/extra');
+  for (const s of seen) {
+    assert.equal(s.headers['x-pr-openai-key'], undefined, `${s.method} ${s.url} must not carry a key`);
+    assert.equal(s.headers['x-pr-other'], undefined);
+  }
+  assert.equal(seen.length, 4);
+}));
+
+test('key hand-over: with no key saved, the audit still goes through, without one', () => withKeyGateway(async ({ send, seen, keys }) => {
+  keys.delete('user_1');
+  assert.equal(await send('user_1', 'POST', '/api/audit'), 200);
+  assert.equal(seen[0].headers['x-pr-openai-key'], undefined);
+}));

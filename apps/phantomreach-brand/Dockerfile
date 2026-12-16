@@ -11,6 +11,10 @@ RUN npm ci --no-audit --no-fund
 ENV PR_REACT=19.3.1
 RUN npm install --no-save --no-audit --no-fund react@$PR_REACT react-dom@$PR_REACT
 COPY phantomreach/ ./
+# Per-person AI key: patch this COPY of upstream (apps/phantomreach stays byte-identical to it) so its AI writing uses the signed-in person's own
+# OpenAI key and never one of the pod's. Fails the build if upstream has changed enough that the patch no longer fits.
+COPY phantomreach-brand/patches/per-person-openai.mjs /tmp/per-person-openai.mjs
+RUN node /tmp/per-person-openai.mjs /app/phantomreach && rm /tmp/per-person-openai.mjs
 # Our next.config.js wraps upstream's (serves the PDF renderer as an external package); upstream's own file is kept alongside.
 RUN mv next.config.js next.config.upstream.js
 COPY phantomreach-brand/next.config.js ./next.config.js
@@ -23,7 +27,7 @@ FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends tini chromium fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin browser
-ENV NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000 FREE_AUDIT_DIR=/data/free-audits CHROMIUM_PATH=/usr/bin/chromium
+ENV LLM_PROVIDER=openai NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3001 PORT=3000 FREE_AUDIT_DIR=/data/free-audits CHROMIUM_PATH=/usr/bin/chromium
 WORKDIR /app
 COPY --from=build /app/phantomreach /app/service
 COPY phantomreach-brand/gateway/gateway.mjs phantomreach-brand/gateway/ssoToken.mjs phantomreach-brand/gateway/package.json /app/gateway/

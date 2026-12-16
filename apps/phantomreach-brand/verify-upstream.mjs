@@ -4,7 +4,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
+import { applyTo, FILES as PATCHED_FILES } from "./patches/per-person-openai.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ours = path.resolve(here, "../phantomreach");
@@ -33,4 +35,16 @@ console.log(`${bad ? "FAIL" : "ok  "} phantomreach: ${mine.filter((f) => theirSe
 for (const [label, list] of [["modified", modified], ["not upstream", added], ["missing from vendored copy", missing]]) for (const f of list.slice(0, 15)) console.log(`      ${label}: ${f}`);
 const head = (() => { try { return fs.readFileSync(path.join(upstream, ".git/HEAD"), "utf8").trim(); } catch { return ""; } })();
 console.log(`expected upstream commit: ${brand.upstream.commit}${head ? ` (clone HEAD: ${head.slice(0, 40)})` : ""}`);
-process.exit(bad ? 1 : 0);
+
+// The build-time patch (patches/per-person-openai.mjs) must still fit upstream's code, or an upstream update would silently lose per-person keys.
+// Try it on a throwaway copy of the files it touches, taken from the upstream clone being verified.
+let patchBad = 0;
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pr-patch-"));
+  try {
+    for (const rel of Object.keys(PATCHED_FILES)) { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.copyFileSync(path.join(upstream, rel), path.join(tmp, rel)); }
+    applyTo(tmp);
+    console.log("ok   per-person OpenAI patch still applies cleanly to upstream.");
+  } catch (e) { patchBad = 1; console.log(`FAIL per-person OpenAI patch: ${e.message}`); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+process.exit(bad || patchBad ? 1 : 0);
