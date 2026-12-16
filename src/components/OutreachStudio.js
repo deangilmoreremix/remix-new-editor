@@ -37,6 +37,8 @@ import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { createSpeechCoachPanel } from './outreach/SpeechCoachPanel.js';
 import { createResearchStore } from '../lib/outreach/research/store.js';
 import { createCloudSync } from '../lib/outreach/research/cloudSync.js';
+import { createCampaignReviewPanel } from './outreach/CampaignReviewPanel.js';
+import { planAddContacts } from '../lib/outreach/campaignReview.js';
 import { createPresenterCheck, arrowGlyph } from './outreach/PresenterCheck.js';
 import { cleanTrack } from '../lib/outreach/reframe.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
@@ -322,6 +324,12 @@ export function OutreachStudio() {
   });
   const researchStore = createResearchStore();
   const cloud = createCloudSync({ getClient: ownerClient, getUserId: () => globalThis.window?.Clerk?.user?.id || '' });
+  // Campaign tiers (Prospects step) and the campaign-wide review (Generate step). Decisions are saved inside each prospect's research record, so they reach the account through the same sync.
+  let overflowContacts = []; // contacts an import did not have room for: kept aside, never dropped (campaignReview.planAddContacts)
+  const campaignReview = createCampaignReviewPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card },
+    getOverflow: () => overflowContacts, clearOverflow: () => { overflowContacts = []; }, syncNote: () => cloud.status().message,
+  });
   const research = createResearchPanel({
     store: researchStore, syncNote: () => cloud.status().message,
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
@@ -2399,12 +2407,13 @@ export function OutreachStudio() {
 
   // ---- Step 4: Contacts --------------------------------------------------
   function addContacts(list, skipped = 0) {
-    const before = draft.contacts.length;
-    draft.contacts = mergeContacts(draft.contacts, list).slice(0, MAX_CONTACTS);
+    // Up to the campaign limit; what does not fit is kept aside (and offered as the next batch), never silently dropped.
+    const plan = planAddContacts(draft.contacts, list, MAX_CONTACTS);
+    draft.contacts = plan.contacts;
+    overflowContacts = [...overflowContacts, ...plan.overflow];
     draft.campaign = null; // links must be regenerated for the new list
     persist();
-    const added = draft.contacts.length - before;
-    notice = `Added ${added} contact${added === 1 ? '' : 's'}${skipped ? `, skipped ${skipped} row${skipped === 1 ? '' : 's'} without a name or email` : ''}${list.length - added > 0 ? `, ${list.length - added} already in the list` : ''}.`;
+    notice = `Added ${plan.added} contact${plan.added === 1 ? '' : 's'}${skipped ? `, skipped ${skipped} row${skipped === 1 ? '' : 's'} without a name or email` : ''}${plan.duplicates > 0 ? `, ${plan.duplicates} already in the list` : ''}${plan.overflow.length ? `. ${plan.overflow.length} more did not fit (a campaign holds up to ${MAX_CONTACTS}): they are held aside below, not dropped` : ''}.`;
     render();
   }
 
@@ -2765,6 +2774,7 @@ export function OutreachStudio() {
     grid.append(main, side);
     const page = el('div', 'flex flex-col gap-5');
     page.appendChild(grid);
+    if (draft.contacts.length || overflowContacts.length) page.appendChild(campaignReview.renderTiers());
     if (draft.contacts.length) page.appendChild(renderContactQa());
     if (draft.contacts.length) page.appendChild(research.render());
     return page;
@@ -3159,6 +3169,7 @@ export function OutreachStudio() {
         },
       }));
       wrap.appendChild(list);
+      wrap.appendChild(campaignReview.renderReview());
       wrap.appendChild(renderLookComparison());
       wrap.appendChild(renderFollowUp());
       wrap.appendChild(renderPushCard());
