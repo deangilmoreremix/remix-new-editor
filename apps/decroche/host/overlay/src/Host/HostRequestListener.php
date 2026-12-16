@@ -89,6 +89,12 @@ final class HostRequestListener implements EventSubscriberInterface
         // CSP replaces it; the older header would still block a legitimate frame in some browsers.
         $response->headers->remove('X-Frame-Options');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        // Anything that carries or edits a customer's key (or the session) is never stored by a browser or a proxy.
+        $path = $event->getRequest()->getPathInfo();
+        if (str_starts_with($path, '/api/host/key') || str_starts_with($path, '/settings/ai-key') || str_starts_with($path, '/api/host/logout')) {
+            $response->headers->set('Cache-Control', 'no-store, private');
+        }
     }
 
     public function onTerminate(TerminateEvent $event): void

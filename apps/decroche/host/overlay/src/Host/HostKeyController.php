@@ -104,8 +104,13 @@ final class HostKeyController
                 return new JsonResponse(['error' => 'not_signed_in'], Response::HTTP_UNAUTHORIZED);
             }
             $tenant = $this->tenants->findForExternalId($claims['externalId']);
+            if (null === $tenant) {
+                return new JsonResponse(['error' => 'not_signed_in'], Response::HTTP_UNAUTHORIZED);
+            }
+            // The bearer names the customer: scope the rest of this request (and, on PostgreSQL, the database session) to them.
+            TenantContext::set($tenant);
 
-            return $tenant ?? new JsonResponse(['error' => 'not_signed_in'], Response::HTTP_UNAUTHORIZED);
+            return $tenant;
         }
 
         $user = $this->security->getUser();
