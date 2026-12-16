@@ -28,7 +28,7 @@ import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
 import { BulkPanel } from './BulkPanel';
 import PlayButtonPanel from './PlayButtonPanel';
-import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, makeAnnotation, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
+import { ANNOTATIONS, compileThumbnail, domainOf, isUniformScale, keepLocked, makeAnnotation, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
 
@@ -513,7 +513,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           </div>
 
           <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize" hidden={tab !== 'personalize'}>
-              <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(next) }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
+              <PersonalizePanel width={project.width} height={project.height} editStamp={project} measure={measure} initialData={personalization} onApply={(next, info) => { const out = info.keepLocked ? keepLocked(project, next) : next; applied.current = { template: info.template, data: info.data, sizes: info.sizes, layers: layersKey(out) }; commit(out); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); showStage(); }} />
             </div>
           <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video" hidden={tab !== 'video'}>
               <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void chooseGifFrames(u)} />

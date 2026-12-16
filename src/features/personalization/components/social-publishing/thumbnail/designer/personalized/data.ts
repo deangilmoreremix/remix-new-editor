@@ -31,6 +31,8 @@ export interface ThumbData {
   brandFont: string
   /** Picture URLs. Empty string = not available (never replaced by a made-up picture). */
   logoUrl: string
+  /** Second logo for co-branded thumbnails (the sender's, shown as a small badge). Empty = none. */
+  coLogoUrl?: string
   screenshotUrl: string
   presenterUrl: string
   contactPhotoUrl: string

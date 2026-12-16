@@ -11,12 +11,13 @@ import { PUBLIC_DOWNLOAD_ROUTE, downloadImagesForImport } from '@ohb/shared/pers
 import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
 import { colorFromImage } from './personalized/brandColor';
+import { applyBranding, BRANDING_MODES, type BrandingMode } from './personalized/branding';
 import { getFavorites, getRecent, noteRecent, toggleFavorite } from './personalized/shortlist';
 import {
-  CATEGORIES, SAMPLE_DATA, TEMPLATES, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+  CATEGORIES, SAMPLE_DATA, TEMPLATES, TIPS, type TipKey, applyBrandFont, compileThumbnail, getTemplate, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
-type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo';
+type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo' | 'senderLogoUrl';
 type Pic = { src: string; w: number; h: number; img: DrawableImage };
 const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
   { key: 'screenshotUrl', label: 'Website screenshot', tip: 'screenshot' }, { key: 'presenterUrl', label: 'Presenter photo', tip: 'presenter' }, { key: 'logoUrl', label: 'Business logo', tip: 'logo' },
@@ -24,7 +25,7 @@ const PIC_FIELDS: { key: PicKey; label: string; tip: TipKey }[] = [
 ];
 
 /** Which kind of found picture usually belongs in each slot, so the likely choice is highlighted. */
-const SLOT_SUGGEST: Record<PicKey, PictureSlot['suggestFor']> = { screenshotUrl: ['reference', 'other'], logoUrl: ['logo'], photo: ['product'], presenterUrl: [], contactPhotoUrl: [] };
+const SLOT_SUGGEST: Record<PicKey, PictureSlot['suggestFor']> = { screenshotUrl: ['reference', 'other'], logoUrl: ['logo'], photo: ['product'], presenterUrl: [], contactPhotoUrl: [], senderLogoUrl: [] };
 
 export interface PersonalizePanelProps {
   width: number;
@@ -34,7 +35,7 @@ export interface PersonalizePanelProps {
   initialData?: Partial<ThumbData>;
   /** Changes whenever the project is edited elsewhere in the designer, so a template still waiting on fonts does not land over that edit. */
   editStamp?: unknown;
-  onApply: (project: DesignProject, info: { template: ThumbTemplate; missing: string[]; data: ThumbData; sizes: Record<string, { w: number; h: number }> }) => void;
+  onApply: (project: DesignProject, info: { template: ThumbTemplate; missing: string[]; data: ThumbData; sizes: Record<string, { w: number; h: number }>; /** True for "Apply business branding": layers the user locked must survive. */ keepLocked?: boolean }) => void;
 }
 
 function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: ThumbTemplate; data: ThumbData; width: number; height: number; measure: Measure; sizes: Record<string, { w: number; h: number }>; assets: Record<string, DrawableImage> }) {
@@ -55,8 +56,11 @@ function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: Th
 
 export default function PersonalizePanel({ width, height, measure, initialData, onApply, editStamp }: PersonalizePanelProps) {
   const [logoColorNote, setLogoColorNote] = useState<string | null>(null);
+  const [brandNote, setBrandNote] = useState<string | null>(null);
   const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', landingUrl: '' });
   const [qr, setQr] = useState('');
+  const [mode, setMode] = useState<BrandingMode>('prospect');
+  const [senderColor, setSenderColor] = useState('');
   const [fontFamily, setFontFamily] = useState('');
   useEffect(() => {
     let live = true;
@@ -128,13 +132,13 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     let domain = '';
     try { if (form.website.trim()) domain = new URL(/^[a-z]+:\/\//i.test(form.website.trim()) ? form.website.trim() : `https://${form.website.trim()}`).hostname.replace(/^www\./, ''); } catch { /* not a URL */ }
     const hex = /^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '';
-    return {
+    return applyBranding({
       ...base, firstName: form.firstName.trim(), fullName: form.firstName.trim(), businessName: form.businessName.trim(), website: form.website.trim(), domain,
       industry: form.industry.trim(), offer: form.offer.trim(), cta: form.cta.trim(), brandColor: hex, brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
       photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
-    };
-  }, [form, pics, qr, fontFamily]);
+    }, mode, { logoUrl: pics.senderLogoUrl?.src ?? '', color: senderColor });
+  }, [form, pics, qr, fontFamily, mode, senderColor]);
   const blank: ThumbData = useMemo(() => ({ ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' }), []);
   const hasAny = Object.values(form).some(Boolean) || Object.keys(pics).length > 0;
   /** What is applied: only the contact's own values. */
@@ -205,12 +209,35 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     applyId.current += 1;
     if (pendingApply.current) { pendingApply.current = false; setNotice('You changed something while the template was loading, so it was not applied. Pick it again.'); }
   }, [width, height, form, pics, qr, fontFamily, editStamp]);
-  const applyNow = (tpl: ThumbTemplate) => {
+  const applyNow = (tpl: ThumbTemplate, opts: { colorOverride?: string; keepLocked?: boolean } = {}) => {
     setRecent(noteRecent(tpl.id));
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name under Contact details to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
-    const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });
-    onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: { ...data, isSample: false }, sizes });
+    const used: ThumbData = { ...data, ...(opts.colorOverride ? { brandColor: opts.colorOverride } : {}), isSample: false };
+    const c = compileThumbnail(tpl, used, { width, height, measure, assetSizes: sizes });
+    onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: used, sizes, ...(opts.keepLocked ? { keepLocked: true } : {}) });
     setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (add it under Contact details and apply again).` : ''}`);
+  };
+
+  /**
+   * One click: take the colour from the logo when none is set, then redraw the layout that was last used with the chosen brand.
+   * Layers the user locked are kept; Ctrl+Z in the editor undoes it, like any other change.
+   */
+  const applyBusinessBranding = async () => {
+    setError(null); setBrandNote(null);
+    const tpl = getTemplate(recent[0] ?? '') ?? suggestions[0]?.template;
+    if (!tpl) { setBrandNote('Pick a layout first, then apply the branding.'); return; }
+    const brandLogo = mode === 'sender' ? pics.senderLogoUrl : pics.logoUrl;
+    if (!brandLogo && !(mode === 'sender' ? senderColor : form.brandColor)) { setBrandNote(mode === 'sender' ? 'Upload your logo or choose your colour first.' : 'Upload the business logo or choose a brand colour first.'); return; }
+    let colorOverride: string | undefined;
+    if (mode !== 'sender' && !form.brandColor && pics.logoUrl) {
+      const hex = colorFromImage(await loadImage(pics.logoUrl.src));
+      if (hex) { colorOverride = hex; setForm((f) => ({ ...f, brandColor: hex })); }
+    } else if (mode === 'sender' && !senderColor && pics.senderLogoUrl) {
+      const hex = colorFromImage(await loadImage(pics.senderLogoUrl.src));
+      if (hex) { colorOverride = hex; setSenderColor(hex); }
+    }
+    applyNow(tpl, { colorOverride, keepLocked: true });
+    setBrandNote(`Branding applied to ${tpl.name}. Locked layers were kept; Ctrl+Z undoes it.`);
   };
 
   const field = (label: string, key: keyof typeof form, ph: string, tip?: TipKey) => (
@@ -294,6 +321,30 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         {pics.logoUrl && <button type="button" data-testid="brand-from-logo" onClick={async () => { setLogoColorNote(null); try { const hex = colorFromImage(await loadImage(pics.logoUrl!.src)); if (hex) setForm((f) => ({ ...f, brandColor: hex })); else setLogoColorNote('Could not read a colour from this logo. Pick one by hand.'); } catch { setLogoColorNote('Could not open the logo to read its colour. Pick one by hand.'); } }} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/80 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Use the logo&rsquo;s colour</button>}
         {logoColorNote && <p className="col-span-full text-[10px] text-amber-300" role="status">{logoColorNote}</p>}
         {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
+      </div>
+      <div className="space-y-1.5 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="branding">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-white/30">Whose brand?</p>
+        <div role="radiogroup" aria-label="Whose brand the thumbnail wears" className="flex flex-wrap gap-1">
+          {BRANDING_MODES.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} data-testid={`branding-${m.id}`} title={m.help} onClick={() => setMode(m.id)} className="rounded-lg px-2 py-1 text-[11px]" style={chip(mode === m.id)}>{m.label}</button>
+          ))}
+        </div>
+        <p className="text-[10px] text-white/45">{BRANDING_MODES.find((m) => m.id === mode)?.help}</p>
+        {mode !== 'prospect' && (
+          <div className="flex flex-wrap items-end gap-1.5">
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#d9ff00]" style={{ background: 'rgba(255,255,255,0.04)' }}>
+              <Upload size={11} />{pics.senderLogoUrl ? 'Your logo ✓' : 'Your logo'}
+              <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Upload your logo" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload('senderLogoUrl', file); e.target.value = ''; }} />
+            </label>
+            {mode === 'sender' && (
+              <label className="block text-[10px] text-white/50">Your colour
+                <input type="color" value={/^#[0-9a-f]{6}$/i.test(senderColor) ? senderColor : '#2563eb'} onChange={(e) => setSenderColor(e.target.value)} aria-label="Your brand colour" className="ml-1 h-6 w-10 align-middle" />
+              </label>
+            )}
+          </div>
+        )}
+        <button type="button" data-testid="apply-branding" onClick={() => { void applyBusinessBranding().catch(() => setBrandNote('The logo could not be read, so the colour was not changed.')); }} className="rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(true)}>Apply business branding</button>
+        {brandNote && <p role="status" data-testid="branding-note" className="text-[10px] text-emerald-300">{brandNote}</p>}
       </div>
       <WebsitePictures website={form.website} slots={PIC_FIELDS.map((f) => ({ key: f.key, label: f.label, filled: !!pics[f.key], suggestFor: SLOT_SUGGEST[f.key] }))} onUse={(url, key) => useFoundPicture(url, key as PicKey)} />
       <div className="flex flex-wrap gap-1.5">
