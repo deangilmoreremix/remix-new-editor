@@ -1,0 +1,8 @@
+{
+  "name": "Phantom Reach",
+  "slug": "phantomreach",
+  "tagline": "Local business audits: profile, reviews, competitors, speed and tech stack in one report",
+  "upstream": { "name": "PhantomReach", "repo": "https://github.com/calesthio/PhantomReach", "commit": "e3e1c62e335e8676b3d0a6149fe7f4c4b3cfe725", "license": "AGPL-3.0-only" },
+  "source": "https://github.com/deangilmoreremix/remix-new-editor/tree/develop/apps/phantomreach",
+  "notes": "The service is deployed on its own origin (set PHANTOMREACH_URL for the studio). The vendored upstream sources are never edited; see apps/phantomreach/UPSTREAM.md."
+}

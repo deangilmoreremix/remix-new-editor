@@ -321,6 +321,14 @@
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
+        "slug": "phantom-reach",
+        "name": "Phantom Reach",
+        "route": "phantomreach",
+        "shortDescription": "Audit a local business and export the report.",
+        "features": 3,
+        "thumbnail": "/thumbnails/pages/placeholder.webp"
+      },
+      {
         "slug": "recorder",
         "name": "Recorder",
         "route": "recorder",

@@ -1,0 +1,190 @@
+{
+  "id": "phantomreach",
+  "name": "Phantom Reach",
+  "route": "#/phantomreach",
+  "description": "Local business audits: type a business name and get a report on its Google Business Profile, reviews, competitors, website speed, tech stack and social presence, with an optional AI-written summary, exported as PDF, Word, PowerPoint or Excel.",
+  "shortDescription": "Audit a local business and export the report.",
+  "fullDescription": "Phantom Reach (#/phantomreach, under Marketing & Outreach in the side menu) is a local business audit tool. You enter a business name, and optionally a city and state. It collects public data (Google Business Profile, reviews, competitors, PageSpeed, tech stack, social presence and business details) and shows one report. An AI model can write a consultant-style narrative on top. A module whose key is missing is marked unavailable. It never fills the gap with made-up data.\n\nThe studio frames the Phantom Reach service, which runs on its own address and opens on the Audits page. Its own menu has Audits, Scouts and Settings. Reports can be downloaded as PDF, DOCX, PPTX or XLSX. The service keeps its reports and saved keys in its own database, which is shared by everyone who can open it on this site.\n\nIt is included with SmartVideo full access. Anyone can open the page; people who have not bought it see an Unlock button instead of the service. The service is open-source (AGPL-3.0) and the page links to its source code.",
+  "bestFor": "Agencies and freelancers who want a quick, data-backed audit of a local business to use in a pitch or a review.",
+  "whenToUse": [
+    "You are pitching a local business and want facts about its profile, reviews and website.",
+    "You want to compare a business with its local competitors.",
+    "You need a report to hand to a client as PDF, Word, PowerPoint or Excel."
+  ],
+  "whenToUseAnother": [
+    "Use Lead Finder (#/leadfinder) to find local businesses and make a personalized video demo for each.",
+    "Use Video Outreach (#/outreach) to send personalized videos that greet each contact by name.",
+    "Use Personalizer (#/personalizer) to build a personalized page for a prospect."
+  ],
+  "keyFeatures": [
+    "Audit from a business name (and optional city and state)",
+    "Google Business Profile, reviews, competitors, PageSpeed, tech stack and social presence in one report",
+    "Optional AI-written narrative",
+    "Export as PDF, DOCX, PPTX or XLSX",
+    "Audit history and a Settings page for data-source keys",
+    "'Source code (AGPL-3.0)' link in the top row"
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Run an audit",
+      "explanation": "Open Audits, choose New audit, type the business name (and city and state if you know them) and start it. The report opens when it is ready and is also kept in the audit history."
+    },
+    {
+      "feature": "Export",
+      "explanation": "A report page offers PDF, DOCX, PPTX and XLSX downloads."
+    },
+    {
+      "feature": "Settings",
+      "explanation": "Settings > Data Sources holds the keys for the Google and other data sources and for the AI provider. A source without a key is shown as unavailable in the report."
+    }
+  ],
+  "howToUse": "1. Open Phantom Reach at #/phantomreach (you must be signed in with SmartVideo full access). 2. Choose New audit, type the business name and, if you know them, the city and state, then start the audit. 3. Open the finished report from Audits. 4. Download it as PDF, DOCX, PPTX or XLSX.",
+  "howToSteps": [
+    "Open #/phantomreach.",
+    "Choose New audit and enter the business.",
+    "Wait for the report to finish.",
+    "Review the report and download it in the format you need."
+  ],
+  "gettingStarted": [
+    "Open Settings > Data Sources first and check which sources show as available; an audit only uses sources that have a key.",
+    "Run one audit on a business you know to see what each section shows."
+  ],
+  "inputs": [
+    "Business name",
+    "City and state (optional)",
+    "Data-source keys in Settings"
+  ],
+  "requiredInputs": [
+    "Business name"
+  ],
+  "optionalInputs": [
+    "City",
+    "State",
+    "AI provider key for the written narrative"
+  ],
+  "inputDetails": [
+    {
+      "name": "Business name",
+      "description": "The business to audit.",
+      "required": true,
+      "whenToUse": "Every audit.",
+      "restrictions": "Results depend on which data-source keys are set in Settings."
+    }
+  ],
+  "generationModes": [],
+  "modeExplanations": [],
+  "modelCapabilities": "",
+  "outputs": [
+    "An audit report page",
+    "PDF, DOCX, PPTX and XLSX downloads",
+    "Audit history"
+  ],
+  "limitations": [
+    "Sections whose data-source key is missing are marked unavailable.",
+    "Reports and saved keys are shared by everyone who can open Phantom Reach on this site; there are no separate accounts inside it.",
+    "The service runs on its own address, so it can be unavailable even when the rest of the site works."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Shared workspace",
+      "impact": "Everyone with access sees the same audit history and settings.",
+      "workaround": "Do not store client-confidential audits here if that matters; download the report and keep it elsewhere."
+    }
+  ],
+  "troubleshooting": [
+    "'Phantom Reach is not set up on this site yet.': the service address has not been configured for this deployment; ask the person running the app.",
+    "'Sign in or unlock it': Phantom Reach needs SmartVideo full access; use the Unlock button.",
+    "A blank frame or an error page: the service may be starting or down; reload after a minute."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Page says to unlock",
+      "steps": [
+        "Click Unlock.",
+        "Sign in to SmartVideo or buy full access.",
+        "The service opens without reloading the page."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "A section of the report is unavailable",
+      "whyItHappens": "The data source for that section has no key in Settings.",
+      "howToFix": "Add the key under Settings > Data Sources and run the audit again."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Audit a prospect before a pitch",
+      "steps": [
+        "Run a New audit for the business.",
+        "Open the report and note the review and speed findings.",
+        "Download it as PDF and attach it to your pitch."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Agency pitch",
+      "description": "Show a local business what is weak in its online presence.",
+      "steps": [
+        "Run the audit.",
+        "Export to PowerPoint.",
+        "Use the findings as talking points."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does it make up missing data?",
+      "answer": "No. A module without data is marked unavailable."
+    },
+    {
+      "question": "Is it open source?",
+      "answer": "Yes, it is AGPL-3.0 licensed and the source is linked from the top row of the studio."
+    }
+  ],
+  "glossary": {
+    "Audit": "One run of the checks for one business, producing a report.",
+    "Data source": "An outside service the audit reads, such as Google Places or PageSpeed."
+  },
+  "tips": [
+    "Add the city and state to avoid auditing a business with the same name elsewhere."
+  ],
+  "bestPractices": [
+    "Set the data-source keys before the first audit.",
+    "Download reports you want to keep."
+  ],
+  "relatedStudios": [
+    "leadfinder",
+    "outreach",
+    "personalizer"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "leadfinder",
+      "relationship": "Finding businesses to audit",
+      "whenToMove": "You do not yet have a list of local businesses.",
+      "why": "Lead Finder finds local businesses you can then audit here."
+    }
+  ],
+  "notConfirmed": [
+    "Which data sources are configured on the live deployment.",
+    "How long an audit takes on the live deployment."
+  ],
+  "sourceFiles": [
+    "src/components/PhantomReachPage.js",
+    "src/lib/router.js",
+    "src/lib/studioRoutes.js",
+    "apps/phantomreach/UPSTREAM.md",
+    "apps/phantomreach-brand/README.md",
+    "apps/phantomreach-brand/brand.json",
+    "apps/phantomreach-brand/gateway/gateway.mjs"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read the studio page, the gateway and the upstream README and routes (audits, scouts, settings, report exports). Built the upstream app and ran the gateway tests. Not run in a browser and not deployed.",
+    "verifiedAt": "2026-12-16",
+    "verifiedBy": "Code review (LLM-assisted)"
+  }
+}

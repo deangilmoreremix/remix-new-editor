@@ -1,0 +1,36 @@
+// Proves apps/phantomreach is still upstream's true code (apps/phantomreach/UPSTREAM.md).
+// Usage: node apps/phantomreach-brand/verify-upstream.mjs <path-to-upstream-clone>
+// (clone https://github.com/calesthio/PhantomReach at the commit named in brand.json). Exits 1 on any undocumented difference.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ours = path.resolve(here, "../phantomreach");
+const brand = JSON.parse(fs.readFileSync(path.join(here, "brand.json"), "utf8"));
+const upstream = process.argv[2] && path.resolve(process.argv[2]);
+if (!upstream || !fs.existsSync(path.join(upstream, "package.json"))) { console.error("Pass the path to a clone of the upstream repository."); process.exit(2); }
+
+// Build output, installs and the local SQLite data folder (created when the app runs) are never compared. These upstream paths are deliberately not vendored (UPSTREAM.md).
+const skip = /(^|\/)(node_modules|\.next|dist|\.git|\.github|\.cursor|\.continue|\.aider\.conf\.yml|AGENTS\.md|CLAUDE\.md|GEMINI\.md|CONVENTIONS\.md|next-env\.d\.ts|test-results|playwright-report|data)(\/|$)/;
+const allowedAdded = ["UPSTREAM.md"]; // the only file we add; nothing upstream is modified
+
+const walk = (d, base = d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+  const p = path.join(d, e.name); const rel = path.relative(base, p);
+  if (skip.test(rel)) return [];
+  return e.isDirectory() ? walk(p, base) : [rel];
+});
+const hash = (f) => crypto.createHash("sha1").update(fs.readFileSync(f)).digest("hex");
+
+const mine = walk(ours); const theirs = walk(upstream);
+const theirSet = new Set(theirs); const mineSet = new Set(mine);
+const modified = mine.filter((f) => theirSet.has(f) && hash(path.join(ours, f)) !== hash(path.join(upstream, f)));
+const added = mine.filter((f) => !theirSet.has(f) && !allowedAdded.includes(f));
+const missing = theirs.filter((f) => !mineSet.has(f));
+const bad = modified.length + added.length + missing.length;
+console.log(`${bad ? "FAIL" : "ok  "} phantomreach: ${mine.filter((f) => theirSet.has(f)).length - modified.length} byte-identical${bad ? "" : ", no local changes."}`);
+for (const [label, list] of [["modified", modified], ["not upstream", added], ["missing from vendored copy", missing]]) for (const f of list.slice(0, 15)) console.log(`      ${label}: ${f}`);
+const head = (() => { try { return fs.readFileSync(path.join(upstream, ".git/HEAD"), "utf8").trim(); } catch { return ""; } })();
+console.log(`expected upstream commit: ${brand.upstream.commit}${head ? ` (clone HEAD: ${head.slice(0, 40)})` : ""}`);
+process.exit(bad ? 1 : 0);

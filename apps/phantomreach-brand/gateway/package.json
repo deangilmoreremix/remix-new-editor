@@ -1,0 +1,14 @@
+{
+  "name": "phantomreach-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Signs-in-and-paid check in front of the vendored Phantom Reach service",
+  "scripts": {
+    "start": "node gateway.mjs",
+    "test": "node --test gateway.test.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.2.12"
+  }
+}
