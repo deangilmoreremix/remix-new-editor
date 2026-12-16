@@ -59,6 +59,16 @@ export function calculateTimelineDuration(timeline: Timeline): number {
   return max;
 }
 
+/** [remix] Layout length of the timeline lanes / ruler: the content plus headroom (min 10 s or 50%) so the playhead and clips can go past the last clip. NOT the content end. */
+export function paddedSequenceDuration(timelineDuration: number): number {
+  return Math.max(timelineDuration + Math.max(10, timelineDuration * 0.5), 1);
+}
+
+/** [remix] End of the content as the viewer shows it (end timecode, scrubber, go-to-end): the real timeline duration, with none of the lane headroom. */
+export function viewerEndTime(timeline: Pick<Timeline, 'duration'>): number {
+  return Math.max(0, timeline.duration);
+}
+
 function withDuration(timeline: Timeline): Timeline {
   return { ...timeline, duration: calculateTimelineDuration(timeline) };
 }
