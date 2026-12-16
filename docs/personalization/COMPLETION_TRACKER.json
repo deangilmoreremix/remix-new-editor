@@ -12243,7 +12243,7 @@
         "docs/personalization/evidence/photo-model-real-run.json"
       ],
       "blocker": "Real CLIP model run in headless Chromium through the app's own classifier on 13 labelled photos (2 synthetic), 13 of 13 matched; not the live modal, and cancellation and the second-run cache were not exercised live. Small set: a sanity check, not an accuracy benchmark.",
-      "lastVerifiedCommit": "bceeb7fd9fb259502d9c7e171cd5b0e9b2809d68"
+      "lastVerifiedCommit": "c4af6b7f3e69f5e958d64e08d2341faac462c78d"
     },
     {
       "id": "PM-15-15",
