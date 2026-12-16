@@ -34,14 +34,15 @@ export function launchBrowser({ executablePath, proxyPort, debugPort }) {
   });
 }
 
-async function measure(page, mobile) {
-  return page.evaluate((isMobile) => {
+async function measure(page, mobile, size) {
+  return page.evaluate(([isMobile, deviceWidth]) => {
     const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
     const text = ((document.body && document.body.innerText) || '').replace(/\s+/g, ' ').trim();
     const out = {
       words: (text.match(/\S+/g) || []).length,
       height: document.documentElement.scrollHeight,
-      overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+      // Against the device width, not innerWidth: on a phone Chromium widens the layout viewport to fit wide content, so innerWidth would grow with it.
+      overflowX: Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0) > deviceWidth + 1,
       hasViewportMeta: Boolean(document.querySelector('meta[name="viewport"]')),
       title: document.title,
     };
@@ -57,7 +58,50 @@ async function measure(page, mobile) {
       out.tinyText = texts.filter((el) => parseFloat(getComputedStyle(el).fontSize) < 12).length;
     }
     return out;
-  }, mobile);
+  }, [mobile, size.width]);
+}
+
+/** Where the problems are on the first screen, in page coordinates, so the screenshot can be marked up. Capped and cheap: nothing here changes the page. */
+async function collectMarks(page, mobile, size) {
+  return page.evaluate(([isMobile, vw, vh]) => {
+    const sx = window.scrollX; const sy = window.scrollY;
+    const out = [];
+    const visible = (el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && Number(st.opacity) !== 0; };
+    const box = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left + sx), y: Math.round(r.top + sy), w: Math.round(r.width), h: Math.round(r.height) }; };
+    const inFold = (b) => b.y < vh && b.y + b.h > 0 && b.w >= 8 && b.h >= 8 && b.w * b.h < vw * vh * 0.4;
+    const add = (kind, label, el) => { if (out.length >= 40 || !visible(el)) return; const b = box(el); if (inFold(b)) out.push({ kind, label, ...b }); };
+    document.querySelectorAll('img:not([alt])').forEach((el) => add('alt', 'A picture with no text description (alt text)', el));
+    if (isMobile) {
+      document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 24 || r.height < 24) add('tap', `Too small to tap comfortably (${Math.round(r.width)}×${Math.round(r.height)} px)`, el);
+      });
+      document.querySelectorAll('p,li,span,a,td,label').forEach((el) => {
+        if (el.childElementCount === 0 && (el.textContent || '').trim().length > 3 && parseFloat(getComputedStyle(el).fontSize) < 12) add('text', 'Text smaller than 12 px', el);
+      });
+      let over = 0;
+      document.querySelectorAll('body *').forEach((el) => {
+        if (over >= 3) return;
+        const r = el.getBoundingClientRect();
+        if (r.right > vw + 1 && r.width < vw * 3 && visible(el)) { add('overflow', 'Wider than the screen, so visitors scroll sideways', el); over++; }
+      });
+    }
+    return out;
+  }, [mobile, size.width, size.height]);
+}
+
+/** Boxes for the elements axe found with poor colour contrast (selectors from axe), on the first screen. */
+async function contrastMarks(page, selectors) {
+  return page.evaluate((sels) => {
+    const vh = window.innerHeight; const vw = window.innerWidth; const out = [];
+    for (const sel of sels) {
+      let el = null; try { el = document.querySelector(sel); } catch { el = null; }
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width >= 8 && r.height >= 8 && r.top < vh && r.bottom > 0 && r.width * r.height < vw * vh * 0.4) out.push({ kind: 'contrast', label: 'Text is hard to read against its background', x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height) });
+    }
+    return out;
+  }, selectors).catch(() => []);
 }
 
 async function settle(page) {
@@ -84,7 +128,9 @@ async function renderOne(browser, url, kind, { withAxe, timeoutMs }) {
     page.on('pageerror', () => { seen.pageErrors++; });
     const resp = await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
     await settle(page);
-    const metrics = { ...(await measure(page, spec.isMobile)), ...seen, status: resp ? resp.status() : null };
+    const metrics = { ...(await measure(page, spec.isMobile, spec.viewport)), ...seen, status: resp ? resp.status() : null };
+    let marks = [];
+    try { marks = await collectMarks(page, spec.isMobile, spec.viewport); } catch { marks = []; }
     const shots = [{ name: `${kind}-fold.jpg`, label: kind === 'desktop' ? 'Desktop, first screen' : 'Phone, first screen', width: spec.viewport.width, buffer: await page.screenshot({ type: 'jpeg', quality: 72 }) }];
     const clip = { x: 0, y: 0, width: spec.viewport.width, height: Math.min(metrics.height, FULL_PAGE_MAX) };
     if (metrics.height > spec.viewport.height + 80) shots.push({ name: `${kind}-full.jpg`, label: kind === 'desktop' ? 'Desktop, full page' : 'Phone, full page', width: spec.viewport.width, cut: metrics.height > FULL_PAGE_MAX, buffer: await page.screenshot({ type: 'jpeg', quality: 60, fullPage: true, clip }) });
@@ -97,12 +143,17 @@ async function renderOne(browser, url, kind, { withAxe, timeoutMs }) {
           const r = await window.axe.run(document, { resultTypes: ['violations', 'passes'], iframes: false });
           return {
             passes: r.passes.length,
-            violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl, count: v.nodes.length, sample: v.id === 'color-contrast' ? v.nodes.slice(0, 4).map((n) => ({ target: n.target.join(' ').slice(0, 80), ratio: n.any[0] && n.any[0].data ? n.any[0].data.contrastRatio : null, needs: n.any[0] && n.any[0].data ? n.any[0].data.expectedContrastRatio : null })) : undefined })),
+            violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl, count: v.nodes.length, targets: v.id === 'color-contrast' ? v.nodes.slice(0, 12).map((n) => n.target[0]).filter((t) => typeof t === 'string') : undefined, sample: v.id === 'color-contrast' ? v.nodes.slice(0, 4).map((n) => ({ target: n.target.join(' ').slice(0, 80), ratio: n.any[0] && n.any[0].data ? n.any[0].data.contrastRatio : null, needs: n.any[0] && n.any[0].data ? n.any[0].data.expectedContrastRatio : null })) : undefined })),
           };
         });
       } catch { /* the page may not allow it; the jsdom result stays */ }
     }
-    return { finalUrl: page.url(), metrics, shots, axe };
+    if (axe) {
+      const cc = axe.violations.find((v) => v.id === 'color-contrast');
+      if (cc && cc.targets && cc.targets.length) marks = marks.concat(await contrastMarks(page, cc.targets));
+      axe.violations.forEach((v) => { delete v.targets; });
+    }
+    return { finalUrl: page.url(), metrics, shots, axe, marks };
   } finally { await ctx.close().catch(() => {}); }
 }
 

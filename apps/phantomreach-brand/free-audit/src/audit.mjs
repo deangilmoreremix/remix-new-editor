@@ -14,6 +14,7 @@ import { security } from './checks/security.mjs';
 import { seo } from './checks/seo.mjs';
 import { social } from './checks/social.mjs';
 import { crawl } from './crawl.mjs';
+import { annotate } from './annotate.mjs';
 import { buildSummary } from './summary.mjs';
 import { createPublicApi } from './public/api.mjs';
 import { dnsResolver, probeTls, rdapLookup } from './probes.mjs';
@@ -90,6 +91,7 @@ export async function runAudit(input, opts = {}) {
   }))).filter(Boolean);
   let browserNote = null;
   const screenshots = [];
+  const annotations = {};
   if (browserRun) {
     progress('Waiting for the browser checks (screenshots and Lighthouse)', 0.95);
     const b = await browserRun;
@@ -101,6 +103,17 @@ export async function runAudit(input, opts = {}) {
           let saved = false;
           try { saved = opts.saveAsset ? await opts.saveAsset(shot.name, shot.buffer, 'image/jpeg') : false; } catch { saved = false; }
           if (saved) screenshots.push({ name: shot.name, label: shot.label, width: shot.width, cut: Boolean(shot.cut) });
+        }
+        // The same first-screen picture with the problems the browser found boxed and numbered (the numbers match the key in the report).
+        const fold = ((b.r[side] && b.r[side].shots) || []).find((x) => x.name === `${side}-fold.jpg`);
+        if (fold && b.r[side].marks && b.r[side].marks.length && opts.saveAsset) {
+          try {
+            const a = await annotate(fold.buffer, b.r[side].marks);
+            if (a && await opts.saveAsset(`annotated-${side}-fold.jpg`, a.buffer, 'image/jpeg')) {
+              screenshots.push({ name: `annotated-${side}-fold.jpg`, label: `${side === 'desktop' ? 'Desktop' : 'Phone'}, first screen, problems numbered`, width: fold.width, cut: false });
+              annotations[side] = a.items;
+            }
+          } catch { /* the plain picture stands */ }
         }
       }
       for (const [id, run] of [['performance', performance], ['visual', visual]]) {
@@ -146,6 +159,7 @@ export async function runAudit(input, opts = {}) {
     pages: site.pages.map((p) => ({ url: p.url, status: p.status, bytes: p.bytes, ms: p.ms, title: (p.$ && p.$('head > title').first().text().replace(/\s+/g, ' ').trim()) || null, error: p.error || null })),
     palette: ((categories.find((c) => c.id === 'brand') || {}).data || {}).palette || [],
     screenshots,
+    annotations,
     notes,
   };
   report.summary = buildSummary(report);

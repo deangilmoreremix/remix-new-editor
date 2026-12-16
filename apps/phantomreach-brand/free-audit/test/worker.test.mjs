@@ -76,3 +76,30 @@ test('refuses bad input and says when the browser is busy', opts, async () => {
 
 test('a client with no worker address is simply off', () => { assert.equal(createBrowserClient({ url: '' }), null); });
 test('the client refuses a worker that is not on this machine', () => { assert.throws(() => createBrowserClient({ url: 'http://example.com:3002' })); });
+
+test('finds the problems on the first screen and returns their boxes', opts, async () => {
+  const page = http.createServer((q, r) => {
+    r.writeHead(200, { 'content-type': 'text/html' });
+    r.end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Marks</title></head>
+<body style="margin:0;font:16px sans-serif">
+<h1 style="margin:12px">Marks test</h1>
+<p><a id="tiny" href="/a" style="display:inline-block;width:14px;height:14px;background:#00f"></a> <button id="small" style="width:18px;height:18px"></button></p>
+<p id="faint" style="color:#cccccc;background:#ffffff;margin:12px">Pale grey text that is hard to read on white.</p>
+<p id="micro" style="font-size:9px;margin:12px">Tiny print about delivery terms and conditions.</p>
+<img id="noalt" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="120" height="60">
+<div id="wide" style="width:900px;height:30px;background:#eee"></div>
+</body></html>`);
+  });
+  await new Promise((r) => page.listen(0, '127.0.0.1', r));
+  try {
+    const out = await client(`http://127.0.0.1:${page.address().port}/`);
+    const kinds = (side) => (out[side].marks || []).map((m) => m.kind);
+    assert.ok(kinds('mobile').includes('tap'), `mobile marks: ${kinds('mobile')}`);
+    assert.ok(kinds('mobile').includes('text'));
+    assert.ok(kinds('mobile').includes('overflow'));
+    assert.ok(kinds('desktop').includes('alt'), `desktop marks: ${kinds('desktop')}`);
+    assert.ok(kinds('desktop').includes('contrast'), 'axe contrast problem boxed');
+    for (const side of ['desktop', 'mobile']) for (const m of out[side].marks) assert.ok([m.x, m.y, m.w, m.h].every(Number.isFinite) && m.w > 0 && m.h > 0 && m.y < 900);
+    assert.ok(out.desktop.axe.violations.every((v) => v.targets === undefined), 'selectors are not left in the report data');
+  } finally { page.close(); }
+});

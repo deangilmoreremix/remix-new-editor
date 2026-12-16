@@ -80,6 +80,19 @@ input[type=text]:focus { outline: 2px solid var(--lime); outline-offset: 1px; bo
 .bl { overflow-wrap: anywhere; } .bn { text-align: right; font-weight: 700; }
 .bar-track.thick { height: 10px; margin: 0; }
 .bar-fill.good { background: var(--good); } .bar-fill.ok { background: var(--ok); } .bar-fill.bad { background: var(--bad); } .bar-fill.none { background: var(--line); }
+/* long addresses in a finding must wrap, never widen the page */
+.plain li, .fixes li, .key li, .opp, .narrative p, .summary .lead { overflow-wrap: anywhere; }
+/* numbered key under the marked-up screenshots */
+.key { margin: 8px 0 4px; padding-left: 24px; display: grid; gap: 3px; font-size: 13px; }
+.key li::marker { font-weight: 700; }
+.k-tap::marker { color: #ef4444; } .k-text::marker { color: #f59e0b; } .k-alt::marker { color: #3b82f6; } .k-contrast::marker { color: #a855f7; } .k-overflow::marker { color: #ec4899; }
+/* roi and export links */
+a.btn { display: inline-block; text-decoration: none; } a.btn:hover { text-decoration: none; }
+.roi-in { align-items: end; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 12px 0; }
+.roi-f { display: grid; gap: 4px; font-size: 13px; }
+.roi-f input { min-width: 0; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 9px 11px; font: inherit; }
+.roi-f input:focus { outline: 2px solid var(--lime); outline-offset: 1px; border-color: transparent; }
+.roi-out { margin: 0; } .roi-big { color: var(--lime); font-weight: 800; font-size: 18px; }
 /* summary */
 .summary h4 { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
 .summary .lead { font-size: 17px; line-height: 1.5; }

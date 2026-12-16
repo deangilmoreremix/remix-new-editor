@@ -12,10 +12,20 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unl
 import { join } from 'node:path';
 import { runAudit, normalizeUrl } from './audit.mjs';
 import { compareShots } from './compare.mjs';
+import { docxBuffer } from './export/docx.mjs';
+import { pptxBuffer } from './export/pptx.mjs';
+import { xlsxBuffer } from './export/xlsx.mjs';
+import { FOLD_IMAGES } from './export/model.mjs';
 
 export const BASE = '/_gate/free-audit';
 const ID = /^[a-f0-9]{32}$/;
-const ASSET_NAME = /^((desktop|mobile)-(fold|full)|diff-desktop-fold)\.jpg$/;
+const ASSET_NAME = /^((desktop|mobile)-(fold|full)|diff-desktop-fold|annotated-(desktop|mobile)-fold)\.jpg$/;
+const EXPORTS = {
+  docx: { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', build: docxBuffer },
+  pptx: { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', build: pptxBuffer },
+  xlsx: { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', build: (r) => xlsxBuffer(r) },
+};
+const MAX_EXPORTS = 2; // building a file takes a moment of CPU, so only a couple at once
 const ASSET_MAX = 2_500_000;
 const DAY = 86_400_000;
 const ASSET_DIR = new URL('./ui/', import.meta.url);
@@ -23,6 +33,7 @@ const ASSETS = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app.css': ['app.css', 'text/css; charset=utf-8'],
   '/nav.js': ['nav.js', 'text/javascript; charset=utf-8'],
+  '/roi.js': ['roi.js', 'text/javascript; charset=utf-8'],
 };
 
 const ownerOf = (sub) => createHash('sha256').update(String(sub)).digest('hex').slice(0, 16);
@@ -40,6 +51,7 @@ export function createJobStore({
   const queue = [];
   const recent = new Map(); // owner -> start times
   let running = 0;
+  let exporting = 0;
   if (dir) { try { mkdirSync(dir, { recursive: true }); } catch { /* memory only */ } }
 
   const who = new Map(); // job id -> the signed-in person's id, memory only, so their own key can be used for the narrative
@@ -188,6 +200,20 @@ export function createJobStore({
       const j = this.get(sub, id);
       return j && ASSET_NAME.test(name) ? readAsset(id, name) : null;
     },
+    /** A Word, PowerPoint or Excel file of one of this person's finished audits, as { buf, type, name }, or null. */
+    async exportFile(sub, id, kind) {
+      const j = this.get(sub, id);
+      const spec = EXPORTS[kind];
+      if (!j || !spec || j.status !== 'done' || !j.report) return null;
+      if (exporting >= MAX_EXPORTS) throw new Refusal(503, 'BUSY', 'Another file is being prepared. Try again in a few seconds.');
+      exporting++;
+      try {
+        const images = {};
+        for (const n of FOLD_IMAGES) { const a = readAsset(id, n); if (a) images[n] = a.buf; }
+        const host = String(j.report.host || 'site').toLowerCase().replace(/[^a-z0-9.-]+/g, '-').slice(0, 60) || 'site';
+        return { buf: await spec.build(j.report, images), type: spec.type, name: `phantom-reach-${host}.${kind}` };
+      } finally { exporting--; }
+    },
     publicView(j) { return j.status === 'done' ? { ...summary(j), stage: 'Done', progress: 1, report: j.report } : { ...summary(j), stage: j.stage, progress: j.progress, error: j.error || null }; },
   };
 }
@@ -237,6 +263,13 @@ export function createFreeAuditRoutes({ dir, frameAncestors = "'self'", store, .
         if (!img) return json(res, 404, { error: 'NOT_FOUND', message: 'No such screenshot.' });
         res.writeHead(200, { ...common, 'Content-Type': img.type, 'Cache-Control': 'private, max-age=3600', 'Content-Length': img.buf.length });
         return res.end(img.buf);
+      }
+      const x = /^\/api\/jobs\/([a-f0-9]{32})\/export\.(docx|pptx|xlsx)$/.exec(rest);
+      if (x && req.method === 'GET') {
+        const f = await jobs.exportFile(session.sub, x[1], x[2]);
+        if (!f) return json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
+        res.writeHead(200, { ...common, 'Content-Type': f.type, 'Content-Disposition': `attachment; filename="${f.name}"`, 'Cache-Control': 'no-store', 'Content-Length': f.buf.length });
+        return res.end(f.buf);
       }
       if (m && req.method === 'DELETE') return jobs.remove(session.sub, m[1]) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'NOT_FOUND', message: 'No such finished audit.' });
       return json(res, 404, { error: 'NOT_FOUND', message: 'Not found.' });
