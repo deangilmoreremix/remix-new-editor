@@ -16,6 +16,9 @@ vi.mock('../assetUploadService', () => ({
 // jsdom cannot load images; each test decides which addresses "load".
 const imageProbe = vi.hoisted(() => ({ loads: vi.fn(async (_url: string) => false) }))
 vi.mock('../imageLoadProbe', () => ({ imageLoadsInBrowser: imageProbe.loads }))
+// Similar-image detection reads each found image (through the download proxy when its site blocks it). These tests are about
+// what the import itself downloads, so that background reading is switched off here; it has its own tests.
+vi.mock('../useImageSimilarity', () => ({ useImageSimilarity: () => undefined }))
 
 vi.mock('@ohb/lib/navigation', () => ({
   useRouter: () => ({
