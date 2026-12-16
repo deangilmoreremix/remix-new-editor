@@ -3,6 +3,8 @@
  * Remotion `Player` (the live preview) and exposes `captureCompositionFrame` (the production export-still path, @remotion/web-renderer)
  * so a script can compare what the preview draws to what the export draws, and measure real text boxes against the frame.
  */
+import './audit'
+import './batch'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Player } from '@remotion/player'

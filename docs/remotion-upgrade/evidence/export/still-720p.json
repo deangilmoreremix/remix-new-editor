@@ -1,0 +1,12 @@
+{
+ "opts": {
+  "aspect": "16:9",
+  "scale": 0.6666666666666666,
+  "tag": "still-720p"
+ },
+ "seconds": 0.281,
+ "ok": true,
+ "width": 1280,
+ "height": 720,
+ "type": "image/png"
+}
