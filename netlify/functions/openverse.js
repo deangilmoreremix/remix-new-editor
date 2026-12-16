@@ -50,10 +50,18 @@ const id = (m, what) => {
   return encodeURIComponent(m[1]);
 };
 
+const licenseType = (v) => {
+  const wanted = String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const ok = wanted.filter((x) => x === 'commercial' || x === 'modification');
+  return ok.length ? ok.join(',') : 'commercial';
+};
+
 const common = (q) => ({
   page: q.page || '1',
   page_size: perPage(q.page_size || q.per_page, 20),
-  license_type: str(q.license_type), // commercial | modification | all-cc
+  // SmartVideo output is used for business outreach and marketing, so default to licences that allow commercial use.
+  // A client may narrow to 'commercial,modification' but cannot widen to non-commercial licences through this proxy.
+  license_type: licenseType(q.license_type),
   license: str(q.license),
   source: str(q.source),
   category: str(q.category),

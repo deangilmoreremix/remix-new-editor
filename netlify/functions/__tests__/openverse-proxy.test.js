@@ -56,4 +56,13 @@ describe('Openverse proxy', () => {
     expect(res.statusCode).toBe(400); // proxy maps upstream 4xx to 400
     expect(res.body).not.toContain('secret-token');
   });
+
+  it('defaults to commercial-use licences and refuses to widen to non-commercial ones', async () => {
+    await openverse(ev('/api/openverse/images/search', { q: 'cafe' }));
+    expect(new URL(fetchMock.mock.calls.at(-1)[0]).searchParams.get('license_type')).toBe('commercial');
+    await openverse(ev('/api/openverse/images/search', { q: 'cafe', license_type: 'all-cc' }));
+    expect(new URL(fetchMock.mock.calls.at(-1)[0]).searchParams.get('license_type')).toBe('commercial');
+    await openverse(ev('/api/openverse/audio/search', { q: 'rain', license_type: 'commercial,modification' }));
+    expect(new URL(fetchMock.mock.calls.at(-1)[0]).searchParams.get('license_type')).toBe('commercial,modification');
+  });
 });

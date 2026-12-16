@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createStockSearch, STOCK_HOME } from '../../../lib/editor/addons/stockMedia.js';
 import { searchPixabayImages, searchPixabayVideos } from '../../../lib/pixabayApi.js';
 import { searchPhotos as searchPexelsPhotos, searchVideos as searchPexelsVideos } from '../../../lib/pexelsApi.js';
+import { searchOpenverse, creditLine, type OpenverseItem } from '../../../features/personalization/shared/personalization/openverseMedia';
 import type { Asset } from '@cinegen/types/project';
 import { toFileUrl } from '@cinegen/lib/utils/file-url';
 import { ModalShell } from '../ui/modal-shell';
@@ -12,13 +13,13 @@ import '../../styles/edit-modal-stock-sound.css';
 import { MEDIA_CATEGORIES, MEDIA_GROUPS, aiPrompt, topicLabel, IMAGE_QUALITIES, VIDEO_RESOLUTIONS, VIDEO_DURATIONS, DEFAULT_AI_OPTIONS, type AiOptions } from './stock-categories';
 
 export type StockKind = 'videos' | 'images';
-export type MediaSource = 'ai' | 'pixabay' | 'pexels';
+export type MediaSource = 'ai' | 'pixabay' | 'pexels' | 'openverse';
 export type AiAspect = '16:9' | '9:16' | '1:1';
 
 /** Common shape produced by the stockMedia.js normalizers. */
 export interface StockItem {
   id: string;
-  source: 'pixabay' | 'pexels';
+  source: 'pixabay' | 'pexels' | 'openverse';
   name: string;
   src: string;
   /** Smaller rendition to retry with when the full file cannot be copied. */
@@ -32,16 +33,32 @@ export interface StockItem {
   pageURL?: string;
   /** Pixabay images may not be hotlinked permanently: copy to storage before use. */
   mustCopy?: boolean;
+  /** Openverse provenance: always kept with the asset (credit line, licence, original page). */
+  attribution?: string;
+  license?: string;
+  licenseUrl?: string;
+  /** Required credit text, or null for CC0 / public domain. */
+  creditLine?: string | null;
+  commercialOk?: boolean;
 }
+
+/** Openverse image -> the common stock card shape, with provenance. Third-party hosts: always copy, never hotlink. */
+export const openverseToStockItem = (o: OpenverseItem): StockItem => ({
+  id: o.id, source: 'openverse', name: o.name, src: o.src, thumbnail: o.thumb, width: o.width, height: o.height,
+  user: o.credit, pageURL: o.landingUrl, mustCopy: true,
+  attribution: o.attribution, license: o.licenseVersion ? `${o.license} ${o.licenseVersion}` : o.license, licenseUrl: o.licenseUrl,
+  creditLine: creditLine(o), commercialOk: o.commercialOk,
+});
 
 interface SearchResult { ok: boolean; items: StockItem[]; error?: string }
 type Search = (kind: StockKind, source: string, query: string, page?: number) => Promise<SearchResult>;
 const PAGE_SIZE = 24; // matches createStockSearch's perPage: a full page means there may be more
 
 const home = STOCK_HOME as Record<string, string>;
-const SOURCES: Array<[MediaSource, string]> = [['ai', 'AI'], ['pexels', 'Pexels'], ['pixabay', 'Pixabay']];
+const SOURCES: Array<[MediaSource, string]> = [['ai', 'AI'], ['pexels', 'Pexels'], ['pixabay', 'Pixabay'], ['openverse', 'Openverse']];
 // Header tabs: Pexels and Pixabay, each with a videos tab and an images tab. AI videos / AI images are pills inside the panel.
-const TABS: Array<[MediaSource, StockKind]> = SOURCES.filter(([id]) => id !== 'ai').flatMap(([id]) => [[id, 'videos'], [id, 'images']] as Array<[MediaSource, StockKind]>);
+// Openverse has images (audio lives in the sound library); it has no stock footage.
+const TABS: Array<[MediaSource, StockKind]> = SOURCES.filter(([id]) => id !== 'ai').flatMap(([id]) => (id === 'openverse' ? [[id, 'images']] : [[id, 'videos'], [id, 'images']]) as Array<[MediaSource, StockKind]>);
 // Assets that came from a generator (not from an upload or an attached reference).
 const NOT_AI = new Set(['studio-attachment', 'studio-frame']);
 export const isAiAsset = (a: Asset): boolean => {
@@ -77,6 +94,7 @@ const SOURCE_NOTE: Record<MediaSource, string> = {
   ai: 'Describe it and generate, or pick one you already made. Click a card to add it at the playhead.',
   pixabay: 'Free stock footage and photos. Click a card to add it at the playhead.',
   pexels: 'Free stock footage and photos. Click a card to add it at the playhead.',
+  openverse: 'Openly licensed photos, commercial use allowed. Credit is saved with the asset.',
 };
 
 /** Pill: monochrome glyph, label and a count badge. `seg` pills sit in the segmented header; the rest are shell chips. */
@@ -92,10 +110,19 @@ function Pill({ on, glyph, text, count, onClick, testId, title, role = 'tab', se
 const NO_ASSETS: Asset[] = [];
 export function StockMediaPopup({ onClose, onAdd, onGenerate, assets = NO_ASSETS, onAddAsset, stockOnly = false, kinds, title }: Props) {
   const allowedKinds: StockKind[] = stockOnly && kinds?.length ? kinds : ['videos', 'images'];
-  const search = useMemo(() => createStockSearch({
-    pixabay: { searchImages: searchPixabayImages, searchVideos: searchPixabayVideos },
-    pexels: { searchPhotos: searchPexelsPhotos, searchVideos: searchPexelsVideos },
-  }) as Search, []);
+  const search = useMemo(() => {
+    const stock = createStockSearch({
+      pixabay: { searchImages: searchPixabayImages, searchVideos: searchPixabayVideos },
+      pexels: { searchPhotos: searchPexelsPhotos, searchVideos: searchPexelsVideos },
+    }) as Search;
+    const wrapped: Search = async (k, src, q, page = 1) => {
+      if (src !== 'openverse') return stock(k, src, q, page);
+      if (k !== 'images') return { ok: true, items: [] };
+      const r = await searchOpenverse('images', q, { page });
+      return r.ok ? { ok: true, items: r.items.map(openverseToStockItem) } : { ok: false, items: [], error: r.error };
+    };
+    return wrapped;
+  }, []);
   const [source, setSource] = useState<MediaSource>(stockOnly ? 'pexels' : 'ai');
   const [kind, setKind] = useState<StockKind>(allowedKinds[0]);
   const [groupId, setGroupId] = useState<string>('all');
@@ -213,7 +240,7 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets = NO_ASSETS
   const sourceLabel = SOURCES.find(([id]) => id === source)?.[1] ?? source;
   const noun = kind === 'videos' ? 'videos' : 'images';
   const shown = source === 'ai' ? aiAssets.length : state.items.length;
-  const sourceText: Record<MediaSource, string> = { ai: 'AI', pexels: 'Pexels', pixabay: 'Pixabay' };
+  const sourceText: Record<MediaSource, string> = { ai: 'AI', pexels: 'Pexels', pixabay: 'Pixabay', openverse: 'Openverse' };
   // Layout follows the Effects library: shell header, segmented source tabs, then chip filters, labelled fields and cards.
   return (
     <div ref={wrapRef} style={{ display: 'contents' }} onKeyDown={(e) => { e.stopPropagation(); trapTab(e); }}>
@@ -241,7 +268,7 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets = NO_ASSETS
         footer={(
           <>
             <span>{stockOnly ? 'Free stock footage and photos. Click a card to use it.' : SOURCE_NOTE[source]}</span>
-            {source !== 'ai' && <span className="cg-stock__credit">{kind === 'videos' ? 'Videos' : 'Photos'} from <a href={home[source] || '#'} target="_blank" rel="noopener noreferrer">{sourceLabel}</a>.</span>}
+            {source !== 'ai' && <span className="cg-stock__credit">{kind === 'videos' ? 'Videos' : 'Photos'} from <a href={source === 'openverse' ? 'https://openverse.org' : (home[source] || '#')} target="_blank" rel="noopener noreferrer">{sourceLabel}</a>.</span>}
             <span className="cg-modal__footer-spacer" />
             <span className="cg-kbd" aria-hidden="true">Esc</span>
           </>
@@ -322,7 +349,7 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets = NO_ASSETS
               : !state.loading && !state.items.length ? <span className="cg-empty cg-stock__wide">{query ? 'Nothing found. Try another search or category.' : 'Pick a category or search above.'}</span>
               : state.items.map((it) => (
                 <Card key={it.id} testId={`stock-${it.id}`} disabled={busyId !== null} badge={`${it.source} ${kind === 'videos' ? 'video' : 'photo'}`} title={it.name}
-                  meta={`${kind === 'videos' ? `${Math.round(it.duration || 0)}s` : it.width && it.height ? `${it.width}×${it.height}` : 'photo'}${it.user ? ` · by ${it.user}` : ''}${added === it.id ? ' · ✓ added' : busyId === it.id ? ' · adding…' : ''}`}
+                  meta={`${kind === 'videos' ? `${Math.round(it.duration || 0)}s` : it.width && it.height ? `${it.width}×${it.height}` : 'photo'}${it.user ? ` · by ${it.user}` : ''}${it.license ? ` · ${it.license}` : ''}${added === it.id ? ' · ✓ added' : busyId === it.id ? ' · adding…' : ''}`}
                   thumb={it.thumbnail || it.preview || ''} onClick={() => void pick(it)} />
               ))}
           </div>

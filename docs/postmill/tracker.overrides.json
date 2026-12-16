@@ -359,16 +359,46 @@
     },
     {
       "id": "PM-SV-openverse-picker",
-      "title": "Openverse picker (images, audio, filters, import, insertion)",
+      "title": "Openverse image picker (search, licence/credit provenance, commercial-use guard, import)",
       "category": "SmartVideo integration",
       "shared": {
         "status": "not-started"
       },
       "remix": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/cinegen/components/edit/stock-media-popup.tsx",
+            "symbol": "openverseToStockItem"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/openverseMedia.ts",
+            "symbol": "searchOpenverse"
+          }
+        ],
+        "tests": [
+          "src/cinegen/__tests__/edit/stock-media-popup.test.tsx",
+          "src/features/personalization/shared/personalization/__tests__/openverseMedia.test.ts"
+        ],
+        "note": "Images only. Fixtures are real Openverse responses; the picker was exercised in jsdom, not in a real browser. Audio search UI not built. The credit reaches the timeline asset metadata; the personalization upload zone does not yet store onCredit."
       },
       "ohb": {
-        "status": "not-started"
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/shared/personalization/StockMediaPicker.tsx",
+            "symbol": "onCredit"
+          },
+          {
+            "file": "src/shared/personalization/openverseMedia.ts",
+            "symbol": "searchOpenverse"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/stockMediaPicker.test.tsx",
+          "src/shared/personalization/__tests__/openverseMedia.test.ts"
+        ],
+        "note": "Images only, jsdom. onCredit is offered but no host zone stores it yet."
       }
     },
     {
@@ -1091,6 +1121,64 @@
       },
       "ohb": {
         "status": "not-started"
+      }
+    },
+    {
+      "id": "PM-SV-openverse-audio-ui",
+      "title": "Openverse audio picker (music and sound effects: playback, import, timeline insertion)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "not-started",
+        "note": "Client and normalizer exist (openverseMedia.ts normalizeOpenverseAudio, real audio fixture); no UI."
+      },
+      "ohb": {
+        "status": "not-started",
+        "note": "Same: normalizer only."
+      }
+    },
+    {
+      "id": "PM-SV-openverse-license-guard",
+      "title": "Openverse results restricted to commercial-use licences; NC/ND media cannot enter marketing output",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "not-started"
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/openverse.js",
+            "symbol": "licenseType"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/openverseMedia.ts",
+            "symbol": "usableInOutput"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/openverse-proxy.test.js",
+          "src/features/personalization/shared/personalization/__tests__/openverseMedia.test.ts"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/openverse.js",
+            "symbol": "licenseType"
+          },
+          {
+            "file": "src/shared/personalization/openverseMedia.ts",
+            "symbol": "usableInOutput"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/openverse-proxy.test.js",
+          "src/shared/personalization/__tests__/openverseMedia.test.ts"
+        ]
       }
     }
   ]
