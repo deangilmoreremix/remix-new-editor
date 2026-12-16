@@ -1047,7 +1047,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     outline: isSelected ? `2px dashed ${C.cyan}` : 'none',
                     outlineOffset: 2,
                     // The selected layer's handles must stay grabbable even where another layer's box overlaps them.
-                    ...(isSelected ? { zIndex: 3 } : {}),
+                    ...(isSelected ? { zIndex: 3 } : isDesign ? {} : { zIndex: 1 }),
+                    // An unselected text or picture layer sits above an unselected design's (often frame-sized) hit area, so a design added on top
+                    // of the layout no longer swallows the pointer where it overlaps the headline or logo (the design is still grabbed everywhere else).
                     opacity: layer.opacity * kfState.opacity,
                     userSelect: 'none',
                     // The box follows the layer's keyframes at the playhead and turns with the layer (about its own center), and so do its handles.

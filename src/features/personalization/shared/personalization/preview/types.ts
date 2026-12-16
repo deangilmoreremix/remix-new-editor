@@ -29,7 +29,8 @@ export type PreviewPositionId =
   | 'top-left' | 'top-center' | 'top-right' | 'center'
   | 'lower-third' | 'bottom-left' | 'bottom-center' | 'bottom-right'
 
-export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5'
+/** The four standard shapes, plus 4:3 (classic/tablet) and 21:9 (ultra-wide / cinematic). The extra two are additive: saved projects keep their own value. */
+export type PreviewAspectRatio = '16:9' | '9:16' | '1:1' | '4:5' | '4:3' | '21:9'
 
 export interface PreviewLayer {
   /** Stable id: the layer kind, optionally suffixed (e.g. 'headline-2'). */
@@ -331,3 +332,5 @@ export const DEFAULT_PREVIEW_BRAND_COLORS: PreviewBrandColors = {
 }
 
 export const PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5']
+/** Every shape the composition can be set to (the standard four plus 4:3 and 21:9). */
+export const ALL_PREVIEW_ASPECT_RATIOS: PreviewAspectRatio[] = ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9']
