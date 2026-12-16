@@ -9,6 +9,25 @@
     --color-secondary: #a1a1aa;
     --color-muted: #52525b;
 
+    /* SmartSales AI studio palette (paper and orange): the values are CSS variables declared on `.ss-theme`
+       (src/components/SmartSales/smartsales-theme.css) as RGB channels. Nothing outside `.ss-theme` is affected. */
+    --color-ss-bg: rgb(var(--ss-bg));
+    --color-ss-surface: rgb(var(--ss-surface));
+    --color-ss-sunken: rgb(var(--ss-sunken));
+    --color-ss-ink: rgb(var(--ss-ink));
+    --color-ss-ink2: rgb(var(--ss-ink-2));
+    --color-ss-ink3: rgb(var(--ss-ink-3));
+    --color-ss-line: rgb(var(--ss-line));
+    --color-ss-line2: rgb(var(--ss-line-2));
+    --color-ss-action: rgb(var(--ss-action));
+    --color-ss-brand: rgb(var(--ss-brand));
+    --color-ss-brandtext: rgb(var(--ss-brand-text));
+    --color-ss-good: rgb(var(--ss-good));
+    --color-ss-warn: rgb(var(--ss-warn));
+    --color-ss-bad: rgb(var(--ss-bad));
+    --font-ss-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-ss-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
     --font-sans: "Inter", "system-ui", "-apple-system", "sans-serif";
 
     --radius-xl: 1rem;

@@ -118,28 +118,28 @@ export function SmartSalesAcademy({ customerId, onPractice, openLesson }: SmartS
   };
 
   const lessonList = useMemo(() => inTrack(track), [track]);
-  const sec = 'flex flex-col gap-2 border-t border-white/10 pt-4';
-  const h4 = 'text-sm font-bold text-primary';
+  const sec = 'flex flex-col gap-2 border-t border-ss-line pt-4';
+  const h4 = 'text-sm font-bold text-ss-brandtext';
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4 p-3 text-white sm:p-6" data-smartsales-academy>
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-4 p-4 text-ss-ink sm:p-8 lg:px-12 lg:py-10" data-smartsales-academy>
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-xl font-bold sm:text-2xl">SmartSales Academy</h2>
-            <p className="text-sm text-white/60">Twenty-two practical modules on selling smart video and AI video services. Read the lesson, do the exercise, answer the check, then practise the scenario.</p>
+            <h2 className="ss-display text-3xl font-bold leading-tight sm:text-4xl">SmartSales Academy</h2>
+            <p className="text-sm text-ss-ink2">Twenty-two practical modules on selling smart video and AI video services. Read the lesson, do the exercise, answer the check, then practise the scenario.</p>
           </div>
-          <button type="button" onClick={reset} className="self-start rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-white/70 hover:border-white/40 hover:text-white">Reset progress</button>
+          <button type="button" onClick={reset} className="self-start rounded-full border border-ss-line2 px-3 py-1.5 text-xs font-bold text-ss-ink2 hover:border-ss-ink3 hover:text-ss-ink">Reset progress</button>
         </div>
-        {error ? <p role="alert" className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 px-3 py-2 text-sm text-yellow-100">{error}</p> : null}
-        {notice ? <p role="status" className="text-xs text-yellow-200">{notice}</p> : null}
+        {error ? <p role="alert" className="rounded-xl border border-ss-warn/40 bg-ss-warn/10 px-3 py-2 text-sm text-ss-warn">{error}</p> : null}
+        {notice ? <p role="status" className="text-xs text-ss-warn">{notice}</p> : null}
         <div className="flex flex-col gap-2" data-progress>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/60">
-            <span className="font-semibold text-white/80">{TRACK_LABELS[track]} track: {ts.done} of {ts.total} complete</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ss-ink2">
+            <span className="font-semibold text-ss-ink">{TRACK_LABELS[track]} track: {ts.done} of {ts.total} complete</span>
             <span>Academy total: {overallDone} of {ALL.length}. Knowledge checks passed: {quizDone}.</span>
           </div>
-          <div role="progressbar" aria-label={`${TRACK_LABELS[track]} track progress`} aria-valuemin={0} aria-valuemax={ts.total} aria-valuenow={ts.done} aria-valuetext={`${ts.done} of ${ts.total} ${TRACK_LABELS[track]} lessons complete`} className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${ts.pct}%` }} />
+          <div role="progressbar" aria-label={`${TRACK_LABELS[track]} track progress`} aria-valuemin={0} aria-valuemax={ts.total} aria-valuenow={ts.done} aria-valuetext={`${ts.done} of ${ts.total} ${TRACK_LABELS[track]} lessons complete`} className="h-2 w-full overflow-hidden rounded-full bg-ss-sunken">
+            <div className="h-full rounded-full bg-ss-action transition-[width] duration-300" style={{ width: `${ts.pct}%` }} />
           </div>
         </div>
       </header>
@@ -148,7 +148,7 @@ export function SmartSalesAcademy({ customerId, onPractice, openLesson }: SmartS
         {SMARTSALES_TRACKS.map((t) => {
           const s = stats(t);
           return (
-            <button key={t} type="button" data-track={t} aria-pressed={t === track} onClick={() => openTrack(t)} className={t === track ? 'rounded-full border border-primary bg-primary/15 px-3 py-1.5 text-xs font-bold text-primary' : 'rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:border-white/30 hover:text-white'}>
+            <button key={t} type="button" data-track={t} aria-pressed={t === track} onClick={() => openTrack(t)} className={t === track ? 'rounded-full border border-ss-action bg-ss-action/15 px-3 py-1.5 text-xs font-bold text-ss-brandtext' : 'rounded-full border border-ss-line px-3 py-1.5 text-xs font-bold text-ss-ink2 hover:border-ss-ink3 hover:text-ss-ink'}>
               {TRACK_LABELS[t]} · {s.done}/{s.total}
             </button>
           );
@@ -156,16 +156,16 @@ export function SmartSalesAcademy({ customerId, onPractice, openLesson }: SmartS
       </nav>
 
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-2">
-          <h3 className="px-2 pb-2 pt-1 text-xs font-bold uppercase tracking-wide text-white/50">{TRACK_LABELS[track]} modules</h3>
+        <div className="min-w-0 rounded-2xl border border-ss-line bg-ss-surface p-2">
+          <h3 className="px-2 pb-2 pt-1 text-xs font-bold uppercase tracking-wide text-ss-ink3">{TRACK_LABELS[track]} modules</h3>
           <ol aria-label={`${TRACK_LABELS[track]} modules`} className="flex flex-col gap-1">
             {lessonList.map((l) => {
               const done = !!progress[l.id]?.completed;
               const current = l.id === lesson.id;
               return (
                 <li key={l.id}>
-                  <button type="button" data-lesson-id={l.id} aria-current={current ? 'true' : undefined} aria-label={`Module ${l.number}: ${l.title}${done ? ' (completed)' : ''}`} onClick={() => open(l.id)} className={current ? 'flex w-full items-start gap-3 rounded-xl bg-white/10 px-3 py-2 text-left text-sm font-semibold text-white' : 'flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left text-sm text-white/75 hover:bg-white/5 hover:text-white'}>
-                    <span aria-hidden="true" className={done ? 'grid h-6 w-6 flex-none place-items-center rounded-full border border-primary text-xs font-bold text-primary' : 'grid h-6 w-6 flex-none place-items-center rounded-full border border-white/20 text-xs text-white/50'}>{done ? '✓' : l.number}</span>
+                  <button type="button" data-lesson-id={l.id} aria-current={current ? 'true' : undefined} aria-label={`Module ${l.number}: ${l.title}${done ? ' (completed)' : ''}`} onClick={() => open(l.id)} className={current ? 'flex w-full items-start gap-3 rounded-xl bg-ss-sunken px-3 py-2 text-left text-sm font-semibold text-ss-ink' : 'flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left text-sm text-ss-ink2 hover:bg-ss-sunken hover:text-ss-ink'}>
+                    <span aria-hidden="true" className={done ? 'grid h-6 w-6 flex-none place-items-center rounded-full border border-ss-action text-xs font-bold text-ss-brandtext' : 'grid h-6 w-6 flex-none place-items-center rounded-full border border-ss-line2 text-xs text-ss-ink3'}>{done ? '✓' : l.number}</span>
                     <span className="min-w-0 flex-1 break-words">{l.title}</span>
                   </button>
                 </li>
@@ -174,60 +174,60 @@ export function SmartSalesAcademy({ customerId, onPractice, openLesson }: SmartS
           </ol>
         </div>
 
-        <article data-lesson-detail={lesson.id} className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
+        <article data-lesson-detail={lesson.id} className="min-w-0 rounded-2xl border border-ss-line bg-ss-surface p-4 sm:p-6">
           <div className="flex flex-col gap-1">
-            <p className="text-xs font-bold uppercase tracking-wide text-white/45">Module {lesson.number} of {ALL.length} · {TRACK_LABELS[lesson.track]}</p>
-            <h3 ref={titleRef} tabIndex={-1} data-lesson-title className="text-lg font-bold text-white focus:outline-none sm:text-xl">{lesson.title}</h3>
-            <p className="text-sm font-semibold text-primary">{lesson.objective}</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-ss-ink3">Module {lesson.number} of {ALL.length} · {TRACK_LABELS[lesson.track]}</p>
+            <h3 ref={titleRef} tabIndex={-1} data-lesson-title className="text-lg font-bold text-ss-ink focus:outline-none sm:text-xl">{lesson.title}</h3>
+            <p className="text-sm font-semibold text-ss-brandtext">{lesson.objective}</p>
           </div>
           <div className="mt-4 flex flex-col gap-4">
-            <section data-section="lesson" className={sec}><h4 className={h4}>The lesson</h4>{paragraphs(lesson.lesson).map((t, i) => <p key={i} className="text-sm leading-relaxed text-white/80">{t}</p>)}</section>
-            <section data-section="example" className={sec}><h4 className={h4}>Worked example</h4>{paragraphs(lesson.example).map((t, i) => <p key={i} className="text-sm leading-relaxed text-white/80">{t}</p>)}</section>
-            <section data-section="script" className={sec}><h4 className={h4}>Say it like this</h4><blockquote className="rounded-xl border-l-2 border-primary/70 bg-white/[0.04] px-4 py-3 text-sm italic leading-relaxed text-white/85">{lesson.script}</blockquote>
-              <div className="flex items-center gap-3"><button type="button" data-copy-script onClick={() => void copyScript()} className="self-start rounded-full border border-white/20 px-3 py-1 text-xs font-bold text-white/80 hover:border-white/40">Copy script</button>
-                {copied === lesson.id ? <span role="status" className="text-xs text-emerald-300">Copied.</span> : copied === 'failed' ? <span role="alert" className="text-xs text-yellow-200">Your browser blocked copying. Select the text and copy it.</span> : null}</div></section>
-            <section data-section="mistakes" className={sec}><h4 className={h4}>Common mistakes</h4><ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-white/80">{lesson.mistakes.map((m) => <li key={m}>{m}</li>)}</ul></section>
+            <section data-section="lesson" className={sec}><h4 className={h4}>The lesson</h4>{paragraphs(lesson.lesson).map((t, i) => <p key={i} className="text-sm leading-relaxed text-ss-ink">{t}</p>)}</section>
+            <section data-section="example" className={sec}><h4 className={h4}>Worked example</h4>{paragraphs(lesson.example).map((t, i) => <p key={i} className="text-sm leading-relaxed text-ss-ink">{t}</p>)}</section>
+            <section data-section="script" className={sec}><h4 className={h4}>Say it like this</h4><blockquote className="rounded-xl border-l-2 border-ss-action/70 bg-ss-surface px-4 py-3 text-sm italic leading-relaxed text-ss-ink">{lesson.script}</blockquote>
+              <div className="flex items-center gap-3"><button type="button" data-copy-script onClick={() => void copyScript()} className="self-start rounded-full border border-ss-line2 px-3 py-1 text-xs font-bold text-ss-ink hover:border-ss-ink3">Copy script</button>
+                {copied === lesson.id ? <span role="status" className="text-xs text-ss-good">Copied.</span> : copied === 'failed' ? <span role="alert" className="text-xs text-ss-warn">Your browser blocked copying. Select the text and copy it.</span> : null}</div></section>
+            <section data-section="mistakes" className={sec}><h4 className={h4}>Common mistakes</h4><ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-ss-ink">{lesson.mistakes.map((m) => <li key={m}>{m}</li>)}</ul></section>
             <section data-section="exercise" className={sec}>
               <h4 className={h4}>Your exercise</h4>
-              {paragraphs(lesson.exercise).map((t, i) => <p key={i} className="text-sm leading-relaxed text-white/80">{t}</p>)}
-              <label htmlFor={`ex-${lesson.id}`} className="mt-1 text-xs font-semibold text-white/70">Your answer</label>
-              <textarea id={`ex-${lesson.id}`} rows={5} value={exerciseText} onChange={(e) => setDraft({ lessonId: lesson.id, text: e.target.value })} onBlur={() => { if (draft && draft.lessonId === lesson.id && draft.text !== (p.exercise?.answer || '')) void save(lesson.id, { exercise: { answer: draft.text, savedAt: Date.now() } }); }} placeholder="Write your answer here. It saves when you leave the box." className="w-full resize-y rounded-xl border border-white/15 bg-[#12131a] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-primary focus:outline-none" />
+              {paragraphs(lesson.exercise).map((t, i) => <p key={i} className="text-sm leading-relaxed text-ss-ink">{t}</p>)}
+              <label htmlFor={`ex-${lesson.id}`} className="mt-1 text-xs font-semibold text-ss-ink2">Your answer</label>
+              <textarea id={`ex-${lesson.id}`} rows={5} value={exerciseText} onChange={(e) => setDraft({ lessonId: lesson.id, text: e.target.value })} onBlur={() => { if (draft && draft.lessonId === lesson.id && draft.text !== (p.exercise?.answer || '')) void save(lesson.id, { exercise: { answer: draft.text, savedAt: Date.now() } }); }} placeholder="Write your answer here. It saves when you leave the box." className="w-full resize-y rounded-xl border border-ss-line bg-ss-surface px-3 py-2 text-sm text-ss-ink placeholder:text-ss-ink3 focus:border-ss-action focus:outline-none" />
               <div className="flex flex-wrap items-center gap-3">
-                <button type="button" data-save-exercise onClick={() => void save(lesson.id, { exercise: { answer: exerciseText, savedAt: Date.now() } })} className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-bold text-white/80 hover:border-white/40">Save my answer</button>
-                {p.exercise ? <span data-exercise-saved className="text-xs text-emerald-300">Saved {new Date(p.exercise.savedAt).toLocaleDateString()}</span> : null}
+                <button type="button" data-save-exercise onClick={() => void save(lesson.id, { exercise: { answer: exerciseText, savedAt: Date.now() } })} className="rounded-full border border-ss-line2 px-4 py-1.5 text-xs font-bold text-ss-ink hover:border-ss-ink3">Save my answer</button>
+                {p.exercise ? <span data-exercise-saved className="text-xs text-ss-good">Saved {new Date(p.exercise.savedAt).toLocaleDateString()}</span> : null}
               </div>
             </section>
             <section data-section="practice" className={sec}>
               <h4 className={h4}>Practice scenario</h4>
               <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
                 {[['Industry', lesson.practice.industry.replace(/-/g, ' ')], ['Objection', lesson.practice.objection.replace(/-/g, ' ')], ['Difficulty', DIFFICULTY_LABELS[lesson.practice.difficulty] || lesson.practice.difficulty]].map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-white/[0.04] px-3 py-2"><dt className="text-xs uppercase tracking-wide text-white/45">{k}</dt><dd className="font-semibold capitalize text-white/85">{v}</dd></div>
+                  <div key={k} className="rounded-xl bg-ss-surface px-3 py-2"><dt className="text-xs uppercase tracking-wide text-ss-ink3">{k}</dt><dd className="font-semibold capitalize text-ss-ink">{v}</dd></div>
                 ))}
               </dl>
-              <button type="button" data-practice disabled={!onPractice} title={onPractice ? undefined : 'Practice is unavailable here.'} onClick={practice} className="mt-1 self-start rounded-full bg-primary px-4 py-2 text-sm font-bold text-black hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Practise this scenario</button>
+              <button type="button" data-practice disabled={!onPractice} title={onPractice ? undefined : 'Practice is unavailable here.'} onClick={practice} className="mt-1 self-start rounded-full bg-ss-action px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">Practise this scenario</button>
             </section>
-            <section data-section="evaluation" className={sec}><h4 className={h4}>How your practice call is graded</h4><ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-white/80">{lesson.evaluation.map((c) => <li key={c}>{c}</li>)}</ul></section>
+            <section data-section="evaluation" className={sec}><h4 className={h4}>How your practice call is graded</h4><ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-ss-ink">{lesson.evaluation.map((c) => <li key={c}>{c}</li>)}</ul></section>
             <section data-section="knowledge-check" className={sec}>
               <h4 className={h4}>Knowledge check</h4>
-              <p id={`q-${lesson.id}`} className="text-sm font-semibold text-white">{lesson.knowledgeCheck.question}</p>
+              <p id={`q-${lesson.id}`} className="text-sm font-semibold text-ss-ink">{lesson.knowledgeCheck.question}</p>
               <div role="group" aria-labelledby={`q-${lesson.id}`} className="flex flex-col gap-2">
                 {lesson.knowledgeCheck.options.map((o, i) => {
                   const chosen = answered?.index === i;
                   const ok = o === lesson.knowledgeCheck.answer;
-                  const cls = chosen ? (ok ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-red-400/70 bg-red-400/10 font-semibold text-red-300') : 'border-white/15 text-white/80 hover:border-white/35 hover:text-white';
+                  const cls = chosen ? (ok ? 'border-ss-action bg-ss-action/10 font-semibold text-ss-brandtext' : 'border-ss-bad/70 bg-ss-bad/10 font-semibold text-ss-bad') : 'border-ss-line text-ss-ink hover:border-ss-ink3 hover:text-ss-ink';
                   return <button key={o} type="button" data-option={i} aria-pressed={chosen} onClick={() => answer(i)} className={`w-full rounded-xl border px-3 py-2 text-left text-sm ${cls}`}>{o}</button>;
                 })}
               </div>
               <div data-check-feedback role={answered || p.quiz ? 'status' : undefined} className="flex flex-col gap-1">
-                {answered ? <p className={`text-sm font-bold ${answered.index >= 0 && lesson.knowledgeCheck.options[answered.index] === lesson.knowledgeCheck.answer ? 'text-primary' : 'text-red-300'}`}>{lesson.knowledgeCheck.options[answered.index] === lesson.knowledgeCheck.answer ? 'Correct.' : 'Not quite. Try again.'}</p> : p.quiz?.bestCorrect ? <p className="text-sm font-bold text-primary">Correct. You already passed this check.</p> : null}
-                {(answered || p.quiz?.bestCorrect) ? <p data-check-explanation className="text-sm leading-relaxed text-white/75">{lesson.knowledgeCheck.explanation}</p> : null}
-                {p.quiz ? <p className="text-xs text-white/45">Attempts: {p.quiz.attempts}. Best result: {p.quiz.bestCorrect ? 'correct' : 'not yet correct'}.</p> : null}
+                {answered ? <p className={`text-sm font-bold ${answered.index >= 0 && lesson.knowledgeCheck.options[answered.index] === lesson.knowledgeCheck.answer ? 'text-ss-brandtext' : 'text-ss-bad'}`}>{lesson.knowledgeCheck.options[answered.index] === lesson.knowledgeCheck.answer ? 'Correct.' : 'Not quite. Try again.'}</p> : p.quiz?.bestCorrect ? <p className="text-sm font-bold text-ss-brandtext">Correct. You already passed this check.</p> : null}
+                {(answered || p.quiz?.bestCorrect) ? <p data-check-explanation className="text-sm leading-relaxed text-ss-ink2">{lesson.knowledgeCheck.explanation}</p> : null}
+                {p.quiz ? <p className="text-xs text-ss-ink3">Attempts: {p.quiz.attempts}. Best result: {p.quiz.bestCorrect ? 'correct' : 'not yet correct'}.</p> : null}
               </div>
             </section>
           </div>
-          <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <button type="button" data-complete-toggle aria-pressed={!!p.completed} disabled={!loaded} onClick={() => void save(lesson.id, { completed: !p.completed })} className={p.completed ? 'rounded-full border border-primary bg-primary/15 px-4 py-2 text-sm font-bold text-primary' : 'rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white/80 hover:border-white/40 hover:text-white'}>{p.completed ? 'Completed — click to undo' : 'Mark lesson complete'}</button>
-            <button type="button" data-next disabled={!lesson.next} onClick={() => lesson.next && open(lesson.next)} className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black hover:opacity-90 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/40">{lesson.next ? 'Next lesson' : 'End of this track'}</button>
+          <div className="mt-4 flex flex-col gap-2 border-t border-ss-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <button type="button" data-complete-toggle aria-pressed={!!p.completed} disabled={!loaded} onClick={() => void save(lesson.id, { completed: !p.completed })} className={p.completed ? 'rounded-full border border-ss-action bg-ss-action/15 px-4 py-2 text-sm font-bold text-ss-brandtext' : 'rounded-full border border-ss-line2 px-4 py-2 text-sm font-bold text-ss-ink hover:border-ss-ink3 hover:text-ss-ink'}>{p.completed ? 'Completed — click to undo' : 'Mark lesson complete'}</button>
+            <button type="button" data-next disabled={!lesson.next} onClick={() => lesson.next && open(lesson.next)} className="rounded-full bg-ss-ink px-4 py-2 text-sm font-bold text-ss-bg hover:opacity-90 disabled:cursor-not-allowed disabled:bg-ss-sunken disabled:text-ss-ink3">{lesson.next ? 'Next lesson' : 'End of this track'}</button>
           </div>
         </article>
       </div>

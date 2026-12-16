@@ -1,11 +1,11 @@
 // "Transfer Script to Teleprompter": hands a script to the Video Outreach recorder's EXISTING teleprompter. No new teleprompter is built.
 //
-// The recorder keeps its settings in localStorage under TELEPROMPTER_KEY (apps/video-outreach/src/lib/recorder/teleprompter.js:
+// The recorder keeps its settings in localStorage under TELEPROMPTER_KEY (src/lib/recorder/teleprompter.js:
 // loadTeleprompter / saveTeleprompter, the same store the recorder modal and the full Recorder view read when they open). This writes
 // the script into that store and turns the prompter on, keeping the customer's own speed, font size and follow-voice choices. It also
 // puts the same text in the approved-pitch slot (smartsalesHandoff.js) so Video Outreach's Script card offers it as well.
 // Nothing is recorded, sent or uploaded.
-import { loadTeleprompter, saveTeleprompter, teleprompterSettings, TELEPROMPTER_KEY } from '../../../apps/video-outreach/src/lib/recorder/teleprompter.js';
+import { loadTeleprompter, saveTeleprompter, teleprompterSettings, TELEPROMPTER_KEY } from '../recorder/teleprompter.js';
 import { savePitch } from '../smartsalesHandoff.js';
 
 export const VIDEO_OUTREACH_ROUTE = '/studio/video-outreach';

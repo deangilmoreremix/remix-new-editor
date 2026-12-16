@@ -165,7 +165,7 @@ export function VoiceProvider({ children }: { children?: React.ReactNode }) {
     setSpeaking(false);
   }, []);
 
-  const ensureClient = () => (clientRef.current ??= new KokoroClient(kokoroWorkerFactory, ortWasmPaths()));
+  const ensureClient = () => (clientRef.current ??= new KokoroClient(kokoroWorkerFactory, ortWasmPaths('kokoro')));
 
   /** Loads the worker model. `consented` must be true unless the weights are cached. Never called from mount. */
   const loadKokoro = useCallback(async (consented: boolean) => {
@@ -313,7 +313,7 @@ export function VoiceSettings() {
               <span>{o.name}</span>
               <span className="text-xs opacity-60">{o.engine === 'kokoro' ? (o.available ? 'natural' : 'natural (download to use)') : 'browser'}</span>
             </label>
-            <button type="button" className="rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-0.5 text-xs" onClick={() => void v.preview(o.id)} aria-label={`Preview ${o.name}`}>Preview</button>
+            <button type="button" className="rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-0.5 text-xs" onClick={() => void v.preview(o.id)} aria-label={`Preview ${o.name}`}>Preview</button>
           </div>
         ))}
       </fieldset>
@@ -327,7 +327,7 @@ export function VoiceSettings() {
     </label>
   );
   return (
-    <section aria-label="Voice settings" className="space-y-4 rounded-lg border border-white/15 p-4">
+    <section aria-label="Voice settings" className="space-y-4 rounded-lg border border-ss-line p-4">
       <h3 className="text-base font-semibold">Customer voice</h3>
       <div className="grid gap-4 sm:grid-cols-2">{group('female', 'Female voices')}{group('male', 'Male voices')}</div>
       {v.voices.some((x) => x.gender === 'unknown') && <div>{group('unknown', 'Other browser voices')}</div>}
@@ -338,23 +338,23 @@ export function VoiceSettings() {
         <p className="text-xs opacity-60">Pitch applies to browser voices; natural (Kokoro) voices change speed and volume only.</p>
       </div>
       <div className="flex gap-2">
-        <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void v.speak('This is how your customer will sound.')} disabled={v.speaking}>Test voice</button>
-        <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={v.cancel} disabled={!v.speaking}>Stop</button>
+        <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void v.speak('This is how your customer will sound.')} disabled={v.speaking}>Test voice</button>
+        <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={v.cancel} disabled={!v.speaking}>Stop</button>
       </div>
-      <div className="space-y-2 rounded bg-white/10 p-3 text-sm" data-testid="kokoro-panel">
+      <div className="space-y-2 rounded bg-ss-sunken p-3 text-sm" data-testid="kokoro-panel">
         <div className="font-medium">Natural voices (Kokoro, runs on this device)</div>
         {k.status === 'unsupported' && <p>Not supported on this device. Browser voices are used.</p>}
-        {k.status === 'idle' && !k.cached && (<><p>Optional {k.sizeLabel} download. Free, private, works offline afterwards.</p><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void k.download()}>Download natural voices</button></>)}
-        {k.status === 'idle' && k.cached && (<><p>Downloaded and stored on this device.</p><div className="flex gap-2"><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void k.download()}>Load</button><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void k.remove()}>Remove download</button></div></>)}
+        {k.status === 'idle' && !k.cached && (<><p>Optional {k.sizeLabel} download. Free, private, works offline afterwards.</p><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={() => void k.download()}>Download natural voices</button></>)}
+        {k.status === 'idle' && k.cached && (<><p>Downloaded and stored on this device.</p><div className="flex gap-2"><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={() => void k.download()}>Load</button><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={() => void k.remove()}>Remove download</button></div></>)}
         {k.status === 'consent-needed' && (
           <div role="alertdialog" aria-label="Confirm download" className="space-y-2">
             <p>Download Kokoro natural voices ({k.sizeLabel}) from Hugging Face to this browser? It is stored on this device and used offline afterwards. No AI credits are used.</p>
-            <div className="flex gap-2"><button type="button" className="rounded bg-cyan-400 px-3 py-1 font-semibold text-black disabled:opacity-40" onClick={() => void k.confirm()}>Download {k.sizeLabel}</button><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={k.decline}>Not now</button></div>
+            <div className="flex gap-2"><button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-white disabled:opacity-40" onClick={() => void k.confirm()}>Download {k.sizeLabel}</button><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={k.decline}>Not now</button></div>
           </div>
         )}
-        {k.status === 'downloading' && (<div className="space-y-1"><progress className="w-full" value={Math.round(k.progress * 100)} max={100} aria-label="Download progress" /><div className="flex items-center justify-between"><span>{Math.round(k.progress * 100)}%</span><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={k.cancel}>Cancel</button></div></div>)}
-        {k.status === 'ready' && (<div className="flex items-center justify-between"><span>Ready (stored on this device).</span><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void k.remove()}>Remove download</button></div>)}
-        {k.status === 'error' && (<div className="space-y-1"><p role="alert">Natural voices failed: {k.error}. Browser voices are still available.</p><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void k.download()}>Try again</button></div>)}
+        {k.status === 'downloading' && (<div className="space-y-1"><progress className="w-full" value={Math.round(k.progress * 100)} max={100} aria-label="Download progress" /><div className="flex items-center justify-between"><span>{Math.round(k.progress * 100)}%</span><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={k.cancel}>Cancel</button></div></div>)}
+        {k.status === 'ready' && (<div className="flex items-center justify-between"><span>Ready (stored on this device).</span><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={() => void k.remove()}>Remove download</button></div>)}
+        {k.status === 'error' && (<div className="space-y-1"><p role="alert">Natural voices failed: {k.error}. Browser voices are still available.</p><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={() => void k.download()}>Try again</button></div>)}
       </div>
     </section>
   );

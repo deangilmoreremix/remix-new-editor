@@ -79,3 +79,46 @@ export function videoPracticeParams(profile = {}) {
 export function openVideoPractice(profile) {
   return goTo('smartsales', videoPracticeParams(profile));
 }
+
+// ---- Cross-studio workflows -----------------------------------------------------------------------------------------------------
+// The sources a briefing can come from. `leadfinder` and `video` are the original two; Scrapling (the website profile) and Asset Finder
+// reuse the same contract. Only ids travel in the URL: the business facts go through src/lib/smartsales/briefing.ts (one local slot).
+export const PRACTICE_SOURCES = ['leadfinder', 'scrapling', 'assetfinder', 'video'];
+
+/** Practice a sales call for a business whose facts a studio already holds. */
+export function businessPracticeParams({ source = 'leadfinder', businessId, businessName, videoId } = {}) {
+  const src = PRACTICE_SOURCES.includes(source) ? source : 'leadfinder';
+  const params = { intent: 'practice', source: src };
+  const id = clean(businessId, 120);
+  const name = clean(businessName, 160);
+  const vid = clean(videoId, 120);
+  if (id) params.businessId = id;
+  if (vid) params.videoId = vid;
+  if (name) params.businessName = name;
+  return params;
+}
+export const openBusinessPractice = (args) => goTo('smartsales', businessPracticeParams(args));
+
+/** Free Practice preloaded with an industry and an objection (the objections most relevant to that business). Never starts a call. */
+export function objectionPracticeParams({ source = 'leadfinder', businessName, industryId, objectionId } = {}) {
+  const params = { intent: 'objections', source: PRACTICE_SOURCES.includes(source) ? source : 'leadfinder' };
+  const name = clean(businessName, 160);
+  const industry = clean(industryId, 60);
+  const objection = clean(objectionId, 60);
+  if (name) params.businessName = name;
+  if (industry) params.industryId = industry;
+  if (objection) params.objectionId = objection;
+  return params;
+}
+export const openObjectionPractice = (args) => goTo('smartsales', objectionPracticeParams(args));
+
+/** The studio's "Generate Sales Pitch" panel (local generator; no AI credits). */
+export function pitchParams({ source = 'leadfinder', businessName, industryId } = {}) {
+  const params = { intent: 'pitch', source: PRACTICE_SOURCES.includes(source) ? source : 'leadfinder' };
+  const name = clean(businessName, 160);
+  const industry = clean(industryId, 60);
+  if (name) params.businessName = name;
+  if (industry) params.industryId = industry;
+  return params;
+}
+export const openPitch = (args) => goTo('smartsales', pitchParams(args));

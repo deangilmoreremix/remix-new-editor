@@ -118,15 +118,15 @@ function LocalAIInner({ customerId }: { customerId: string }) {
   const supportedForModel = llm.report && llm.report.verdict !== 'unsupported';
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 p-4 text-white" data-testid="local-ai">
-      <div role="status" className="rounded border border-green-400/40 bg-green-500/10 px-3 py-2 text-sm text-green-200" data-testid="local-ai-banner">
+    <div className="mx-auto w-full max-w-3xl space-y-4 p-4 text-ss-ink" data-testid="local-ai">
+      <div role="status" className="rounded border border-ss-good/40 bg-ss-good/10 px-3 py-2 text-sm text-ss-good" data-testid="local-ai-banner">
         Runs on this device — no AI credits used
       </div>
 
       {llm.report && (
-        <section aria-label="Device compatibility" className="rounded-lg border border-white/15 p-3 text-sm" data-testid="compat-report">
+        <section aria-label="Device compatibility" className="rounded-lg border border-ss-line p-3 text-sm" data-testid="compat-report">
           <div className="flex items-center gap-2 font-medium">
-            <span className={`rounded px-2 py-0.5 text-xs text-white ${llm.report.verdict === 'supported' ? 'bg-green-600' : llm.report.verdict === 'slow' ? 'bg-amber-600' : 'bg-red-600'}`} data-testid="compat-verdict">{llm.report.verdict}</span>
+            <span className={`rounded px-2 py-0.5 text-xs text-white ${llm.report.verdict === 'supported' ? 'bg-ss-good' : llm.report.verdict === 'slow' ? 'bg-ss-warn' : 'bg-ss-bad'}`} data-testid="compat-verdict">{llm.report.verdict}</span>
             <span>{llm.report.headline}</span>
           </div>
           <ul className="mt-1 list-disc pl-5 opacity-80">{llm.report.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
@@ -134,7 +134,7 @@ function LocalAIInner({ customerId }: { customerId: string }) {
       )}
 
       {supportedForModel && (
-        <section aria-label="AI model" className="space-y-2 rounded-lg border border-white/15 p-3 text-sm">
+        <section aria-label="AI model" className="space-y-2 rounded-lg border border-ss-line p-3 text-sm">
           <div className="font-medium">On-device model</div>
           <div className="space-y-1" role="radiogroup" aria-label="Model">
             {llm.models.map((m) => {
@@ -145,9 +145,9 @@ function LocalAIInner({ customerId }: { customerId: string }) {
                   <input type="radio" name="llm-model" checked={llm.modelId === m.id} disabled={busyLoading} onChange={() => llm.selectModel(m.id)} />
                   <span>
                     <span className="font-medium">{m.label}</span> <span className="opacity-70">{size} {dtype}</span>
-                    {llm.cached[m.id] && <span className="ml-2 rounded bg-green-500/20 px-1.5 text-xs text-green-200">downloaded</span>}
-                    {llm.recommended?.id === m.id && <span className="ml-2 rounded bg-blue-500/20 px-1.5 text-xs text-blue-200">recommended</span>}
-                    {low && <span className="ml-2 text-xs text-amber-300">needs about {m.minMemoryGB} GB memory</span>}
+                    {llm.cached[m.id] && <span className="ml-2 rounded bg-ss-good/20 px-1.5 text-xs text-ss-good">downloaded</span>}
+                    {llm.recommended?.id === m.id && <span className="ml-2 rounded bg-ss-action/10 px-1.5 text-xs text-ss-ink2">recommended</span>}
+                    {low && <span className="ml-2 text-xs text-ss-warn">needs about {m.minMemoryGB} GB memory</span>}
                     <span className="block text-xs opacity-70">{m.description}</span>
                   </span>
                 </label>
@@ -156,12 +156,12 @@ function LocalAIInner({ customerId }: { customerId: string }) {
           </div>
 
           {llm.phase === 'consent' && llm.consent && (
-            <div role="alertdialog" aria-label="Confirm model download" className="space-y-2 rounded border border-amber-400/50 bg-amber-500/10 p-3 text-amber-100" data-testid="consent-dialog">
+            <div role="alertdialog" aria-label="Confirm model download" className="space-y-2 rounded border border-ss-warn/50 bg-ss-warn/10 p-3 text-ss-warn" data-testid="consent-dialog">
               <p>{llm.consent.message}</p>
               <p className="text-xs opacity-80">From: {llm.consent.hosts.join(', ')} · Stored in this browser · You can delete it any time.</p>
               <div className="flex gap-2">
-                <button type="button" className="rounded bg-cyan-400 px-3 py-1 font-semibold text-black disabled:opacity-40" disabled={!llm.consent.quotaOk} onClick={() => void llm.confirmConsent()}>Download {llm.consent.sizeLabel}</button>
-                <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={llm.declineConsent}>Use scripted practice instead</button>
+                <button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-white disabled:opacity-40" disabled={!llm.consent.quotaOk} onClick={() => void llm.confirmConsent()}>Download {llm.consent.sizeLabel}</button>
+                <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={llm.declineConsent}>Use scripted practice instead</button>
               </div>
             </div>
           )}
@@ -169,17 +169,17 @@ function LocalAIInner({ customerId }: { customerId: string }) {
           {llm.phase === 'downloading' && (
             <div className="space-y-1" data-testid="download-progress">
               <progress className="w-full" value={Math.round(llm.progress * 100)} max={100} aria-label="Model download progress" />
-              <div className="flex items-center justify-between"><span>{Math.round(llm.progress * 100)}% ({fmtBytes(llm.bytesDownloaded)})</span><button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={llm.cancelDownload}>Cancel download</button></div>
+              <div className="flex items-center justify-between"><span>{Math.round(llm.progress * 100)}% ({fmtBytes(llm.bytesDownloaded)})</span><button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={llm.cancelDownload}>Cancel download</button></div>
             </div>
           )}
           {llm.phase === 'loading' && <p>Loading the model into memory...</p>}
-          {llm.phase === 'error' && <p role="alert" className="text-red-300">The model could not run: {llm.error?.replace(/\.$/, '')}. Practice continues with built-in scripted replies.</p>}
+          {llm.phase === 'error' && <p role="alert" className="text-ss-bad">The model could not run: {llm.error?.replace(/\.$/, '')}. Practice continues with built-in scripted replies.</p>}
 
           <div className="flex flex-wrap items-center gap-2">
             {llm.phase !== 'ready' && !busyLoading && llm.phase !== 'consent' && (
-              <button type="button" className="rounded bg-cyan-400 px-3 py-1 font-semibold text-black disabled:opacity-40" onClick={() => void llm.requestLoad()}>{llm.cached[llm.modelId] ? 'Load model' : 'Download and load model'}</button>
+              <button type="button" className="rounded bg-ss-action px-3 py-1 font-semibold text-white disabled:opacity-40" onClick={() => void llm.requestLoad()}>{llm.cached[llm.modelId] ? 'Load model' : 'Download and load model'}</button>
             )}
-            {llm.cached[llm.modelId] && !busyLoading && <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1" onClick={() => void llm.deleteModel()}>Delete downloaded model</button>}
+            {llm.cached[llm.modelId] && !busyLoading && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1" onClick={() => void llm.deleteModel()}>Delete downloaded model</button>}
             {llm.storageUsed != null && <span className="text-xs opacity-60">Browser storage in use: {fmtBytes(llm.storageUsed)}</span>}
           </div>
         </section>
@@ -193,32 +193,32 @@ function LocalAIInner({ customerId }: { customerId: string }) {
 
       <section aria-label="Practice setup" className="grid gap-2 sm:grid-cols-3 text-sm">
         <label className="space-y-1"><span>Industry</span>
-          <select className="w-full rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-1" value={persona.industry} onChange={(e) => setPersona({ ...persona, industry: e.target.value })}>{INDUSTRIES.map((i) => <option key={i}>{i}</option>)}</select></label>
+          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.industry} onChange={(e) => setPersona({ ...persona, industry: e.target.value })}>{INDUSTRIES.map((i) => <option key={i}>{i}</option>)}</select></label>
         <label className="space-y-1"><span>Main objection</span>
-          <select className="w-full rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-1" value={persona.objection} onChange={(e) => setPersona({ ...persona, objection: e.target.value })}>{OBJECTIONS.map((o) => <option key={o}>{o}</option>)}</select></label>
+          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.objection} onChange={(e) => setPersona({ ...persona, objection: e.target.value })}>{OBJECTIONS.map((o) => <option key={o}>{o}</option>)}</select></label>
         <label className="space-y-1"><span>Difficulty</span>
-          <select className="w-full rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-1" value={persona.difficulty} onChange={(e) => setPersona({ ...persona, difficulty: e.target.value as Difficulty })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+          <select className="w-full rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={persona.difficulty} onChange={(e) => setPersona({ ...persona, difficulty: e.target.value as Difficulty })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="rounded bg-cyan-400 px-3 py-1 text-sm font-semibold text-black disabled:opacity-40" onClick={start} disabled={busy}>{turns.length ? 'Restart call' : 'Start call'}</button>
-        {turns.some((t) => t.speaker === 'salesperson') && <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void endSession()} disabled={busy || coaching}>End call and get coaching</button>}
+        <button type="button" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-white disabled:opacity-40" onClick={start} disabled={busy}>{turns.length ? 'Restart call' : 'Start call'}</button>
+        {turns.some((t) => t.speaker === 'salesperson') && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void endSession()} disabled={busy || coaching}>End call and get coaching</button>}
         <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={speakReplies} onChange={(e) => setSpeakReplies(e.target.checked)} /> Speak customer replies</label>
-        <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={() => setShowVoice((s) => !s)}>{showVoice ? 'Hide voice settings' : 'Voice settings'}</button>
+        <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={() => setShowVoice((s) => !s)}>{showVoice ? 'Hide voice settings' : 'Voice settings'}</button>
       </div>
       {showVoice && <VoiceSettings />}
 
-      <section aria-label="Conversation" className="max-h-80 space-y-2 overflow-y-auto rounded-lg border border-white/15 p-3" data-testid="conversation">
+      <section aria-label="Conversation" className="max-h-80 space-y-2 overflow-y-auto rounded-lg border border-ss-line p-3" data-testid="conversation">
         {!turns.length && <p className="text-sm opacity-70">Press Start call. The customer ({customerId}) will pick up.</p>}
         {turns.map((t, i) => (
           <div key={i} className={`text-sm ${t.speaker === 'salesperson' ? 'text-right' : ''}`}>
             <span className="text-xs opacity-60">{t.speaker === 'salesperson' ? 'You' : 'Customer'}</span>
-            <div className={`inline-block max-w-[85%] rounded-lg px-3 py-1.5 ${t.speaker === 'salesperson' ? 'bg-blue-600 text-white' : 'bg-white/10'}`} data-testid={`turn-${t.speaker}`}>{t.text}</div>
+            <div className={`inline-block max-w-[85%] rounded-lg px-3 py-1.5 ${t.speaker === 'salesperson' ? 'bg-ss-action text-white' : 'bg-ss-sunken'}`} data-testid={`turn-${t.speaker}`}>{t.text}</div>
           </div>
         ))}
         {busy && (
           <div className="text-sm"><span className="text-xs opacity-60">Customer</span>
-            <div className="inline-block max-w-[85%] rounded-lg bg-white/10 px-3 py-1.5" data-testid="streaming-reply">{streaming || 'thinking...'}</div>
+            <div className="inline-block max-w-[85%] rounded-lg bg-ss-sunken px-3 py-1.5" data-testid="streaming-reply">{streaming || 'thinking...'}</div>
           </div>
         )}
         <div ref={endRef} />
@@ -226,15 +226,15 @@ function LocalAIInner({ customerId }: { customerId: string }) {
 
       {turns.length > 0 && (
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
-          <input aria-label="Your reply" className="flex-1 rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-1" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your reply or use the microphone" disabled={busy} />
-          <button type="submit" className="rounded bg-cyan-400 px-3 py-1 text-sm font-semibold text-black disabled:opacity-40" disabled={busy || !input.trim()}>Send</button>
-          {busy && llm.engine.engine === 'local-llm' && <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={llm.interrupt}>Stop</button>}
+          <input aria-label="Your reply" className="flex-1 rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-1" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your reply or use the microphone" disabled={busy} />
+          <button type="submit" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-white disabled:opacity-40" disabled={busy || !input.trim()}>Send</button>
+          {busy && llm.engine.engine === 'local-llm' && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={llm.interrupt}>Stop</button>}
         </form>
       )}
       {turns.length > 0 && <MicrophoneControls recognition={recognition} onTranscript={(t) => void send(t)} />}
 
       {(coaching || coach) && (
-        <section aria-label="Coaching" className="space-y-2 rounded-lg border border-white/15 p-3 text-sm" data-testid="coaching">
+        <section aria-label="Coaching" className="space-y-2 rounded-lg border border-ss-line p-3 text-sm" data-testid="coaching">
           <div className="font-medium">Coaching {coach && <span className="text-xs font-normal opacity-60">({coach.engine === 'local-llm' ? 'on-device AI' : 'built-in rules'})</span>}</div>
           {coaching && <p>Reviewing your call on this device...</p>}
           {coach?.metrics && <dl className="grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-3">{coach.metrics.map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="opacity-70">{k}</dt><dd>{v}</dd></div>)}</dl>}

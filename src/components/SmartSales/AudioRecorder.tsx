@@ -258,36 +258,36 @@ export function AudioRecorder(props: { onRecorded?: (r: RecordingPayload) => voi
 
   if (!r.supported) return <p role="alert" className="text-sm">Recording is not supported in this browser. You can still practice by typing.</p>;
   return (
-    <section aria-label="Audio recorder" className="space-y-3 rounded-lg border border-white/15 p-4" data-testid="audio-recorder">
+    <section aria-label="Audio recorder" className="space-y-3 rounded-lg border border-ss-line p-4" data-testid="audio-recorder">
       <div className="flex flex-wrap items-center gap-2">
-        {!active && <button type="button" className="rounded bg-red-600 px-3 py-1 text-sm text-white" onClick={() => void r.start()} disabled={r.status === 'requesting'}>Record</button>}
-        {r.status === 'recording' && <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={r.pause}>Pause</button>}
-        {r.status === 'paused' && <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={r.resume}>Resume</button>}
-        {active && <button type="button" className="rounded bg-cyan-400 px-3 py-1 text-sm font-semibold text-black disabled:opacity-40" onClick={r.stop}>Stop</button>}
+        {!active && <button type="button" className="rounded bg-ss-bad px-3 py-1 text-sm text-white" onClick={() => void r.start()} disabled={r.status === 'requesting'}>Record</button>}
+        {r.status === 'recording' && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={r.pause}>Pause</button>}
+        {r.status === 'paused' && <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={r.resume}>Resume</button>}
+        {active && <button type="button" className="rounded bg-ss-action px-3 py-1 text-sm font-semibold text-white disabled:opacity-40" onClick={r.stop}>Stop</button>}
         <span className="tabular-nums text-sm" data-testid="rec-time">{fmtDuration(r.durationMs)}</span>
         <span className="text-xs opacity-60" data-testid="rec-status">{r.status}</span>
       </div>
       <div className="flex items-center gap-2">
-        <div className="h-2 flex-1 overflow-hidden rounded bg-white/15" role="meter" aria-label="Recording level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.level * 100)} data-testid="rec-level">
-          <div className="h-full bg-green-500" style={{ width: `${Math.round(r.level * 100)}%` }} />
+        <div className="h-2 flex-1 overflow-hidden rounded bg-ss-sunken" role="meter" aria-label="Recording level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(r.level * 100)} data-testid="rec-level">
+          <div className="h-full bg-ss-good" style={{ width: `${Math.round(r.level * 100)}%` }} />
         </div>
         <span className="w-10 text-right text-xs tabular-nums">{Math.round(r.level * 100)}%</span>
       </div>
       <div className="flex flex-wrap gap-4">{toggle('noiseSuppression', 'Noise suppression')}{toggle('echoCancellation', 'Echo cancellation')}{toggle('autoGainControl', 'Auto gain')}</div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void (r.micTest.active ? r.micTest.stop() : r.micTest.start())} disabled={active}>{r.micTest.active ? 'Stop mic test' : 'Test microphone'}</button>
-        <button type="button" className="rounded border border-white/25 text-white hover:bg-white/10 disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void r.testSpeaker()}>Test speaker</button>
+        <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void (r.micTest.active ? r.micTest.stop() : r.micTest.start())} disabled={active}>{r.micTest.active ? 'Stop mic test' : 'Test microphone'}</button>
+        <button type="button" className="rounded border border-ss-line2 text-ss-ink hover:bg-ss-sunken disabled:opacity-40 px-3 py-1 text-sm" onClick={() => void r.testSpeaker()}>Test speaker</button>
         <span className="text-xs opacity-60 self-center">Recordings stay on this device. No network needed.</span>
       </div>
-      {r.error && <p role="alert" className="text-sm text-red-300">{r.error}</p>}
-      {r.notice && <p role="status" className="text-sm text-amber-200" data-testid="rec-notice">{r.notice}</p>}
+      {r.error && <p role="alert" className="text-sm text-ss-bad">{r.error}</p>}
+      {r.notice && <p role="status" className="text-sm text-ss-warn" data-testid="rec-notice">{r.notice}</p>}
       <ul className="space-y-2" aria-label="Recordings">
         {r.recordings.map((rec) => (
           <li key={rec.id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="recording-item">
             <span>{new Date(rec.createdAt).toLocaleTimeString()} ({fmtDuration(rec.durationMs)}{rec.size ? `, ${Math.max(1, Math.round(rec.size / 1024))} KB` : ''})</span>
-            {(rec.url ?? playing[rec.id]) ? <audio controls src={(rec.url ?? playing[rec.id]) as string} data-testid="rec-audio" /> : <button type="button" className="rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-0.5" onClick={() => void play(rec.id)}>Play</button>}
-            <button type="button" className="rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-0.5" onClick={() => void r.download(rec.id)}>Download</button>
-            <button type="button" className="rounded border border-white/20 bg-white/10 text-white [color-scheme:dark] px-2 py-0.5" onClick={() => void r.remove(rec.id)}>Delete</button>
+            {(rec.url ?? playing[rec.id]) ? <audio controls src={(rec.url ?? playing[rec.id]) as string} data-testid="rec-audio" /> : <button type="button" className="rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-0.5" onClick={() => void play(rec.id)}>Play</button>}
+            <button type="button" className="rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-0.5" onClick={() => void r.download(rec.id)}>Download</button>
+            <button type="button" className="rounded border border-ss-line2 bg-ss-sunken text-ss-ink [color-scheme:dark] px-2 py-0.5" onClick={() => void r.remove(rec.id)}>Delete</button>
           </li>
         ))}
       </ul>

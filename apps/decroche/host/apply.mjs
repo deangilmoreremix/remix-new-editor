@@ -160,13 +160,6 @@ export const PATCHES = [
     why: 'a configurable framing allow-list',
   },
   {
-    id: 'theme-stylesheet',
-    file: 'assets/app.js',
-    find: "import './styles/app.css';",
-    replace: "import './styles/app.css';\nimport './styles/host-theme.css';",
-    why: 'load the SmartVideo palette (dark surfaces, lime accent) after the upstream design system',
-  },
-  {
     id: 'access-test-framing',
     file: 'tests/Functional/AccessTest.php',
     find: `        self::assertResponseHeaderSame('X-Frame-Options', 'DENY');

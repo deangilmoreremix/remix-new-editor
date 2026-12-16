@@ -11,6 +11,7 @@ const SMART: Record<string, string> = { '‘': "'", '’': "'", '“': '"', '”
 
 /** Reduce to printable ASCII so every character is exactly one byte and offsets stay exact. */
 export function pdfSafe(text: string): string {
+  // eslint-disable-next-line no-irregular-whitespace
   return String(text).replace(/[‘’“”–—… •✓]/g, (c) => SMART[c]).replace(/[^\x20-\x7e]/g, '?');
 }
 const esc = (t: string) => pdfSafe(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');

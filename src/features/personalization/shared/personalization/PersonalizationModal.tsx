@@ -104,6 +104,8 @@ import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { VideoPracticeAction } from './guided/VideoPracticeAction'
 // @ts-ignore -- untyped JS module; the profile/id contract is tested with the action
 import { videoPracticeProfile } from '../../../../lib/smartsalesLinks.js'
+import { PracticeCallAction } from './guided/PracticeCallAction'
+import { briefingFromLead } from '../../../../lib/smartsales/briefing'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
@@ -3649,6 +3651,8 @@ function ConfigurationView(props: any) {
                             }}
                           />
                           <div style={{ display: 'flex', gap: 6 }}>
+                            {/* Saved lead -> SmartSales AI: this saved record only, no new lookup. */}
+                            <PracticeCallAction briefing={briefingFromLead(lead, 'leadfinder')} compact />
                             <button
                               type="button"
                               onClick={() => handleOpenSavedLead(lead)}

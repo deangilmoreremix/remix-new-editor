@@ -9,6 +9,7 @@
 // `doneLabel` adds a button on the "Page saved" screen that just closes.
 // Edit only (Video Outreach, where the page belongs to the video): `onEdit(data)` with `template` and `data` opens
 // straight in the editor; "Save page" hands back the edited page and closes. Nothing is saved in Video Pages.
+import { peekSalesHandoff, clearSalesHandoff, applyPageCopyToPuck } from '../smartsales/handoffs.ts';
 import { supabase, primeSupabaseIdentity, getClerkUserId } from '../supabase.js';
 import { uploadFileToSupabase } from '../uploadService.js';
 import { listBrands } from '../brandStore.js';
@@ -408,6 +409,24 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     } else {
       data = defaultConfig(chosen.id, { title: src?.title || '', brand: brandDefaults() }).editor;
     }
+    // "Use as Video Pages copy" from SmartSales AI: the customer's own approved pitch fills the hero's text (the editor still edits
+    // everything). One local slot, cleared once used so a later page never picks up the same copy by accident.
+    let salesNote = null;
+    if (!same) {
+      try {
+        const copy = peekSalesHandoff('page-copy');
+        if (copy) {
+          const r = applyPageCopyToPuck(data, copy);
+          if (r.applied.length) {
+            data = r.data;
+            clearSalesHandoff('page-copy');
+            salesNote = el('div', 'px-4 md:px-6 pt-1 text-xs', `From your SmartSales AI pitch for ${copy.businessName}: ${r.applied.join(', ')} filled in. Check it before you save.`);
+            salesNote.dataset.smartsalesCopyNote = '';
+            salesNote.style.cssText = 'color:var(--lp-accent, #d9ff00)';
+          }
+        }
+      } catch { /* the hand-off is optional: the page opens with its normal text */ }
+    }
     const previewTokens = sel.length ? customerTokens(sel[0]) : SAMPLE_TOKENS;
     view = 'edit';
     msg.textContent = '';
@@ -449,7 +468,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     // video slot on the page (it is saved to the account first if its link is temporary).
     const trayHost = el('div');
     trayHost.dataset.contentTrayHost = '';
-    body.replaceChildren(...[hint, noteEl, onEdit ? null : trayHost, aiPanel, host].filter(Boolean));
+    body.replaceChildren(...[hint, noteEl, salesNote, onEdit ? null : trayHost, aiPanel, host].filter(Boolean));
     async function refreshTray() {
       trayHost.replaceChildren();
       if (onEdit || !tray.length || view !== 'edit') return;

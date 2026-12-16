@@ -1,6 +1,7 @@
 'use client'
 
 import { Megaphone } from 'lucide-react'
+import { saveBriefing, type PracticeBriefing } from '../../../../../lib/smartsales/briefing'
 // @ts-ignore -- untyped JS module (the SmartSales link contract is tested in src/test/smartsales-integration-links.test.js)
 import { openVideoPractice } from '../../../../../lib/smartsalesLinks.js'
 import { C, hintStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
@@ -23,7 +24,7 @@ export interface VideoPracticeProfile {
  * It is disabled only when the surface has neither an id nor a business name to carry. A name alone is still a
  * real target, so the studio can practise the pitch without an invented id.
  */
-export function VideoPracticeAction({ profile }: { profile?: VideoPracticeProfile | null }): React.JSX.Element {
+export function VideoPracticeAction({ profile, briefing }: { profile?: VideoPracticeProfile | null; briefing?: PracticeBriefing | null }): React.JSX.Element {
   const businessName = typeof profile?.businessName === 'string' ? profile.businessName.trim() : ''
   const hasId = Boolean(profile?.id || profile?.businessId || profile?.videoId)
   const disabled = !hasId && !businessName
@@ -48,7 +49,11 @@ export function VideoPracticeAction({ profile }: { profile?: VideoPracticeProfil
         title={disabled
           ? 'Add the business this video was made for before practising its pitch.'
           : 'Rehearse pitching this video in SmartSales AI'}
-        onClick={() => openVideoPractice(profile ?? {})}
+        onClick={() => {
+          // What the modal already knows about the business and the video's title, kept locally for the studio (no new discovery request).
+          if (briefing) saveBriefing(briefing)
+          openVideoPractice(profile ?? {})
+        }}
         style={{
           ...secondaryButtonStyle,
           display: 'inline-flex',

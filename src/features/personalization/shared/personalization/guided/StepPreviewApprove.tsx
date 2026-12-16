@@ -30,6 +30,7 @@ import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
 import { VideoPracticeAction } from './VideoPracticeAction'
+import { briefingFromProfile, withVideo } from '../../../../../lib/smartsales/briefing'
 import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 import { landingPageVideo } from '../landingPageHandoff'
 // @ts-ignore -- untyped JS module; the profile/id contract is tested with the component
@@ -98,6 +99,14 @@ export function StepPreviewApprove(): React.JSX.Element {
     videoId: loadedProject?.id || null,
     businessName: clientForm.businessName || clientForm.name || null,
   })
+  // What the modal already discovered (no new request), plus the title of the video being sold, for the SmartSales briefing.
+  const practiceName = clientForm.businessName || clientForm.name || null
+  const practiceBriefing = practiceName
+    ? withVideo(
+        briefingFromProfile(ctx.discoveredProfile, { source: 'video', name: practiceName, category: clientForm.industry, website: clientForm.website, businessId: practiceProfile.businessId ?? null, assetCount: (ctx.discoveredAssets ?? []).filter((a: { rejected?: boolean }) => !a.rejected).length }) as NonNullable<ReturnType<typeof briefingFromProfile>>,
+        source?.title,
+      )
+    : null
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
@@ -221,7 +230,7 @@ export function StepPreviewApprove(): React.JSX.Element {
       </div>
 
       {/* Practice the pitch for THIS video and THIS business in SmartSales AI. Navigation only. */}
-      <VideoPracticeAction profile={practiceProfile} />
+      <VideoPracticeAction profile={practiceProfile} briefing={practiceBriefing} />
 
       <PersonalizationOptions mode="review" />
 

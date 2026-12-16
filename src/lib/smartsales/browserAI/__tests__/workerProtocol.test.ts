@@ -1,3 +1,4 @@
+/* global queueMicrotask */
 import { describe, expect, it, vi } from 'vitest';
 import { CancelledError, type WorkerLike } from '../workerClient';
 import { LlmClient } from '../llmClient';

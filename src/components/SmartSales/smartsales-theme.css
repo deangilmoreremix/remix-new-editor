@@ -1,0 +1,81 @@
+/* SmartSales AI studio theme: warm paper, white cards, one orange-red accent (the look of the Décroche README screenshots).
+ * Scoped to `.ss-theme`: nothing outside the studio is touched. Colours are RGB channels so Tailwind opacity modifiers work
+ * (tailwind.config.js, `ss-*`). Light by default; follows the OS dark setting like the hosted pod does.
+ * Fonts are self-hosted (public/fonts/smartsales, OFL-1.1): Space Grotesk for headings, Inter for text, JetBrains Mono for numerals. */
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('/fonts/smartsales/space-grotesk-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/smartsales/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap; src: url('/fonts/smartsales/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); }
+
+.ss-theme {
+  --ss-bg: 246 245 241;        /* #f6f5f1 paper */
+  --ss-surface: 255 255 255;
+  --ss-sunken: 239 237 231;    /* #efede7 */
+  --ss-ink: 28 30 35;          /* #1c1e23 */
+  --ss-ink-2: 75 79 88;        /* #4b4f58 */
+  --ss-ink-3: 100 104 113;     /* #646871 (4.9:1 on paper) */
+  --ss-line: 227 224 216;      /* #e3e0d8 hairlines */
+  --ss-line-2: 190 186 176;    /* #bebab0 control borders */
+  --ss-action: 207 64 25;      /* #cf4019 buttons, white text 4.9:1 */
+  --ss-brand: 242 84 45;       /* #f2542d logo orange */
+  --ss-brand-text: 191 58 20;  /* #bf3a14 small orange text */
+  --ss-good: 22 122 74;        /* #167a4a */
+  --ss-warn: 148 96 10;        /* #94600a */
+  --ss-bad: 192 48 47;         /* #c0302f */
+  --ss-shadow: 0 1px 2px rgb(20 22 27 / .06), 0 8px 24px -12px rgb(20 22 27 / .22);
+  background: rgb(var(--ss-bg));
+  color: rgb(var(--ss-ink));
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  .ss-theme {
+    --ss-bg: 20 22 27;         /* #14161b */
+    --ss-surface: 28 31 38;    /* #1c1f26 */
+    --ss-sunken: 16 18 22;     /* #101216 */
+    --ss-ink: 233 231 226;     /* #e9e7e2 */
+    --ss-ink-2: 179 182 189;   /* #b3b6bd */
+    --ss-ink-3: 140 144 153;   /* #8c9099 */
+    --ss-line: 42 46 54;       /* #2a2e36 */
+    --ss-line-2: 104 108 117;  /* #686c75 */
+    --ss-action: 207 64 25;
+    --ss-brand-text: 255 138 101; /* #ff8a65 */
+    --ss-good: 76 195 138;     /* #4cc38a */
+    --ss-warn: 224 164 60;     /* #e0a43c */
+    --ss-bad: 240 112 112;     /* #f07070 */
+    color-scheme: dark;
+  }
+}
+.ss-theme h1, .ss-theme h2, .ss-theme h3, .ss-display { font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+.ss-theme .ss-mono, .ss-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.ss-theme :focus-visible { outline: 2px solid rgb(var(--ss-brand)); outline-offset: 2px; }
+.ss-theme select, .ss-theme input, .ss-theme textarea { color: rgb(var(--ss-ink)); }
+.ss-theme ::placeholder { color: rgb(var(--ss-ink-3)); }
+.ss-card { background: rgb(var(--ss-surface)); border-radius: 20px; box-shadow: var(--ss-shadow); }
+@media (prefers-color-scheme: dark) { .ss-card { box-shadow: none; border: 1px solid rgb(var(--ss-line)); } }
+.ss-theme .ss-prose-link, .ss-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .ss-theme *, .ss-theme *::before, .ss-theme *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+/*
+ * The app is outline-only for buttons (src/styles/outline-buttons.css): no fills, state shown by border and
+ * text colour. Inside the SmartSales studio the neon accent of that file is swapped for the paper-and-orange
+ * accent, so primary and selected buttons are orange outlines (still unfilled) and the selected sidebar tab
+ * is ink with a thin border. The :not(#_) terms only raise specificity over the global rules.
+ */
+.ss-theme button[class*="bg-ss-action"]:not(#_):not(#_):not(#_),
+.ss-theme button[aria-pressed="true"]:not(#_):not(#_):not(#_),
+.ss-theme button[aria-checked="true"]:not([role="switch"]):not(#_):not(#_):not(#_),
+.ss-theme button[class*="text-black"]:not(#_):not(#_):not(#_) {
+  color: rgb(var(--ss-action)) !important;
+  border: 1px solid rgb(var(--ss-action) / 0.6) !important;
+}
+.ss-theme button[class*="bg-ss-action"]:not(#_):not(#_):not(#_):hover {
+  border-color: rgb(var(--ss-action)) !important;
+}
+.ss-theme [role="tab"][aria-selected="true"]:not(#_):not(#_):not(#_),
+.ss-theme button[aria-selected="true"]:not(#_):not(#_):not(#_) {
+  color: rgb(var(--ss-ink)) !important;
+  border: 1px solid rgb(var(--ss-line)) !important;
+}

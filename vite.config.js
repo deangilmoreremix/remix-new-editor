@@ -6,6 +6,7 @@ import fs from 'fs';
 import http from 'http';
 import https from 'https';
 import { pathToFileURL } from 'url';
+import { ortVersions } from './scripts/copy-smartsales-ort.mjs';
 import { publicAuditReportPlugin } from './vite/plugins/publicAuditReportPlugin.js';
 // Cache-bust: 2026-07-28
 
@@ -1034,6 +1035,8 @@ function svgMissingFallback() {
 
 export default defineConfig({
     define: {
+        // SmartSales AI: versions of the ONNX Runtime copies that scripts/copy-smartsales-ort.mjs serves from /smartsales-ort/<version>/.
+        __SMARTSALES_ORT__: JSON.stringify(ortVersions()),
         'process.browser': 'true',
         'process.env': '{}',
         'process.env.__NEXT_ROUTER_BASEPATH': '""',
