@@ -4,7 +4,7 @@
  * `verified`: voices that passed (key -> { similarity, language }).
  */
 export const VOICE_STATUS = {
-  "generatedAt": "2026-12-16T13:04:20.078Z",
+  "generatedAt": "2026-12-16T16:44:32.653Z",
   "disabled": {
     "piper:cy_GB-gwryw_gogleddol-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
     "piper:de_DE-eva_k-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",

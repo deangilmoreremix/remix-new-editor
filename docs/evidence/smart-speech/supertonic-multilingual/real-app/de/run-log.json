@@ -1,0 +1,93 @@
+[
+  {
+    "t": "2026-12-16T17:24:53.681Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T17:25:02.063Z",
+    "k": "console.log",
+    "v": "[native-video] renderer playback backend: HTML video"
+  },
+  {
+    "t": "2026-12-16T17:25:02.180Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797441902178_4il8buno.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-16T17:25:03.119Z",
+    "k": "http 404",
+    "v": "http://127.0.0.1:3210/api/timeline-llm"
+  },
+  {
+    "t": "2026-12-16T17:25:11.951Z",
+    "k": "library rows for the language (all providers)",
+    "v": {
+      "count": 24,
+      "providers": [
+        "piper",
+        "multi",
+        "chatterbox",
+        "qwen3"
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T17:25:12.242Z",
+    "k": "dialog",
+    "v": "The multilingual voice needs a one-time 398 MB download (Supertonic 3, OpenRAIL-M licence) to this browser. The text you type stays on your "
+  },
+  {
+    "t": "2026-12-16T17:25:12.254Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T17:25:27.055Z",
+    "k": "library preview dispatched",
+    "v": [
+      {
+        "provider": "multi",
+        "voice": "F5",
+        "language": "de",
+        "mode": "wasm",
+        "at": 1797441912228
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T17:25:32.029Z",
+    "k": "add dispatched",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T17:25:37.388Z",
+    "k": "pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T17:25:38.039Z",
+    "k": "worker",
+    "v": "blob:null/1da7c615-2775-435c-8d91-f291951615f5"
+  },
+  {
+    "t": "2026-12-16T17:25:38.043Z",
+    "k": "worker",
+    "v": "blob:null/dc6e3893-46b6-444f-befe-13093e925dac"
+  },
+  {
+    "t": "2026-12-16T17:25:45.130Z",
+    "k": "worker closed",
+    "v": "blob:null/dc6e3893-46b6-444f-befe-13093e925dac"
+  },
+  {
+    "t": "2026-12-16T17:25:45.166Z",
+    "k": "worker closed",
+    "v": "blob:null/1da7c615-2775-435c-8d91-f291951615f5"
+  },
+  {
+    "t": "2026-12-16T17:25:45.329Z",
+    "k": "worker closed",
+    "v": "http://127.0.0.1:3210/src/lib/editor/ml/supertonic.worker.js?worker_fi"
+  }
+]

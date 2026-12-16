@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "tr__tr",
+      "similarity": 0.98,
+      "expected": "Merhaba Anna, toplantı 3 dakika sonra başlıyor. Hazır mısın?",
+      "heard": "Merhaba Anna, toplantı 3-3 dakika sonra başlıyor. Hazır mısın?"
+    }
+  ]
+}

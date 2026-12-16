@@ -30,10 +30,18 @@ async function fetchPinned(path, bytes, sha, onBytes) {
   if (hit) { const b = await hit.arrayBuffer(); onBytes(b.byteLength); return b; }
   const res = await fetch(url);
   if (!res.ok || !res.body) throw new Error(`Download failed for ${path} (HTTP ${res.status}).`);
-  const parts = []; let got = 0;
+  // The size is pinned, so write straight into one buffer of that size (the old parts[] + concatenation held the 256 MB file twice, which
+  // ran the tab out of memory next to the Personalization window). A file of unknown size (the small JSON files) is collected in parts.
   const reader = res.body.getReader();
-  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; onBytes(value.length); }
-  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  let out; let got = 0;
+  if (bytes) {
+    out = new Uint8Array(bytes);
+    for (;;) { const { done, value } = await reader.read(); if (done) break; if (got + value.length > bytes) { got += value.length; await reader.cancel().catch(() => {}); break; } out.set(value, got); got += value.length; onBytes(value.length); }
+  } else {
+    const parts = [];
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; onBytes(value.length); }
+    out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  }
   if (bytes && got !== bytes) throw new Error(`${path} has the wrong size (${got} bytes, expected ${bytes}). Try the download again.`);
   if (sha) { const h = hex(await crypto.subtle.digest('SHA-256', out)); if (h !== sha) throw new Error(`${path} failed its integrity check. It was not used.`); }
   await cache.put(url, new Response(out, { headers: { 'content-type': 'application/octet-stream' } }));
