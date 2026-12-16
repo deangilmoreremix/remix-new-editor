@@ -1,0 +1,382 @@
+{
+  "checkedAt": "2026-12-16T10:21:38.107Z",
+  "runtime": "headless Chromium via Playwright; app code: buildPlan, applyPlanItems, buildPreviewInput, exportPersonalizedVideo. Fixture business (a real crawl of a fixture site) and generated pictures/clips; no speech; not a customer export.",
+  "cases": {
+    "walnut-desk": {
+      "text": "Explore Walnut desk Walnut desk from USD 420.00 CEDAR Explore Walnut desk Walnut desk from USD 420.00",
+      "pixels": {
+        "magenta": 80867,
+        "cyan": 0,
+        "yellow": 164,
+        "green": 378314,
+        "red": 0,
+        "violet": 0,
+        "accent": 175
+      },
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "durationSec": 3
+      },
+      "applied": [
+        "brand.logo",
+        "brand.colors",
+        "brand.fonts",
+        "products.scene1",
+        "products.names",
+        "text.headline",
+        "text.offer",
+        "text.support",
+        "opening.firstFrame"
+      ],
+      "failed": [],
+      "form": {
+        "businessName": "Cedar Furniture",
+        "website": "https://cedar.example/",
+        "phone": "+1 512 555 0177",
+        "productService": "Walnut desk",
+        "ctaHeadline": "Explore Walnut desk",
+        "offer": "Walnut desk from USD 420.00",
+        "brandDescription": "A sit-stand desk in solid walnut. From USD 420.00"
+      },
+      "layerTexts": {
+        "headline": "Explore Walnut desk",
+        "offer": "Walnut desk from USD 420.00"
+      },
+      "colors": {
+        "primary": "#5b3a1e",
+        "accent": "#d9a441",
+        "text": "#ffffff",
+        "backgroundDim": 0.18
+      },
+      "fonts": {
+        "heading": "brand:Oswald",
+        "body": "brand:Poppins",
+        "headingWeight": 700
+      },
+      "imported": [
+        {
+          "assetId": "disc_00",
+          "section": "logo"
+        },
+        {
+          "assetId": "disc_03",
+          "section": "products"
+        },
+        {
+          "assetId": "disc_01",
+          "section": "firstFrame"
+        }
+      ],
+      "footage": {
+        "status": "selected_item",
+        "url": "https://cedar.example/media/walnut-desk.mp4",
+        "reason": "Walnut desk’s own demonstration, published on cedar.example."
+      },
+      "spoken": {
+        "location": "Austin",
+        "offer": "Free delivery on orders over $500. Limited time.",
+        "callToAction": "Shop now",
+        "bookingUrl": "https://cedar.example/buy/walnut-desk",
+        "discount": "Free delivery",
+        "price": "USD 420.00",
+        "industry": "Furniture Store"
+      },
+      "layout": "product-showcase",
+      "layerKinds": [
+        "logo",
+        "productImage",
+        "headline",
+        "offer"
+      ],
+      "planIds": [
+        "brand.logo:ready",
+        "brand.colors:ready",
+        "brand.fonts:ready",
+        "products.scene1:ready",
+        "products.names:ready",
+        "text.headline:ready",
+        "text.offer:ready",
+        "text.support:ready",
+        "backgrounds.brand:nothing-found",
+        "opening.firstFrame:ready",
+        "proof.rating:ready",
+        "event.1:info",
+        "script.faq:info",
+        "script.lines:info"
+      ],
+      "brand": {
+        "businessName": "Cedar Furniture",
+        "headline": "Explore Walnut desk",
+        "offer": "Walnut desk from USD 420.00",
+        "cta": "Visit https://cedar.example/",
+        "phone": "+1 512 555 0177",
+        "website": "https://cedar.example/",
+        "logoUrl": "https://cedar.example/assets/logo.png",
+        "productUrl": "https://cedar.example/assets/desk.jpg",
+        "serviceUrl": "https://cedar.example/assets/desk.jpg"
+      },
+      "bytes": 312746
+    },
+    "oak-shelf": {
+      "text": "Explore Oak shelf Oak shelf from USD 89.00 CEDAR Explore Oak shelf 0ak shelf from USD 89.00",
+      "pixels": {
+        "magenta": 0,
+        "cyan": 80665,
+        "yellow": 0,
+        "green": 0,
+        "red": 402538,
+        "violet": 0,
+        "accent": 160
+      },
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "durationSec": 3
+      },
+      "applied": [
+        "brand.logo",
+        "brand.colors",
+        "brand.fonts",
+        "products.scene1",
+        "products.names",
+        "text.headline",
+        "text.offer",
+        "text.support",
+        "opening.firstFrame"
+      ],
+      "failed": [],
+      "form": {
+        "businessName": "Cedar Furniture",
+        "website": "https://cedar.example/",
+        "phone": "+1 512 555 0177",
+        "productService": "Oak shelf",
+        "ctaHeadline": "Explore Oak shelf",
+        "offer": "Oak shelf from USD 89.00",
+        "brandDescription": "A wall shelf in oak. From USD 89.00"
+      },
+      "layerTexts": {
+        "headline": "Explore Oak shelf",
+        "offer": "Oak shelf from USD 89.00"
+      },
+      "colors": {
+        "primary": "#5b3a1e",
+        "accent": "#d9a441",
+        "text": "#ffffff",
+        "backgroundDim": 0.18
+      },
+      "fonts": {
+        "heading": "brand:Oswald",
+        "body": "brand:Poppins",
+        "headingWeight": 700
+      },
+      "imported": [
+        {
+          "assetId": "disc_00",
+          "section": "logo"
+        },
+        {
+          "assetId": "disc_04",
+          "section": "products"
+        },
+        {
+          "assetId": "disc_01",
+          "section": "firstFrame"
+        }
+      ],
+      "footage": {
+        "status": "selected_item",
+        "url": "https://cedar.example/media/oak-shelf-demo.mp4",
+        "reason": "Oak shelf’s own demonstration, published on cedar.example."
+      },
+      "spoken": {
+        "location": "Austin",
+        "offer": "Free delivery on orders over $500. Limited time.",
+        "callToAction": "Shop now",
+        "bookingUrl": "https://cedar.example/buy/oak-shelf",
+        "discount": "Free delivery",
+        "price": "USD 89.00",
+        "industry": "Furniture Store"
+      },
+      "layout": "product-showcase",
+      "layerKinds": [
+        "logo",
+        "productImage",
+        "headline",
+        "offer"
+      ],
+      "planIds": [
+        "brand.logo:ready",
+        "brand.colors:ready",
+        "brand.fonts:ready",
+        "products.scene1:ready",
+        "products.names:ready",
+        "text.headline:ready",
+        "text.offer:ready",
+        "text.support:ready",
+        "backgrounds.brand:nothing-found",
+        "opening.firstFrame:ready",
+        "proof.rating:ready",
+        "event.1:info",
+        "script.faq:info",
+        "script.lines:info"
+      ],
+      "brand": {
+        "businessName": "Cedar Furniture",
+        "headline": "Explore Oak shelf",
+        "offer": "Oak shelf from USD 89.00",
+        "cta": "Visit https://cedar.example/",
+        "phone": "+1 512 555 0177",
+        "website": "https://cedar.example/",
+        "logoUrl": "https://cedar.example/assets/logo.png",
+        "productUrl": "https://cedar.example/assets/shelf.jpg",
+        "serviceUrl": "https://cedar.example/assets/shelf.jpg"
+      },
+      "bytes": 307345
+    },
+    "furniture-assembly": {
+      "text": "a CEDAR Learn more about Furniture assembly We assemble it for you. From USD 60",
+      "pixels": {
+        "magenta": 0,
+        "cyan": 0,
+        "yellow": 52983,
+        "green": 0,
+        "red": 0,
+        "violet": 423527,
+        "accent": 0
+      },
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "durationSec": 3
+      },
+      "applied": [
+        "brand.logo",
+        "brand.colors",
+        "brand.fonts",
+        "services.scene1",
+        "services.names",
+        "text.headline",
+        "text.support",
+        "opening.firstFrame"
+      ],
+      "failed": [],
+      "form": {
+        "businessName": "Cedar Furniture",
+        "website": "https://cedar.example/",
+        "phone": "+1 512 555 0177",
+        "productService": "Furniture assembly",
+        "ctaHeadline": "Learn more about Furniture assembly",
+        "brandDescription": "We assemble it for you. From USD 60"
+      },
+      "layerTexts": {
+        "headline": "Learn more about Furniture assembly",
+        "tagline": "We assemble it for you. From USD 60"
+      },
+      "colors": {
+        "primary": "#5b3a1e",
+        "accent": "#d9a441",
+        "text": "#ffffff",
+        "backgroundDim": 0.18
+      },
+      "fonts": {
+        "heading": "brand:Oswald",
+        "body": "brand:Poppins",
+        "headingWeight": 700
+      },
+      "imported": [
+        {
+          "assetId": "disc_00",
+          "section": "logo"
+        },
+        {
+          "assetId": "disc_02",
+          "section": "products"
+        },
+        {
+          "assetId": "disc_01",
+          "section": "firstFrame"
+        }
+      ],
+      "footage": {
+        "status": "general",
+        "url": "https://cedar.example/media/brand-intro.mp4",
+        "reason": "Furniture assembly’s own video can’t be imported (Hosted on Youtube: it can be viewed there but not imported.). Business footage instead: brand intro."
+      },
+      "spoken": {
+        "serviceName": "Furniture assembly",
+        "location": "Austin",
+        "offer": "Free delivery on orders over $500. Limited time.",
+        "callToAction": "Shop now",
+        "bookingUrl": "https://cedar.example/book/assembly",
+        "discount": "Free delivery",
+        "price": "USD 60",
+        "industry": "Furniture Store"
+      },
+      "layout": "service-promotion",
+      "layerKinds": [
+        "logo",
+        "serviceImage",
+        "headline",
+        "tagline"
+      ],
+      "planIds": [
+        "brand.logo:ready",
+        "brand.colors:ready",
+        "brand.fonts:ready",
+        "services.scene1:ready",
+        "services.names:ready",
+        "text.headline:ready",
+        "text.support:ready",
+        "backgrounds.brand:nothing-found",
+        "opening.firstFrame:ready",
+        "proof.rating:ready",
+        "event.1:info",
+        "script.faq:info",
+        "script.lines:info"
+      ],
+      "brand": {
+        "businessName": "Cedar Furniture",
+        "headline": "Learn more about Furniture assembly",
+        "offer": "",
+        "cta": "Visit https://cedar.example/",
+        "phone": "+1 512 555 0177",
+        "website": "https://cedar.example/",
+        "logoUrl": "https://cedar.example/assets/logo.png",
+        "productUrl": "https://cedar.example/assets/assembly.jpg",
+        "serviceUrl": "https://cedar.example/assets/assembly.jpg"
+      },
+      "bytes": 217097
+    }
+  },
+  "fontPixelDifference": 2.68,
+  "log": [
+    "ok   walnut-desk: a playable 1920x1080 H.264 file about 3 s long",
+    "ok   oak-shelf: a playable 1920x1080 H.264 file about 3 s long",
+    "ok   furniture-assembly: a playable 1920x1080 H.264 file about 3 s long",
+    "ok   Walnut desk: its name is on screen",
+    "ok   Walnut desk: its published price (420) is on screen",
+    "ok   Walnut desk: its own description and price are in the approved supporting line (a product showcase has no supporting-line layer to draw it on, so the price is drawn on the offer line)",
+    "ok   Walnut desk: nothing of the Oak shelf or the assembly service is on screen",
+    "ok   Walnut desk: its own photo (magenta 80867) is drawn and no other item's photo is",
+    "ok   Walnut desk: its own demonstration footage (green 378314) is playing, not another clip's",
+    "ok   Walnut desk: the footage recommendation is its own demonstration (not general footage)",
+    "ok   Walnut desk: the brand accent colour is on screen (175 px)",
+    "ok   Walnut desk: the website's fonts were applied ({\"heading\":\"brand:Oswald\",\"body\":\"brand:Poppins\",\"headingWeight\":700})",
+    "ok   Walnut desk: the spoken variables carry its price and its own purchase link",
+    "ok   Oak shelf: its own name and price (89) are on screen",
+    "ok   Oak shelf: nothing of the Walnut desk is on screen",
+    "ok   Oak shelf: its own photo (cyan 80665) is drawn, not the desk's",
+    "ok   Oak shelf: its own demonstration footage (red 402538) is playing",
+    "ok   Furniture assembly: its own name and price (60) are on screen",
+    "ok   Furniture assembly: nothing of the products is on screen",
+    "ok   Furniture assembly: its own photo (yellow 52983) is drawn",
+    "ok   Furniture assembly: its only video is an embed, so general business footage (violet 423527) is used and labelled \"Furniture assembly’s own video can’t be imported (Hosted on Youtube: it can be viewed there but not imported.). Business footage instead: brand intro.\"",
+    "ok   Furniture assembly: the spoken variables carry its price and its own booking link",
+    "ok   the website fonts change the exported pixels (mean grey difference 2.68 against the same video in the default font)"
+  ],
+  "passed": true
+}

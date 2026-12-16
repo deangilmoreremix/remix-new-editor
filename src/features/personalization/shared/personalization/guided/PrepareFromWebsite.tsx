@@ -92,7 +92,7 @@ export function PrepareFromWebsite({ onEditAsset, colors }: {
     const count = (kind: PreviewLayerKind) => previewSettings.layers.filter((l) => l.kind === kind && l.visible !== false).length
     return buildPlan({
       assets: discoveredAssets, profile: discoveredProfile, client: clientForm, roles: planRoles,
-      slots: { product: count('productImage'), service: count('serviceImage') },
+      slots: { product: count('productImage'), service: count('serviceImage') }, layerKinds: previewSettings.layers.filter((l) => l.visible !== false).map((l) => l.kind),
       placed: { logo: Boolean(assets?.primaryLogo), products: (assets?.products?.length || 0) > 0, firstFrame: Boolean(assets?.firstFrame), lastFrame: Boolean(assets?.lastFrame), ctaGraphic: Boolean(assets?.ctaGraphic) },
       showEndCard: previewSettings.showEndCard, brandColors: previewSettings.brandColors, discoveredColors, selection: planSelection,
       videoAspect: aspectOf(previewSettings.aspectRatio),

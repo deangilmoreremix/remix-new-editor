@@ -45,7 +45,7 @@ describe('Scenario B: an online shop becomes a product video', () => {
     expect(state.imported.filter((i) => i.section === 'products').map((i) => name(i.assetId))).toEqual(['sampler.jpg'])
     expect(state.imported.some((i) => i.section === 'logo' && name(i.assetId) === 'logo.png')).toBe(true)
     // the product's own description supports the headline text, as the page wrote it
-    expect(plan.find((i) => i.id === 'text.support')?.proposed).toBe('Six teas to try.')
+    expect(plan.find((i) => i.id === 'text.support')?.proposed).toBe('Six teas to try. From USD 32.00')   // the chosen item's own description and its own published price
   })
 
   it('two products fill two photo slots in the order chosen, each with its own photo', async () => {

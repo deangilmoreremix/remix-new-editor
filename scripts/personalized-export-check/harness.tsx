@@ -1,6 +1,6 @@
 // Built by scripts/check-personalized-export.mjs. Runs the app's real export (exportPersonalizedVideo, Remotion web renderer) on a small personalized composition.
-import { exportPersonalizedVideo } from '@/shared/personalization/webExport'
-import { createDefaultPreviewSettings } from '@/shared/personalization/preview/presets'
+import { exportPersonalizedVideo } from '@ohb/shared/personalization/webExport'
+import { createDefaultPreviewSettings } from '@ohb/shared/personalization/preview/presets'
 const abs = (p: string) => new URL(p, location.href).href
 ;(window as any).run = async (opts: { font?: string; weight?: number }) => {
   const settings = createDefaultPreviewSettings({ durationInFrames: 90, showEndCard: false, audio: { url: abs('/speech.wav'), name: 'Personalized speech' } as any, brandColors: { primary: '#0b6e4f', accent: '#f2b705', text: '#ffffff', backgroundDim: 0.35 }, brandFonts: opts.font ? { heading: 'brand:' + opts.font, body: 'brand:' + opts.font, headingWeight: opts.weight ?? 700 } : undefined })

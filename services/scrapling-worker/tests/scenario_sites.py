@@ -103,9 +103,11 @@ CEDAR = "https://cedar.example"
 CEDAR_PAGES = {
     CEDAR + "/": f"""<html><head><title>Cedar Furniture</title><meta property="og:video" content="https://cedar.example/media/brand-intro.mp4"><meta property="og:image" content="/assets/intro.jpg">
 {ld({"@type": "FurnitureStore", "name": "Cedar Furniture", "telephone": "+1 512 555 0177", "address": {"@type": "PostalAddress", "streetAddress": "4 Cedar St", "addressLocality": "Austin", "addressRegion": "TX"},
-     "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "88"}, "foundingDate": "2004"})}</head>
+     "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "88"}, "foundingDate": "2004"})}
+<link rel="stylesheet" href="/assets/site.css"></head>
 <body>{img("/assets/logo.png", "Cedar Furniture logo", 600, 200)}<h1>Made to last</h1>
 <p>Free delivery on orders over $500. Limited time.</p><a href="/shop">Shop now</a> <a href="/assembly">Assembly</a> <a href="/faq">FAQ</a></body></html>""",
+    CEDAR + "/assets/site.css": ":root{--primary:#5b3a1e;--accent:#d9a441} body{background:#ffffff;font-family:'Poppins',sans-serif} h1,h2{font-family:'Oswald',sans-serif;font-weight:700}",
     CEDAR + "/shop": f"""<html><head>{ld(
         {"@type": "Product", "name": "Walnut desk", "description": "A sit-stand desk in solid walnut.", "image": "/assets/desk.jpg", "url": "https://cedar.example/shop/walnut-desk",
          "offers": {"@type": "Offer", "price": "420.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://cedar.example/buy/walnut-desk"},

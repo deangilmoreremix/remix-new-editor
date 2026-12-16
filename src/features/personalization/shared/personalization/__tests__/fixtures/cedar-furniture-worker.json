@@ -4,29 +4,32 @@
   "about_text": null,
   "address": "4 Cedar St, Austin, TX",
   "brand": {
-   "accent_color": null,
-   "background_color": null,
-   "body_font": null,
+   "accent_color": "#d9a441",
+   "background_color": "#ffffff",
+   "body_font": "Poppins",
    "body_style": null,
    "body_weight": null,
    "confidence": 0.6,
-   "heading_font": null,
+   "heading_font": "Oswald",
    "heading_style": null,
-   "heading_weight": null,
+   "heading_weight": 700,
    "headline": "Made to last",
    "logo_variants": [
     "https://cedar.example/assets/logo.png"
    ],
    "messaging": null,
-   "palette": [],
+   "palette": [
+    "#5b3a1e",
+    "#d9a441"
+   ],
    "personality": null,
-   "primary_color": null,
+   "primary_color": "#5b3a1e",
    "secondary_color": null,
    "slogan": null,
    "source_url": "https://cedar.example/",
    "tagline": null,
    "tone_of_voice": null,
-   "typography": null
+   "typography": "Poppins, Oswald"
   },
   "category": "Furniture Store",
   "city": "Austin",

@@ -113,8 +113,24 @@ describe('buildPlan: text, offers and calls to action', () => {
     expect(o.proposed).toBe('10% off first order')
     expect(JSON.stringify(buildPlan(ctx()))).not.toMatch(/Old deal/)
   })
-  it('uses the supporting line from the product’s own description, with its source', () => {
-    expect(byId(buildPlan(ctx()), 'text.support')).toMatchObject({ proposed: 'Loose leaf green tea', sourceUrl: S })
+  it('shows the chosen item’s own price on the offer line when the video has no supporting-line layer, keeping the business offer as an alternative', () => {
+    const o = byId(buildPlan(ctx({ layerKinds: ['logo', 'productImage', 'headline', 'offer'] })), 'text.offer')!
+    expect(o.proposed).toBe('Green tea from USD 12.00')
+    expect(o.sourceUrl).toBe(S)
+    expect(o.alternatives.map((a) => a.text)).toContain('10% off first order')
+    expect(o.action).toEqual({ type: 'client', patch: { offer: 'Green tea from USD 12.00' }, layer: 'offer' })
+  })
+  it('keeps the business offer on the offer line when the video has a supporting-line layer (the price goes there), or no layer list is known', () => {
+    expect(byId(buildPlan(ctx({ layerKinds: ['logo', 'serviceImage', 'headline', 'tagline', 'offer'] })), 'text.offer')!.proposed).toBe('10% off first order')
+    expect(byId(buildPlan(ctx()), 'text.offer')!.proposed).toBe('10% off first order')
+  })
+  it('never invents a price: an item with none published leaves the offer line to the business offer', () => {
+    const o = byId(buildPlan(ctx({ layerKinds: ['logo', 'productImage', 'headline', 'offer'], selection: { products: ['Black tea'], services: [] } })), 'text.offer')!
+    expect(o.proposed).toBe('10% off first order')
+    expect(JSON.stringify(o)).not.toMatch(/USD|\$/)
+  })
+  it('uses the supporting line from the product’s own description and its own published price, with its source', () => {
+    expect(byId(buildPlan(ctx()), 'text.support')).toMatchObject({ proposed: 'Loose leaf green tea From USD 12.00', sourceUrl: S })
   })
   it('only mentions a price that was published', () => {
     const plan = buildPlan(ctx({ selection: { products: ['Black tea'], services: [] } }))

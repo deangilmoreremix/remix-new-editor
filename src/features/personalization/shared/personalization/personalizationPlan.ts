@@ -80,6 +80,8 @@ export interface PlanContext {
   profile: BeamBusinessProfile | null | undefined
   client: PlanClient
   roles: readonly VideoRole[]
+  /** The kinds of the video's visible layers. When given and the video has no supporting-line ('tagline') layer, a chosen item's published price goes on the promotional-message ('offer') layer instead, so it is shown. Absent: unchanged behavior. */
+  layerKinds?: readonly string[]
   /** How many product and service photo slots the video has (visible layers). At least 1 when the role exists. */
   slots: { product: number; service: number }
   placed: Partial<Record<SuggestedSection, boolean>>
@@ -398,11 +400,25 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   if (roleIds.has('offer')) {
     const o = ownText('offer')
     const toned = o?.text && tc?.promo[0] ? tc.promo[0] : undefined
+    // A video with no supporting-line layer (a product showcase) has nowhere else to show what the chosen item costs: its own published price leads this
+    // layer, and the business's offer is the first alternative. A page that published no price for the item changes nothing.
+    const pl = first ? priceLine(first) : ''
+    const noTagline = Boolean(ctx.layerKinds) && !ctx.layerKinds!.includes('tagline')
+    if (noTagline && first && pl) {
+      const wide = toned ?? o?.text
+      const itemPrice = `${itemName} from ${pl}`
+      fieldItem('text.offer', 'text', 'Promotional message', 'offer', itemPrice, first.source_url, `${itemName}’s own published price. The business’s offer is listed as an alternative.`, { layer: 'offer', alternatives: wide ? [{ label: `The business’s offer: ${o?.text ?? wide}`, text: toned ? (o?.text ?? wide) : wide, sourceUrl: o?.sourceUrl }] : undefined })
+    } else {
     fieldItem('text.offer', 'text', 'Promotional message', 'offer', toned ?? o?.text, o?.sourceUrl, toned ? `${toneWhy} The offer itself is the business’s published wording.` : 'A published offer that has not expired.', { layer: 'offer', alternatives: toned && o?.text ? [{ label: `As published: ${o.text}`, text: o.text, sourceUrl: o.sourceUrl }] : undefined })
+    }
   }
   if (first && (priceLine(first) || clean(first.description))) {
     const line = [itemName, priceLine(first) ? `from ${priceLine(first)}` : ''].filter(Boolean).join(' ')
-    const support = clean(first.description) ? clean(first.description).slice(0, 140) : line
+    // The chosen item's own price rides along with its description, so a product or service video shows what it costs. A page that published
+    // no price adds nothing. The business-wide offer keeps the promotional line.
+    const pl = priceLine(first)
+    const priceTail = pl ? ` From ${pl}` : ''
+    const support = clean(first.description) ? `${clean(first.description).slice(0, Math.max(40, 140 - priceTail.length)).trim()}${priceTail}` : line
     fieldItem('text.support', 'text', 'Supporting line', 'brandDescription', support, first.source_url, clean(first.description) ? 'The item’s own description.' : 'The item’s published price.', { layer: 'tagline' })
   } else if (!clean(ctx.client.brandDescription) && clean(profile?.brand?.messaging)) {
     fieldItem('text.support', 'text', 'Supporting line', 'brandDescription', profile?.brand?.messaging ?? '', profile?.about_source_url ?? undefined, 'The business’s own description.', { layer: 'tagline', alternatives: (tc?.subheadline ?? []).map((t) => ({ label: t, text: t })) })
