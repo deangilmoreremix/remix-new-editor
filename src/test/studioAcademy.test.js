@@ -100,7 +100,7 @@ describe('studio Academy tracks', () => {
   });
 
   it('every studio lesson is a guided step-by-step lesson with real, ordered steps', () => {
-    expect(LESSONS_STUDIO).toHaveLength(61);
+    expect(LESSONS_STUDIO).toHaveLength(62);
     for (const l of LESSONS_STUDIO) {
       expect(l.steps?.length, `${l.id} has no steps`).toBeGreaterThanOrEqual(4);
       expect(l.steps.map((s) => s.n), l.id).toEqual(l.steps.map((_, i) => i + 1));

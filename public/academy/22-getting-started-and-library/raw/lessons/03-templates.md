@@ -89,6 +89,18 @@ Templates (route #/templates) shows the line "Ready-to-use templates. Pick one, 
 - Industry sections are marked "Industry" with a count and a cyan style.
 - Template Studio with Model picker, Media Sources, AI Enhancer, Advanced controls, Generate, Download, Publish to Social, Regenerate.
 - Four output tabs: Enhanced Prompt, Scene Beats, Voiceover, Negative Prompt.
+- Search templates... box and filter chips (All, Favorites, Recent, Prompts, Standard, categories, industries).
+- Favorites and Recent: star templates, and reopen the ones you used lately.
+- Prompts chip: 12 curated prompts with "Try this prompt" into Image Studio.
+- Custom thumbnail: 🖼 button on cards and in the studio to create your own cover.
+- Try an example and "Copy link with these inputs" for quick starts and sharing.
+- Presets: save, load and delete named sets of field values per template.
+- Duration, Resolution, Effect and Native audio settings, cost estimate and Ctrl/Cmd+Enter.
+- Enhance buttons (add style words to a field) and the ⋯ menu (GTM Boost, Recipes, Prompts).
+- Creative Intelligence: five editable tiles (niche, scene, cinematic, style, keywords).
+- Generate with validation messages, Cancel button and recovery of finished runs.
+- Result actions: Download, Publish to Social, Regenerate, Use these inputs, Extend, History strip, Add AI Captions.
+- Personalize: send the prompt to Personalizer for personalized variants.
 
 ## Modes
 
@@ -157,6 +169,136 @@ Right panel tabs: Enhanced Prompt (final prompt sent), Scene Beats (story struct
 
 **Watch out:** Editable text; changes apply to what you generate next.
 
+### Search and filter chips
+
+On the Templates page, the "Search templates..." box filters cards by name, description, category, Video/Image type and industry as you type (with a short delay). Chips beside it are All, ★ Favorites, 🕒 Recent, ✨ Prompts, Standard, one chip per standard category, then a "|" divider and one chip per industry. If nothing matches you see 'No templates match "..."' with a "Clear search" link. Opening Templates from an Explore "See all" link preselects that category chip.
+
+**Why use it:** Find a template among hundreds without scrolling.
+
+**You need:** None (search text optional)
+
+**Watch out:** Search only matches text on the cards, not what the template produces. The chip you picked is not remembered when you leave the page.
+
+### Favorites and Recent
+
+Every template card has a star button in its corner (☆ add, ★ remove). The ★ Favorites chip lists your starred templates and shows "No favorites yet. Tap the ☆ on a template to save it here." when empty. The 🕒 Recent chip lists templates you opened lately and shows "Nothing here yet. Templates you open will show up here." when empty. Favorites sync to your account when you are signed in.
+
+**Why use it:** Keep your go-to templates one click away.
+
+**You need:** None
+
+**Watch out:** Signed out, favorites stay in this browser. A template joins Recent when you open it.
+
+### Prompt Library chip
+
+The ✨ Prompts chip replaces the template cards with the Prompt Library: 12 curated image prompts, each labelled "Category / model" with a "Try this prompt" button that opens Image Studio with the prompt pre-filled. The search box also filters these prompts.
+
+**Why use it:** Start from a proven prompt instead of a template.
+
+**You need:** None
+
+**Watch out:** Only the prompt text is handed over; check the model selected in Image Studio.
+
+### Custom thumbnail
+
+Hover a template card to reveal a small 🖼 "Custom thumbnail" button. Inside a template, a "🖼 Thumbnail" button in the action row ("Generate a custom thumbnail") opens the thumbnail window. Applying a thumbnail changes the picture for this template; in the studio it is also used with your generation, and a revised prompt from the window replaces the main prompt field.
+
+**Why use it:** Give a template your own cover image.
+
+**You need:** Whatever the thumbnail window asks for
+
+**Watch out:** On the Templates page the new picture is kept only for the current browser session. The details of the thumbnail window are not covered in this guide.
+
+### Try an example and Copy link
+
+In a template, "✨ Try an example" fills every text and drop-down field with sample values (toast: "Example filled in. Edit anything, then press Generate."). "🔗 Copy link with these inputs" copies a link that reopens the template with your current text and select values filled in (toast: "Link copied. Anyone who opens it gets these inputs filled in."). The studio also remembers what you typed the last time you used that template, and a shared link's values win over the remembered ones. A dismissible "How it works" strip (close with ✕) explains the three steps.
+
+**Why use it:** See what a good input looks like, or share a ready-to-run setup with a teammate.
+
+**You need:** None
+
+**Watch out:** The link carries text and drop-down values only, not uploaded photos or videos.
+
+### Presets
+
+Under the form a "Presets" drop-down ("Choose a preset…" or "No presets yet") loads a saved set of field values. "Save as…" asks for a name and saves the current text and select values; "Delete" appears once a preset is selected and removes it. Toasts confirm "Preset ... loaded.", "Preset ... saved." and "Preset deleted."
+
+**Why use it:** Reuse the same brand or business details across runs.
+
+**You need:** A preset name when saving
+
+**Watch out:** Needs at least one filled field ("Fill in at least one field before saving a preset."). Presets are per template and stored in this browser.
+
+### Video settings, cost estimate and shortcut
+
+Video templates show Duration, Resolution and Effect drop-downs and a "♪ Native audio on/off" toggle next to the Model picker; the options change with the chosen model, and a note appears if the model's longest clip is shorter than the template's intended length. Under Generate a small line shows an estimated price for one generation with these settings when it can be priced. Press Ctrl+Enter (Cmd+Enter on Mac) in the form to Generate.
+
+**Why use it:** Control length and quality and see roughly what a run costs before you spend credits.
+
+**You need:** None
+
+**Watch out:** The Effect drop-down is hidden for templates that already have their own effect field. The estimate is best-effort and is hidden when the model cannot be priced.
+
+### Enhance buttons and More tools menu
+
+Each text field has an "Enhance" button. It does not call the AI: it appends the style words ", cinematic style, professional quality, premium aesthetic" to what is in that field and briefly shows "Enhanced ✓". Beside the main prompt, a ⋯ "More enhancement tools" menu offers "🎯 GTM Boost" (opens a go-to-market prompt builder for the template and puts the result in the prompt field), "📋 Recipes" and "📚 Prompts" (a prompt gallery whose pick fills the prompt field). A prompt toolbar also lets you attach a start or end frame, an image or a video.
+
+**Why use it:** Add polish words quickly, or borrow a ready-made prompt.
+
+**You need:** Some text in the field to enhance
+
+**Watch out:** Enhance does nothing on an empty field and can be pressed repeatedly (the words are added each time). The More tools menu appears next to the main prompt field only.
+
+### Creative Intelligence tiles
+
+A "Creative Intelligence" panel shows five editable tiles: Auto-Detected Niche, Scene Structure, Cinematic Enrichment, Visual Style and Enhancer Keywords. The text says "Edit any of them — Generate uses what you see here."
+
+**Why use it:** Steer the story and look of the result directly instead of through the prompt.
+
+**You need:** None (all editable)
+
+**Watch out:** The Auto-Detected Niche tile fills itself in from your inputs until you edit it yourself.
+
+### Generate, Cancel and progress
+
+Generate checks that required fields are filled and that an image or video is attached when the route needs one ("Please enter a prompt or description before generating.", "Please upload an image before generating.", "Please upload a video before generating."). While it runs a progress indicator shows and a "Cancel" button appears next to Generate ("Generation cancelled."). Errors offer a retry. If you leave the page, a finished generation is recovered when you return. A badge shows "API key set" or "No API key".
+
+**Why use it:** Know what is missing and stop a run you do not want.
+
+**You need:** The template's required fields
+
+**Watch out:** A cancelled or failed run shows no result.
+
+### Result actions and history
+
+A finished result shows "Generated Result" with Download, "Publish to Social" and "↻ Regenerate" (re-runs the exact request that made it). Video results add a frame scrubber, "✎ Use these inputs" (puts that result's form values back in the form) and "↗ Extend" (Seedance 2.0 videos only: optional continuation prompt, a Duration choice and "Extend ✨"). A History strip of past results sits above; click one to view it again, with small Download and Delete buttons on each. "💬 Add AI Captions" on video templates adds captions to the latest video.
+
+**Why use it:** Save, post, redo or lengthen what you made without re-entering anything.
+
+**You need:** None
+
+**Watch out:** Regenerate and Use these inputs only work for results whose request was saved and that belong to this template (otherwise a warning toast says so). Extend works only for Seedance 2.0 results.
+
+### Personalize
+
+The studio's action row has a Personalize button that sends the current prompt (with the template id, name and output type) to the Personalizer so you can make many versions with your own data, then returns to Templates.
+
+**Why use it:** Turn one template prompt into many personalized variants.
+
+**You need:** A prompt in the output box
+
+**Watch out:** Only the prompt is marked as personalizable; the template id, name and output type are read-only.
+
+### Finished video viewer
+
+The generated video (the preview and the Generated Result card) plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.
+
+**Why use it:** To check a result closely before you download or publish it.
+
+**You need:** A finished video result.
+
+**Watch out:** Viewing-only: the downloaded file is not changed. Image results stay a plain image.
+
 ## How to use it
 
 1. Open Templates from the left side menu.
@@ -220,7 +362,7 @@ Templates (#/templates) is this library. Cinema Templates (#/cinema-template) is
 ## Related studios
 
 - **Explore**: Inspiration: trending templates, 12 sample prompts, category cards.
-- **Apps**: Searchable grid of all 26 tools. Pick one to open it.
+- **Apps**: Searchable grid of all 35 tools. Pick one to open it.
 - **Image Studio**: Free-form alternative Move there when: No template fits.
 - **Video Studio**: Create AI videos from text, images or existing videos with a large catalog of models.
 - **Cinema Templates**: Sibling template app Move there when: You want cinematic camera-style templates.

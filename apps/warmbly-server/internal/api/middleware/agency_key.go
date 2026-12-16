@@ -73,6 +73,9 @@ func (h *Handler) authenticateAgencyKey(c *gin.Context, raw string) (*models.Age
 		c.Abort()
 		return nil, false
 	}
+	if h.refuseUnentitled(c, k.CreatedBy) {
+		return nil, false
+	}
 	remaining, retryAfter, allowed := h.AgencyKeys.RateLimit(c.Request.Context(), k)
 	if !applyKeyRateLimit(c, k.RateLimitPerMinute, remaining, retryAfter, allowed) {
 		return nil, false

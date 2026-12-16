@@ -6,8 +6,13 @@ import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js
 import { supabase } from '../lib/supabase.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
+import { clearDirectorPass, directorPassHeaders } from '../lib/directorPass.js';
 import { createIcons, icons } from 'lucide';
 import { escapeHtml } from '../lib/security.js';
+
+// Director needs nothing from Clerk to show its screen; actions wait for Clerk in requireEntitlement. So the first page load shows it
+// without waiting for Clerk (see appOpensBeforeClerk in lib/router.js).
+export const opensBeforeClerk = true;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  DIRECTOR AGENTS — 45 production-ready agents wired to the real backend.
@@ -98,6 +103,16 @@ function getBackendBase() {
     return '';
 }
 
+// Every agent route on the videoagent backend is for buyers: each request carries a Director pass (src/lib/directorPass.js).
+async function agentHeaders(extra = {}) {
+    return { ...extra, ...(await directorPassHeaders()) };
+}
+
+// The backend refused the pass (expired or revoked): drop it so the next attempt asks Netlify for a fresh one.
+function forgetPassOn401(res) {
+    if (res.status === 401) clearDirectorPass();
+}
+
 function getUserKeys() {
     return {
         openai:   apiKeyManager.getOpenAIKey?.()   || apiKeyManager.getKey?.('openai')   || '',
@@ -140,7 +155,7 @@ async function submitVideoAgentJob(tool, payload, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/videoagent/process`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       // Note: Director dispatches via 'process-tool' only.
       // The 'process-usecase' branch on /videoagent/process is owned by
       // src/components/VideoAgentPage.js and must stay intact (covered by
@@ -155,6 +170,7 @@ async function submitVideoAgentJob(tool, payload, signal) {
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.text().catch(() => '');
       const e = new Error(`Video Agent job submission failed (${res.status}): ${err.slice(0, 200)}`);
       e.status = res.status;
@@ -180,8 +196,9 @@ async function pollVideoAgentJob(jobId, { onProgress, signal } = {}) {
   async function pollOnce() {
     while (Date.now() - start < timeout) {
       if (signal?.aborted) throw new Error('Job cancelled');
-      const res = await fetch(`${base}/videoagent/job/${encodeURIComponent(jobId)}`, { signal });
+      const res = await fetch(`${base}/videoagent/job/${encodeURIComponent(jobId)}`, { headers: await agentHeaders(), signal });
       if (!res.ok) {
+        forgetPassOn401(res);
         const e = new Error(`Poll failed (${res.status})`);
         e.status = res.status;
         throw e;
@@ -217,7 +234,7 @@ async function runAgentAction(action, payload, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/api/agents/agent/${encodeURIComponent(action)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         ...payload,
         apiKey: payload.apiKey || keys.openai,
@@ -227,6 +244,7 @@ async function runAgentAction(action, payload, signal) {
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.text().catch(() => '');
       const e = new Error(`Agent action failed (${res.status}): ${err.slice(0, 200)}`);
       e.status = res.status;
@@ -248,11 +266,12 @@ async function callVideoDb(endpoint, { method = 'POST', body } = {}, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/api/videodb/proxy`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ endpoint, method, body, videoDbKey: keys.videoDb }),
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.json().catch(() => ({}));
       const e = new Error(err.error || err.message || `VideoDB call failed (${res.status})`);
       e.status = res.status;
@@ -1350,14 +1369,29 @@ export function DirectorPage() {
     // ── Main command processor ────────────────────────────────────────
     // `forcedAgentId` is passed by the agent buttons and suggestion chips so a click always runs the agent that was
     // clicked; only free-typed commands are matched by keyword.
+    // One command at a time, counted from the click: the checks before a job starts can wait (for Clerk, up to 8 s, on a
+    // first page load, or for the extra-input form), and a second click in that window must not start a second job.
+    let commandPending = false;
     async function processCommand(command, forcedAgentId) {
-        if (!command.trim() || isProcessing) return;
+        if (!command.trim() || isProcessing || commandPending) return;
+        commandPending = true;
+        try {
+            await runCommand(command, forcedAgentId);
+        } finally {
+            commandPending = false;
+        }
+    }
 
+    // Still on Director? A command that waited (for Clerk or the input form) must not start a job after the user left.
+    const stillOpen = () => container.isConnected;
+
+    async function runCommand(command, forcedAgentId) {
         // Entitlement gate — every agent run checks the user's plan/credits.
         if (!(await requireEntitlement())) {
-            addMessage('This feature requires an active subscription. Please check your plan in Settings.', { isError: true });
+            if (stillOpen()) addMessage('This feature requires an active subscription. Please check your plan in Settings.', { isError: true });
             return;
         }
+        if (!stillOpen()) return;
 
         const agentId = forcedAgentId || inferAgentId(command);
         if (!agentId) {
@@ -1389,6 +1423,7 @@ export function DirectorPage() {
             addMessage(`${agent.name} cancelled.`, { isError: true });
             return;
         }
+        if (!stillOpen()) return;
 
         // ── Visual disabled state while a job is in flight ─────────────
         const allBtns = container.querySelectorAll('.agent-btn, .action-btn, #send-command-btn');

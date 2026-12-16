@@ -1,0 +1,62 @@
+{
+ "opts": {
+  "n": 10,
+  "seconds": 2,
+  "keep": 1,
+  "tag": "batch-10-1080p"
+ },
+ "seconds": 2,
+ "n": 10,
+ "aspect": "16:9",
+ "scale": 1,
+ "concurrency": 2,
+ "outWxH": null,
+ "counts": {
+  "queued": 0,
+  "running": 0,
+  "done": 10,
+  "failed": 0,
+  "cancelled": 0,
+  "duplicate": 0,
+  "total": 10
+ },
+ "wallMs": 39552,
+ "msPerVideoWall": 3955,
+ "retried": null,
+ "renderMsAvg": 3949.3,
+ "renderMsMax": 6971,
+ "layoutMsAvg": 14.1,
+ "fontMsAvg": 0.2,
+ "fontCacheHits": 9,
+ "reflowedTotal": 4,
+ "tokensResolved": 20,
+ "bytesTotal": 2305815,
+ "errors": [],
+ "heapMB": {
+  "start": 23.3,
+  "peak": 66.5,
+  "endBeforeGc": 43.4,
+  "endAfterGc": 34.1,
+  "preciseMemory": true
+ },
+ "objectUrls": {
+  "createdByStore": 10,
+  "revokedAfterRevokeAll": true,
+  "createdTotal": 30,
+  "revokedTotal": 20,
+  "leaked": 10,
+  "leakedFrom": [
+   "at inlineWorker (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:208:21) < at Worker2 (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:223:10) < at AacEncoder.init (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:3325:25)",
+   "at inlineWorker (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:208:21) < at Worker2 (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:223:10) < at AacEncoder.init (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:3325:25)",
+   "at inlineWorker (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:208:21) < at Worker2 (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:223:10) < at AacEncoder.init (/@fs/tmp/claude-0/s/642985684886/scratchpad/vc/pz-harness-vite/deps/mediabunny-aac-encoder-3NMJXUGR.js?v=29ad7e84:3325:25)"
+  ]
+ },
+ "exportActiveAfter": false,
+ "sample": [
+  {
+   "key": "perf/r0.mp4",
+   "bytes": 162518,
+   "file": "batch-10-1080p-r0.mp4"
+  }
+ ]
+}

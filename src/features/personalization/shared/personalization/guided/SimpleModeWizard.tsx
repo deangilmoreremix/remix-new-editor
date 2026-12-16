@@ -77,6 +77,7 @@ export function SimpleModeWizard({
                 type="button"
                 onClick={() => setGuidedStep(entry.step)}
                 aria-current={active ? 'step' : undefined}
+                data-help={entry.label.toLowerCase()}
                 style={{
                   width: '100%',
                   display: 'flex',
@@ -125,7 +126,7 @@ export function SimpleModeWizard({
         {currentStep === 1 && <StepFindBusiness onEditAsset={onEditDiscoveredAsset} />}
         {currentStep === 2 && <StepChooseVideo />}
         {currentStep === 3 && (
-          <StepPersonalize layoutChosenByUser={layoutChosenByUser} onChooseLayout={() => setLayoutChosenByUser(true)} />
+          <StepPersonalize onEditAsset={onEditDiscoveredAsset} layoutChosenByUser={layoutChosenByUser} onChooseLayout={() => setLayoutChosenByUser(true)} />
         )}
         {currentStep === 4 && <StepPreviewApprove />}
       </div>

@@ -35,7 +35,7 @@ export const FORM_OPTION_DEFAULTS = {
   buttonColor: '', boxRadius: '',
 };
 
-/** The Puck field shown inside the form's own component: "Lead form options". */
+/** The editor field shown inside the form's own component: "Lead form options". */
 export const formOptionsField = () => ({
   type: 'object',
   label: 'Lead form options (List Builder / Lead Generator)',

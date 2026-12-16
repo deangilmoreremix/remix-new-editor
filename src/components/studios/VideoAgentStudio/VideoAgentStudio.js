@@ -52,6 +52,7 @@ export function VideoAgentStudio() {
   fit();
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  window.addEventListener('sv:chrome-changed', fit); // full-screen studio mode hides or restores the top bar
 
   const { topbar } = mountStudioChrome(container, { currentRoute: 'video-agent', title: 'Animation Agent' });
   // The banner carries the page title, so the bar below it only holds status.
@@ -130,6 +131,7 @@ export function VideoAgentStudio() {
     window.removeEventListener('message', onMessage);
     window.removeEventListener('focus', sendToken);
     window.removeEventListener('resize', fit);
+    window.removeEventListener('sv:chrome-changed', fit);
   };
   return container;
 }

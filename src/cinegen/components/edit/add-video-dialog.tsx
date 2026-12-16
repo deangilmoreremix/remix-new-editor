@@ -48,7 +48,7 @@ export function AddVideoDialog({ onFiles, onUrl, onClose }: AddVideoDialogProps)
               onClick={() => !busy && inputRef.current?.click()}
               onKeyDown={(e) => { if (!busy && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); inputRef.current?.click(); } }}
             >
-              <input ref={inputRef} type="file" accept="video/*,audio/*,image/*" multiple className="element-upload__input" data-testid="add-video-file"
+              <input data-help="edit add video file" ref={inputRef} type="file" accept="video/*,audio/*,image/*" multiple className="element-upload__input" data-testid="add-video-file"
                 onChange={(e) => { takeFiles(e.target.files); e.target.value = ''; }} />
               <span className="element-upload__text">Drop videos here or click to browse</span>
               <span className="element-upload__hint">MP4, MOV, WebM · audio and pictures too</span>
@@ -57,7 +57,7 @@ export function AddVideoDialog({ onFiles, onUrl, onClose }: AddVideoDialogProps)
           <div className="element-modal__field">
             <label className="element-modal__label">Or paste a link to the video file</label>
             <div style={{ display: 'flex', gap: 8 }}>
-              <input className="element-modal__input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/customer-video.mp4" data-testid="add-video-url"
+              <input data-help="edit add video link" className="element-modal__input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/customer-video.mp4" data-testid="add-video-url"
                 onKeyDown={(e) => { if (e.key === 'Enter' && url.trim() && !busy) void run(() => onUrl(url.trim()), 'Video added to the media pool.'); }} />
               <button type="button" className="element-modal__save-btn" disabled={!url.trim() || busy}
                 onClick={() => void run(() => onUrl(url.trim()), 'Video added to the media pool.')}>{busy ? 'Adding…' : 'Add link'}</button>

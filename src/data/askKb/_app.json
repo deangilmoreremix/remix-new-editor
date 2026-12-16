@@ -170,7 +170,7 @@
     {
       "id": "pricing-offer",
       "title": "The Lifetime and Whitelabel offers as shown on the landing page",
-      "text": "The landing page offer is \"Get Lifetime Access Today\" with the line \"Pay once, own forever. No subscriptions, no hidden fees.\" Two plans: \"Lifetime Access\" at $199, \"One-time payment • Forever yours\", which lists full access to all 34 AI Creative Apps, all 60+ AI Features & Capabilities, a 200+ AI Models Library, Commercial Usage Rights, Priority Support Access and Lifetime Updates, with a \"30-day money-back guarantee\". \"Whitelabel Pro\" at $997, \"One-time payment • Full ownership\", labelled \"Most Popular\" and \"Everything in Lifetime, plus\": Your Own Branding (remove all watermarks and use custom logos), Resell Rights, Whitelabel Domain, Priority GPU+ (10x faster rendering speeds), Unlimited Clients, API Access, Custom Workflows and Dedicated Support (24/7 priority assistance), with \"30-day money-back guarantee • Instant delivery\". Checkout buttons read \"Get Lifetime Access — $199\" and \"Get Whitelabel Pro — $997\". This is marketing copy from the page; it does not describe credits, usage limits or team seats.",
+      "text": "The landing page offer is \"Get Lifetime Access Today\" with the line \"Pay once, own forever. No subscriptions, no hidden fees.\" Two plans: \"Lifetime Access\" at $199, \"One-time payment • Forever yours\", which lists full access to all 34 AI Creative Apps, all 60+ AI Features & Capabilities, a 200+ AI Models Library, Commercial Usage Rights, Priority Support Access and Lifetime Updates, with a \"7-day money-back guarantee\". \"Whitelabel Pro\" at $997, \"One-time payment • Full ownership\", labelled \"Most Popular\" and \"Everything in Lifetime, plus\": Your Own Branding (remove all watermarks and use custom logos), Resell Rights, Whitelabel Domain, Priority GPU+ (10x faster rendering speeds), Unlimited Clients, API Access, Custom Workflows and Dedicated Support (24/7 priority assistance), with \"7-day money-back guarantee • Instant delivery\". Checkout buttons read \"Get Lifetime Access — $199\" and \"Get Whitelabel Pro — $997\". This is marketing copy from the page; it does not describe credits, usage limits or team seats.",
       "route": "",
       "intents": [
         "how much does it cost",
@@ -182,6 +182,22 @@
         "money back guarantee",
         "$199",
         "$997"
+      ],
+      "sources": [
+        "src/components/landing/sections/OfferSection.jsx"
+      ]
+    },
+    {
+      "id": "refunds",
+      "title": "Refunds",
+      "text": "Refunds are covered in the Terms of Service at /terms/. Orders of $197 or more, which includes the Lifetime plan ($199) and the Whitelabel Pro plan ($997), can be refunded in full if you ask within 7 days of purchase. Orders of less than $197 can be refunded if you ask within 10 days. To request a refund, email support@smartvid.app from the address on your account, with your order details.",
+      "route": "",
+      "intents": [
+        "refund",
+        "money back",
+        "refund policy",
+        "guarantee",
+        "cancel purchase"
       ],
       "sources": [
         "src/components/landing/sections/OfferSection.jsx"
@@ -333,7 +349,7 @@
     {
       "id": "not-covered",
       "title": "What the help content does not cover",
-      "text": "The documentation in this app does not describe: how credits are priced per generation or per model, how to buy or top up credits, refund or billing procedures beyond the \"30-day money-back guarantee\" line on the offer, team or multi-seat features (the Whitelabel offer mentions \"Unlimited Clients\" and \"Resell Rights\" only as marketing lines), usage limits per plan, or the data-retention period for generated files. If you ask about these, the honest answer is that it is not documented here and you should check your account or contact support through the channel you purchased from. Ask SmartVideo can only explain what is in the app and its help content.",
+      "text": "The documentation in this app does not describe: how credits are priced per generation or per model, how to buy or top up credits, billing procedures, team or multi-seat features (the Whitelabel offer mentions \"Unlimited Clients\" and \"Resell Rights\" only as marketing lines), usage limits per plan, or the data-retention period for generated files. If you ask about these, the honest answer is that it is not documented here and you should check your account or contact support through the channel you purchased from. Ask SmartVideo can only explain what is in the app and its help content.",
       "route": "",
       "intents": [
         "how much does each generation cost",

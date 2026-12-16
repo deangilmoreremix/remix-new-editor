@@ -119,7 +119,7 @@ function ElementNodeInner({ id, data, selected }: ElementNodeProps) {
               ].filter(Boolean).join(' ')}
             >
               {/* Invisible full-row select: click anywhere on the row to swap this element */}
-              <select
+              <select data-help="spaces node element swap"
                 className="element-node__swap nodrag nowheel"
                 value={elementId}
                 onChange={(e) => handleReplace(index, e.target.value)}
@@ -198,7 +198,7 @@ function ElementNodeInner({ id, data, selected }: ElementNodeProps) {
           );
         })}
 
-        <select
+        <select data-help="spaces node element add"
           className="element-node__add nodrag nowheel"
           value=""
           onChange={handleAdd}

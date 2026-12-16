@@ -4,6 +4,8 @@
 // Copy is written for SmartWarmupAI and only claims what the studio does (see src/data/askKb/smartwarmupai.json):
 // warmup never guarantees inbox placement, and the pages must not promise anything about demo or sandbox behavior.
 
+import { DEPTH } from './warmupDepth.js';
+
 export const WARMUP_BASE = '/email-warmup';
 export const STUDIO_PATH = '/smartwarmupai';
 export const PRODUCT = 'SmartWarmupAI';
@@ -14,7 +16,7 @@ const SHOT = (name) => `/email-warmup/img/${name}.webp`;
  *   faq:{q:string, a:string}[] }} WarmupPage */
 
 /** @type {WarmupPage[]} */
-export const WARMUP_PAGES = [
+const SHORT_PAGES = [
   {
     slug: 'warmup',
     nav: 'Warmup',
@@ -22,7 +24,7 @@ export const WARMUP_PAGES = [
     studioLabel: 'Open Accounts in the studio',
     title: 'Email warmup that builds sender reputation',
     h1: 'Email warmup that builds sender reputation',
-    lead: 'Each mailbox trades small amounts of real email, starts slowly and ramps up day by day, so mailbox providers see a sender that behaves like a person before you send a single campaign.',
+    lead: 'Each mailbox trades small amounts of real email. It starts slowly and ramps up day by day. Mailbox providers then see a sender that behaves like a person before you send a single campaign.',
     shot: SHOT('warmup'),
     description: 'Warm up every mailbox with a gradual ramp, a sending window and sending days. Track warmup reputation and domain authentication in one place.',
     cards: [
@@ -407,6 +409,8 @@ export const WARMUP_PAGES = [
   },
 ];
 
+export const WARMUP_PAGES = SHORT_PAGES.map((p) => ({ ...p, ...(DEPTH[p.slug] ?? { sections: [] }) }));
+
 export const PRODUCT_PAGES = WARMUP_PAGES.filter((p) => p.group !== 'use-case');
 export const USE_CASE_PAGES = WARMUP_PAGES.filter((p) => p.group === 'use-case');
 
@@ -415,6 +419,10 @@ export const LEARN = [
   ['cold-email-rules', 'Cold email rules'], ['inbox-placement', 'Inbox placement'], ['warmup-pools', 'Warmup pools'],
   ['reputation-recovery', 'Reputation recovery'], ['personalization', 'Personalization'], ['glossary', 'Glossary'],
 ].map(([slug, label]) => ({ href: `/smartwarmupai-help/learn/${slug}/`, label }));
+
+// The studio's captioned tour (hosted with the other guide videos; see src/data/guideVideos.json).
+const TOUR_BASE = 'https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai';
+export const TOUR = { video: `${TOUR_BASE}/tour.mp4`, poster: `${TOUR_BASE}/poster.webp`, seconds: 137 };
 
 export const getWarmupPage = (slug) => WARMUP_PAGES.find((p) => p.slug === slug) || null;
 

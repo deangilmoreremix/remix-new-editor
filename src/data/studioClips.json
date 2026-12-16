@@ -45,5 +45,8 @@
     "video-watermark-remover",
     "workbench",
     "zack-d-studio"
-  ]
+  ],
+  "local": {
+    "smartagentsdr": "/guides/smartagentsdr/clip.mp4"
+  }
 }

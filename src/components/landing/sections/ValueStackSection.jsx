@@ -10,18 +10,18 @@ const FULL_SCENE_SCREENSHOTS = [
 ];
 
 const SMALL_SCREENSHOTS = [
-  { src: '/thumbnails/studios/image.webp', alt: 'Image studio' },
-  { src: '/thumbnails/studios/video.webp', alt: 'Video studio' },
-  { src: '/thumbnails/studios/cinema.webp', alt: 'Cinema studio' },
-  { src: '/thumbnails/studios/edit.webp', alt: 'Edit studio' },
-  { src: '/thumbnails/studios/effects.webp', alt: 'Effects studio' },
-  { src: '/thumbnails/studios/audio.webp', alt: 'Audio studio' },
-  { src: '/thumbnails/studios/director.webp', alt: 'Director studio' },
-  { src: '/thumbnails/studios/storyboard.webp', alt: 'Storyboard studio' },
-  { src: '/thumbnails/studios/render.webp', alt: 'Render studio' },
-  { src: '/thumbnails/studios/timeline.webp', alt: 'Timeline editor' },
-  { src: '/thumbnails/studios/templates.webp', alt: 'Templates library' },
-  { src: '/thumbnails/studios/library.webp', alt: 'Explore page' },
+  { src: '/screenshots/thumbs/image.webp', alt: 'Image studio' },
+  { src: '/screenshots/thumbs/video.webp', alt: 'Video studio' },
+  { src: '/screenshots/thumbs/cinema.webp', alt: 'Cinema studio' },
+  { src: '/screenshots/thumbs/edit.webp', alt: 'Edit studio' },
+  { src: '/screenshots/thumbs/effects.webp', alt: 'Effects studio' },
+  { src: '/screenshots/thumbs/audio.webp', alt: 'Audio studio' },
+  { src: '/screenshots/thumbs/director.webp', alt: 'Director studio' },
+  { src: '/screenshots/thumbs/storyboard.webp', alt: 'Storyboard studio' },
+  { src: '/screenshots/thumbs/render.webp', alt: 'Render studio' },
+  { src: '/screenshots/thumbs/timeline.webp', alt: 'Timeline editor' },
+  { src: '/screenshots/thumbs/templates.webp', alt: 'Templates library' },
+  { src: '/screenshots/thumbs/explore.webp', alt: 'Explore page' },
 ];
 
 const LONG_SCREENSHOTS = [

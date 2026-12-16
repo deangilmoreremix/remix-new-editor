@@ -22,6 +22,7 @@
 'use client'
 
 import { cutoutAssetIds } from './backgroundRemoval/useAutoCutout'
+import { rememberFullscreenDeclined, useFullscreenRequest } from './modalFullscreen'
 import { ErrorView } from './RecoveryViews'
 import { RECAST_MAX_SECONDS } from './recast/recastJob'
 import { logoQualityNotes } from './logoScoring'
@@ -55,6 +56,7 @@ import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichmen
 import EmailLinkPanel from './EmailLinkPanel'
 import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
 import { DEFAULT_ADVANCED_SECTIONS, publishableUrl, useDemoPersonalize } from './DemoPersonalizeProvider'
+import { StepChooseVideo } from './guided/StepChooseVideo'
 import type { AutoFillKey } from './businessContentFromResearch'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
@@ -85,10 +87,23 @@ import ImageEditorModal, {
   type PersonalizationImageEditorAsset,
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
+import { PrepareFromWebsite } from './guided/PrepareFromWebsite'
+import { BusinessProfilePanel } from './BusinessProfilePanel'
+import { SuggestedReplacementsPanel } from './SuggestedReplacementsPanel'
+import { DiscoveryDepthControl } from './DiscoveryDepthControl'
+import { BulkDiscoveryPanel } from './BulkDiscoveryPanel'
+import { BusinessPreview } from './guided/BusinessPreview'
+import { diffProfiles, isProfileStale } from './savedProfile'
+import { discoveryJobNote } from './discoveryJobNotes'
+import { rolesOfPreview } from './roleSuggestions'
+import { personalizationRunNotice } from './runNotice'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
+import { VideoPracticeAction } from './guided/VideoPracticeAction'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested with the action
+import { videoPracticeProfile } from '../../../../lib/smartsalesLinks.js'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
@@ -98,6 +113,7 @@ import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
+import { HelpDrawer } from './HelpDrawer'
 import { StockMediaPicker } from './StockMediaPicker'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
 import { applyFinderFilters } from './finderEnhancement'
@@ -402,7 +418,7 @@ function UploadZone({
     <div>
       {onUrl && (
         <div style={{ marginBottom: 8 }}>
-          <input
+          <input data-help="paste a url"
             type="text"
             value={urlValue}
             onChange={(e) => setUrlValue(e.target.value)}
@@ -420,7 +436,7 @@ function UploadZone({
             }}
           />
           {urlValue.trim() && (
-            <button
+            <button data-help="add url"
               type="button"
               onClick={handleUrlSubmit}
               className="mt-1.5 rounded-[8px] text-[10px] font-extrabold uppercase tracking-wide"
@@ -814,6 +830,14 @@ export default function PersonalizationModal() {
   const hasGuidedWizard = source?.mediaType !== 'prompt-only' || source?.sourceType === 'studio-project'
   const simpleModeActive = viewMode === 'simple' && guidedApiAvailable && hasGuidedWizard
 
+  // Practice selling this video: the business's own id and the saved project row, when this session has them.
+  // Partial test contexts have no loadedProject; the helper omits anything that is not a real id.
+  const practiceProfile = videoPracticeProfile({
+    clientId: clientForm?.id || selectedClientId || ctx.loadedProject?.clientId || null,
+    videoId: ctx.loadedProject?.id || null,
+    businessName: clientForm?.businessName || clientForm?.name || null,
+  })
+
   // Access mode for this session ('anonymous' on the free landing surface).
   // The server remains the authority; this decides which paid/AI affordances
   // the modal renders at all — never which endpoint grants permission.
@@ -827,6 +851,9 @@ export default function PersonalizationModal() {
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [imageEditorAsset, setImageEditorAsset] = useState<PersonalizationImageEditorAsset | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  // The guided "What we found" step asks for full screen once, the first time results arrive.
+  useFullscreenRequest(useCallback(() => setIsFullscreen(true), []))
+  const [helpOpen, setHelpOpen] = useState(false)
 
   // Drag and drop state
   const [dragPayload, setDragPayload] = useState<PersonalizationDragPayload | null>(null)
@@ -1504,6 +1531,7 @@ export default function PersonalizationModal() {
 
   return (
       <div
+        data-pz-modal=""
         className="fixed inset-0 z-[250] flex items-center justify-center p-3 sm:p-5"
         style={{
           background: 'radial-gradient(circle at top, rgba(217,255,0,.07), transparent 30%), #0a0a0a',
@@ -1586,7 +1614,7 @@ export default function PersonalizationModal() {
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {/* Prompt-only sources (other than a studio's Personalize button) have no Simple Mode, so no toggle. */}
             {guidedApiAvailable && hasGuidedWizard && (
-              <button
+              <button data-help={viewMode === 'simple' ? 'advanced editing' : 'simple mode'}
                 type="button"
                 onClick={() => setViewMode(viewMode === 'simple' ? 'advanced' : 'simple')}
                 disabled={personalizationInProgress}
@@ -1604,9 +1632,22 @@ export default function PersonalizationModal() {
                 <span className="sr-only sm:not-sr-only">{viewMode === 'simple' ? 'Advanced Editing' : 'Simple Mode'}</span>
               </button>
             )}
-            <button
+            <button data-help="help" data-testid="pz-help-open"
               type="button"
-              onClick={() => setIsFullscreen((prev) => !prev)}
+              onClick={() => setHelpOpen((open) => !open)}
+              className="w-[38px] h-[38px] border-0 rounded-[10px] text-[16px] font-extrabold flex items-center justify-center transition-colors flex-shrink-0"
+              style={{ background: helpOpen ? 'rgba(255,255,255,.08)' : 'transparent', color: C.muted }}
+              aria-label="Help: what this window can do"
+              aria-expanded={helpOpen}
+            >
+              ?
+            </button>
+            <button data-help={isFullscreen ? 'exit fullscreen' : 'expand to fullscreen'}
+              type="button"
+              onClick={() => {
+                if (isFullscreen) rememberFullscreenDeclined()
+                setIsFullscreen(!isFullscreen)
+              }}
               className="w-[38px] h-[38px] border-0 rounded-[10px] text-[18px] flex items-center justify-center transition-colors flex-shrink-0"
               style={{ background: 'transparent', color: C.muted }}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Expand to fullscreen'}
@@ -1626,6 +1667,20 @@ export default function PersonalizationModal() {
             </button>
           </div>
         </header>
+        <HelpDrawer
+          open={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          currentStep={(ctx as { guidedStep?: number }).guidedStep ?? 1}
+          inAdvanced={viewMode === 'advanced'}
+          onShow={({ step, advanced }) => {
+            if (advanced) setViewMode('advanced')
+            else if (step) {
+              setViewMode('simple')
+              ;(ctx as { setGuidedStep?: (n: number) => void }).setGuidedStep?.(step)
+            }
+            setHelpOpen(false)
+          }}
+        />
 
         {/* ── BODY ──────────────────────────────────────────────────── */}
         <main
@@ -1670,6 +1725,7 @@ export default function PersonalizationModal() {
               eligibleModes={eligibleModes}
               mode={mode}
               setMode={setMode}
+              practiceProfile={practiceProfile}
             />
           ) : generation.status === 'error' ? (
             <ErrorView
@@ -1917,6 +1973,7 @@ export function ResultView(props: any) {
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
     canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
+    practiceProfile = null,
   } = props
   // The captions the video was made with become the viewer's transcript (none if it has no captions).
   const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
@@ -1924,6 +1981,22 @@ export function ResultView(props: any) {
   // the video, the end card and a closing scene are real parts of it. A plain AI clip has none, so it gets none.
   const rendered = (result?.metadata as { exportStatus?: { render?: string } } | undefined)?.exportStatus?.render === 'ok'
   const viewerChapters = useMemo(() => chaptersFromSettings(previewSettings, { rendered }), [previewSettings, rendered])
+  // "Design a thumbnail": opens the app's one free thumbnail designer on this personalized picture (drawn in the browser, no credits).
+  // Offered only for a web address the designer can load; a picture that exists only inside this browser cannot be handed over.
+  const designable = result?.type === 'image' && typeof result?.url === 'string' && /^https:\/\//i.test(result.url)
+  const [thumb, setThumb] = useState<{ busy: boolean; url: string; error: string }>({ busy: false, url: '', error: '' })
+  const designThumbnail = useCallback(async () => {
+    if (!designable) return
+    setThumb((t) => ({ ...t, busy: true, error: '' }))
+    try {
+      // @ts-expect-error plain JS module
+      const { openThumbnailDesigner } = await import('../../../../components/thumbnail-free/designerDialog.js')
+      const r = await openThumbnailDesigner({ source: 'personalized-image', backgroundImageUrl: result.url })
+      setThumb({ busy: false, url: r?.url || '', error: '' })
+    } catch (e) {
+      setThumb({ busy: false, url: '', error: e instanceof Error ? e.message : 'The thumbnail designer could not open.' })
+    }
+  }, [designable, result?.url])
   // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
   const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
   const getShareLink = useCallback(async () => {
@@ -1975,7 +2048,7 @@ export function ResultView(props: any) {
       </div>
       <div className="flex gap-2 border-b border-white/10 pb-px">
         {[...(result.type === 'prompt' ? ['prompt'] : result.type === 'image' ? ['prompt', 'images'] : ['prompt', 'videos']), ...(emailTokens.length ? ['email'] : [])].map((tab: string) => (
-          <button
+          <button data-help={`${tab} tab`}
             key={tab}
             onClick={() => setResultTab(tab)}
             className={classNames('px-4 py-2 text-sm font-medium transition-colors', resultTab === tab ? 'text-primary' : 'text-white/50 hover:text-white/80')}
@@ -2038,11 +2111,22 @@ export function ResultView(props: any) {
             <button onClick={editInImageStudio} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               Edit in Image Studio
             </button>
+            {designable && (
+              <button type="button" data-testid="pz-design-thumbnail" onClick={designThumbnail} disabled={thumb.busy} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-50">
+                {thumb.busy ? 'Opening…' : 'Design a thumbnail'}
+              </button>
+            )}
             {/* Only offered where publishing is available on this page. */}
             {canPublish && (
               <button onClick={publish} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold" style={{ background: 'transparent', border: `1px solid ${C.cyan}`, color: C.cyan }}>
                 <Share2 size={14} /> Publish
               </button>
+            )}
+            {thumb.error && <span role="alert" data-testid="pz-design-error" className="self-center text-xs text-red-300">{thumb.error}</span>}
+            {thumb.url && (
+              <span data-testid="pz-design-result" className="self-center text-xs" style={{ color: C.muted }}>
+                Thumbnail saved: <a href={thumb.url} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.cyan }}>open it</a>
+              </span>
             )}
             {!canPublish && publishNote && (
               <span data-testid="pz-publish-note" className="self-center text-xs" style={{ color: C.muted }}>{publishNote}</span>
@@ -2078,7 +2162,7 @@ export function ResultView(props: any) {
             <button onClick={download} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               <Download size={14} /> Download
             </button>
-            <button data-testid="get-share-link" onClick={getShareLink} disabled={share.busy} title="Creates a public page for this video. Nothing is published until you click." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-60">
+            <button data-help="get share link" data-testid="get-share-link" onClick={getShareLink} disabled={share.busy} title="Creates a public page for this video. Nothing is published until you click." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-60">
               {share.busy ? 'Creating link…' : share.url ? 'Link ready' : 'Get share link'}
             </button>
             {/* Video Studio needs a stored video and a presenter photo (not a
@@ -2104,6 +2188,8 @@ export function ResultView(props: any) {
               Back to editing
             </button>
           </div>
+          {/* Practice this finished video for the business it was made for. No email, no project change. */}
+          <VideoPracticeAction profile={practiceProfile} />
         </div>
       )}
 
@@ -2201,6 +2287,7 @@ function ConfigurationView(props: any) {
     setCreationMethod: ctxSetCreationMethod,
     moveDiscoveredAssetToSection: ctxMoveDiscoveredAssetToSection,
     previewSettings: ctxPreviewSettings,
+    cropDiscoveredAsset: ctxCropDiscoveredAsset,
     promptNotice,
     updatePreviewComposition: ctxUpdatePreviewComposition,
   } = useDemoPersonalize()
@@ -2290,6 +2377,22 @@ function ConfigurationView(props: any) {
     importDiscoveredAssets,
     cancelDiscovery,
     discoverAssets,
+    discoveryDepth,
+    discoveryCategories,
+    setDiscoveryCategories,
+    discoveryMaxPages,
+    setDiscoveryMaxPages,
+    discoveryMaxAssets,
+    setDiscoveryMaxAssets,
+    setDiscoveryDepth,
+    discoveryPagesCrawled,
+    discoveryJobFlags,
+    discoveredProfile,
+    applyProfileFact,
+    editProfileFact,
+    savedProfile,
+    updateClient,
+    refreshClients,
     visionStatus,
     visionError,
     analyzeDiscoveredAssets,
@@ -2328,6 +2431,12 @@ function ConfigurationView(props: any) {
     revertDiscoveredAssetEdit,
     autoCutout,
   } = props
+
+  // Item 24: the saved profile's age, and what a fresh run changed compared with it.
+  const savedProfileNote = useMemo(
+    () => (savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null),
+    [savedProfile, discoveredProfile],
+  )
 
   // ── Access mode ────────────────────────────────────────────────────────────
   // The access mode is chosen by the caller of openPersonalize (the landing page
@@ -2567,6 +2676,8 @@ function ConfigurationView(props: any) {
     }
     return listedResults.map((b, i) => ({ b, i, r: rank(b) })).sort((x, y) => x.r - y.r || x.i - y.i).map((x) => x.b)
   }, [listedResults, openFirst])
+  // The chosen video's roles, so each business in a bulk run gets a plan for THIS video (the same derivation the Simple steps use).
+  const bulkRoles = useMemo(() => rolesOfPreview(ctxPreviewSettings, ctxPreviewVideo), [ctxPreviewSettings, ctxPreviewVideo])
   const enrichStates = useBusinessEnrichment(orderedResults.slice(0, shownResultCount))
   const enrichmentOf = (id: string) => { const st = enrichStates[id]; return st && st.status === 'done' ? st.data : null }
   // Businesses already shown in an EARLIER search this session (by website / phone / name+address).
@@ -2687,6 +2798,7 @@ function ConfigurationView(props: any) {
   const logoInputRef = useRef<HTMLInputElement>(null)
   const productInputRef = useRef<HTMLInputElement>(null)
   const brandRefInputRef = useRef<HTMLInputElement>(null)
+  const { isOpenRef: modalOpenRef } = useDemoPersonalize() // the provider's ref: this view unmounts when the modal closes, the ref does not
   const [batchVideoReady, setBatchVideoReady] = useState<{
     running: boolean
     current: number
@@ -2809,6 +2921,8 @@ function ConfigurationView(props: any) {
       error: failures.length ? failures.join(' • ') : null,
     })
     batchVideoReadyRunningRef.current = false
+    // One record for the whole batch (the banner above is the live view while the modal is open).
+    personalizationRunNotice({ flow: 'assets', runId: `batch:${Date.now().toString(36)}`, isModalOpen: () => modalOpenRef.current }).batch({ count: selected.length, failed: failures.length })
   }, [clientForm.businessName, clientForm.industry, clientForm.name, discoveredAssets, setDiscoveredAssets])
 
     const advancedTabsDone: Partial<Record<AdvancedEditingTab, boolean>> = {
@@ -2980,7 +3094,7 @@ function ConfigurationView(props: any) {
                   fontSize: 12,
                 }}
               />
-              <button
+              <button data-help="find my brand"
                 type="button"
                 id="find-my-brand-submit"
                 data-testid="find-my-brand-submit"
@@ -3391,7 +3505,7 @@ function ConfigurationView(props: any) {
                           />
                         )}
                         {!isAnonymous && (
-                          <button
+                          <button data-help="save lead"
                             type="button"
                             disabled={leadSaveState[business.id] === 'saving'}
                             onClick={(e) => { e.stopPropagation(); void handleSaveLead(business) }}
@@ -3407,7 +3521,7 @@ function ConfigurationView(props: any) {
                             {leadSaveState[business.id] === 'saved' ? 'Saved ✓' : leadSaveState[business.id] === 'error' ? 'Save failed' : leadSaveState[business.id] === 'saving' ? 'Saving…' : 'Save Lead'}
                           </button>
                         )}
-                        <button
+                        <button data-help="use this business"
                           type="button"
                           onClick={(e) => { e.stopPropagation(); void handleSelectBusiness(business) }}
                           className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
@@ -3444,6 +3558,9 @@ function ConfigurationView(props: any) {
                       : `Showing all ${orderedResults.length}`}
                   </p>
                 )}
+                {access !== 'anonymous' && (
+                  <BulkDiscoveryPanel renderPreview={(a) => <BusinessPreview name={a.name} plan={a.plan} prep={a.prep} />} roles={bulkRoles} video={ctxPreviewVideo} results={orderedResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} onOpenBusiness={(id, opts) => selectClient(id, { withPhotos: true, preferred: opts.preferred })} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+                )}
               </div>
               )}
               {!savedLeadsOpen && (
@@ -3477,7 +3594,7 @@ function ConfigurationView(props: any) {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                         <div style={{ flex: 1, minWidth: 160 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                            <button
+                            <button data-help={lead.starred ? 'unstar lead' : 'star lead'}
                               type="button"
                               aria-label={lead.starred ? 'Unstar lead' : 'Star lead'}
                               onClick={() => {
@@ -3632,7 +3749,7 @@ function ConfigurationView(props: any) {
                 )}
                 <div>
                   <label style={{ display: 'block', marginBottom: 4, color: C.muted, fontSize: 10 }}>Website</label>
-                  <input
+                  <input data-help="their website"
                     type="text"
                     value={clientForm.website || ''}
                     onChange={(e) => updateClientForm({ ...clientForm, website: e.target.value })}
@@ -3669,7 +3786,7 @@ function ConfigurationView(props: any) {
               </div>
               <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {!isAnonymous && (
-                  <button
+                  <button data-help="research business"
                     type="button"
                     onClick={() => researchBusiness()}
                     disabled={businessResearch.status === 'researching'}
@@ -3797,7 +3914,7 @@ function ConfigurationView(props: any) {
                         color: C.text,
                       }}
                     >
-                      <button
+                      <button data-help="saved client"
                         type="button"
                         onClick={() => useSavedClient(c.id)}
                         aria-pressed={isSelected}
@@ -3856,7 +3973,10 @@ function ConfigurationView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 12 }}>
             <div className="col-span-full">
               <Field autoFilled={isAuto('website')} label="Website" value={clientForm.website} placeholder="https://joesroofing.com" onChange={(v) => updateClientForm({ ...clientForm, website: v })} full />
-              <button
+              {access !== 'anonymous' && (
+                <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} maxPages={discoveryMaxPages} onMaxPagesChange={setDiscoveryMaxPages} maxAssets={discoveryMaxAssets} onMaxAssetsChange={setDiscoveryMaxAssets} disabled={discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
+              <button data-help="find business assets"
                 type="button"
                 onClick={() => discoverAssets(clientForm.website)}
                 disabled={!clientForm.website || discoveryStatus === 'discovering'}
@@ -3872,6 +3992,19 @@ function ConfigurationView(props: any) {
               >
                 {discoveryStatus === 'discovering' ? 'Discovering...' : 'Find Business Assets'}
               </button>
+              {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && access !== 'anonymous' && (
+                <button
+                  type="button"
+                  onClick={cancelDiscovery}
+                  className="mt-2 ml-2 rounded-[10px] text-[11px] font-bold"
+                  style={{ minHeight: 42, padding: '0 14px', border: `1px solid ${C.border}`, background: 'transparent', color: C.muted }}
+                >
+                  Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
+                </button>
+              )}
+              {discoveryStatus === 'discovering' && discoveryJobNote(discoveryJobFlags) && (
+                <p data-testid="discovery-job-note-advanced" className="mt-2 text-[11px]" style={{ color: C.muted }}>{discoveryJobNote(discoveryJobFlags)}</p>
+              )}
               <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
                 {discoveryStatus === 'discovering' && 'Finding business assets'}
                 {discoveryStatus === 'reviewing' && `Discovery complete. ${discoveredAssets.filter((a) => !a.rejected).length} assets found.`}
@@ -3881,6 +4014,22 @@ function ConfigurationView(props: any) {
               <p style={{ marginTop: 6, color: C.muted, fontSize: 10, lineHeight: 1.5 }}>
                 Optional — use your website to find business assets automatically, or add them manually below.
               </p>
+              {access !== 'anonymous' && (
+                <BusinessProfilePanel profile={discoveredProfile} saved={savedProfileNote} onApply={applyProfileFact} onEdit={editProfileFact} assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined} client={clientForm} onApplyClient={(patch) => updateClientForm({ ...clientForm, ...patch })} onRefresh={clientForm.website?.trim() ? () => { void runDiscoveryWorkflow(clientForm.website!.trim()) } : undefined} onSave={() => saveClient()} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
+              {access !== 'anonymous' && discoveryStatus === 'reviewing' && (
+                <SuggestedReplacementsPanel
+                  assets={discoveredAssets}
+                  profile={discoveredProfile}
+                  client={clientForm}
+                  onUseAsset={(id, section) => { void importDiscoveredAssets({ ids: [id], section }) }}
+                  onUseText={(field, text) => updateClientForm({ [field]: text })}
+                  colors={{ cyan: C.cyan, muted: C.muted, border: C.border }}
+                />
+              )}
+              {access !== 'anonymous' && (
+                <PrepareFromWebsite onEditAsset={onEditDiscovered ?? undefined} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+              )}
               {discoveryError && (
                 <div style={{ marginTop: 10, padding: 12, border: `1px solid ${C.danger}`, borderRadius: 10, background: 'rgba(239,68,68,.08)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
@@ -4130,7 +4279,7 @@ function ConfigurationView(props: any) {
                 'Logo'
               )}
               {onEditLibrary && assets.primaryLogo?.uploadStatus === 'ready' && isImageEditSupported(assets.primaryLogo) && (
-                <button
+                <button data-help="edit with ai"
                   type="button"
                   onClick={() => onEditLibrary(assets.primaryLogo)}
                   className="absolute left-1 bottom-1 z-20 rounded-md px-1.5 py-1 text-[7px] font-black uppercase"
@@ -4392,7 +4541,7 @@ function ConfigurationView(props: any) {
                 'First Frame'
               )}
                 {onEditLibrary && assets.firstFrame?.uploadStatus === 'ready' && isImageEditSupported(assets.firstFrame) && (
-                <button
+                <button data-help="edit with ai"
                   type="button"
                   onClick={() => onEditLibrary(assets.firstFrame)}
                   className="absolute left-1 bottom-1 z-20 rounded-md px-1.5 py-1 text-[7px] font-black uppercase"
@@ -4496,7 +4645,7 @@ function ConfigurationView(props: any) {
                 'Last Frame/CTA'
               )}
               {onEditLibrary && assets.lastFrame?.uploadStatus === 'ready' && isImageEditSupported(assets.lastFrame) && (
-                <button
+                <button data-help="edit with ai"
                   type="button"
                   onClick={() => onEditLibrary(assets.lastFrame)}
                   className="absolute left-1 bottom-1 z-20 rounded-md px-1.5 py-1 text-[7px] font-black uppercase"
@@ -4562,7 +4711,7 @@ function ConfigurationView(props: any) {
               { key: 'products', label: 'Products' },
               { key: 'brandReferences', label: 'Brand' },
             ] as const).map(({ key, label }) => (
-              <button
+              <button data-help={`${label.toLowerCase()} library`}
                 key={key}
                 type="button"
                 onClick={() => setSavedAssetLibraryTab(key)}
@@ -4621,7 +4770,7 @@ function ConfigurationView(props: any) {
                    }}
                  >
                    {/* Clicking adds the saved asset to this project (once). */}
-                   <button
+                   <button data-help="add saved picture"
                      type="button"
                      data-testid="pz-saved-asset-add"
                      disabled={isAssetInCurrentJob(asset, assets)}
@@ -4709,7 +4858,7 @@ function ConfigurationView(props: any) {
                   server refuses them, so the UI does not surface them at all. */}
               {!isAnonymous && (
                 <>
-                  <button
+                  <button data-help="analyze with go vision"
                     type="button"
                     onClick={analyzeDiscoveredAssets}
                     disabled={visionStatus === 'analyzing'}
@@ -4743,7 +4892,7 @@ function ConfigurationView(props: any) {
                       ? `Preparing ${batchVideoReady.current}/${batchVideoReady.total}…`
                       : '✨ Make Selected Video Ready'}
                   </button>
-                  <button
+                  <button data-help="add all cutouts to assets"
                     type="button"
                     onClick={() => {
                       const idSet = new Set(cutoutIds)
@@ -4832,12 +4981,15 @@ function ConfigurationView(props: any) {
           )}
 
           <DiscoveredAssetGrid
+            filterable
             assets={discoveredAssets}
             onToggle={toggleDiscoveredAssetSelection}
             onRemove={rejectDiscoveredAsset}
             onCategoryChange={updateDiscoveredAssetCategory}
             onEdit={onEditDiscovered || undefined}
             onRevert={revertDiscoveredAssetEdit}
+            onCrop={isAnonymous ? undefined : ctxCropDiscoveredAsset}
+            cropLabel={`Crop to ${ctxPreviewSettings?.aspectRatio ?? 'video shape'}`}
             cutout={autoCutout}
             onSaveToAssets={isAnonymous ? undefined : (id) => importDiscoveredAssets({ ids: [id] })}
             onRemoveFromSection={removeDiscoveredAssetFromSection}
@@ -4956,6 +5108,13 @@ function ConfigurationView(props: any) {
       </AdvancedTabPanel>
 
       <AdvancedTabPanel tab="create" active={advancedTab}>
+      <AdvancedSectionPanel tab="create" section="video" sections={advancedSections}>
+      {/* ── SOURCE VIDEO: the same picker as Simple mode's "Your video" step, over the same shared state, so changing
+          mode keeps the chosen video and choosing here is choosing there. Nothing here is a second video library. */}
+      <section id="pz-source-video" data-testid="pz-advanced-source-video" style={{ padding: '16px 0' }}>
+        <StepChooseVideo hideRecast />
+      </section>
+      </AdvancedSectionPanel>
       <AdvancedSectionPanel tab="create" section="overlays" sections={advancedSections}>
       {/* ── PREVIEW & ON-VIDEO OVERLAYS (guided preview, shared state) ──
           Free browser-based Remotion preview of the personalized composition
@@ -4988,7 +5147,7 @@ function ConfigurationView(props: any) {
           </div>
           <div className="prompt-box" style={{ minHeight: 150, border: `1px solid ${C.border}`, borderRadius: 12, background: C.field, padding: 14 }}>
             <h4 style={{ margin: '0 0 9px', fontSize: 11, textTransform: 'uppercase' }}>Personalized Prompt</h4>
-            <textarea
+            <textarea data-help="personalized prompt"
               value={promptState.edited || promptState.personalized}
               onChange={(e) => updatePersonalizedPrompt(e.target.value)}
               rows={6}
@@ -5019,7 +5178,7 @@ function ConfigurationView(props: any) {
             >
               Regenerate
             </button>
-            <button
+            <button data-help="copy"
               onClick={handleCopyPrompt}
               disabled={!promptState.personalized && !promptState.edited}
               className="rounded-[9px] text-[11px] font-extrabold uppercase tracking-wide disabled:opacity-50"
@@ -5056,7 +5215,7 @@ function ConfigurationView(props: any) {
             {outputOptions.map(({ key, label, description }: any) => {
               const active = outputType === key
               return (
-                <button
+                <button data-help={`${key} output`}
                   key={key}
                   onClick={() => setOutputType(key)}
                   className="text-left p-4 rounded-[12px] border relative"
@@ -5092,7 +5251,7 @@ function ConfigurationView(props: any) {
               { id: 'browser', label: 'Create without AI', note: 'Free · no credits. Your overlays, text and assets are rendered on the video you chose, in this browser.' },
               { id: 'ai', label: 'Generate with AI', note: 'Uses credits. Changes the people or scenes in the video (face, full body, recreate, complete).' },
             ] as const).map((o) => (
-              <button
+              <button data-help={o.id === 'browser' ? 'create without ai' : 'generate with ai method'}
                 key={o.id}
                 type="button"
                 data-testid={`pz-method-${o.id}`}
@@ -5118,7 +5277,7 @@ function ConfigurationView(props: any) {
               const isUnavailable = !active && isModeUnavailable(m.key, assets, capabilities)
               return (
                 <div key={m.key} className="flex flex-col" style={{ gap: 6 }}>
-                <button
+                <button data-help={m.label.toLowerCase()}
                   onClick={() => setMode(m.key)}
                   disabled={isUnavailable}
                   aria-pressed={active}
@@ -5216,7 +5375,7 @@ function ConfigurationView(props: any) {
         {mode === 'full_body' && ctxPreviewSettings && ctxPreviewSettings.durationInFrames > RECAST_MAX_SECONDS * ctxPreviewSettings.fps && (
           <div data-testid="pz-full-body-too-long" style={{ color: '#f59e0b', fontSize: 11, margin: '8px 0' }}>
             Full presenter makes clips up to {RECAST_MAX_SECONDS} s, but the preview is {Math.round(ctxPreviewSettings.durationInFrames / ctxPreviewSettings.fps)} s; layers after {RECAST_MAX_SECONDS} s would be cut.{' '}
-            <button
+            <button data-help="trim preview"
               type="button"
               className="underline"
               onClick={() => ctxUpdatePreviewComposition?.({ durationInFrames: RECAST_MAX_SECONDS * ctxPreviewSettings.fps })}
@@ -5238,7 +5397,7 @@ function ConfigurationView(props: any) {
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Aspect Ratio</label>
                 {/* One aspect ratio for the preview, the AI run and the final
                     file (the preview's own setting used to override this). */}
-                <select
+                <select aria-label="Aspect ratio"
                   value={
                     (ctxPreviewSettings && capabilities.aspectRatioOptions.includes(ctxPreviewSettings.aspectRatio) ? ctxPreviewSettings.aspectRatio : '') ||
                     genOptions?.aspectRatio || source.aspectRatio || capabilities.aspectRatioOptions[0] || ''
@@ -5266,7 +5425,7 @@ function ConfigurationView(props: any) {
             {capabilities.resolutionOptions.length > 0 && (
               <div>
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Resolution</label>
-                <select
+                <select aria-label="Resolution"
                   disabled={modelSetsQuality}
                   title={modelSetsQuality ? 'Set by the face-swap / recast model' : undefined}
                   value={genOptions?.resolution || ''}
@@ -5284,7 +5443,7 @@ function ConfigurationView(props: any) {
             {capabilities.qualityOptions.length > 0 && (
               <div>
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Quality</label>
-                <select
+                <select aria-label="Quality"
                   disabled={modelSetsQuality}
                   title={modelSetsQuality ? 'Set by the face-swap / recast model' : undefined}
                   value={genOptions?.quality || ''}
@@ -5302,7 +5461,7 @@ function ConfigurationView(props: any) {
             {capabilities.durationOptions.length > 0 && (
               <div>
                 <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Duration</label>
-                <select
+                <select aria-label="Duration"
                   value={genOptions?.duration || source.duration || ''}
                   onChange={(e) => {
                     const seconds = e.target.value ? parseInt(e.target.value) : undefined
@@ -5329,7 +5488,7 @@ function ConfigurationView(props: any) {
             {mode === 'full_body' && (
             <div className="flex flex-col justify-end gap-1">
               <label className="flex items-center gap-2 cursor-pointer text-xs" style={{ color: C.muted }}>
-                <input
+                <input data-help="keep the original sound"
                   type="checkbox"
                   checked={genOptions?.preserveAudio ?? true}
                   onChange={(e) => updateGenOptions({ ...genOptions, preserveAudio: e.target.checked })}
@@ -5350,7 +5509,7 @@ function ConfigurationView(props: any) {
         )}
         {mode && ['face_only', 'full_body', 'replace_face', 'replace_person'].includes(mode) && (
           <label data-pz-focus="consent" className="flex gap-2 items-center pt-[18px] text-[11px]" style={{ color: 'rgba(255,255,255,.72)' }}>
-            <input
+            <input data-help="likeness permission"
               type="checkbox"
               checked={genOptions?.consentGiven ?? false}
               onChange={(e) => updateGenOptions({ ...genOptions, consentGiven: e.target.checked })}

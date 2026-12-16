@@ -12,7 +12,9 @@ import { AccountAlerts } from './account-alerts';
 import { DemoVideos, DemoRestore, useDemosHidden } from './demo-videos';
 import { captureRowThumbnail } from '@cinegen/lib/leads/thumbnail';
 import { ensureProjectRow, linkVideoToProject, linkedProjectId, rowName } from '@cinegen/lib/leads/project-link';
-import { openCinegenFollowup } from '@cinegen/lib/leads/followup-project';
+import { openCinegenFollowup, cinegenSource } from '@cinegen/lib/leads/followup-project';
+import { rankTemplateClips } from '@cinegen/lib/leads/followup-templates';
+import { FollowupClipChooser } from './followup-clip-chooser';
 import { OPEN_RETARGET_EVENT } from '@cinegen/lib/leads/open-retarget';
 // @ts-expect-error plain JS
 import { audienceTab, retargetTab, notificationsTab } from '../../../lib/editor/projectLibrary/projectTabs.js';
@@ -23,6 +25,14 @@ import { mountAnalyticsTab } from '../../../lib/editor/projectLibrary/analytics/
 import '../../../../styles/smartvideo-analytics.css';
 import '../../../../styles/projects-panel.css';
 import '../../styles/analytics-tab.css';
+
+type FollowupArgs = Parameters<typeof openCinegenFollowup>[0] & { original: { settings?: { interestMap?: unknown } | null } };
+type PendingFollowup = { args: FollowupArgs; orientation: 'landscape' | 'portrait' | 'square'; interestMap: unknown; resolve: (v: { id: string }) => void; reject: (e: unknown) => void; key: number };
+const cancelledError = () => Object.assign(new Error('Follow-up cancelled'), { cancelled: true });
+const aspectOrientation = (aspect: string): PendingFollowup['orientation'] => {
+  const [w, h] = aspect.split(':').map(Number);
+  return w > 0 && h > 0 ? (Math.abs(w / h - 1) < 0.12 ? 'square' : w > h ? 'landscape' : 'portrait') : 'landscape';
+};
 
 type View = 'analytics' | 'audience' | 'retarget' | 'notifications';
 const VIEWS: [View, string][] = [['analytics', 'Analytics'], ['audience', 'Audience'], ['retarget', 'Retarget'], ['notifications', 'Alerts']];
@@ -48,7 +58,7 @@ function GuestAnalytics({ pub, onPublish }: { pub: ReturnType<typeof usePublishe
       const msg = document.createElement('p');
       msg.textContent = friendlyPublishError(e, 'Analytics is not available right now.');
       const again = document.createElement('button');
-      again.type = 'button'; again.className = 'cg-analytics__btn'; again.textContent = 'Try again';
+      again.type = 'button'; again.className = 'cg-analytics__btn'; again.dataset.help = 'analytics try again'; again.textContent = 'Try again';
       again.addEventListener('click', () => setAttempt((n) => n + 1));
       panel.replaceChildren(msg, again);
     });
@@ -74,17 +84,22 @@ export function AnalyticsTab() {
   const [toast, setToast] = useState('');
   const [rowId, setRowId] = useState<string | null>(null); // this timeline's project row (one per published timeline)
   const [retry, setRetry] = useState(0);
+  const [retargetAsked, setRetargetAsked] = useState(false); // the header's Retarget button brought the viewer here
   const [demosHidden] = useDemosHidden();
   const [demoId, setDemoId] = useState<string | null>(null); // the demo video that is open (its own Analytics screen), if any
+  const [chooser, setChooser] = useState<PendingFollowup | null>(null); // Create follow-up waits here for the owner's clip choice
+  const pendingRef = useRef<PendingFollowup | null>(null); // the same entry as `chooser`, so a replaced or unmounted one can still be settled
+  const chooserKey = useRef(0); // a new key per open: a new brief never inherits the previous picks or checkbox
   const hostRef = useRef<HTMLDivElement>(null);
   const tl = state.timelines.find((t) => t.id === state.activeTimelineId) ?? state.timelines[0];
   const latest = useRef({ tl, state, title: pub.title }); latest.current = { tl, state, title: pub.title };
+  useEffect(() => () => { pendingRef.current?.reject(cancelledError()); pendingRef.current = null; }, []);
 
   const openView = useCallback((v: View, o: Record<string, unknown> = {}) => { setOpts(o); setView(v); }, []);
 
   // The header bell opens the alerts for the project that is open.
   useEffect(() => {
-    try { const flag = sessionStorage.getItem(OPEN_FLAG); if (flag) { sessionStorage.removeItem(OPEN_FLAG); setView(flag === 'retarget' ? 'retarget' : 'notifications'); } } catch { /* storage unavailable */ }
+    try { const flag = sessionStorage.getItem(OPEN_FLAG); if (flag) { sessionStorage.removeItem(OPEN_FLAG); setView(flag === 'retarget' ? 'retarget' : 'notifications'); if (flag === 'retarget') setRetargetAsked(true); } } catch { /* storage unavailable */ }
   }, []);
 
   // Bell clicked while this tab is already open: the shell only re-selects this tab, so switch the sub-view here too.
@@ -96,7 +111,7 @@ export function AnalyticsTab() {
 
   // The header's Retarget button, clicked while this tab is already open (when it was not, the flag above carries 'retarget').
   useEffect(() => {
-    const open = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } setOpts({}); setView('retarget'); };
+    const open = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } setOpts({}); setView('retarget'); setRetargetAsked(true); };
     window.addEventListener(OPEN_RETARGET_EVENT, open);
     return () => window.removeEventListener(OPEN_RETARGET_EVENT, open);
   }, []);
@@ -141,7 +156,22 @@ export function AnalyticsTab() {
       navigate: (page: string) => import('../../../lib/router.js').then((m) => m.navigate(page)),
       onToast: (msg: string) => setToast(msg),
       onUnreadChanged: () => window.dispatchEvent(new Event('remix:notifications-changed')),
-      openFollowup: openCinegenFollowup, // Create follow-up builds a CineGen project and opens it (the classic editor keeps the Personalizer handoff)
+      // Create follow-up builds a CineGen project and opens it (the classic editor keeps the Personalizer handoff). When the library has clips for the
+      // interest, the owner first chooses which ones (clip chooser); with none it goes straight ahead as before.
+      openFollowup: (args: FollowupArgs) => {
+        const orientation = aspectOrientation(latest.current.tl?.aspect ?? '16:9');
+        const interestMap = args.original?.settings?.interestMap;
+        // A video that cannot be turned into a CineGen follow-up fails straight away, as before, instead of after the owner has picked clips.
+        const supported = !!cinegenSource(args.original as Parameters<typeof cinegenSource>[0]) || (args.original as { settings?: { source?: string } })?.settings?.source === 'external';
+        if (!supported || !rankTemplateClips(args.followup, interestMap, { orientation, limit: 1 }).length) return openCinegenFollowup(args);
+        return new Promise<{ id: string }>((resolve, reject) => {
+          pendingRef.current?.reject(cancelledError());
+          chooserKey.current += 1;
+          const next = { args, orientation, interestMap, resolve, reject, key: chooserKey.current };
+          pendingRef.current = next;
+          setChooser(next);
+        });
+      },
     };
     let stop: (() => void) | null = null; let cancelled = false;
     if (view === 'analytics') {
@@ -165,7 +195,7 @@ export function AnalyticsTab() {
   const empty = (title: string, text: string, sample = false) => (
     <>
       <div className="cg-analytics__empty"><h3>{title}</h3><p>{text}</p>
-        <button type="button" className="cg-analytics__btn" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Open Publish &amp; Leads</button></div>
+        <button type="button" className="cg-analytics__btn" data-help="analytics open publish" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Open Publish &amp; Leads</button></div>
       {/* Nothing to measure yet: show what this tab will look like, clearly labelled as sample data. */}
       {sample && <SampleAnalytics />}
       {/* Alert preferences and push belong to the account: reachable before anything is published. */}
@@ -176,11 +206,18 @@ export function AnalyticsTab() {
   );
   const failed = (text: string) => (
     <div className="cg-analytics__empty" role="alert"><h3>Analytics is not available for this project yet</h3><p>{text}</p>
-      <button type="button" className="cg-analytics__btn" onClick={() => { setToast(''); setLinked('checking'); setRetry((n) => n + 1); }}>Try again</button></div>
+      <button type="button" className="cg-analytics__btn" data-help="analytics try again" onClick={() => { setToast(''); setLinked('checking'); setRetry((n) => n + 1); }}>Try again</button></div>
   );
+
+  // Retarget only opens for a signed-in viewer's published video. Otherwise say so, so the click is never a dead end.
+  const retargetBlocked = retargetAsked && view === 'retarget' && (pub.guest || !pub.signedIn || (pub.loaded && !pub.info));
+  const retargetNote = pub.guest || !pub.signedIn
+    ? 'Retarget needs an account and a published video. Sign in, publish this video, then open Retarget again.'
+    : 'Retarget needs a published video. Publish this video first, then open Retarget again.';
 
   return (
     <div className="cg-analytics" data-testid="analytics-tab">
+      {retargetBlocked && <p className="cg-analytics__toast" role="status" data-testid="retarget-needs-publish">{retargetNote}</p>}
       {/* [remix] Three demo videos with sample viewers, so the screens can be tried before anything is published. */}
       {demosHidden ? <DemoRestore /> : <DemoVideos openId={demoId} onOpen={setDemoId} />}
       {!demosHidden && demoId ? null
@@ -197,13 +234,21 @@ export function AnalyticsTab() {
           <>
             <div className="cg-analytics__tabs" role="tablist">
               {VIEWS.map(([k, l]) => (
-                <button key={k} type="button" role="tab" aria-selected={view === k} className={`cg-analytics__tab${view === k ? ' is-active' : ''}`} onClick={() => openView(k)}>{l}</button>
+                <button key={k} type="button" role="tab" data-help={`analytics view ${k === 'notifications' ? 'alerts' : k}`} aria-selected={view === k} className={`cg-analytics__tab${view === k ? ' is-active' : ''}`} onClick={() => openView(k)}>{l}</button>
               ))}
             </div>
             {toast && <p className="cg-analytics__toast" role="status">{toast}</p>}
             <div ref={hostRef} className="cg-analytics__host" />
           </>
         )}
+      {chooser && (() => {
+        const done = (extra: { clipIds?: string[] }) => { const c = chooser; pendingRef.current = null; setChooser(null); openCinegenFollowup({ ...c.args, ...extra }).then(c.resolve, c.reject); };
+        return (
+          <FollowupClipChooser key={chooser.key} brief={chooser.args.followup} interestMap={chooser.interestMap} orientation={chooser.orientation}
+            onCreate={(clipIds) => done({ clipIds })} onUseOwnFootage={() => done({ clipIds: [] })}
+            onCancel={() => { const c = chooser; pendingRef.current = null; setChooser(null); c.reject(cancelledError()); }} />
+        );
+      })()}
     </div>
   );
 }

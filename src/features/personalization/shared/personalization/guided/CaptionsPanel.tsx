@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react'
-import { Captions, Copy, Download, Trash2 } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Captions, Copy, Download, FileUp, Trash2 } from 'lucide-react'
 import { downloadBlob } from '../preview/capite/subtitleExport'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, hintStyle, labelStyle, secondaryButtonStyle } from './tokens'
-import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, cuesToVtt, type CaptionSettings } from '../preview/captions'
+import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, parseSubtitles, type CaptionSettings } from '../preview/captions'
+import { cuesToVttFile, parseSubtitleFile } from '../captions/subtitleFiles'
 import { captionsToStudioInput, studioToCaptionSettings } from '../preview/captionsFromStudio'
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
 import { transcriptText } from '../captions/textTools'
+import { clearCaptions } from '../captions/captionReflow'
 import { captionAvoid, clearOf, coveredNow, coversSubject } from './captionAvoid'
 import { CAPTION_LANGUAGES, applyTranslation, switchCaptionLanguage, translatableUnits, variantLabel } from '../captions/captionTranslate'
 import { translateTexts } from '../localAI/engine'
@@ -23,6 +25,12 @@ import type { PreviewInputProps } from '../preview/types'
  * timed; look, font, weight, height, line edits, find and replace all live there). This panel opens it, shows what was made, warns when the
  * captions cover other text, and downloads the lines. Drawn live and in the exported video by the same code.
  */
+/** The text of a picked file (`File.text()` where there is one, a FileReader otherwise). */
+const readFileText = (file: File): Promise<string> =>
+  typeof file.text === 'function'
+    ? file.text()
+    : new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result ?? '')); r.onerror = () => reject(r.error); r.readAsText(file) })
+
 const smallButton = { ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 10px', display: 'inline-flex', alignItems: 'center', gap: 5 } as const
 
 /** Translate the captions (same timing, original kept) and switch between versions. */
@@ -83,6 +91,22 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   const caps = previewSettings.captions
   const videoUrl = inputProps.videoUrl && !inputProps.isImageSource ? inputProps.videoUrl : null
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
+  const fileRef = useRef<HTMLInputElement>(null)
+  /** Reads a .srt or .vtt file into caption lines. Existing look (plain captions) is kept; the Studio's pages are replaced by the file's lines. */
+  const importFile = async (file: File | undefined) => {
+    if (!file) return
+    try {
+      if (file.size > 2_000_000) { setNotice('That file is too large for subtitles (over 2 MB).'); return }
+      const text = await readFileText(file)
+      const all = parseSubtitleFile(text).length
+      const cues = parseSubtitles(text)
+      if (!cues.length) { setNotice('No subtitle lines were found. Use a .srt or .vtt file with times like 00:00:01,000 --> 00:00:03,500.'); return }
+      set({ enabled: true, cues, style: caps?.style ?? { ...DEFAULT_CAPTION_STYLE, ...(captionPreset('karaoke', { primary: brand.primary, accent: brand.accent, text: brand.text }) ?? {}) }, ...(caps?.language ? { language: caps.language } : {}) })
+      setNotice(`${cues.length} line${cues.length > 1 ? 's' : ''} read from ${file.name}${all > cues.length ? `. A project keeps at most ${MAX_CUES} lines, so the rest were left out` : ''}.`)
+    } catch {
+      setNotice('That file could not be read.')
+    }
+  }
 
   // What the captions cover: other layers that are on screen while a caption is.
   const stored = useTracking(videoUrl)
@@ -94,7 +118,7 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
     return captionSubjectRect(track, previewSettings, studio.pages.map((p) => ({ startMs: p.startMs, endMs: p.startMs + p.durationMs })))
   }, [track, caps, previewSettings])
   // What the captions cover: other layers that are on screen while a caption is, and the followed subject.
-  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps }, inputProps.brand, subject) : null
+  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: clearCaptions(caps, inputProps.brand, { width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, layers: previewSettings.layers, brandFonts: previewSettings.brandFonts }) ?? caps, brandFonts: previewSettings.brandFonts }, inputProps.brand, subject) : null
   const covered = avoid ? coveredNow(avoid) : 0
   const onSubject = avoid ? coversSubject(avoid) : false
   const clear = avoid && (covered > 0 || onSubject) ? clearOf(avoid) : null
@@ -145,6 +169,10 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
         >
           <Captions size={12} /> {caps ? 'Edit in the Caption Studio' : 'Open Caption Studio'}
         </button>
+        <button type="button" data-testid="captions-import" onClick={() => fileRef.current?.click()} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <FileUp size={12} /> Import .srt / .vtt
+        </button>
+        <input ref={fileRef} type="file" hidden data-testid="captions-import-file" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = '' }} />
         <span style={{ ...hintStyle, margin: 0 }}>Free, on this device. Transcribe, edit, restyle and recolour in one window.</span>
       </div>
       {notice && <p data-testid="captions-notice" style={{ ...hintStyle, margin: '6px 0 0' }}>{notice}</p>}
@@ -165,10 +193,21 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
               {clear?.cleared && caps.studio && <button type="button" data-testid="captions-clear-now" onClick={() => set({ ...caps, studio: withPositionY(caps.studio!, clear.positionY) })} style={smallButton}>Move them clear</button>}
             </p>
           )}
+          {!caps.studio && (
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 11, color: C.text }}>
+              Longest line
+              <select data-testid="captions-max-lines" aria-label="Most lines a caption may use" value={caps.style.maxLines ?? 0}
+                onChange={(e) => { const n = Number(e.target.value); const { maxLines: _drop, ...rest } = caps.style; set({ ...caps, style: n ? { ...rest, maxLines: n } : rest }) }}
+                style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, minHeight: 28, fontSize: 11 }}>
+                <option value={0}>No limit</option>
+                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} line{n > 1 ? 's' : ''} (text shrinks to fit)</option>)}
+              </select>
+            </label>
+          )}
           <CaptionTranslateControls caps={caps} set={set} />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="captions-srt" onClick={() => downloadBlob(cuesToSrt(caps.cues), 'captions.srt', 'application/x-subrip')} style={smallButton}><Download size={11} /> Download .srt</button>
-            <button type="button" data-testid="captions-vtt" onClick={() => downloadBlob(cuesToVtt(caps.cues), 'captions.vtt', 'text/vtt')} style={smallButton}><Download size={11} /> Download .vtt</button>
+            <button type="button" data-testid="captions-vtt" onClick={() => downloadBlob(cuesToVttFile(caps.cues, { words: true }), 'captions.vtt', 'text/vtt')} style={smallButton}><Download size={11} /> Download .vtt</button>
             <button type="button" data-testid="captions-txt" onClick={() => downloadBlob(transcriptText(caps.cues.map((c) => c.text)), 'captions.txt', 'text/plain')} style={smallButton}><Download size={11} /> Download .txt</button>
             <button type="button" data-testid="captions-ass" onClick={() => downloadBlob(captionsToAss(caps, { width: previewSettings.width || 1920, height: previewSettings.height || 1080 }), 'captions.ass', 'text/x-ssa')} style={smallButton}><Download size={11} /> Download .ass</button>
             <button type="button" data-testid="captions-copy" onClick={() => void copy()} style={smallButton}><Copy size={11} /> Copy text</button>

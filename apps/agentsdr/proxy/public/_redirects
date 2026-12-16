@@ -1,0 +1,4 @@
+# agentsdr.smartvid.app -> the Beam pod. One forced rewrite: every path, query and header goes through, and the browser keeps seeing
+# agentsdr.smartvid.app (so the session cookie belongs to that host). The ! makes the rule apply even if a file with that path exists.
+# Beam's address for this deployment is stable across redeploys. If it ever changes: `beam deployment list`, then edit it here and redeploy this folder.
+/*  https://agentsdr-21fd813-latest-3000.app.beam.cloud/:splat  200!

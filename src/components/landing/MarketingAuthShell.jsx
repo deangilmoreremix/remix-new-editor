@@ -16,6 +16,7 @@
 // are mounted through VanillaSection. AuthHeroVideo is a real React component.
 import React, { useEffect, useRef } from 'react';
 import { LandingHeader } from './common/Header.jsx';
+import { createHeroWallVideo } from './common/heroWallVideo.js';
 import { AuthHeroVideo } from './AuthHeroVideo.jsx';
 import { VanillaSection } from './VanillaSection.jsx';
 import { MadeWithSmartVideo } from './sections/MadeWithSmartVideo.jsx';
@@ -23,6 +24,19 @@ import { UGCDemoShowcase } from './sections/UGCDemoShowcase.jsx';
 
 export function MarketingAuthShell({ title, subtitle, children, heroVideo = true }) {
   const headerRef = useRef(null);
+  const wallRef = useRef(null);
+
+  // Mount the video wall behind the hero (same background as the landing page).
+  useEffect(() => {
+    const host = wallRef.current;
+    if (!host) return;
+    const wall = createHeroWallVideo();
+    host.appendChild(wall.el);
+    return () => {
+      wall.cleanup();
+      try { wall.el.remove(); } catch { /* may already be detached */ }
+    };
+  }, []);
 
   // Mount the landing nav (vanilla) once, remove on unmount.
   useEffect(() => {
@@ -49,6 +63,8 @@ export function MarketingAuthShell({ title, subtitle, children, heroVideo = true
         aria-labelledby="auth-hero-headline"
         data-testid="auth-hero"
       >
+        {/* Background video wall (decorative), under the scrims below. */}
+        <div ref={wallRef} className="pointer-events-none absolute inset-0 -z-20" aria-hidden="true" />
         {/* Background texture + vignette for parity with CinematicVideoHero. */}
         <div
           className="pointer-events-none absolute inset-0 -z-10"

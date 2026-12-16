@@ -44,6 +44,7 @@ export function ElementContextMenu({
       <button
         type="button"
         className="workflow-context-menu__item"
+        data-help="elements move to folder"
         onClick={() => onMove(undefined)}
       >
         Unfiled
@@ -53,6 +54,7 @@ export function ElementContextMenu({
           key={f.id}
           type="button"
           className="workflow-context-menu__item"
+          data-help="elements move to folder"
           onClick={() => onMove(f.id)}
         >
           {f.name}{currentFolderId === f.id ? ' · current' : ''}
@@ -62,6 +64,7 @@ export function ElementContextMenu({
       <button
         type="button"
         className="workflow-context-menu__item workflow-context-menu__item--danger"
+        data-help="elements delete selected"
         onClick={onDelete}
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">

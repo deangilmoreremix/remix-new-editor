@@ -30,7 +30,7 @@ export function ContactCheckPanel({ getOverlays, onBack }: { getOverlays: () => 
         {c.needsReview
           ? (<>
               <span className="cg-pill cg-pill--warn" title={c.aiPrompt ?? 'AI-made image'}>AI · review</span>
-              <button type="button" className="cg-btn" data-testid={`approve-${rowId}-${c.key}`} onClick={() => { if (c.assetId) approveAiImage(rowId, c.assetId); setTick((n) => n + 1); }}>Approve</button>
+              <button data-help="edit contact approve" type="button" className="cg-btn" data-testid={`approve-${rowId}-${c.key}`} onClick={() => { if (c.assetId) approveAiImage(rowId, c.assetId); setTick((n) => n + 1); }}>Approve</button>
               <button type="button" className="cg-btn" data-testid={`remove-${rowId}-${c.key}`} onClick={() => { if (c.assetId) removeContactImage(rowId, c.assetId); setTick((n) => n + 1); }}>Remove</button>
             </>)
           : (<>{c.aiGenerated && <span className="cg-pill">AI</span>}{c.videoReady && <span className="cg-pill">✓ Ready</span>}</>)}
@@ -41,7 +41,7 @@ export function ContactCheckPanel({ getOverlays, onBack }: { getOverlays: () => 
   return (
     <div data-testid="contact-check" className="cg-stack" style={{ gap: 12 }}>
       <div className="cg-head">
-        <button type="button" className="cg-btn" data-testid="contact-check-back" onClick={onBack}>← Layouts</button>
+        <button data-help="edit contact back" type="button" className="cg-btn" data-testid="contact-check-back" onClick={onBack}>← Layouts</button>
         <strong>Contact images</strong>
       </div>
       <p className="cg-note" style={{ margin: 0 }}>
@@ -51,7 +51,7 @@ export function ContactCheckPanel({ getOverlays, onBack }: { getOverlays: () => 
       {check.jobs.length > 0 && (
         <div data-testid="ai-fill" className="cg-row cg-row--banner">
           <span className="cg-note">{check.jobs.length} missing picture{check.jobs.length === 1 ? '' : 's'} ({kinds.join(', ')}) can be made with AI from each contact's business details. Each one is a paid AI call on your OpenAI key, and they stay marked "AI · review" until you approve them.</span>
-          <button type="button" className="cg-btn" data-testid="ai-fill-btn" disabled={busy} onClick={() => void fill()}>{busy ? 'Working…' : `✨ Fill ${check.jobs.length} with AI`}</button>
+          <button data-help="edit contact ai fill" type="button" className="cg-btn" data-testid="ai-fill-btn" disabled={busy} onClick={() => void fill()}>{busy ? 'Working…' : `✨ Fill ${check.jobs.length} with AI`}</button>
         </div>
       )}
       {check.skipped.length > 0 && (

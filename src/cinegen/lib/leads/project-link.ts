@@ -104,6 +104,37 @@ export async function listUnlinkedVideos(client: Client, ownerId: string): Promi
 }
 
 /**
+ * Videos that are still published (their public link works) but whose project was deleted, so no card shows them and the
+ * owner has no other way to take them offline. A project row that is missing or soft-deleted counts as gone.
+ */
+export async function listOrphanedPublished(client: Client, ownerId: string): Promise<{ id: string; title: string }[]> {
+  // The limit applies after the orphan check, not before: page through the owner's published videos so an old orphan is
+  // not hidden behind 100 newer videos whose projects are fine. Capped so one account can never trigger endless reads.
+  const PAGE = 100;
+  const MAX_PAGES = 10;
+  const orphans: { id: string; title: string }[] = [];
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const { data, error } = await client.from('published_videos').select('id, title, project_id').eq('clerk_user_id', ownerId).eq('published', true).not('project_id', 'is', null).order('updated_at', { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1);
+    if (error) throw new Error(error.message || 'Could not list your published videos');
+    const rows = (data || []) as { id: string; title: string | null; project_id: string }[];
+    if (rows.length) {
+      const live = await client.from('timeline_projects').select('id').in('id', [...new Set(rows.map((r) => r.project_id))]).is('deleted_at', null);
+      if (live.error) throw new Error(live.error.message || 'Could not check your projects');
+      const alive = new Set(((live.data || []) as { id: string }[]).map((r) => r.id));
+      for (const r of rows) if (!alive.has(r.project_id)) orphans.push({ id: r.id, title: r.title || 'Untitled video' });
+    }
+    if (rows.length < PAGE) break;
+  }
+  return orphans;
+}
+
+/** Take one published video offline: its public link stops working. */
+export async function unpublishVideo(client: Client, videoId: string): Promise<void> {
+  const { error } = await client.from('published_videos').update({ published: false }).eq('id', videoId);
+  if (error) throw new Error(error.message || 'Could not unpublish the video');
+}
+
+/**
  * Turn Retarget on for a video that is already published: build its project row from the published copy, then point the
  * video at it. Safe to repeat (the row id comes from the video id). Resolves to the row id.
  */

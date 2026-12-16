@@ -1,6 +1,8 @@
 // [remix] Help content for the Timeline Studio Editor. Not part of CineGen: this is the text behind the hover cards
 // (name -> what it is -> how to use it). Entries are looked up by the control's label (title / aria-label / button text).
 
+import { AREA_ENTRIES, AREA_CLIPS } from './entries';
+
 export interface HelpEntry {
   /** Feature name shown as the card heading. */
   name: string;
@@ -484,6 +486,9 @@ export function helpKey(label: string): { key: string; shortcut?: string } {
 }
 
 /** Help for a control label, or null if there is none. */
+// [remix] Entries added per area (see ./entries); a key already written above wins.
+for (const [k, v] of Object.entries(AREA_ENTRIES)) if (!HELP[k]) HELP[k] = v;
+
 /**
  * Which demo clip each help card shows (control label -> clip id from src/data/timelineClips.json).
  * Applied below, so the entries themselves stay plain text; src/test/timelineClips.test.js checks every id exists.
@@ -546,6 +551,7 @@ export const HELP_CLIPS: Record<string, string> = {
   'publish': 'export-and-publish',
   'analytics': 'export-and-publish',
 };
+Object.assign(HELP_CLIPS, AREA_CLIPS);
 for (const [label, clip] of Object.entries(HELP_CLIPS)) {
   if (HELP[label]) HELP[label].video = clip;
 }

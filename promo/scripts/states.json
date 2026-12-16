@@ -1,0 +1,377 @@
+[
+ {
+  "name": "apps",
+  "route": "apps",
+  "wait": 9000
+ },
+ {
+  "name": "image",
+  "route": "image",
+  "wait": 9000
+ },
+ {
+  "name": "cinema",
+  "route": "cinema",
+  "wait": 9000
+ },
+ {
+  "name": "director",
+  "route": "director",
+  "wait": 9000
+ },
+ {
+  "name": "storyboard",
+  "route": "storyboard",
+  "wait": 9000
+ },
+ {
+  "name": "edit",
+  "route": "edit",
+  "wait": 9000,
+  "cutouts": [
+   {
+    "name": "tool",
+    "selector": "img[src*='thumbnails/tools']",
+    "up": 2,
+    "all": true,
+    "max": 12
+   }
+  ]
+ },
+ {
+  "name": "character",
+  "route": "character",
+  "wait": 9000
+ },
+ {
+  "name": "influencer",
+  "route": "influencer",
+  "wait": 9000
+ },
+ {
+  "name": "upscale",
+  "route": "upscale",
+  "wait": 9000
+ },
+ {
+  "name": "ai-vfx",
+  "route": "ai-vfx",
+  "wait": 9000
+ },
+ {
+  "name": "effects",
+  "route": "effects",
+  "wait": 9000
+ },
+ {
+  "name": "avatar",
+  "route": "avatar",
+  "wait": 9000
+ },
+ {
+  "name": "lipsync",
+  "route": "lipsync",
+  "wait": 9000
+ },
+ {
+  "name": "videotools",
+  "route": "videotools",
+  "wait": 9000
+ },
+ {
+  "name": "timeline",
+  "route": "timeline",
+  "wait": 9000
+ },
+ {
+  "name": "render",
+  "route": "render",
+  "wait": 9000
+ },
+ {
+  "name": "templates",
+  "route": "templates",
+  "wait": 9000
+ },
+ {
+  "name": "commercial",
+  "route": "commercial",
+  "wait": 9000
+ },
+ {
+  "name": "video-agent",
+  "route": "video-agent",
+  "wait": 9000
+ },
+ {
+  "name": "library",
+  "route": "library",
+  "wait": 9000
+ },
+ {
+  "name": "media-hub",
+  "route": "media-hub",
+  "wait": 9000
+ },
+ {
+  "name": "brand",
+  "route": "brand",
+  "wait": 9000
+ },
+ {
+  "name": "campaign",
+  "route": "campaign",
+  "wait": 9000
+ },
+ {
+  "name": "audio",
+  "route": "audio",
+  "wait": 9000
+ },
+ {
+  "name": "animate",
+  "route": "animate",
+  "wait": 9000
+ },
+ {
+  "name": "explore",
+  "route": "explore",
+  "wait": 9000
+ },
+ {
+  "name": "workbench",
+  "route": "workbench",
+  "wait": 9000
+ },
+ {
+  "name": "cinema-template",
+  "route": "cinema-template",
+  "wait": 9000,
+  "cutouts": [
+   {
+    "name": "tpl",
+    "selector": "img[src*='thumbnails']",
+    "up": 1,
+    "all": true,
+    "max": 14
+   }
+  ]
+ },
+ {
+  "name": "viral",
+  "route": "viral",
+  "wait": 9000
+ },
+ {
+  "name": "video-empty",
+  "route": "video",
+  "wait": 10000,
+  "boxes": [
+   {
+    "key": "prompt",
+    "selector": "#v-v-prompt-textarea"
+   },
+   {
+    "key": "model",
+    "selector": "#v-model-btn"
+   },
+   {
+    "key": "bar",
+    "selector": "#v-v-prompt-textarea"
+   }
+  ]
+ },
+ {
+  "name": "video-typed",
+  "route": "video",
+  "wait": 10000,
+  "steps": [
+   {
+    "type": "#v-v-prompt-textarea",
+    "text": "A lone tower in golden wheat",
+    "wait": 1500
+   }
+  ],
+  "measure": {
+   "selector": "#v-v-prompt-textarea",
+   "text": "A lone tower in golden wheat"
+  },
+  "boxes": [
+   {
+    "key": "prompt",
+    "selector": "#v-v-prompt-textarea"
+   }
+  ]
+ },
+ {
+  "name": "video-model",
+  "route": "video",
+  "wait": 10000,
+  "steps": [
+   {
+    "click": "#v-model-btn",
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "apps2",
+  "route": "apps",
+  "wait": 16000
+ },
+ {
+  "name": "video-blank",
+  "route": "video",
+  "wait": 10000,
+  "steps": [
+   {
+    "eval": "document.getElementById('v-v-prompt-textarea').placeholder=''",
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "storyboard-seeded",
+  "route": "storyboard",
+  "seed": "storyboard",
+  "wait": 9000,
+  "steps": [
+   {
+    "click": "text:Open",
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "name": "image-ar",
+  "route": "image",
+  "wait": 10000,
+  "steps": [
+   {
+    "click": "#ar-btn",
+    "wait": 2000
+   }
+  ],
+  "boxes": [
+   {
+    "key": "ar",
+    "selector": "#ar-btn"
+   },
+   {
+    "key": "model",
+    "selector": "#model-btn"
+   },
+   {
+    "key": "prompt",
+    "selector": "textarea"
+   },
+   {
+    "key": "menu",
+    "selector": "#ar-btn + div, [role=listbox], [class*=dropdown]",
+    "all": true
+   }
+  ]
+ },
+ {
+  "name": "apps-tall",
+  "route": "apps",
+  "wait": 16000,
+  "vh": 2600,
+  "cutouts": [
+   {
+    "name": "card",
+    "selector": "[data-searchable]",
+    "all": true,
+    "max": 27
+   }
+  ]
+ },
+ {
+  "name": "cinema-tall",
+  "route": "cinema",
+  "wait": 10000,
+  "vh": 1700
+ },
+ {
+  "name": "video-typed2",
+  "route": "video",
+  "wait": 10000,
+  "steps": [
+   {
+    "type": "#v-v-prompt-textarea",
+    "text": "Product shot on a marble pedestal, soft studio light",
+    "wait": 1200
+   }
+  ],
+  "measure": {
+   "selector": "#v-v-prompt-textarea",
+   "text": "Product shot on a marble pedestal, soft studio light"
+  }
+ },
+ {
+  "name": "video-typed2-model",
+  "route": "video",
+  "wait": 10000,
+  "steps": [
+   {
+    "type": "#v-v-prompt-textarea",
+    "text": "Product shot on a marble pedestal, soft studio light",
+    "wait": 800
+   },
+   {
+    "click": "#v-model-btn",
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "video-typed2-adv",
+  "route": "video",
+  "wait": 10000,
+  "steps": [
+   {
+    "type": "#v-v-prompt-textarea",
+    "text": "Product shot on a marble pedestal, soft studio light",
+    "wait": 800
+   },
+   {
+    "click": "#v-advanced-btn",
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "cinema-builder",
+  "route": "cinema",
+  "wait": 10000,
+  "steps": [
+   {
+    "click": "text:Cinema Prompt Builder",
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "video-agent-typed",
+  "route": "video-agent",
+  "wait": 12000,
+  "steps": [
+   {
+    "frameType": "textarea, input[type=text]",
+    "text": "Make a 15 second teaser for a trail running shoe",
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "video-agent-blank",
+  "route": "video-agent",
+  "wait": 12000,
+  "steps": [
+   {
+    "frameEval": "document.querySelectorAll('textarea,input').forEach(e=>{e.placeholder=''})",
+    "wait": 800
+   }
+  ]
+ }
+]

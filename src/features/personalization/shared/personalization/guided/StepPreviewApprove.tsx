@@ -1,6 +1,8 @@
 'use client'
 
 import { FixCenter } from './FixCenter'
+import { suggestGoal } from '../templates/recommendations'
+import { publishedSignals } from '../profileSuggestions'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { ShapeExportPanel } from './ShapeExportPanel'
 import { useEffect, useState } from 'react'
@@ -19,6 +21,7 @@ import { RemoveBrandingControl } from './RemoveBrandingControl'
 import { videoBeforeRecast } from '../DemoPersonalizeProvider'
 import { LayoutQualityPanel } from './LayoutQualityPanel'
 import { useLayoutQuality } from './useLayoutQuality'
+import { severeBeforeExport } from '../preview/placement/layoutQa'
 import { C, badgeStyle, chipStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
@@ -27,6 +30,11 @@ import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
+import { VideoPracticeAction } from './VideoPracticeAction'
+import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
+import { landingPageVideo } from '../landingPageHandoff'
+// @ts-ignore -- untyped JS module; the profile/id contract is tested with the component
+import { videoPracticeProfile } from '../../../../../lib/smartsalesLinks.js'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -77,11 +85,20 @@ export function StepPreviewApprove(): React.JSX.Element {
     generation,
     result,
     mode,
+    selectedClientId = '',
+    loadedProject = null,
   } = ctx
 
   const generating = generation?.status === 'generating' || generation?.status === 'processing' || generation?.status === 'personalizing-prompt'
   const [sceneTab, setSceneTab] = useState<Exclude<DesignSlot, 'overlay'>>('intro')
   const inputProps = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })
+  // The business and the saved project this video belongs to. Only ids the surface really has travel: the client
+  // profile id names the business, the saved project row names the video. A name alone is allowed; nothing is invented.
+  const practiceProfile = videoPracticeProfile({
+    clientId: clientForm.id || selectedClientId || loadedProject?.clientId || null,
+    videoId: loadedProject?.id || null,
+    businessName: clientForm.businessName || clientForm.name || null,
+  })
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
@@ -114,6 +131,7 @@ export function StepPreviewApprove(): React.JSX.Element {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadSuccess, setUploadSuccess] = useState(false)
+  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
 
   const runPath = async (path: FinalOutputPath) => {
     if (generating) return
@@ -125,7 +143,17 @@ export function StepPreviewApprove(): React.JSX.Element {
     }
   }
 
-  const handleRender = () => runPath('branded-render')
+  // Severe unresolved layout problems (unreadable or cut-off text, critical failures) warn before export; they never silently block it.
+  const severe = severeBeforeExport(quality.report)
+  const severeKey = severe.map((i) => `${i.code}:${i.layerId ?? ''}`).join('|')
+  const [severeAckKey, setSevereAckKey] = useState('')
+  const [showSevere, setShowSevere] = useState(false)
+  const severeAcked = severe.length === 0 || severeAckKey === severeKey
+  const handleRender = () => {
+    if (!severeAcked) { setShowSevere(true); return }
+    setShowSevere(false)
+    void runPath('branded-render')
+  }
 
   const handleGenerateAi = () => {
     // AI generation needs the visitor's own key: ask for it in place.
@@ -153,6 +181,9 @@ export function StepPreviewApprove(): React.JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runAiAfterKey, aiKey])
 
+  // A page needs a link that works for other people: the finished video if it is already an https link, else the uploaded copy.
+  const pageVideo = landingPageVideo(result?.url, uploadedUrl)
+
   const handleDownload = () => {
     if (!result?.url) return
     const link = document.createElement('a')
@@ -174,8 +205,9 @@ export function StepPreviewApprove(): React.JSX.Element {
       const blob = await response.blob()
       const fileName = (result.metadata?.fileName as string) || `personalized-video.${blob.type.replace('video/', '')}`
       const file = new File([blob], fileName, { type: blob.type })
-      // remix: save into the permanent Asset Library the Library page lists.
-      await saveToRemixAssetLibrary(file)
+      // remix: save into the permanent Asset Library the Library page lists; its link is what a landing page can use.
+      const saved = await saveToRemixAssetLibrary(file)
+      setUploadedUrl(typeof saved?.url === 'string' ? saved.url : null)
       setUploadSuccess(true)
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : 'Upload failed')
@@ -199,6 +231,9 @@ export function StepPreviewApprove(): React.JSX.Element {
         <BeforeAfterPreview inputProps={inputProps} defaultMode="toggle" />
       </div>
 
+      {/* Practice the pitch for THIS video and THIS business in SmartSales AI. Navigation only. */}
+      <VideoPracticeAction profile={practiceProfile} />
+
       <PersonalizationOptions mode="review" />
 
       {/* ── Quick adjustments ───────────────────────────────────────────── */}
@@ -208,7 +243,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         </h3>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
           {PREVIEW_LAYOUTS.map((layout) => (
-            <button
+            <button data-help-name={layout.name} data-help-text="Switch the overlay to this layout."
               key={layout.id}
               type="button"
               onClick={() => setPreviewLayout(layout.id)}
@@ -219,7 +254,7 @@ export function StepPreviewApprove(): React.JSX.Element {
             </button>
           ))}
         </div>
-        <AddDesignsPanel />
+        <AddDesignsPanel suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: (assets?.products?.length || 0) > 0, booking: ctx.foundSignals?.booking, published: publishedSignals(ctx.discoveredProfile) })} />
         {remotionDesignTemplates.length > 0 ? (
           <div data-testid="scene-designs" style={{ marginTop: 14 }}>
             <div style={{ ...labelStyle, marginBottom: 6 }}>Opening and closing scenes <span style={{ color: C.muted, fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>
@@ -227,7 +262,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               {SCENE_TABS.map((tab) => {
                 const chosen = remotionDesignTemplates.find((design) => design.id === activeRemotionSceneIds[tab.slot])
                 return (
-                  <button key={tab.slot} type="button" role="tab" aria-selected={sceneTab === tab.slot} onClick={() => setSceneTab(tab.slot)} style={{ ...chipStyle(sceneTab === tab.slot), display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, padding: '6px 12px', borderRadius: 10 }}>
+                  <button key={tab.slot} type="button" role="tab" data-help={tab.label.toLowerCase()} aria-selected={sceneTab === tab.slot} onClick={() => setSceneTab(tab.slot)} style={{ ...chipStyle(sceneTab === tab.slot), display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, padding: '6px 12px', borderRadius: 10 }}>
                     <span>{tab.label}</span>
                     <span style={{ fontSize: 9, fontWeight: 600, color: chosen ? C.cyan : C.muted }}>{chosen ? chosen.name : 'None'}</span>
                   </button>
@@ -268,6 +303,7 @@ export function StepPreviewApprove(): React.JSX.Element {
             <label style={labelStyle} htmlFor="guided-fps">Smoothness (frames per second)</label>
             <select
               id="guided-fps"
+              aria-label="Smoothness"
               value={previewSettings.fps}
               onChange={(event) => updatePreviewComposition({ fps: Number(event.target.value) })}
               style={{ ...softPanelStyle, width: '100%', color: C.text, fontSize: 12 }}
@@ -294,7 +330,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           </div>
         </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.text, fontSize: 12, marginTop: 12, cursor: 'pointer' }}>
-          <input
+          <input data-help="show end card"
             type="checkbox"
             checked={previewSettings.showEndCard}
             onChange={(event) => updatePreviewComposition({ showEndCard: event.target.checked })}
@@ -309,6 +345,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         inputProps={inputProps}
         liveStage
         showOptionPanels={false}
+        showReviewPanels={false}
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 
@@ -330,7 +367,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           selected video, while AI generation is only for changes that need new imagery.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button
+          <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"
             onClick={() => approvePersonalization()}
             disabled={generating || previewApproved || tokenGate}
@@ -427,7 +464,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               />
               {quality.rightsNeedConfirmation && (
                 <label data-testid="guided-rights-confirm" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: C.text, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ marginTop: 2 }} />
+                  <input data-help="commercial rights" type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} style={{ marginTop: 2 }} />
                   <span>
                     {quality.profile.rightsNote} I confirm I have the right to use this video commercially in my own
                     personalized video.
@@ -443,6 +480,18 @@ export function StepPreviewApprove(): React.JSX.Element {
                 <p data-testid="guided-export-blocked" style={{ ...hintStyle, color: C.danger }}>
                   The render is blocked: {quality.report.issues.filter((i) => i.severity === 'critical').map((i) => i.message).join(' ')}
                 </p>
+              )}
+              {showSevere && !severeAcked && severe.length > 0 && (
+                <div data-testid="guided-severe-warning" role="alert" style={{ ...hintStyle, color: '#fcd34d', border: `1px solid ${C.border}`, borderRadius: 8, padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <strong style={{ fontWeight: 800 }}>{severe.length} layout problem{severe.length === 1 ? '' : 's'} may show in the finished video:</strong>
+                  <ul style={{ margin: 0, paddingLeft: 16 }}>{severe.slice(0, 5).map((i, n) => <li key={`${i.code}-${n}`}>{i.message}</li>)}</ul>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {quality.applyAllSafe && (
+                      <button type="button" data-testid="guided-severe-fix" onClick={() => { quality.applyAllSafe?.(); setShowSevere(false) }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Apply all safe corrections</button>
+                    )}
+                    <button type="button" data-testid="guided-severe-anyway" onClick={() => { setSevereAckKey(severeKey); setShowSevere(false); void runPath('branded-render') }} style={{ ...secondaryButtonStyle, minHeight: 30, fontSize: 11 }}>Render anyway</button>
+                  </div>
+                </div>
               )}
               {isBrandedPath && !previewApproved && !generating && (
                 <p data-testid="guided-render-needs-approval" style={{ ...hintStyle, color: '#fcd34d' }}>
@@ -513,6 +562,13 @@ export function StepPreviewApprove(): React.JSX.Element {
         {generation?.status === 'error' && generation?.errorMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
         )}
+        {generation?.status === 'complete' && result?.type === 'video' && result.url && (
+          <div data-testid="finished-video" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished video</h4>
+            {/* The same advanced viewer as the rest of the modal. It runs in your browser and uses no credits. */}
+            <MediaViewerEmbed key={result.url} src={result.url} type="video" maxHeight="50vh" mediaTestId="finished-video-player" ariaLabel="Finished personalized video" />
+          </div>
+        )}
         {generation?.status === 'complete' && result?.type === 'video' && (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
             <button
@@ -523,7 +579,7 @@ export function StepPreviewApprove(): React.JSX.Element {
               <Download size={14} />
               Download video
             </button>
-            <button
+            <button data-help="upload to asset library"
               type="button"
               onClick={handleUpload}
               disabled={isUploading || uploadSuccess}
@@ -532,6 +588,22 @@ export function StepPreviewApprove(): React.JSX.Element {
               {isUploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
               {isUploading ? 'Uploading…' : uploadSuccess ? 'Uploaded' : 'Upload to Asset Library'}
             </button>
+            <button
+              type="button"
+              data-testid="create-landing-page"
+              disabled={!pageVideo}
+              onClick={async () => {
+                if (!pageVideo) return
+                // remix: Video Pages is a modal here, opened by the same helper every studio's inline button uses.
+                // @ts-ignore -- untyped JS module
+                const { openVideoPages, latestFromSaved } = await import('../../../../../components/VideoPagesButton.js')
+                openVideoPages(latestFromSaved({ type: 'video', url: pageVideo, prompt: '', studio: 'personalization' }))
+              }}
+              style={{ ...secondaryButtonStyle, display: 'inline-flex', alignItems: 'center', gap: 8, opacity: pageVideo ? 1 : 0.6 }}
+            >
+              Create landing page
+            </button>
+            {!pageVideo && <p style={hintStyle} data-testid="landing-page-hint">To make a landing page, upload the video to the Asset Library first. A page needs a link other people can open. It starts as a draft.</p>}
             {uploadError && <p style={{ ...hintStyle, color: C.danger }}>{uploadError}</p>}
             {uploadSuccess && <p style={{ ...hintStyle, color: C.green }}>Uploaded to Asset Library</p>}
           </div>

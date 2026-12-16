@@ -5,7 +5,7 @@ The Live column comes from the smoke run against a deployed gateway with a real 
 
 No live run recorded yet.
 
-42 supported, 15 not exposed.
+42 supported, 26 not exposed.
 
 | Studio | Status | Tools / reason | Live |
 |---|---|---|---|
@@ -51,7 +51,6 @@ No live run recorded yet.
 | `leadfinder` | supported | `leads_list`, `leads_save`, `leads_update`, `leads_delete`, `businesses_find`, `business_research`, `business_contact_enrich` | not run |
 | `find-my-brand` | supported | `find_my_brand`, `brand_assets_discover`, `brand_assets_status` | not run |
 | `director` | supported | `director_health`, `director_config_check`, `director_agents_list`, `director_run_agent`, `director_chat`, `director_workflow`, `director_collections_list`, `director_collection_get`, `director_collection_create`, `director_collection_delete`, `director_media_list`, `director_media_get`, `director_media_url`, `director_media_delete`, `director_upload`, `director_sessions_list`, `director_session_get`, `director_session_delete` (Needs the Director backend deployed (DIRECTOR_API_URL). The gateway scopes its shared collections and sessions to the key owner.) | not run |
-| `library` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `content-library` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `explore` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `apps` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
@@ -66,6 +65,18 @@ No live run recorded yet.
 | `video-agent-studio` | not exposed | Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open. | n/a |
 | `cinegen` | not exposed | Editor (replaced by the Workbench). Its fill-gap/extend actions are the Timeline AI tools. Its own function calls generic /image-to-video and /generate-image routes, which frameModels.js notes do not exist upstream (not checked live). | n/a |
 | `viral` | not exposed | A static gallery of example videos; nothing to generate. | n/a |
+| `thumbnail-demo` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `outreach` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `recorder` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `admin/onboarding` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
+| `muapi-studio` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `smartwarmupai` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `agentsdr` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `smartsales` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `onboarding` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
+| `media-hub` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `smartviddownloader` | not exposed | Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added). | n/a |
+| `guide` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 
 ## Studios controlled through tools
 
@@ -73,7 +84,6 @@ These are editors or tab-held studios. "open tab" ones need the studio open in a
 
 | Studio | How | Tools | Note | Live |
 |---|---|---|---|---|
-| `video-pages` | server | `video_pages_templates`, `video_pages_list`, `video_pages_get`, `video_pages_create`, `video_pages_update`, `video_pages_publish`, `video_pages_unpublish`, `video_pages_delete`, `video_pages_stats`, `video_pages_contacts`, `video_pages_add_contacts`, `video_pages_remove_contact` | Runs as the key owner against the same tables the studio uses; no tab needed. | not run |
 | `timeline` | open tab | `timeline_get_timeline`, `timeline_search_stock`, `timeline_add_media_clip`, `timeline_add_overlay`, `timeline_add_video_transition`, `timeline_add_interactive`, `timeline_list_effects`, `timeline_add_effect`, `timeline_set_keyframes`, `timeline_add_captions`, `timeline_add_voiceover`, `timeline_add_music`, `timeline_remove_background`, `timeline_create_animation`, `timeline_update_clip`, `timeline_remove_clip`, `timeline_set_duration`, `timeline_preview_frame`, `timeline_export_video`, `timeline_mask_object`, `timeline_search_footage`, `timeline_describe_frame`, `timeline_tag_clip`, `timeline_blur_background`, `timeline_remove_silences`, `timeline_label_speakers`, `timeline_translate_captions`, `timeline_add_free_voiceover`, `timeline_generate_image`, `timeline_storyboard`, `timeline_fill_gap`, `timeline_extend_clip` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. The paid AI actions also run without a tab. | not run |
 | `timeline-classic` | open tab | `timeline_get_timeline`, `timeline_search_stock`, `timeline_add_media_clip`, `timeline_add_overlay`, `timeline_add_video_transition`, `timeline_add_interactive`, `timeline_list_effects`, `timeline_add_effect`, `timeline_set_keyframes`, `timeline_add_captions`, `timeline_add_voiceover`, `timeline_add_music`, `timeline_remove_background`, `timeline_create_animation`, `timeline_update_clip`, `timeline_remove_clip`, `timeline_set_duration`, `timeline_preview_frame`, `timeline_export_video`, `timeline_mask_object`, `timeline_search_footage`, `timeline_describe_frame`, `timeline_tag_clip`, `timeline_blur_background`, `timeline_remove_silences`, `timeline_label_speakers`, `timeline_translate_captions`, `timeline_add_free_voiceover`, `timeline_generate_image`, `timeline_storyboard`, `timeline_fill_gap`, `timeline_extend_clip` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
 | `workbench` | open tab | `workbench_get_project`, `workbench_run_ops`, `workbench_undo`, `workbench_redo`, `workbench_import_assets` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
@@ -81,6 +91,7 @@ These are editors or tab-held studios. "open tab" ones need the studio open in a
 | `motion-director/workbench` | open tab | `workbench_get_project`, `workbench_run_ops`, `workbench_undo`, `workbench_redo`, `workbench_import_assets` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
 | `render` | open tab | `render_queue_list`, `render_queue_enqueue`, `render_queue_process`, `render_queue_remove` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
 | `brand-dna` | open tab | `brand_list`, `brand_get`, `brand_save` | The editor reads and writes the same brand store these tools use (brandStore.js). Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
+| `library` | server | `video_pages_templates`, `video_pages_list`, `video_pages_get`, `video_pages_create`, `video_pages_update`, `video_pages_publish`, `video_pages_unpublish`, `video_pages_delete`, `video_pages_stats`, `video_pages_contacts`, `video_pages_add_contacts`, `video_pages_remove_contact` | Video Pages is a modal inside Library (My Video Pages) now. These tools run as the key owner against the same tables the modal uses; no tab needed. | not run |
 
 ## Features
 

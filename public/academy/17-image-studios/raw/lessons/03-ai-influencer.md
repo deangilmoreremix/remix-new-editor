@@ -99,10 +99,16 @@ AI Influencer Studio (route #/influencer; the page title is 'AI Influencer Studi
 - 4 Output Formats: Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3), plus quick ratio buttons 3:4, 1:1, 9:16, 16:9 above the preview.
 - Style Intensity slider (0-100%, default 70%) and Seed lock toggle in the Advanced panel.
 - Optional 'Additional instructions' text box.
-- Model selector listing the app's image-to-image models.
+- Model picker: pill that opens a searchable split-pane list of photo-plus-prompt models.
 - History strip of up to 50 generated characters with download and delete.
 - Thumbnail, Personalize, GTM Boost, Recipes and Prompts helpers.
 - Example Gallery at the bottom.
+- Model pill: opens a split-pane picker (provider list, 'Search models...', All / Text to Image / Image to Image tabs) limited to models that take one photo plus a prompt.
+- Reference picker: Upload new, From URL, drop/paste and earlier uploads.
+- Generate Content button with photo and sign-in checks.
+- Thumbnail button for a custom cover image.
+- More tools menu (GTM Boost, Recipes, Prompts) and Personalize.
+- Example gallery and pre-filled start from 'Create This Style'.
 
 ## Modes
 
@@ -200,6 +206,66 @@ A 3:4 preview area shows the newest image with a Save button that downloads it. 
 
 **Watch out:** The preview shows a placeholder until the first result.
 
+### Model picker
+
+The pill at the top left of the form (it shows the current model name, default 'Influencer Image'; tooltip 'Model') opens the same split-pane model picker used in the image studios (dialog 'Select model'). It has a provider list on the left ('All Providers' plus each provider), a 'Search models...' box, and 'All', 'Text to Image' and 'Image to Image' tabs. Click a model to use it for the next generation; the pill then shows its name and the picker closes. Clicking the pill again closes the picker.
+
+**Why use it:** Try a different image model for a different look or quality.
+
+**You need:** None.
+
+**Watch out:** Only models that take one photo plus a prompt are listed. Tools that need a second image (such as face swap or outfit change) or no prompt at all are left out; they live in their own studios. A model may ignore Style Intensity or Seed lock. An example's 'Create This Style' button sets the pill to that example's model.
+
+### Reference picker (Upload new, From URL, paste)
+
+The upload button under 'Your Photo' opens a panel with 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load'), and drag-and-drop or paste (Ctrl+V / Cmd+V). Earlier uploads are listed so you can pick one again and each can be removed with 'Remove from history'.
+
+**Why use it:** Reuse a face you already uploaded without sending it again.
+
+**You need:** One photo or video.
+
+**Watch out:** Only one reference is used at a time; choosing another replaces it.
+
+### Generate Content button
+
+'Generate Content' (and the 'Generate' button above the preview) builds the prompt from your chosen attributes, style preset and additional instructions, then makes one image. It checks your plan, then that a photo is set ('Upload a photo first') and that you are signed in. While running the button shows 'Generating...'; on success the toast says 'Influencer content generated!' and the image appears in the preview, the History strip and your generation history.
+
+**Why use it:** Runs the whole character recipe in one click.
+
+**You need:** A reference photo.
+
+**Watch out:** Needs sign-in and credits. One image per click. The text box note under the preview reads 'Add details in the prompt field above, then generate.'
+
+### Thumbnail
+
+The '🖼 Thumbnail' button opens the thumbnail maker in the aspect ratio of the output format you selected (1:1 if none). Applying an image stores it in your browser and it is sent with the next generation as the thumbnail; Clear removes it.
+
+**Why use it:** Give the result a cover picture of your choice.
+
+**You need:** None.
+
+**Watch out:** Stored in this browser only.
+
+### More tools menu and Personalize
+
+The three-dot 'More tools' menu under the instructions box has 'GTM Boost' (a prompt helper that fills the 'Additional instructions' box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery; choosing one fills the box). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in your instructions are replaced when you generate.
+
+**Why use it:** Write or personalise the extra instructions faster.
+
+**You need:** None.
+
+**Watch out:** Placeholders are only replaced at generation time.
+
+### Example gallery and Create This Style
+
+At the bottom of the page a gallery of sample influencer images is shown (up to 28 cards). If you arrive from an example's 'Create This Style' button, the studio opens with that example's model and prompt already filled in.
+
+**Why use it:** Start from an example instead of a blank form.
+
+**You need:** None.
+
+**Watch out:** Only shown when sample assets exist for this studio.
+
 ## How to use it
 
 1. Open #/influencer.
@@ -296,9 +362,9 @@ Generate faces in YouTube Thumb 16:9.
 
 No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylised character from attribute options and style presets.
 
-**Why is it not in the side menu?**
+**Where is it in the side menu?**
 
-It is reachable at #/influencer; the menu does not list it.
+Under Audio & Avatars, labelled AI Influencer. It opens at #/influencer.
 
 **Can it clone a voice or make videos?**
 

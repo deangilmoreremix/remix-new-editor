@@ -11,7 +11,7 @@
 ## Steps
 
 - [ ] Open Apps from the left side menu or click the logo at the top left.
-- [ ] Scan the four sections or type in "Search apps...".
+- [ ] Scan the sections or type in "Search apps...".
 - [ ] Click the card for the tool you want.
 - [ ] To return, click the logo again or use the side menu.
 

@@ -43,6 +43,9 @@ func (h *Handler) AuthMiddleware() gin.HandlerFunc {
 		c.Set(SessionKey, session)
 		c.Set(AccessTokenKey, token)
 
+		if h.refuseUnentitled(c, session.UserID) {
+			return
+		}
 		if !h.enforcePortalSession(c, session) {
 			return
 		}

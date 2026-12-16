@@ -6,6 +6,7 @@
  */
 import { normalizeCaptions, type CaptionStyle } from './captions'
 import { normalizeLayerEffects, type LayerEffects } from './effects'
+import { NEW_ANIMATION_IDS } from './motionFx'
 import type { PreviewAnimationId, PreviewBrandColors, PreviewLayer } from './types'
 
 export const MAX_TEXT_STYLES = 30
@@ -32,7 +33,7 @@ export type SavedTextStyle =
   | { id: string; name: string; kind: 'text'; style: TextLook }
   | { id: string; name: string; kind: 'captions'; style: CaptionLook }
 
-const ANIMATIONS: PreviewAnimationId[] = ['none', 'fade', 'slide-up', 'slide-down', 'slide-left', 'pop', 'logo-reveal', 'lower-third', 'cta-pulse']
+const ANIMATIONS: PreviewAnimationId[] = ['none', 'fade', 'slide-up', 'slide-down', 'slide-left', 'pop', 'logo-reveal', 'lower-third', 'cta-pulse', ...NEW_ANIMATION_IDS]
 const REFS: BrandRef[] = ['@primary', '@accent', '@text']
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)

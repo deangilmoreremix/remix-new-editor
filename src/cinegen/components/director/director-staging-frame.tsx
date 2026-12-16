@@ -93,7 +93,7 @@ export function DirectorStagingFrame({
 
   return (
     <details ref={detailsRef} className="dsl-section dstage-section">
-      <summary className="dsl-section-head">
+      <summary data-help="director section frame map" className="dsl-section-head">
         <span className="dsl-tw" aria-hidden />
         <span className="dsl-section-title">Frame · map</span>
         {waiting && <span className="dgen-busy-dot" aria-hidden />}
@@ -105,7 +105,7 @@ export function DirectorStagingFrame({
           <Still label="Map" url={diagramUrl} empty={waiting ? 'Higgsfield is drawing the schematic…' : 'The outline diagram lands here.'} />
         </div>
         <div className="dstage-actions">
-          <button
+          <button data-help="director set frame"
             type="button"
             className="director-tab__btn"
             disabled={!canCapture}
@@ -117,7 +117,7 @@ export function DirectorStagingFrame({
           {/* [remix] The blocking map is drawn by Higgsfield's tig-diagram model, which the web editor does not offer. */}
           {HIGGSFIELD_MAP && (
             <>
-          <button
+          <button data-help="director make blocking map"
             type="button"
             className={`director-tab__btn director-tab__btn--accent${waiting ? ' director-tab__btn--busy' : ''}`}
             disabled={!hasFrame || busy}
@@ -128,7 +128,7 @@ export function DirectorStagingFrame({
             {makeLabel}
           </button>
           {onFetchDiagram && (
-            <button
+            <button data-help="director load map from provider"
               type="button"
               className="director-tab__btn"
               title="Pull a completed Nano Banana map from Higgsfield if Timeline Studio Editor missed the URL"
@@ -140,12 +140,12 @@ export function DirectorStagingFrame({
             </>
           )}
           {waiting && onCancel && (
-            <button type="button" className="director-tab__btn" onClick={onCancel}>
+            <button data-help="director cancel map wait" type="button" className="director-tab__btn" onClick={onCancel}>
               Cancel wait
             </button>
           )}
           {onKeepFraming && hasMap && !boundId && (
-            <button
+            <button data-help="director save framing"
               type="button"
               className="director-tab__btn"
               title="Keep this map on the storyboard so other shots can reuse it"
@@ -165,14 +165,14 @@ export function DirectorStagingFrame({
             </button>
           )}
           <div className="dgen-seg" role="group" aria-label="Apply diagram to">
-            <button
+            <button data-help="director apply scope clip"
               type="button"
               className={`dgen-seg-btn${scope === 'clip' ? ' dgen-seg-btn--on' : ''}`}
               onClick={() => onScope('clip')}
             >
               This clip
             </button>
-            <button
+            <button data-help="director apply scope scene"
               type="button"
               className={`dgen-seg-btn${scope === 'scene' ? ' dgen-seg-btn--on' : ''}`}
               onClick={() => onScope('scene')}

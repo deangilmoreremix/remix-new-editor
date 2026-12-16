@@ -317,10 +317,12 @@ class Session:
         conv_id: str = "",
         collection_id: str = None,
         video_id: str = None,
+        owner_id: str = None,
         **kwargs,
     ):
         self.db = db
         self.session_id = session_id
+        self.owner_id = owner_id  # the verified user (from the Netlify gate) this session belongs to
         self.conv_id = conv_id
         self.conversations = []
         self.video_id = video_id
@@ -391,19 +393,21 @@ class Session:
         )
 
     def get(self):
-        """Get the session from the database."""
-        session = self.db.get_session(self.session_id)
+        """Get the session from the database, only if this session's owner owns it ({} otherwise)."""
+        session = self.db.get_session(self.session_id, self.owner_id)
+        if not session:
+            return {}
         conversation = self.db.get_conversations(self.session_id)
         session["conversation"] = conversation
         return session
 
     def get_all(self):
-        """Get all the sessions from the database."""
-        return self.db.get_sessions()
+        """Get the owner's sessions from the database."""
+        return self.db.get_sessions(self.owner_id)
 
     def delete(self):
-        """Delete the session from the database."""
-        return self.db.delete_session(self.session_id)
+        """Delete the session from the database, only if this session's owner owns it."""
+        return self.db.delete_session(self.session_id, self.owner_id)
 
     def emit_event(self, event: BaseEvent, namespace="/chat"):
         """Emits a structured WebSocket event to notify all clients about updates."""

@@ -30,6 +30,7 @@ export function ElementCard({ element, selected = false, onClick, onContextMenu 
       onClick={onClick}
       onContextMenu={onContextMenu}
       type="button"
+      data-help="elements card"
       data-element-id={element.id}
       aria-selected={selected}
     >

@@ -362,7 +362,7 @@ export const DESIGN_FONT_FACE_CSS = `@font-face {
  * puts around every upstream, so nothing outside a design is affected.
  */
 export const DESIGN_FONT_OVERRIDE_CSS = `[data-remotion-design], [data-remotion-design] * {
-  font-family: ${DESIGN_FONT_STACK} !important;
+  font-family: var(--design-font-stack, ${DESIGN_FONT_STACK}) !important;
 }`
 
 /** The complete stylesheet the design layer needs. */

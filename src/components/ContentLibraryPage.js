@@ -72,6 +72,7 @@ export function ContentLibraryPage() {
   filters.forEach(f => {
     const btn = document.createElement('button');
     btn.className = 'px-4 py-2 rounded-full text-xs font-bold transition-all';
+    if (f === 'all') btn.dataset.tour = 'content-filters'; // guided tours (src/lib/tours)
     safeSetText(btn, f === 'pdfs' ? 'PDFs' : f.charAt(0).toUpperCase() + f.slice(1));
     btn.dataset.helpText = { all: 'Show every item in your library.', saved: 'Show only items you saved.', images: 'Show only images.', videos: 'Show only videos.', audio: 'Show only audio.', pdfs: 'Show only PDF files.' }[f];
     btn.onclick = () => { activeFilter = f; updateFilters(); renderGrid(); };
@@ -273,7 +274,7 @@ export function ContentLibraryPage() {
       deleteBtn.onclick = (e) => {
         e.stopPropagation();
         if (confirm(item.source === 'saved' ? 'Remove this from Content? (It stays in your Library.)' : `Delete "${item.filename}"?`)) {
-          deleteFromContentLibrary(item.id)
+          deleteFromContentLibrary(item.id, item.url)
             .then(() => refreshContent())
             .catch((err) => showToast(`Failed to delete: ${err.message}`, 'error'));
         }

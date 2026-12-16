@@ -14,12 +14,30 @@ function toSeconds(text) {
   return Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, '0')) / 1000;
 }
 
+/**
+ * Remove every `open ... close` span. One forward scan with indexOf, so a file full of unmatched openers costs the
+ * same as a normal one (the regex forms `<[^>]*>` and `\{\\[^}]*\}` rescan the rest of the text from each opener).
+ * An opener with no closer after it, and everything past it, stays as written.
+ */
+function stripSpans(text, open, close) {
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const start = text.indexOf(open, at);
+    if (start === -1) break;
+    const end = text.indexOf(close, start + open.length);
+    if (end === -1) break; // no closer anywhere later, so no later opener can close either
+    out += text.slice(at, start);
+    at = end + close.length;
+  }
+  return out + text.slice(at);
+}
+
 /** Strip tags and decode the few entities WebVTT/SRT use. Output is plain text (rendered with textContent). */
 export function cleanCueText(raw) {
-  return String(raw)
-    .replace(/<[^>]*>/g, '')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
-    .replace(/\{\\[^}]*\}/g, '')
+  const noTags = stripSpans(String(raw), '<', '>');
+  const decoded = noTags.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"');
+  return stripSpans(decoded, '{\\', '}')
     .split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
 }
 

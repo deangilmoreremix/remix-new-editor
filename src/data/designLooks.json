@@ -1,0 +1,443 @@
+[
+  {
+    "id": "shatter-reveal",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Shatter Reveal",
+    "description": "Shards fly together into a bold brand card with your headline.",
+    "video": "/landing/design-looks/shatter-reveal.mp4",
+    "poster": "/landing/design-looks/shatter-reveal.jpg"
+  },
+  {
+    "id": "typewriter",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Typewriter Intro",
+    "description": "A vintage typewriter types out an intro card for your business.",
+    "video": "/landing/design-looks/typewriter.mp4",
+    "poster": "/landing/design-looks/typewriter.jpg"
+  },
+  {
+    "id": "eye-reveal",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Eye Opener",
+    "description": "An eye blinks open to reveal your headline.",
+    "video": "/landing/design-looks/eye-reveal.mp4",
+    "poster": "/landing/design-looks/eye-reveal.jpg"
+  },
+  {
+    "id": "social-reel",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Social Reel Promo",
+    "description": "A short-form social video player mock-up that pitches your offer.",
+    "video": "/landing/design-looks/social-reel.mp4",
+    "poster": "/landing/design-looks/social-reel.jpg"
+  },
+  {
+    "id": "split-screen",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Split Screen Card",
+    "description": "Two brand panels wipe in side by side with your name and offer.",
+    "video": "/landing/design-looks/split-screen.mp4",
+    "poster": "/landing/design-looks/split-screen.jpg"
+  },
+  {
+    "id": "community-chat",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Community Chat Announcement",
+    "description": "Your announcement pops into a 3D team-chat window, message by message.",
+    "video": "/landing/design-looks/community-chat.mp4",
+    "poster": "/landing/design-looks/community-chat.jpg"
+  },
+  {
+    "id": "pencil-draw",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Pencil Sketch Intro",
+    "description": "A pencil sketches a star, then your business name appears.",
+    "video": "/landing/design-looks/pencil-draw.mp4",
+    "poster": "/landing/design-looks/pencil-draw.jpg"
+  },
+  {
+    "id": "four-tone-mono-titler",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Retro Handheld Title",
+    "description": "A four-tone retro game title card that wipes in with your headline.",
+    "video": "/landing/design-looks/four-tone-mono-titler.mp4",
+    "poster": "/landing/design-looks/four-tone-mono-titler.jpg"
+  },
+  {
+    "id": "pixel-typewriter-quote",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Pixel Typewriter Quote",
+    "description": "Your message types out letter by letter in retro pixel type.",
+    "video": "/landing/design-looks/pixel-typewriter-quote.mp4",
+    "poster": "/landing/design-looks/pixel-typewriter-quote.jpg"
+  },
+  {
+    "id": "pixel-waterfall-cycle",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Pixel Waterfall",
+    "description": "A shimmering retro pixel waterfall opens your video.",
+    "video": "/landing/design-looks/pixel-waterfall-cycle.mp4",
+    "poster": "/landing/design-looks/pixel-waterfall-cycle.jpg"
+  },
+  {
+    "id": "character-jumping",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Jumping Character",
+    "description": "A cheerful character bounces in your brand colours above your headline.",
+    "video": "/landing/design-looks/character-jumping.mp4",
+    "poster": "/landing/design-looks/character-jumping.jpg"
+  },
+  {
+    "id": "thinking-bubble",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Thinking Character",
+    "description": "A character ponders while your headline appears in a thought bubble.",
+    "video": "/landing/design-looks/thinking-bubble.mp4",
+    "poster": "/landing/design-looks/thinking-bubble.jpg"
+  },
+  {
+    "id": "wave-hello",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Waving Welcome",
+    "description": "A friendly character waves hello next to your business name.",
+    "video": "/landing/design-looks/wave-hello.mp4",
+    "poster": "/landing/design-looks/wave-hello.jpg"
+  },
+  {
+    "id": "parallax-pan",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Parallax Landscape",
+    "description": "A layered mountain landscape pans behind your headline.",
+    "video": "/landing/design-looks/parallax-pan.mp4",
+    "poster": "/landing/design-looks/parallax-pan.jpg"
+  },
+  {
+    "id": "brito-promo",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Product Promo",
+    "description": "A three-scene promo: introduce your business, show your product, then your call to action.",
+    "video": "/landing/design-looks/brito-promo.mp4",
+    "poster": "/landing/design-looks/brito-promo.jpg"
+  },
+  {
+    "id": "rve-cinematic-title-intro",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Cinematic Title Card",
+    "description": "A moody title card with your headline, a brand underline and your business name.",
+    "video": "/landing/design-looks/rve-cinematic-title-intro.mp4",
+    "poster": "/landing/design-looks/rve-cinematic-title-intro.jpg"
+  },
+  {
+    "id": "rve-quote-card",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Quote Card",
+    "description": "Your headline as an elegant quote, signed with your business name.",
+    "video": "/landing/design-looks/rve-quote-card.mp4",
+    "poster": "/landing/design-looks/rve-quote-card.jpg"
+  },
+  {
+    "id": "rve-credits-roll",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Credits Roll",
+    "description": "Film-style rolling credits featuring your business, offer and contact details.",
+    "video": "/landing/design-looks/rve-credits-roll.mp4",
+    "poster": "/landing/design-looks/rve-credits-roll.jpg"
+  },
+  {
+    "id": "rve-countdown-intro",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Countdown Intro",
+    "description": "A 3-2-1 countdown ring that lands on your call to action.",
+    "video": "/landing/design-looks/rve-countdown-intro.mp4",
+    "poster": "/landing/design-looks/rve-countdown-intro.jpg"
+  },
+  {
+    "id": "rve-geometric-patterns",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Geometric Intro",
+    "description": "Spinning shapes settle around your business name as an opening card.",
+    "video": "/landing/design-looks/rve-geometric-patterns.mp4",
+    "poster": "/landing/design-looks/rve-geometric-patterns.jpg"
+  },
+  {
+    "id": "rve-gallery-grid",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Gallery Grid",
+    "description": "Six of your photos spring into a clean grid to open your video.",
+    "video": "/landing/design-looks/rve-gallery-grid.mp4",
+    "poster": "/landing/design-looks/rve-gallery-grid.jpg"
+  },
+  {
+    "id": "rve-image-carousel",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Image Carousel",
+    "description": "Three photo cards glide past with your name, headline and offer.",
+    "video": "/landing/design-looks/rve-image-carousel.mp4",
+    "poster": "/landing/design-looks/rve-image-carousel.jpg"
+  },
+  {
+    "id": "rve-image-comparison-slider",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Before & After",
+    "description": "A slider sweeps across your photo, wiping grey to full colour.",
+    "video": "/landing/design-looks/rve-image-comparison-slider.mp4",
+    "poster": "/landing/design-looks/rve-image-comparison-slider.jpg"
+  },
+  {
+    "id": "rve-image-zoom-reveal",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Zoom Reveal",
+    "description": "Your photo pulls back into focus, then your headline fades in.",
+    "video": "/landing/design-looks/rve-image-zoom-reveal.mp4",
+    "poster": "/landing/design-looks/rve-image-zoom-reveal.jpg"
+  },
+  {
+    "id": "rve-ken-burns",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Ken Burns",
+    "description": "A slow cinematic push-in across your product photo.",
+    "video": "/landing/design-looks/rve-ken-burns.mp4",
+    "poster": "/landing/design-looks/rve-ken-burns.jpg"
+  },
+  {
+    "id": "rve-masonry-gallery",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Masonry Gallery",
+    "description": "Your photos stack into a staggered, magazine-style wall.",
+    "video": "/landing/design-looks/rve-masonry-gallery.mp4",
+    "poster": "/landing/design-looks/rve-masonry-gallery.jpg"
+  },
+  {
+    "id": "rve-photo-stack",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Photo Stack",
+    "description": "Three framed prints drop onto a pile to open your video.",
+    "video": "/landing/design-looks/rve-photo-stack.mp4",
+    "poster": "/landing/design-looks/rve-photo-stack.jpg"
+  },
+  {
+    "id": "rve-rotating-carousel",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Feature Carousel",
+    "description": "Four feature cards orbit under your business name.",
+    "video": "/landing/design-looks/rve-rotating-carousel.mp4",
+    "poster": "/landing/design-looks/rve-rotating-carousel.jpg"
+  },
+  {
+    "id": "rve-zoom-pulse",
+    "group": "scene",
+    "groupLabel": "Scenes",
+    "name": "Zoom Pulse",
+    "description": "Your product photo gently breathes in and out, full screen.",
+    "video": "/landing/design-looks/rve-zoom-pulse.mp4",
+    "poster": "/landing/design-looks/rve-zoom-pulse.jpg"
+  },
+  {
+    "id": "pixel-mosaic-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Pixel Mosaic Reveal",
+    "description": "A brand-coloured pixel scene breaks into chunky blocks and dissolves into your video.",
+    "video": "/landing/design-looks/pixel-mosaic-transition.mp4",
+    "poster": "/landing/design-looks/pixel-mosaic-transition.jpg"
+  },
+  {
+    "id": "card-flip-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Card Flip Reveal",
+    "description": "A branded card with your name flips over to reveal your video.",
+    "video": "/landing/design-looks/card-flip-transition.mp4",
+    "poster": "/landing/design-looks/card-flip-transition.jpg"
+  },
+  {
+    "id": "transition-circle-wipe",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Circle Wipe Reveal",
+    "description": "An accent-ringed circle opens from the centre of your brand card to reveal your video.",
+    "video": "/landing/design-looks/transition-circle-wipe.mp4",
+    "poster": "/landing/design-looks/transition-circle-wipe.jpg"
+  },
+  {
+    "id": "ink-spread-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Ink Spread Intro",
+    "description": "Ink bleeds across your brand card, your headline brushes in, then it melts into your video.",
+    "video": "/landing/design-looks/ink-spread-transition.mp4",
+    "poster": "/landing/design-looks/ink-spread-transition.jpg"
+  },
+  {
+    "id": "flip-page-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Page Turn Reveal",
+    "description": "Your branded title page turns like a book page to reveal your video.",
+    "video": "/landing/design-looks/flip-page-transition.mp4",
+    "poster": "/landing/design-looks/flip-page-transition.jpg"
+  },
+  {
+    "id": "slide-wipe",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Slide Wipe Reveal",
+    "description": "Your branded title card slides away to reveal your video.",
+    "video": "/landing/design-looks/slide-wipe.mp4",
+    "poster": "/landing/design-looks/slide-wipe.jpg"
+  },
+  {
+    "id": "whip-pan",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Whip Pan Intro",
+    "description": "Two bold title cards whip past with motion blur before your video starts.",
+    "video": "/landing/design-looks/whip-pan.mp4",
+    "poster": "/landing/design-looks/whip-pan.jpg"
+  },
+  {
+    "id": "camera-shake",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Impact Shake Intro",
+    "description": "Your headline lands with a punchy camera shake, then reveals your video.",
+    "video": "/landing/design-looks/camera-shake.mp4",
+    "poster": "/landing/design-looks/camera-shake.jpg"
+  },
+  {
+    "id": "rve-blinds-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Blinds Reveal",
+    "description": "Your brand card flips open like window blinds to reveal your video.",
+    "video": "/landing/design-looks/rve-blinds-transition.mp4",
+    "poster": "/landing/design-looks/rve-blinds-transition.jpg"
+  },
+  {
+    "id": "rve-clock-wipe",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Clock Wipe",
+    "description": "A clock-hand sweep wipes your brand card away to reveal your video.",
+    "video": "/landing/design-looks/rve-clock-wipe.mp4",
+    "poster": "/landing/design-looks/rve-clock-wipe.jpg"
+  },
+  {
+    "id": "rve-cross-dissolve",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Cross Dissolve",
+    "description": "Your brand card softly dissolves into your video.",
+    "video": "/landing/design-looks/rve-cross-dissolve.mp4",
+    "poster": "/landing/design-looks/rve-cross-dissolve.jpg"
+  },
+  {
+    "id": "rve-fade-through-black",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Fade Through Black",
+    "description": "Your brand card fades to dark, then your video fades up.",
+    "video": "/landing/design-looks/rve-fade-through-black.mp4",
+    "poster": "/landing/design-looks/rve-fade-through-black.jpg"
+  },
+  {
+    "id": "rve-film-burn",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Film Burn",
+    "description": "A warm light-leak flash burns away your brand card to reveal your video.",
+    "video": "/landing/design-looks/rve-film-burn.mp4",
+    "poster": "/landing/design-looks/rve-film-burn.jpg"
+  },
+  {
+    "id": "rve-iris-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Iris Reveal",
+    "description": "A classic iris closes on your brand card and opens on your video.",
+    "video": "/landing/design-looks/rve-iris-transition.mp4",
+    "poster": "/landing/design-looks/rve-iris-transition.jpg"
+  },
+  {
+    "id": "rve-letterbox-reveal",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Letterbox Reveal",
+    "description": "Cinematic bars part to reveal your video and your business name.",
+    "video": "/landing/design-looks/rve-letterbox-reveal.mp4",
+    "poster": "/landing/design-looks/rve-letterbox-reveal.jpg"
+  },
+  {
+    "id": "rve-morph-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Morph Out",
+    "description": "Your brand card shrinks and melts away into your video.",
+    "video": "/landing/design-looks/rve-morph-transition.mp4",
+    "poster": "/landing/design-looks/rve-morph-transition.jpg"
+  },
+  {
+    "id": "rve-pixel-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Pixel Dissolve",
+    "description": "Your brand card breaks into pixels that vanish to reveal your video.",
+    "video": "/landing/design-looks/rve-pixel-transition.mp4",
+    "poster": "/landing/design-looks/rve-pixel-transition.jpg"
+  },
+  {
+    "id": "rve-push-transition",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Push Reveal",
+    "description": "Your brand card is pushed off screen as your video slides in.",
+    "video": "/landing/design-looks/rve-push-transition.mp4",
+    "poster": "/landing/design-looks/rve-push-transition.jpg"
+  },
+  {
+    "id": "rve-zoom-through",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Zoom Through",
+    "description": "Zoom straight through your brand card into your video.",
+    "video": "/landing/design-looks/rve-zoom-through.mp4",
+    "poster": "/landing/design-looks/rve-zoom-through.jpg"
+  },
+  {
+    "id": "rve-card-flip",
+    "group": "transition",
+    "groupLabel": "Transitions",
+    "name": "Card Flip",
+    "description": "Your brand card flips over in 3D to reveal your video.",
+    "video": "/landing/design-looks/rve-card-flip.mp4",
+    "poster": "/landing/design-looks/rve-card-flip.jpg"
+  }
+]

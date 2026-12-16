@@ -1,0 +1,142 @@
+#!/usr/bin/env bun
+// Makes the vendored app sign in through SmartVideo only. Host layer, not upstream (see host/README.md).
+//
+//   bun host/apply.mjs            dry run: reports what would change, writes nothing
+//   bun host/apply.mjs --apply    patches the tree IN PLACE (run it on a build copy, e.g. in Dockerfile.beam)
+//   bun host/apply.mjs --check    exits 1 unless the tree is fully patched
+//   --only=extension              just the recorder-extension patches (the call-worker image builds the extension on its own)
+//
+// Every edit is anchored to exact upstream text and must match exactly once: if upstream changes and an anchor is
+// missing, this fails the build instead of quietly leaving a login open.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const root = process.argv.find((a) => a.startsWith("--root="))?.slice(7) ?? process.cwd();
+const apply = process.argv.includes("--apply");
+const check = process.argv.includes("--check");
+const { frameAncestors, appOrigins } = JSON.parse(readFileSync(join(HERE, "hosts.json"), "utf8"));
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7); // undefined = everything
+const wanted = (group) => !only || only === group;
+
+/** [file, anchor (exact upstream text), replacement, marker proving it is applied, group] */
+const PATCHES = [
+  ["src/lib/auth/server.ts", 'import { jwt, organization } from "better-auth/plugins";', 'import { jwt, organization } from "better-auth/plugins";\nimport { clerkSso } from "./clerkSso";', 'from "./clerkSso"', "auth"],
+  // No email + password: no sign-in, sign-up, verification or password reset endpoints.
+  ["src/lib/auth/server.ts", "  emailAndPassword: {\n    enabled: true,", "  emailAndPassword: {\n    enabled: false,", "  emailAndPassword: {\n    enabled: false,", "auth"],
+  // No Google either: it would be a second way in that skips SmartVideo.
+  ["src/lib/auth/server.ts", "const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);", "const googleConfigured = false; // SmartVideo single sign-on is the only way in", "const googleConfigured = false;", "auth"],
+  // No password reset or email verification either: with passwords off they only send (or log) links nobody should be able to trigger.
+  ["src/lib/auth/server.ts", 'disabledPaths: ["/token"],', 'disabledPaths: ["/token", "/request-password-reset", "/reset-password", "/send-verification-email", "/verify-email"],', '"/request-password-reset"', "auth"],
+  ["src/lib/auth/server.ts", "  plugins: [\n    organization({", "  plugins: [\n    clerkSso(),\n    organization({", "    clerkSso(),", "auth"],
+  // First-run setup lets whoever arrives first create the admin of an empty instance: closed.
+  ["src/lib/auth/setup.ts", "  const [anyUser] = await db.select({ id: users.id }).from(users).limit(1);\n  return !anyUser;", "  return false; // SmartVideo single sign-on creates every account; nobody can claim an empty instance", "SmartVideo single sign-on creates every account", "auth"],
+  // Behind the SmartVideo proxy the pod sees the Beam hostname as its URL, so a browser's own Origin (this app's public address) would never match
+  // and every CRM save (approve a reply, change a stage, knowledge, sequences) would be refused. The app's own public origin is accepted too.
+  ["src/lib/crm/http.ts", "  if (origin === requestOrigin || origin === forwardedOrigin) return;", "  if (origin === requestOrigin || origin === forwardedOrigin) return;\n  if (origin === normalizeHttpOrigin(process.env.BETTER_AUTH_URL ?? null)) return; // SmartVideo: the app's public origin, seen from behind the proxy", "SmartVideo: the app's public origin, seen from behind the proxy", "auth"],
+  // Only the SmartVideo sites may frame the app (clickjacking).
+  ["next.config.ts", "  async redirects() {", `  async headers() {\n    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors ${frameAncestors.join(" ")}" }] }];\n  },\n\n  async redirects() {`, "frame-ancestors", "auth"],
+
+  // Dark by default (SmartVideo is dark; the app already ships the full palette). A person who picked light or system in Settings keeps it.
+  ["src/components/theme/ThemeProvider.tsx", 'const DEFAULT_PREFERENCE: ThemePreference = "light";', 'const DEFAULT_PREFERENCE: ThemePreference = "dark"; // SmartVideo default', 'DEFAULT_PREFERENCE: ThemePreference = "dark"', "ui"],
+
+  // SmartVideo look (dark only): palette + buttons per host site, picked by <html data-brand> from a cookie, set before first paint.
+  ["src/app/layout.tsx", 'import "./globals.css";', 'import "./globals.css";\nimport "./host-brand.css";', 'import "./host-brand.css"', "ui"],
+  ["src/components/theme/ThemeProvider.tsx", 'e.style.colorScheme=d?"dark":"light";}catch(_){}', 'e.style.colorScheme=d?"dark":"light";var b=document.cookie.match(/(?:^|; )agentsdr-brand=(remix|ohb)/);if(b)e.setAttribute("data-brand",b[1]);}catch(_){}', 'agentsdr-brand=(remix|ohb)', "ui"],
+  // ---- the SmartVideo-hosted setup: things that break when the app runs on its own address inside an iframe ----
+  // Connecting LinkedIn / WhatsApp sends the whole window to Unipile's wizard, whose captcha and OAuth screens do not work in a frame:
+  // open it in a new tab when framed, and only take over the (top) page if the browser blocks the tab.
+  ["src/components/linkedin/HostedAuth.tsx", "  window.location.href = data.url as string;\n}", `  // Framed in SmartVideo the wizard cannot run inside the frame: open it in a new tab (it returns to the app there), else take over the page.
+  if (window.parent !== window && window.open(data.url as string, "_blank")) {
+    window.dispatchEvent(new Event("pageshow")); // clears the "redirecting" spinner, as coming back to the page would
+    return;
+  }
+  try {
+    (window.top ?? window).location.href = data.url as string;
+  } catch {
+    window.location.href = data.url as string;
+  }
+}`, "Framed in SmartVideo the wizard cannot run", "ui"],
+  // The WhatsApp call recorder extension only knows app.agentsdr.ai: add this app's address, and inject its bridge into frames (the app is framed).
+  ["extensions/whatsapp-recorder/src/origins.ts", 'export const BUILT_IN_ORIGINS: readonly string[] = ["https://app.agentsdr.ai", "http://localhost:3000"];', `export const BUILT_IN_ORIGINS: readonly string[] = ["https://app.agentsdr.ai", "http://localhost:3000", ...${JSON.stringify(appOrigins)}];`, "...[\"https://", "extension"],
+  ["extensions/whatsapp-recorder/src/background.ts", "        persistAcrossSessions: true,\n", "        allFrames: true, // the app runs inside the SmartVideo frame\n        persistAcrossSessions: true,\n", "allFrames: true, // the app runs inside", "extension"],
+  ["extensions/whatsapp-recorder/src/background.ts", '.executeScript({ target: { tabId: tab.id }, files: ["bridge.js"] })', '.executeScript({ target: { tabId: tab.id, allFrames: true }, files: ["bridge.js"] })', "tabId: tab.id, allFrames: true", "extension"],
+];
+
+/** Manifest patch: this app's origins get host access and the bridge, in every frame. [file, marker, group] */
+const MANIFEST = "extensions/whatsapp-recorder/static/manifest.json";
+const patchManifest = (text) => {
+  const m = JSON.parse(text);
+  const patterns = appOrigins.map((o) => `${o}/*`);
+  for (const p of patterns) if (!m.host_permissions.includes(p)) m.host_permissions.push(p);
+  const bridge = m.content_scripts.find((c) => c.js?.includes("bridge.js"));
+  for (const p of patterns) if (!bridge.matches.includes(p)) bridge.matches.push(p);
+  bridge.all_frames = true; // the app runs inside the SmartVideo frame
+  return JSON.stringify(m, null, 2) + "\n";
+};
+const manifestOk = (text) => {
+  const m = JSON.parse(text);
+  const bridge = m.content_scripts.find((c) => c.js?.includes("bridge.js"));
+  return appOrigins.every((o) => m.host_permissions.includes(`${o}/*`) && bridge.matches.includes(`${o}/*`)) && bridge.all_frames === true;
+};
+
+const walk = (dir) =>
+  readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+const overlay = walk(join(HERE, "overlay")).map((abs) => ({ abs, rel: relative(join(HERE, "overlay"), abs).split(sep).join("/") }));
+/** The overlay file as it must end up: the SmartVideo origins (hosts.json) replace their placeholder. */
+const overlayText = (abs) => readFileSync(abs, "utf8").replace('"__SMARTVIDEO_ORIGINS__"', frameAncestors.map((o) => JSON.stringify(o)).join(", "));
+
+const problems = [];
+let changes = 0;
+for (const [file, anchor, replacement, marker, group] of PATCHES) {
+  if (!wanted(group)) continue;
+  const path = join(root, file);
+  if (!existsSync(path)) { problems.push(`missing file ${file}`); continue; }
+  const text = readFileSync(path, "utf8");
+  if (text.includes(marker)) continue; // already applied (each marker occurs only in the replacement, never in upstream)
+  const n = text.split(anchor).length - 1;
+  if (n !== 1) { problems.push(`${file}: anchor matched ${n} times (expected 1): ${JSON.stringify(anchor.slice(0, 70))}`); continue; }
+  changes++;
+  if (apply) writeFileSync(path, text.replace(anchor, () => replacement));
+}
+if (wanted("extension")) {
+  const path = join(root, MANIFEST);
+  if (!existsSync(path)) problems.push(`missing file ${MANIFEST}`);
+  else {
+    const text = readFileSync(path, "utf8");
+    if (!manifestOk(text)) { changes++; if (apply) writeFileSync(path, patchManifest(text)); }
+  }
+}
+for (const { abs, rel } of only ? [] : overlay) {
+  const dest = join(root, rel);
+  const want = overlayText(abs);
+  if (existsSync(dest) && readFileSync(dest, "utf8") === want) continue;
+  changes++;
+  if (apply) { mkdirSync(dirname(dest), { recursive: true }); writeFileSync(dest, want); }
+}
+
+if (check || apply) {
+  // Verify the result from the files themselves, not from what this script meant to do.
+  for (const [file, , , marker, group] of PATCHES) {
+    if (!wanted(group)) continue;
+    const path = join(root, file);
+    if (!existsSync(path) || !readFileSync(path, "utf8").includes(marker)) problems.push(`not applied: ${file} (${JSON.stringify(marker.slice(0, 50))})`);
+  }
+  if (wanted("extension") && existsSync(join(root, MANIFEST)) && !manifestOk(readFileSync(join(root, MANIFEST), "utf8"))) problems.push(`not applied: ${MANIFEST}`);
+  for (const { rel } of only ? [] : overlay) {
+    const dest = join(root, rel);
+    const abs = join(HERE, "overlay", rel);
+    if (!existsSync(dest) || readFileSync(dest, "utf8") !== overlayText(abs)) problems.push(`not applied: ${rel}`);
+  }
+  if (!only && readFileSync(join(root, "src/lib/auth/server.ts"), "utf8").includes("enabled: true,\n    requireEmailVerification")) problems.push("email + password is still enabled");
+}
+
+if (problems.length) {
+  console.error(`sso host layer: ${problems.length} problem(s):\n- ${problems.join("\n- ")}`);
+  process.exit(1);
+}
+console.log(check ? (only ? `host layer (${only}): ok` : "sso host layer: ok (login disabled, setup closed, SSO entry in place, extension and hosted-auth patched)") : `${apply ? "applied" : "dry run:"} ${changes} change(s)${apply ? "" : " (pass --apply to write)"}`);

@@ -411,7 +411,6 @@
     }
   },
   "unsupported": {
-    "library": "Non-generative UI (browsing, learning or navigation).",
     "content-library": "Non-generative UI (browsing, learning or navigation).",
     "explore": "Non-generative UI (browsing, learning or navigation).",
     "apps": "Non-generative UI (browsing, learning or navigation).",
@@ -425,7 +424,19 @@
     "video-agent": "Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open.",
     "video-agent-studio": "Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open.",
     "cinegen": "Editor (replaced by the Workbench). Its fill-gap/extend actions are the Timeline AI tools. Its own function calls generic /image-to-video and /generate-image routes, which frameModels.js notes do not exist upstream (not checked live).",
-    "viral": "A static gallery of example videos; nothing to generate."
+    "viral": "A static gallery of example videos; nothing to generate.",
+    "thumbnail-demo": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "outreach": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "recorder": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "admin/onboarding": "Non-generative UI (browsing, learning or navigation).",
+    "muapi-studio": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "smartwarmupai": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "agentsdr": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "smartsales": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "onboarding": "Non-generative UI (browsing, learning or navigation).",
+    "media-hub": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "smartviddownloader": "Added to the app after the MCP server was written; not exposed through MCP yet (needs a review of its inputs and cost before a gateway tool is added).",
+    "guide": "Non-generative UI (browsing, learning or navigation)."
   },
   "features": {
     "timeline": {
@@ -932,24 +943,6 @@
     }
   },
   "controlled": {
-    "video-pages": {
-      "via": "server",
-      "tools": [
-        "video_pages_templates",
-        "video_pages_list",
-        "video_pages_get",
-        "video_pages_create",
-        "video_pages_update",
-        "video_pages_publish",
-        "video_pages_unpublish",
-        "video_pages_delete",
-        "video_pages_stats",
-        "video_pages_contacts",
-        "video_pages_add_contacts",
-        "video_pages_remove_contact"
-      ],
-      "note": "Runs as the key owner against the same tables the studio uses; no tab needed."
-    },
     "timeline": {
       "via": "tab",
       "tools": [
@@ -1081,6 +1074,24 @@
         "brand_save"
       ],
       "note": "The editor reads and writes the same brand store these tools use (brandStore.js). Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on."
+    },
+    "library": {
+      "via": "server",
+      "tools": [
+        "video_pages_templates",
+        "video_pages_list",
+        "video_pages_get",
+        "video_pages_create",
+        "video_pages_update",
+        "video_pages_publish",
+        "video_pages_unpublish",
+        "video_pages_delete",
+        "video_pages_stats",
+        "video_pages_contacts",
+        "video_pages_add_contacts",
+        "video_pages_remove_contact"
+      ],
+      "note": "Video Pages is a modal inside Library (My Video Pages) now. These tools run as the key owner against the same tables the modal uses; no tab needed."
     }
   }
 }

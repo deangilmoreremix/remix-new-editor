@@ -47,12 +47,40 @@ export function isClerkReady() {
   return !!(clerkInstance && clerkInstance.loaded);
 }
 
+// Callbacks run whenever Clerk reports a signed-in user (sign-in in any form, or a session already active).
+const signedInCallbacks = new Set();
+const watchedClerks = new WeakSet();
+function watchSignIns(clerk) {
+  if (!signedInCallbacks.size || !clerk || typeof clerk.addListener !== 'function' || watchedClerks.has(clerk)) return;
+  watchedClerks.add(clerk);
+  clerk.addListener(({ user }) => {
+    if (!user?.id) return;
+    signedInCallbacks.forEach((fn) => { try { fn(user.id); } catch (err) { console.warn('[Clerk] sign-in callback failed:', err); } });
+  });
+}
+
+/**
+ * Runs `fn(userId)` each time Clerk reports a signed-in user (Clerk also reports an already active session when the
+ * listener is added). Listens to the Clerk loaded through ensureClerkLoaded, or to one already loaded now.
+ */
+export function onClerkSignedIn(fn) {
+  signedInCallbacks.add(fn);
+  if (typeof window !== 'undefined' && window.Clerk?.loaded) watchSignIns(window.Clerk);
+  return () => signedInCallbacks.delete(fn);
+}
+
 // Ensure the shared Clerk instance is created, loaded, and set on window.Clerk.
 // Safe to call multiple times — returns the same promise.
 //
 // If window.Clerk is already set (by ClerkProvider's CDN loading) but not yet
 // loaded, this waits for it rather than creating a duplicate instance.
 export async function ensureClerkLoaded() {
+  const clerk = await loadClerk();
+  watchSignIns(clerk);
+  return clerk;
+}
+
+async function loadClerk() {
   if (typeof window === 'undefined') return null;
 
   // Case 1: window.Clerk is already set (possibly by ClerkProvider's CDN load)

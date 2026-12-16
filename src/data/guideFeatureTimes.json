@@ -759,36 +759,6 @@
    113
   ]
  },
- "personalizer": {
-  "element-palette": [
-   11.8,
-   23.8
-  ],
-  "canvas-size": [
-   24.1,
-   36.8
-  ],
-  "tokens": [
-   37.2,
-   47.6
-  ],
-  "active-contact-and-preview": [
-   48,
-   56.8
-  ],
-  "properties-panel": [
-   57.3,
-   65.7
-  ],
-  "personalization-hub": [
-   66.1,
-   77.4
-  ],
-  "export-html": [
-   77.8,
-   86.4
-  ]
- },
  "photo-studio": {
   "product-image": [
    12.6,

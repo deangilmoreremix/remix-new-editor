@@ -2,6 +2,7 @@ import { muapi } from '../lib/muapi.js';
 import { runFreeEdit, isFreeEditTool, FILL_MODES, UPSCALE_METHODS, FREE_ENGINE_TOOLS } from '../lib/freeImageEdit/index.js';
 import { extForType } from '../lib/freeImageEdit/exportImage.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
+import { createStudioThumbnailButton } from './studio/studioThumbnailButton.js';
 import { registerGeneration } from '../lib/generationHistory.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { AuthModal } from './AuthModal.js';
@@ -267,6 +268,11 @@ export function getSchemaControls(tool, modelId = tool.id) {
   return controls;
 }
 
+// The banner counts what the gallery really lists (the tools and the apps), so it stays right when either set grows.
+export function editBannerSubtitle() {
+  return `${EDIT_TOOLS.length} AI tools and ${EDIT_APPS.length} one-click apps: remove objects, swap backgrounds, reframe, restyle and more`;
+}
+
 export function getEditToolBySlug(slug) {
   return EDIT_TOOLS.find(tool => tool.slug === slug) || null;
 }
@@ -367,7 +373,7 @@ export function EditStudio({ embed = false } = {}) {
   const galleryView = document.createElement('div');
   galleryView.className = 'px-4 md:px-8 pt-6 pb-10';
   galleryView.dataset.editView = 'gallery';
-  galleryView.appendChild(createStudioHeader('edit', 'Edit Studio', '16 AI editing tools: remove objects, backgrounds, reframe, effects and more', 'mb-5'));
+  galleryView.appendChild(createStudioHeader('edit', 'Edit Studio', editBannerSubtitle(), 'mb-5'));
   // Video Pages on the tool gallery too (the tool view has its own in its header; only one view shows at a time).
   const galleryActions = document.createElement('div');
   galleryActions.className = 'flex mb-5';
@@ -1090,7 +1096,8 @@ export function EditStudio({ embed = false } = {}) {
   editorBtn.className = `flex-1 min-w-[120px] ${BTN_GHOST}`;
   editorBtn.textContent = 'Open in SmartVid Photo Editor';
   editorBtn.onclick = () => { if (resultUrl) openLayeredEditor(resultUrl); };
-  resultActions.append(downloadBtn, regenBtn, reuseBtn, editorBtn);
+  const thumbBtn = createStudioThumbnailButton({ studioId: 'edit', studioName: 'Edit Studio', getResult: () => resultUrl || '', getType: () => resultKind });
+  resultActions.append(downloadBtn, regenBtn, reuseBtn, editorBtn, thumbBtn);
 
   const historyPanel = document.createElement('div');
   historyPanel.className = 'hidden flex flex-col gap-2';
@@ -1710,7 +1717,7 @@ export function EditStudio({ embed = false } = {}) {
     const spec = getModelSpec(modelId);
 
     try {
-      const params = { model: modelId };
+      const params = { model: modelId, studioType: 'edit' };
       const { resolveMuapiMediaRef, resolveMuapiMediaRefs } = await import('../lib/muapiStudioMedia.js');
 
       // The first image is the source; the rest are extra references. Each
@@ -1854,7 +1861,7 @@ export function EditStudio({ embed = false } = {}) {
     try {
       const { resolveMuapiMediaRef } = await import('../lib/muapiStudioMedia.js');
       const { style_preset, adjustments, params: controlParams } = splitAppControlValues(readControlValues());
-      const params = { model: tool.model, ...controlParams };
+      const params = { model: tool.model, ...controlParams, studioType: 'edit' };
       // The app's own settings. Some models' bundled schemas do not list them, so they are also passed
       // explicitly; the client only uses them for fields it has not already set.
       params.extraParams = { ...controlParams };

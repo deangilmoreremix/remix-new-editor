@@ -830,7 +830,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
                 <IconText />
                 <span>Text</span>
               </button>
-              <button className={`sam3__tool-btn ${toolMode === 'click' ? 'is-active' : ''}`} onClick={() => setToolMode('click')} title="Click to segment">
+              <button data-help="spaces sam3 tool click" className={`sam3__tool-btn ${toolMode === 'click' ? 'is-active' : ''}`} onClick={() => setToolMode('click')} title="Click to segment">
                 <IconClick />
                 <span>Click</span>
               </button>
@@ -838,7 +838,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
                 <IconBox />
                 <span>Box</span>
               </button>
-              <button className="sam3__tool-btn" onClick={() => void handleAutoSegment()} title="Detect and segment objects automatically" disabled={loading || autoSegmenting}>
+              <button data-help="spaces sam3 tool auto" className="sam3__tool-btn" onClick={() => void handleAutoSegment()} title="Detect and segment objects automatically" disabled={loading || autoSegmenting}>
                 <IconAuto />
                 <span>{autoSegmenting ? 'Scanning' : 'Auto'}</span>
               </button>
@@ -848,7 +848,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
               <>
                 <div className="sam3__toolbar-divider" />
                 <div className="sam3__tool-group">
-                  <button className={`sam3__mode-btn ${promptMode === 'add' ? 'is-active is-add' : ''}`} onClick={() => setPromptMode('add')}>
+                  <button data-help="spaces sam3 mode add" className={`sam3__mode-btn ${promptMode === 'add' ? 'is-active is-add' : ''}`} onClick={() => setPromptMode('add')}>
                     <span className="sam3__mode-dot is-add" />
                     Add
                   </button>
@@ -863,7 +863,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
             <div className="sam3__toolbar-spacer" />
 
             <div className="sam3__tool-group">
-              <button className="sam3__icon-btn" onClick={handleUndo} title="Undo last prompt" disabled={promptHistory.length === 0 || autoSegmenting}>
+              <button data-help="spaces sam3 undo" className="sam3__icon-btn" onClick={handleUndo} title="Undo last prompt" disabled={promptHistory.length === 0 || autoSegmenting}>
                 <IconUndo />
               </button>
               <button className="sam3__icon-btn" onClick={handleClear} title="Clear all" disabled={promptHistory.length === 0 || autoSegmenting}>
@@ -876,7 +876,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
           {toolMode === 'text' && (
             <div className="sam3__text-bar">
               <div className="sam3__text-input-wrap">
-                <input
+                <input data-help="spaces sam3 text prompt"
                   type="text"
                   value={textPrompt}
                   onChange={(e) => setTextPrompt(e.target.value)}
@@ -886,7 +886,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
                   autoFocus
                 />
               </div>
-              <button className="sam3__btn sam3__btn--accent" onClick={handleTextSubmit} disabled={autoSegmenting || !textPrompt.trim()}>
+              <button data-help="spaces sam3 run text" className="sam3__btn sam3__btn--accent" onClick={handleTextSubmit} disabled={autoSegmenting || !textPrompt.trim()}>
                 {autoSegmenting ? 'Scanning…' : 'Segment'}
               </button>
             </div>
@@ -900,7 +900,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
           {/* View mode tabs */}
           <div className="sam3__view-tabs">
             {(['overlay', 'cutout', 'compare'] as ViewMode[]).map((mode) => (
-              <button key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
+              <button data-help="spaces sam3 view tab" key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
                 {mode === 'overlay' ? 'Original + Mask' : mode === 'cutout' ? 'Cutout' : 'Compare'}
               </button>
             ))}
@@ -911,7 +911,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
         <div className="sam3__sidebar">
           {/* Segments section */}
           <div className="sam3__panel">
-            <button className="sam3__panel-header" onClick={() => toggleSection('segments')}>
+            <button data-help="spaces sam3 segments" className="sam3__panel-header" onClick={() => toggleSection('segments')}>
               <IconLayers />
               <span className="sam3__panel-title">Segments</span>
               {masks.length > 0 && <span className="sam3__panel-count">{masks.length}</span>}
@@ -924,7 +924,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
                 ) : (
                   <div className="sam3__segment-list">
                     {masks.map((mask, i) => (
-                      <button
+                      <button data-help="spaces sam3 segment item"
                         key={i}
                         className={`sam3__segment-item ${i === selectedMask ? 'is-selected' : ''}`}
                         onClick={() => setSelectedMask(i)}
@@ -942,7 +942,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
 
           {/* Post-processing section */}
           <div className="sam3__panel">
-            <button className="sam3__panel-header" onClick={() => toggleSection('postProcessing')}>
+            <button data-help="spaces sam3 refinement" className="sam3__panel-header" onClick={() => toggleSection('postProcessing')}>
               <IconSliders />
               <span className="sam3__panel-title">Refinement</span>
               <IconChevron open={sectionsOpen.postProcessing} />
@@ -954,28 +954,28 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
                     <label>Edge Blur</label>
                     <span className="sam3__slider-val">{blur}px</span>
                   </div>
-                  <input type="range" min={0} max={20} value={blur} onChange={(e) => setBlur(Number(e.target.value))} />
+                  <input data-help="spaces sam3 edge blur" type="range" min={0} max={20} value={blur} onChange={(e) => setBlur(Number(e.target.value))} />
                 </div>
                 <div className="sam3__slider-group">
                   <div className="sam3__slider-row">
                     <label>Feather</label>
                     <span className="sam3__slider-val">{feather}px</span>
                   </div>
-                  <input type="range" min={0} max={20} value={feather} onChange={(e) => setFeather(Number(e.target.value))} />
+                  <input data-help="spaces sam3 feather" type="range" min={0} max={20} value={feather} onChange={(e) => setFeather(Number(e.target.value))} />
                 </div>
                 <div className="sam3__slider-group">
                   <div className="sam3__slider-row">
                     <label>Alpha Threshold</label>
                     <span className="sam3__slider-val">{threshold.toFixed(2)}</span>
                   </div>
-                  <input type="range" min={0} max={1} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} />
+                  <input data-help="spaces sam3 alpha threshold" type="range" min={0} max={1} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} />
                 </div>
                 <div className="sam3__slider-group">
                   <div className="sam3__slider-row">
                     <label>Confidence</label>
                     <span className="sam3__slider-val">{confidence.toFixed(2)}</span>
                   </div>
-                  <input type="range" min={0} max={1} step={0.05} value={confidence} onChange={(e) => handleConfidenceChange(Number(e.target.value))} />
+                  <input data-help="spaces sam3 confidence" type="range" min={0} max={1} step={0.05} value={confidence} onChange={(e) => handleConfidenceChange(Number(e.target.value))} />
                 </div>
               </div>
             )}
@@ -989,10 +989,10 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
             <button className="sam3__btn sam3__btn--ghost" onClick={onClose}>
               Cancel
             </button>
-            <button className="sam3__btn sam3__btn--accent" onClick={handleAcceptSelected} disabled={masks.length === 0}>
+            <button data-help="spaces sam3 accept selected" className="sam3__btn sam3__btn--accent" onClick={handleAcceptSelected} disabled={masks.length === 0}>
               Accept Selected
             </button>
-            <button className="sam3__btn sam3__btn--outline" onClick={handleAcceptAll} disabled={masks.length === 0}>
+            <button data-help="spaces sam3 accept all" className="sam3__btn sam3__btn--outline" onClick={handleAcceptAll} disabled={masks.length === 0}>
               Accept All Layers
             </button>
           </div>

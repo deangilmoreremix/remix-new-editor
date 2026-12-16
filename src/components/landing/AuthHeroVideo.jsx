@@ -34,6 +34,7 @@ export function AuthHeroVideo() {
       priority: true, // eager poster so the hero frame is never empty
       className: 'h-full w-full',
       ariaLabel: null, // decorative
+      noPersonalize: true, // decorative background, not a demo card
     });
     frameRef.current = frame;
     host.appendChild(frame);

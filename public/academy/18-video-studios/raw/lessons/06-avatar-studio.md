@@ -103,6 +103,11 @@ Avatar Studio is a single-form studio for talking-avatar and lip sync models. Yo
 - Result card with video player, 'Download Video', 'Publish to Social' and '💬 Add AI Captions'.
 - More-tools menu: GTM Boost, Recipes, Prompts; Personalize trigger.
 - Example gallery of sample avatar assets at the bottom of the page.
+- Source picker: Upload new, From URL, drop, paste, and past uploads.
+- Generate Avatar Video button with source and prompt checks.
+- Thumbnail button for a custom video thumbnail.
+- More tools menu (GTM Boost, Recipes, Prompts) and Personalize.
+- Example gallery of sample avatar videos.
 
 ## Modes
 
@@ -180,6 +185,66 @@ After generation the video plays in a card with 'Download Video', 'Publish to So
 **You need:** A completed generation.
 
 **Watch out:** Success toast: 'Avatar generated successfully!'.
+
+### Source picker (upload, URL, paste)
+
+The 'Source Video/Image' button opens a panel with three ways to add the source: 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load') and drag-and-drop or paste (Ctrl+V / Cmd+V) into the panel. Earlier uploads are listed in the panel so you can pick one again, and each can be removed with its 'Remove from history' button. The Pexels compass button beside it browses stock videos and images.
+
+**Why use it:** Reuse a face or clip without uploading it again.
+
+**You need:** An image or a video.
+
+**Watch out:** The studio remembers whether the source is an image or a video: models that need a portrait photo reject a video with 'This model needs a still portrait image, not a video.', and models that need a video reject a photo with 'This model needs a source video, not an image.'
+
+### Generate Avatar Video button
+
+'Generate Avatar Video' starts the job after checking your plan, that a source is set ('Upload a source video or image first'), and, for a model that requires a prompt, that the prompt is filled ('Please enter a prompt for this avatar model.'). While it runs the button shows 'Generating...'. Success shows 'Avatar generated successfully!' and the result is saved to your generation history.
+
+**Why use it:** Runs the chosen model with the source, audio, prompt and options you set.
+
+**You need:** Source image or video; audio for the models that use it.
+
+**Watch out:** Needs you to be signed in with credits; if not, the sign-in window opens. Errors appear as 'Error: ...' toasts. No current model requires a prompt, so that message does not normally appear.
+
+### Thumbnail (custom thumbnail)
+
+The '🖼 Thumbnail' button opens the thumbnail maker (16:9). Applying an image stores it in your browser and it is sent with the next generation as the video's thumbnail; Clear removes it.
+
+**Why use it:** Give the finished video a preview picture of your choice.
+
+**You need:** None.
+
+**Watch out:** Stored in this browser only.
+
+### More tools menu and Personalize
+
+When a model shows the prompt box, a three-dot 'More tools' menu next to it offers 'GTM Boost' (a prompt helper that fills the box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in the prompt are filled in at generation time.
+
+**Why use it:** Write or personalise the prompt faster.
+
+**You need:** None.
+
+**Watch out:** Only available for models that accept a prompt, because the menu sits in the prompt area.
+
+### Example gallery
+
+At the bottom of the page a gallery of sample avatar results is shown (up to 28 cards).
+
+**Why use it:** See what the avatar models can produce.
+
+**You need:** None.
+
+**Watch out:** Only shown when sample assets exist for this studio.
+
+### Finished video viewer
+
+The avatar video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.
+
+**Why use it:** To check the result closely before you download or publish it.
+
+**You need:** A finished avatar video.
+
+**Watch out:** Viewing-only: the downloaded file is not changed.
 
 ## How to use it
 

@@ -118,3 +118,40 @@ describe('presets', () => {
     expect(isNeutralLayerEffects(undefined)).toBe(true)
   })
 })
+
+describe('light leak (optional, back-compatible)', () => {
+  it('an old look has no lightLeak and a look that is only a leak is not neutral', () => {
+    expect(normalizeLook({ exposure: 0.5 })!.lightLeak).toBeUndefined()
+    expect(isNeutralLook(look({ lightLeak: { seed: 1, hueShift: 0, strength: 0.5, startFrame: 0, durationInFrames: 30 } }))).toBe(false)
+    expect(isNeutralLook(look({ lightLeak: { seed: 1, hueShift: 0, strength: 0, startFrame: 0, durationInFrames: 30 } }))).toBe(true)
+  })
+  it('is clamped when read back, and a zero-strength leak is dropped', () => {
+    const l = normalizeLook({ lightLeak: { seed: 500, hueShift: 999, strength: 7, startFrame: -4, durationInFrames: 1 } })!
+    expect(l.lightLeak).toEqual({ seed: 100, hueShift: 360, strength: 1, startFrame: 0, durationInFrames: 2 })
+    expect(normalizeLook({ lightLeak: { strength: 0 } })).toBeUndefined()
+    expect(normalizeLook({ lightLeak: 'x' })).toBeUndefined()
+  })
+  it('round-trips through normalize unchanged', () => {
+    const once = normalizeLook({ contrast: 1.2, lightLeak: { seed: 9, hueShift: 40, strength: 0.4, startFrame: 12, durationInFrames: 45 } })!
+    expect(normalizeLook(once)).toEqual(once)
+  })
+})
+
+describe('hue, grayscale, sepia and grain (optional, back-compatible)', () => {
+  it('add CSS filters in a fixed place and nothing when absent', () => {
+    expect(lookFilter(look({ hue: 90, grayscale: 0.5, sepia: 1, saturation: 1.2 }))).toBe('saturate(1.2) hue-rotate(90deg) grayscale(0.5) sepia(1)')
+    expect(lookFilter(look({}))).toBeUndefined()
+    expect(lookFilter(look({ grain: 1 }))).toBeUndefined() // grain is drawn on a canvas, not a filter
+  })
+  it('make a look non-neutral, and are clamped and dropped when zero', () => {
+    for (const k of ['hue', 'grayscale', 'sepia', 'grain'] as const) expect(isNeutralLook(look({ [k]: 0.3 }))).toBe(false)
+    const l = normalizeLook({ hue: 999, grayscale: 5, sepia: -1, grain: 9 })!
+    expect(l).toMatchObject({ hue: 180, grayscale: 1, grain: 1 })
+    expect('sepia' in l).toBe(false)
+    expect(normalizeLook({ hue: 0, grain: 0 })).toBeUndefined()
+  })
+  it('a look saved before these existed restores with none of the keys', () => {
+    const old = normalizeLook({ exposure: 0.2, contrast: 1.1, saturation: 1, temperature: 0, tint: 0, blur: 0, vignette: 0.3 })!
+    for (const k of ['hue', 'grayscale', 'sepia', 'grain', 'lightLeak']) expect(k in old).toBe(false)
+  })
+})

@@ -4,8 +4,8 @@
   "route": "#/character",
   "description": "Character Studio turns one clear reference face photo plus a text description into a new image of the same person in a new outfit, scene or mood. It offers two face-preserving image models and five one-click expression presets.",
   "shortDescription": "Consistent characters with face ID preservation",
-  "fullDescription": "Character Studio (#/character, in the Audio & Avatars group of the side menu) is a single-image generator built around a reference face. You upload one clear face photo or short video clip (or pick a stock photo from Pexels), choose either Flux PuLID or Subject Reference as the model, describe the new look in the Character Description box, and click Generate Character. The result appears below the form with Download, Generate Again and Publish to Social buttons. Five Expression Presets (Happy, Sad, Angry, Surprised, Neutral) append expression wording to your description. A Saved Characters list and an Example Gallery sit lower on the page. The studio works on one image at a time and has no training step, no multi-photo reference and no seed lock.",
-  "bestFor": "Creators, marketers and storytellers who already have a face photo (of themselves with permission, a model, or a generated portrait) and want the same face in new outfits, settings and expressions for thumbnails, social posts, ads and concept art.",
+  "fullDescription": "Character Studio (#/character, in the Audio & Avatars group of the side menu) is a single-image generator built around a reference face. You upload one clear face photo or short video clip, or pick a stock photo from Pexels. You choose either Flux PuLID or Subject Reference as the model, describe the new look in the Character Description box, and click Generate Character.\n\nThe result appears below the form with Download, Generate Again and Publish to Social buttons. Five Expression Presets (Happy, Sad, Angry, Surprised, Neutral) append expression wording to your description. A Saved Characters list and an Example Gallery sit lower on the page.\n\nThe studio works on one image at a time. It has no training step, no multi-photo reference and no seed lock.",
+  "bestFor": "Creators, marketers and storytellers who already have a face photo and want the same face in new outfits, settings and expressions. The photo can be of themselves (with permission), a model, or a generated portrait. The results suit thumbnails, social posts, ads and concept art.",
   "whenToUse": [
     "You have one clear, front-facing face photo and want new images of that same person in different outfits, scenes or styles.",
     "You want a quick portrait variation (for example the same face as a cyberpunk hacker or in a 1920s style).",
@@ -51,7 +51,7 @@
     },
     {
       "feature": "Character Description",
-      "explanation": "A text box labelled Character Description. Placeholder: 'e.g. wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. Describe the scene, clothes and mood, not the face.",
+      "explanation": "A text box labeled Character Description. Placeholder: 'e.g. wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. Describe the scene, clothes and mood, not the face.",
       "whyToUse": "This is what changes between images while the face stays the same.",
       "inputRequired": "Optional. If left empty the studio sends 'professional portrait photo'.",
       "restrictions": "The model definitions list a prompt limit of 1500 characters."
@@ -80,7 +80,7 @@
     {
       "feature": "Personalize",
       "explanation": "Personalize lets you use contact tokens in the description. When a contact profile is selected, tokens in your text are replaced with that contact's details before generating.",
-      "whyToUse": "To make personalised batches of images for specific people or leads.",
+      "whyToUse": "To make personalized batches of images for specific people or leads.",
       "inputRequired": "Optional; needs a contact profile.",
       "restrictions": "Exact token names are managed by the Personalizer feature and are not listed in this studio's code."
     },
@@ -120,7 +120,7 @@
       "restrictions": "Needs sign-in and credits. Errors appear as 'Error: ...' toasts. Each click makes one image."
     }
   ],
-  "howToUse": "1. Open Character Studio from the side menu (Audio & Avatars group) or go to #/character. 2. Under Model, leave Flux PuLID selected or open the dropdown and choose Subject Reference. 3. Under Reference Face, click the upload button and choose a clear, front-facing face photo (or use the Pexels button). 4. In Character Description, describe the outfit, scene and mood, for example 'wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. 5. Optionally click an Expression Preset (Happy, Sad, Angry, Surprised, Neutral) to add an expression. 6. Optionally open Advanced to change model options. 7. Click Generate Character. The button shows 'Generating...'. 8. When the image appears, click Download to save it, Generate Again for another variation, or Publish to Social.",
+  "howToUse": "1. Open Character Studio from the side menu (Audio & Avatars group) or go to #/character. 2. Under Model, leave Flux PuLID selected or open the dropdown and choose Subject Reference. 3. Under Reference Face, click the upload button and choose a clear, front-facing face photo (or use the Pexels button).\n\n4. In Character Description, describe the outfit, scene and mood, for example 'wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. 5. Optionally click an Expression Preset (Happy, Sad, Angry, Surprised, Neutral) to add an expression. 6. Optionally open Advanced to change model options.\n\n7. Click Generate Character. The button shows 'Generating...'. 8. When the image appears, click Download to save it, Generate Again for another variation, or Publish to Social.",
   "howToSteps": [
     "Open Character Studio (#/character).",
     "Choose the model: Flux PuLID (default) or Subject Reference.",
@@ -202,7 +202,7 @@
       "useCase": "Putting the same person in new scenes and outfits."
     }
   ],
-  "modelCapabilities": "The studio offers exactly two models. 'Flux PuLID' (id flux-pulid, provider Black Forest Labs): catalog description 'Flux-based identity-preserving image generation from a reference face.' 'Subject Reference' (id minimax-image-01-subject-reference, provider MiniMax): catalog description 'MiniMax Image 01 subject-reference driven editing.' In the studio list they are labelled 'Face ID preservation with text prompt' and 'Maintain subject consistency across images'. The model files list per-model options such as aspect ratio, render speed, style and image count, but this studio does not state prices, speeds or quality rankings for either model, so none are given here. Model comparison data does not include these two ids.",
+  "modelCapabilities": "The studio offers exactly two models. 'Flux PuLID' has the id flux-pulid and the provider Black Forest Labs. Its catalog description is 'Flux-based identity-preserving image generation from a reference face.' 'Subject Reference' has the id minimax-image-01-subject-reference and the provider MiniMax. Its catalog description is 'MiniMax Image 01 subject-reference driven editing.'\n\nIn the studio list they are labeled 'Face ID preservation with text prompt' and 'Maintain subject consistency across images'.\n\nThe model files list per-model options such as aspect ratio, render speed, style and image count. This studio does not state prices, speeds or quality rankings for either model, so none are given here. Model comparison data does not include these two ids.",
   "outputs": [
     "One generated image per click (shown in the result card)",
     "Downloadable image file",
@@ -244,7 +244,7 @@
     "Toast 'Upload a reference face first': click the upload button (or the Pexels button) and add a photo before generating.",
     "An upgrade prompt appears when you click Generate Character: your account does not have full access; follow the prompt to upgrade or sign in.",
     "A key/sign-in dialog appears: connect your API key, then click Generate Character again.",
-    "Toast 'Error: ...' after generating: read the message; common causes are an unsupported or oversized file or a service hiccup. Try again, or switch model.",
+    "Toast 'Error: ...' after generating: read the message. Common causes are an unsupported or oversized file or a service hiccup. Try again, or switch model.",
     "The face does not look like the reference: use a sharper, front-facing, well-lit photo; switch between Flux PuLID and Subject Reference; keep the description about scene and clothes, not the face.",
     "Result looks plain: your description was empty, so 'professional portrait photo' was used. Add an outfit, place and mood.",
     "Expression text is contradictory: you clicked several Expression Presets; delete the extra phrases from the description box.",
@@ -435,7 +435,7 @@
     {
       "studio": "influencer",
       "relationship": "Alternative for designing a character from attributes with style presets",
-      "whenToMove": "You do not have a reference photo or want to build a stylised character from options.",
+      "whenToMove": "You do not have a reference photo or want to build a stylized character from options.",
       "why": "AI Influencer Studio has attribute pickers, 20 style presets and a history list."
     },
     {
@@ -458,12 +458,12 @@
     }
   ],
   "notConfirmed": [
-    "The in-app Instructions text says to upload 1-3 photos and 'train the face model' for about a minute; the Character Studio code has a single upload and no training step, so this was not stated as fact.",
-    "The landing page and some audit/report documents mention identity locking, reusable character anchors, character sheet export, voice, expression intensity, seed lock and a Save-to-library button; none of these exist in CharacterStudio.js, so they are not claimed.",
+    "The in-app Instructions text says to upload 1-3 photos and 'train the face model' for about a minute. The Character Studio code has a single upload and no training step, so this was not stated as fact.",
+    "The landing page and some audit and report documents mention identity locking, reusable character anchors, character sheet export, voice, expression intensity, seed lock and a Save-to-library button. None of these exist in CharacterStudio.js, so they are not claimed.",
     "Prices, credits per image, speed and quality rankings for Flux PuLID and Subject Reference are not present in the catalog or comparison files read.",
     "Exact contents of the Advanced panel for each model depend on shared model-extension data that was not fully traced.",
     "Whether any other part of the app writes to the character_library storage key was not found.",
-    "src/lib/characterConsistency.js (IndexedDB store for omni-reference images and first/last frames) is used by Cinema and Video studios, not by Character Studio."
+    "The file src/lib/characterConsistency.js (IndexedDB store for omni-reference images and first/last frames) is used by Cinema and Video studios, not by Character Studio."
   ],
   "sourceFiles": [
     "src/components/CharacterStudio.js",

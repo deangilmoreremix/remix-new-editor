@@ -106,7 +106,7 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
       <div className="element-modal" onClick={(e) => e.stopPropagation()}>
         <div className="element-modal__header">
           <h3 className="element-modal__title">{element ? 'Edit Element' : 'New Element'}</h3>
-          <button className="element-modal__close" onClick={onClose} type="button">
+          <button className="element-modal__close" data-help="elements close" onClick={onClose} type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
             </svg>
@@ -118,6 +118,7 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
             <label className="element-modal__label">Name</label>
             <input
               className="element-modal__input"
+              data-help="elements name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Detective Sarah"
@@ -131,6 +132,7 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
                 <button
                   key={t.id}
                   type="button"
+                  data-help="elements type button"
                   className={`element-modal__type-btn ${type === t.id ? 'element-modal__type-btn--active' : ''}`}
                   onClick={() => setType(t.id)}
                 >
@@ -145,6 +147,7 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
             <label className="element-modal__label">{type === 'character' ? 'Casting brief' : 'Description'}</label>
             <textarea
               className="element-modal__textarea"
+              data-help="elements description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={type === 'character'
@@ -167,6 +170,7 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
               <button
                 type="button"
                 className={`element-modal__image-tab ${activeImageTab === 'upload' ? 'element-modal__image-tab--active' : ''}`}
+                data-help="elements upload tab"
                 onClick={() => setActiveImageTab('upload')}
               >
                 Upload
@@ -174,6 +178,7 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
               <button
                 type="button"
                 className={`element-modal__image-tab ${activeImageTab === 'generate' ? 'element-modal__image-tab--active' : ''}`}
+                data-help="elements generate tab"
                 onClick={() => setActiveImageTab('generate')}
               >
                 Generate
@@ -204,6 +209,7 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
                     <button
                       type="button"
                       className="element-modal__image-remove"
+                      data-help="elements remove image"
                       onClick={() => handleRemoveImage(img.id)}
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -220,16 +226,17 @@ export function ElementModalCompact({ projectId, element, defaults, onSave, onDe
         {saveError && <p className="director-tab__warn" style={{ margin: '0 20px 8px' }}>{saveError}</p>}
         <div className="element-modal__footer">
           {onOpenStudio && (
-            <button type="button" className="element-modal__cancel-btn" onClick={() => onOpenStudio({ name, type, description })} title="Continuity looks and voice (4-step studio)">Continuity looks…</button>
+            <button type="button" data-help="elements continuity looks" className="element-modal__cancel-btn" onClick={() => onOpenStudio({ name, type, description })} title="Continuity looks and voice (4-step studio)">Continuity looks…</button>
           )}
           {element && onDelete && (
-            <button type="button" className="element-modal__delete-btn" onClick={onDelete}>Delete</button>
+            <button type="button" data-help="elements delete element" className="element-modal__delete-btn" onClick={onDelete}>Delete</button>
           )}
           <div className="element-modal__footer-right">
             <button type="button" className="element-modal__cancel-btn" onClick={onClose}>Cancel</button>
             <button
               type="button"
               className="element-modal__save-btn"
+              data-help="elements save element"
               onClick={handleSave}
               disabled={!name.trim() || saving || generationBusy || (type === 'character' && activeImageTab === 'generate' && characterWorkflowState === 'in-progress')}
             >

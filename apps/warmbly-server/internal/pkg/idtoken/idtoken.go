@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"math/big"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -40,6 +41,16 @@ type Claims struct {
 	Nonce string
 	// Groups carries the group or role claim when the provider sends one.
 	Groups []string
+	// Features are Clerk Billing's enabled features (session token v2 `fea`
+	// claim, e.g. "u:smartvideo_full_access"), one entry each.
+	Features []string
+	// LegacyAccess is the Clerk user's public_metadata.legacy_access === true,
+	// read from the Clerk Backend API (ClerkVerifier only).
+	LegacyAccess bool
+	// Entitled is the host app's paid-access rule (ClerkVerifier only): the
+	// SmartVideo full-access feature or legacy access. Always false for other
+	// providers.
+	Entitled bool
 }
 
 // Verifier validates RS256 ID tokens for one provider: signature via the
@@ -154,7 +165,31 @@ func (v *Verifier) Verify(ctx context.Context, raw string) (*Claims, error) {
 		Issuer:        iss,
 		Nonce:         nonce,
 		Groups:        stringsClaim(mc["groups"]),
+		Features:      featuresClaim(mc["fea"]),
 	}, nil
+}
+
+// featuresClaim reads Clerk's `fea` claim: a comma-separated string, or an
+// array when a token is customized.
+func featuresClaim(v any) []string {
+	var raw []string
+	switch value := v.(type) {
+	case string:
+		raw = strings.Split(value, ",")
+	case []any:
+		for _, entry := range value {
+			if s, ok := entry.(string); ok {
+				raw = append(raw, s)
+			}
+		}
+	}
+	out := make([]string, 0, len(raw))
+	for _, entry := range raw {
+		if e := strings.TrimSpace(entry); e != "" {
+			out = append(out, e)
+		}
+	}
+	return out
 }
 
 // stringsClaim reads a claim that providers send as either a single string or

@@ -77,7 +77,7 @@ Click Download on your best images from the result card. Keep the reference phot
 
 ## What it is
 
-Character Studio (#/character, in the Image group of the side menu) is a single-image generator built around a reference face. You upload one clear face photo or short video clip (or pick a stock photo from Pexels), choose either Flux PuLID or Subject Reference as the model, describe the new look in the Character Description box, and click Generate Character. The result appears below the form with Download, Generate Again and Publish to Social buttons. Five Expression Presets (Happy, Sad, Angry, Surprised, Neutral) append expression wording to your description. A Saved Characters list and an Example Gallery sit lower on the page. The studio works on one image at a time and has no training step, no multi-photo reference and no seed lock.
+Character Studio (#/character, in the Audio & Avatars group of the side menu) is a single-image generator built around a reference face. You upload one clear face photo or short video clip (or pick a stock photo from Pexels), choose either Flux PuLID or Subject Reference as the model, describe the new look in the Character Description box, and click Generate Character. The result appears below the form with Download, Generate Again and Publish to Social buttons. Five Expression Presets (Happy, Sad, Angry, Surprised, Neutral) append expression wording to your description. A Saved Characters list and an Example Gallery sit lower on the page. The studio works on one image at a time and has no training step, no multi-photo reference and no seed lock.
 
 **Best for:** Creators, marketers and storytellers who already have a face photo (of themselves with permission, a model, or a generated portrait) and want the same face in new outfits, settings and expressions for thumbnails, social posts, ads and concept art.
 
@@ -100,6 +100,8 @@ Character Studio (#/character, in the Image group of the side menu) is a single-
 - Result card with Download, Generate Again and Publish to Social.
 - Every successful image is saved to your generation history under the character studio.
 - Example Gallery of sample characters at the bottom of the page.
+- Reference picker: Upload new, From URL, drop/paste and earlier uploads.
+- Generate Character button: face check, default prompt and success toast.
 
 ## Modes
 
@@ -206,6 +208,26 @@ After a successful run the image appears with Download, Generate Again and Publi
 **You need:** None.
 
 **Watch out:** Generate Again re-clicks the main button with whatever is currently in the form.
+
+### Reference picker (Upload new, From URL, paste)
+
+The Reference Face button opens a panel with 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load'), and drag-and-drop or paste (Ctrl+V / Cmd+V). Earlier uploads are listed so you can pick one again and each can be removed with 'Remove from history'. When you pick a stock photo with the Pexels button, an attribution chip for the photographer is shown next to the buttons.
+
+**Why use it:** Reuse a face you already uploaded without uploading it again.
+
+**You need:** One face photo or video.
+
+**Watch out:** Only one reference is used at a time; choosing another replaces it.
+
+### Generate Character button
+
+'Generate Character' creates the image. It first checks your plan, then that a reference face is set ('Upload a reference face first') and that you are signed in. While it runs the button shows 'Generating...'. If the description box is empty the studio sends the default text 'professional portrait photo'. Success shows 'Character generated successfully!'.
+
+**Why use it:** Runs the chosen model on your reference face and description.
+
+**You need:** A reference face. The description is optional.
+
+**Watch out:** Needs sign-in and credits. Errors appear as 'Error: ...' toasts. Each click makes one image.
 
 ## How to use it
 

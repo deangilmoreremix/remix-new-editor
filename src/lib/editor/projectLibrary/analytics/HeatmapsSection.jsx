@@ -93,47 +93,47 @@ export default function HeatmapsSection({ client, video, projectName, thumbnailU
         <div className="sv-panel-head"><h3>Heatmaps</h3><span className="sv-subtitle">Aggregated from published-page viewers. Small samples are hidden.</span></div>
         <div className="sv-heat-types" role="tablist" aria-label="Heatmap type">
           {HEATMAP_TYPES.map(([k, l]) => (
-            <button key={k} type="button" role="tab" aria-selected={type === k} className={type === k ? 'active' : ''} onClick={() => setType(k)}>{l}</button>
+            <button key={k} type="button" role="tab" data-help={`heatmap type ${k}`} aria-selected={type === k} className={type === k ? 'active' : ''} onClick={() => setType(k)}>{l}</button>
           ))}
         </div>
         <div className="sv-heat-filters">
           <label>Video
-            <select value={videoId || ''} onChange={(e) => setVideoId(e.target.value)} aria-label="Video">
+            <select value={videoId || ''} onChange={(e) => setVideoId(e.target.value)} aria-label="Video" data-help="heatmap video">
               {videos.map((v) => <option key={v.id} value={v.id}>{v.title}</option>)}
             </select></label>
           <label>Date range
-            <select value={preset} onChange={(e) => setPreset(e.target.value)} aria-label="Date range">
+            <select value={preset} onChange={(e) => setPreset(e.target.value)} aria-label="Date range" data-help="heatmap date range">
               {PRESETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select></label>
           {preset === 'custom' && (
             <>
-              <label>From<input type="date" aria-label="From date" value={custom.from} max={custom.to} onChange={(e) => setCustom({ ...custom, from: e.target.value })} /></label>
-              <label>To<input type="date" aria-label="To date" value={custom.to} min={custom.from} onChange={(e) => setCustom({ ...custom, to: e.target.value })} /></label>
+              <label>From<input type="date" aria-label="From date" data-help="analytics custom date" value={custom.from} max={custom.to} onChange={(e) => setCustom({ ...custom, from: e.target.value })} /></label>
+              <label>To<input type="date" aria-label="To date" data-help="analytics custom date" value={custom.to} min={custom.from} onChange={(e) => setCustom({ ...custom, to: e.target.value })} /></label>
             </>
           )}
           <label>Device
-            <select value={viewport} onChange={(e) => setViewport(e.target.value)} aria-label="Device">
+            <select value={viewport} onChange={(e) => setViewport(e.target.value)} aria-label="Device" data-help="heatmap device">
               {VIEWPORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select></label>
           <label>CTA
-            <select value={cta} onChange={(e) => setCta(e.target.value)} aria-label="CTA" disabled={type !== 'click'} title={type === 'click' ? '' : 'The CTA filter applies to the click heatmap'}>
+            <select value={cta} onChange={(e) => setCta(e.target.value)} aria-label="CTA" data-help="heatmap cta" disabled={type !== 'click'} title={type === 'click' ? '' : 'The CTA filter applies to the click heatmap'}>
               <option value="all">All clicks</option>
               {ctas.map((c) => <option key={c.key} value={c.key}>{c.label} ({c.kindLabel})</option>)}
             </select></label>
           {campaigns.available && (
             <label>Campaign
-              <select value={campaign} onChange={(e) => setCampaign(e.target.value)} aria-label="Campaign">
+              <select value={campaign} onChange={(e) => setCampaign(e.target.value)} aria-label="Campaign" data-help="heatmap campaign">
                 <option value="all">All traffic</option>
                 {campaigns.campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select></label>
           )}
           <label>Intensity
-            <input type="range" min="0.3" max="2" step="0.1" value={intensity} aria-label="Intensity" onChange={(e) => setIntensity(Number(e.target.value))} /></label>
-          <label className="sv-heat-check"><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} aria-label="Overlay" /> Overlay</label>
+            <input type="range" min="0.3" max="2" step="0.1" value={intensity} aria-label="Intensity" data-help="heatmap intensity" onChange={(e) => setIntensity(Number(e.target.value))} /></label>
+          <label className="sv-heat-check"><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} aria-label="Overlay" data-help="heatmap overlay" /> Overlay</label>
         </div>
         <div className="sv-heat-actions">
-          <button type="button" className="sv-secondary-btn" onClick={exportCsv} disabled={!exportable}>Export CSV</button>
-          <button type="button" className="sv-secondary-btn" onClick={print}>Print report</button>
+          <button type="button" className="sv-secondary-btn" data-help="heatmap export csv" onClick={exportCsv} disabled={!exportable}>Export CSV</button>
+          <button type="button" className="sv-secondary-btn" data-help="heatmap print" onClick={print}>Print report</button>
         </div>
       </div>
 
@@ -146,7 +146,7 @@ export default function HeatmapsSection({ client, video, projectName, thumbnailU
             {type === 'click' && cta !== 'all' ? ` · CTA: ${ctas.find((c) => c.key === cta)?.label || cta}` : ''}
           </p>
         </header>
-        {error && <p role="alert" className="sv-subtitle">{error} <button type="button" className="sv-secondary-btn" onClick={load}>Try again</button></p>}
+        {error && <p role="alert" className="sv-subtitle">{error} <button type="button" className="sv-secondary-btn" data-help="analytics try again" onClick={load}>Try again</button></p>}
         {!error && loading && !loaded && <p className="sv-subtitle" role="status">Loading…</p>}
         {!error && loaded && suppressed && (
           <p className="sv-subtitle sv-empty" role="status" data-testid="heat-suppressed">

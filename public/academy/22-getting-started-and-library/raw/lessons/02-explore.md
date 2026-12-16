@@ -84,22 +84,25 @@ Explore (route #/explore) is headed "Explore" with the line "Discover curated pr
 
 ## Key features
 
-- Trending Templates: 8 template cards with thumbnail, name and description.
+- Trending Templates: 8 cards ranked by recent usage when data exists, else a default set.
 - Prompt Library: 12 curated prompts with category and model labels.
 - "Try this prompt" button that pre-fills Image Studio.
-- Browse by Category: a card per template category with its template count.
+- Browse by Category: a row per category with its count, four template cards and a "See all" link into Templates.
+- Your favorites: star any template card to keep it here, with a Recently opened row; synced to your account when signed in.
+- Jump bar: sticky buttons for each section plus a "Category…" drop-down.
+- All studios: a picture card for every studio and app; click to open.
 
 ## Every feature, one by one
 
 ### Trending Templates
 
-The first 8 templates in the library. Click a card to open it in the Template Studio at #/template/<template id>.
+8 template cards. When enough signed-in people have opened or favorited templates, the heading shows "Most opened and favorited in the last 30 days." and the cards are ranked by that usage; otherwise a default set is shown with no sub-line. Click a card to open it in the Template Studio at #/template/<template id>. Each card has a star button (see Your favorites).
 
 **Why use it:** Fast route into popular formats like TikTok videos or thumbnails.
 
 **You need:** None to open; the template then asks for its own inputs.
 
-**Watch out:** The 8 shown are fixed by library order, not live popularity data.
+**Watch out:** The ranking needs the cloud service; when it is unavailable or has no data you see the default set, in library order.
 
 ### Prompt Library
 
@@ -113,20 +116,50 @@ The first 8 templates in the library. Click a card to open it in the Template St
 
 ### Browse by Category
 
-One card per template category. The card shows the category name and "N templates".
+A row for every template category: the standard categories plus the industry ones (marked "Industry" in a coloured heading). Each row shows the category name, its real count ("N templates"), its first four templates as cards, and a "See all N →" link that opens Templates already filtered to that category. The heading states the total, for example "292 templates in 20 categories".
 
-**Why use it:** To see which template categories exist.
+**Why use it:** See what each category contains and jump straight into the full filtered list.
 
 **You need:** None
 
-**Watch out:** In the current code, clicking a category card opens the Apps hub (#/apps), not a filtered template list. Use Templates and its filter chips to filter by category.
+**Watch out:** Rows show only the first four templates; use "See all" for the rest.
+
+### Your favorites and Recently opened
+
+The first section, "Your favorites", shows every template you starred, followed by a "Recently opened" row with up to four templates you opened lately that are not favorites. Every template card on the page has a star button at its corner (☆ to add, ★ to remove; its label reads "Add <name> to favorites" or "Remove <name> from favorites"). The sub-line says "Saved to your account, so they follow you to any device." when you are signed in, or "Star a template to keep it here. Sign in to have your favorites on every device." when not. With no favorites it shows "No favorites yet. Tap the ☆ on any template below."
+
+**Why use it:** Keep the templates you reuse one click away.
+
+**You need:** None
+
+**Watch out:** Signed out, favorites stay in this browser only. Starring a template anywhere on the page updates every copy of that card.
+
+### Jump bar
+
+A sticky bar at the top of the page has buttons Favorites, Trending, Prompts, Categories and Studios that scroll smoothly to that section, and a "Category…" drop-down that scrolls to the row of the category you pick.
+
+**Why use it:** The page is long; jump straight to the part you want.
+
+**You need:** None
+
+**Watch out:** It scrolls only; it does not filter anything.
+
+### All studios
+
+The last section, "All studios", shows a picture card with icon, name, one-line description and badge for every studio and app. Click a card to open that studio. Opening one here also adds it to the Recently Used list on the Apps page.
+
+**Why use it:** Find any studio visually without opening the side menu.
+
+**You need:** None
+
+**Watch out:** It is the same set of studios as the Apps hub, without that page's search box.
 
 ## How to use it
 
 1. Open Explore from the left side menu.
 2. Scroll to Prompt Library and click "Try this prompt" on one you like.
 3. In Image Studio check the prompt and the selected model, then press Generate.
-4. Or click a Trending Templates card to open it in the Template Studio.
+4. Or click a Trending Templates card to open it in the Template Studio, or star a template to keep it under Your favorites.
 
 ## What you get
 
@@ -162,12 +195,12 @@ Read 12 examples covering cinematic, sci-fi, art, lifestyle, fashion, fantasy, c
 
 ## Limits to know about
 
-- **Category cards open the Apps hub**: You may expect a filtered template list. Workaround: Go to Templates (#/templates) and click a category chip such as "Social Media".
-- **Niche categories show 0 templates**: Industry categories (Restaurant & Cafe, Med Spa, Salon & Beauty, Fitness & Training, Real Estate, Dental, Chiropractic, Legal, Automotive, Fashion, Events, Luxury, Industry) are listed but are counted from the 52 standard templates only, so they show "0 templates". Workaround: Open Templates and use the Industry filters there to see the niche templates.
+- **Category rows show four templates**: You only see a sample of each category on this page. Workaround: Press "See all N →" on the row to open Templates on that category.
+- **Industry rows depend on template tagging**: An industry category only appears when it has at least one matching template, and counts come from the template data. Workaround: Open Templates and use its Industry filters for the full list.
 
 ## Troubleshooting
 
-- **Category card sends me to Apps** Why: Category cards link to the Apps hub in the current version. Fix: Use Templates for category filtering.
+- **I expected a category to filter this page** Why: Explore shows rows of templates per category and does not filter in place. Fix: Press "See all N →" on the category row to open Templates on that category.
 
 ## FAQ
 
@@ -195,7 +228,7 @@ The Community page was retired and its link now opens Explore.
 
 ## Related studios
 
-- **Apps**: Searchable grid of all 26 tools. Pick one to open it.
+- **Apps**: Searchable grid of all 35 tools. Pick one to open it.
 - **Templates**: Full template catalog Move there when: You want to filter or search templates.
 - **Image Studio**: Destination of Try this prompt Move there when: You picked a prompt.
 - **Library**: Everything you generated and uploaded, in one place.

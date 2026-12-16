@@ -1,4 +1,4 @@
-/* global Buffer */
+/* global Buffer, console */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -11,12 +11,44 @@ const sign = (claims, { secret = SECRET, alg = 'HS256' } = {}) => {
   return `${body}.${crypto.createHmac('sha256', secret).update(body).digest('base64url')}`;
 };
 const NOW = 1_800_000_000_000;
-const good = { sub: 'user_abc', role: 'authenticated', exp: NOW / 1000 + 3600, email: 'a@x.com' };
+const good = { sub: 'user_abc', aud: 'authenticated', role: 'authenticated', exp: NOW / 1000 + 3600, email: 'a@x.com' };
 
 describe('verifyAppToken', () => {
   it('accepts a correctly signed, unexpired token and returns the Clerk user id', () => {
-    assert.deepEqual(verifyAppToken(sign(good), SECRET, NOW), { id: 'user_abc', email: 'a@x.com' });
-    assert.deepEqual(verifyAppToken(sign({ ...good, email: undefined }), SECRET, NOW), { id: 'user_abc', email: null });
+    assert.deepEqual(verifyAppToken(sign(good), SECRET, NOW), { id: 'user_abc', email: 'a@x.com', paid: false });
+    assert.deepEqual(verifyAppToken(sign({ ...good, email: undefined }), SECRET, NOW), { id: 'user_abc', email: null, paid: false });
+  });
+  it('rejects a segment with characters outside base64url, even when the rest would verify', () => {
+    const [h, p, sig] = sign(good).split('.');
+    // Buffer.from(…, 'base64url') would skip the stray characters and decode the same JSON.
+    assert.equal(verifyAppToken(`${h}.${p}!!.${sig}`, SECRET, NOW), null);
+    assert.equal(verifyAppToken(`${h}=.${p}.${sig}`, SECRET, NOW), null);
+    assert.equal(verifyAppToken(`${h}.${p}.${sig}*`, SECRET, NOW), null);
+    assert.equal(verifyAppToken(`${h} .${p}.${sig}`, SECRET, NOW), null);
+  });
+  it('logs only the error class when it rejects a malformed token, never token material', () => {
+    const seen = [];
+    const original = console.debug;
+    console.debug = (...args) => seen.push(args.join(' '));
+    try {
+      const [h, p, sig] = sign(good).split('.');
+      assert.equal(verifyAppToken(`${h}%%.${p}.${sig}`, SECRET, NOW), null);
+    } finally {
+      console.debug = original;
+    }
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0], '[vidbee-gate] token rejected: TypeError');
+  });
+  it('keeps the sv_paid claim for other services: paid only when the minted token says sv_paid: true', () => {
+    assert.equal(verifyAppToken(sign({ ...good, sv_paid: true }), SECRET, NOW).paid, true);
+    assert.equal(verifyAppToken(sign({ ...good, sv_paid: 'true' }), SECRET, NOW).paid, false);
+  });
+  it('rejects anonymous guest tokens and tokens without the authenticated audience', () => {
+    assert.equal(verifyAppToken(sign({ ...good, sub: 'guest_abcdefghijklmnopqrstuv', guest: true }), SECRET, NOW), null);
+    assert.equal(verifyAppToken(sign({ ...good, sub: 'guest_abcdefghijklmnopqrstuv' }), SECRET, NOW), null);
+    assert.equal(verifyAppToken(sign({ ...good, guest: true }), SECRET, NOW), null);
+    assert.equal(verifyAppToken(sign({ ...good, aud: 'anon' }), SECRET, NOW), null);
+    assert.equal(verifyAppToken(sign({ ...good, aud: undefined }), SECRET, NOW), null);
   });
   it('rejects a wrong secret, tampering, expiry, a wrong role, no sub and other algorithms', () => {
     assert.equal(verifyAppToken(sign(good, { secret: 'other' }), SECRET, NOW), null);

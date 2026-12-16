@@ -93,6 +93,8 @@ export interface DemoAsset {
 export interface DemoBrandColors {
   primary?: string
   accent?: string
+  /** Up to six brand colours, strongest first (primary and accent included). */
+  palette?: string[]
 }
 
 export interface DemoDiscoveryPayload {
@@ -666,7 +668,13 @@ function brandColorsField(value: unknown): { brandColors?: DemoBrandColors } {
     const color = record[key]
     if (typeof color === 'string' && HEX_COLOR.test(color.toLowerCase())) colors[key] = color.toLowerCase()
   }
-  return colors.primary || colors.accent ? { brandColors: colors } : {}
+  if (Array.isArray(record.palette)) {
+    const palette = [...new Set(record.palette
+      .filter((c): c is string => typeof c === 'string' && HEX_COLOR.test(c.toLowerCase()))
+      .map((c) => c.toLowerCase()))].slice(0, 6)
+    if (palette.length) colors.palette = palette
+  }
+  return colors.primary || colors.accent || colors.palette ? { brandColors: colors } : {}
 }
 
 // ---------------------------------------------------------------------------

@@ -1,6 +1,8 @@
 import type React from 'react'
 import { fontStackById } from './presets'
 import { rotateCss } from './rotation'
+import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, isRtlText, resolvePhysicalAlign } from './textLayout'
+import { anchorH, effectiveLetterSpacingEm, effectiveLineHeight, typographyCss, type LayerTypography } from './textTypography'
 import type { PreviewLayer } from './types'
 
 /**
@@ -28,19 +30,22 @@ interface RoleStyle {
   letterSpacing: string
 }
 
-const ROLE_STYLE: Record<TextStyleKind, RoleStyle> = {
-  headline: { fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em' },
-  businessName: { fontWeight: 800, lineHeight: 1.12, letterSpacing: '-0.01em' },
-  offer: { fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.01em' },
-  tagline: { fontWeight: 500, lineHeight: 1.25, letterSpacing: '0.03em' },
-  cta: { fontWeight: 800, lineHeight: 1.15, letterSpacing: '0.01em' },
-}
+/** Weight, line height and tracking come from `textLayout.ts`, the same numbers layout measures with, so drawing and measuring cannot drift. */
+const ROLE_STYLE: Record<TextStyleKind, RoleStyle> = Object.fromEntries(
+  (Object.keys(ROLE_TEXT_METRICS) as TextStyleKind[]).map((kind) => {
+    const m = ROLE_TEXT_METRICS[kind]
+    return [kind, { fontWeight: m.fontWeight, lineHeight: m.lineHeight, letterSpacing: `${m.letterSpacingEm}em` }]
+  }),
+) as Record<TextStyleKind, RoleStyle>
+
+/** The weight a text role is drawn at when the brand sets none. */
+export const roleFontWeight = (kind: TextStyleKind): number => ROLE_STYLE[kind].fontWeight
 
 export function isTextStyleKind(kind: PreviewLayer['kind']): kind is TextStyleKind {
   return kind in ROLE_STYLE
 }
 
-export type TextAlign = 'left' | 'center'
+export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 
 /** Anchors at or left of this are an intentional left-margin column, not a centered column. */
 export const LEFT_COLUMN_MAX_X = 0.15
@@ -53,10 +58,16 @@ export const LEFT_COLUMN_MAX_X = 0.15
  * wide box is nudged by the margin, so its lines stay centered on one another.
  */
 export function textAlignFor(
-  layer: { x: number },
+  layer: { x: number; textAlign?: import('./textLayout').HorizontalAlign; typography?: { anchor?: import('./textTypography').TextAnchor } },
   box: { leftPx: number; widthPx: number },
   compW: number,
+  drawnText = '',
 ): TextAlign {
+  // An explicit choice always wins; start/end follow the text's own direction (Arabic and Hebrew start on the right).
+  if (layer.textAlign) return resolvePhysicalAlign(layer.textAlign, isRtlText(drawnText))
+  // A left/right anchor pins that edge of the text to x, so the text reads from that edge unless the customer chose otherwise.
+  const pinned = anchorH(layer.typography?.anchor)
+  if (pinned !== 'center') return pinned
   if (layer.x > LEFT_COLUMN_MAX_X) return 'center'
   const unclampedLeft = Math.round(layer.x * compW - box.widthPx / 2)
   return box.leftPx > unclampedLeft ? 'left' : 'center'
@@ -75,7 +86,7 @@ export function isSingleLineBox(widthPx: number, compW: number): boolean {
 /** Style for a plain text layer (headline, tagline, business name, offer). */
 export function layerTextStyle(
   kind: TextStyleKind,
-  opts: { fontSizePx: number; color: string; fontFamily?: string; align?: TextAlign; singleLine?: boolean; rotation?: number },
+  opts: { fontSizePx: number; color: string; fontFamily?: string; fontWeight?: number; fontStyle?: 'normal' | 'italic'; align?: TextAlign; singleLine?: boolean; rotation?: number; rtl?: boolean; typography?: LayerTypography; /** Glyph extent for a gradient fill (px, in the units the text is drawn in) when the element is wider than its text. */ ink?: { offsetLeftPx: number; widthPx: number; heightPx: number; scale?: number } },
 ): React.CSSProperties {
   const role = ROLE_STYLE[kind]
   const align = opts.align ?? 'center'
@@ -85,19 +96,23 @@ export function layerTextStyle(
     ? {
         whiteSpace: 'nowrap',
         width: 'max-content',
-        ...(align === 'center' ? { position: 'relative', left: '50%' } : {}),
+        ...(align === 'center' ? { position: 'relative', left: '50%' } : align === 'right' ? { position: 'relative', left: '100%' } : {}),
       }
     : { width: '100%' }
-  // One transform: centering first (single-line, centered text), then the layer's rotation about the text's own center.
-  const transform = [opts.singleLine && align === 'center' ? 'translateX(-50%)' : '', rotateCss(opts.rotation)].filter(Boolean).join(' ')
+  // One transform: placement first (single-line text centered or pinned right on the box), then the layer's rotation about the text's own center.
+  const placeX = opts.singleLine ? (align === 'center' ? 'translateX(-50%)' : align === 'right' ? 'translateX(-100%)' : '') : ''
+  const transform = [placeX, rotateCss(opts.rotation)].filter(Boolean).join(' ')
   return {
     fontFamily: fontStackById(opts.fontFamily),
     color: opts.color,
     fontSize: opts.fontSizePx,
-    fontWeight: role.fontWeight,
-    lineHeight: role.lineHeight,
-    letterSpacing: role.letterSpacing,
-    textAlign: align,
+    fontWeight: opts.fontWeight ?? role.fontWeight,
+    ...(opts.fontStyle === 'italic' ? { fontStyle: 'italic' as const } : {}),
+    lineHeight: effectiveLineHeight(role.lineHeight, opts.typography),
+    letterSpacing: `${effectiveLetterSpacingEm(ROLE_TEXT_METRICS[kind].letterSpacingEm, opts.typography)}em`,
+    textAlign: align === 'justify' && opts.singleLine ? 'left' : align,
+    // Right-to-left text (Arabic, Hebrew): without this the per-word entrance spans, each an inline-block, are laid out left to right.
+    ...(opts.rtl ? { direction: 'rtl' as const } : {}),
     ...single,
     // Only break a word that cannot fit on a line by itself.
     overflowWrap: 'break-word',
@@ -105,6 +120,8 @@ export function layerTextStyle(
     textWrap: 'balance',
     textShadow: TEXT_SHADOW,
     ...(transform ? { transform, transformOrigin: 'center center' } : {}),
+    // Opacity, outline, shadow and gradient. Comes last so a customer's shadow replaces the default one.
+    ...(opts.typography ? (typographyCss(opts.typography, opts.fontSizePx, TEXT_SHADOW, opts.singleLine ? undefined : opts.ink) as React.CSSProperties) : {}),
   }
 }
 
@@ -150,7 +167,7 @@ export function accentRuleStyle(
     const width = Math.round(Math.min(box.widthPx * 0.35, compW * 0.12))
     placed = {
       ...base,
-      left: align === 'left' ? Math.round(box.leftPx) : Math.round(box.leftPx + box.widthPx / 2 - width / 2),
+      left: align === 'left' || align === 'justify' ? Math.round(box.leftPx) : align === 'right' ? Math.round(box.leftPx + box.widthPx - width) : Math.round(box.leftPx + box.widthPx / 2 - width / 2),
       top: Math.round(box.topPx + box.heightPx + compH * 0.012),
       width,
       height: thickness,
@@ -196,9 +213,13 @@ export function ctaPillStyle(opts: {
   background: string
   color: string
   fontFamily?: string
+  fontWeight?: number
+  fontStyle?: 'normal' | 'italic'
   rotation?: number
+  typography?: LayerTypography
 }): React.CSSProperties {
   const role = ROLE_STYLE.cta
+  const lineHeight = effectiveLineHeight(role.lineHeight, opts.typography)
   // A top-lit gradient from a lighter shade to the exact layer color. It is opaque on
   // purpose: the browser exporter draws a gradient INSTEAD of the background color, so a
   // translucent highlight over a solid color would lose the color in exported videos.
@@ -206,18 +227,20 @@ export function ctaPillStyle(opts: {
   return {
     background: lit ? `linear-gradient(to bottom, ${lit}, ${opts.background})` : opts.background,
     color: opts.color,
-    padding: '0.4em 1.1em',
+    padding: `${CTA_PAD_Y_EM}em ${CTA_PAD_X_EM}em`,
+    textAlign: 'center',
     // Exactly half the pill's height (line-height 1.15em + 2 x 0.4em padding = 1.95em). A huge
     // radius like 999px is clamped by browsers but NOT by the browser exporter, which draws an ellipse.
-    borderRadius: '0.975em',
+    borderRadius: `${(lineHeight + 2 * CTA_PAD_Y_EM) / 2}em`,
     display: 'inline-block',
     // The box width is an estimate; never let the label wrap inside the pill.
     whiteSpace: 'nowrap',
     fontFamily: fontStackById(opts.fontFamily),
     fontSize: opts.fontSizePx,
-    fontWeight: role.fontWeight,
-    lineHeight: role.lineHeight,
-    letterSpacing: role.letterSpacing,
+    fontWeight: opts.fontWeight ?? role.fontWeight,
+    ...(opts.fontStyle === 'italic' ? { fontStyle: 'italic' as const } : {}),
+    lineHeight,
+    letterSpacing: `${effectiveLetterSpacingEm(ROLE_TEXT_METRICS.cta.letterSpacingEm, opts.typography)}em`,
     boxShadow: PILL_SHADOW,
     ...(rotateCss(opts.rotation) ? { transform: rotateCss(opts.rotation), transformOrigin: 'center center' } : {}),
   }

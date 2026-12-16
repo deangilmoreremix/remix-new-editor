@@ -1,15 +1,18 @@
 {
   "slug": "personalizer",
   "name": "Personalizer",
-  "intro": "Personalizer is a drag and drop canvas for building web pages and creatives, then filling each one with a contact's own name, company and offer.",
+  "intro": "The personalization window turns one video into a video made for each business. It walks you through four steps, from finding the business to approving the finished video, with help on every control.",
   "features": {
-    "element-palette": "The element palette on the left adds headings, text, images, buttons, forms and videos to your canvas with a single click.",
-    "canvas-size": "Pick a canvas size preset, like landing page, email, social post or story, or type your own width and height to match where the page will live.",
-    "tokens": "Token chips insert placeholders such as first name or company into the selected element. One design can then speak to every contact.",
-    "active-contact-and-preview": "Choose an Active Contact, then press Preview Personalized to see the page exactly as that person would see it.",
-    "properties-panel": "Select any element and the Properties panel lets you fine tune its position, size, text, colors and fonts.",
-    "personalization-hub": "The Personalization hub holds your client profiles and asset library, and can discover images from a website, so your brand material is always at hand.",
-    "export-html": "Export HTML opens your personalized page as a standalone page, ready to share or host wherever you like."
+    "find-your-business": "Step one finds the business. Search by name and city, or paste a website, and the window collects the logo, photos, colours and social links for you to review before anything is used.",
+    "optimize-assets": "Optimize assets tidies what was found. It runs on your device, flags duplicates, blurry pictures and likely logos, and suggests brand colours. Nothing changes until you choose.",
+    "choose-and-check-your-video": "Step two is your video. Pick the clip, then Check my video to spot scene changes, soft focus, low sound and long pauses. It is free and runs on your device.",
+    "personalize": "Step three personalizes. Edit each layer's words, picture and shape, and the preview updates straight away. Save this look to reuse the same colours and fonts on your next video.",
+    "captions-and-audio": "Captions and audio are free. Caption Studio adds captions on your device, translation keeps their timing, and the audio mix balances voice, music and the original sound.",
+    "remove-branding": "Remove branding uses AI to erase a logo or watermark from a clip that carries one. It uses credits, so you confirm first, and your original is kept. Clips with no logo do not need it.",
+    "video-shape": "Step four is the preview. Choose the video shape for where it will be posted, wide, tall, square or portrait, and watch the personalized result play.",
+    "fix-and-approve": "Fix all safe issues applies every low risk fix at once, and one Undo reverses them. When you are happy, Approve marks this version as final.",
+    "download-video": "Download video saves the finished file from your browser. Change anything later and the window asks you to approve it again.",
+    "advanced-editing-and-help": "Advanced Editing opens every tab for full control. The question mark button lists every feature in plain words, with Show me to jump straight to it."
   },
-  "outro": "That's Personalizer. Design once, personalize for everyone, and save your canvas so you can pick up right where you left off."
+  "outro": "That is the personalization window. Find the business, check the video, personalize, then approve, and hover any control for a quick explanation."
 }

@@ -1,0 +1,21 @@
+# Font to encoded video check (scripts/check-font-export.mjs)
+Run: 2026-12-13T09:51Z, Chromium via Playwright, ffmpeg 6.1.1-3ubuntu5
+Path proven: canvas drawn with the app's brand-font code -> WebM (VP8, MediaRecorder) -> frame decoded with ffmpeg.
+Not proven: the full personalization composition or the app's own export button.
+
+PASS  Poppins 700 italic: a real vp8 video file (1100x110, 25238 bytes) was written and a frame decoded
+PASS  Poppins 400 normal: a real vp8 video file (1100x110, 22387 bytes) was written and a frame decoded
+PASS  Oswald 700 normal: a real vp8 video file (1100x110, 19367 bytes) was written and a frame decoded
+PASS  Anton 700 normal: a real vp8 video file (1100x110, 19173 bytes) was written and a frame decoded
+PASS  Anton 400 normal: a real vp8 video file (1100x110, 19173 bytes) was written and a frame decoded
+PASS  Poppins 700 italic: the text in the decoded frame is 830px wide, the font's own width is 833px (within 6%)
+PASS  Poppins 400 normal: the text in the decoded frame is 800px wide, the font's own width is 809px (within 6%)
+PASS  Oswald 700 normal: the text in the decoded frame is 659px wide, the font's own width is 665px (within 6%)
+PASS  Anton 700 normal: the text in the decoded frame is 634px wide, the font's own width is 639px (within 6%)
+PASS  Anton 400 normal: the text in the decoded frame is 634px wide, the font's own width is 639px (within 6%)
+PASS  Poppins: bold italic and regular decode to clearly different frames
+PASS  Poppins: the site's bold italic was applied as asked (the font ships both)
+PASS  Oswald: bold applied as asked
+PASS  Anton: a one-weight font asked for bold decodes identical to its regular (no fake bold made by the browser)
+
+All font export checks passed.

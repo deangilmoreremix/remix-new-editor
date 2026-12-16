@@ -53,6 +53,9 @@ func (s *JobsService) drainDueEngagements(ctx context.Context) error {
 		if account.Status != "active" {
 			continue
 		}
+		if !s.warmupEngagementAllowed(cctx, account.ID) {
+			continue
+		}
 		action.Actions = account.PermittedWarmupActions(action.Actions)
 		if len(action.Actions) == 0 {
 			continue

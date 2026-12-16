@@ -86,7 +86,9 @@ describe('Brand Kit modal', () => {
     q('brand-kit-scan').click();
     await flush();
     expect(q('brand-kit-profile').textContent).toContain('Playfair Display');
-    expect(q('brand-kit-profile').textContent).toContain('inferred');
+    expect(q('brand-kit-toneOfVoice').textContent).toContain('friendly');
+    expect(q('brand-kit-toneOfVoice').textContent).toContain('inferred');
+    expect(q('brand-kit-profile').textContent).toContain('Playfair Display');
     expect(document.body.textContent).toContain('Read 1 page');
 
     q('brand-kit-save').click();
@@ -150,6 +152,39 @@ describe('the personalization modal is untouched', () => {
   });
 });
 
+describe('Brand Kit modal: editing the found brand', () => {
+  it('lets the person remove a color, add their own (hex only) and keep or drop every image', async () => {
+    close = openBrandKitModal();
+    await findBrand();
+    const dots = () => [...document.querySelectorAll('[aria-label="Brand colors"] button')];
+    expect(dots().map((d) => d.title.split(' ')[0])).toEqual(['#1f4e8c', '#f2a900']);
+    dots()[1].click();
+    expect(dots().map((d) => d.title.split(' ')[0])).toEqual(['#1f4e8c']);
+    const add = document.querySelector('input[aria-label="Add a brand color"]');
+    add.value = 'red'; add.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(dots()).toHaveLength(1); // not a hex: ignored
+    document.querySelector('input[aria-label="Add a brand color"]').value = '#D9FF00';
+    document.querySelector('input[aria-label="Add a brand color"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(dots().map((d) => d.title.split(' ')[0])).toEqual(['#1f4e8c', '#d9ff00']);
+    q('brand-kit-save').click();
+    const saved = JSON.parse(localStorage.getItem('sv_brand_kits'));
+    expect(saved[0].primaryColors).toEqual(['#1f4e8c', '#d9ff00']);
+    const dropAll = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Drop all');
+    dropAll.click();
+    expect(document.querySelector('[data-testid="brand-kit-found"]').textContent).toMatch(/0 of 2 kept/);
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Keep all').click();
+    expect(document.querySelector('[data-testid="brand-kit-found"]').textContent).toMatch(/2 of 2 kept/);
+  });
+  it('says so when the site only showed its JavaScript shell', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => ({ ok: true, status: 200, json: async () => (String(url).includes('brand-kit') ? { ok: true, profile: { ...PROFILE, jsRendered: true } } : DISCOVERY) })));
+    close = openBrandKitModal();
+    await findBrand();
+    q('brand-kit-scan').click();
+    await flush();
+    expect(q('brand-kit-modal').textContent).toMatch(/draws its pages with JavaScript/);
+  });
+});
+
 describe('Find My Brand page', () => {
   it('opens the Brand Kit modal, on arrival and from its button, not the personalization modal', async () => {
     const { FindMyBrandPage } = await import('../../FindMyBrandPage.js');
@@ -163,5 +198,50 @@ describe('Find My Brand page', () => {
     for (let i = 0; i < 20 && !q('brand-kit-modal'); i++) await new Promise((r) => setTimeout(r, 10));
     expect(q('brand-kit-modal')).not.toBeNull();
     expect(fs.readFileSync('src/components/FindMyBrandPage.js', 'utf8')).not.toContain('features/personalization');
+  });
+
+  it('lets you edit tone and offers, and shows what the site declared about itself', async () => {
+    fetch.mockImplementation(async (u) => (String(u).includes('/api/brand-kit')
+      ? { ok: true, status: 200, json: async () => ({ ok: true, profile: { ...PROFILE, org: { socials: ['https://www.instagram.com/bluebird'], phone: '555-0100', email: 'hi@bluebird-bakery.com', address: '1 Main St, Austin', foundedYear: '2012' } } }) }
+      : { ok: true, status: 200, json: async () => DISCOVERY }));
+    close = openBrandKitModal();
+    await findBrand();
+    q('brand-kit-scan').click();
+    await vi.waitFor(() => expect(q('brand-kit-toneOfVoice')).not.toBeNull());
+    await vi.waitFor(() => expect(q('brand-kit-profile').textContent).toContain('instagram.com'));
+    expect(q('brand-kit-profile').textContent).toContain('555-0100');
+    const offers = q('brand-kit-offerings');
+    expect(offers.textContent).toContain('Sourdough loaf');
+    const add = offers.querySelector('input');
+    add.value = 'Birthday cakes';
+    add.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(q('brand-kit-offerings').textContent).toContain('Birthday cakes');
+    q('brand-kit-toneOfVoice').querySelector('button').click(); // remove "friendly"
+    expect(q('brand-kit-toneOfVoice').textContent).not.toContain('friendly');
+    q('brand-kit-save').click();
+    const kit = JSON.parse(localStorage.getItem('sv_brand_kits'))[0];
+    expect(kit.offerings).toContain('Birthday cakes');
+    expect(kit.toneOfVoice).toEqual([]);
+    expect(kit.org.phone).toBe('555-0100');
+  });
+
+  it('filters images by category and lets you pick the logo', async () => {
+    const data = { ...DISCOVERY, assets: [
+      { kind: 'logo', url: 'https://bluebird-bakery.com/logo-a.png' }, { kind: 'logo', url: 'https://bluebird-bakery.com/logo-b.png' },
+      { kind: 'product', url: 'https://bluebird-bakery.com/a.jpg' }, { kind: 'photo', url: 'https://bluebird-bakery.com/p.jpg' },
+    ] };
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => data }));
+    close = openBrandKitModal();
+    await findBrand();
+    expect(q('brand-kit-image-filter')).not.toBeNull();
+    const grid = () => document.querySelectorAll('[data-testid="brand-kit-found"] button[aria-label$="image, kept"], [data-testid="brand-kit-found"] button[aria-label$="image, dropped"]').length;
+    expect(grid()).toBe(4);
+    [...q('brand-kit-image-filter').querySelectorAll('button')].find((b) => b.textContent.startsWith('product')).click();
+    expect(grid()).toBe(1);
+    const picks = q('brand-kit-logo-picker').querySelectorAll('button');
+    expect(picks).toHaveLength(2);
+    picks[1].click();
+    q('brand-kit-save').click();
+    expect(JSON.parse(localStorage.getItem('sv_brand_kits'))[0].logoUrl).toBe('https://bluebird-bakery.com/logo-b.png');
   });
 });

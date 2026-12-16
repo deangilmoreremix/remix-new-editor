@@ -99,6 +99,10 @@ Product Shot Studio (route #/commercial, Image group of the side menu; the inter
 - Result card with Download, Generate Again and Publish to Social.
 - Saved to generation history under the commercial studio.
 - Three-dot tools menu with Recipes and Prompts.
+- Result card actions: Download, Generate Again, Publish to Social, and (ad videos) 💬 Free Captions.
+- Ad video checks: script and product image are required, and the product must be an image.
+- 'Video Pages' button that puts the latest result on a landing page.
+- Step cards and a collapsible 'Quick Tips' list under the form.
 
 ## Modes
 
@@ -206,6 +210,46 @@ Recipes and Prompts. Choosing a prompt from the gallery silently stores it and a
 **You need:** None.
 
 **Watch out:** The chosen prompt is not shown anywhere on screen after you pick it.
+
+### Result card actions
+
+After a product shot, the result card shows the image with Download, Generate Again and Publish to Social. After an ad video it shows a video player with Download, Generate Again, '💬 Free Captions' and Publish to Social. Generate Again runs the same request again with your current settings. Free Captions opens a caption window; when it finishes, the preview and the Download link switch to the captioned video.
+
+**Why use it:** Save, redo, caption or share the result straight from the page.
+
+**You need:** A finished result.
+
+**Watch out:** Free Captions is only on ad videos. The captioned video exists only on your device until you publish it: Publish to Social then uploads it first, and if that upload fails you get 'Couldn't upload the captioned video (...). Download it instead.' (the uncaptioned ad is never published instead). Only the latest result is shown.
+
+### Ad video checks and messages
+
+Before an ad video is made the studio checks the form and shows a red toast: 'Please enter an ad script.' (empty script), 'Please upload a product image.' (no product) or 'Ad video needs a product image, not a video.'. While it works the button reads 'Making your ad...', and on success a toast says 'Ad video generated successfully!'. Product shots show 'Generating...' and 'Product shot generated successfully!'.
+
+**Why use it:** Know why a click did nothing and what to fix.
+
+**You need:** None.
+
+**Watch out:** Checks run before sign-in and plan checks. If you are not signed in or have no API key, the sign-in window opens instead.
+
+### Video Pages
+
+The 'Video Pages' button in the action row (tooltip 'Put this video or picture on a landing page') opens the landing page picker and editor. It loads the product shot or ad video you just made; if there is none it uses the newest picture or video from this session, else from your generation history.
+
+**Why use it:** Turn a finished product shot or ad into a shareable page.
+
+**You need:** None (a finished result or earlier creation to load).
+
+**Watch out:** Only finished results with a secure https link are carried over; your uploaded product photo is never sent as the output.
+
+### Step guide and Quick Tips
+
+Below the form the studio shows four numbered step cards and a 'Quick Tips' toggle that expands or collapses a short list of tips (for example clean cutouts on white backgrounds work best).
+
+**Why use it:** A reminder of the workflow without leaving the page.
+
+**You need:** None.
+
+**Watch out:** Information only. The cards mention describing a custom scene, lighting and several variations, but this studio has no free-text scene or lighting box; use the Scene Preset chips and the Prompts gallery instead.
 
 ## How to use it
 

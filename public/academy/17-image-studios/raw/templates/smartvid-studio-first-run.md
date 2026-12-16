@@ -10,7 +10,7 @@
 
 ## Steps
 
-- [ ] Open 'SmartVid Studio' in the Image group of the side menu (#/muapi-studio).
+- [ ] Open #/muapi-studio by its address or a link (it is not a side-menu entry; the menu's Smart Video Studio opens #/smart-video-studio).
 - [ ] If the API keys window opens, paste your MuAPI key and click Save; the studio then loads by itself. If you closed it, click Open API keys.
 - [ ] Pick a mode in the left rail (Image, Video, Audio, Avatar, 3D, Tools, Text or More).
 - [ ] Choose a model with the model button, or in Image / Video switch to Apps to pick a ready-made app.

@@ -1,0 +1,16 @@
+{
+ "opts": {
+  "aspect": "9:16",
+  "seconds": 2,
+  "tag": "mp4-1080x1920-916"
+ },
+ "seconds": 2.351,
+ "ok": true,
+ "ext": "mp4",
+ "mime": "video/mp4",
+ "warning": null,
+ "ms": 2327,
+ "bytes": 204833,
+ "frames": 60,
+ "fps": 30
+}

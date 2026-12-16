@@ -53,6 +53,25 @@ describe('personalization tour files', () => {
     }
   });
 
+  it('narrates the full tour and leaves the clips silent', () => {
+    expect(fs.readFileSync(onDisk(PERSONALIZATION_TOUR.full.mp4)).includes('mp4a')).toBe(true);
+    for (const c of PERSONALIZATION_TOUR.chapters) expect(fs.readFileSync(onDisk(c.mp4)).includes('mp4a'), c.key).toBe(false);
+  });
+
+  it('keeps every voiceover line inside its chapter and the captions in step with it', () => {
+    const { lines } = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'scripts/personalization-tour/narration.json'), 'utf8'));
+    const keys = new Set(PERSONALIZATION_TOUR.chapters.map((c) => c.key));
+    const vtt = fs.readFileSync(onDisk(PERSONALIZATION_TOUR.full.captions), 'utf8');
+    for (const l of lines) {
+      expect(keys.has(l.chapter), l.key).toBe(true);
+      expect(l.text.split(/\s+/).length, l.key).toBeLessThanOrEqual(l.maxWords);
+    }
+    // Every voiceover line is captioned with its spoken text.
+    for (const key of lines.map((l) => l.key)) {
+      expect(vtt.includes(lines.find((l) => l.key === key).text), key).toBe(true);
+    }
+  });
+
   it('keeps the whole set small enough to live in the repo', () => {
     const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((sum, e) => {
       const p = path.join(dir, e.name);
@@ -61,11 +80,20 @@ describe('personalization tour files', () => {
     expect(walk(onDisk(PERSONALIZATION_TOUR.base))).toBeLessThan(12 * 1024 * 1024);
   });
 
-  it('has captions with one cue per chapter, in order', () => {
+  it('has captions that run in order across the whole tour', () => {
     const vtt = fs.readFileSync(onDisk(PERSONALIZATION_TOUR.full.captions), 'utf8');
     expect(vtt.startsWith('WEBVTT')).toBe(true);
     const cues = vtt.split(/\n\n/).slice(1).filter(Boolean);
-    expect(cues).toHaveLength(13);
-    cues.forEach((cue, i) => expect(cue).toContain(PERSONALIZATION_TOUR.chapters[i].title));
+    // One cue per chapter, plus a second cue where a chapter has a spoken line near its end (approve-render).
+    expect(cues.length).toBeGreaterThanOrEqual(13);
+    const secs = (t) => { const [h, m, s2] = t.split(':'); return Number(h) * 3600 + Number(m) * 60 + Number(s2); };
+    let prevEnd = 0;
+    for (const cue of cues) {
+      const [from, to] = cue.split('\n')[0].split(' --> ').map(secs);
+      expect(from).toBeGreaterThanOrEqual(prevEnd - 0.01);
+      expect(to).toBeGreaterThan(from);
+      prevEnd = to;
+    }
+    expect(prevEnd).toBeLessThanOrEqual(PERSONALIZATION_TOUR.full.seconds + 1);
   });
 });

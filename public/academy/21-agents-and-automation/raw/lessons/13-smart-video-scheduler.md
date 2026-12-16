@@ -82,100 +82,128 @@ Open the platform and confirm the post, caption and thumbnail are live. Note wha
 
 ## What it is
 
-Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) is an early page with three tabs. The page title reads 'Smart Video Scheduler'. Calendar shows 'Content Calendar - A calendar of your posts is not available yet. To post a video now, open the Publish tab.' Publish shows 'Publish a video - Choose a video, write the caption, make an AI thumbnail and publish it to your connected accounts right away.' with a 'Publish to Social' button that opens the Publish to Social window (steps: Media, Thumbnail, Copy, Platform, Preview) for YouTube, TikTok, Instagram or Facebook. Analytics shows 'Analytics - Track your post performance across all platforms.' Calendar and Analytics are placeholder messages with no data. Posts are published at the moment you create them: there is no date or time picker.
+Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) lets you schedule social posts and follow them. Calendar (open by default) lists your scheduled posts grouped by day, each with its time, platform and status (Scheduled, Publishing, Published or Failed). A failed post shows the reason, a published post has a 'View post' link when the platform returned one, and a post that has not started publishing has a Cancel button. Cancelled posts are hidden. Schedule has a 'Schedule a post' button that opens the same Publish to Social window the studios use, set to schedule: you choose the media, thumbnail, copy, account and a time (1 hour, 3 hours, tomorrow 9 AM, or a date and time you pick up to 90 days ahead). Analytics shows counts of scheduled, published, failed and total posts, with a count per platform. It does not show views or engagement from the platforms. The page refreshes every 30 seconds while it is open. Scheduling needs you to be signed in with SmartVideo AI access, a Muapi key added in Settings, and a connected YouTube, TikTok or Instagram account.
 
-**Best for:** People who want to publish a video to YouTube, TikTok, Instagram or Facebook, with an AI thumbnail, from the scheduler page. Posts go out right away.
+**Best for:** Planning posts ahead for YouTube, TikTok and Instagram and checking whether they went out.
 
 ## When to use it
 
-- You want to publish a video to your social accounts with an AI-generated thumbnail.
-- You were sent a link to #/smart-video-scheduler or #/brightbean and want to know what it is.
+- You want a post to go out later instead of now.
+- You want to see what is scheduled, published or failed.
+- You want to cancel a post that has not started publishing.
 
 ## Key features
 
-- Calendar tab: 'Content Calendar' placeholder
-- Publish tab: 'Publish to Social' button that opens the Publish to Social window (posts right away)
-- Analytics tab: 'Analytics' placeholder
+- Calendar tab: your scheduled posts grouped by day with status, errors and links
+- Schedule tab: opens the Publish to Social window in schedule mode
+- Analytics tab: counts of scheduled, published and failed posts
+- Cancel a post that has not started publishing
+- The AI thumbnail you pick is applied to the post (Instagram cover, or the YouTube thumbnail after upload)
 
 ## Every feature, one by one
 
 ### Calendar tab
 
-The tab that is open when the page loads. It shows 'Content Calendar' and the message 'A calendar of your posts is not available yet. To post a video now, open the Publish tab.'
+Opens by default. Lists your scheduled posts by day with time, platform and status. Failed posts show the reason; published posts link to the post when the platform gave a link.
 
-**Why use it:** To see where a calendar of your posts may appear later.
+**Why use it:** To see what is coming up and what happened to past posts.
 
 **You need:** None.
 
-**Watch out:** Placeholder only: no calendar grid or posts are shown, and there is no button on this page to connect social accounts.
+**Watch out:** Shows only your own posts. Cancelled posts are hidden. There is no calendar grid or drag to reschedule; to change a time, cancel the post and schedule it again.
 
-### Publish tab
+### Schedule tab
 
-Click 'Publish' to see 'Publish a video' and a 'Publish to Social' button. The button opens the Publish to Social window, where you choose the media, create or pick a thumbnail (including an AI-generated one), write the copy, pick a connected account and publish.
+Click 'Schedule a post' to open the Publish to Social window in schedule mode. Choose media, thumbnail, copy, an account and when to publish, then click Schedule.
 
-**Why use it:** To publish a video with a thumbnail without leaving the scheduler.
+**Why use it:** To queue a post for later.
 
-**You need:** A public link to the video, a connected account and your muapi API key.
+**You need:** A public https media URL, a connected account, and a Muapi key added in Settings.
 
-**Watch out:** Publishes immediately: there is no date or time picker.
+**Watch out:** The time must be at least a minute away and within 90 days. You can have up to 100 pending posts. Your Muapi key is stored encrypted only until your posts have published, then removed.
 
 ### Analytics tab
 
-Click 'Analytics' to see 'Analytics' and the message 'Track your post performance across all platforms.'
+Shows counts of scheduled, published, failed and total posts and a count per platform.
 
-**Why use it:** To see the planned performance area.
+**Why use it:** A quick view of how many posts are queued and how many went out.
 
 **You need:** None.
 
-**Watch out:** Placeholder only: no numbers or charts are shown.
+**Watch out:** These are your own scheduling counts. Views, likes and other platform performance are not shown.
+
+### Cancel
+
+Cancels a post that is still Scheduled. Once a post is Publishing it cannot be cancelled.
+
+**Why use it:** To stop a post going out.
+
+**You need:** Click Cancel on the post.
+
+**Watch out:** Only available before publishing starts.
 
 ## How to use it
 
 1. Open #/smart-video-scheduler.
-2. Click Publish, then Publish to Social.
-3. Add the media, a thumbnail and the copy, choose an account and publish.
+2. Click 'Schedule a post'.
+3. Add media, thumbnail and copy, and pick an account on the Platform step.
+4. Choose a time under 'When' and click Schedule.
+5. Open Calendar to follow the post's status.
+
+## What you get
+
+- A scheduled post that publishes at the chosen time
+- A status on the Calendar for each post
 
 ## Example workflows
 
-### Publish a video from the scheduler
+### Schedule a video for tomorrow
 
 1. Open #/smart-video-scheduler.
-2. Click Publish, then Publish to Social.
-3. Paste the video link, create a thumbnail, write the copy, pick an account and publish.
+2. Click Schedule, then 'Schedule a post'.
+3. Add your video URL, pick a thumbnail and write the title.
+4. Pick your account, choose 'Tomorrow 9 AM', and click Schedule.
+5. Open Calendar to confirm it is Scheduled.
 
 ## Use cases
 
-### Publish with an AI thumbnail
+### Queue posts ahead
 
-Publish a video to a connected account with a generated thumbnail.
+Line up posts for the week without publishing them one by one.
 
-1. Open the page
-2. Click Publish, then Publish to Social
-3. Create a thumbnail, write the copy, choose an account and publish
+1. Schedule each post with its own time
+2. Check them on the Calendar
 
-**Result:** The video is posted to the chosen account; on YouTube the thumbnail is applied after the upload.
+**Result:** Posts publish at their times and show Published, or Failed with a reason.
 
 ## Limits to know about
 
-- **Posts go out immediately**: You cannot choose a future date or time for a post; Publish to Social posts right away. Workaround: Open Publish to Social when you want the post live.
+- **No editing or rescheduling**: You cannot change the time or copy of a scheduled post. Workaround: Cancel the post and schedule it again.
+- **Interrupted posts are not retried**: A post marked Failed with 'Publishing was interrupted' may or may not have reached the platform. Workaround: Check the platform, then schedule it again only if it is missing.
+- **No platform analytics**: You cannot see views or engagement here. Workaround: Use each platform's own analytics.
 
 ## Troubleshooting
 
-- **Cannot find a way to post at a later time** Why: Posts are published at the moment you create them; there is no date or time picker. Fix: Use Publish to Social when you want the post live.
+- **A scheduled post did not go out** Why: The platform or Muapi rejected it, or publishing was interrupted. Fix: Open Calendar and read the reason under the post, then schedule it again.
+- **Thumbnail not on my YouTube video** Why: YouTube thumbnails are applied after the video is live and can fail separately. Fix: The post still published; set the thumbnail in YouTube Studio.
 
 ## FAQ
 
-**Can I choose a later date or time for a post?**
+**Can I schedule social posts here?**
 
-No. The Publish tab has a 'Publish to Social' button that posts right away; there are no date or time controls.
+Yes, for YouTube, TikTok and Instagram. Click 'Schedule a post', choose an account and a time, and click Schedule.
 
 **How do I connect my social accounts?**
 
-Inside the Publish to Social window, on the Platform step, use the Connect YouTube, Connect TikTok, Connect Instagram or Connect Facebook buttons. The scheduler page itself has no connect button.
+From the Platform step of the Publish to Social window, connect YouTube, TikTok or Instagram.
 
-**Can the scheduler write captions with AI?**
+**Do I need a Muapi key?**
 
-The Publish to Social window has a Copy step with an Enhance button for the title, description and caption, and a Thumbnail step that creates an AI thumbnail. The scheduler page itself has no caption helper.
+Yes. Add it in Settings. It is stored encrypted only until your scheduled posts have published, then removed.
+
+**Can I edit or reschedule a post?**
+
+Not yet. Cancel it and schedule it again.
 
 **What is #/brightbean?**
 
@@ -183,13 +211,15 @@ Another address for the same Smart Video Scheduler page.
 
 ## Tips
 
-- Use Publish to Social on the Publish tab to post right away.
-- Add a thumbnail before publishing to Instagram; it is required.
-- Check the Platform step shows your connected account before you publish.
+- Schedule at least a few minutes ahead.
+- Pick a thumbnail before scheduling; it is applied when the post goes out.
+- Check the Calendar after the time passes to confirm it published.
+- Use a public https media URL that will still exist at the scheduled time.
+- Check Failed posts on the platform before scheduling them again.
 
 ## Related studios
 
-- **Video Studio**: Make the videos you want to post Move there when: When you need content to publish.
-- **Image Studio**: Make images for posts Move there when: When you need a picture for a post.
+- **Video Studio**: Make the videos you want to schedule Move there when: When you need content to publish.
+- **Image Studio**: Make images for posts Move there when: When you need a picture for an Instagram post.
 - **Smart Video Viral**: Short-form social video Move there when: When you want social clips.
 - **Library**: Find what you already made Move there when: When you want to reuse past content.

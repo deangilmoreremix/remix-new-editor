@@ -23,6 +23,8 @@
 - Saved leads with pipeline stage
 - Discovered logos, photos and branding
 - Personalized prompts, images or videos via the modal
+- Exported CSV of found businesses
+- A drafted outreach message to copy
 
 ## Notes for next time
 

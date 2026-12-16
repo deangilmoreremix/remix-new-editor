@@ -91,6 +91,8 @@ Library (route #/library) is headed "Library" with the line "Everything you have
 - Click an image or video to open a detail view with a Download button.
 - Uploads view with "Use in studio" and Delete.
 - Audio clips play inline with a player.
+- My Video Pages: open and manage your saved landing pages (edit, publish, share, analytics).
+- Create landing page: from the preview of an image or video, build a landing page with it.
 
 ## Every feature, one by one
 
@@ -143,6 +145,26 @@ The Uploads filter lists files you uploaded in a studio (stored permanently). Ho
 **You need:** None
 
 **Watch out:** Only those eight studios appear in the chooser.
+
+### My Video Pages
+
+The "My Video Pages" button (next to the filters) opens a full-screen window titled "My Video Pages" that lists your saved landing pages. A "+ New page" button starts a new one; each page can be edited, published or unpublished ("Publish" / "Unpublish"), shared with "Copy link", given contacts and checked on Analytics tabs, or removed with "Delete this page". A draft is only visible to you until you publish it. Close the window with the close button, Escape, or by clicking outside it.
+
+**Why use it:** Manage the shareable video landing pages you made from your results without leaving Library.
+
+**You need:** None to open; a video or picture link or upload to build a page
+
+**Watch out:** A page only gets a public link after you publish it. Deleting a page also deletes its analytics and the link stops working.
+
+### Create landing page
+
+In the detail view of an image or video (click the item), a "Create landing page" button closes the view and opens the landing page picker with that result attached. If the item has no shareable link it shows "This video has no shareable link yet." instead. The detail view also has a Copy prompt control ("Prompt copied to clipboard"), "Show more" / "Show less" for long prompts, and closes with Escape.
+
+**Why use it:** Turn a generated video into a public page with a call to action and lead form.
+
+**You need:** A generated image or video that has a link
+
+**Watch out:** Not available for audio items, which do not open the detail view.
 
 ## How to use it
 
@@ -226,7 +248,7 @@ Yes. Library > Uploads > Use in studio, then pick Image Studio, Edit Studio, Ups
 ## Related studios
 
 - **Content**: Saved subset Move there when: You want your favourites in one place.
-- **Apps**: Searchable grid of all 26 tools. Pick one to open it.
+- **Apps**: Searchable grid of all 35 tools. Pick one to open it.
 - **Image Studio**: Generate images from text or reference photos with 80+ AI models.
 - **Video Studio**: Create AI videos from text, images or existing videos with a large catalog of models.
 - **Upscale Suite**: Next step Move there when: You want a sharper copy.

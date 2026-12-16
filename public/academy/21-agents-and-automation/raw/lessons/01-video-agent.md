@@ -80,7 +80,7 @@ Click Render & Download and keep the tab open, because rendering happens in your
 
 ## What it is
 
-Animation Agent is a prompt-to-animation studio. You describe an animation such as animated text, a bar chart, chat bubbles or a logo intro. The agent first checks that your prompt really describes a visual animation, then writes Remotion code, and the result plays immediately in a live preview player. You keep chatting to change it (colors, text, timing), you can also edit the code directly, and when you are happy you click Render & Download to render an MP4 inside your own browser tab. The finished MP4 is also uploaded and saved to your library. It runs on your own OpenAI API key, so you need to add that key in Settings before it can generate. It makes designed motion graphics from code; it does not edit your footage and does not generate photorealistic AI video.
+Animation Agent is a prompt-to-animation studio. You describe an animation such as animated text, a bar chart, chat bubbles or a logo intro. The agent first checks that your prompt really describes a visual animation, then writes React animation code, and the result plays immediately in a live preview player. You keep chatting to change it (colors, text, timing), you can also edit the code directly, and when you are happy you click Render & Download to render an MP4 inside your own browser tab. The finished MP4 is also uploaded and saved to your library. It runs on your own OpenAI API key, so you need to add that key in Settings before it can generate. It makes designed motion graphics from code; it does not edit your footage and does not generate photorealistic AI video.
 
 **Best for:** Creators and marketers who want animated titles, kinetic typography, simple data charts, chat or UI mockup animations, logo intros and social motion graphics from a text description, and who already have (or are willing to add) an OpenAI API key.
 
@@ -100,13 +100,21 @@ Animation Agent is a prompt-to-animation studio. You describe an animation such 
 - Skill detection: the agent picks relevant guidance (charts, typography, messaging, transitions, sequencing, spring physics, social media formats, 3D) for each request.
 - Live preview player with the animation playing as soon as code is ready.
 - Follow-up chat edits: small changes are applied as targeted edits to the code; big changes can replace the whole code.
-- Model picker: seven GPT-5.2 reasoning variants (see modelCapabilities).
+- Model picker: six GPT-6 variants, from No Reasoning to High (see modelCapabilities).
 - Reference images: attach up to 4 images (10 MB each) as visual reference, paste or drop them, or use the current preview frame as an image in chat.
 - Prompt Examples chips for a quick start (Typewriter text, Chat messages, Metric counters, Bar chart, Doge screensaver).
 - Editable code view with a copy button.
 - Settings dialog for Duration (frames) and FPS.
 - Render & Download: renders an MP4 in the browser and lets you download it.
 - Automatic save: the rendered MP4 is uploaded and saved to your library.
+- Prompt Examples chips on the first screen fill the box with ready-made prompts.
+- Code and Video Preview tabs: edit MyAnimation.tsx by hand with Copy, or watch the live preview.
+- Live 1920x1080 preview player with controls, looping, and clear error panels.
+- Assistant Chat sidebar shows what each edit changed, collapses, and has a Reset button.
+- Automatic error fixing: the agent retries compile errors up to 3 times.
+- View Code examples gallery of ready-made animations by category.
+- Brand Kit hand-off: 'Make with' Animation Agent opens the studio with an on-brand brief already written.
+- After a render is saved, 'Create landing page' and 'Retarget' buttons appear.
 
 ## Modes
 
@@ -129,13 +137,13 @@ The first screen asks 'What do you want to create?'. You type a description in t
 
 ### Model picker
 
-A drop-down next to the input lets you choose how much the model thinks before writing code. The default is 'GPT-5.2 (Low Reasoning)'.
+A drop-down next to the input (on the first screen and again in the chat sidebar) lets you choose which model writes the code and how much it thinks. The first screen starts on 'GPT-6.1 Sol (Low Reasoning)', and the chat sidebar also starts on that option.
 
 **Why use it:** Use a higher reasoning level for complex animations (3D, many elements, tricky timing). Use No Reasoning or Low for quick simple ones.
 
 **You need:** None, it has a default.
 
-**Watch out:** Options are fixed to: GPT-5.2 (No Reasoning), GPT-5.2 (Low Reasoning), GPT-5.2 (Medium Reasoning), GPT-5.2 (High Reasoning), GPT-5.2 Pro (Medium), GPT-5.2 Pro (High), GPT-5.2 Pro (XHigh). If your OpenAI account has no access to the chosen model you get 'Your OpenAI account doesn't have access to this model. Pick another model and try again.'
+**Watch out:** Options are fixed to: GPT-6.1 Sol (No Reasoning), GPT-6.1 Sol (Low Reasoning), GPT-6.1 Sol (Medium Reasoning), GPT-6.1 Sol (High Reasoning), GPT-6 Luna (Fast) and GPT-6 Astra (High). If your OpenAI account has no access to the chosen model you get 'Your OpenAI account doesn't have access to this model. Pick another model and try again.'
 
 ### Attach reference images
 
@@ -145,7 +153,7 @@ Use the paperclip button (title 'Attach images'), paste an image, or drag and dr
 
 **You need:** Image files.
 
-**Watch out:** Maximum 4 images, each at most 10 MB. Too-large files show 'File too large (max 10MB): <name>'. The app states 'Images for reference only, they cannot be embedded in the animation'. If you want a picture shown inside the animation, put its public web URL in the prompt instead; the generated code can use it with Remotion's Img component. The whole request is limited to about 6 MB, otherwise you see 'Request too large. Attach fewer or smaller images.'
+**Watch out:** Maximum 4 images, each at most 10 MB. Too-large files show 'File too large (max 10MB): <name>'. The app states 'Images for reference only, they cannot be embedded in the animation'. If you want a picture shown inside the animation, put its public web URL in the prompt instead; the generated code can use it with a normal image element. The whole request is limited to about 6 MB, otherwise you see 'Request too large. Attach fewer or smaller images.'
 
 ### Follow-up chat (Tune your animation)
 
@@ -179,7 +187,7 @@ The Settings button above the player opens a dialog titled 'Settings' ('Configur
 
 ### Render & Download
 
-The render button reads 'Render & Download'. While it works it shows 'Rendering...' with a progress bar, and when done it becomes 'Download video' with the file size. Rendering happens in your own browser using Remotion's web renderer and produces an MP4.
+The render button reads 'Render & Download'. While it works it shows 'Rendering...' with a progress bar, and when done it becomes 'Download video' with the file size. Rendering happens in your own browser using the web renderer built into the page and produces an MP4.
 
 **Why use it:** Turn the live animation into a file you can post or edit further.
 
@@ -189,7 +197,7 @@ The render button reads 'Render & Download'. While it works it shows 'Rendering.
 
 ### Auto-save to library
 
-When a render finishes, the Video Agent page uploads the MP4 and saves it as a video generation in your library. The status text beside the toolbar reads 'Saving video to your library...' and then 'Saved to your library'.
+When a render finishes, the Animation Agent page uploads the MP4 and saves it as a video generation in your library. The status text beside the toolbar reads 'Saving video to your library...' and then 'Saved to your library'.
 
 **Why use it:** Your result is kept even if you close the tab.
 
@@ -197,12 +205,92 @@ When a render finishes, the Video Agent page uploads the MP4 and saves it as a v
 
 **Watch out:** If upload fails you see 'Downloaded - couldn't save to library (<reason>)'. The file still downloaded to your computer.
 
+### Prompt Examples
+
+Under the first-screen box a row labelled 'Prompt Examples' has chips named Typewriter text, Chat messages, Metric counters, Bar chart and Doge screensaver. Clicking a chip fills the box with a ready-made prompt that you can edit before sending.
+
+**Why use it:** A quick way to see what kind of prompt works.
+
+**You need:** None.
+
+**Watch out:** A chip only fills the text box; nothing is generated until you send.
+
+### Code and Video Preview tabs
+
+The main area has two tabs, 'Code' and 'Video Preview' (the preview is shown by default). Code shows the animation as an editable file named MyAnimation.tsx with a Copy button (it changes to 'Copied!'). While the agent works the editor shows an overlay reading 'Thinking...' and then 'Generating code...'. If you edit the code by hand the preview recompiles about half a second after you stop typing.
+
+**Why use it:** Read, copy or hand-tweak the code behind the animation, then switch back to see the result.
+
+**You need:** None.
+
+**Watch out:** The Code tab stays empty until the first generation. Your manual edits are kept by later follow-up requests unless you ask to change them. Compile problems appear in the preview instead of the video.
+
+### Live preview player
+
+On the Video Preview tab the animation plays in a 16:9 player (1920 by 1080) with the player controls, starting automatically, looping and muted at first. A spinner shows while the code compiles. If the code has a problem the player shows an error panel with a title such as 'Compilation Error', 'API Error', 'Invalid Prompt' or 'Runtime Error' instead of the video.
+
+**Why use it:** See exactly what will be rendered before you spend time on the file.
+
+**You need:** A generated animation.
+
+**Watch out:** Before anything is generated the player shows 'Select an example to get started'. The picture size is fixed at 1920 by 1080; only Duration and FPS can be changed (see Settings).
+
+### Assistant Chat sidebar
+
+The left sidebar, 'Assistant Chat', lists your messages and the assistant's answers. Each answer says 'Generating...' while working (hover the book icon to see 'Skills used' names) and afterwards shows what changed: each targeted edit is listed with its line number, or 'Full code rewrite'. Failed edits show an error such as 'API Error', 'Validation Error' or 'Edit Failed'. The panel can be collapsed with the arrow button and reopened. A 'Reset' button (tooltip 'Start over') asks 'Start over? This will reset your animation.' and returns to the first screen.
+
+**Why use it:** Keep track of what the agent did and start fresh when you want to.
+
+**You need:** None.
+
+**Watch out:** Reset discards the current animation and chat.
+
+### Automatic error fixing
+
+When the code the agent wrote does not compile, the page adds a 'Compilation error: ...' message to the chat and automatically sends 'Fix the compilation error' for you, up to 3 attempts, until the animation compiles.
+
+**Why use it:** Saves you from copying errors back into the chat.
+
+**You need:** None.
+
+**Watch out:** Only applies to errors in code the AI wrote; errors caused by your own manual edits are not auto-fixed.
+
+### Code examples gallery
+
+A 'View Code examples' link under the first-screen box opens a gallery of ready-made animations (such as animated shapes, falling spheres, a gold price chart, a histogram, a Lottie animation, a progress bar, text rotation, a typewriter highlight and a word carousel), grouped by category (Text, Charts, Animation, 3D, Other). Pick one in the left list to see its name and description, with the same Code and Video Preview tabs, Settings and Render & Download controls. A panel button hides or shows the list.
+
+**Why use it:** Study working animations or start from one.
+
+**You need:** None.
+
+**Watch out:** The gallery is separate from your own chat and does not use your OpenAI key. The link is on the first screen only.
+
+### Make with Animation Agent from a Brand Kit
+
+In the Brand Kit window, pick 'Animation Agent' in the 'Make with' list and press 'Open in Animation Agent →'. The studio opens straight on the generate page with an on-brand brief (colors, fonts, logo, copy) as the prompt, and the window notes 'Animation Agent starts writing right away, using your own OpenAI key.'
+
+**Why use it:** Get a first animation in your brand's look without typing the brief yourself.
+
+**You need:** A saved Brand Kit and your own OpenAI key in Settings.
+
+**Watch out:** Same limits as any prompt: your OpenAI key is required and the result is a coded animation, not live-action footage.
+
+### Create landing page and Retarget after saving
+
+Once a render has been saved to your library ('Saved to your library'), two text buttons appear next to the status: 'Create landing page' (tooltip 'Put this on a landing page') and 'Retarget' (tooltip 'Track viewers of this video and get follow-up suggestions'). Create landing page opens the landing-page picker with your video; Retarget sets up viewer tracking for the video and opens its Retarget view in Analytics.
+
+**Why use it:** Share the animation on a page and follow up with the people who watched it.
+
+**You need:** A finished render that was saved to your library. Retarget also needs you to be signed in ('Sign in to use Retarget. It keeps your viewers’ data in your account.').
+
+**Watch out:** The buttons only appear after the save succeeds. If the upload fails the status reads 'Downloaded — couldn't save to library (...)' and they do not show.
+
 ## How to use it
 
-1. Open Video Agent from the Agents group in the side menu.
+1. Open Animation Agent from the AI Agents group in the side menu.
 2. Add your OpenAI API key in Settings, API keys (OpenAI API Key) if you have not already.
 3. Type a specific description of the animation, or click a Prompt Examples chip.
-4. Choose a model (default GPT-5.2 (Low Reasoning)) and optionally attach reference images.
+4. Choose a model (default GPT-6.1 Sol (Low Reasoning)) and optionally attach reference images.
 5. Submit with Enter or the arrow button and wait for the preview.
 6. Refine with follow-up messages in the chat sidebar.
 7. Adjust Duration (frames) and FPS in Settings.
@@ -212,14 +300,14 @@ When a render finishes, the Video Agent page uploads the MP4 and saves it as a v
 
 - **Prompt**: A text description of the motion graphics you want, including colors, layout, timing feel and any data.
 - **OpenAI API key**: Your own OpenAI key. SmartVideo sends it with each generation request; nothing is billed by SmartVideo for this feature in the code that was reviewed, your OpenAI account pays for the usage.
-- **Model** (optional): Reasoning level of the GPT-5.2 model used to write the code.
+- **Model** (optional): Which GPT-6 model, and how much it thinks, to write the code.
 - **Reference images** (optional): Images used only as visual reference for the AI.
 - **Duration (frames) and FPS** (optional): Length and frame rate of the animation, edited in the Settings dialog.
 
 ## What you get
 
 - A live-playing animation preview
-- Editable Remotion (React) animation code
+- Editable React animation code
 - An MP4 file rendered in your browser (Download video)
 - A saved video entry in your library
 
@@ -227,7 +315,7 @@ When a render finishes, the Video Agent page uploads the MP4 and saves it as a v
 
 ### Animated bar chart for a social post
 
-1. Open Video Agent and click the Bar chart Prompt Examples chip.
+1. Open Animation Agent and click the Bar chart Prompt Examples chip.
 2. Replace the sample data with your own numbers and label colors.
 3. Submit and wait for the preview.
 4. Ask 'make the bars appear one after another with a bouncy spring'.
@@ -291,11 +379,11 @@ Animated numbers or charts for a report video.
 
 **Do I need an API key?**
 
-Yes. Video Agent runs on your own OpenAI key. Add it in Settings, API keys (OpenAI API Key). If it is missing you see: The Video Agent uses your own OpenAI key.
+Yes. Animation Agent runs on your own OpenAI key. Add it in Settings, API keys (OpenAI API Key). If it is missing you see: The Animation Agent uses your own OpenAI key.
 
 **Where does the video get rendered?**
 
-In your own browser tab using Remotion's web renderer. You get an MP4 and it is also uploaded to your library.
+In your own browser tab using the web renderer built into the page. You get an MP4 and it is also uploaded to your library.
 
 **Can I upload my own logo or image into the animation?**
 
@@ -319,7 +407,7 @@ A quick check rejects prompts that are not about visual motion graphics, such as
 
 **Is this the same as the Timeline editor's AI agent?**
 
-No. The Timeline editor has its own separate AI agent for editing a timeline. Video Agent here writes animation code from a prompt.
+No. The Timeline editor has its own separate AI agent for editing a timeline. Animation Agent here writes animation code from a prompt.
 
 ## Tips
 
@@ -337,8 +425,8 @@ No. The Timeline editor has its own separate AI agent for editing a timeline. Vi
 ## Related studios
 
 - **Motion Director**: Both create motion films, but Motion Director plans from your website and uses a library of shot recipes. Move there when: When you want a promo film built from your real site pages.
-- **Workbench**: Video Agent exports are saved to your library; Workbench is where you combine media on a timeline. Move there when: After you have the MP4 and want to add other clips, text cards or sound.
+- **Workbench**: Animation Agent exports are saved to your library; Workbench is where you combine media on a timeline. Move there when: After you have the MP4 and want to add other clips, text cards or sound.
 - **Timeline Editor**: Multi-track timeline for editing and rendering your videos, with built-in AI tools.
 - **Director**: AI agentic editor with 48 agents that analyse and edit an existing video through chat.
-- **Video Studio**: Video generates AI video clips; Video Agent generates coded motion graphics. Move there when: When you need realistic or cinematic footage rather than graphics.
+- **Video Studio**: Video generates AI video clips; Animation Agent generates coded motion graphics. Move there when: When you need realistic or cinematic footage rather than graphics.
 - **Cinema Studio**: Cinematic shots with real camera, lens and movement controls.

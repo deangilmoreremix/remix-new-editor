@@ -114,6 +114,8 @@ type AuthService interface {
 	ClerkTokenAuth(ctx context.Context, rawToken, ipaddr, userAgent string) (*models.LoginResult, *errx.Error)
 	// WireClerk attaches the Clerk session-token verifier (nil disables it).
 	WireClerk(verifier IDTokenVerifier)
+	// WireEntitlement turns on the SmartVideo paid-access gate for Clerk sign-in.
+	WireEntitlement(recorder EntitlementRecorder)
 
 	ResetPasswordStart(ctx context.Context, data *ResetPasswordStart, ipaddr string) *errx.Error
 	// ResetPasswordSession opens a reset session for an emailed link token,
@@ -220,7 +222,10 @@ type authService struct {
 	appleIDTokens  IDTokenVerifier
 	clerkTokens    IDTokenVerifier
 	googleIDTokens IDTokenVerifier
-	twofa          TwoFAChallenger
+	// entitlement records Clerk exchanges for the SmartVideo paid-access gate.
+	// Nil only when the gate is off (development).
+	entitlement EntitlementRecorder
+	twofa       TwoFAChallenger
 	// acquisition records the signup's channel on the new org. Nil-safe.
 	acquisition AcquisitionRecorder
 	// partners reports partner-referred signups. Nil unless configured.

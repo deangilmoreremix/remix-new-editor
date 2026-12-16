@@ -55,6 +55,7 @@ import {
 import { C, badgeStyle, hintStyle, inputStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle, tileStyle } from './tokens'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { CardPreviewVideo } from './CardPreviewVideo'
+import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 
 /** Map a category key to a small lucide icon so the tab bar reads at a glance. */
 const CATEGORY_ICONS: Record<MotionCategoryKey, React.ComponentType<{ size?: number; color?: string }>> = {
@@ -562,21 +563,21 @@ function MotionTemplatePlayer({
   src: string
   poster: string | null
 }): React.JSX.Element {
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
   const [loadingSlow, setLoadingSlow] = useState(false)
 
+  // Captured when the viewer mounts: minimizing moves the <video> out of this wrapper, so a lookup when the timer
+  // fires would miss it and the hint would never show.
+  const videoElRef = useRef<HTMLVideoElement | null>(null)
+
   useEffect(() => {
-    const el = videoRef.current
-    if (el) {
-      const play = el.play()
-      if (play && typeof play.catch === 'function') play.catch(() => {})
-    }
     setFailed(false)
     setLoadingSlow(false)
+    videoElRef.current = wrapRef.current?.querySelector('video') ?? null
     const deadline = setTimeout(() => {
-      const video = videoRef.current
+      const video = videoElRef.current ?? wrapRef.current?.querySelector('video')
       // Metadata still absent after the grace period — surface the hint but
       // keep the clip loading (a cold upstream can legitimately take longer).
       if (video && video.readyState < HTMLMediaElement.HAVE_METADATA && !video.error) {
@@ -627,30 +628,20 @@ function MotionTemplatePlayer({
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
-      <video
+    <div ref={wrapRef} style={{ position: 'relative', width: '100%' }}>
+      {/* The same advanced viewer as the rest of the modal; every tool runs in the browser. */}
+      <MediaViewerEmbed
         key={attempt}
-        ref={videoRef}
-        data-testid="motion-template-player"
-        data-template-id={template.id}
         src={src}
         poster={poster ?? undefined}
-        muted
-        playsInline
+        autoplay
         loop
-        autoPlay
-        controls
-        onError={() => setFailed(true)}
-        onLoadedMetadata={() => setLoadingSlow(false)}
-        onCanPlay={() => setLoadingSlow(false)}
-        style={{
-          width: '100%',
-          aspectRatio: '16 / 9',
-          objectFit: 'contain',
-          borderRadius: 8,
-          display: 'block',
-          background: '#000',
-        }}
+        maxHeight="340px"
+        mediaTestId="motion-template-player"
+        mediaAttrs={{ 'data-template-id': template.id }}
+        ariaLabel={`${template.nameEn || 'Template'} preview`}
+        onMediaError={() => setFailed(true)}
+        onMediaReady={() => setLoadingSlow(false)}
       />
       {loadingSlow && (
         <div

@@ -1,40 +1,42 @@
 {
   "page-design": {
-    "selector": "xpath=//label[starts-with(normalize-space(),'Template')]//select",
-    "steps": [
-      {
-        "selector": "xpath=(//button[normalize-space()='Edit'])[last()]",
-        "wait": 3500
-      }
-    ],
-    "hold": 3500
+    "route": "image",
+    "selector": "button[data-studio-video-pages]",
+    "click": true,
+    "hold": 5500,
+    "setup": "localStorage.setItem('smartvideo_clients',JSON.stringify({'demo-client':{id:'demo-client',name:'Jordan Rivera',businessName:'Bright Path Dental',location:'Austin',industry:'Dental care',email:'jordan@brightpath.example'}}));localStorage.setItem('smartvideo_current_client_id','demo-client');window.dispatchEvent(new CustomEvent('generation:saved',{detail:{entry:{type:'video',url:'https://tour-demo.example.com/__tour_media/sample-video.mp4',prompt:'Spring launch demo',studio:'image'}}}))",
+    "reload": false
   },
   "customer-personalisation": {
-    "selector": "xpath=//label[starts-with(normalize-space(),'Headline')]//input",
-    "type": "Hi {{firstname|there}}, here is your demo",
+    "route": "image",
     "steps": [
       {
-        "selector": "xpath=(//button[normalize-space()='Edit'])[last()]",
-        "wait": 3500
+        "selector": "button[data-studio-video-pages]",
+        "wait": 4500
       }
     ],
-    "hold": 3000,
-    "then": [
-      {
-        "selector": "xpath=//select[@aria-label='Preview as contact']",
-        "hold": 2500
-      }
-    ]
+    "click": false,
+    "hold": 4500,
+    "setup": "localStorage.setItem('smartvideo_clients',JSON.stringify({'demo-client':{id:'demo-client',name:'Jordan Rivera',businessName:'Bright Path Dental',location:'Austin',industry:'Dental care',email:'jordan@brightpath.example'}}));localStorage.setItem('smartvideo_current_client_id','demo-client');window.dispatchEvent(new CustomEvent('generation:saved',{detail:{entry:{type:'video',url:'https://tour-demo.example.com/__tour_media/sample-video.mp4',prompt:'Spring launch demo',studio:'image'}}}))",
+    "reload": false,
+    "selector": "xpath=//*[normalize-space(text())='Personalize for']"
   },
   "lead-form": {
-    "selector": "xpath=//summary[contains(translate(normalize-space(),'LEADFORM','leadform'),'lead form')]",
-    "click": true,
+    "route": "image",
     "steps": [
       {
-        "selector": "xpath=(//button[normalize-space()='Edit'])[last()]",
-        "wait": 3500
+        "selector": "button[data-studio-video-pages]",
+        "wait": 4500
+      },
+      {
+        "selector": "xpath=(//*[normalize-space(text())='Neon lead-gen'])[1]",
+        "wait": 5000
       }
     ],
-    "hold": 3500
+    "click": false,
+    "hold": 5000,
+    "setup": "localStorage.setItem('smartvideo_clients',JSON.stringify({'demo-client':{id:'demo-client',name:'Jordan Rivera',businessName:'Bright Path Dental',location:'Austin',industry:'Dental care',email:'jordan@brightpath.example'}}));localStorage.setItem('smartvideo_current_client_id','demo-client');window.dispatchEvent(new CustomEvent('generation:saved',{detail:{entry:{type:'video',url:'https://tour-demo.example.com/__tour_media/sample-video.mp4',prompt:'Spring launch demo',studio:'image'}}}))",
+    "reload": false,
+    "selector": "xpath=//button[normalize-space()='Change video']"
   }
 }

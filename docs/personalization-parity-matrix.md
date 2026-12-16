@@ -3,7 +3,7 @@
 Generated from `diff` of `OpenHiggsBolt/src/shared/personalization` against `src/features/personalization/shared/personalization`.
 Status: MISSING = not in remix; DRIFTED = differs (value = changed lines); IDENTICAL = byte-equal. The Port column is updated as work lands.
 
-Decisions: keep the remix palette/tokens; port OHB features and code; full stack (front-end, routes, migrations written but not applied live).
+Decisions: keep the remix palette/tokens; port OHB features and code; full stack (front-end, routes, migrations). The six personalization migrations are applied on the production project; nothing calls them there until this branch is merged and deployed.
 
 ## Core files (templates and tests excluded)
 

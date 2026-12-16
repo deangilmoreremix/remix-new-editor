@@ -1,25 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, badgeStyle, hintStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { profileFromClient } from '../registry/variableRegistry'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
-import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
-// The same Smart Speech window the Timeline Editor uses (plain-DOM modal, styled by timeline-addons.css).
-// @ts-ignore -- untyped JS modules
-import { openSmartSpeechModal } from '../../../../../lib/editor/agent/smartSpeechModal.js'
-// @ts-ignore
-import { generateAudio, probeDuration } from '../../../../../lib/editor/agent/audioGen.js'
-// @ts-ignore
-import { apiKeyManager } from '../../../../../lib/apiKeyManager.js'
-// @ts-ignore
-import { TOKEN_DEFS, resolveTokensInText } from '../../../../../components/personalize/tokenSchema.js'
-import '../../../../../../styles/timeline-addons.css'
+import { useSpokenLine } from './useSpokenLine'
+import { discoveredVariables } from '../profileSuggestions'
+import { suggestSpeechScripts } from '../speechScripts'
+import { usePlanTone } from '../planUiStore'
+import { LipSyncFromMix } from './LipSyncFromMix'
+import { DubFromMix } from './DubFromMix'
+import { clearSalesHandoff, peekSalesHandoff, subscribeSalesHandoff, type VideoScriptHandoff } from '../../../../../lib/smartsales/handoffs'
 
-/** The business currently being personalized acts as the one "contact" Smart Speech voices the line for. */
-export const CURRENT_BUSINESS_ID = 'current_business'
-
-export interface SpeechRequest { provider: string; text: string; voice: string; speed: number }
+export { CURRENT_BUSINESS_ID, type SpeechRequest } from './useSpokenLine'
 
 /**
  * Spoken personalization: opens Smart Speech (the Timeline Editor's speech window) with this modal's business as its contact, so a line
@@ -27,53 +20,40 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * the free Local voice (in-browser, no key) next to the existing MiniMax and OpenAI voices (your own keys, unchanged).
  * Provider choice stays with the person: nothing falls back from local to a paid voice.
  */
-export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
-  const { clientForm = {}, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
-  const [open, setOpen] = useState(defaultOpen)
-  const [status, setStatus] = useState<string | null>(null)
-  const profile = useMemo(() => profileFromClient(clientForm), [clientForm])
-  const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
+/**
+ * Puts a reviewed line into Smart Speech. Text only: nothing is spoken or generated until the person presses Generate there.
+ * The mounted panel listens for this and opens the speech window with the text.
+ */
+export function setSpokenScriptDraft(text: string): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('spoken-script-draft', { detail: text }))
+}
 
-  const openSpeech = () => {
-    setStatus(null)
-    openSmartSpeechModal({
-      initialProvider: 'local', // free, in-browser voice first; paid voices are one explicit click away
-      hasKey: (provider: string) => {
-        const key = provider === 'openai' ? apiKeyManager.getOpenAIKey?.() : apiKeyManager.getMuapiKey?.()
-        return !!key && key !== 'dev'
-      },
-      listClips: () => [],
-      listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
-      tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
-      resolveTokens: (text: string) => resolveTokensInText(text, profile),
-      async generate(request: SpeechRequest) {
-        const url: string = await generateAudio('tts', request)
-        return { url, duration: (await probeDuration(url)) || 3 }
-      },
-      async add({ url, tts, name }: { url: string; tts: { variants?: Record<string, { url: string }> }; name: string }) {
-        // A personalized line was voiced for this business: that variant is the one to add, not the generic fallback.
-        const chosen = tts?.variants?.[CURRENT_BUSINESS_ID]?.url ?? url
-        const existing = previewSettings?.audioTracks ?? []
-        const separate = previewVideo?.audioUrl
-        const needsSoundtrackTrack = !!separate && existing.length === 0
-        if (existing.length + (needsSoundtrackTrack ? 1 : 0) >= MAX_AUDIO_TRACKS) { setStatus(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`); return }
-        if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) { setStatus('Not added: the speech was kept in this browser only.'); return }
-        try {
-          // a Recast's own soundtrack lives outside the audio mix and stops playing once any mix track exists, so bring it into the mix first
-          if (needsSoundtrackTrack && separate) {
-            let own: Blob
-            try { own = await (await fetch(separate)).blob() } catch { setStatus('Could not read the video\'s own soundtrack, so the speech was not added (it would have silenced it).'); return }
-            await addAudioTrack(new File([own], 'Video soundtrack', { type: own.type || 'audio/mpeg' }), 'music')
-          }
-          const blob = await (await fetch(chosen)).blob()
-          await addAudioTrack(new File([blob], `${name.slice(0, 60) || 'Speech'}.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover')
-          setStatus('Added to the audio mix as a voiceover.')
-        } catch (e) {
-          setStatus(`Could not add the speech: ${e instanceof Error ? e.message : String(e)}`)
-        }
-      },
+export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
+  const { clientForm = {}, discoveredProfile = null } = useDemoPersonalize()
+  const [open, setOpen] = useState(defaultOpen)
+  const { openSpeech, status } = useSpokenLine()
+  const [tone] = usePlanTone()
+  // Business details found on the website (product, service, offer, call to action, location) join the variables, never overriding what was typed.
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
+  useEffect(() => {
+    const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setOpen(true); openSpeech(t) } }
+    window.addEventListener('spoken-script-draft', on)
+    return () => window.removeEventListener('spoken-script-draft', on)
+  }, [openSpeech])
+  // "Use as personalized video script" from SmartSales AI: offered here, applied only when the person presses the button.
+  const [salesScript, setSalesScript] = useState<VideoScriptHandoff | null>(() => peekSalesHandoff('video-script'))
+  useEffect(() => subscribeSalesHandoff(() => setSalesScript(peekSalesHandoff('video-script'))), [])
+  const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
+  // Reviewable lines from the website's own facts, in the tone a person chose. Plain text: nothing is spoken until Generate in Smart Speech.
+  const suggested = useMemo(() => {
+    const c = clientForm as { businessName?: string; productService?: string; offer?: string; website?: string; location?: string; phone?: string }
+    return suggestSpeechScripts({
+      business: c.businessName || discoveredProfile?.name || undefined,
+      item: c.productService?.split(',')[0]?.trim() || discoveredProfile?.services?.[0]?.name || discoveredProfile?.products?.[0]?.name || undefined,
+      offer: c.offer || (discoveredProfile?.offers ?? []).find((o) => !o.valid_until || Date.parse(o.valid_until) >= Date.now())?.text || undefined,
+      website: c.website, location: c.location, phone: c.phone, slogan: discoveredProfile?.brand?.slogan ?? undefined, tone,
     })
-  }
+  }, [clientForm, discoveredProfile, tone])
 
   return (
     <div data-testid="spoken-panel" style={{ ...panelStyle, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -88,13 +68,32 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
       {open && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <button type="button" data-testid="spoken-open" onClick={openSpeech} style={{ ...primaryButtonStyle, minHeight: 32, fontSize: 12 }}>Write a spoken line…</button>
+            <button type="button" data-testid="spoken-open" onClick={() => openSpeech()} style={{ ...primaryButtonStyle, minHeight: 32, fontSize: 12 }}>Write a spoken line…</button>
             <p style={{ ...hintStyle, margin: 0 }}>
               Opens Smart Speech, the same window as in the Timeline Editor. Use {'{{first_name}}'}, {'{{business_name}}'} and the other variables; the line is voiced for {businessName || 'this business'}.
               Pick “Local voice” for a free, in-browser voice (a one-time download that asks first), or keep your MiniMax / OpenAI voices.
             </p>
+            {suggested.scripts.length > 0 && (
+              <div data-testid="spoken-suggested" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={hintStyle}>Lines from the website’s own facts. Pick one to open it in Smart Speech; nothing is spoken or charged until you press Generate there.</span>
+                {suggested.scripts.map((line) => (
+                  <button key={line.id} type="button" data-testid={`spoken-line-${line.id}`} onClick={() => setSpokenScriptDraft(line.text)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '4px 10px', textAlign: 'left', height: 'auto' }}>
+                    <b>{line.label}:</b> {line.text}
+                  </button>
+                ))}
+              </div>
+            )}
+            {salesScript && (
+              <div data-testid="spoken-sales-script" style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={hintStyle}>From your SmartSales AI pitch for {salesScript.businessName}. It uses the {'{{first_name}}'} and {'{{business_name}}'} variables and states no fact about the business{salesScript.provenance.assumed.length ? '; the industry point in it is an assumption, so check it fits' : ''}.</div>
+                <div data-testid="spoken-sales-script-text" style={{ fontSize: 11, color: C.text }}>{salesScript.script}</div>
+                <button type="button" data-testid="spoken-use-sales-script" onClick={() => { setSpokenScriptDraft(salesScript.script); clearSalesHandoff('video-script'); setSalesScript(null) }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, alignSelf: 'flex-start' }}>Use script from SmartSales AI</button>
+              </div>
+            )}
             {status && <div role="status" data-testid="spoken-status" style={hintStyle}>{status}</div>}
           </div>
+          <LipSyncFromMix />
+          <DubFromMix />
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}

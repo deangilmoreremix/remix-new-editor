@@ -96,7 +96,7 @@ describe('List Builder / Lead Generator on a page', () => {
   it('the settings editor mounts the timeline panel and reports edits without delivery keys', () => {
     const f = optinConfigField('List Builder settings'); const seen = [];
     const root = document.createElement('div'); document.body.appendChild(root); const r = createRoot(root);
-    const Field = f.render; // Puck renders a custom field as a component
+    const Field = f.render; // the page editor renders a custom field as a component
     act(() => r.render(<div><Field value={publicOptinConfig(defaultListBuilder('list-builder'))} onChange={(v) => seen.push(v)} name="config" /></div>));
     expect(root.querySelector('.addon-tabs')).toBeTruthy();
     const caption = root.querySelector('textarea, input[type="text"]');

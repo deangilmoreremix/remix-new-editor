@@ -9,8 +9,15 @@ CREATE TABLE IF NOT EXISTS sessions (
     collection_id TEXT,
     created_at INTEGER,
     updated_at INTEGER,
-    metadata JSON
+    metadata JSON,
+    owner_id TEXT
 )
+"""
+
+# Sessions belong to the user the Netlify gate signed for. Rows from before owners existed keep owner_id NULL, which no
+# caller can match, so they are hidden from everyone (and kept, not deleted).
+CREATE_SESSIONS_OWNER_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_sessions_owner ON sessions (owner_id, updated_at)
 """
 
 # SQL to create the conversations table
@@ -44,14 +51,23 @@ CREATE TABLE IF NOT EXISTS context_messages (
 """
 
 
+def migrate_sqlite(cursor):
+    """Add the owner column to a sessions table made before it existed. Safe to run on every start."""
+    columns = {row[1] for row in cursor.execute("PRAGMA table_info(sessions)").fetchall()}
+    if "owner_id" not in columns:
+        cursor.execute("ALTER TABLE sessions ADD COLUMN owner_id TEXT")
+    cursor.execute(CREATE_SESSIONS_OWNER_INDEX)
+
+
 def initialize_sqlite(db_name="director.db"):
-    """Initialize the SQLite database by creating the necessary tables."""
+    """Initialize the SQLite database by creating the necessary tables (and migrating an older sessions table)."""
     conn = sqlite3.connect(db_name)
     cursor = conn.cursor()
 
     cursor.execute(CREATE_SESSIONS_TABLE)
     cursor.execute(CREATE_CONVERSATIONS_TABLE)
     cursor.execute(CREATE_CONTEXT_MESSAGES_TABLE)
+    migrate_sqlite(cursor)
 
     conn.commit()
     conn.close()

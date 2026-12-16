@@ -53,6 +53,9 @@ func (h *Handler) mcpValidateOAuth(c *gin.Context, token string) {
 		mcpChallenge(c)
 		return
 	}
+	if h.refuseUnentitled(c, claims.UserID) {
+		return
+	}
 	setOAuthCaller(c, claims)
 	c.Next()
 }

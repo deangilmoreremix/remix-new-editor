@@ -36,7 +36,7 @@ const TRACKS = [
   { slug: '18-video-studios', title: 'Video Studios', order: 18, openRoute: 'video', summary: 'Learn every video studio: generate, direct, animate, voice, lip-sync and finish video, with the tour video and screenshots for each.', routes: ['video', 'cinema', 'cinema-template', 'storyboard', 'animate', 'avatar', 'lipsync', 'audio', 'effects', 'ai-vfx', 'videotools', 'media-hub'] },
   { slug: '19-quick-generators', title: 'Quick Generators', order: 19, openRoute: 'video', summary: 'The single-purpose generator pages: text, image or video in, image or video out.', routes: ['text-to-image', 'image-to-image', 'text-to-video', 'image-to-video', 'video-to-video', 'video-watermark'] },
   { slug: '20-brand-and-campaigns', title: 'Brand & Campaigns', order: 20, openRoute: 'commercial', summary: 'Set up your brand, shoot product photos, plan campaigns and personalize at scale.', routes: ['brand-dna', 'photo-studio', 'asset-edit', 'campaign', 'find-my-brand', 'personalizer'] },
-  { slug: '21-agents-and-automation', title: 'AI Agents & Automation', order: 21, openRoute: 'video-agent', summary: 'Agents and tools that plan, build, edit, send and schedule video for you.', routes: ['video-agent', 'director', 'motion-director', 'viral', 'timeline', 'render', 'workbench', 'recorder', 'video-pages', 'website-builder', 'leadfinder', 'outreach', 'smart-video-scheduler', 'smartwarmupai', 'zackd'] },
+  { slug: '21-agents-and-automation', title: 'AI Agents & Automation', order: 21, openRoute: 'video-agent', summary: 'Agents and tools that plan, build, edit, send and schedule video for you.', routes: ['video-agent', 'director', 'motion-director', 'viral', 'timeline', 'render', 'workbench', 'recorder', 'video-pages', 'website-builder', 'leadfinder', 'outreach', 'smart-video-scheduler', 'smartwarmupai', 'agentsdr', 'zackd'] },
   { slug: '22-getting-started-and-library', title: 'Getting Started & Your Library', order: 22, openRoute: 'templates', summary: 'Find apps, templates and inspiration, then keep everything you make organized.', routes: ['apps', 'explore', 'templates', 'academy', 'library', 'content-library'] },
   { slug: '23-start-to-finish-workflows', title: 'Start-to-Finish Workflows', order: 23, openRoute: 'video', summary: 'Click-by-click journeys that chain several studios together, from idea to finished video.', routes: [] },
 ];
@@ -169,6 +169,8 @@ function resolveStep(st, n, g) {
   let media = null;
   if (sg?.tour && range) media = { type: 'clip', src: sg.tour.video, captions: sg.tour.captions, poster: f?.hasOwnScreenshot ? f.screenshot : sg.tour.poster, start: range[0], end: range[1], label: f?.name || sg.name };
   else if (f?.hasOwnScreenshot) media = { type: 'image', src: f.screenshot, label: f.name };
+  // A guide whose video is the personalization walkthrough (no studio tour of its own) shows that walkthrough's poster on its first step.
+  else if (n === 1 && !sg?.tour && sg?.walkthrough?.videos?.[0]?.poster) media = { type: 'image', src: sg.walkthrough.videos[0].poster, label: 'The personalization walkthrough' };
   return { n, title: s(st.title), body: s(st.body), ...(st.example ? { example: s(st.example) } : {}), expect: s(st.expect), ...(st.studio ? { studio: st.studio, studioName: nameOf(st.studio) } : {}), ...(media ? { media } : {}) };
 }
 

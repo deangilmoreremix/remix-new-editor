@@ -1,7 +1,7 @@
 // [remix] Publish state + actions for the Leads tab (React version of the old share panel's logic).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWorkspace } from '@cinegen/components/workspace/workspace-shell';
-import { buildPublishState } from '@cinegen/lib/leads/publish-state';
+import { buildPublishState, publishHasContent } from '@cinegen/lib/leads/publish-state';
 import { captureRowThumbnail } from '@cinegen/lib/leads/thumbnail';
 import { ensureProjectRow, readInterestMap, linkedProjectId, rowName } from '@cinegen/lib/leads/project-link';
 // @ts-expect-error plain JS
@@ -80,6 +80,8 @@ export function usePublished() {
   // Whether the last publish tied the video to its project row (what Analytics / Retarget / Alerts read): on, guest (no account), or failed.
   const [retarget, setRetarget] = useState<'on' | 'guest' | 'failed' | null>(null);
   const latest = useRef({ tl, state }); latest.current = { tl, state };
+  // Which timeline is on screen now: a publish that finishes after you switched timelines must not show its link on the other one.
+  const shownKey = useRef(key); shownKey.current = key;
   const id = readIds()[key] || null;
 
   const reload = useCallback(async () => {
@@ -94,9 +96,14 @@ export function usePublished() {
   /** Runs an action, showing its error on failure. Resolves to whether it succeeded (it never throws). */
   const run = async (fn: () => Promise<void>): Promise<boolean> => { setBusy(true); setError(''); try { await fn(); return true; } catch (e) { setError(friendlyPublishError(e)); return false; } finally { setBusy(false); } };
   const publish = (title: string) => run(async () => {
-    const c = await getClient();
     const { tl: t, state: s } = latest.current;
+    // Check locally first so the plain message never depends on the sign-in service being up.
+    // A project with no timeline at all has nothing to play either.
+    if (!t) throw new Error('Add a clip to the timeline before publishing.');
     const built = buildPublishState(t, s.assets, s.overlays ?? [], title);
+    // Nothing to play: publishing would hand out a link to a blank video.
+    if (!publishHasContent(built)) throw new Error('Add a clip to the timeline before publishing.');
+    const c = await getClient();
     await pub.uploadLocalMedia(built, { getBlob: () => null, upload: uploadFileToStorage });
     // Tie the video to its project (same id) so Analytics / Retarget / Alerts can find it; keep the owner's saved
     // interest mapping on republish. Linking is best-effort: publishing itself must never fail because of it.
@@ -119,8 +126,10 @@ export function usePublished() {
     const vid = readIds()[key] || pub.makeSlug();
     const row = await pub.publishVideo(c, { id: vid, project, projectId: linked });
     localStorage.setItem(KEY, JSON.stringify({ ...readIds(), [key]: vid }));
-    setInfo({ ...row, published: true });
-    setRetarget(linked ? 'on' : signedIn() ? 'failed' : 'guest');
+    if (shownKey.current === key) {
+      setInfo({ ...row, published: true });
+      setRetarget(linked ? 'on' : signedIn() ? 'failed' : 'guest');
+    }
     // A fresh frame for the video's card; best-effort and not awaited, so publishing never waits on or fails because of it.
     if (linked) void captureRowThumbnail(c, linked, built, { aspect: t?.aspect ?? null, force: true });
   });

@@ -16,7 +16,7 @@ COPY --from=nats /usr/local/bin/nats-server /usr/local/bin/nats-server
 COPY --from=build /out/ /app/bin/
 # Migrations and templates the backend reads relative to its working directory.
 COPY apps/warmbly-server/ /app/src/
-COPY apps/smartwarmupai-brand/beam/env.sh apps/smartwarmupai-brand/beam/entrypoint.sh /app/
+COPY apps/smartwarmupai-brand/beam/env.sh apps/smartwarmupai-brand/beam/boot-lib.sh apps/smartwarmupai-brand/beam/entrypoint.sh /app/
 RUN chmod +x /app/entrypoint.sh
 EXPOSE 8080
 ENTRYPOINT []

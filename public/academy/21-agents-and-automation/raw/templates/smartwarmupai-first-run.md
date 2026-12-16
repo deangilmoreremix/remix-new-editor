@@ -11,7 +11,7 @@
 ## Steps
 
 - [ ] Open #/smartwarmupai.
-- [ ] Connect a mailbox with Add account (real backend only).
+- [ ] Connect a mailbox with Add account (through the live service).
 - [ ] Start warmup on the mailbox's Warmup tab.
 - [ ] Add contacts with New contact or Import.
 - [ ] Create and launch a campaign with New campaign.

@@ -102,6 +102,9 @@ Video Tools opens on the Tools tab. You choose a tool from the model button at t
 - Motion control: two modes (Motion transfer, Objects swap), four Seedance models, duration, quality, bitrate and audio options.
 - Recast and Motion control keep the last 30 results in this browser.
 - Free AI Captions window: 'Your videos' picker, 32 looks on a real picture, Script & Words editor, History, and video / SRT / VTT / TXT / ASS downloads.
+- Prompt box "More tools" menu: 🎯 GTM Boost, 📋 Recipes and 📚 Prompts, plus IMAGE / VIDEO reference attachments.
+- Action row with 🖼 Thumbnail, Advanced and Personalize, and the "Process Video" button with its checks.
+- Motion video, Character image(s) and the Generate button on the Recast and Motion control tabs, with error messages and a result gallery.
 
 ## Modes
 
@@ -237,6 +240,66 @@ Rebuild a performance video with new characters and assets while keeping its mot
 The window has five tabs: Generate, Script & Words, Motion & Style, Export and History. On Generate, 'Your videos' lists every video you made in the app (newest first, with a picture, search and studio filters; the one you opened it from is already picked), or choose 'Upload a file'. Pick the engine, model and language and press 'Generate captions — free': Whisper listens in your browser, so nothing is uploaded and no credits are used. Script & Words shows each line with its time: click a word to jump there, double-click to fix it, use Find & Replace, change the casing, nudge a line, split or delete lines. Motion & Style has 32 looks (Hormozi, MrBeast, Karaoke and more), each drawn on a real picture, with colour, font, size and position controls. 'Render video — free' burns the captions into the video in your browser; Export gives SRT, VTT, TXT and ASS. History keeps your caption jobs in this browser so you can reopen and edit them.
 
 **Why use it:** Caption any video you made without uploading it, fix wrong words, and download the captioned video or the subtitle files.
+
+### Source Video (upload and stock clips)
+
+Under the label Source Video, the upload button opens the upload picker (video files accepted) and the compass button next to it (tooltip Browse stock videos from Pexels) opens a stock video browser titled Select Source Video. The hint beside them reads Upload a video or pick a stock clip. A stock clip shows an attribution chip under the form.
+
+**Why use it:** Give the tool the clip to work on, from your own files or from free stock footage.
+
+**You need:** One video.
+
+**Watch out:** MuAPI upload limit is 50 MB for videos. Picking a new source replaces the old one. Pressing Process Video with no video shows the alert Upload a source video first (for tools that need one).
+
+### Prompt box, More tools menu and reference attachments
+
+For tools that take a prompt, a Prompt (optional) box appears (placeholder Describe the transformation you want...). Its three-dot More tools menu offers 🎯 GTM Boost (writes a prompt from your idea and puts it in the box), 📋 Recipes and 📚 Prompts (the prompt gallery; choosing one fills the box). Attachment buttons (IMAGE, VIDEO) let you add reference images or videos when the selected tool supports them; a toast says Reference uploaded.
+
+**Why use it:** Describe the change in words and give the tool reference material.
+
+**You need:** Optional.
+
+**Watch out:** Hidden for tools that take no prompt. Attachment buttons appear only for tools that accept those reference types; frames and audio attachments are switched off on this page. Personalization tokens in the prompt are replaced with the selected contact profile when you process.
+
+### Thumbnail, Advanced and Personalize buttons
+
+The action row under the form has 🖼 Thumbnail (tooltip Generate a custom thumbnail), which opens the Thumbnail Studio window; the thumbnail you apply is sent with the next run and can be cleared there. Advanced (Show advanced options) opens the extra settings of the selected tool, or the note No advanced options for this model. Personalize opens the personalization popover for the prompt.
+
+**Why use it:** Fine-tune a tool, add a cover image to the result, or personalise prompt text.
+
+**You need:** Optional.
+
+**Watch out:** Advanced fields differ per tool and are only sent when you set them. The saved thumbnail is remembered in this browser for the studio.
+
+### Native Audio switch
+
+A Native Audio on/off switch under the form. It appears only for tools whose settings include native audio (the Wan 3.0 Upscale tool) and is turned off again when you pick another tool.
+
+**Why use it:** Keep or create the audio track for tools that support it.
+
+**You need:** Optional.
+
+**Watch out:** Off by default and hidden for other tools.
+
+### Process Video and result actions
+
+Process Video starts the job; the button then reads Processing... and is disabled. It first checks your plan access, asks for sign-in or an API key through a window if none is saved, and shows an alert Error: ... if the job fails. The finished clip appears in a player with Download Video, Publish to Social (opens the social publishing window) and, when the result is a video file, 💬 Add AI Captions, which swaps the preview and download for the captioned version and shows Preview updated with captions.
+
+**Why use it:** Run the selected tool and save or share the result.
+
+**You need:** A Source Video.
+
+**Watch out:** Every result is also saved to your generation history. Long videos can take several minutes.
+
+### Recast and Motion control: checks and results
+
+Both tabs use the same Generate bar. Without a Motion video the bar shows Please upload a motion video first.; without a character image it shows Please upload a character image first. (Recast) or Please add at least one character image. (Motion control). While running a pending tile appears and a failed run shows the error with a retry. Finished videos are collected in a gallery and the last 30 are remembered in this browser. Bitrate (normal or high), Audio (off or on) and Quality (High or Basic) pills appear only for models that support them.
+
+**Why use it:** Understand the required inputs and where finished videos go.
+
+**You need:** Motion video and character image(s).
+
+**Watch out:** The Motion control Orientation pill is on the Recast tab only. Upload errors show a toast Upload failed: ... .
 
 ## How to use it
 

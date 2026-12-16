@@ -254,7 +254,7 @@ export function AssistantDrawer({ open, onClose, projectId, state, dispatch }: A
                 : 'Add your OpenAI key in Settings to use the assistant.'}</p>
           )}
           <div className="asst-inputbox">
-            <textarea
+            <textarea data-help="assistant message box"
               ref={inputRef}
               value={draft}
               placeholder="Ask about anything on your canvas…"

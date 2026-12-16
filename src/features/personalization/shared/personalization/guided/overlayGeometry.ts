@@ -43,6 +43,10 @@
  */
 
 import { TEXT_CHAR_WIDTH_RATIO, isImageLayerKind, toBox } from '../preview/presets'
+import { ROLE_TEXT_METRICS, type TextRole } from '../preview/textLayout'
+import { backgroundPaddingPx, effectiveLineHeight } from '../preview/textTypography'
+import { textAlignFor } from '../preview/textStyle'
+import { layerWidthFactor, type BrandFonts } from '../templates/brandFont'
 import { isRotated, rotatedExtent } from '../preview/rotation'
 import type { PreviewLayer, PreviewLayerKind } from '../preview/types'
 import type { AssetLibrary, PersonalizationAsset } from '../types'
@@ -60,7 +64,10 @@ export const MAX_LAYER_SCALE = 1
 export const NUDGE_STEP = 0.01
 export const NUDGE_STEP_LARGE = 0.05
 
-/** Line height used by the composition's text boxes. */
+/**
+ * Legacy generic line height. Text boxes now use each role's own line height (`ROLE_TEXT_METRICS`: headline 1.08, name 1.12, offer 1.10,
+ * tagline 1.25, CTA 1.15), the numbers the renderer draws with. Kept only as the fallback for a layer kind that is not a text role.
+ */
 export const TEXT_LINE_HEIGHT = 1.15
 
 /** Character-width ratio shared with toBox's own width estimate. */
@@ -91,6 +98,17 @@ export interface LayerBoxMetrics {
    */
   anchorHeightPx: number
   fontSizePx: number
+  /** The measured layout's own line breaks (text layers, when a layout engine measured them). The stage draws exactly these rows. */
+  lines?: string[]
+  /** Text layers, measured: the extent the glyphs actually occupy (widest line, placed by the text alignment) inside the layout box. Collision checks use this, not the layout box. */
+  inkLeftPx?: number
+  inkWidthPx?: number
+  /** Text layers, measured: width of each drawn line and the line pitch, for the text background box. */
+  lineWidthsPx?: number[]
+  lineHeightPx?: number
+  /** How far the text's background box extends beyond `inkLeftPx/inkWidthPx/topPx/heightPx` (0 when there is none). Collision checks add it. */
+  bleedXPx?: number
+  bleedYPx?: number
   isImage: boolean
   /** Design layers have an explicit box (the video's own shape, scaled). */
   isDesign: boolean
@@ -103,6 +121,8 @@ export interface StageBoxPx {
   /** Omitted for text layers, exactly like the composition (auto height). */
   height?: number
   fontSize: number
+  /** Measured line breaks to draw as-is (see LayerBoxMetrics.lines). */
+  lines?: string[]
 }
 
 export interface ImageAssetOption {
@@ -137,12 +157,12 @@ export function stageScaleFactor(stageWidth: number, compW: number): number {
  * rendered box stay consistent. `boxWidthPx` must be the UNROUNDED box width
  * (`min(compW * 0.9, fontSize * chars)`); rounding it first would drop a line.
  */
-export function estimateTextLineCount(text: string, fontSizePx: number, boxWidthPx: number): number {
+export function estimateTextLineCount(text: string, fontSizePx: number, boxWidthPx: number, widthFactor = 1): number {
   const trimmed = typeof text === 'string' ? text.trim() : ''
   if (!trimmed || fontSizePx <= 0 || boxWidthPx <= 0) return 1
   const charsPerLine = Math.max(
     1,
-    Math.floor(boxWidthPx / (fontSizePx * APPROX_CHAR_WIDTH_RATIO) + 1e-9),
+    Math.floor(boxWidthPx / (fontSizePx * APPROX_CHAR_WIDTH_RATIO * widthFactor) + 1e-9),
   )
   return Math.min(MAX_TEXT_LINES, Math.max(1, Math.ceil(trimmed.length / charsPerLine)))
 }
@@ -153,14 +173,32 @@ export function estimateTextLineCount(text: string, fontSizePx: number, boxWidth
  * (`heightPx === widthPx`); text layers estimate their footprint from the
  * font size, the line height and the estimated wrap count.
  */
+/** Where the glyphs sit inside the layout box: the widest line, placed by the text alignment (centred, left, right, or full width when justified). */
+function inkExtent(
+  layer: PreviewLayer,
+  box: { leftPx: number; widthPx: number; inkWidthPx?: number },
+  compW: number,
+  drawn: string,
+): { inkLeftPx?: number; inkWidthPx?: number } {
+  if (box.inkWidthPx === undefined) return {}
+  // The CTA's box already is the pill (the drawn shape).
+  if (layer.kind === 'cta') return { inkLeftPx: box.leftPx, inkWidthPx: box.widthPx }
+  const ink = Math.min(box.widthPx, box.inkWidthPx)
+  const align = textAlignFor(layer, box, compW, drawn)
+  const slack = box.widthPx - ink
+  if (align === 'justify') return { inkLeftPx: box.leftPx, inkWidthPx: box.widthPx }
+  return { inkLeftPx: align === 'left' ? box.leftPx : align === 'right' ? box.leftPx + slack : box.leftPx + slack / 2, inkWidthPx: ink }
+}
+
 export function layerBoxMetrics(
   layer: PreviewLayer,
   compW: number,
   compH: number,
   resolvedText?: string,
+  brandFonts?: BrandFonts,
 ): LayerBoxMetrics {
   const { width, height } = resolveCompositionSize(compW, compH)
-  const box = toBox(layer, width, height, resolvedText)
+  const box = toBox(layer, width, height, resolvedText, brandFonts)
   if (layer.kind === 'design') {
     // A design owns an explicit box: the video's own shape scaled down, so
     // the design keeps the composition's proportions wherever it sits.
@@ -188,18 +226,40 @@ export function layerBoxMetrics(
       isDesign: false,
     }
   }
-  // Same width estimate toBox makes, kept unrounded so the wrap count is exact.
+  // The measured layout the composition draws with: same font, size, wrap and role line height, so the selection box matches the text.
   const drawn = resolvedText ?? layer.text ?? ''
-  const chars = Math.max(4, (drawn.length || 8) * APPROX_CHAR_WIDTH_RATIO)
+  const lineHeight = effectiveLineHeight(ROLE_TEXT_METRICS[layer.kind as TextRole]?.lineHeight ?? TEXT_LINE_HEIGHT, layer.typography)
+  const pad = backgroundPaddingPx(layer.typography?.background, box.fontSizePx)
+  if (box.lineCount !== undefined && box.heightPx !== undefined) {
+    return {
+      leftPx: box.leftPx,
+      topPx: box.topPx,
+      widthPx: box.widthPx,
+      heightPx: box.heightPx,
+      anchorHeightPx: box.fontSizePx,
+      fontSizePx: box.fontSizePx,
+      lines: box.lines,
+      lineWidthsPx: box.lineWidthsPx,
+      lineHeightPx: box.lineHeightPx,
+      ...inkExtent(layer, box, width, drawn),
+      ...(pad.x > 0 ? { bleedXPx: pad.x, bleedYPx: pad.y } : {}),
+      isImage: false,
+      isDesign: false,
+    }
+  }
+  // No layout engine here (tests, SSR): the historical estimate, with the role's real line height. Width estimate kept unrounded so the wrap count is exact.
+  const widthFactor = layerWidthFactor(layer, brandFonts)
+  const chars = Math.max(4, (drawn.length || 8) * APPROX_CHAR_WIDTH_RATIO * widthFactor)
   const unroundedWidthPx = Math.min(width * 0.9, box.fontSizePx * chars)
-  const lines = estimateTextLineCount(drawn, box.fontSizePx, unroundedWidthPx)
+  const lines = estimateTextLineCount(drawn, box.fontSizePx, unroundedWidthPx, widthFactor)
   return {
     leftPx: box.leftPx,
     topPx: box.topPx,
     widthPx: box.widthPx,
-    heightPx: Math.round(box.fontSizePx * TEXT_LINE_HEIGHT * lines),
+    heightPx: Math.round(box.fontSizePx * lineHeight * lines),
     anchorHeightPx: box.fontSizePx,
     fontSizePx: box.fontSizePx,
+    ...(pad.x > 0 ? { bleedXPx: pad.x, bleedYPx: pad.y } : {}),
     isImage: false,
     isDesign: false,
   }
@@ -380,11 +440,12 @@ export function toStageBox(
   compH: number,
   stageWidth: number,
   resolvedText?: string,
+  brandFonts?: BrandFonts,
 ): StageBoxPx {
   const { width, height } = resolveCompositionSize(compW, compH)
   const factor = stageScaleFactor(stageWidth, width)
   const bounded = renderedLayerGeometry(layer, width, height)
-  const box = layerBoxMetrics(bounded, width, height, resolvedText)
+  const box = layerBoxMetrics(bounded, width, height, resolvedText, brandFonts)
   return {
     left: box.leftPx * factor,
     top: box.topPx * factor,
@@ -395,6 +456,7 @@ export function toStageBox(
         ? box.heightPx * factor
         : undefined,
     fontSize: box.fontSizePx * factor,
+    ...(box.lines ? { lines: box.lines } : {}),
   }
 }
 

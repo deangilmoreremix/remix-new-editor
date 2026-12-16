@@ -1,6 +1,9 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
 import app from '../server.js';
+import { buyerClient } from './paidPass.js';
+
+const buyer = buyerClient(request, app);
 
 // The 11 Director agents that used to fail ("Unsupported tool" / "Unsupported agent").
 // OpenAI is mocked at the fetch layer; supertest talks to the app over plain HTTP, not fetch.
@@ -22,10 +25,10 @@ beforeAll(() => {
 afterAll(() => { global.fetch = realFetch; });
 
 async function run(tool, extra = {}) {
-  const start = await request(app).post('/videoagent/process').send({ action: 'process-tool', tool, apiKey: 'sk-test', prompt: 'A short brief', ...extra });
+  const start = await buyer.post('/videoagent/process').send({ action: 'process-tool', tool, apiKey: 'sk-test', prompt: 'A short brief', ...extra });
   expect(start.status).toBe(200);
   for (let i = 0; i < 60; i++) {
-    const r = await request(app).get(`/videoagent/job/${start.body.jobId}`);
+    const r = await buyer.get(`/videoagent/job/${start.body.jobId}`);
     if (r.body.status === 'completed' || r.body.status === 'failed') { if (r.body.status === 'failed') console.log('FAILED', JSON.stringify(r.body)); return r.body; }
     await new Promise((res) => setTimeout(res, 100));
   }

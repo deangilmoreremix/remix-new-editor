@@ -105,6 +105,13 @@ Lip Sync Studio has two input modes. In Portrait Image mode you upload one clear
 - History panel of recent generations (stored in your browser, up to 30 entries).
 - Resumes generations that were still running if you refresh the page (banner: 'Resuming N pending generation(s)...').
 - Extra tools menu with GTM Boost, Recipes, Prompts; a Thumbnail button; and a Personalize trigger.
+- Upload slots with percentage progress, READY state, drag and drop, and click-to-clear.
+- Play/pause preview of the uploaded audio.
+- Advanced Options panel with the selected model's extra settings.
+- Native Audio switch for models that support it.
+- Create landing page and Retarget buttons on the result.
+- History strip: click to reopen, hover to download or delete.
+- Generate button checks and error messages, plus Pexels attribution chip.
 
 ## Modes
 
@@ -182,6 +189,86 @@ After a video is ready you see it in a canvas with '+ New', '↻ Regenerate', '�
 **You need:** A finished generation.
 
 **Watch out:** Regenerate reuses the current inputs and clicks Generate again.
+
+### Upload slots (IMAGE, VIDEO, AUDIO)
+
+Each source is a small square button: 'IMAGE' (title 'Upload portrait image'), 'VIDEO' (title 'Upload source video', shown only in Video mode) and 'AUDIO' (title 'Upload audio file'). While uploading, the slot shows a percentage; when done it shows READY and the status line shows a check mark with the file name. You can also drop a file on a slot ('Drop an image file here.', 'Drop a video file here.', 'Drop an audio file here.' if the file type is wrong). Clicking a slot that is READY clears it so you can pick another file. Switching between Portrait Image and Video mode clears the file of the other mode.
+
+**Why use it:** Add or swap the face, the video or the voice quickly.
+
+**You need:** An image (Portrait Image mode) or a video (Video mode), plus an audio file.
+
+**Watch out:** You must be signed in to upload; failed uploads show 'Image upload failed', 'Video upload failed' or 'Audio upload failed' with the reason.
+
+### Audio preview
+
+Once an audio file is READY a small round play button appears next to the 'No audio' / file-name status. Press it to listen to the uploaded audio and press it again to pause.
+
+**Why use it:** Check that you picked the right voice track before spending credits.
+
+**You need:** An uploaded audio file.
+
+**Watch out:** Plays the uploaded file only, not the generated video.
+
+### Advanced options
+
+The 'Advanced' button opens an 'Advanced Options' panel (the button then reads 'Less'; an X inside the panel also closes it). It lists the extra settings of the selected model, such as a seed on models that have one, and changes when you switch model. Resolution is not repeated there because it has its own button.
+
+**Why use it:** Fine-tune a model beyond resolution and prompt.
+
+**You need:** None.
+
+**Watch out:** Which settings appear depends on the model; a model with no extra settings shows an empty panel.
+
+### Native Audio toggle
+
+A 'Native Audio' on/off switch appears only for models that list native audio support, and is hidden (and reset to off) for the others. Switching input mode resets it according to the first model of that mode. When it is on, the request asks the model to generate its own native audio.
+
+**Why use it:** Use it with models that can produce their own sound along with the picture.
+
+**You need:** None.
+
+**Watch out:** Hidden for most models.
+
+### Create landing page and Retarget
+
+The result canvas also has 'Create landing page', which opens the landing page picker with the finished video loaded, and 'Retarget', which turns the video into a tracked video with a shareable link, switches Retarget on and opens its Retarget view in Analytics.
+
+**Why use it:** Publish the clip on a page or follow up with people who watched it.
+
+**You need:** A finished video with an https link.
+
+**Watch out:** Retarget needs you to be signed in ('Sign in to use Retarget...') and a finished video; otherwise it says 'Retarget needs a finished video with a link.'
+
+### History thumbnails: reopen, download, delete
+
+The History strip on the right shows one square video per result (the newest has a highlight). Click one to load it into the result canvas. Hover it for a download button (saved as lipsync-<id>.mp4) and a delete button, which asks 'Delete this generation? This cannot be undone.' before removing it.
+
+**Why use it:** Reuse or clean up earlier results.
+
+**You need:** At least one result.
+
+**Watch out:** The strip keeps up to 30 entries in this browser. Every finished result is also saved to your generation library.
+
+### Generate button and checks
+
+'Generate ✨' checks your plan, then that an audio file is uploaded ('Please upload an audio file first.') and that a portrait image ('Please upload a portrait image first.') or source video ('Please upload a source video first.') is there, and that you are signed in. While running the button reads 'Generating...' and on failure it briefly shows 'Error: ...' with the reason. If you picked a stock photo or video with the compass buttons, a Pexels attribution chip is shown under the upload row.
+
+**Why use it:** Tells you exactly what is missing before credits are used.
+
+**You need:** Audio plus an image (Portrait Image mode) or a video (Video mode).
+
+**Watch out:** If you made a thumbnail with the Thumbnail button, it is sent along with the request.
+
+### Finished video viewer
+
+The lip-sync video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.
+
+**Why use it:** To check the lip sync closely, frame by frame, before you download or publish it.
+
+**You need:** A finished lip-sync video.
+
+**Watch out:** Viewing-only: the downloaded file is not changed.
 
 ## How to use it
 

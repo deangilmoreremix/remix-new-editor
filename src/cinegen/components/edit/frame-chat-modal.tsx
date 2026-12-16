@@ -424,8 +424,8 @@ export function FrameChatModal({ projectId, clip, asset, playheadSourceSec, onPl
                 <div className="fcm__iterate">
                   <span className="fcm__iterate-label">Next result:</span>
                   <div className="fcm__seg" role="group" aria-label="Iteration mode">
-                    <button className={`fcm__seg-btn${iterateMode === 'new' ? ' is-active' : ''}`} onClick={() => setIterateMode('new')}>New version</button>
-                    <button className={`fcm__seg-btn${iterateMode === 'replace' ? ' is-active' : ''}`} onClick={() => setIterateMode('replace')}>Replace</button>
+                    <button data-help="edit frame chat new version" className={`fcm__seg-btn${iterateMode === 'new' ? ' is-active' : ''}`} onClick={() => setIterateMode('new')}>New version</button>
+                    <button data-help="edit frame chat replace" className={`fcm__seg-btn${iterateMode === 'replace' ? ' is-active' : ''}`} onClick={() => setIterateMode('replace')}>Replace</button>
                   </div>
                 </div>
               )}
@@ -527,7 +527,7 @@ export function FrameChatModal({ projectId, clip, asset, playheadSourceSec, onPl
             </div>
             {error && <div className="fcm__error">{error}</div>}
             <div className="fcm__composer">
-              <textarea
+              <textarea data-help="edit frame chat message"
                 className="fcm__input"
                 value={draft}
                 disabled={busy}

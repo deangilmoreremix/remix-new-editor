@@ -1,9 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Share2, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Mic, Share2, XCircle } from 'lucide-react'
+import { useSpokenLine } from './useSpokenLine'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
+import { isAddedImageLayer } from '../preview/presets'
 import { suggestCopy } from '../copy/copyVariants'
 import { analyzePixels, buildAssetReport, type AssetReport } from '../intelligence/imageIntel'
 import { loadPixels } from '../intelligence/pixelLoader'
@@ -199,7 +201,7 @@ export function AssetIntelligencePanel({ advanced = false }: { advanced?: boolea
     const done: string[] = [], kept: string[] = []
     const urlOf = (id?: string) => report.items.find((i) => i.id === id)?.url
     const product = urlOf(report.bestByRole.product)
-    const productLayer = (previewSettings?.layers ?? []).find((l) => l.kind === 'productImage')
+    const productLayer = (previewSettings?.layers ?? []).find((l) => l.kind === 'productImage' && !isAddedImageLayer(l))
     if (product && productLayer) {
       if (productLayer.imageUrl || productLayer.locked) kept.push('product image (already set)')
       else { updatePreviewLayer(productLayer.id, { imageUrl: product, visible: true, imageStyle: undefined }); done.push('product image') }
@@ -456,6 +458,7 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
   const [confirmClaim, setConfirmClaim] = useState<string | null>(null)
   const avail = useMemo(() => checkLocalAvailability(), [])
   const trAi = useLocalAI('translate')
+  const { openSpeech, status: spokenStatus } = useSpokenLine()
   const facts = useMemo(() => ({
     businessName: clientForm.businessName || clientForm.name, industry: clientForm.industry, location: clientForm.location,
     phone: clientForm.phone, website: clientForm.website, offer: clientForm.offer, cta: clientForm.callToAction,
@@ -529,7 +532,7 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
           {tight?.changed && facts.offer && (
             <div data-testid="fc-offer">
               <div style={{ ...hintStyle, marginBottom: 4 }}>Shorter version of your offer (same numbers, nothing added)</div>
-              <button type="button" onClick={() => pick('offer', tight.text, 'offer')} style={small}>{tight.text}</button>
+              <button type="button" data-help="use shorter offer" onClick={() => pick('offer', tight.text, 'offer')} style={small}>{tight.text}</button>
               {confirmClaim === tight.text && <div data-testid="fc-claim-confirm" style={{ ...hintStyle, color: C.text, marginTop: 4 }}>This states a price or promotion. Only use it if it is accurate and currently valid. <button type="button" data-testid="fc-claim-yes" onClick={() => pick('offer', tight.text, 'offer')} style={{ ...small, minHeight: 24 }}>It’s accurate — use it</button></div>}
             </div>
           )}
@@ -545,6 +548,11 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
             </div>
             <textarea data-testid="fc-script" aria-label="Video script" value={scriptText ?? script.text} onChange={(e) => setScriptText(e.target.value)} rows={3} style={{ ...inputStyle, width: '100%', resize: 'vertical' }} />
             <div style={hintStyle}>{(scriptText ?? script.text).split(/\s+/).filter(Boolean).length} words ≈ {Math.round((scriptText ?? script.text).split(/\s+/).filter(Boolean).length / 2.5)}s spoken. Edit freely.</div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+              <button type="button" data-testid="fc-speak-script" disabled={!(scriptText ?? script.text).trim()} onClick={() => openSpeech((scriptText ?? script.text).trim())} style={{ ...small, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Mic size={12} /> Speak this script</button>
+              <span style={{ ...hintStyle, margin: 0 }}>Opens Smart Speech with this text. Choose the free local voice (asks before its one-time download) or one of your own voices; it is added to the audio mix as a voiceover, where you set its volume, start and fades.</span>
+            </div>
+            {spokenStatus && <div data-testid="fc-speak-status" role="status" style={{ ...hintStyle, color: C.text }}>{spokenStatus}</div>}
           </div>
           <div>
             <div style={{ ...hintStyle, marginBottom: 4 }}>Description for posts and your landing page</div>
@@ -658,7 +666,7 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
         {shareNote && <span data-testid="final-share-note" style={hintStyle}>{shareNote}</span>}
         <button type="button" data-testid="final-publish" disabled={!mediaUrl || !publish || !result.ready}
           title={!mediaUrl ? 'Create the video first' : !publish ? 'Social publishing is not available here' : !result.ready ? 'Fix the items above first' : ''}
-          onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
+          onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', personalization: { ...brand }, title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
           style={{ ...small, opacity: !mediaUrl || !publish || !result.ready ? 0.5 : 1 }}>Send to social publishing</button>
       </div>
       <TokenFixer />

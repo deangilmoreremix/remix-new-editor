@@ -1,6 +1,6 @@
 // SmartVidDownloader gate, standalone: only the sign-in check and the proxy, so it can run as its own small service on Beam.
 // The code that does the work is the host app's own (../services/vidbeeProxy.js, ../middleware/auth.js), copied in by the Dockerfile.
-//   POST /api/vidbee/session  checks the person's sign-in (Supabase) and the allowlist, then sets a short-lived cookie
+//   POST /api/vidbee/session  checks the person's sign-in (Supabase; any signed-in account, never a guest), then sets a short-lived cookie
 //   ANY  /vidbee/*            needs that cookie, then streams to the downloader pod, adding the shared secret
 import express from 'express';
 import cors from 'cors';

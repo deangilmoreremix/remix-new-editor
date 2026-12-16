@@ -1,0 +1,80 @@
+import { describe, it, expect } from 'vitest';
+import { NAV_GROUPS } from '../../../lib/studioRoutes.js';
+import { STUDIO_MENU_ITEMS, menuItemIds } from '../common/studioMenu.js';
+import { LandingHeader } from '../common/Header.jsx';
+
+describe('landing header: All studios menu', () => {
+  const ids = menuItemIds();
+  const navIds = new Set(NAV_GROUPS.flatMap((g) => g.items.map((i) => i.id)));
+
+  it('lists only real studios, each once, each with a name and a description', () => {
+    expect(new Set(ids).size).toBe(ids.length);
+    ids.forEach((id) => {
+      expect(navIds.has(id), id).toBe(true);
+      expect(STUDIO_MENU_ITEMS[id]?.[0], id).toBeTruthy();
+      expect(STUDIO_MENU_ITEMS[id]?.[1], id).toBeTruthy();
+    });
+  });
+
+  it('opens and closes with the button, Escape and an outside click', () => {
+    const header = LandingHeader();
+    document.body.appendChild(header);
+    const menu = header.querySelector('[data-testid="studio-menu"]');
+    const button = menu.querySelector('button');
+    const panel = menu.querySelector('[role="region"]');
+    expect(panel.classList.contains('hidden')).toBe(true);
+    button.click();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.classList.contains('hidden')).toBe(false);
+    expect(panel.querySelectorAll('a[data-studio]').length).toBe(ids.length);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(panel.classList.contains('hidden')).toBe(true);
+    button.click();
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    expect(panel.classList.contains('hidden')).toBe(true);
+    header.remove();
+  });
+
+  it('sits first in the main menu, before Guides', () => {
+    const list = LandingHeader().querySelector('#header__menu_list');
+    expect(list.firstElementChild.getAttribute('data-testid')).toBe('studio-menu');
+  });
+});
+
+describe('All studios menu: links go to the demo videos', () => {
+  it('every link is /#studio-demos-<guide slug>, and that studio has a tour video', async () => {
+    const { guideSlugFor } = await import('../guideLinks.js');
+    const { tourFor } = await import('../common/demoPlayer.js');
+    const menu = LandingHeader().querySelector('[data-testid="studio-menu"]');
+    const links = [...menu.querySelectorAll('a[data-studio]')];
+    expect(links.length).toBe(menuItemIds().length);
+    links.forEach((a) => {
+      const slug = guideSlugFor(a.getAttribute('data-studio'));
+      expect(a.getAttribute('href')).toBe(`/#studio-demos-${slug}`);
+      expect(tourFor(slug), slug).toBeTruthy();
+    });
+  });
+
+  it('on the landing page a click picks that studio in the demos section', async () => {
+    const { StudioDemosSection } = await import('../sections/StudioDemosSection.jsx');
+    const header = LandingHeader();
+    const section = StudioDemosSection();
+    document.body.append(header, section);
+    const link = header.querySelector('a[data-studio="cinema"]');
+    link.click();
+    expect(window.location.hash).toBe('#studio-demos-cinema-studio');
+    expect(section.querySelector('[data-demo-name]').textContent).toMatch(/^Cinema Studio/);
+    section.cleanup();
+    header.remove();
+    section.remove();
+  });
+
+  it('a section built with the hash already set opens that studio', async () => {
+    window.location.hash = '#studio-demos-lip-sync-studio';
+    const { StudioDemosSection } = await import('../sections/StudioDemosSection.jsx');
+    const section = StudioDemosSection();
+    expect(section.querySelector('[data-demo-name]').textContent).toMatch(/^Lip Sync/);
+    section.cleanup();
+    window.location.hash = '';
+  });
+});

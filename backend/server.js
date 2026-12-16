@@ -23,7 +23,7 @@ import templateService from './services/templateService.js';
 import openmontageProxy from './services/openmontageProxy.js';
 import { installVidBee } from './services/vidbeeProxy.js';
 import { createMediaDownloadRouter } from './services/mediaDownloadProxy.js';
-import { auth, optionalAuth } from './middleware/auth.js';
+import { auth, optionalAuth, requirePaidUser, exceptOpenReads } from './middleware/auth.js';
 import chatRouter from './routes/chat.js';
 import setupChatWebSocket from './websocket/chat.js';
 
@@ -67,16 +67,20 @@ app.use('/api/ai-agent', optionalAuth, aiAgentService);
 app.use('/api/scene-detection', optionalAuth, sceneDetectionService);
 app.use('/api/semantic-search', optionalAuth, semanticSearchService);
 app.use('/api/speech-transcription', optionalAuth, speechTranscriptionService);
-app.use('/api/agents', agentActionsLimiter, optionalAuth, agentActionsService);
+// Paid use (the /director and /video-agent pages): a Director pass from Netlify's /api/director-pass, which checks the
+// SmartVideo purchase, before any agent run or provider-key spend. Health stays open. See middleware/auth.js.
+app.use('/api/agents', agentActionsLimiter, exceptOpenReads(['/health', '/actions'], requirePaidUser), agentActionsService);
 app.use('/api/model-catalog', optionalAuth, modelCatalogService);
-app.use('/api/videodb', videodbProxyLimiter, optionalAuth, videoDbProxyService);
+app.use('/api/videodb', videodbProxyLimiter, exceptOpenReads(['/health'], requirePaidUser), videoDbProxyService);
 app.use('/api/pexels', pexelsSearchLimiter, optionalAuth, pexelsProxyService);
 app.use('/api/pixabay', pixabaySearchLimiter, optionalAuth, pixabayProxyService);
 app.use('/api/giphy', giphySearchLimiter, optionalAuth, giphyProxyService);
 app.use('/api/templates', optionalAuth, templateService);
 app.use('/api/gtm-boost', optionalAuth, gtmBoostService);
 app.use('/api/storyboard', storyboardService);
-app.use('/videoagent', videoAgentLimiter, optionalAuth, videoAgentService);
+// /videoagent/file/<id> stays open: <video>/<audio> elements cannot send a header, and a file id is an unguessable
+// capability (a random job id), served only for the 2 hours the file is kept.
+app.use('/videoagent', videoAgentLimiter, exceptOpenReads(['/health', /^\/file\/[^/]+$/], requirePaidUser), videoAgentService);
 app.use('/openmontage', optionalAuth, openmontageProxy);
 
 // Health check

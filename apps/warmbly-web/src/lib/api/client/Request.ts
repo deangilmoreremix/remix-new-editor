@@ -5,6 +5,7 @@ import isExpired from "@/lib/helper/isExpired";
 import { AuthError, noToken, sessionExpired } from "@/lib/errors/auth";
 import refreshTokenFn from "./auth/refreshToken";
 import { HOST_SESSION } from "@/lib/information";
+import { isNotEntitled, tellHostNotEntitled } from "@/lib/hostSessionAccess";
 import setToken from "@/lib/helper/setToken";
 import reviveDates from "@/lib/helper/reviveDates";
 import { isRequestCancelled, type AppError } from "./normalizeError";
@@ -201,6 +202,10 @@ export default async function Request<T>(config: AuthRequestConfig): Promise<T> 
             const res = await Client.request(config);
             return reviveDates(res.data);
         }
+
+        // SmartVideo paid access ended mid-session: the host studio shows its upgrade screen (hostSessionAccess.ts). That is
+        // the one popup, so the generic permission-denied one below is skipped once the host has been told.
+        if (HOST_SESSION && isNotEntitled(appErr) && tellHostNotEntitled()) throw error;
 
         // The balance ran out: one app-wide dialog offers to add money in place.
         if (config.authorization && isInsufficientBalance(appErr)) openInsufficientBalance();

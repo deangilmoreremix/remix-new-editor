@@ -15,7 +15,9 @@
  */
 import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { contractFor } from '../mediaRoles'
+import { collidingFixed } from './fixedBoxes'
 import type { PreviewLayer } from '../types'
+import type { BrandFonts } from '../../templates/brandFont'
 import {
   inflate,
   area,
@@ -27,6 +29,7 @@ import {
   splitPanelRect,
   zoneToPx,
 } from './geometry'
+import { reflowTextCollisions } from './textReflow'
 import type {
   LumaSample,
   PlacementInput,
@@ -53,9 +56,16 @@ export function boxOf(
   width: number,
   height: number,
   imageAspect?: number,
+  brandFonts?: BrandFonts,
 ): PxRect {
-  const m = layerBoxMetrics({ ...layer, x, y }, width, height, text || undefined)
-  const box = { left: m.leftPx, top: m.topPx, width: m.widthPx, height: m.heightPx }
+  const m = layerBoxMetrics({ ...layer, x, y }, width, height, text || undefined, brandFonts)
+  // Text is judged by where its glyphs are (the widest line, placed by the alignment), not by the wider layout box it sits in.
+  const raw = m.inkWidthPx !== undefined && m.inkLeftPx !== undefined
+    ? { left: m.inkLeftPx, top: m.topPx, width: m.inkWidthPx, height: m.heightPx }
+    : { left: m.leftPx, top: m.topPx, width: m.widthPx, height: m.heightPx }
+  // A text background box is part of what the customer sees: collisions are judged on it.
+  const bx = m.bleedXPx ?? 0, by = m.bleedYPx ?? 0
+  const box = bx || by ? { left: raw.left - bx, top: raw.top - by, width: raw.width + 2 * bx, height: raw.height + 2 * by } : raw
   if (m.isImage && imageAspect && Number.isFinite(imageAspect) && imageAspect > 0) {
     if (imageAspect >= 1) {
       const h = box.width / imageAspect
@@ -188,7 +198,7 @@ function scoreCandidate(
   const { width, height } = input
   const contract = contractFor(l.role)
   const sized = f === 1 ? l.layer : { ...l.layer, scale: l.layer.scale * f }
-  const box = boxOf(sized, l.text, x, y, width, height, l.imageAspect)
+  const box = boxOf(sized, l.text, x, y, width, height, l.imageAspect, input.brandFonts)
   const reasons: string[] = []
   if (contract.clampToSafeArea && outsideSafeArea(box, width, height)) {
     return { valid: false, penalty: Infinity, reasons: ['outside the safe area'] }
@@ -200,6 +210,15 @@ function scoreCandidate(
   }
   let p = 0
   const a = Math.max(1, area(box))
+  // Shapes and Lottie clips are fixed obstacles (a backing panel under the text is not one: see fixedBoxes.ts).
+  if (input.fixedBoxes?.length) {
+    const win = visibleSeconds(l.layer, input.fps, input.durationInFrames, input.endCardStartFrame)
+    for (const f of collidingFixed(box, l.bleedPx ?? 0, win, input.fixedBoxes, 0)) {
+      const ov = intersectionArea(inflate(box, l.bleedPx ?? 0), f.rect)
+      p += 400 * (ov / Math.max(1, Math.min(a, area(f.rect)))) + 12
+      reasons.push(`overlaps ${f.label.toLowerCase()}`)
+    }
+  }
   // what the layer visibly occupies, shadow included
   const hit = inflate(box, l.bleedPx ?? 0)
 
@@ -215,7 +234,8 @@ function scoreCandidate(
   for (const o of placed) {
     const ov = intersectionArea(hit, o.box)
     if (ov > 0) {
-      p += 400 * (ov / Math.max(1, Math.min(a, area(o.box))))
+      // proportional, plus a fixed cost for touching at all: a sliver of overlap is still a visible collision
+      p += 400 * (ov / Math.max(1, Math.min(a, area(o.box)))) + 12
       reasons.push('overlaps another overlay')
     }
   }
@@ -258,7 +278,7 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
     if (!l.layer.visible) { skipped.push({ layerId: l.layer.id, reason: 'hidden' }); continue }
     // an image layer with no image draws nothing: nothing to place, nothing to avoid
     if ((l.role === 'logo' || l.role === 'product-image' || l.role === 'service-image') && !(l.imageUrl ?? '').trim()) { skipped.push({ layerId: l.layer.id, reason: 'hidden' }); continue }
-    const box = boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect)
+    const box = boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect, input.brandFonts)
     if (l.layer.locked) { skipped.push({ layerId: l.layer.id, reason: 'locked' }); placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box }); continue }
     if (l.layer.placementSource === 'manual') { skipped.push({ layerId: l.layer.id, reason: 'manual' }); placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box }); continue }
     if (!contract.autoPlaceable || l.layer.kind === 'design') { skipped.push({ layerId: l.layer.id, reason: 'not-auto-placeable' }); continue }
@@ -268,7 +288,7 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
   // Text still to be placed is a soft obstacle for pictures (they are placed first).
   const soft = movable
     .filter((m) => m.role === 'text' && m.text)
-    .map((m) => ({ id: m.layer.id, box: boxOf(m.layer, m.text, m.layer.x, m.layer.y, width, height, m.imageAspect) }))
+    .map((m) => ({ id: m.layer.id, box: boxOf(m.layer, m.text, m.layer.x, m.layer.y, width, height, m.imageAspect, input.brandFonts) }))
   const panels = input.layers.filter((x) => x.layer.visible && x.presetId === 'split-screen').map((x) => splitPanelRect(x.splitSide, width, height))
   const proposals: PlacementProposal[] = []
   for (const l of [...movable].sort((a, b) => priority(a) - priority(b))) {
@@ -280,7 +300,7 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
     }
     if (!best) {
       skipped.push({ layerId: l.layer.id, reason: 'no-valid-candidate' })
-      placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect) })
+      placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect, input.brandFonts) })
       continue
     }
     // Keep a layer where it is unless the best candidate is meaningfully better.
@@ -299,7 +319,25 @@ export function recommendPlacement(input: PlacementInput): PlacementResult {
       moved: Math.abs(x - l.layer.x) > 1e-3 || Math.abs(y - l.layer.y) > 1e-3 || Math.abs(scale - l.layer.scale) > 1e-6,
       reasons: chosen.reasons,
     })
-    placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf({ ...l.layer, scale }, l.text, x, y, width, height, l.imageAspect) })
+    placed.push({ id: l.layer.id, role: l.role, kind: l.layer.kind, box: boxOf({ ...l.layer, scale }, l.text, x, y, width, height, l.imageAspect, input.brandFonts) })
+  }
+
+  // Final pass: text that still collides with other text (a long name wrapping into the headline under it) is reflowed on the
+  // measured boxes, on top of whatever the scoring above chose.
+  const byId = new Map(proposals.map((p) => [p.layerId, p]))
+  const reflowed = reflowTextCollisions({
+    ...input,
+    layers: input.layers.map((l) => {
+      const p = byId.get(l.layer.id)
+      return p ? { ...l, layer: { ...l.layer, x: p.x, y: p.y, scale: p.scale } } : l
+    }),
+  })
+  for (const r of reflowed) {
+    const prev = byId.get(r.layerId)
+    const orig = input.layers.find((l) => l.layer.id === r.layerId)!.layer
+    const merged = { ...r, reasons: [...(prev?.reasons ?? []), ...r.reasons], moved: Math.abs(r.x - orig.x) > 1e-3 || Math.abs(r.y - orig.y) > 1e-3 || Math.abs(r.scale - orig.scale) > 1e-6 }
+    if (prev) proposals[proposals.indexOf(prev)] = merged
+    else proposals.push(merged)
   }
 
   return {

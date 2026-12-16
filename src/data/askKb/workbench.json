@@ -4,7 +4,7 @@
   "route": "#/workbench",
   "description": "Workbench is a multi-track video editor for the things you generate in SmartVideo. You drop your generated videos, images and audio onto a timeline, add motion cards, sound and themes, edit with an AI chat, and export an MP4 from your browser.",
   "shortDescription": "Edit your generations with motion cards, sound and AI chat on a multi-track timeline.",
-  "fullDescription": "Workbench (the Motion Workbench) is a post-production editor shown inside SmartVideo. It has a library on the left (Media, Motion, Sound and Themes tabs), a live preview in the middle, a Properties inspector on the right and a multi-track timeline at the bottom. You bring in your own generations (images, videos and audio made in other studios) with the + Add your generations button or the Edit in Workbench option that appears after generating, or upload files from your computer. You can drag motion cards (title cards, caption strips, transitions and about 150 demo animation cards) onto the timeline, trim, split, change speed, adjust opacity and position, and change card text and colors. An AI chat called 'Edit with AI' applies edits you describe in plain language, and every AI edit can be undone. Export video renders an MP4 in your own browser and saves it to your library. The older CineGen Studio route (#/cinegen) now opens the Workbench. Note: Workbench is a timeline editor; it is not a node graph for chaining generation steps.",
+  "fullDescription": "Workbench (the Motion Workbench) is a post-production editor shown inside SmartVideo. It has a library on the left (Media, Motion, Sound and Themes tabs), a live preview in the middle, a Properties inspector on the right and a multi-track timeline at the bottom.\n\nYou bring in your own generations (images, videos and audio made in other studios) with the + Add your generations button or the Edit in Workbench option that appears after generating. You can also upload files from your computer. You can drag motion cards onto the timeline. These include title cards, caption strips, transitions and about 150 demo animation cards. You can trim, split, change speed, adjust opacity and position, and change card text and colors.\n\nAn AI chat called 'Edit with AI' applies edits you describe in plain language, and every AI edit can be undone. Export video renders an MP4 in your own browser and saves it to your library. The older CineGen Studio route (#/cinegen) now opens the Workbench. Note that Workbench is a timeline editor. It is not a node graph for chaining generation steps.",
   "bestFor": "Creators who already have clips, images and audio from the other SmartVideo studios and want to assemble, caption and polish them into a finished video without leaving the app.",
   "whenToUse": [
     "You generated several clips or images in other studios and want to combine them into one video.",
@@ -79,21 +79,21 @@
     },
     {
       "feature": "Edit with AI (chat)",
-      "explanation": "Describe an edit such as 'Cut the intro to 2s and add a caption \"Summer sale\"'. The AI replies briefly and returns edit operations (update a clip, set card text, add, remove, split or move clips, add or remove tracks, rename the project or set its background). The app checks every operation and applies only valid ones, then shows a note such as '2 changes applied - Ctrl/Cmd+Z to undo' and, if some were skipped, how many. While it works it shows 'Editing...'. Suggestion buttons include 'Trim the first clip to 3 seconds', 'Add a title card at the start that says \"Hello\"', 'Slow the second clip down to half speed' and 'Fade the music to 40% volume'.",
+      "explanation": "Describe an edit such as 'Cut the intro to 2s and add a caption \"Summer sale\"'. The AI replies briefly and returns edit operations. These can update a clip, set card text, add, remove, split or move clips, add or remove tracks, rename the project or set its background.\n\nThe app checks every operation and applies only valid ones. It then shows a note such as '2 changes applied - Ctrl/Cmd+Z to undo' and, if some were skipped, how many. While it works it shows 'Editing...'. Suggestion buttons include 'Trim the first clip to 3 seconds', 'Add a title card at the start that says \"Hello\"', 'Slow the second clip down to half speed' and 'Fade the music to 40% volume'.",
       "whyToUse": "Faster than clicking through panels for simple edits.",
       "inputRequired": "Your own OpenAI key saved in Settings and a message.",
       "restrictions": "Messages are cut at 4,000 characters, the last 12 chat turns are sent as history, and the project must be under about 200,000 characters of data ('Project is too large for AI editing.'). The AI can only reuse media files already in your project; it is told never to invent file addresses. Speed must stay between 0.25 and 4, opacity 0 to 1, durations at least 2 frames."
     },
     {
       "feature": "Upload from computer",
-      "explanation": "Drop or choose a video, image or audio file in the Media tab ('Upload from computer' area), or use the top bar Upload button, or drag files onto the timeline or anywhere else in the editor. It is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.",
+      "explanation": "Drop or choose a video, image or audio file in the Media tab ('Upload from computer' area). You can also use the top bar Upload button, or drag files onto the timeline or anywhere else in the editor. The file is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.",
       "whyToUse": "Use your own footage, pictures or music.",
       "inputRequired": "A media file.",
-      "restrictions": "Maximum sizes are 50 MB for video, 10 MB for images and 10 MB for audio. Wrong types show '<name> isn't a video, image or audio file.' and large files show '<name> is too large (max N MB for <type>).' Accepted extensions include mp4, mov, webm, m4v, mkv, ogv, 3gp (video), jpg, jpeg, png, gif, webp, svg, bmp, avif, heic (image) and mp3, wav, aac, ogg, flac, m4a, opus, aiff, aif (audio)."
+      "restrictions": "Maximum sizes are 50 MB for video, 10 MB for images and 10 MB for audio. Wrong types show '<name> isn't a video, image or audio file.' Large files show '<name> is too large (max N MB for <type>).' Accepted extensions include mp4, mov, webm, m4v, mkv, ogv and 3gp (video). Images accept jpg, jpeg, png, gif, webp, svg, bmp, avif and heic. Audio accepts mp3, wav, aac, ogg, flac, m4a, opus, aiff and aif."
     },
     {
       "feature": "Export video",
-      "explanation": "The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%' with a Cancel button next to it, then 'Exported - Download again' (plus an Export again button); on failure 'Export failed - Retry' or 'Export failed to start'. The file also downloads to your computer and the finished MP4 is uploaded to your library, with status text 'Saving export to your library...' then 'Export saved to your library'.",
+      "explanation": "The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%' with a Cancel button next to it. Then it shows 'Exported - Download again' (plus an Export again button). On failure it shows 'Export failed - Retry' or 'Export failed to start'.\n\nThe file also downloads to your computer, and the finished MP4 is uploaded to your library. The status text reads 'Saving export to your library...' and then 'Export saved to your library'.",
       "whyToUse": "Get your finished video.",
       "inputRequired": "A project with clips.",
       "restrictions": "Runs in your browser tab, so keep it open. If the upload fails you see 'Export downloaded - couldn't save to library (<reason>)'."
@@ -107,41 +107,41 @@
     },
     {
       "feature": "Preview player and playback controls",
-      "explanation": "The centre of the editor shows a live preview of the whole project at its own size, with a bar below it: a go-to-start button, Play / Pause (Space), a timecode showing the current time and the total length, a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps). Clicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.",
+      "explanation": "The centre of the editor shows a live preview of the whole project at its own size. A bar below it has a go-to-start button, Play / Pause (Space), and a timecode showing the current time and the total length. It also has a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps).\n\nClicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.",
       "whyToUse": "Check timing and the look of the edit before you export.",
       "inputRequired": "None.",
       "restrictions": "Loop is on by default. The frame-step keys and Space do nothing while you are typing in a text box."
     },
     {
       "feature": "Preview a library item",
-      "explanation": "Clicking any item in the Library (a motion card, video, image or sound) replaces the preview with just that item playing on a loop, with a 'Preview' tag, the item name, the hint 'Drag media onto the timeline to add it' and a 'Back to project' button. Audio items show a small audio player. Audio cards show 'Audio card'.",
+      "explanation": "Clicking any item in the Library (a motion card, video, image or sound) replaces the preview with just that item playing on a loop. The preview shows a 'Preview' tag, the item name, the hint 'Drag media onto the timeline to add it' and a 'Back to project' button. Audio items show a small audio player. Audio cards show 'Audio card'.",
       "whyToUse": "Listen to or watch an item before you add it to the timeline.",
       "inputRequired": "Click an item in the Library.",
       "restrictions": "The playback bar for the project is hidden while an item preview is open. Opening the Themes tab returns you to the project preview."
     },
     {
       "feature": "Keyboard shortcuts",
-      "explanation": "Space plays or pauses; Left and Right arrows step one frame (Shift for ten); S splits the selected clip at the playhead; Ctrl/Cmd+D duplicates the selected clip; Delete or Backspace removes it; Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes. The Properties panel lists the main ones when nothing is selected.",
+      "explanation": "Space plays or pauses. Left and Right arrows step one frame (Shift for ten). S splits the selected clip at the playhead. Ctrl/Cmd+D duplicates the selected clip. Delete or Backspace removes it. Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes. The Properties panel lists the main shortcuts when nothing is selected.",
       "whyToUse": "Edit faster without reaching for buttons.",
       "inputRequired": "A selected clip for split, duplicate and delete.",
       "restrictions": "Shortcuts are ignored while you type in a text field, number box or drop-down."
     },
     {
       "feature": "Themes and palette editor",
-      "explanation": "The Themes tab shows Presets (the project's styles, with a tick on the active one), then 'My themes' (palettes you saved), then a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border. It also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone; colours you set on an individual clip win over the palette.",
+      "explanation": "The Themes tab shows Presets (the project's styles, with a tick on the active one). Next comes 'My themes' (palettes you saved). Then comes a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border.\n\nThe tab also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone. Colours you set on an individual clip win over the palette.",
       "whyToUse": "Restyle a whole film in one place and keep palettes you like.",
       "inputRequired": "A project that provides themes; a HEX colour like #RRGGBB.",
       "restrictions": "If the project has no themes the tab says 'This project provides no themes yet.' Saved palettes live only in this browser (up to 50: '50 palettes saved. Delete unused ones first.'). Switching presets resets the palette, and the original paper theme keeps its screenshots, so its full palette is not editable."
     },
     {
       "feature": "Resizable panels and side tabs",
-      "explanation": "The editor has the Library on the left, the preview in the middle, a right-hand panel and the timeline at the bottom. Drag the dividers to resize the library width, the right panel width or the timeline height (tooltips 'Drag to resize the library', 'Drag to resize the properties panel', 'Drag to resize the timeline'); sizes are remembered. The right panel has two tabs, 'Inspector' (the Properties editor) and 'AI Chat'.",
+      "explanation": "The editor has the Library on the left, the preview in the middle, a right-hand panel and the timeline at the bottom. Drag the dividers to resize the library width, the right panel width or the timeline height (tooltips 'Drag to resize the library', 'Drag to resize the properties panel', 'Drag to resize the timeline'). Sizes are remembered. The right panel has two tabs, 'Inspector' (the Properties editor) and 'AI Chat'.",
       "whyToUse": "Give the timeline or preview more room, and switch between manual and AI editing.",
       "inputRequired": "None.",
       "restrictions": "Panels have minimum and maximum sizes, so they cannot be dragged to zero."
     }
   ],
-  "howToUse": "1. Open Workbench from the Editors group in the side menu (#/workbench). Or click Edit in Workbench in a studio's generation notification. 2. Click + Add your generations, select the videos, images or audio you want and click Add to timeline. You can also use Upload from computer in the Media tab. 3. Click an item in the Media, Motion, Sound or Themes tabs to preview it, and drag it onto a track to add it. 4. Click a clip on the timeline and use Properties to change text, colors, Start, Duration, Speed, Opacity, Scale and position. 5. Drag clip edges to trim, press S to split at the playhead, Ctrl/Cmd+D to duplicate, Delete to remove. 6. To edit by chatting, open Edit with AI, type an instruction such as 'Trim the first clip to 3 seconds' and send it; press Ctrl/Cmd+Z if you do not like the result. 7. Press Space to play the preview. 8. Click Export video, wait for 'Exporting N%' to finish and download the MP4 (it is also saved to your library).",
+  "howToUse": "1. Open Workbench from the Editors group in the side menu (#/workbench). Or click Edit in Workbench in a studio's generation notification. 2. Click + Add your generations, select the videos, images or audio you want and click Add to timeline. You can also use Upload from computer in the Media tab. 3. Click an item in the Media, Motion, Sound or Themes tabs to preview it, and drag it onto a track to add it.\n\n4. Click a clip on the timeline and use Properties to change text, colors, Start, Duration, Speed, Opacity, Scale and position. 5. Drag clip edges to trim, press S to split at the playhead, Ctrl/Cmd+D to duplicate, or Delete to remove.\n\n6. To edit by chatting, open Edit with AI, type an instruction such as 'Trim the first clip to 3 seconds' and send it. Press Ctrl/Cmd+Z if you do not like the result. 7. Press Space to play the preview. 8. Click Export video, wait for 'Exporting N%' to finish and download the MP4. It is also saved to your library.",
   "howToSteps": [
     "Open Workbench or choose Edit in Workbench from a generation notification.",
     "Add media with + Add your generations or Upload from computer.",
@@ -231,7 +231,7 @@
       "useCase": "Bringing in material from other studios."
     }
   ],
-  "modelCapabilities": "Workbench itself does not generate images or video. Only the Edit with AI chat uses a model: it calls the OpenAI Responses API with your own OpenAI key. The default model in the code is gpt-6.1-sol (OpenAI GPT-6.1 Sol), and a deployment can override it with the environment variable OPENAI_RESPONSES_TEXT_MODEL. The model returns a short reply plus a list of edit operations (update clip, set text props, add clip, remove clip, split clip, move to track, add or remove track, set project name or background). The app validates every operation before applying it. Rendering uses Remotion in your browser.",
+  "modelCapabilities": "Workbench itself does not generate images or video. Only the Edit with AI chat uses a model. It calls the OpenAI Responses API with your own OpenAI key. The default model in the code is gpt-6.1-sol (OpenAI GPT-6.1 Sol). A deployment can override it with the environment variable OPENAI_RESPONSES_TEXT_MODEL.\n\nThe model returns a short reply plus a list of edit operations. These are update clip, set text props, add clip, remove clip, split clip, move to track, add or remove track, and set project name or background. The app validates every operation before applying it. Rendering uses Remotion in your browser.",
   "outputs": [
     "A multi-track edited project (autosaved in your browser)",
     "An MP4 exported from your browser and saved to your library",

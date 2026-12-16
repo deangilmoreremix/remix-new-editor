@@ -40,7 +40,7 @@ export function PersonalizedLayoutsPanel({ onPick, onMakeAllVideoReady, getOverl
             <div className="cg-row__title">{l.label}</div>
             <div className="cg-row__desc">{l.description}</div>
           </div>
-          <button type="button" className="cg-btn" data-testid={`layout-add-${l.id}`} onClick={() => setNote(onPick(l.id))}>Add at playhead</button>
+          <button data-help="edit preset add" type="button" className="cg-btn" data-testid={`layout-add-${l.id}`} onClick={() => setNote(onPick(l.id))}>Add at playhead</button>
         </div>
       ))}
       {getOverlays && (
@@ -50,7 +50,7 @@ export function PersonalizedLayoutsPanel({ onPick, onMakeAllVideoReady, getOverl
             <div className="cg-row__title">Check contacts</div>
             <div className="cg-row__desc">See every contact's pictures for this video, fill the missing ones with AI, and approve what it made.</div>
           </div>
-          <button type="button" className="cg-btn" data-testid="check-contacts-btn" onClick={() => setView('check')}>Check contacts</button>
+          <button data-help="edit contact check open" type="button" className="cg-btn" data-testid="check-contacts-btn" onClick={() => setView('check')}>Check contacts</button>
         </div>
       )}
       {onMakeAllVideoReady && (

@@ -6,7 +6,15 @@
     "demoClip": "Mediterranean Coffee Run",
     "video": "/landing/personalized/morning-ritual-cafe.mp4",
     "poster": "/landing/personalized/morning-ritual-cafe.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Opening scene: Typewriter",
       "Transition: Circle Wipe Reveal",
       "Logo animation: Logo Reveal",
@@ -16,9 +24,10 @@
       "Promo: Promo CTA",
       "Effect: Bokeh Particles",
       "Warm look",
-      "Word highlight captions",
+      "Word highlight captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -28,7 +37,15 @@
     "demoClip": "Diner Breakfast Splash",
     "video": "/landing/personalized/dashside-delivery.mp4",
     "poster": "/landing/personalized/dashside-delivery.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Photo scene: Gallery Grid",
       "Transition: Ink Spread Intro",
       "Logo animation: Logo Mask Wipe",
@@ -38,9 +55,10 @@
       "Promo: Notification Pop",
       "Effect: Starfield Warp",
       "Cinematic look",
-      "Boxed captions",
+      "Boxed captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -50,7 +68,15 @@
     "demoClip": "Wok Street Food Close-Up",
     "video": "/landing/personalized/han-river-kitchen.mp4",
     "poster": "/landing/personalized/han-river-kitchen.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Opening scene: Kinetic Words",
       "Transition: Page Turn Reveal",
       "Logo animation: Particle Logo Pop",
@@ -60,9 +86,10 @@
       "Promo: Corner Reminder",
       "Effect: Brand Color Wash",
       "Vivid look",
-      "Brand bar captions",
+      "Brand bar captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -72,7 +99,15 @@
     "demoClip": "Strawberry Drink Transformation",
     "video": "/landing/personalized/berry-bliss.mp4",
     "poster": "/landing/personalized/berry-bliss.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Special Offer",
       "Photo scene: Image Carousel",
       "Transition: Slide Wipe Reveal",
       "Logo animation: Logo Fade Reveal",
@@ -82,9 +117,10 @@
       "Promo: Countdown to CTA",
       "Effect: Film Grain",
       "Cool look",
-      "Clean captions",
-      "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Clean captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Quote Card",
+      "Logo, colours, offer and call to action"
     ]
   },
   {
@@ -94,7 +130,15 @@
     "demoClip": "Golden Smoke Perfume Reveal",
     "video": "/landing/personalized/noir-atelier.mp4",
     "poster": "/landing/personalized/noir-atelier.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Opening scene: Cinematic Title",
       "Transition: Whip Pan Intro",
       "Logo animation: Logo Glitch Reveal",
@@ -104,9 +148,10 @@
       "Promo: Stat Counter",
       "Effect: Vignette Pulse",
       "Vintage look",
-      "Crimson Pop captions",
+      "Crimson Pop captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -116,7 +161,15 @@
     "demoClip": "Cathedral Dome Fashion Spin",
     "video": "/landing/personalized/lumen-perfumery.mp4",
     "poster": "/landing/personalized/lumen-perfumery.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Branded Ending",
       "Photo scene: Ken Burns",
       "Transition: Impact Shake Intro",
       "Logo animation: Logo Spin Zoom",
@@ -126,9 +179,10 @@
       "Promo: Animated Bullets",
       "Effect: Dot Grid Wave",
       "Black & white look",
-      "Podcast Viral captions",
+      "Podcast Viral captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -138,7 +192,15 @@
     "demoClip": "Bathroom Mirror Routine",
     "video": "/landing/personalized/clear-skin-clinic.mp4",
     "poster": "/landing/personalized/clear-skin-clinic.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Opening scene: Gradient Sweep",
       "Transition: Card Flip Reveal",
       "Logo animation: Logo 3D Flip",
@@ -148,9 +210,10 @@
       "Promo: Promo CTA",
       "Effect: Liquid Wave",
       "Warm look",
-      "Submagic Storyteller captions",
+      "Submagic Storyteller captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -160,7 +223,15 @@
     "demoClip": "Window-Light Dressing Scene",
     "video": "/landing/personalized/gloss-and-glow.mp4",
     "poster": "/landing/personalized/gloss-and-glow.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Photo scene: Masonry Gallery",
       "Transition: Blinds Reveal",
       "Logo animation: Logo Typewriter",
@@ -170,9 +241,10 @@
       "Promo: Notification Pop",
       "Effect: Sound Wave",
       "Cinematic look",
-      "Classic captions",
-      "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Classic captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Logo Burst",
+      "Logo, colours, offer and call to action"
     ]
   },
   {
@@ -182,7 +254,15 @@
     "demoClip": "Candlelit Gown Detail",
     "video": "/landing/personalized/maya-bridal-artistry.mp4",
     "poster": "/landing/personalized/maya-bridal-artistry.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Business Introduction",
       "Opening scene: Shatter Reveal",
       "Transition: Clock Wipe",
       "Logo animation: Logo Bounce Drop",
@@ -192,9 +272,10 @@
       "Promo: Corner Reminder",
       "Effect: Pulsing Dot Grid",
       "Vivid look",
-      "Iman Luxury captions",
+      "Iman Luxury captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -204,7 +285,15 @@
     "demoClip": "Boutique Try-On Haul",
     "video": "/landing/personalized/rouge-boutique.mp4",
     "poster": "/landing/personalized/rouge-boutique.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Photo scene: Polaroid Drop",
       "Transition: Film Burn",
       "Logo animation: Logo Split Reveal",
@@ -214,9 +303,10 @@
       "Promo: Countdown to CTA",
       "Effect: Progress Ring",
       "Cool look",
-      "Cinema Gold captions",
+      "Cinema Gold captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -226,7 +316,15 @@
     "demoClip": "Morning Yoga Stretch",
     "video": "/landing/personalized/stillwater-yoga.mp4",
     "poster": "/landing/personalized/stillwater-yoga.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Opening scene: Logo Burst",
       "Transition: Iris Reveal",
       "Logo animation: Logo Focus Reveal",
@@ -236,9 +334,10 @@
       "Promo: Stat Counter",
       "Effect: Bokeh Particles",
       "Vintage look",
-      "Creator Pop captions",
+      "Creator Pop captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -248,7 +347,15 @@
     "demoClip": "Morning Rush Breakfast",
     "video": "/landing/personalized/early-bird-coffee.mp4",
     "poster": "/landing/personalized/early-bird-coffee.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Special Offer",
       "Photo scene: Zoom Reveal",
       "Transition: Letterbox Reveal",
       "Logo animation: Logo Reveal",
@@ -258,9 +365,10 @@
       "Promo: Animated Bullets",
       "Effect: Starfield Warp",
       "Black & white look",
-      "Warm Pastel captions",
-      "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Warm Pastel captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Logo Typewriter",
+      "Logo, colours, offer and call to action"
     ]
   },
   {
@@ -270,7 +378,15 @@
     "demoClip": "Classic Coupe Sunset Drive",
     "video": "/landing/personalized/apex-motors.mp4",
     "poster": "/landing/personalized/apex-motors.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Opening scene: Kinetic Story",
       "Transition: Push Reveal",
       "Logo animation: Logo Mask Wipe",
@@ -280,9 +396,10 @@
       "Promo: Promo CTA",
       "Effect: Brand Color Wash",
       "Warm look",
-      "Nordic Clean captions",
+      "Nordic Clean captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -292,7 +409,15 @@
     "demoClip": "Garage Race Car Reveal",
     "video": "/landing/personalized/ironside-moto.mp4",
     "poster": "/landing/personalized/ironside-moto.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Photo scene: Zoom Pulse",
       "Transition: Zoom Through",
       "Logo animation: Particle Logo Pop",
@@ -302,9 +427,10 @@
       "Promo: Notification Pop",
       "Effect: Film Grain",
       "Cinematic look",
-      "Neon Cyber captions",
+      "Neon Cyber captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -314,7 +440,15 @@
     "demoClip": "Parisian Rooftop Smile",
     "video": "/landing/personalized/brightsmile-dental.mp4",
     "poster": "/landing/personalized/brightsmile-dental.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Opening scene: Logo Typewriter",
       "Transition: Card Flip",
       "Logo animation: Logo Fade Reveal",
@@ -324,9 +458,10 @@
       "Promo: Corner Reminder",
       "Effect: Vignette Pulse",
       "Vivid look",
-      "Retro Glitch captions",
+      "Retro Glitch captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -336,7 +471,15 @@
     "demoClip": "Gallery Wine Glamour",
     "video": "/landing/personalized/lash-loft.mp4",
     "poster": "/landing/personalized/lash-loft.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Business Introduction",
       "Photo scene: Split Screen Card",
       "Transition: Cross Dissolve",
       "Logo animation: Logo Glitch Reveal",
@@ -346,9 +489,10 @@
       "Promo: Countdown to CTA",
       "Effect: Dot Grid Wave",
       "Cool look",
-      "Minimal captions",
-      "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Minimal captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Cinematic Title",
+      "Logo, colours, offer and call to action"
     ]
   },
   {
@@ -358,7 +502,15 @@
     "demoClip": "Misty Cabin Landscape",
     "video": "/landing/personalized/greenroot-garden.mp4",
     "poster": "/landing/personalized/greenroot-garden.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Opening scene: Highlight Words",
       "Transition: Circle Wipe Reveal",
       "Logo animation: Logo Spin Zoom",
@@ -368,9 +520,10 @@
       "Promo: Stat Counter",
       "Effect: Liquid Wave",
       "Vintage look",
-      "Bounce captions",
+      "Bounce captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -380,7 +533,15 @@
     "demoClip": "Seaside Alley Travel Vlog",
     "video": "/landing/personalized/wanderwell-travel.mp4",
     "poster": "/landing/personalized/wanderwell-travel.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Photo scene: Social Reel Promo",
       "Transition: Ink Spread Intro",
       "Logo animation: Logo 3D Flip",
@@ -390,9 +551,10 @@
       "Promo: Animated Bullets",
       "Effect: Sound Wave",
       "Black & white look",
-      "Urban Rebel captions",
+      "Urban Rebel captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -402,7 +564,15 @@
     "demoClip": "Underwater Kelp Descent",
     "video": "/landing/personalized/deepblue-whale-tours.mp4",
     "poster": "/landing/personalized/deepblue-whale-tours.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Business Introduction",
       "Opening scene: Quote Card",
       "Transition: Page Turn Reveal",
       "Logo animation: Logo Typewriter",
@@ -412,9 +582,10 @@
       "Promo: Promo CTA",
       "Effect: Pulsing Dot Grid",
       "Warm look",
-      "Word highlight captions",
+      "Word highlight captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -424,7 +595,15 @@
     "demoClip": "Glacier Ice Cave Expedition",
     "video": "/landing/personalized/trailhead-outfitters.mp4",
     "poster": "/landing/personalized/trailhead-outfitters.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Photo scene: Photo Stack",
       "Transition: Slide Wipe Reveal",
       "Logo animation: Logo Bounce Drop",
@@ -434,9 +613,10 @@
       "Promo: Notification Pop",
       "Effect: Progress Ring",
       "Cinematic look",
-      "Boxed captions",
-      "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Boxed captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Credits Roll",
+      "Logo, colours, offer and call to action"
     ]
   },
   {
@@ -446,7 +626,15 @@
     "demoClip": "Table Tennis Rally",
     "video": "/landing/personalized/baseline-tennis.mp4",
     "poster": "/landing/personalized/baseline-tennis.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Special Offer",
       "Opening scene: Fireworks Finale",
       "Transition: Whip Pan Intro",
       "Logo animation: Logo Split Reveal",
@@ -456,9 +644,10 @@
       "Promo: Corner Reminder",
       "Effect: Bokeh Particles",
       "Vivid look",
-      "Brand bar captions",
+      "Brand bar captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -468,7 +657,15 @@
     "demoClip": "Late-Night Gym Workout",
     "video": "/landing/personalized/southpaw-boxing.mp4",
     "poster": "/landing/personalized/southpaw-boxing.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Photo scene: Photo Stack",
       "Transition: Impact Shake Intro",
       "Logo animation: Logo Focus Reveal",
@@ -478,9 +675,10 @@
       "Promo: Countdown to CTA",
       "Effect: Starfield Warp",
       "Cool look",
-      "Clean captions",
+      "Clean captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -490,7 +688,15 @@
     "demoClip": "Neon Garage Selfie",
     "video": "/landing/personalized/sharp-and-co-barbers.mp4",
     "poster": "/landing/personalized/sharp-and-co-barbers.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Business Introduction",
       "Opening scene: Typewriter",
       "Transition: Card Flip Reveal",
       "Logo animation: Logo Reveal",
@@ -500,9 +706,10 @@
       "Promo: Stat Counter",
       "Effect: Brand Color Wash",
       "Vintage look",
-      "Crimson Pop captions",
+      "Crimson Pop captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -512,7 +719,15 @@
     "demoClip": "Window Curtain Morning",
     "video": "/landing/personalized/bloom-room-florist.mp4",
     "poster": "/landing/personalized/bloom-room-florist.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Photo scene: Credits Roll",
       "Transition: Blinds Reveal",
       "Logo animation: Logo Mask Wipe",
@@ -522,9 +737,10 @@
       "Promo: Animated Bullets",
       "Effect: Film Grain",
       "Black & white look",
-      "Podcast Viral captions",
-      "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Podcast Viral captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Kinetic Story",
+      "Logo, colours, offer and call to action"
     ]
   },
   {
@@ -534,7 +750,15 @@
     "demoClip": "Fisheye Street Fashion Sit",
     "video": "/landing/personalized/frame-forward-studio.mp4",
     "poster": "/landing/personalized/frame-forward-studio.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Opening scene: Typewriter",
       "Transition: Clock Wipe",
       "Logo animation: Particle Logo Pop",
@@ -544,9 +768,10 @@
       "Promo: Promo CTA",
       "Effect: Vignette Pulse",
       "Warm look",
-      "Submagic Storyteller captions",
+      "Submagic Storyteller captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -556,7 +781,15 @@
     "demoClip": "Minimal Oak Chair Film",
     "video": "/landing/personalized/keystone-realty.mp4",
     "poster": "/landing/personalized/keystone-realty.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Photo scene: Gallery Grid",
       "Transition: Film Burn",
       "Logo animation: Logo Fade Reveal",
@@ -566,9 +799,10 @@
       "Promo: Notification Pop",
       "Effect: Dot Grid Wave",
       "Cinematic look",
-      "Classic captions",
+      "Classic captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -578,7 +812,15 @@
     "demoClip": "Light Stripe Portrait",
     "video": "/landing/personalized/retouch-lab.mp4",
     "poster": "/landing/personalized/retouch-lab.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Opening scene: Kinetic Words",
       "Transition: Iris Reveal",
       "Logo animation: Logo Glitch Reveal",
@@ -588,9 +830,10 @@
       "Promo: Corner Reminder",
       "Effect: Liquid Wave",
       "Vivid look",
-      "Iman Luxury captions",
+      "Iman Luxury captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -600,7 +843,15 @@
     "demoClip": "Roadster Streetwear Lookbook",
     "video": "/landing/personalized/castline-talent.mp4",
     "poster": "/landing/personalized/castline-talent.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Business Introduction",
       "Photo scene: Image Carousel",
       "Transition: Letterbox Reveal",
       "Logo animation: Logo Spin Zoom",
@@ -610,9 +861,10 @@
       "Promo: Countdown to CTA",
       "Effect: Sound Wave",
       "Cool look",
-      "Cinema Gold captions",
-      "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Cinema Gold captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Highlight Words",
+      "Logo, colours, offer and call to action"
     ]
   },
   {
@@ -622,7 +874,15 @@
     "demoClip": "News Desk Presenter",
     "video": "/landing/personalized/pitchperfect-video.mp4",
     "poster": "/landing/personalized/pitchperfect-video.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Opening scene: Cinematic Title",
       "Transition: Push Reveal",
       "Logo animation: Logo 3D Flip",
@@ -632,9 +892,10 @@
       "Promo: Stat Counter",
       "Effect: Pulsing Dot Grid",
       "Vintage look",
-      "Creator Pop captions",
+      "Creator Pop captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -644,7 +905,15 @@
     "demoClip": "Bedroom Hat Dance Selfie",
     "video": "/landing/personalized/brightpost-social.mp4",
     "poster": "/landing/personalized/brightpost-social.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Special Offer",
       "Photo scene: Ken Burns",
       "Transition: Zoom Through",
       "Logo animation: Logo Typewriter",
@@ -654,9 +923,10 @@
       "Promo: Animated Bullets",
       "Effect: Progress Ring",
       "Black & white look",
-      "Warm Pastel captions",
+      "Warm Pastel captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -666,7 +936,15 @@
     "demoClip": "Beach Wakeboard Ride",
     "video": "/landing/personalized/lagoon-kayak.mp4",
     "poster": "/landing/personalized/lagoon-kayak.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Service Promotion",
       "Opening scene: Gradient Sweep",
       "Transition: Card Flip",
       "Logo animation: Logo Bounce Drop",
@@ -676,9 +954,10 @@
       "Promo: Promo CTA",
       "Effect: Bokeh Particles",
       "Warm look",
-      "Nordic Clean captions",
+      "Nordic Clean captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   },
   {
@@ -688,7 +967,15 @@
     "demoClip": "Miniature Build Time-Lapse",
     "video": "/landing/personalized/easel-and-oak.mp4",
     "poster": "/landing/personalized/easel-and-oak.jpg",
+    "shapes": [
+      "16x9",
+      "9x16",
+      "1x1",
+      "4x5"
+    ],
+    "niche": null,
     "features": [
+      "Layout: Product Showcase",
       "Photo scene: Masonry Gallery",
       "Transition: Cross Dissolve",
       "Logo animation: Logo Reveal",
@@ -698,9 +985,374 @@
       "Promo: Notification Pop",
       "Effect: Starfield Warp",
       "Cinematic look",
-      "Neon Cyber captions",
+      "Neon Cyber captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Gallery Grid",
+      "Logo, colours, offer and call to action"
+    ]
+  },
+  {
+    "id": "lumi-lash-bar",
+    "business": "Lumi Lash Bar",
+    "headline": "Lashes that open your eyes",
+    "demoClip": "cinematic mascara beauty advertisement",
+    "video": "/landing/personalized/lumi-lash-bar.mp4",
+    "poster": "/landing/personalized/lumi-lash-bar.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "beauty",
+    "features": [
+      "Layout: Special Offer",
+      "Opening scene: Shatter Reveal",
+      "Transition: Circle Wipe Reveal",
+      "Logo animation: Logo Focus Reveal",
+      "Lower third: Lower Third",
+      "Animated headline: Animated Headline",
+      "Floating card photo",
+      "Promo: Corner Reminder",
+      "Effect: Brand Color Wash",
+      "Vivid look",
+      "Retro Glitch captions that follow the voiceover",
+      "Voiceover and background music",
       "Branded end screen",
-      "Logo, colours, offer, phone & website"
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "flour-and-hearth",
+    "business": "Flour & Hearth Bakery",
+    "headline": "Baked by hand, every morning",
+    "demoClip": "hand kneading dough cooking process",
+    "video": "/landing/personalized/flour-and-hearth.mp4",
+    "poster": "/landing/personalized/flour-and-hearth.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "restaurants-food",
+    "features": [
+      "Layout: Product Showcase",
+      "Photo scene: Polaroid Drop",
+      "Transition: Ink Spread Intro",
+      "Logo animation: Logo Reveal",
+      "Lower third: Broadcast Lower Third",
+      "Animated headline: Text Mask Reveal",
+      "Product spotlight",
+      "Promo: Countdown to CTA",
+      "Effect: Film Grain",
+      "Cool look",
+      "Minimal captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "cliffside-estates",
+    "business": "Cliffside Estates",
+    "headline": "Coastal homes, quietly found",
+    "demoClip": "luxury mansion sunset retreat ad",
+    "video": "/landing/personalized/cliffside-estates.mp4",
+    "poster": "/landing/personalized/cliffside-estates.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "real-estate",
+    "features": [
+      "Layout: Service Promotion",
+      "Opening scene: Logo Burst",
+      "Transition: Page Turn Reveal",
+      "Logo animation: Logo Mask Wipe",
+      "Lower third: Name Tag Trio",
+      "Animated headline: Text Mask Reveal",
+      "Cinematic photo reveal",
+      "Promo: Stat Counter",
+      "Effect: Vignette Pulse",
+      "Vintage look",
+      "Bounce captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "northfield-math",
+    "business": "Northfield Math Academy",
+    "headline": "Make the hard part click",
+    "demoClip": "math professor trigonometry chalkboard",
+    "video": "/landing/personalized/northfield-math.mp4",
+    "poster": "/landing/personalized/northfield-math.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "education",
+    "features": [
+      "Layout: Business Introduction",
+      "Photo scene: Zoom Reveal",
+      "Transition: Slide Wipe Reveal",
+      "Logo animation: Particle Logo Pop",
+      "Lower third: Name Card",
+      "Animated headline: Animated Headline",
+      "Photo collage",
+      "Promo: Animated Bullets",
+      "Effect: Dot Grid Wave",
+      "Black & white look",
+      "Urban Rebel captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Quote Card",
+      "Logo, colours, offer and call to action"
+    ]
+  },
+  {
+    "id": "tabletry",
+    "business": "Tabletry",
+    "headline": "Your data, one calm view",
+    "demoClip": "tablet screen zooms rotations data flow",
+    "video": "/landing/personalized/tabletry.mp4",
+    "poster": "/landing/personalized/tabletry.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "technology",
+    "features": [
+      "Layout: Product Showcase",
+      "Opening scene: Kinetic Story",
+      "Transition: Whip Pan Intro",
+      "Logo animation: Logo Fade Reveal",
+      "Lower third: Lower Third",
+      "Animated headline: Gradient Sweep Headline",
+      "Polaroid photo",
+      "Promo: Promo CTA",
+      "Effect: Liquid Wave",
+      "Warm look",
+      "Word highlight captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "brightpath-advisors",
+    "business": "Brightpath Advisors",
+    "headline": "Plan the future you want",
+    "demoClip": "professional woman workspace success scene",
+    "video": "/landing/personalized/brightpath-advisors.mp4",
+    "poster": "/landing/personalized/brightpath-advisors.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "finance",
+    "features": [
+      "Layout: Service Promotion",
+      "Photo scene: Zoom Pulse",
+      "Transition: Impact Shake Intro",
+      "Logo animation: Logo Glitch Reveal",
+      "Lower third: Broadcast Lower Third",
+      "Animated headline: Wave Headline",
+      "Circular portrait",
+      "Promo: Notification Pop",
+      "Effect: Sound Wave",
+      "Cinematic look",
+      "Boxed captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "lantern-pictures",
+    "business": "Lantern Pictures",
+    "headline": "Stories worth a second watch",
+    "demoClip": "cinematic anime scene stormy seaside promenade",
+    "video": "/landing/personalized/lantern-pictures.mp4",
+    "poster": "/landing/personalized/lantern-pictures.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "entertainment-media",
+    "features": [
+      "Layout: Special Offer",
+      "Opening scene: Logo Typewriter",
+      "Transition: Card Flip Reveal",
+      "Logo animation: Logo Spin Zoom",
+      "Lower third: Name Tag Trio",
+      "Animated headline: Wave Headline",
+      "Split-screen photo",
+      "Promo: Corner Reminder",
+      "Effect: Pulsing Dot Grid",
+      "Vivid look",
+      "Brand bar captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "nightrun-garage",
+    "business": "Nightrun Garage",
+    "headline": "Tuned for the night run",
+    "demoClip": "tokyo night race car cockpit closeup",
+    "video": "/landing/personalized/nightrun-garage.mp4",
+    "poster": "/landing/personalized/nightrun-garage.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "automotive",
+    "features": [
+      "Layout: Product Showcase",
+      "Photo scene: Split Screen Card",
+      "Transition: Blinds Reveal",
+      "Logo animation: Logo 3D Flip",
+      "Lower third: Name Card",
+      "Animated headline: Bounce Card",
+      "Soft-masked photo",
+      "Promo: Countdown to CTA",
+      "Effect: Progress Ring",
+      "Cool look",
+      "Clean captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Logo Burst",
+      "Logo, colours, offer and call to action"
+    ]
+  },
+  {
+    "id": "skyline-stays",
+    "business": "Skyline Stays",
+    "headline": "Wake up above the city",
+    "demoClip": "burj khalifa sunset to night tour",
+    "video": "/landing/personalized/skyline-stays.mp4",
+    "poster": "/landing/personalized/skyline-stays.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "travel-hospitality",
+    "features": [
+      "Layout: Branded Ending",
+      "Opening scene: Highlight Words",
+      "Transition: Clock Wipe",
+      "Logo animation: Logo Typewriter",
+      "Lower third: Lower Third",
+      "Animated headline: Marker Highlight",
+      "Floating card photo",
+      "Promo: Stat Counter",
+      "Effect: Bokeh Particles",
+      "Vintage look",
+      "Crimson Pop captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "summit-air",
+    "business": "Summit Air Adventures",
+    "headline": "Fly the line above the ice",
+    "demoClip": "cinematic wingsuit flight snowy mountain dawn",
+    "video": "/landing/personalized/summit-air.mp4",
+    "poster": "/landing/personalized/summit-air.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "sports-outdoors",
+    "features": [
+      "Layout: Business Introduction",
+      "Photo scene: Social Reel Promo",
+      "Transition: Film Burn",
+      "Logo animation: Logo Reveal",
+      "Lower third: Broadcast Lower Third",
+      "Animated headline: Typewriter Line",
+      "Product spotlight",
+      "Promo: Animated Bullets",
+      "Effect: Starfield Warp",
+      "Black & white look",
+      "Podcast Viral captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "harbor-and-main",
+    "business": "Harbor & Main Workspace",
+    "headline": "Room to do your best work",
+    "demoClip": "office building 15s film style documentary",
+    "video": "/landing/personalized/harbor-and-main.mp4",
+    "poster": "/landing/personalized/harbor-and-main.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "general-business",
+    "features": [
+      "Layout: Service Promotion",
+      "Opening scene: Quote Card",
+      "Transition: Iris Reveal",
+      "Logo animation: Logo Reveal",
+      "Lower third: Name Tag Trio",
+      "Animated headline: Sliding Text",
+      "Cinematic photo reveal",
+      "Promo: Promo CTA",
+      "Effect: Brand Color Wash",
+      "Warm look",
+      "Submagic Storyteller captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
+    ]
+  },
+  {
+    "id": "thrilltrail-park",
+    "business": "ThrillTrail Park",
+    "headline": "Four seasons in one ride",
+    "demoClip": "first person rollercoaster one shot transition",
+    "video": "/landing/personalized/thrilltrail-park.mp4",
+    "poster": "/landing/personalized/thrilltrail-park.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "viral-trending",
+    "features": [
+      "Layout: Special Offer",
+      "Photo scene: Photo Stack",
+      "Transition: Letterbox Reveal",
+      "Logo animation: Logo Focus Reveal",
+      "Lower third: Name Card",
+      "Animated headline: Animated Text",
+      "Photo collage",
+      "Promo: Notification Pop",
+      "Effect: Film Grain",
+      "Cinematic look",
+      "Classic captions that follow the voiceover",
+      "Voiceover and background music",
+      "Closing scene: Logo Typewriter",
+      "Logo, colours, offer and call to action"
+    ]
+  },
+  {
+    "id": "ringside-fitness",
+    "business": "Ringside Fitness",
+    "headline": "Train like it counts",
+    "demoClip": "handheld circular shot boxers sparring gym",
+    "video": "/landing/personalized/ringside-fitness.mp4",
+    "poster": "/landing/personalized/ringside-fitness.jpg",
+    "shapes": [
+      "16x9"
+    ],
+    "niche": "wellness-fitness",
+    "features": [
+      "Layout: Product Showcase",
+      "Opening scene: Fireworks Finale",
+      "Transition: Push Reveal",
+      "Logo animation: Logo Reveal",
+      "Lower third: Lower Third",
+      "Animated headline: Chapter Title",
+      "Polaroid photo",
+      "Promo: Corner Reminder",
+      "Effect: Vignette Pulse",
+      "Vivid look",
+      "Iman Luxury captions that follow the voiceover",
+      "Voiceover and background music",
+      "Branded end screen",
+      "Logo, colours, offer, phone, website, email & handle"
     ]
   }
 ]

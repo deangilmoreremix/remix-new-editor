@@ -19,7 +19,7 @@ function openLink(url, doc = globalThis.document) {
   try { const a = doc.createElement('a'); a.href = url; doc.body.appendChild(a); a.click(); a.remove(); } catch { /* ignore */ }
 }
 
-export function initNotifications({ getClient, getUserId, showToast = null, navigate = null, env = globalThis, queue = null, kv = null, crossTab = undefined, viewing = () => false } = {}) {
+export function initNotifications({ getClient, getUserId, showToast = null, dismissToast = null, navigate = null, env = globalThis, queue = null, kv = null, crossTab = undefined, viewing = () => false } = {}) {
   if (instance) return instance;
   let prefs = loadDevicePrefs(env.localStorage);
   // Ask the browser to wake the service worker when connectivity returns (Background Sync); unsupported browsers replay on reconnect / focus.
@@ -32,7 +32,7 @@ export function initNotifications({ getClient, getUserId, showToast = null, navi
     getClient, getUserId, crossTab: tabs, queue: qu,
     onCount: (n) => { if (prefs.badge !== false) setBadge(n, env); },
   });
-  const notifier = createNotifier({ env, getClient, getUserId, showToast, store, crossTab: tabs, sound, queue: qu, getPrefs: () => prefs, navigate, viewing });
+  const notifier = createNotifier({ env, getClient, getUserId, showToast, store, crossTab: tabs, sound, queue: qu, getPrefs: () => prefs, navigate, viewing, dismissToast });
 
   // A different person signing in must never replay or see the previous account's queued changes.
   const checkUser = async () => {

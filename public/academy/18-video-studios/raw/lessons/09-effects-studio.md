@@ -99,6 +99,11 @@ Effects Studio is a catalogue-driven studio. Instead of writing a long prompt, y
 - Effect Layers with blend modes and opacity (experimental, see limitations).
 - Motion graphics (Vibe Motion) mode with Generate and Edit (Remix) and a saved gallery of your last 30 results in this browser.
 - Extras menu (three dots) with Recipes and Prompts, plus Thumbnail and Personalize buttons.
+- Input panel with upload, Pexels photo browser and reference attachments.
+- Three-dot menu with Recipes and Prompts; 'Optional prompt...' box.
+- Effect search and selected-effect badge.
+- Landing page and Retarget buttons on the output actions.
+- Effect Layers rows with blend mode and opacity; 🎬 animate toggles beside the Advanced sliders.
 
 ## Modes
 
@@ -209,6 +214,76 @@ Switch the top toggle from Effects to Motion graphics (URL parameter ?mode=motio
 **You need:** A text description. Edit mode also needs a source generation (Pick source).
 
 **Watch out:** You can only edit results whose animation code was saved by the service. Otherwise the studio shows: This generation can't be remixed - the animation code wasn't saved server-side. Generate a new motion graphic first, then remix that result. Your gallery keeps the last 30 results in this browser only.
+
+### Source media: upload, Pexels and reference attachments
+
+The Input panel (labelled 'Input') takes your own file through the upload button ('Upload image or video'), or a stock photo through the Pexels button (tooltip 'Browse stock photos from Pexels', window 'Select Reference Photo'), which also shows a photo credit chip. Next to the prompt box an attachment toolbar adds extra reference images and videos; each one shows the toast 'Reference uploaded'.
+
+**Why use it:** Choose what the effect is applied to and give the model extra references.
+
+**You need:** One source file or one Pexels photo.
+
+**Watch out:** One source file at a time. The toolbar has no start frame, end frame or audio slots here.
+
+### Prompt box, Recipes and Prompts
+
+The prompt box ('Optional prompt...') sits beside the Generate button. The three-dot menu (tooltip 'More tools') offers '📋 Recipes' (opens the Recipes window for Effects) and '📚 Prompts' (opens the prompt gallery; picking one fills the prompt box).
+
+**Why use it:** Add a subject or reuse a saved recipe or prompt.
+
+**You need:** Optional.
+
+**Watch out:** Recipes and Prompts only fill or apply settings; they do not run a generation by themselves.
+
+### Effect search and selection
+
+The 'Search effects...' box filters the cards of the current tab by name; if nothing matches it shows 'No effects match your search'. Clicking a card selects it and the badge above the preview changes from 'No effect selected' to the effect name. Switching tab clears the selected effect.
+
+**Why use it:** Find one preset quickly among dozens.
+
+**You need:** None.
+
+**Watch out:** Search only filters the open tab.
+
+### Thumbnail and Personalize
+
+The '🖼 Thumbnail' button opens the thumbnail creator (16:9, image output) and applying stores a custom thumbnail for Effects Studio until cleared. The 'Personalize' button next to the action row lets you use contact-profile tokens in the prompt, which are replaced when you generate.
+
+**Why use it:** Add a cover picture or personal details to your output.
+
+**You need:** Optional.
+
+**Watch out:** Both are optional extras and do not change which effect is applied.
+
+### Landing page and Retarget buttons
+
+Beside the output actions are '▤ Landing page', which builds a landing page from the result, and '↻ Retarget', which turns the finished video into a tracked video with a shareable link, switches Retarget on for it and opens its Retarget view in Analytics (you must be signed in). With no result you see 'No result yet'; Retarget on an image shows 'Retarget works on videos.'
+
+**Why use it:** Turn a finished effect into a page or a new format.
+
+**You need:** A finished result.
+
+**Watch out:** Retarget only works on video results.
+
+### Effect Layers
+
+Under the advanced area, '+ Add Layer' adds a layer row with an editable name, a blend mode menu (normal, multiply, screen, overlay, soft-light, hard-light, color-dodge, color-burn, darken, lighten, difference, exclusion, hue, saturation, color, luminosity), an opacity slider (0 to 1) and a remove button (✕). When any layer exists, Generate runs the base effect plus each layer and composites them. A small preview canvas appears once a source and layers exist.
+
+**Why use it:** Stack the same effect with different blend settings.
+
+**You need:** Source media and at least one layer.
+
+**Watch out:** Experimental: layers have no per-layer effect or image picker, so each layer repeats the same effect (see notConfirmed).
+
+### Animate toggles on Advanced sliders
+
+A 🎬 button next to the Guidance, Steps, Effect Strength and Denoise Strength sliders (tooltip 'Toggle animation for this property') marks that value as animated and shows the toast 'Animation enabled for <property>'. On video tabs this makes Generate use the keyframe route.
+
+**Why use it:** Try changing a setting over the clip.
+
+**You need:** A video tab and an Advanced value.
+
+**Watch out:** Experimental: only one keyframe at time 0 is created and no keyframe editor exists, so the visible effect is not confirmed.
 
 ## How to use it
 

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import fs from 'fs';
@@ -274,11 +275,14 @@ function storeOutput(jobId, fileOrBuffer, extOverride) {
   return `/videoagent/file/${destName}`;
 }
 
-function createJob(action, payload = {}) {
-  const jobId = `${action}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+// A job belongs to the buyer who started it (req.user.id from the Director pass). Its id is random (122 bits), because
+// the result file is served by that id to <video> elements that cannot send a header.
+function createJob(action, payload = {}, ownerId = null) {
+  const jobId = `${action}_${crypto.randomUUID()}`;
   jobs.set(jobId, {
     id: jobId,
     action,
+    ownerId,
     payload,
     status: 'processing',
     progress: 0,
@@ -1232,7 +1236,7 @@ router.post('/process', async (req, res) => {
         if (!toolId) {
           return res.status(400).json({ error: 'Missing tool in request body' });
         }
-        const jobId = createJob('process-tool', { toolId, payload: body });
+        const jobId = createJob('process-tool', { toolId, payload: body }, req.user?.id ?? null);
         runToolJob(jobId, toolId, body).catch((err) => failJob(jobId, err));
         return res.json({ jobId, status: 'processing' });
       }
@@ -1241,17 +1245,17 @@ router.post('/process', async (req, res) => {
         if (!usecaseId) {
           return res.status(400).json({ error: 'Missing usecase in request body' });
         }
-        const jobId = createJob('process-usecase', { usecaseId, payload: body });
+        const jobId = createJob('process-usecase', { usecaseId, payload: body }, req.user?.id ?? null);
         runUseCaseJob(jobId, usecaseId, body).catch((err) => failJob(jobId, err));
         return res.json({ jobId, status: 'processing' });
       }
       case 'scene-detection': {
-        const jobId = createJob('scene-detection', { payload: body });
+        const jobId = createJob('scene-detection', { payload: body }, req.user?.id ?? null);
         runSceneDetection(jobId, body).catch((err) => failJob(jobId, err));
         return res.json({ jobId, status: 'processing' });
       }
       case 'full-pipeline': {
-        const jobId = createJob('full-pipeline', { payload: body });
+        const jobId = createJob('full-pipeline', { payload: body }, req.user?.id ?? null);
         runFullPipelineJob(jobId, body).catch((err) => failJob(jobId, err));
         return res.json({ jobId, status: 'processing' });
       }
@@ -1268,8 +1272,14 @@ router.post('/process', async (req, res) => {
   }
 });
 
-router.get('/job/:jobId', (req, res) => {
+// Another buyer's job reads as not found.
+function ownJob(req) {
   const job = jobs.get(req.params.jobId);
+  return job && job.ownerId === (req.user?.id ?? null) ? job : null;
+}
+
+router.get('/job/:jobId', (req, res) => {
+  const job = ownJob(req);
   if (!job) {
     return res.status(404).json({ status: 'not_found', error: 'Job not found' });
   }
@@ -1278,7 +1288,7 @@ router.get('/job/:jobId', (req, res) => {
 
 // Cancel an in-flight job (best-effort; jobs live in an in-memory Map).
 router.post('/cancel/:jobId', (req, res) => {
-  const job = jobs.get(req.params.jobId);
+  const job = ownJob(req);
   if (!job) {
     return res.status(404).json({ status: 'not_found', error: 'Job not found' });
   }

@@ -1,61 +1,26 @@
-"""Runs the vendored Director backend behind a shared-secret gate.
+"""Runs the vendored Director backend on Beam.
 
-Director has no authentication of its own, and it spends the server's OpenAI/VideoDB keys, so a public URL must not
-answer anyone who finds it. Every request except GET /health (and CORS preflights) needs one of:
+The Netlify gate lives in the app itself now (``director/entrypoint/api/gate.py``, applied in ``create_app``), so every
+entry point, this one and ``server.py`` alike, refuses requests that the host app's Netlify function did not sign. This
+file only refuses to start an open or weakly protected backend, and makes sure the data directory exists.
 
-* ``x-nf-sign``: the HS256 signature Netlify adds to a *signed proxy redirect* (``signed = "DIRECTOR_GATE_SECRET"``);
-  it is verified with the same secret and must name ``netlify`` as issuer; or
-* ``X-Director-Gate``: the secret itself, for the Express backend's proxy (``DIRECTOR_GATE_SECRET``).
-
-The gate wraps the WSGI app, so it also covers Socket.IO. A browser cannot hold the secret, so the chat socket is only
-reachable through a server that adds it; that is deliberate.
+The old static ``X-Director-Gate`` header and Netlify's ``x-nf-sign`` are no longer accepted: neither says which user is
+asking, and Director now keeps each user's sessions apart.
 """
-import hmac
 import os
 
-import jwt  # PyJWT, already a Director dependency
+from director.entrypoint.api.gate import MIN_SECRET_LENGTH
 
-from director.entrypoint.api.server import app
-
-SECRET = os.environ.get("DIRECTOR_GATE_SECRET", "")
-OPEN_PATHS = {"/health"}
-
-
-def _allowed(environ) -> bool:
-    path = (environ.get("PATH_INFO") or "/").rstrip("/") or "/"
-    if environ.get("REQUEST_METHOD") == "OPTIONS" or path in OPEN_PATHS:
-        return True
-    plain = environ.get("HTTP_X_DIRECTOR_GATE", "")
-    if plain and hmac.compare_digest(plain.encode(), SECRET.encode()):
-        return True
-    signed = environ.get("HTTP_X_NF_SIGN", "")
-    if signed:
-        try:
-            claims = jwt.decode(signed, SECRET, algorithms=["HS256"], options={"require": ["iss"]})
-            return claims.get("iss") == "netlify"
-        except jwt.PyJWTError:
-            return False
-    return False
-
-
-class Gate:
-    def __init__(self, wsgi):
-        self.wsgi = wsgi
-
-    def __call__(self, environ, start_response):
-        if _allowed(environ):
-            return self.wsgi(environ, start_response)
-        body = b'{"error":"Director is only reachable through the host app."}'
-        start_response("401 Unauthorized", [("Content-Type", "application/json"), ("Content-Length", str(len(body)))])
-        return [body]
-
-
-if len(SECRET) < 32:
+if len(os.environ.get("DIRECTOR_GATE_SECRET", "")) < MIN_SECRET_LENGTH:
     # A long random secret (for example `openssl rand -hex 32`) cannot be guessed by trial, which is why the gate has no rate limit.
     raise SystemExit("DIRECTOR_GATE_SECRET must be at least 32 characters; refusing to start an open or weakly protected Director backend.")
+if os.environ.get("SERVER_ENV") != "production":
+    raise SystemExit("SERVER_ENV must be production on Beam (no Flask debugger, no reloader, no dev gate opening).")
 
-app.wsgi_app = Gate(app.wsgi_app)
+from director.entrypoint.api.server import app  # noqa: E402  (after the checks above)
 
 if __name__ == "__main__":
-    os.makedirs(os.path.dirname(os.environ.get("SQLITE_DB_PATH", "/data/director.db")), exist_ok=True)
+    db_path = os.environ.get("SQLITE_DB_PATH", "/data/director.db")
+    if os.environ.get("DB_TYPE", "sqlite") == "sqlite":
+        os.makedirs(os.path.dirname(db_path), exist_ok=True)
     app.run(host=os.environ.get("SERVER_HOST", "0.0.0.0"), port=int(os.environ.get("SERVER_PORT", "8000")))

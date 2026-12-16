@@ -8,6 +8,7 @@
  */
 import type { OverlayMediaRole } from '../mediaRoles'
 import type { NormRect, PreviewLayer, ProtectedZone } from '../types'
+import type { BrandFonts } from '../../templates/brandFont'
 
 export type { NormRect, ProtectedZone }
 
@@ -50,7 +51,24 @@ export interface PlacementLayer {
   designSupported?: boolean
 }
 
+/** A shape or Lottie clip: placed by the customer, never moved by the engine, but text and pictures keep off it. */
+export interface FixedPlacementBox {
+  id: string
+  /** What the customer calls it ("Star", "Progress bar", the Lottie's name). */
+  label: string
+  kind: 'shape' | 'lottie'
+  rect: PxRect
+  /** Seconds on screen. */
+  tStart: number
+  tEnd: number
+  locked: boolean
+  /** Drawn above the text layers (so it can never be a backing panel). */
+  front: boolean
+}
+
 export interface PlacementInput {
+  /** The website's fonts: a wide brand font gets a wider text box, as the video draws it. */
+  brandFonts?: BrandFonts
   width: number
   height: number
   fps: number
@@ -60,6 +78,8 @@ export interface PlacementInput {
   samples: LumaSample[]
   /** Default text color (hex) used when a layer has none. */
   textColor: string
+  /** Shapes and Lottie clips on the video (visible ones). Optional so existing callers are unchanged. */
+  fixedBoxes?: FixedPlacementBox[]
   /** First frame of the branded end card, or null when there is none. Overlays are judged only before it. */
   endCardStartFrame?: number | null
   /** Facts about the selected source video, when known. */
@@ -116,6 +136,9 @@ export type QualityIssueCode =
   | 'rights-unverified'
   | 'text-contrast-bright'
   | 'reading-speed'
+  | 'text-too-small'
+  | 'missing-glyphs'
+  | 'platform-safe-area'
 
 export interface QualityIssue {
   code: QualityIssueCode
@@ -138,5 +161,7 @@ export interface QualityReport {
   blocksExport: boolean
   /** Honest scope notes (never errors). */
   notes: string[]
+  /** 0-100 layout quality score (see layoutQa.ts). Absent on reports built before it existed. */
+  score?: number
   analysis: PlacementResult['analysis']
 }

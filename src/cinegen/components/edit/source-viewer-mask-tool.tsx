@@ -1745,13 +1745,13 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
               >
                 {downloading ? 'Downloading...' : 'Save to Computer'}
               </button>
-              <button className="sam3__btn sam3__btn--ghost" onClick={() => { setError(null); setBackend('cloud'); }}>
+              <button data-help="edit mask use cloud" className="sam3__btn sam3__btn--ghost" onClick={() => { setError(null); setBackend('cloud'); }}>
                 Use Cloud Instead
               </button>
             </>
           )}
           {!needsDownload && (
-            <button className="sam3__btn sam3__btn--ghost" onClick={() => setError(null)}>Dismiss</button>
+            <button data-help="edit mask dismiss error" className="sam3__btn sam3__btn--ghost" onClick={() => setError(null)}>Dismiss</button>
           )}
         </div>
       </div>
@@ -1810,7 +1810,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
           <>
             <div className="svm__hud-sep" />
             <div className="svm__hud-tools">
-              <button className={`svm__hud-btn svm__hud-btn--sm${promptMode === 'add' ? ' svm__hud-btn--add' : ''}`} onClick={() => setPromptMode('add')}>
+              <button data-help="edit mask mode add" className={`svm__hud-btn svm__hud-btn--sm${promptMode === 'add' ? ' svm__hud-btn--add' : ''}`} onClick={() => setPromptMode('add')}>
                 <span className="svm__mode-dot svm__mode-dot--add" /> Add
               </button>
               <button className={`svm__hud-btn svm__hud-btn--sm${promptMode === 'subtract' ? ' svm__hud-btn--sub' : ''}`} onClick={() => setPromptMode('subtract')}>
@@ -1823,7 +1823,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
         {toolMode === 'text' && (
           <>
             <div className="svm__hud-sep" />
-            <input
+            <input data-help="edit mask text prompt"
               type="text"
               className="svm__inline-input"
               value={textPrompt}
@@ -1844,7 +1844,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
           <div className="svm__badge-menus" ref={badgeMenusRef}>
             {promptHistory.length > 0 && (
               <div className="svm__badge-menu">
-                <button
+                <button data-help="edit mask prompts badge"
                   type="button"
                   className={`svm__prompt-badge svm__prompt-badge--button${badgePopover === 'prompts' ? ' svm__prompt-badge--open' : ''}`}
                   onClick={() => setBadgePopover((current) => current === 'prompts' ? null : 'prompts')}
@@ -1873,7 +1873,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
 
             {visibleAutoSegmentObjects.length > 0 && (
               <div className="svm__badge-menu">
-                <button
+                <button data-help="edit mask objects badge"
                   type="button"
                   className={`svm__prompt-badge svm__prompt-badge--object svm__prompt-badge--button${badgePopover === 'objects' ? ' svm__prompt-badge--open' : ''}`}
                   onClick={() => setBadgePopover((current) => current === 'objects' ? null : 'objects')}
@@ -1885,7 +1885,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
                   <div className="svm__badge-popover">
                     <div className="svm__badge-popover-title">Detected objects</div>
                     <div className="svm__badge-list">
-                      <button
+                      <button data-help="edit mask object all"
                         type="button"
                         className={`svm__badge-item svm__badge-item--button${autoSegmentSelection === 'all' ? ' svm__badge-item--active' : ''}`}
                         onClick={() => {
@@ -2113,7 +2113,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
         <div className="svm__object-strip">
           <div className="svm__candidate-strip-label">Detected objects</div>
           <div className="svm__object-list">
-            <button
+            <button data-help="edit mask object all"
               type="button"
               className={`svm__object-chip${autoSegmentSelection === 'all' ? ' svm__object-chip--active' : ''}`}
               onClick={() => void handleSelectAutoSegmentObject('all')}
@@ -2181,7 +2181,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
             <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.5l8 4.5-8 4.5V1.5z" /></svg>
           )}
         </button>
-        <input type="range" min={0} max={duration || 0} step={0.01} value={currentTime} className="svm__scrubber"
+        <input data-help="edit mask scrub" type="range" min={0} max={duration || 0} step={0.01} value={currentTime} className="svm__scrubber"
           onChange={(e) => {
             const t = Number(e.target.value); setCurrentTime(t);
             if (localMaskUrl && !resultVideoUrl && viewMode === 'masked') {
@@ -2198,8 +2198,8 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
 
         {/* View mode toggle — centered */}
         <div className="svm__view-toggle">
-          <button className={`svm__view-btn${viewMode === 'source' ? ' svm__view-btn--active' : ''}`} onClick={() => setViewMode('source')}>Src</button>
-          <button
+          <button data-help="edit mask view source" className={`svm__view-btn${viewMode === 'source' ? ' svm__view-btn--active' : ''}`} onClick={() => setViewMode('source')}>Src</button>
+          <button data-help="edit mask view mask"
             className={`svm__view-btn${viewMode === 'masked' ? ' svm__view-btn--active' : ''}`}
             onClick={() => setViewMode('masked')}
             disabled={!resultVideoUrl && !localMaskUrl}
@@ -2224,13 +2224,13 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
                 <span>Mask Cutoff</span>
                 <span className="svm__settings-val">{detectionThreshold.toFixed(2)}</span>
               </div>
-              <input type="range" min={0} max={1} step={0.05} value={detectionThreshold}
+              <input data-help="edit mask cutoff" type="range" min={0} max={1} step={0.05} value={detectionThreshold}
                 onChange={(e) => setDetectionThreshold(Number(e.target.value))} />
               <div className="svm__settings-row">
                 <span>Edge Blur</span>
                 <span className="svm__settings-val">{edgeBlur}px</span>
               </div>
-              <input
+              <input data-help="edit mask edge blur"
                 type="range"
                 min={0}
                 max={20}
@@ -2242,7 +2242,7 @@ export function SourceViewerMaskTool({ asset, clip, onAcceptMaskedVideo }: Sourc
                 <span>Feather</span>
                 <span className="svm__settings-val">{edgeFeather}px</span>
               </div>
-              <input
+              <input data-help="edit mask edge feather"
                 type="range"
                 min={0}
                 max={20}

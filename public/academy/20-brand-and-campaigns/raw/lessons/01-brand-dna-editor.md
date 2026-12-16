@@ -293,4 +293,4 @@ Click its card under Past campaigns.
 - **Campaign Studio**: Uses the brand to write campaigns Move there when: The brand is correct and saved.
 - **Asset Editor**: Uses the palette and fonts Move there when: You want to edit a campaign asset.
 - **Animate Studio**: Turn any image or product shot into a 3-12s video with AI motion.
-- **Find My Brand**: Free: paste a website and pull its logo, photos and branding.
+- **Find My Brand**: Free: paste a website, pull its logo, colors and images, then make a video.

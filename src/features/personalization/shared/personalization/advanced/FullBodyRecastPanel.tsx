@@ -400,7 +400,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
           >
             Current video
           </button>
-          <button
+          <button data-help="upload a clip"
             type="button"
             disabled={running || isAnonymous}
             onClick={() => fileInputRef.current?.click()}
@@ -486,7 +486,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
         )}
       </div>
       <label className="flex items-center" style={{ gap: 8, marginTop: 10, color: C.muted, fontSize: 11 }}>
-        <input
+        <input data-help="likeness permission"
           type="checkbox"
           checked={Boolean(genOptions.consentGiven)}
           onChange={(event) => updateGenOptions({ ...genOptions, consentGiven: event.target.checked })}
@@ -524,7 +524,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
                 <div key={asset.id} style={{ width: 120 }} data-testid="pz-presenter-video">
                   <video src={asset.url} muted playsInline preload="metadata" style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: 8, background: '#000' }} />
                   <div className="flex" style={{ gap: 4, marginTop: 4 }}>
-                    <button type="button" disabled={inUse} onClick={() => applyPresenterVideo(asset.id)} style={{ flex: 1, minHeight: 24, borderRadius: 6, border: `1px solid ${inUse ? C.cyanBorder : C.border}`, background: inUse ? C.cyanSoft : 'transparent', color: inUse ? C.cyan : C.text, fontSize: 9, fontWeight: 800 }}>
+                    <button data-help={inUse ? 'in use' : 'use as presenter video'} type="button" disabled={inUse} onClick={() => applyPresenterVideo(asset.id)} style={{ flex: 1, minHeight: 24, borderRadius: 6, border: `1px solid ${inUse ? C.cyanBorder : C.border}`, background: inUse ? C.cyanSoft : 'transparent', color: inUse ? C.cyan : C.text, fontSize: 9, fontWeight: 800 }}>
                       {inUse ? 'In use' : 'Use'}
                     </button>
                     <button type="button" aria-label={`Remove ${asset.name}`} onClick={() => removePresenterVideo(asset.id)} style={{ minHeight: 24, padding: '0 6px', borderRadius: 6, border: `1px solid ${C.border}`, background: 'transparent', color: C.muted, fontSize: 9 }}>

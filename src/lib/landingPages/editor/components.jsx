@@ -52,6 +52,16 @@ export const isPlayableVideo = (u) => !!httpsMedia(u) && !IMAGE_PATH.test(pathOf
  * The user's own picture (slotImage, then the page poster) beats the design's picture. `bakedPlay` says the design's
  * picture already draws a play button, so the overlay is only added over the user's own pictures.
  */
+/** The contact's own cover (an https image) rides on the player link as posterUrl, so the personal player shows it until playback starts. */
+export function withPlayerPoster(src, image) {
+  if (!image || !/^https:\/\//i.test(image)) return src;
+  try {
+    const u = new URL(src, globalThis.location?.origin || 'https://invalid.local');
+    u.searchParams.set('posterUrl', image);
+    return /^https?:/i.test(src) ? u.toString() : `${u.pathname}${u.search}`;
+  } catch { return src; }
+}
+
 export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', bakedPlay = '' }) {
   const { page, handlers, preview, tokens } = usePage();
   const viewer = useViewer();
@@ -87,7 +97,7 @@ export function VideoPlayer({ poster = '', slotImage = '', slotVideo = '', baked
   if (outreachSrc) {
     return (
       <div className="pk-video">
-        <iframe className="pk-video-frame" src={outreachSrc} title={page?.title || 'Video'} allow="autoplay; fullscreen; clipboard-write" allowFullScreen />
+        <iframe className="pk-video-frame" src={withPlayerPoster(outreachSrc, contactImage)} title={page?.title || 'Video'} allow="autoplay; fullscreen; clipboard-write" allowFullScreen />
       </div>
     );
   }
@@ -342,7 +352,7 @@ export function NavBar({ brand, logo, logoAlt, links, loginLabel, loginUrl, ctaL
       <a className="pk-brand" href="#top">{logoUrl ? <img src={logoUrl} alt={t(logoAlt) || ''} width="34" height="34" /> : null}<span>{t(brand)}</span></a>
       <ul className="pk-nav-links">
         {asList(links).map((l, i) => (
-          <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : <span>{t(l.label)}</span>}</li>
+          <li key={i}>{safeUrl(l.url) ? <SafeLink href={l.url}>{t(l.label)}</SafeLink> : anchor(l.url) ? <a href={anchor(l.url)}>{t(l.label)}</a> : <span>{t(l.label)}</span>}</li>
         ))}
       </ul>
       <div className="pk-nav-right">
@@ -437,10 +447,12 @@ export function Footer({ text, links, logo, logoAlt, social }) {
   );
 }
 
-export function TextBlock({ eyebrow, title, text, align = 'center' }) {
+export function TextBlock({ eyebrow, title, text, align = 'center', anchor: anchorName }) {
   const t = useTokens();
+  // A menu link such as #services scrolls here. Only a plain name is used as an id, so a saved page cannot inject markup.
+  const sectionId = /^[a-z0-9_-]{1,40}$/i.test(String(anchorName || '').trim()) ? String(anchorName).trim() : undefined;
   return (
-    <section className={`pk-textblock pk-textblock--${align}`}>
+    <section className={`pk-textblock pk-textblock--${align}`} id={sectionId}>
       {eyebrow ? <span className="pk-eyebrow-plain">{t(eyebrow)}</span> : null}
       {title ? <AccentText as="h2" className="pk-h2" text={title} /> : null}
       {text ? <p className="pk-lede">{t(text)}</p> : null}
