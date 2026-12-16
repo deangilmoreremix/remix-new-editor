@@ -17,7 +17,7 @@ vi.mock('@cinegen/lib/leads/publish-state', () => ({ buildPublishState: () => ({
 vi.mock('@cinegen/lib/leads/thumbnail', () => ({ captureRowThumbnail: async () => undefined }));
 vi.mock('@cinegen/lib/leads/followup-project', () => ({
   openCinegenFollowup: open,
-  cinegenSource: (o: { settings?: { cinegenProjectId?: string; timelineId?: string } }) => (o.settings?.cinegenProjectId ? { cinegenProjectId: o.settings.cinegenProjectId, timelineId: o.settings.timelineId ?? 'tl-1' } : null),
+  cinegenSource: (o: { settings?: { cinegenProjectId?: string; timelineId?: string } }) => (o.settings?.cinegenProjectId && o.settings?.timelineId ? { cinegenProjectId: o.settings.cinegenProjectId, timelineId: o.settings.timelineId } : null),
 }));
 vi.mock('@cinegen/lib/leads/project-link', () => ({
   linkedProjectId: async () => 'row-1', rowName: async () => 'My video', ensureProjectRow: async () => undefined, linkVideoToProject: async () => undefined,
@@ -99,7 +99,9 @@ describe('Create follow-up opens the clip chooser in the Analytics tab', () => {
 
   it('does not offer clips for a video that was not made in the CineGen editor; it fails at once as before', async () => {
     await start();
-    await hooks.openFollowup!({ client: {}, original: { id: 'row', settings: { interestMap: [] } }, followup: { interest: 'Pricing', interestType: 'pricing' } });
+    open.mockRejectedValueOnce(new Error('not made in the CineGen editor'));
+    const unsupported = { id: 'row', settings: { interestMap: [], cinegenProjectId: 'proj-1' } }; // project id but no timeline id
+    await expect(hooks.openFollowup!({ client: {}, original: unsupported, followup: { interest: 'Pricing', interestType: 'pricing' } })).rejects.toThrow('not made in the CineGen editor');
     await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('followup-clip-chooser')).not.toBeInTheDocument();
     expect((open.mock.calls[0] as unknown as [Record<string, unknown>])[0]).not.toHaveProperty('clipIds');
