@@ -65,4 +65,4 @@ Generated numbers (languages, voices) come from the code in `src/lib/editor/agen
 
 ## Rendering
 
-H.264 + AAC MP4 through the existing `webExport` / timeline export: IMPLEMENTED AND VERIFIED at 720p (timeline) and 1080x1080 (modal). Default 1080p timeline export: NOT VERIFIED (stalled at 0% in earlier cold runs; cause not isolated). 4K, portrait and WebM matrix: NOT VERIFIED.
+H.264 + AAC MP4 through the existing `webExport` / timeline export: IMPLEMENTED AND VERIFIED at 720p (timeline) and 1080x1080 (modal). Default 1080p timeline export: IMPLEMENTED AND VERIFIED on a warm machine (h264 1920x1080 + aac, render 18 s; real-app-timeline-1080p/); it stalled at 0% in earlier cold, contended runs and that cause was not isolated. 4K, portrait and WebM matrix: NOT VERIFIED.
