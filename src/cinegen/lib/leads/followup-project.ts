@@ -130,6 +130,15 @@ async function openExternalFollowup({ client, original, followup, clipIds }: { c
   return { id: newId };
 }
 
+/** The shape (landscape, portrait or square) of the timeline a follow-up is copied from, so the clip chooser ranks for the same picture the automatic pick uses. Undefined when it cannot be read. */
+export async function sourceOrientation(original: OriginalRow): Promise<'landscape' | 'portrait' | 'square' | undefined> {
+  const source = cinegenSource(original);
+  if (!source) return undefined;
+  const saved = await loadAvailableProject<SavedProject>(source.cinegenProjectId, true);
+  const row = (saved.timelines ?? []).find((t) => t.id === source.timelineId) as { aspect?: unknown } | undefined;
+  return typeof row?.aspect === 'string' ? aspectOrientation(row.aspect) : undefined;
+}
+
 /** clipIds is optional: the library clips chosen in the clip chooser, in order (an empty list keeps the owner's own footage); absent means the automatic pick. */
 export async function openCinegenFollowup({ client, original, followup, clipIds }: { client: unknown; original: OriginalRow; followup: FollowupBrief; clipIds?: string[] }): Promise<{ id: string }> {
   const source = cinegenSource(original);

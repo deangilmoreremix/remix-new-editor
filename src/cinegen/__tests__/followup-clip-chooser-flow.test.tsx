@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
-const { open, hooks } = vi.hoisted(() => ({ open: vi.fn(async () => ({ id: 'x' })), hooks: { openFollowup: null as null | ((a: unknown) => Promise<unknown>) } }));
+const { open, orient, hooks } = vi.hoisted(() => ({ open: vi.fn(async () => ({ id: 'x' })), orient: vi.fn(async (): Promise<string | undefined> => 'landscape'), hooks: { openFollowup: null as null | ((a: unknown) => Promise<unknown>) } }));
 vi.mock('@cinegen/components/workspace/workspace-shell', () => ({
   useWorkspace: () => ({ state: { timelines: [{ id: 'tl-1', aspect: '16:9' }], activeTimelineId: 'tl-1', assets: [], overlays: [] }, projectId: 'proj-1', dispatch: () => {} }),
 }));
@@ -17,6 +17,7 @@ vi.mock('@cinegen/lib/leads/publish-state', () => ({ buildPublishState: () => ({
 vi.mock('@cinegen/lib/leads/thumbnail', () => ({ captureRowThumbnail: async () => undefined }));
 vi.mock('@cinegen/lib/leads/followup-project', () => ({
   openCinegenFollowup: open,
+  sourceOrientation: orient,
   cinegenSource: (o: { settings?: { cinegenProjectId?: string; timelineId?: string } }) => (o.settings?.cinegenProjectId && o.settings?.timelineId ? { cinegenProjectId: o.settings.cinegenProjectId, timelineId: o.settings.timelineId } : null),
 }));
 vi.mock('@cinegen/lib/leads/project-link', () => ({
@@ -105,5 +106,24 @@ describe('Create follow-up opens the clip chooser in the Analytics tab', () => {
     await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('followup-clip-chooser')).not.toBeInTheDocument();
     expect((open.mock.calls[0] as unknown as [Record<string, unknown>])[0]).not.toHaveProperty('clipIds');
+  });
+
+  it('ranks for the source timeline\'s shape, not the open timeline\'s', async () => {
+    orient.mockResolvedValueOnce('portrait'); // the follow-up is copied from a portrait timeline while a 16:9 one is open
+    await start();
+    const done = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
+    expect(await screen.findByTestId('followup-clip-chooser')).toBeInTheDocument();
+    expect(orient).toHaveBeenCalledWith(original);
+    fireEvent.click(screen.getByTestId('followup-clips-cancel'));
+    await expect(done).rejects.toMatchObject({ cancelled: true });
+  });
+
+  it('falls back to the open timeline\'s shape when the source cannot be read, and still offers the clips', async () => {
+    orient.mockRejectedValueOnce(new Error('offline'));
+    await start();
+    const done = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
+    expect(await screen.findByTestId('followup-clip-chooser')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('followup-clips-cancel'));
+    await expect(done).rejects.toMatchObject({ cancelled: true });
   });
 });

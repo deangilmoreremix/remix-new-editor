@@ -12,9 +12,7 @@ import { AccountAlerts } from './account-alerts';
 import { DemoVideos, DemoRestore, useDemosHidden } from './demo-videos';
 import { captureRowThumbnail } from '@cinegen/lib/leads/thumbnail';
 import { ensureProjectRow, linkVideoToProject, linkedProjectId, rowName } from '@cinegen/lib/leads/project-link';
-import { openCinegenFollowup, cinegenSource } from '@cinegen/lib/leads/followup-project';
-import { rankTemplateClips } from '@cinegen/lib/leads/followup-templates';
-import { FollowupClipChooser } from './followup-clip-chooser';
+import { useFollowupChooser } from './use-followup-chooser';
 import { OPEN_RETARGET_EVENT } from '@cinegen/lib/leads/open-retarget';
 // @ts-expect-error plain JS
 import { audienceTab, retargetTab, notificationsTab } from '../../../lib/editor/projectLibrary/projectTabs.js';
@@ -25,14 +23,6 @@ import { mountAnalyticsTab } from '../../../lib/editor/projectLibrary/analytics/
 import '../../../../styles/smartvideo-analytics.css';
 import '../../../../styles/projects-panel.css';
 import '../../styles/analytics-tab.css';
-
-type FollowupArgs = Parameters<typeof openCinegenFollowup>[0] & { original: { settings?: { interestMap?: unknown } | null } };
-type PendingFollowup = { args: FollowupArgs; orientation: 'landscape' | 'portrait' | 'square'; interestMap: unknown; resolve: (v: { id: string }) => void; reject: (e: unknown) => void; key: number };
-const cancelledError = () => Object.assign(new Error('Follow-up cancelled'), { cancelled: true });
-const aspectOrientation = (aspect: string): PendingFollowup['orientation'] => {
-  const [w, h] = aspect.split(':').map(Number);
-  return w > 0 && h > 0 ? (Math.abs(w / h - 1) < 0.12 ? 'square' : w > h ? 'landscape' : 'portrait') : 'landscape';
-};
 
 type View = 'analytics' | 'audience' | 'retarget' | 'notifications';
 const VIEWS: [View, string][] = [['analytics', 'Analytics'], ['audience', 'Audience'], ['retarget', 'Retarget'], ['notifications', 'Alerts']];
@@ -87,13 +77,10 @@ export function AnalyticsTab() {
   const [retargetAsked, setRetargetAsked] = useState(false); // the header's Retarget button brought the viewer here
   const [demosHidden] = useDemosHidden();
   const [demoId, setDemoId] = useState<string | null>(null); // the demo video that is open (its own Analytics screen), if any
-  const [chooser, setChooser] = useState<PendingFollowup | null>(null); // Create follow-up waits here for the owner's clip choice
-  const pendingRef = useRef<PendingFollowup | null>(null); // the same entry as `chooser`, so a replaced or unmounted one can still be settled
-  const chooserKey = useRef(0); // a new key per open: a new brief never inherits the previous picks or checkbox
   const hostRef = useRef<HTMLDivElement>(null);
   const tl = state.timelines.find((t) => t.id === state.activeTimelineId) ?? state.timelines[0];
   const latest = useRef({ tl, state, title: pub.title }); latest.current = { tl, state, title: pub.title };
-  useEffect(() => () => { pendingRef.current?.reject(cancelledError()); pendingRef.current = null; }, []);
+  const { openFollowup, chooserNode } = useFollowupChooser(() => latest.current.tl?.aspect);
 
   const openView = useCallback((v: View, o: Record<string, unknown> = {}) => { setOpts(o); setView(v); }, []);
 
@@ -156,22 +143,9 @@ export function AnalyticsTab() {
       navigate: (page: string) => import('../../../lib/router.js').then((m) => m.navigate(page)),
       onToast: (msg: string) => setToast(msg),
       onUnreadChanged: () => window.dispatchEvent(new Event('remix:notifications-changed')),
-      // Create follow-up builds a CineGen project and opens it (the classic editor keeps the Personalizer handoff). When the library has clips for the
-      // interest, the owner first chooses which ones (clip chooser); with none it goes straight ahead as before.
-      openFollowup: (args: FollowupArgs) => {
-        const orientation = aspectOrientation(latest.current.tl?.aspect ?? '16:9');
-        const interestMap = args.original?.settings?.interestMap;
-        // A video that cannot be turned into a CineGen follow-up fails straight away, as before, instead of after the owner has picked clips.
-        const supported = !!cinegenSource(args.original as Parameters<typeof cinegenSource>[0]) || (args.original as { settings?: { source?: string } })?.settings?.source === 'external';
-        if (!supported || !rankTemplateClips(args.followup, interestMap, { orientation, limit: 1 }).length) return openCinegenFollowup(args);
-        return new Promise<{ id: string }>((resolve, reject) => {
-          pendingRef.current?.reject(cancelledError());
-          chooserKey.current += 1;
-          const next = { args, orientation, interestMap, resolve, reject, key: chooserKey.current };
-          pendingRef.current = next;
-          setChooser(next);
-        });
-      },
+      // Create follow-up builds a CineGen project and opens it (the classic editor keeps the Personalizer handoff). With library clips for the interest the owner
+      // first chooses them in the clip chooser.
+      openFollowup,
     };
     let stop: (() => void) | null = null; let cancelled = false;
     if (view === 'analytics') {
@@ -241,14 +215,7 @@ export function AnalyticsTab() {
             <div ref={hostRef} className="cg-analytics__host" />
           </>
         )}
-      {chooser && (() => {
-        const done = (extra: { clipIds?: string[] }) => { const c = chooser; pendingRef.current = null; setChooser(null); openCinegenFollowup({ ...c.args, ...extra }).then(c.resolve, c.reject); };
-        return (
-          <FollowupClipChooser key={chooser.key} brief={chooser.args.followup} interestMap={chooser.interestMap} orientation={chooser.orientation}
-            onCreate={(clipIds) => done({ clipIds })} onUseOwnFootage={() => done({ clipIds: [] })}
-            onCancel={() => { const c = chooser; pendingRef.current = null; setChooser(null); c.reject(cancelledError()); }} />
-        );
-      })()}
+      {chooserNode}
     </div>
   );
 }

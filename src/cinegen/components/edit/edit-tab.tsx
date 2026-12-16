@@ -225,6 +225,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   } = usePlaybackEngine(playTimeline, state.assets, {
     initialProxyMode,
     onProxyFallbackRequest: handleProxyFallbackRequest,
+    playbackEnd: viewerEndTime(timeline, state.overlays), // [remix] play stops where the viewer shows the end (no 30 s of empty tail)
   });
 
   const hasHtmlOnlyActiveVisuals = useMemo(() => engineActiveClips.some((entry) => (
