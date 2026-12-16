@@ -1,0 +1,2793 @@
+[
+ {
+  "design": "animated-headline",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "animated-headline",
+    "text": "Fast roofing repairs",
+    "box": [
+     576,
+     411,
+     1344,
+     497
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "animated-headline",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "animated-headline",
+    "text": "Fast roofing repairs",
+    "box": [
+     576,
+     411,
+     1344,
+     497
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "animated-headline",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "animated-headline",
+    "text": "Fast roofing repairs",
+    "box": [
+     576,
+     411,
+     1344,
+     497
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "lower-third",
+  "category": "lower-third",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "lower-third",
+    "text": "Acme Roofing",
+    "box": [
+     87,
+     841,
+     362,
+     888
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "lower-third",
+    "text": "10% off",
+    "box": [
+     87,
+     889,
+     157,
+     910
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "lower-third",
+  "category": "lower-third",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "lower-third",
+    "text": "Acme Roofing",
+    "box": [
+     87,
+     841,
+     362,
+     888
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "lower-third",
+    "text": "10% off",
+    "box": [
+     87,
+     889,
+     157,
+     910
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "lower-third",
+  "category": "lower-third",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "lower-third",
+    "text": "Acme Roofing",
+    "box": [
+     87,
+     841,
+     362,
+     888
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "lower-third",
+    "text": "10% off",
+    "box": [
+     87,
+     889,
+     157,
+     910
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "promo-cta",
+  "category": "promo-cta",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "promo-cta",
+    "text": "Fast roofing repairs",
+    "box": [
+     730,
+     687,
+     1190,
+     741
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "promo-cta",
+    "text": "10% off",
+    "box": [
+     920,
+     761,
+     1000,
+     782
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "promo-cta",
+  "category": "promo-cta",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "promo-cta",
+    "text": "Fast roofing repairs",
+    "box": [
+     730,
+     687,
+     1190,
+     741
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "promo-cta",
+    "text": "10% off",
+    "box": [
+     920,
+     761,
+     1000,
+     782
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "promo-cta",
+  "category": "promo-cta",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "promo-cta",
+    "text": "Fast roofing repairs",
+    "box": [
+     730,
+     687,
+     1190,
+     741
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "promo-cta",
+    "text": "10% off",
+    "box": [
+     920,
+     761,
+     1000,
+     782
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "brush-stroke-reveal",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 9,
+  "issues": [
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “brush-stroke-reveal” draws “Fast roofing repairs” where “Fast” sits (87% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “brush-stroke-reveal” draws “Fast roofing repairs” where “roofing” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “brush-stroke-reveal” draws “Fast roofing repairs” where “repairs” sits (91% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   }
+  ]
+ },
+ {
+  "design": "brush-stroke-reveal",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "brush-stroke-reveal",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "brush-stroke-reveal",
+    "text": "Fast roofing repairs",
+    "box": [
+     599,
+     378,
+     1321,
+     504
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "text-mask-reveal",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "text-mask-reveal",
+    "text": "FAST ROOFING",
+    "box": [
+     639,
+     424,
+     1281,
+     526
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "text-mask-reveal",
+    "text": "REPAIRS",
+    "box": [
+     777,
+     559,
+     1143,
+     661
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "text-mask-reveal",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "text-mask-reveal",
+    "text": "FAST ROOFING",
+    "box": [
+     639,
+     424,
+     1281,
+     526
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "text-mask-reveal",
+    "text": "REPAIRS",
+    "box": [
+     777,
+     559,
+     1143,
+     661
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "text-mask-reveal",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "text-mask-reveal",
+    "text": "FAST ROOFING",
+    "box": [
+     639,
+     424,
+     1281,
+     526
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "text-mask-reveal",
+    "text": "REPAIRS",
+    "box": [
+     777,
+     559,
+     1143,
+     661
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "glitch-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     480,
+     1498,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     480,
+     1498,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     424,
+     477,
+     1495,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     430,
+     480,
+     1501,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     430,
+     480,
+     1501,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     477,
+     1498,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     422,
+     480,
+     1494,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     422,
+     480,
+     1494,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     419,
+     477,
+     1491,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     440,
+     480,
+     1512,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     440,
+     480,
+     1512,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     437,
+     477,
+     1509,
+     603
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 36,
+  "issues": [
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “glitch-text” draws “Fast roofing repa…” where “Fast” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “glitch-text” draws “Fast roofing repa…” where “roofing” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “glitch-text” draws “Fast roofing repa…” where “repairs” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   }
+  ]
+ },
+ {
+  "design": "glitch-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     480,
+     1498,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     480,
+     1498,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     424,
+     477,
+     1495,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     430,
+     480,
+     1501,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     430,
+     480,
+     1501,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     477,
+     1498,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     422,
+     480,
+     1494,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     422,
+     480,
+     1494,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     419,
+     477,
+     1491,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     440,
+     480,
+     1512,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     440,
+     480,
+     1512,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     437,
+     477,
+     1509,
+     603
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "glitch-text",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     480,
+     1498,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     480,
+     1498,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     424,
+     477,
+     1495,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     430,
+     480,
+     1501,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     430,
+     480,
+     1501,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     427,
+     477,
+     1498,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     422,
+     480,
+     1494,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     422,
+     480,
+     1494,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     419,
+     477,
+     1491,
+     603
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     440,
+     480,
+     1512,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     440,
+     480,
+     1512,
+     605
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "glitch-text",
+    "text": "Fast roofing repa…",
+    "box": [
+     437,
+     477,
+     1509,
+     603
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "rve-animated-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "F",
+    "box": [
+     588,
+     493,
+     634,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "a",
+    "box": [
+     634,
+     493,
+     679,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "s",
+    "box": [
+     679,
+     493,
+     722,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "t",
+    "box": [
+     722,
+     493,
+     751,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "r",
+    "box": [
+     769,
+     493,
+     801,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "o",
+    "box": [
+     800,
+     493,
+     849,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "o",
+    "box": [
+     848,
+     495,
+     896,
+     589
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "f",
+    "box": [
+     868,
+     489,
+     955,
+     577
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 5,
+  "issues": [
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-animated-text” draws “t” where “Fast” sits (39% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-animated-text” draws “r” where “Fast” sits (63% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-animated-text” draws “o” where “Fast” sits (42% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-animated-text” draws “o” where “roofing” sits (63% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-animated-text” draws “f” where “roofing” sits (67% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   }
+  ]
+ },
+ {
+  "design": "rve-animated-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "F",
+    "box": [
+     588,
+     493,
+     634,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "a",
+    "box": [
+     634,
+     493,
+     679,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "s",
+    "box": [
+     679,
+     493,
+     722,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "t",
+    "box": [
+     722,
+     493,
+     751,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "r",
+    "box": [
+     769,
+     493,
+     801,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "o",
+    "box": [
+     800,
+     493,
+     849,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "o",
+    "box": [
+     848,
+     495,
+     896,
+     589
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "f",
+    "box": [
+     868,
+     489,
+     955,
+     577
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "rve-animated-text",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "F",
+    "box": [
+     588,
+     493,
+     634,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "a",
+    "box": [
+     634,
+     493,
+     679,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "s",
+    "box": [
+     679,
+     493,
+     722,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "t",
+    "box": [
+     722,
+     493,
+     751,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "r",
+    "box": [
+     769,
+     493,
+     801,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "o",
+    "box": [
+     800,
+     493,
+     849,
+     587
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "o",
+    "box": [
+     848,
+     495,
+     896,
+     589
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-animated-text",
+    "text": "f",
+    "box": [
+     868,
+     489,
+     955,
+     577
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "rve-popping-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "F",
+    "box": [
+     535,
+     485,
+     593,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "a",
+    "box": [
+     611,
+     485,
+     670,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "s",
+    "box": [
+     688,
+     485,
+     746,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "t",
+    "box": [
+     764,
+     485,
+     805,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "r",
+    "box": [
+     863,
+     482,
+     909,
+     598
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "o",
+    "box": [
+     939,
+     507,
+     975,
+     573
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 4,
+  "issues": [
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-popping-text” draws “s” where “Fast” sits (13% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-popping-text” draws “t” where “Fast” sits (53% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-popping-text” draws “r” where “roofing” sits (51% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-popping-text” draws “o” where “roofing” sits (90% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   }
+  ]
+ },
+ {
+  "design": "rve-popping-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "F",
+    "box": [
+     535,
+     485,
+     593,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "a",
+    "box": [
+     611,
+     485,
+     670,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "s",
+    "box": [
+     688,
+     485,
+     746,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "t",
+    "box": [
+     764,
+     485,
+     805,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "r",
+    "box": [
+     863,
+     482,
+     909,
+     598
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "o",
+    "box": [
+     939,
+     507,
+     975,
+     573
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "rve-popping-text",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "F",
+    "box": [
+     535,
+     485,
+     593,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "a",
+    "box": [
+     611,
+     485,
+     670,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "s",
+    "box": [
+     688,
+     485,
+     746,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "t",
+    "box": [
+     764,
+     485,
+     805,
+     595
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "r",
+    "box": [
+     863,
+     482,
+     909,
+     598
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "rve-popping-text",
+    "text": "o",
+    "box": [
+     939,
+     507,
+     975,
+     573
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "rve-slide-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-slide-text",
+    "text": "Fast roofing repairs",
+    "box": [
+     652,
+     501,
+     1268,
+     579
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 3,
+  "issues": [
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-slide-text” draws “Fast roofing repairs” where “Fast” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-slide-text” draws “Fast roofing repairs” where “roofing” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “rve-slide-text” draws “Fast roofing repairs” where “repairs” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   }
+  ]
+ },
+ {
+  "design": "rve-slide-text",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-slide-text",
+    "text": "Fast roofing repairs",
+    "box": [
+     652,
+     501,
+     1268,
+     579
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "rve-slide-text",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "rve-slide-text",
+    "text": "Fast roofing repairs",
+    "box": [
+     652,
+     501,
+     1268,
+     579
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "neon-sign",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "neon-sign",
+    "text": "Acme Roofing",
+    "box": [
+     791,
+     468,
+     1129,
+     515
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "neon-sign",
+    "text": "10% off",
+    "box": [
+     906,
+     850,
+     1014,
+     886
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "neon-sign",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "neon-sign",
+    "text": "Acme Roofing",
+    "box": [
+     791,
+     468,
+     1129,
+     515
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "neon-sign",
+    "text": "10% off",
+    "box": [
+     906,
+     850,
+     1014,
+     886
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "neon-sign",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "neon-sign",
+    "text": "Acme Roofing",
+    "box": [
+     791,
+     468,
+     1129,
+     515
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "neon-sign",
+    "text": "10% off",
+    "box": [
+     906,
+     850,
+     1014,
+     886
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "gradient-text-sweep",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "gradient-text-sweep",
+    "text": "FAST ROOFING REPAIRS",
+    "box": [
+     225,
+     426,
+     1695,
+     574
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "gradient-text-sweep",
+    "text": "ACME ROOFING",
+    "box": [
+     814,
+     613,
+     1106,
+     642
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 3,
+  "issues": [
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “gradient-text-sweep” draws “FAST ROOFING REPAIRS” where “Fast” sits (77% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “gradient-text-sweep” draws “FAST ROOFING REPAIRS” where “roofing” sits (77% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “gradient-text-sweep” draws “FAST ROOFING REPAIRS” where “repairs” sits (77% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   }
+  ]
+ },
+ {
+  "design": "gradient-text-sweep",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "gradient-text-sweep",
+    "text": "FAST ROOFING REPAIRS",
+    "box": [
+     225,
+     426,
+     1695,
+     574
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "gradient-text-sweep",
+    "text": "ACME ROOFING",
+    "box": [
+     814,
+     613,
+     1106,
+     642
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "gradient-text-sweep",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "gradient-text-sweep",
+    "text": "FAST ROOFING REPAIRS",
+    "box": [
+     225,
+     426,
+     1695,
+     574
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "gradient-text-sweep",
+    "text": "ACME ROOFING",
+    "box": [
+     814,
+     613,
+     1106,
+     642
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "kinetic-word-stack",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.5
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "FAST",
+    "box": [
+     829,
+     346,
+     1091,
+     466
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "ROOFING",
+    "box": [
+     726,
+     480,
+     1194,
+     600
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "REPAIRS",
+    "box": [
+     745,
+     612,
+     1175,
+     733
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     512,
+     833,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     512,
+     1013,
+     571
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     512,
+     1188,
+     571
+    ]
+   }
+  ],
+  "collisions": 3,
+  "issues": [
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “kinetic-word-stack” draws “ROOFING” where “Fast” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “kinetic-word-stack” draws “ROOFING” where “roofing” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   },
+   {
+    "code": "design-collision",
+    "severity": "adjust",
+    "fixable": false,
+    "message": "The design “kinetic-word-stack” draws “ROOFING” where “repairs” sits (100% of the smaller line). Move your layer away from the design, shorten the text, or choose another design."
+   }
+  ]
+ },
+ {
+  "design": "kinetic-word-stack",
+  "category": "animated-headline",
+  "headline": {
+   "x": 0.5,
+   "y": 0.08
+  },
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "FAST",
+    "box": [
+     829,
+     346,
+     1091,
+     466
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "ROOFING",
+    "box": [
+     726,
+     480,
+     1194,
+     600
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "REPAIRS",
+    "box": [
+     745,
+     612,
+     1175,
+     733
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "Fast",
+    "box": [
+     733,
+     58,
+     833,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "roofing",
+    "box": [
+     843,
+     58,
+     1013,
+     117
+    ]
+   },
+   {
+    "kind": "overlay-text",
+    "owner": "",
+    "text": "repairs",
+    "box": [
+     1023,
+     58,
+     1188,
+     117
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ },
+ {
+  "design": "kinetic-word-stack",
+  "category": "animated-headline",
+  "headline": null,
+  "items": [
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "FAST",
+    "box": [
+     829,
+     346,
+     1091,
+     466
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "ROOFING",
+    "box": [
+     726,
+     480,
+     1194,
+     600
+    ]
+   },
+   {
+    "kind": "design-text",
+    "owner": "kinetic-word-stack",
+    "text": "REPAIRS",
+    "box": [
+     745,
+     612,
+     1175,
+     733
+    ]
+   }
+  ],
+  "collisions": 0,
+  "issues": []
+ }
+]

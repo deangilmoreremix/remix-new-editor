@@ -139,6 +139,7 @@ export type QualityIssueCode =
   | 'text-too-small'
   | 'missing-glyphs'
   | 'platform-safe-area'
+  | 'design-collision'
 
 export interface QualityIssue {
   code: QualityIssueCode

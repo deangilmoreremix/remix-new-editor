@@ -21,7 +21,7 @@ Status vocabulary as in the brief (NOT_STARTED, AUDITED, IMPLEMENTED, UNIT_VERIF
 | 14 Audio | EXPORT_VERIFIED (tone based); source clip's own audio sync through the real modal EXPORT_VERIFIED (synthetic click track); real voice / lip sync NOT_STARTED; audible playback BLOCKED | `audio-verification.md`, `slice-avcap.md`, `WORKFLOW_VERIFICATION.md`, AUD-001..009 |
 | 15 Captions | EXPORT_VERIFIED plain captions; Studio maxLines NOT_STARTED | `slice-avcap.md`, CAPT-001..009 |
 | 16 Template catalog | BROWSER_VERIFIED audit: 1689 pass / 0 fail / 63 blocked (1752 cases); token and gallery checks added; 19 designs still >5% preview-vs-export | `TEMPLATE_VERIFICATION_MATRIX.md`, `slice-catbatch.md`, `slice-tplfix.md`, CAT-001..005 |
-| 17 Workflow integration | Simple Mode journey and Advanced-then-Simple journey EXPORT_VERIFIED (6 runs); Advanced has no no-AI render/download control, the Advanced journey finishes in Simple Mode | `WORKFLOW_VERIFICATION.md`, `slice-journey.md`, WF-001..003, `evidence/journey/` |
+| 17 Workflow integration | Simple Mode journey and Advanced-then-Simple journey EXPORT_VERIFIED (6 runs); Advanced now has a no-AI render and download control (slice `exportui`, real Chromium, MP4 decodes, 0 AI requests) | `WORKFLOW_VERIFICATION.md`, `slice-journey.md`, `slice-exportui.md`, WF-001..003, `evidence/journey/`, `evidence/exportui/` |
 | 18 Batch | Engine and UI panel EXPORT_VERIFIED (4 contacts in real Chromium); failure and retry-of-failed jsdom only | `PERFORMANCE_REPORT.md`, `slice-catbatch.md`, `slice-journey.md`, BAT-001..005 |
 | 19 Export parity | EXPORT_VERIFIED (still + MP4); web-renderer compatibility table with probes BROWSER_VERIFIED | `EXPORT_VERIFICATION.md`, `BROWSER_RENDERER_COMPAT.md`, EXP-001, EXP-002, EXP-008 |
 | 20 Export enhancements | Formats EXPORT_VERIFIED (incl. 4:3 and 21:9 at 720p/1080p); resolution UI, GIF/WebP/JPEG NOT_STARTED | `EXPORT_VERIFICATION.md`, `BROWSER_COMPATIBILITY_MATRIX.md`, EXP-003..007 |
@@ -31,4 +31,4 @@ Status vocabulary as in the brief (NOT_STARTED, AUDITED, IMPLEMENTED, UNIT_VERIF
 | 24 Certification tooling | IMPLEMENTED | CERT-003, `build-matrix.mjs`, `build-final-report.mjs` |
 | 25 Browser compatibility / certification | Chromium only; Firefox and WebKit not installed in `/opt/pw-browsers`, BLOCKED | `BROWSER_COMPATIBILITY_MATRIX.md`, CERT-004 |
 
-Not started anywhere in the repo as a product feature: resolution picker UI, GIF/WebP/JPEG exports, Advanced-mode no-AI render/download control, multiple video layers, cuts, animated WebP decode, real voice / lip-sync check. Not deployed.
+Not started anywhere in the repo as a product feature: animated GIF/WebP as a final export, multiple video layers, cuts, animated WebP decode, real voice / lip-sync check. (Resolution/FPS/format/quality UI, JPEG still and the Advanced render control landed in slice `exportui`.) Not deployed.

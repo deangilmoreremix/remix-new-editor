@@ -13,9 +13,9 @@
  */
 import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { contractFor } from '../mediaRoles'
-import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox } from '../scrim'
-import { boxOf, samplesFor, visibleSeconds, worstContrast } from './engine'
-import { hexLuminance } from './geometry'
+import { SCRIM_FLOOR_MAX, hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox, withScrimFloor } from '../scrim'
+import { boxOf, samplesFor, visibleSeconds } from './engine'
+import { contrastRatio, hexLuminance, regionCellLuminances } from './geometry'
 import type { PlacementInput, PlacementLayer, PxRect, QualityIssue, QualityIssueCode, QualityReport } from './types'
 import type { PreviewLayer } from '../types'
 
@@ -38,8 +38,9 @@ const HELP: Partial<Record<QualityIssueCode, { why: string; fix: string }>> = {
   'text-too-small': { why: 'Text this small is hard to read on a phone.', fix: 'Make the text larger, or shorten it so it can be larger.' },
   'missing-glyphs': { why: 'Some characters are not in the font or any fallback, so the video would draw empty boxes.', fix: 'Remove those characters or choose a font that supports the language.' },
   'platform-safe-area': { why: 'The social app covers this part of the frame with its own buttons and captions.', fix: 'Move the layer inside the safe area.' },
-  'low-contrast': { why: 'Light text on light footage (or dark on dark) is hard to read.', fix: 'Switch the text to the colour with more contrast against the footage behind it.' },
-  'text-contrast-bright': { why: 'On bright footage this colour may be hard to read.', fix: 'Use the higher-contrast text colour.' },
+  'low-contrast': { why: 'Light text on light footage (or dark on dark) is hard to read.', fix: 'Add a soft dark band behind the text, or switch to a colour that is clearer on every part of the footage behind it. The correction never makes text harder to read.' },
+  'text-contrast-bright': { why: 'On bright footage this colour may be hard to read.', fix: 'Add a stronger soft band behind the text. The text colour is not changed.' },
+  'design-collision': { why: 'Text inside a design runs into other text or a layer you placed, as measured on the preview.', fix: 'Move your text layer away from the design, shorten the text, or pick a different design or video shape. Nothing inside a design is moved for you.' },
   'text-overflow': { why: 'Too many lines of text crowd the picture.', fix: 'Shorten the text or make it a little smaller.' },
   'off-frame': { why: 'Part of the layer is cut off by the edge of the video.', fix: 'Move it back inside the frame.' },
   'overlay-collision': { why: 'Two layers are drawn on top of each other.', fix: 'Move one of them.' },
@@ -251,30 +252,61 @@ export function fixTextTooSmall(issue: QualityIssue, input: PlacementInput): Cor
   return { layerId: l.layer.id, patch: { scale } }
 }
 
-/** Switch the text colour to whichever of white / near-black reads better against the footage behind it (scrim credited as drawn). */
-export function fixLowContrast(issue: QualityIssue, input: PlacementInput): Correction | null {
-  const l = layerById(input, issue.layerId)
-  if (!l || !l.text.trim() || !mayAutoCorrect(l.layer) || !input.samples.length) return null
+/**
+ * Worst contrast of a text colour against EVERY measured cell of the footage behind the box (not their mean: busy footage has bright and
+ * dark cells in one box, and the mean hides the cell the text is lost on), with the scrim credited exactly as it is drawn
+ * (adaptive strength, raised to `scrimFloor`). Null when nothing could be measured.
+ */
+export function worstCellContrast(l: PlacementLayer, input: PlacementInput, color: string, scrimFloor?: number | null): number | null {
   const { width, height } = input
   const box = boxOf(l.layer, l.text, l.layer.x, l.layer.y, width, height, l.imageAspect, input.brandFonts)
   const samples = samplesFor(input.samples, visibleSeconds(l.layer, input.fps, input.durationInFrames, input.endCardStartFrame))
   const band = scrimForBox(box, width, height)
-  const ratioFor = (color: string): number => {
-    const alphaFor = hasTextScrim(l.layer.kind)
-      ? (lum: number) => scrimAlphaOverBox(band, box, peakFromLuminance(lum, hexLuminance(color)))
-      : () => 0
-    return worstContrast(box, samples, width, height, color, 0, alphaFor)?.ratio ?? 0
+  const lt = hexLuminance(color)
+  const scrims = hasTextScrim(l.layer.kind)
+  let worst: number | null = null
+  for (const s of samples) {
+    for (const lum of regionCellLuminances(s, box, width, height)) {
+      const alpha = scrims ? scrimAlphaOverBox(band, box, withScrimFloor(peakFromLuminance(lum, lt), scrimFloor)) : 0
+      const ratio = contrastRatio(lt, lum * (1 - alpha))
+      if (worst === null || ratio < worst) worst = ratio
+    }
   }
+  return worst
+}
+
+/** Scrim floors a correction may ask for, mildest first. */
+const SCRIM_FLOORS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, SCRIM_FLOOR_MAX] as const
+
+/**
+ * Readability correction. It can never make text harder to read:
+ *  - a colour is switched only when its worst measured cell clears the bar AND beats the current colour's worst cell, so near-black text is
+ *    never chosen over dark or busy footage (the mean luminance can look bright while one dark cell swallows it);
+ *  - otherwise light text gets the soft dark band (the scrim the render already draws) raised to the smallest strength that clears the bar;
+ *  - if neither reaches the bar there is no correction (the customer moves the text instead).
+ */
+export function fixLowContrast(issue: QualityIssue, input: PlacementInput): Correction | null {
+  const l = layerById(input, issue.layerId)
+  if (!l || !l.text.trim() || !mayAutoCorrect(l.layer) || !input.samples.length) return null
   const current = l.layer.color ?? input.textColor
-  const now = ratioFor(current)
+  const now = worstCellContrast(l, input, current, l.layer.scrimStrength)
+  if (now === null || now >= MIN_CONTRAST_RATIO) return null
   let best: { color: string; ratio: number } | null = null
   for (const color of ['#ffffff', '#111111']) {
-    const ratio = ratioFor(color)
-    if (!best || ratio > best.ratio) best = { color, ratio }
+    const ratio = worstCellContrast(l, input, color, l.layer.scrimStrength)
+    if (ratio !== null && (!best || ratio > best.ratio)) best = { color, ratio }
   }
-  // Only when it really helps: clearly better than now, and over the bar.
-  if (!best || best.ratio < MIN_CONTRAST_RATIO || best.ratio <= now + 0.5) return null
-  return { layerId: l.layer.id, patch: { color: best.color } }
+  if (best && best.ratio >= MIN_CONTRAST_RATIO && best.ratio >= now + 0.5) return { layerId: l.layer.id, patch: { color: best.color } }
+  // Colour cannot fix it: a stronger band behind LIGHT text can (dark text gets no band; it would only darken what it sits on).
+  if (hexLuminance(current) >= 0.3 && hasTextScrim(l.layer.kind)) {
+    const have = l.layer.scrimStrength ?? 0
+    for (const floor of SCRIM_FLOORS) {
+      if (floor <= have) continue
+      const ratio = worstCellContrast(l, input, current, floor)
+      if (ratio !== null && ratio >= MIN_CONTRAST_RATIO && ratio > now) return { layerId: l.layer.id, patch: { scrimStrength: floor } }
+    }
+  }
+  return null
 }
 
 /** Move a layer inside the selected platform's safe area by the smallest shift (null when it cannot fit or may not be moved). */

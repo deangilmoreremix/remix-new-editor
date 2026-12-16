@@ -82,7 +82,13 @@ export interface WebExportOptions {
    * `scale: exportScaleForResolution(settings, '720p')`. The composition is laid out at its own size and the renderer scales the result.
    */
   scale?: number
+  /** OPTIONAL encoder quality (the renderer's own presets). Absent = the renderer's default (high). Not applied to the second pass of library animations. */
+  videoBitrate?: WebExportQuality
 }
+
+/** The renderer's video quality presets, lowest to highest bitrate. */
+export type WebExportQuality = 'very-low' | 'low' | 'medium' | 'high' | 'very-high'
+export const WEB_EXPORT_QUALITIES: readonly WebExportQuality[] = ['very-low', 'low', 'medium', 'high', 'very-high']
 
 /** Output resolutions by SHORT side (a 9:16 project at 720p is 720x1280). */
 export type WebExportResolution = '720p' | '1080p'
@@ -157,6 +163,7 @@ type LoadedWebRenderer = {
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
     scale?: number
+    videoBitrate?: WebExportQuality
     licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
@@ -373,6 +380,31 @@ async function detectCodecSupport(renderer: LoadedWebRenderer): Promise<{
   }
 }
 
+/** What this browser can encode, for the export settings (no render is started). Never throws. */
+export interface WebExportSupport {
+  /** Per output format: can it be produced here, and with what; otherwise the plain-language reason. */
+  mp4: { ok: boolean, codec: 'h264' | null, reason: string | null }
+  webm: { ok: boolean, codec: 'vp9' | 'vp8' | null, reason: string | null }
+}
+
+export function describeExportSupport(video: WebRenderCodecSupport): WebExportSupport {
+  const none = webRenderUnsupportedMessage()
+  const webmCodec = video.vp9 ? 'vp9' : video.vp8 ? 'vp8' : null
+  return {
+    mp4: video.h264 ? { ok: true, codec: 'h264', reason: null } : { ok: false, codec: null, reason: video.vp9 || video.vp8 ? 'This browser cannot encode MP4 (H.264) here. WebM is available instead. For MP4 use a recent Chrome, Edge or Safari.' : none },
+    webm: webmCodec ? { ok: true, codec: webmCodec, reason: null } : { ok: false, codec: null, reason: video.h264 ? 'This browser cannot encode WebM here. MP4 is available instead.' : none },
+  }
+}
+
+export async function probeWebExportSupport(): Promise<WebExportSupport> {
+  try {
+    const renderer = await loadWebRenderer()
+    return describeExportSupport((await detectCodecSupport(renderer)).video)
+  } catch {
+    return describeExportSupport({})
+  }
+}
+
 /**
  * Export the approved personalization as a real video file, entirely in the
  * browser. Never throws: every failure comes back as a classified result.
@@ -400,6 +432,7 @@ export async function exportPersonalizedVideo(
   const settings = inputProps.settings
   // Library animations are drawn by a second pass at full size, so a smaller output size is not applied to a project that uses them.
   const scale = settings && hasLibraryAnimations(settings) ? 1 : clampExportScale(options.scale)
+  const quality = options.videoBitrate && WEB_EXPORT_QUALITIES.includes(options.videoBitrate) ? options.videoBitrate : null
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
   const fps = settings?.fps && settings.fps > 0 ? settings.fps : 30
@@ -468,6 +501,7 @@ export async function exportPersonalizedVideo(
       width: evenDimension(settings?.width ?? 0),
       height: evenDimension(settings?.height ?? 0),
       ...(scale < 1 ? { scale } : {}),
+      ...(quality ? { videoBitrate: quality } : {}),
       muted: plan.muted,
     })
   } catch (error) {
@@ -530,6 +564,7 @@ export async function exportPersonalizedVideo(
         defaultProps: inputProps,
       },
       ...(scale < 1 ? { scale } : {}),
+      ...(quality ? { videoBitrate: quality } : {}),
       inputProps,
       container: plan.profile.container,
       videoCodec: plan.profile.videoCodec,

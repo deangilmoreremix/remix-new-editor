@@ -27,6 +27,7 @@ import { ALL_PREVIEW_ASPECT_RATIOS as PREVIEW_ASPECT_RATIOS } from '../preview/t
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
+import { ExportSettingsPanel } from './ExportSettingsPanel'
 import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
@@ -366,6 +367,7 @@ export function StepPreviewApprove(): React.JSX.Element {
           how the final video is produced below: a branded render bakes your approved overlays onto the
           selected video, while AI generation is only for changes that need new imagery.
         </p>
+        {isBrandedPath && <div style={{ marginBottom: 12 }}><ExportSettingsPanel inputProps={inputProps} disabled={generating || extraRunning || shapeExport.status === 'running'} /></div>}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <button data-help={previewApproved ? 'approved' : 'approve this personalization'}
             type="button"

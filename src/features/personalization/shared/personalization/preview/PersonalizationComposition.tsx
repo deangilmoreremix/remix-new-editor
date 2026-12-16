@@ -45,7 +45,7 @@ import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } fro
 import { TextBackgroundBox } from './TextBackgroundBox'
 import { applyTextCase } from './textTypography'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, roleFontWeight, textAlignFor, type TextStyleKind } from './textStyle'
-import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
+import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle, withScrimFloor } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
@@ -957,7 +957,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               })()
             : null
           // Strength adapts to the measured brightness of the footage behind this text at this moment.
-          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, ((cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame : trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
+          const scrimPeak = scrimBox ? withScrimFloor(scrimPeakAt(lumaSamples, scrimBox, compW, compH, ((cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame : trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor), layer.scrimStrength) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
           const align = textAlignFor(layer, box, compW, text)
           // The rounded multi-line text background (and the gradient's glyph extent) come from the same measured metrics the editor uses.
