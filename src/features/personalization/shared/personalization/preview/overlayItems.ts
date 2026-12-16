@@ -8,6 +8,7 @@
  */
 import { buildShapeGeometry, SHAPE_KIND_LABELS, type ShapeLayer } from './shapes'
 import { lottieBoxPx, type LottieClip } from './lottie'
+import { videoLayerBoxPx, type VideoLayer } from './videoLayers'
 import { rotatedExtent } from './rotation'
 import type { LayerKeyframe } from './keyframes'
 import type { MotionBlurSettings } from './motionBlur'
@@ -15,7 +16,7 @@ import type { PreviewLayer, PreviewAnimationId } from './types'
 import type { HandleId, Pt, TransformBox } from '../guided/editor/transform'
 import { resizeBoxFree, resizeFromHandle } from '../guided/editor/transform'
 
-export type OverlayItemSource = 'shape' | 'lottie'
+export type OverlayItemSource = 'shape' | 'lottie' | 'video'
 /** How the stage resize handles act: both sides independently, both sides together (aspect kept), or width only (lines). */
 export type ItemResizeMode = 'free' | 'uniform' | 'horizontal'
 
@@ -48,12 +49,13 @@ export interface OverlayItem {
 export interface ItemSettings {
   shapes?: ShapeLayer[]
   lotties?: LottieClip[]
+  videoLayers?: VideoLayer[]
   width: number
   height: number
 }
 
 /** The part of the composition settings an item edit writes. */
-export interface ItemCompositionPatch { shapes?: ShapeLayer[] | undefined; lotties?: LottieClip[] | undefined }
+export interface ItemCompositionPatch { shapes?: ShapeLayer[] | undefined; lotties?: LottieClip[] | undefined; videoLayers?: VideoLayer[] | undefined }
 
 export type ItemPatch = Partial<{
   x: number; y: number; width: number; height: number; rotation: number; opacity: number
@@ -92,11 +94,21 @@ function lottieItem(c: LottieClip, compW: number): OverlayItem {
   }
 }
 
-/** Every shape and Lottie clip as an item, back to front: shapes behind text, Lotties behind text, shapes above text, Lotties above text. */
+function videoItem(c: VideoLayer, compW: number): OverlayItem {
+  const b = videoLayerBoxPx(c, compW)
+  return {
+    id: c.id, source: 'video', kind: 'video', label: c.name || 'Video', visible: c.visible, locked: !!c.locked,
+    x: c.x, y: c.y, rotation: c.rotation, opacity: c.opacity, startFrame: c.startFrame, endFrame: c.endFrame, animationDelay: 0,
+    keyframes: c.keyframes, front: !!c.front, w: b.width, h: b.height, resize: 'uniform', rotatable: true,
+  }
+}
+
+/** Every shape, Lottie clip and video layer as an item, back to front: shapes behind text, Lotties behind text, shapes above text, Lotties above text. */
 export function listOverlayItems(s: ItemSettings): OverlayItem[] {
   const shapes = (s.shapes ?? []).map((x, i) => ({ item: shapeItem(x, s.width, s.height), key: [x.front ? 2 : 0, 0, i] }))
   const lotties = (s.lotties ?? []).map((x, i) => ({ item: lottieItem(x, s.width), key: [x.front ? 2 : 0, 1, i] }))
-  return [...shapes, ...lotties].sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]).map((e) => e.item)
+  const videos = (s.videoLayers ?? []).map((x, i) => ({ item: videoItem(x, s.width), key: [x.front ? 2 : 0, 2, i] }))
+  return [...shapes, ...lotties, ...videos].sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2]).map((e) => e.item)
 }
 
 export function findOverlayItem(s: ItemSettings, id: string): OverlayItem | undefined {
@@ -139,6 +151,11 @@ function mapShape(s: ItemSettings, id: string, fn: (x: ShapeLayer) => ShapeLayer
   if (!list.some((x) => x.id === id)) return null
   return { shapes: list.map((x) => (x.id === id ? fn(x) : x)) }
 }
+function mapVideo(s: ItemSettings, id: string, fn: (x: VideoLayer) => VideoLayer): ItemCompositionPatch | null {
+  const list = s.videoLayers ?? []
+  if (!list.some((x) => x.id === id)) return null
+  return { videoLayers: list.map((x) => (x.id === id ? fn(x) : x)) }
+}
 function mapLottie(s: ItemSettings, id: string, fn: (x: LottieClip) => LottieClip): ItemCompositionPatch | null {
   const list = s.lotties ?? []
   if (!list.some((x) => x.id === id)) return null
@@ -158,7 +175,7 @@ export function patchOverlayItem(s: ItemSettings, id: string, patch: ItemPatch):
     for (const k of GEOMETRY_KEYS) delete p[k]
   }
   if (Object.keys(p).length === 0) return null
-  const common = <T extends ShapeLayer | LottieClip>(x: T): T => {
+  const common = <T extends ShapeLayer | LottieClip | VideoLayer>(x: T): T => {
     let n = { ...x } as T
     if (p.x !== undefined) n.x = r4(clamp(p.x, -0.5, 1.5))
     if (p.y !== undefined) n.y = r4(clamp(p.y, -0.5, 1.5))
@@ -177,7 +194,7 @@ export function patchOverlayItem(s: ItemSettings, id: string, patch: ItemPatch):
       if (!p.keyframes || p.keyframes.length === 0) n = drop(n, 'keyframes')
       else n.keyframes = p.keyframes
     }
-    if ('motionBlur' in p) {
+    if ('motionBlur' in p && !('src' in n)) {
       if (!p.motionBlur || p.motionBlur.intensity <= 0) n = drop(n, 'motionBlur')
       else n.motionBlur = { intensity: clamp(p.motionBlur.intensity, 0, 1), mode: p.motionBlur.mode === 'trail' ? 'trail' : 'blur' }
     }
@@ -194,6 +211,13 @@ export function patchOverlayItem(s: ItemSettings, id: string, patch: ItemPatch):
       return n
     })
   }
+  if ((s.videoLayers ?? []).some((x) => x.id === id)) {
+    return mapVideo(s, id, (x) => {
+      const n = common(x)
+      if (p.width !== undefined) n.width = r4(clamp(p.width, 0.02, 2))
+      return n
+    })
+  }
   return mapLottie(s, id, (x) => {
     const n = common(x)
     if (p.width !== undefined) n.width = r4(clamp(p.width, 0.02, 2))
@@ -204,17 +228,20 @@ export function patchOverlayItem(s: ItemSettings, id: string, patch: ItemPatch):
 export function removeOverlayItem(s: ItemSettings, id: string): ItemCompositionPatch | null {
   if ((s.shapes ?? []).some((x) => x.id === id)) { const l = (s.shapes ?? []).filter((x) => x.id !== id); return { shapes: l.length ? l : undefined } }
   if ((s.lotties ?? []).some((x) => x.id === id)) { const l = (s.lotties ?? []).filter((x) => x.id !== id); return { lotties: l.length ? l : undefined } }
+  if ((s.videoLayers ?? []).some((x) => x.id === id)) { const l = (s.videoLayers ?? []).filter((x) => x.id !== id); return { videoLayers: l.length ? l : undefined } }
   return null
 }
 
 export type ItemMove = 'forward' | 'backward' | 'front' | 'back'
 
 /** Where an item sits in the stack: its own store's order, plus "above the text layers" (`front`). */
-function stackInfo(s: ItemSettings, id: string): { list: (ShapeLayer | LottieClip)[]; index: number; source: OverlayItemSource } | null {
+function stackInfo(s: ItemSettings, id: string): { list: (ShapeLayer | LottieClip | VideoLayer)[]; index: number; source: OverlayItemSource } | null {
   const sh = (s.shapes ?? []).findIndex((x) => x.id === id)
   if (sh >= 0) return { list: s.shapes ?? [], index: sh, source: 'shape' }
   const lo = (s.lotties ?? []).findIndex((x) => x.id === id)
   if (lo >= 0) return { list: s.lotties ?? [], index: lo, source: 'lottie' }
+  const vi = (s.videoLayers ?? []).findIndex((x) => x.id === id)
+  if (vi >= 0) return { list: s.videoLayers ?? [], index: vi, source: 'video' }
   return null
 }
 
@@ -246,10 +273,10 @@ export function moveOverlayItem(s: ItemSettings, id: string, move: ItemMove): It
   else if (move === 'forward') { if (info.index < last) target = info.index + 1; else front = true }
   else if (info.index > 0) target = info.index - 1
   else front = false
-  const next = { ...it, front: front || undefined } as ShapeLayer & LottieClip
+  const next = { ...it, front: front || undefined } as ShapeLayer & LottieClip & VideoLayer
   if (!front) delete next.front
   list.splice(target, 0, next)
-  return info.source === 'shape' ? { shapes: list as ShapeLayer[] } : { lotties: list as LottieClip[] }
+  return info.source === 'shape' ? { shapes: list as ShapeLayer[] } : info.source === 'video' ? { videoLayers: list as VideoLayer[] } : { lotties: list as LottieClip[] }
 }
 
 /** Moving by a fraction of the frame; the centre stays inside the frame. */

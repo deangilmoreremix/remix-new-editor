@@ -23,7 +23,8 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
-import { trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
+import { planVideoSegments, sourceSecondsAtFrame, trimBeforeFrames, videoFreezeFrames, videoPlaybackRate } from './videoTiming'
+import { VideoLayersLayer } from './VideoLayersLayer'
 import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
 import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, staggerModeFor, usesWordEntrance, wordEntrance } from './motion'
@@ -508,6 +509,28 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
+      const segments = planVideoSegments(settings)
+      if (segments.length) {
+        // Cut list: each stretch of the source plays in its own Sequence, back to back; the sound follows the same stretch.
+        return (
+          <>
+            {segments.map((s, i) => (
+              <Sequence key={i} from={s.from} durationInFrames={s.length} name={`Cut ${i + 1}`}>
+                <Video
+                  src={src}
+                  muted={false}
+                  volume={(f: number) => videoGainAt(settings, f + s.from)}
+                  trimBefore={s.trimBefore || undefined}
+                  playbackRate={s.rate}
+                  onError={handleMediaError}
+                  objectFit="cover"
+                  style={{ width: '100%', height: '100%', filter: lookCss }}
+                />
+              </Sequence>
+            ))}
+          </>
+        )
+      }
       if (freeze) {
         // Freeze frame: play to the freeze point, hold that one picture (sound off), then play on from where it stopped.
         const at = Math.min(freeze.start, Math.max(0, settings.durationInFrames - 1))
@@ -890,6 +913,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                       brand={brandColors}
                       ImageComponent={Img as never}
                       motion={motion}
+                      aspects={urls.slice(0, 4).map((u) => settings.imageHints?.[u]?.aspect)}
                     />
                   ) : style ? (
                     <StyledBusinessImage
@@ -957,7 +981,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               })()
             : null
           // Strength adapts to the measured brightness of the footage behind this text at this moment.
-          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, ((cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame : trimBeforeFrames(settings) + frame * videoPlaybackRate(settings)) / Math.max(1, settings.fps), textColor) : 0
+          const scrimPeak = scrimBox ? scrimPeakAt(lumaSamples, scrimBox, compW, compH, (cutoutActive || (videoUrl && !mediaFailed && hasFocus(settings))) ? frame / Math.max(1, settings.fps) : sourceSecondsAtFrame(settings, frame), textColor) : 0
           const scrim = scrimBox && scrimPeak > 0.005 ? scrimForBox(scrimBox, compW, compH) : null
           const align = textAlignFor(layer, box, compW, text)
           // The rounded multi-line text background (and the gradient's glyph extent) come from the same measured metrics the editor uses.
@@ -1068,6 +1092,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
         })()))}
         <ShapesLayer shapes={settings.shapes} frame={frame} fps={settings.fps} compW={compW} compH={compH} fallbackFont={settings.brandFonts?.heading} />
         <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} />
+        <VideoLayersLayer layers={settings.videoLayers} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} resolveSrc={toPlayablePreviewMediaUrl} />
         <CaptionsLayer captions={clearedCaptions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so

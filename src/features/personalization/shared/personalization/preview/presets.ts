@@ -47,7 +47,8 @@ import type {
 // `preview/`, so this import cannot form a cycle.
 import { DESIGN_FONT_STACK } from '../templates/typography'
 import { normalizeAngle } from './rotation'
-import { normalizeVideoFreeze, videoPlaybackRate } from './videoTiming'
+import { normalizeVideoFreeze, normalizeVideoSegments, videoPlaybackRate } from './videoTiming'
+import { normalizeVideoLayers } from './videoLayers'
 
 const LAYER_KINDS: PreviewLayerKind[] = [
   'logo',
@@ -1524,6 +1525,10 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (typeof raw.videoRate === 'number' && Number.isFinite(raw.videoRate) && raw.videoRate !== 1) out.videoRate = videoPlaybackRate({ videoRate: raw.videoRate })
   const videoFreeze = normalizeVideoFreeze(raw.videoFreeze)
   if (videoFreeze) out.videoFreeze = videoFreeze
+  const videoSegments = normalizeVideoSegments(raw.videoSegments)
+  if (videoSegments) out.videoSegments = videoSegments
+  const videoLayers = normalizeVideoLayers(raw.videoLayers)
+  if (videoLayers) out.videoLayers = videoLayers
   for (const k of ['videoFadeIn', 'videoFadeOut'] as const) {
     const v = raw[k]
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)
