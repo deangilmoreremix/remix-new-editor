@@ -58,7 +58,10 @@ export function boxOf(
   brandFonts?: BrandFonts,
 ): PxRect {
   const m = layerBoxMetrics({ ...layer, x, y }, width, height, text || undefined, brandFonts)
-  const box = { left: m.leftPx, top: m.topPx, width: m.widthPx, height: m.heightPx }
+  // Text is judged by where its glyphs are (the widest line, placed by the alignment), not by the wider layout box it sits in.
+  const box = m.inkWidthPx !== undefined && m.inkLeftPx !== undefined
+    ? { left: m.inkLeftPx, top: m.topPx, width: m.inkWidthPx, height: m.heightPx }
+    : { left: m.leftPx, top: m.topPx, width: m.widthPx, height: m.heightPx }
   if (m.isImage && imageAspect && Number.isFinite(imageAspect) && imageAspect > 0) {
     if (imageAspect >= 1) {
       const h = box.width / imageAspect
@@ -218,7 +221,8 @@ function scoreCandidate(
   for (const o of placed) {
     const ov = intersectionArea(hit, o.box)
     if (ov > 0) {
-      p += 400 * (ov / Math.max(1, Math.min(a, area(o.box))))
+      // proportional, plus a fixed cost for touching at all: a sliver of overlap is still a visible collision
+      p += 400 * (ov / Math.max(1, Math.min(a, area(o.box)))) + 12
       reasons.push('overlaps another overlay')
     }
   }

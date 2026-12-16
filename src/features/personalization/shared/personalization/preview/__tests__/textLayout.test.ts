@@ -167,3 +167,24 @@ describe('call-to-action pill geometry', () => {
     expect([m.widthPx, m.heightPx]).toEqual([b.widthPx, b.heightPx])
   })
 })
+
+describe('ink extent (where the glyphs are, inside the layout box)', () => {
+  it('a short centred headline occupies only its text width, centred in the wider layout box', () => {
+    const l = { ...createLayer('headline'), x: 0.5, y: 0.5, scale: 0.05 }
+    const m = layerBoxMetrics(l, 1920, 1080, 'Hello')
+    expect(m.inkWidthPx).toBeDefined()
+    expect(m.inkWidthPx!).toBeLessThan(m.widthPx)
+    expect(m.inkLeftPx! + m.inkWidthPx! / 2).toBeCloseTo(m.leftPx + m.widthPx / 2, 0)
+  })
+  it('follows the text alignment', () => {
+    const base = { ...createLayer('headline'), x: 0.5, y: 0.5, scale: 0.05 }
+    const left = layerBoxMetrics({ ...base, textAlign: 'left' }, 1920, 1080, 'Hello')
+    const right = layerBoxMetrics({ ...base, textAlign: 'right' }, 1920, 1080, 'Hello')
+    expect(left.inkLeftPx).toBe(left.leftPx)
+    expect(right.inkLeftPx! + right.inkWidthPx!).toBeCloseTo(right.leftPx + right.widthPx, 0)
+  })
+  it('the CTA ink is the whole pill', () => {
+    const m = layerBoxMetrics({ ...createLayer('cta'), x: 0.5, y: 0.8, scale: 0.05 }, 1920, 1080, 'Book now')
+    expect([m.inkLeftPx, m.inkWidthPx]).toEqual([m.leftPx, m.widthPx])
+  })
+})

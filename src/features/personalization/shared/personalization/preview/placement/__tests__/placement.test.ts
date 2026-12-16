@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createLayer, applyLayoutPreset, createDefaultPreviewSettings, layoutDefaultGeometry } from '../../presets'
-import { recommendPlacement, evaluateLayoutQuality, buildPlacementInput, boxOf, type LumaSample, type ProtectedZone } from '..'
+import { recommendPlacement, reflowCollisions, collidingLayerIds, evaluateLayoutQuality, buildPlacementInput, boxOf, type LumaSample, type ProtectedZone } from '..'
 import type { PersonalizationPreviewSettings, PreviewInputProps } from '../../types'
 
 const BRAND: PreviewInputProps['brand'] = {
@@ -490,5 +490,43 @@ describe('text reflow (stacked text collisions)', () => {
     s = move(s, 'headline', { placementSource: 'manual' })
     const r = recommendPlacement(buildPlacementInput({ settings: s, brand: longBrand, imageAspects: ASPECTS }))
     expect(r.proposals.some((p) => (p.layerId === 'businessName' || p.layerId === 'headline') && p.moved)).toBe(false)
+  })
+})
+
+describe('automatic collision reflow (text vs logo / picture)', () => {
+  const clean = () => settingsFor('product-showcase')
+  const apply = (s: PersonalizationPreviewSettings, items: { layerId: string; x: number; y: number; scale: number }[]) =>
+    items.reduce((acc, p) => move(acc, p.layerId, { x: p.x, y: p.y, scale: p.scale }), s)
+
+  it('does nothing for a layout that does not collide', () => {
+    const s = clean()
+    expect(collidingLayerIds(build(s)).size).toBe(0)
+    expect(reflowCollisions(build(s))).toEqual([])
+  })
+
+  it('takes a picture off the headline it was dropped on', () => {
+    // put the product picture right on top of the headline (not hand-placed, so it may move)
+    const head = clean().layers.find((l) => l.id === 'headline')!
+    const s = move(clean(), 'productImage', { x: head.x, y: head.y })
+    const before = collidingLayerIds(build(s))
+    expect(before.has('productImage') && before.has('headline')).toBe(true)
+    const items = reflowCollisions(build(s))
+    expect(items.length).toBeGreaterThan(0)
+    expect(collidingLayerIds(build(apply(s, items))).size).toBe(0)
+  })
+
+  it('moves only layers that take part in a collision', () => {
+    const head = clean().layers.find((l) => l.id === 'headline')!
+    const s = move(clean(), 'productImage', { x: head.x, y: head.y })
+    const involved = collidingLayerIds(build(s))
+    for (const p of reflowCollisions(build(s))) expect(involved.has(p.layerId)).toBe(true)
+  })
+
+  it('never moves a locked or hand-placed layer', () => {
+    const head = clean().layers.find((l) => l.id === 'headline')!
+    let s = move(clean(), 'productImage', { x: head.x, y: head.y })
+    s = move(s, 'productImage', { placementSource: 'manual' })
+    s = move(s, 'headline', { locked: true })
+    expect(reflowCollisions(build(s)).some((p) => p.layerId === 'productImage' || p.layerId === 'headline')).toBe(false)
   })
 })

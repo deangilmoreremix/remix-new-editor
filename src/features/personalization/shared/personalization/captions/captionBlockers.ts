@@ -23,8 +23,9 @@ export function layerBlockers(layers: readonly PreviewLayer[], brand: PreviewInp
     const m = layerBoxMetrics(layer, compW, compH, resolveLayerText(layer, brand), brandFonts)
     if (!(m.widthPx > 0) || !(m.heightPx > 0)) continue
     // A turned layer covers its rotated bounding box, turning about its centre.
-    const e = rotatedExtent(m.widthPx, m.heightPx, layer.rotation ?? 0)
-    const cx = m.leftPx + m.widthPx / 2, cy = m.topPx + m.heightPx / 2
+    const inkW = m.inkWidthPx ?? m.widthPx
+    const e = rotatedExtent(inkW, m.heightPx, layer.rotation ?? 0)
+    const cx = (m.inkLeftPx ?? m.leftPx) + inkW / 2, cy = m.topPx + m.heightPx / 2
     out.push({ left: (cx - e.w / 2) / compW, top: (cy - e.h / 2) / compH, right: (cx + e.w / 2) / compW, bottom: (cy + e.h / 2) / compH })
   }
   return out

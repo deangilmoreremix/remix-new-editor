@@ -1138,7 +1138,7 @@ export function toBox(
   compH: number,
   resolvedText?: string,
   brandFonts?: BrandFonts,
-): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[] } {
+): { leftPx: number; topPx: number; widthPx: number; heightPx?: number; fontSizePx: number; lineCount?: number; lines?: string[]; /** Width of the widest drawn line (the text's own extent, inside the layout box). Measured text only. */ inkWidthPx?: number } {
   const width = Math.max(1, finiteNumber(compW, 1920))
   const height = Math.max(1, finiteNumber(compH, 1080))
   const scale = Math.min(1, Math.max(0.02, finiteNumber(layer.scale, 0.02)))
@@ -1198,7 +1198,7 @@ export function toBox(
     ? blockTop(y * height, layout.heightPx, drawnSize / 2, layer.verticalAlign)
     : Math.max(0, Math.round(y * height - fontSizePx / 2))
   return measured
-    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines }
+    ? { leftPx, topPx, widthPx, heightPx: Math.round(layout.heightPx + (isCta ? 2 * CTA_PAD_Y_EM * drawnSize : 0)), fontSizePx: drawnSize, lineCount: layout.lineCount, lines: layout.lines, inkWidthPx: isCta ? pillW : Math.min(widthPx, Math.ceil(layout.widthPx)) }
     : { leftPx, topPx, widthPx, fontSizePx }
 }
 

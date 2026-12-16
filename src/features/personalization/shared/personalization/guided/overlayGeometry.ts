@@ -44,6 +44,7 @@
 
 import { TEXT_CHAR_WIDTH_RATIO, isImageLayerKind, toBox } from '../preview/presets'
 import { ROLE_TEXT_METRICS, type TextRole } from '../preview/textLayout'
+import { textAlignFor } from '../preview/textStyle'
 import { layerWidthFactor, type BrandFonts } from '../templates/brandFont'
 import { isRotated, rotatedExtent } from '../preview/rotation'
 import type { PreviewLayer, PreviewLayerKind } from '../preview/types'
@@ -98,6 +99,9 @@ export interface LayerBoxMetrics {
   fontSizePx: number
   /** The measured layout's own line breaks (text layers, when a layout engine measured them). The stage draws exactly these rows. */
   lines?: string[]
+  /** Text layers, measured: the extent the glyphs actually occupy (widest line, placed by the text alignment) inside the layout box. Collision checks use this, not the layout box. */
+  inkLeftPx?: number
+  inkWidthPx?: number
   isImage: boolean
   /** Design layers have an explicit box (the video's own shape, scaled). */
   isDesign: boolean
@@ -162,6 +166,23 @@ export function estimateTextLineCount(text: string, fontSizePx: number, boxWidth
  * (`heightPx === widthPx`); text layers estimate their footprint from the
  * font size, the line height and the estimated wrap count.
  */
+/** Where the glyphs sit inside the layout box: the widest line, placed by the text alignment (centred, left, right, or full width when justified). */
+function inkExtent(
+  layer: PreviewLayer,
+  box: { leftPx: number; widthPx: number; inkWidthPx?: number },
+  compW: number,
+  drawn: string,
+): { inkLeftPx?: number; inkWidthPx?: number } {
+  if (box.inkWidthPx === undefined) return {}
+  // The CTA's box already is the pill (the drawn shape).
+  if (layer.kind === 'cta') return { inkLeftPx: box.leftPx, inkWidthPx: box.widthPx }
+  const ink = Math.min(box.widthPx, box.inkWidthPx)
+  const align = textAlignFor(layer, box, compW, drawn)
+  const slack = box.widthPx - ink
+  if (align === 'justify') return { inkLeftPx: box.leftPx, inkWidthPx: box.widthPx }
+  return { inkLeftPx: align === 'left' ? box.leftPx : align === 'right' ? box.leftPx + slack : box.leftPx + slack / 2, inkWidthPx: ink }
+}
+
 export function layerBoxMetrics(
   layer: PreviewLayer,
   compW: number,
@@ -210,6 +231,7 @@ export function layerBoxMetrics(
       anchorHeightPx: box.fontSizePx,
       fontSizePx: box.fontSizePx,
       lines: box.lines,
+      ...inkExtent(layer, box, width, drawn),
       isImage: false,
       isDesign: false,
     }

@@ -26,12 +26,12 @@ import {
   hexLuminance,
   zoneToPx,
 } from './geometry'
+import { COLLISION_RATIO } from './collisions'
 import { boxOf, samplesFor, visibleSeconds, worstContrast } from './engine'
 import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox } from '../scrim'
 import type { PlacementInput, PlacementLayer, QualityIssue, QualityReport } from './types'
 
 const MIN_CONTRAST = 3
-const COLLISION_RATIO = 0.15
 const SUBJECT_RATIO = 0.1
 const MAX_TEXT_LINES = 3
 

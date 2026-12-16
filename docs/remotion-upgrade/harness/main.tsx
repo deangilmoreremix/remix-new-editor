@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { Player } from '@remotion/player'
 import { PersonalizationComposition } from '../../../src/features/personalization/shared/personalization/preview/PersonalizationComposition'
 import { createDefaultPreviewSettings, applyLayoutPreset, totalDurationInFrames } from '../../../src/features/personalization/shared/personalization/preview/presets'
+import * as PL from '../../../src/features/personalization/shared/personalization/preview/placement'
 import { captureCompositionFrame } from '../../../src/features/personalization/shared/personalization/preview/webStill'
 import * as TL from '../../../src/features/personalization/shared/personalization/preview/textLayout'
 import * as PR from '../../../src/features/personalization/shared/personalization/preview/presets'
@@ -16,10 +17,13 @@ import { DEFAULT_CAPTION_STYLE } from '../../../src/features/personalization/sha
 import { plainCaptionBand } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
-type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; captions?: 'plain' | 'plain-pinned' }
+type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned' }
 
 function build(c: Case): PreviewInputProps {
   const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: null, productUrl: null, serviceUrl: null, tagline: '', ...c.brand } as PreviewInputProps['brand']
+  const svg = (w: number, h: number, fill: string, label: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="24" fill="${fill}"/><text x="50%" y="55%" font-size="${Math.round(h / 4)}" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`)}`
+  const IMG = { logo: svg(600, 200, '#e11d48', 'LOGO'), product: svg(600, 600, '#2563eb', 'PRODUCT'), service: svg(600, 400, '#059669', 'SERVICE') }
+  if (c.images) Object.assign(brand, { logoUrl: IMG.logo, productUrl: IMG.product, serviceUrl: IMG.service })
   let settings = createDefaultPreviewSettings({ aspectRatio: c.aspect, showEndCard: c.endCard ?? false })
   if (c.layout) settings = applyLayoutPreset(settings, c.layout as never, { businessName: brand.businessName, headline: brand.headline, offer: brand.offer, cta: brand.cta, tagline: brand.tagline } as never)
   if (c.layerPatch) settings = { ...settings, layers: settings.layers.map((l) => ({ ...l, ...(c.layerPatch![l.kind] ?? {}) })) }
@@ -29,7 +33,7 @@ function build(c: Case): PreviewInputProps {
   }
   if (c.reflow) {
     // What the editor does on load: run the placement engine (which ends with the text-reflow pass) and apply its moves.
-    const r = recommendPlacement(buildPlacementInput({ settings, brand }))
+    const r = { proposals: PL.reflowCollisions(buildPlacementInput({ settings, brand, imageAspects: c.images ? { [brand.logoUrl as string]: 3, [brand.productUrl as string]: 1, [brand.serviceUrl as string]: 1.5 } : undefined })) }
     const by = new Map(r.proposals.filter((p) => p.moved).map((p) => [p.layerId, p]))
     settings = { ...settings, layers: settings.layers.map((l) => { const p = by.get(l.id); return p ? { ...l, x: p.x, y: p.y, scale: p.scale, placementSource: 'recommended' as const } : l }) }
   }
@@ -59,6 +63,33 @@ w.__capture = async (c: Case) => {
   return { ok: true, width: r.width, height: r.height, png: btoa(bin) }
 }
 w.__capband = (c: Case) => { const p = build(c); const cs = p.settings.captions!; const b = plainCaptionBand(cs, p.settings.width, p.settings.height); return b }
+// Real-browser (measured) geometry of every drawn layer, before and after the placement engine runs: overlap pairs between layers.
+w.__overlaps = (c: Case & { aspects?: Record<string, number> }) => {
+  const brand = { businessName: '', headline: '', offer: '', cta: '', phone: '', website: '', logoUrl: 'https://x/logo.png', productUrl: 'https://x/p.png', serviceUrl: 'https://x/s.png', tagline: 'Since 1985', ...c.brand } as PreviewInputProps['brand']
+  let settings = createDefaultPreviewSettings({ aspectRatio: c.aspect, showEndCard: false })
+  settings = applyLayoutPreset(settings, (c.layout ?? 'business-introduction') as never, { businessName: brand.businessName, headline: brand.headline, offer: brand.offer, cta: brand.cta, tagline: brand.tagline } as never)
+  const aspects = c.aspects ?? { 'https://x/logo.png': 3, 'https://x/p.png': 1, 'https://x/s.png': 1.5 }
+  const mk = (st: typeof settings) => PL.buildPlacementInput({ settings: st, brand, imageAspects: aspects })
+  const pairs = (st: typeof settings) => {
+    const inp = mk(st)
+    const drawn = inp.layers.filter((l) => l.layer.visible && l.layer.kind !== 'design' && (l.role === 'text' ? l.text.trim() : (l.imageUrl ?? '') !== ''))
+    const boxes = drawn.map((l) => ({ id: l.layer.id, kind: l.layer.kind, box: PL.boxOf(l.layer, l.text, l.layer.x, l.layer.y, inp.width, inp.height, l.imageAspect, inp.brandFonts) }))
+    const out: string[] = []
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i].box, b = boxes[j].box
+      const ow = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left), oh = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top)
+      if (ow > 0 && oh > 0) { const r = (ow * oh) / Math.min(a.width * a.height, b.width * b.height); if (r > 0.02) out.push(`${boxes[i].kind}/${boxes[j].kind}:${Math.round(r * 100)}%`) }
+    }
+    return out
+  }
+  const before = pairs(settings)
+  const r = { proposals: PL.reflowCollisions(mk(settings)) }
+  const by = new Map(r.proposals.filter((p) => p.moved).map((p) => [p.layerId, p]))
+  const moved = { ...settings, layers: settings.layers.map((l) => { const p = by.get(l.id); return p ? { ...l, x: p.x, y: p.y, scale: p.scale } : l }) }
+  const after = pairs(moved)
+  const q = PL.evaluateLayoutQuality(mk(moved)).issues.filter((i) => i.code === 'overlay-collision' || i.code === 'off-frame').map((i) => i.code + ':' + i.message)
+  return { before, after, quality: q, moved: [...by.keys()] }
+}
 w.__tl = TL
 w.__pr = PR
 

@@ -28,6 +28,7 @@ cases.push(
 )
 for (const id of ['long-169', 'long-916']) { const b = cases.find((x) => x.id === id); cases.push({ ...b, id: `${id}-reflow`, reflow: true }) }
 for (const [id, aspect] of [['cap-cta-169', '16:9'], ['cap-cta-916', '9:16']]) for (const mode of ['plain-pinned', 'plain']) cases.push({ id: `${id}-${mode}`, aspect, layout: 'special-offer', captions: mode, brand: { businessName: 'Acme', headline: 'Reliable comfort for every home', offer: 'Save $250 on any new system', cta: 'Request your free in-home estimate today' } })
+for (const [id, aspect, layout] of [['img-prod-169', '16:9', 'product-showcase'], ['img-svc-169', '16:9', 'service-promotion'], ['img-logo-11', '1:1', 'product-showcase'], ['img-prod-916', '9:16', 'product-showcase']]) for (const reflow of [false, true]) cases.push({ id: `${id}${reflow ? '-reflow' : ''}`, aspect, layout, images: true, reflow, brand: { businessName: 'Northwind Heating and Cooling', headline: 'Reliable comfort for every home and every season of the year', offer: 'Save $250 on any new system installed this month', tagline: 'Since 1985', cta: 'Book online' } })
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? undefined })
 const page = await browser.newPage({ viewport: { width: 1000, height: 1800 }, deviceScaleFactor: 1 })
