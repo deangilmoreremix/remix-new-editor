@@ -43,7 +43,7 @@ export function createEngagementReport({ ui, getCampaigns, getPeople, load, down
   const select = (options, value, onChange, label) => {
     const s = el('select', 'rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white outline-none focus:border-primary/60');
     s.setAttribute('aria-label', label);
-    for (const [v, t] of options) { const o = el('option', '', t); o.value = v; o.selected = v === value; o.className = 'bg-[#111]'; s.appendChild(o); }
+    for (const [v, t] of options) { const o = el('option', '', t); o.value = v; o.selected = v === value; o.className = 'bg-card-bg'; s.appendChild(o); }
     s.addEventListener('change', () => onChange(s.value));
     return s;
   };
