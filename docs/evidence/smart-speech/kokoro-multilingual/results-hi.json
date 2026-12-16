@@ -1,0 +1,79 @@
+{
+  "at": "2026-12-16T18:26:37.355Z",
+  "app": "http://127.0.0.1:3208",
+  "failures": [],
+  "results": [
+    {
+      "lang": "hi",
+      "voice": "hf_alpha",
+      "line": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+      "genSeconds": 23.894,
+      "preview": {
+        "duration": 6.97,
+        "mean": -16.3,
+        "max": -0.9
+      },
+      "mp4": {
+        "video": "h264 1080x1080",
+        "audio": "aac",
+        "duration": 6.250667,
+        "mean": -17.5,
+        "max": -1.5
+      },
+      "whisper": {
+        "lang": "hf_alpha__hi",
+        "similarity": 0.83,
+        "expected": "नमस्ते एलेक्स, यह वीडियो सिर्फ आपके और ABC रूफिंग के लिए बनाया गया है।",
+        "heard": "नमस्ते एलेक्स यह वीडियो सिर्प आपके और आबी सी रूपिंक के लिए बनाया गया है.",
+        "id": "hf_alpha"
+      },
+      "dispatched": [
+        {
+          "provider": "local",
+          "voice": "hf_alpha",
+          "language": "hi",
+          "mode": "wasm",
+          "at": 1797445546362
+        }
+      ],
+      "dialogs": [
+        "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?",
+        "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?",
+        "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+        "To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser Whisper base (about 80 MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.",
+        "Adding this speech to the video saves a copy of the audio to this project's storage. Continue?"
+      ],
+      "workers": [
+        "http://127.0.0.1:3208/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?worker_file&type=module",
+        "http://127.0.0.1:3208/src/lib/editor/ml/kokoroPhonemizer.worker.js?worker_file&type=module",
+        "blob:http://127.0.0.1:3208/102fa39e-4e91-4e61-aa74-4bbc28068107",
+        "blob:http://127.0.0.1:3208/2de30469-4eb6-47d3-8158-a6e0cc3321e1"
+      ]
+    }
+  ],
+  "consent": {
+    "firstPrompt": {
+      "ms": 19992,
+      "kind": "dialog",
+      "message": "This voice needs a one-time 24 MB download (eSpeak NG phonemizer, GPL-3.0) to this browser. The text you type stays on your device. Download now?"
+    },
+    "firstPhonemizerRequestMs": 25530,
+    "modelPrompt": {
+      "ms": 20314,
+      "kind": "dialog",
+      "message": "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+    }
+  },
+  "hosts": [
+    "",
+    "127.0.0.1:3208",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

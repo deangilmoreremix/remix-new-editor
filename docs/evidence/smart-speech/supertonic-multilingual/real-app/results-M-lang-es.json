@@ -1,0 +1,31 @@
+{
+  "languages": [
+    {
+      "language": "es",
+      "voice": "F5",
+      "exportedMp4": {
+        "video": "h264",
+        "audio": "aac",
+        "duration": 10.517333,
+        "meanDb": -28.3,
+        "maxDb": -10.9
+      },
+      "previewSeconds": 4.66,
+      "previewDurationSec": 4.58712,
+      "libraryRowsForLanguage": 25,
+      "libraryPreviewDispatch": [
+        {
+          "provider": "multi",
+          "voice": "F5",
+          "language": "es",
+          "mode": "wasm",
+          "at": 1797443978924
+        }
+      ],
+      "addDispatch": [],
+      "expected": "Hola Anna, la reunión empieza en 3 minutos. ¿Estás lista?",
+      "heard": "Hola Anna, la reunión empieza en tres minutos. Estás lista.",
+      "similarity": 1
+    }
+  ]
+}

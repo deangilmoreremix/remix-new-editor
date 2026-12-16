@@ -27,7 +27,7 @@ export function audioStats(samples: Float32Array): { peak: number; rms: number }
 
 /** Split narration text into sentence-sized pieces (<= maxChars) so a long script generates and cancels in steps. */
 export function chunkText(text: string, maxChars = 280): string[] {
-  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?…]+[.!?…]*\s*/g) ?? [];
+  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?…।]+[.!?…।]*\s*/g) ?? [];
   const out: string[] = []; let cur = '';
   const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
   for (const s of sentences) {

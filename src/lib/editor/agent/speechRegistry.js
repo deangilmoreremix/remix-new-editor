@@ -14,10 +14,12 @@
  *   - automatic selection (selectProvider) only ever chooses free in-browser engines, and tells the person what it chose and why.
  */
 import { VOICES, OPENAI_VOICES, TTS_PROVIDERS } from './cloudVoices.js';
-import { LOCAL_VOICES, MULTI_VOICES, MULTI_LANGUAGES, HEAD_VOICES, LOCAL_MODEL_MB, MULTI_MODEL_MB, HEAD_MODEL_MB } from './localVoices.js';
+import { LOCAL_VOICES, LOCAL_LANGUAGES, kokoroLanguageOf, PHONEMIZER_MB, MULTI_VOICES, MULTI_LANGUAGES, HEAD_VOICES, LOCAL_MODEL_MB, MULTI_MODEL_MB, HEAD_MODEL_MB } from './localVoices.js';
 import { PIPER_VOICES, PIPER_LANGUAGES, PIPER_VOICE_ROWS, piperLanguageOf, piperVoiceMB } from './piperVoices.js';
 import { CHATTERBOX_LANGUAGES, CHATTERBOX_VOICES, CHATTERBOX_EXTRAS, QWEN3_LANGUAGES, QWEN3_VOICES } from './workerVoices.js';
 import { workerEngineReady } from './workerSpeech.js';
+import { PHONEMIZER_FLAG } from './kokoroPhonemizer.js';
+import { KOKORO_JAZH_LANGUAGES, JAZH_DOWNLOAD, JAZH_FLAG, kokoroJaZhLang } from './kokoroJaZhVoices.js';
 import { VOICE_STATUS } from './speechVoiceStatus.js';
 import { SHERPA_VOICES, SHERPA_LANGUAGES, SHERPA_DEFAULT_VOICE, SHERPA_MODEL_MB, SHERPA_VOICE_ROWS, sherpaLanguageOf, sherpaVoiceMB, sherpaDownloaded } from './sherpaTtsVoices.js';
 
@@ -45,10 +47,10 @@ const DEFS = {
     settings: { voices: OPENAI_VOICES, defaultVoice: 'marin', speed: [0.25, 4], pitch: false, instructions: true },
   },
   local: {
-    label: 'Local', title: 'Local voice (free, in your browser)', kind: 'free', paid: false, envs: ['webgpu', 'wasm'], modelMB: LOCAL_MODEL_MB, modelName: 'Kokoro 82M (Apache-2.0)', dictionary: true, nativeLanguages: ['en'],
+    label: 'Local', title: 'Local voice (free, in your browser)', kind: 'free', paid: false, envs: ['webgpu', 'wasm'], modelMB: LOCAL_MODEL_MB, modelName: 'Kokoro 82M (Apache-2.0)', dictionary: true, nativeLanguages: ['en'], phonemizerMB: PHONEMIZER_MB,
     load: () => import('./localSpeech.js').then((m) => m.generateLocalSpeech),
     capabilities: { wordTimestamps: 'aligned', phonemeTimestamps: false, visemes: false, speed: true, pitch: false, instructions: false, pronunciation: true },
-    settings: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
+    settings: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', languages: [...LOCAL_LANGUAGES, ...KOKORO_JAZH_LANGUAGES], defaultLanguage: 'en', voiceLanguage: kokoroLanguageOf, speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
   },
   head: {
     label: 'Timed', title: 'Timed voice (free, in your browser)', kind: 'free', paid: false, envs: ['wasm'], modelMB: HEAD_MODEL_MB, modelName: 'HeadTTS (Kokoro with timing)', dictionary: true, nativeLanguages: ['en'],
@@ -108,7 +110,7 @@ export const speechProviderList = (storage) => [...FREE_AND_CLOUD, ...WORKER_LIS
 // ---- languages -------------------------------------------------------------------------------------------------------------------------
 
 const NAMES = new Map();
-for (const list of [PIPER_LANGUAGES, MULTI_LANGUAGES, CHATTERBOX_LANGUAGES, QWEN3_LANGUAGES]) for (const [c, n] of list) NAMES.set(c, n);
+for (const list of [LOCAL_LANGUAGES, KOKORO_JAZH_LANGUAGES, PIPER_LANGUAGES, MULTI_LANGUAGES, CHATTERBOX_LANGUAGES, QWEN3_LANGUAGES]) for (const [c, n] of list) NAMES.set(c, n);
 NAMES.set('en', 'English');
 export const languageName = (code) => NAMES.get(code) || String(code).toUpperCase();
 export const isRtl = (code) => ['ar', 'he', 'fa', 'ur'].includes(code);
@@ -164,7 +166,8 @@ function describe(provider, id, label) {
   const base = { key: voiceKey(provider, id), provider, id, name, desc, execution: def.kind === 'free' ? 'local' : def.kind === 'worker' ? 'worker' : 'cloud', paid: def.paid, modelMB: def.modelMB, gender: 'unknown', accent: null, locale: null, languages: providerLanguages(provider), characteristics: [], styles: [], quality: null, speakers: 1 };
   if (provider === 'local' || provider === 'head') {
     const g = id[1] === 'f' ? 'female' : 'male';
-    return { ...base, gender: g, accent: id[0] === 'a' ? 'American' : 'British', locale: id[0] === 'a' ? 'en_US' : 'en_GB', characteristics: [] };
+    const locale = KOKORO_LOCALE[id[0]] || 'en_US';
+    return { ...base, gender: g, accent: accentOfLocale(locale), locale, languages: [kokoroLanguageOf(id)], characteristics: [] };
   }
   if (provider === 'multi') return { ...base, gender: id[0] === 'F' ? 'female' : 'male' };
   if (provider === 'piper') {
@@ -187,6 +190,8 @@ function describe(provider, id, label) {
   return { ...base, gender: genderOf(text), accent, characteristics: charsOf(text), styles };
 }
 
+const KOKORO_LOCALE = { a: 'en_US', b: 'en_GB', e: 'es_ES', f: 'fr_FR', h: 'hi_IN', i: 'it_IT', p: 'pt_BR', j: 'ja_JP', z: 'zh_CN' };
+
 const catalogCache = new Map();
 /** Every voice of one provider as a record the library can search and filter. Cached; the data is static. */
 export function providerVoices(provider) {
@@ -195,6 +200,7 @@ export function providerVoices(provider) {
   return catalogCache.get(provider);
 }
 
+/** Why a voice is off: what the voice matrix recorded,  */
 export const voiceDisabledReason = (provider, id) => VOICE_STATUS.disabled[voiceKey(provider, id)] || null;
 export const voiceVerified = (provider, id) => VOICE_STATUS.verified[voiceKey(provider, id)] || null;
 
@@ -280,11 +286,17 @@ export function modelStatus(provider, voice, storage = globalThis.localStorage) 
   if (!def) return { state: 'unknown', sizeMB: 0, requirement: '' };
   if (def.kind === 'cloud') return { state: 'not-needed', sizeMB: 0, requirement: `Cloud voice: needs your own ${def.keyName} key, billed to that account` };
   if (def.kind === 'worker') return { state: 'not-needed', sizeMB: 0, requirement: 'Runs on your own GPU worker (Beam): paid compute, asked every job' };
-  const sizeMB = provider === 'sherpa' ? (voice ? sherpaVoiceMB(voice) : def.modelMB) : def.perVoiceModel ? piperVoiceMB(voice) : def.modelMB;
+  // a non-English Kokoro voice also needs a text front end, each its own download asked before it starts: eSpeak NG (24 MB) for es/fr/hi/it/pt, a dictionary for ja/zh
+  const klang = provider === 'local' ? kokoroLanguageOf(voice) : 'en';
+  const jaZh = provider === 'local' ? kokoroJaZhLang(voice) : null;
+  const needsPhonemizer = provider === 'local' && klang !== 'en' && !jaZh;
+  const extraMB = jaZh ? JAZH_DOWNLOAD[jaZh].mb : needsPhonemizer ? PHONEMIZER_MB : 0;
+  const sizeMB = provider === 'sherpa' ? (voice ? sherpaVoiceMB(voice) : def.modelMB) : (def.perVoiceModel ? piperVoiceMB(voice) : def.modelMB) + extraMB;
   let done = false;
   if (provider === 'sherpa') done = sherpaDownloaded(voice, storage);
-  else if (provider === 'local') { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); done = !!raw && /kokoro/i.test(raw); } else done = read(storage, FLAGS[provider](voice)) === '1';
-  return { state: done ? 'downloaded' : 'not-downloaded', sizeMB, requirement: `${def.modelName}: one-time ${sizeMB} MB download to this browser, then offline` };
+  else if (provider === 'local') { const raw = read(storage, 'cinegen.localai.audio.consent.v1'); done = !!raw && /kokoro/i.test(raw) && (!needsPhonemizer || read(storage, PHONEMIZER_FLAG) === '1') && (!jaZh || read(storage, JAZH_FLAG(jaZh)) === '1'); } else done = read(storage, FLAGS[provider](voice)) === '1';
+  const detail = jaZh ? ` (${def.modelMB} MB voice model + ${JAZH_DOWNLOAD[jaZh].mb} MB text front end: ${JAZH_DOWNLOAD[jaZh].what})` : needsPhonemizer ? ` (${def.modelMB} MB voice model + ${PHONEMIZER_MB} MB eSpeak NG phonemizer, GPL-3.0)` : '';
+  return { state: done ? 'downloaded' : 'not-downloaded', sizeMB, requirement: `${def.modelName}: one-time ${sizeMB} MB download to this browser${detail}, then offline` };
 }
 export const DOWNLOAD_STATES = [['downloaded', 'Downloaded'], ['not-downloaded', 'Needs download'], ['not-needed', 'No download (cloud / worker)']];
 

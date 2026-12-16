@@ -1288,6 +1288,8 @@ export default defineConfig({
             'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
             // Smart Speech audio tools (src/lib/audio): loaded on first use, so pre-bundle them or the first use reloads the page.
             'soundtouchjs', '@jitsi/rnnoise-wasm/dist/rnnoise-sync.js',
+            // Japanese / Mandarin Kokoro voices: the text front end loads on first use (kokoroJaZh.worker.js), so pre-bundle its CommonJS / ESM packages.
+            '@sglkc/kuromoji', 'pinyin-pro',
         ],
         // Some legacy app modules (e.g. components/common/ImglyImageEditor*.js)
         // are authored as .js but contain JSX. Vite's dep scanner otherwise
@@ -1300,7 +1302,8 @@ export default defineConfig({
         // kokoro-js / phonemizer (free on-device voiceover) ship emscripten
         // asm.js; the jsx loader above misparses it ("(0 | n) is not a
         // function"). Serve them untouched.
-        exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', 'kokoro-js', 'phonemizer'],
+        // @echogarden/espeak-ng-emscripten (the non-English Kokoro voices' phonemizer) is the same kind of emscripten module: served as source, not pre-bundled.
+        exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', 'kokoro-js', 'phonemizer', '@echogarden/espeak-ng-emscripten'],
     },
     // Many legacy modules under components/ are authored as .js files that
     // nevertheless contain JSX. @vitejs/plugin-react only reliably transforms
@@ -1313,7 +1316,7 @@ export default defineConfig({
         include: /\.jsx?$/,
         // Never re-parse kokoro-js / phonemizer as TSX (their asm.js has
         // `a < b > (c)` sequences that TSX reads as generics).
-        exclude: [/\.tsx?$/, /node_modules[\\/](kokoro-js|phonemizer)[\\/]/],
+        exclude: [/\.tsx?$/, /node_modules[\\/](kokoro-js|phonemizer)[\\/]/, /node_modules[\\/]@echogarden[\\/]/],
         jsx: 'automatic',
         tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
         // Replaces terser's `drop_debugger` now that the build minifies with esbuild.
@@ -1324,6 +1327,8 @@ export default defineConfig({
     // src/openchatcut/audio/intelligence/clap.worker.ts reaches the worker parser untransformed and the production build fails.
     worker: {
         format: 'es',
+        // the phonemizer worker (src/lib/editor/ml/kokoroPhonemizer.worker.js) imports eSpeak NG lazily; keep it as one named, replaceable file
+        rollupOptions: { output: { manualChunks(id) { return id.includes('/@echogarden/espeak-ng-emscripten/') ? 'vendor-espeak' : undefined; } } },
         plugins: () => [{
             name: 'worker-typescript',
             enforce: 'pre',
@@ -1580,6 +1585,8 @@ export default defineConfig({
                         // LGPL-2.1 SoundTouch stays in its own file so it can be swapped (public/licenses/third-party-audio.txt); RNNoise's 2 MB wasm too.
                         if (id.includes('/soundtouchjs/')) return 'vendor-soundtouch';
                         if (id.includes('/@jitsi/rnnoise-wasm/')) return 'vendor-rnnoise';
+                        // GPL-3.0 eSpeak NG (non-English Kokoro voices): its own lazily loaded file so it can be replaced (public/licenses/third-party-audio.txt).
+                        if (id.includes('/@echogarden/espeak-ng-emscripten/')) return 'vendor-espeak';
                     }
                     return undefined; // everything else: let Rollup decide
                 },

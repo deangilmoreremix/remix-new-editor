@@ -16,6 +16,22 @@ BG0's own documentation lists additional third-party components (for example HEI
 other BG0 packages. Version 0.1.1 of `@bg0/browser` does not include them; if a later version is adopted,
 re-check its notices and keep any required attribution and distribution terms.
 
+## Smart Speech: Japanese and Mandarin Kokoro voices
+
+The free Local voice (Kokoro-82M v1.0, Apache-2.0) speaks Japanese (jf_*, jm_*) and Mandarin (zf_*, zm_*) through text front ends written in JavaScript
+(`src/lib/editor/ml/kokoroJaFrontend.js`, `kokoroZhFrontend.js`, `kokoroJaTable.js`, `kokoroJaWords.txt`). They are ports of the Japanese and Chinese text
+front ends of **misaki** 0.7.x (hexgrad/misaki, Apache License 2.0: the kana-to-phoneme table, the pinyin initial/final tables and the word list).
+They run only in the browser, in a worker, and only after the person agrees to the dictionary download. New dependencies:
+
+- **@sglkc/kuromoji** 1.1.0 — Apache License 2.0 (a browser-friendly fork of kuromoji.js). Its dictionary is **mecab-ipadic-2.7.0-20070801**,
+  Copyright 2000-2003 Nara Institute of Science and Technology (NAIST), used under NAIST's permissive licence (use, reproduction and distribution permitted
+  provided the copyright notice and disclaimer are kept; the full text is in `node_modules/@sglkc/kuromoji/NOTICE.md`). About 17.7 MB, downloaded on first use of a Japanese voice.
+- **pinyin-pro** 3.29.5 — MIT. Pinyin and tone for Chinese text.
+- **jieba-wasm** 2.4.0 — MIT (WebAssembly build of jieba-rs, with the jieba word dictionary). About 4 MB, downloaded on first use of a Mandarin voice.
+- **opencc-js** 1.4.2 — MIT AND Apache-2.0, used only by the test and verification scripts (it reads Whisper's Traditional characters as Simplified when scoring); it is not part of the app bundle.
+
+No GPL, LGPL or non-commercial component is involved (the MeCab program itself, which has a GPL/LGPL option, is not used: only its IPADIC dictionary data, through kuromoji).
+
 ## AgentSDR (shown in the app as SmartAgentSDR)
 
 `apps/agentsdr/` contains AgentSDR from https://github.com/Kandid-ai/AgentSDR, licensed under the MIT License (copy in `apps/agentsdr/LICENSE`). See `apps/agentsdr/UPSTREAM.md`.
@@ -73,6 +89,21 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
   (linked from the Audio mix panel and the Smart Speech window). Separate from the older vendored copy under `src/cinegen/vendor-soundtouch/`.
 - **@jitsi/rnnoise-wasm** 0.2.1 (npm, unmodified) — Apache License 2.0 for the wrapper; **RNNoise** itself is BSD 3-Clause (Xiph.Org Foundation, Mozilla,
   Jean-Marc Valin). On-device background noise reduction (`src/lib/audio/noiseReduce.js`), loaded on demand as `vendor-rnnoise`.
+- **@echogarden/espeak-ng-emscripten** 0.3.5 (npm, unmodified; **eSpeak NG** compiled to WebAssembly) — **GNU General Public License v3.0**. Turns text into phonemes
+  for the non-English Kokoro voices on the free Local provider (Spanish, French, Hindi, Italian, Brazilian Portuguese) in `src/lib/editor/ml/kokoroPhonemizer.worker.js`
+  (the only importer). It runs in its own worker and is bundled as its own lazily loaded file (`vendor-espeak` in `vite.config.js`); it is never loaded unless one of
+  those voices is used, and its 24 MB data is downloaded only after the person agrees. It can be replaced by changing that one worker. The project owner approved
+  adding this GPL-3.0 package (2026-12-16); the licence text and the notice shown in the app are in `public/licenses/third-party-audio.txt`. The English Kokoro
+  path already used eSpeak NG through the `phonemizer` package (see the Kokoro entry above). The Kokoro model and voices stay Apache-2.0.
+
+## Smart Speech "Multilingual voice": Supertonic 3 (`src/lib/editor/ml/supertonic.worker.js`)
+
+- **Supertone/supertonic-3** (Hugging Face, pinned revision `3cadd1ee6394adea1bd021217a0e650ede09a323`) — **BigScience OpenRAIL-M** licence (not a plain open-source licence).
+  Four ONNX model files (398 MB) and 10 preset voice styles, downloaded to the user's browser from huggingface.co only after an explicit yes, size and SHA-256 checked, never
+  bundled in the app. Runs on-device with onnxruntime-web (MIT). **Use restrictions travel with the model**: it may not be used for the purposes in the licence's Attachment A
+  (for example harming, defrauding or deceiving people, impersonation or deceptive synthetic media presented as real, discrimination, breaking the law), and anyone given the
+  model must receive the same restrictions. Only the 10 preset voices are used; no voice is cloned or fine-tuned. Full text: https://huggingface.co/Supertone/supertonic-3.
+  The owner has still to confirm these restrictions are acceptable for the product (see `SMART_SPEECH_BLOCKERS.md`).
 
 ## Sherpa-ONNX free voices (Smart Speech)
 

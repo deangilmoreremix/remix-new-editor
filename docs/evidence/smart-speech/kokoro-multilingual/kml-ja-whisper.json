@@ -1,0 +1,11 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "jf_alpha__ja",
+      "similarity": 1,
+      "expected": "こんにちは、田中さん。今日は3時に東京駅で会いましょう。",
+      "heard": "こんにちは田中さん今日は3時に東京駅で会いましょう"
+    }
+  ]
+}

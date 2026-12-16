@@ -41,7 +41,7 @@ describe('Local voice provider (Smart Speech)', () => {
   });
 
   it('shapes requests within the local engine range and never sends pitch or delivery', () => {
-    expect(speechRequest({ provider: 'local', voice: 'am_michael', speed: 3, pitch: 5, instructions: 'x' }, 'Hi')).toEqual({ provider: 'local', text: 'Hi', voice: 'am_michael', speed: 1.5 });
+    expect(speechRequest({ provider: 'local', voice: 'am_michael', speed: 3, pitch: 5, instructions: 'x' }, 'Hi')).toEqual({ provider: 'local', text: 'Hi', voice: 'am_michael', speed: 1.5, language: 'en' });
     // policy: an unknown voice is passed on as chosen and reported; it is never swapped for another voice
     expect(speechRequest({ provider: 'local', voice: 'not_a_voice', speed: 0.1 }, 'Hi')).toMatchObject({ voice: 'not_a_voice', speed: 0.6 });
     expect(validateSpeech({ provider: 'local', voice: 'not_a_voice', speed: 1, text: 'Hello' }).join(' ')).toMatch(/not one of Local|not one of/);
