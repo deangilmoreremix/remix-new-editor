@@ -236,6 +236,11 @@ export interface PersonalizationPreviewSettings {
    * editor, preview and export — style the same image the same way.
    */
   imageHints?: Record<string, ImageHints>
+  /**
+   * Where each stock asset came from and its licence, keyed by asset URL (images and audio tracks). Optional so projects
+   * saved before it existed restore unchanged. Used to build credits for exports (see assetProvenance.ts).
+   */
+  assetProvenance?: Record<string, import('../assetProvenance').AssetProvenance>
   /** A color and film look for the footage (not the brand overlays). Optional so saved projects restore unchanged. */
   look?: import('./effects').LookSettings
   /** Timed captions over the video, with the spoken word highlighted. Optional so saved projects restore unchanged. */

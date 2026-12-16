@@ -41,6 +41,7 @@ import type {
 // `preview/`, so this import cannot form a cycle.
 import { DESIGN_FONT_STACK } from '../templates/typography'
 import { normalizeAngle } from './rotation'
+import { restoreProvenance } from '../assetProvenance'
 
 const LAYER_KINDS: PreviewLayerKind[] = [
   'logo',
@@ -479,7 +480,7 @@ const IMAGE_LAYOUT_GEOMETRY: Record<
   })
   const build = (image: PreviewLayerKind) => ({
     '16:9': landscape(image),
-    '9:16': stacked(image, 0.28, 0.4, 0.65, 0.46),
+    '9:16': stacked(image, 0.22, 0.4, 0.65, 0.46),
     '4:5': stacked(image, 0.2, 0.34, 0.64, 0.42),
     '1:1': stacked(image, 0.18, 0.31, 0.66, 0.4),
   })
@@ -1331,7 +1332,12 @@ export function normalizePreviewAudio(raw: unknown): PreviewAudioSelection | nul
  * Defensive normalization for missing, invalid or older persisted settings.
  * Never throws: any unusable value falls back to a safe default.
  */
+/** Restores the typed asset-provenance map that the field-by-field normalizer below would otherwise drop. */
 export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSettings {
+  return restoreProvenance(normalizePreviewSettingsCore(raw), raw)
+}
+
+function normalizePreviewSettingsCore(raw: unknown): PersonalizationPreviewSettings {
   const base = createDefaultPreviewSettings()
   try {
     if (!isRecord(raw)) return base

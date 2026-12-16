@@ -100,7 +100,7 @@ export function useMediaBrowser({ timeline, currentTime, projectId, dispatch }: 
     let asset: Asset = {
       id: assetId, name: item.name, type: isVideo ? 'video' : 'image', url: item.src, thumbnailUrl: item.thumbnail || undefined,
       duration, width: item.width, height: item.height, createdAt: new Date().toISOString(), status: 'online', sourceUrl: item.src,
-      metadata: { source: `stock-${item.source}`, credit: { user: item.user, pageURL: item.pageURL, ...(item.source === 'openverse' ? { attribution: item.attribution, license: item.license, licenseUrl: item.licenseUrl, creditLine: item.creditLine ?? null, provider: 'openverse' } : {}) } },
+      metadata: { source: `stock-${item.source}`, credit: { user: item.user, pageURL: item.pageURL, ...(item.source === 'openverse' ? { attribution: item.attribution, license: item.license, licenseUrl: item.licenseUrl, creditLine: item.creditLine ?? null, provider: 'openverse' } : {}) }, ...(item.provenance ? { provenance: { ...item.provenance, importedAt: new Date().toISOString() } } : {}) },
     };
     const copyError = item.source === 'openverse' ? "This image's host doesn't allow a copy to be saved. Pick another result." : "Pixabay doesn't allow linking to its files, and a copy couldn't be saved. The link may have expired: search again, or try a smaller file.";
     try {

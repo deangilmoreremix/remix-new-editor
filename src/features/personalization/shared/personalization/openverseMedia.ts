@@ -3,6 +3,8 @@
  * Pure functions only (no network): the picker calls our own /api/openverse proxy and passes the JSON here.
  */
 
+import { parseRetryAfter } from './audioPickerModel'
+
 export type OpenverseKind = 'images' | 'audio'
 
 export type OpenverseItem = {
@@ -113,7 +115,7 @@ export function creditLine(item: OpenverseItem): string | null {
 
 export type OpenverseSearchResult =
   | { ok: true; items: OpenverseItem[]; hasMore: boolean }
-  | { ok: false; items: []; hasMore: false; error: string; rateLimited: boolean }
+  | { ok: false; items: []; hasMore: false; error: string; rateLimited: boolean; /** Seconds to wait before the next call, from Retry-After (default 60). Only set when rateLimited. */ retryAfterSec?: number }
 
 const PAGE_SIZE = 20
 
@@ -132,7 +134,10 @@ export async function searchOpenverse(
   for (const [k, v] of Object.entries(opts.params ?? {})) if (v) url.searchParams.set(k, v)
   try {
     const res = await (opts.fetchImpl ?? fetch)(`${url.pathname}${url.search}`, { signal: opts.signal })
-    if (res.status === 429) return { ok: false, items: [], hasMore: false, error: 'Openverse is busy right now. Try again in a minute.', rateLimited: true }
+    if (res.status === 429) {
+      const retryAfterSec = parseRetryAfter(res.headers?.get?.('Retry-After'))
+      return { ok: false, items: [], hasMore: false, error: `Openverse is busy right now. Try again in ${retryAfterSec <= 90 ? `${retryAfterSec} seconds` : 'a few minutes'}.`, rateLimited: true, retryAfterSec }
+    }
     if (!res.ok) return { ok: false, items: [], hasMore: false, error: `Openverse search failed (${res.status})`, rateLimited: false }
     const body = await res.json()
     const items = normalizeOpenverseResults(kind, body)

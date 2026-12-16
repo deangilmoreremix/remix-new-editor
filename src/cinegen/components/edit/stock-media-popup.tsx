@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createStockSearch, STOCK_HOME } from '../../../lib/editor/addons/stockMedia.js';
 import { searchPixabayImages, searchPixabayVideos } from '../../../lib/pixabayApi.js';
 import { searchPhotos as searchPexelsPhotos, searchVideos as searchPexelsVideos } from '../../../lib/pexelsApi.js';
+import { provenanceFromOpenverse, type AssetProvenance } from '../../../features/personalization/shared/personalization/assetProvenance';
 import { searchOpenverse, creditLine, type OpenverseItem } from '../../../features/personalization/shared/personalization/openverseMedia';
 import type { Asset } from '@cinegen/types/project';
 import { toFileUrl } from '@cinegen/lib/utils/file-url';
@@ -40,6 +41,8 @@ export interface StockItem {
   /** Required credit text, or null for CC0 / public domain. */
   creditLine?: string | null;
   commercialOk?: boolean;
+  /** Typed provenance (creator, licence, source page, credit line) saved with the imported asset. */
+  provenance?: AssetProvenance;
 }
 
 /** Openverse image -> the common stock card shape, with provenance. Third-party hosts: always copy, never hotlink. */
@@ -47,7 +50,7 @@ export const openverseToStockItem = (o: OpenverseItem): StockItem => ({
   id: o.id, source: 'openverse', name: o.name, src: o.src, thumbnail: o.thumb, width: o.width, height: o.height,
   user: o.credit, pageURL: o.landingUrl, mustCopy: true,
   attribution: o.attribution, license: o.licenseVersion ? `${o.license} ${o.licenseVersion}` : o.license, licenseUrl: o.licenseUrl,
-  creditLine: creditLine(o), commercialOk: o.commercialOk,
+  creditLine: creditLine(o), commercialOk: o.commercialOk, provenance: provenanceFromOpenverse(o),
 });
 
 interface SearchResult { ok: boolean; items: StockItem[]; error?: string }

@@ -4,6 +4,8 @@
  */
 import { useCallback, useState, type CSSProperties } from 'react'
 import { StockMediaPopup, type StockItem, type StockKind } from '../../../../cinegen/components/edit/stock-media-popup'
+import { OpenverseAudioPicker, type AudioImport } from './OpenverseAudioPicker'
+import type { AssetProvenance } from './assetProvenance'
 
 // The popup is styled with CineGen tokens that only exist once the Timeline editor has loaded; provide them here.
 const POPUP_TOKENS = {
@@ -78,6 +80,8 @@ export function StockMediaPicker({
   onFiles,
   style,
   onCredit,
+  audio,
+  onAudio,
 }: {
   /** Also offer stock videos (when the zone accepts video). */
   videos: boolean
@@ -86,14 +90,18 @@ export function StockMediaPicker({
   onFiles: (files: FileList | null) => void
   style?: CSSProperties
   /** Openverse picks: the required credit line (null for CC0/public domain) and full provenance, to save with the asset. */
-  onCredit?: (line: string | null, item: StockItem) => void
+  onCredit?: (line: string | null, item: StockItem, provenance?: AssetProvenance) => void
+  /** Offer Openverse audio (music, sound effects, ambient). The host stores the file and the provenance. */
+  audio?: boolean
+  onAudio?: (r: AudioImport) => void | Promise<void>
 }) {
   const [open, setOpen] = useState(false)
+  const [audioOpen, setAudioOpen] = useState(false)
 
   const handleAdd = useCallback(
     async (item: StockItem, kind: StockKind) => {
       if (item.source === 'openverse' && item.commercialOk === false) throw new Error('This image is licensed for non-commercial use only, so it cannot be used in business videos. Pick another result.')
-      if (item.source === 'openverse') onCredit?.(item.creditLine ?? null, item)
+      if (item.source === 'openverse') onCredit?.(item.creditLine ?? null, item, item.provenance ? { ...item.provenance, importedAt: new Date().toISOString() } : undefined)
       if (item.source === 'pixabay' || item.mustCopy) {
         try {
           onFiles(toFileList(await downloadAsFile(item, kind)))
@@ -134,6 +142,27 @@ export function StockMediaPicker({
       >
         ▦ Free stock · Pexels, Pixabay &amp; Openverse
       </button>
+      {audio && onAudio && (
+        <>
+          <button
+            type="button"
+            data-testid="pz-audio-open"
+            data-help-name="Free audio"
+            data-help-text="Search openly licensed music, sound effects and ambient sound from Openverse (commercial use only)."
+            disabled={disabled}
+            onClick={() => setAudioOpen(true)}
+            className="w-full rounded-[10px] border text-[10px] font-extrabold uppercase tracking-wide disabled:opacity-50"
+            style={{ minHeight: 34, marginTop: 8, borderColor: 'rgba(255,255,255,.22)', background: 'transparent', color: 'rgba(255,255,255,.8)', cursor: disabled ? 'not-allowed' : 'pointer', ...style }}
+          >
+            ♪ Free audio · Openverse
+          </button>
+          {audioOpen && (
+            <div data-testid="pz-audio-dialog" onClick={(e) => { if (e.target === e.currentTarget) setAudioOpen(false) }} style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,.7)', display: 'grid', placeItems: 'center', padding: 16 }}>
+              <OpenverseAudioPicker onClose={() => setAudioOpen(false)} onImport={onAudio} />
+            </div>
+          )}
+        </>
+      )}
       {open && (
         <div style={POPUP_TOKENS}>
           <StockMediaPopup stockOnly kinds={videos ? ['images', 'videos'] : ['images']} onClose={() => setOpen(false)} onAdd={handleAdd} />
