@@ -104,6 +104,18 @@
   force = true
 
 [[redirects]]
+  from = "/api/openverse/*"
+  to = "/.netlify/functions/openverse/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/wikimedia/*"
+  to = "/.netlify/functions/wikimedia/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/pexels/*"
   to = "/.netlify/functions/pexels/:splat"
   status = 200
