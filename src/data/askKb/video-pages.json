@@ -28,7 +28,9 @@
     "AI copy rewrite for page sections with accept or reject.",
     "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing.",
     "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
-    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version."
+    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
+    "Interactive video on the published page: timed buttons with a start and end second, clickable product hotspots over the picture, timed lead forms, chapters, a clickable transcript with captions, 'choose what you want to see' jumps, an end screen and a playlist. Add and edit them in the page editor's Interactive video panel, using Use playhead to copy the time from the preview.",
+    "Multi-step form section: steps with a progress bar, Back and Next, a check on each step, questions that only appear for certain answers, and a personalised thank-you. Answers go to the same Leads list as every other page form, and qualification questions feed your lead-score rules."
   ],
   "featureExplanations": [
     {
@@ -131,7 +133,8 @@
     "Statistics depend on visitors loading the public page.",
     "Create from a website uses the quick scan, so a business with little on its website gets a short page; sections the site does not support are left out and listed.",
     "Form abandonment and A/B counts need the database update that adds their event kinds; until it is applied the Analytics tab says they are not available.",
-    "The A/B test changes the page headline and button text only; on editable pages it changes the Hero headline and the video button label."
+    "The A/B test changes the page headline and button text only; on editable pages it changes the Hero headline and the video button label.",
+    "Interactive video cues, hotspots and timed forms work for the page's own video file; the personal-player (outreach) iframe and embeds do not show them. Links in cues must start with https."
   ],
   "limitationDetails": [
     {
@@ -208,6 +211,10 @@
     {
       "question": "When does the A/B test name a winner?",
       "answer": "Only when each version has at least 500 views and the click-rate gap is statistically significant (about 95%). Before that the table says no winner, and under 100 views per version it warns that the sample is too small."
+    },
+    {
+      "question": "How do I add a button or hotspot that appears at a moment in the video?",
+      "answer": "Open the page editor, open Page settings, and use the Interactive video panel. Play the preview, pause where you want the cue, press Use playhead, then fill in the text and an https link. Cues only play on the published page."
     }
   ],
   "glossary": {

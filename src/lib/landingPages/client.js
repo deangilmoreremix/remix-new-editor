@@ -363,6 +363,22 @@ export async function recordPageHeat(pageId, { session, events, contactId = null
   } catch { /* analytics is best-effort */ }
 }
 
+/** Best-effort viewer interaction events (record_page_interaction): cue shown / clicked, seeks, form steps. A failed send is dropped. */
+export async function recordPageInteraction(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch } = env()) {
+  if (!url || !key || !Array.isArray(events) || !events.length || !/^[A-Za-z0-9_-]{6,40}$/.test(String(session || ''))) return;
+  try {
+    await fetchImpl(`${url}/rest/v1/rpc/record_page_interaction`, {
+      method: 'POST',
+      keepalive: true,
+      headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        p_page_id: pageId, p_session: String(session), p_events: events.slice(0, 20),
+        p_contact_id: contactId && /^[A-Za-z0-9_-]{1,80}$/.test(String(contactId)) ? String(contactId) : null,
+      }),
+    });
+  } catch { /* analytics is best-effort */ }
+}
+
 const rpcRows = async (client, name, args) => {
   const { data, error } = await client.rpc(name, args);
   if (error) throw error;

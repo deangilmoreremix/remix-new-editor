@@ -10,9 +10,10 @@
  */
 import '../../styles/video-page.css';
 import {
-  fetchPublicPage, fetchPageAvailability, fetchContactTokens, recordPageEvent, recordPageHeat, submitPageLead, CONTACT_ID_RE,
+  fetchPublicPage, fetchPageAvailability, fetchContactTokens, recordPageEvent, recordPageHeat, recordPageInteraction, submitPageLead, CONTACT_ID_RE,
 } from '../lib/landingPages/client.js';
 import { createHeatCollector } from '../lib/landingPages/heat.js';
+import { createInteractionQueue } from '../lib/landingPages/interactive/interactionQueue.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
@@ -89,7 +90,12 @@ export async function mountVideoPage(container, id, deps = {}) {
     try { variant = deps.variant || assignVariant(page.id, { storage: consent === 'full' ? globalThis.localStorage : globalThis.sessionStorage }); } catch { variant = 'A'; }
   }
   const abKind = (what) => (abActive(ab) && consent !== 'off' ? `ab_${what}_${variant === 'B' ? 'b' : 'a'}` : null);
+  // Interactive-video cue events (shown, clicked, seek, form step): counters and ids only, batched. Off with consent=off; contact only with full consent.
+  const interactionSession = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0');
+  const interactions = createInteractionQueue({ send: (events) => (deps.recordInteraction || recordPageInteraction)(page.id, { session: interactionSession, events, contactId: trackContact }) });
+  globalThis.addEventListener?.('pagehide', () => interactions.flush());
   const handlers = {
+    onInteraction: (ev, opts) => { if (consent !== 'off' && !/(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) interactions.push(ev, opts); },
     onPlayerChange: (state) => analytics?.onPlayerChange(state),
     onPlay: () => track('play'),
     onProgress: (kind) => track(kind),
