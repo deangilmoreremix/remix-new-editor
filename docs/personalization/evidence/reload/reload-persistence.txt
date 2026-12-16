@@ -1,0 +1,30 @@
+ok   the Videos tab lists the shop's published videos (4)
+ok   the Walnut desk is chosen as the featured product
+ok   the Walnut desk's own demonstration video is listed
+ok   the project was saved to the server before the reload (7 saves)
+ok   the Walnut desk's footage is approved ({"videoId":"vid_014d33d044","title":"Walnut desk demonstration","url":"https://cedar.example/media/walnut-desk.mp4"})
+ok   the approved price (USD 420.00) is on the video before the reload
+ok   a brand font is applied before the reload ({"heading":"brand:Oswald","body":"brand:Poppins","headingWeight":700})
+ok   after the reload the modal offers "Continue with ..." for the saved project
+ok   the approved price is still on the video after the reload
+ok   the brand fonts are unchanged ({"heading":"brand:Oswald","headingWeight":700,"body":"brand:Poppins"})
+ok   the brand colours are unchanged
+ok   the same layers are on the video, each with the same picture
+ok   the logo and product pictures in the library are unchanged (1 logos, 3 products)
+ok   the approved footage is still the Walnut desk's ({"videoId":"vid_014d33d044","title":"Walnut desk demonstration","url":"https://cedar.example/media/walnut-desk.mp4"})
+ok   the approved headline and call to action are unchanged (Explore Walnut desk / Shop now)
+ok   every business detail in the form is unchanged (businessName, industry, location, productService, offer, ctaHeadline, callToAction, phone, website, brandDescription)
+ok   the featured product name is unchanged (Walnut desk)
+ok   the person is back on the same step (4 -> 4)
+ok   a second discovery run keeps the approved price, footage and brand fonts
+ok   a second discovery run keeps the approved headline and call to action
+ok   the Walnut desk is still the chosen featured product after the reload and a new discovery run
+ok   the Oak shelf was not chosen by the reload
+ok   another business's video carries none of the Cedar shop's values
+ok   the Cedar project carries none of the tea shop's values
+ok   a different visitor (own browser profile, own account) is not offered the first visitor's project
+ok   a different visitor's modal holds none of the first visitor's approved values
+ok   no page errors for visitor A
+ok   no page errors for visitor B
+ok   no page errors for visitor C
+all checks passed
