@@ -116,7 +116,7 @@ export const VisualEffectDesign: React.FC<DesignAdapterProps> = (props) => {
             return (
               <div
                 key={i}
-                style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, opacity: c.opacity }}
+                style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: '50%', backgroundColor: color, opacity: c.opacity }}
               >
                 <ExportGroupMarker />
                 <svg
@@ -132,7 +132,6 @@ export const VisualEffectDesign: React.FC<DesignAdapterProps> = (props) => {
                   </defs>
                   <circle cx={pad + size / 2} cy={pad + size / 2} r={size / 2 + spread} fill={color} filter={`url(#ve-glow-${i})`} />
                 </svg>
-                <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', backgroundColor: color }} />
               </div>
             )
           }

@@ -1,4 +1,4 @@
-// Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--shard i/n] [--keep 0|1]
+// Usage: PORT=5312 CHROMIUM_PATH=/opt/pw-browsers/chromium node tplfix-compare.mjs <outDir> <id,id,...|all> [--aspect 16:9] [--n 8] [--frames 50,52,54] [--shard i/n] [--keep 0|1]
 // For each design: N frames spread over its duration, real preview screenshot (native size) vs real export still (captureCompositionFrame);
 // writes both PNGs for each frame and prints the number of pixels that differ, so a preview/export mismatch is reproduced, not assumed.
 import { chromium } from 'playwright'
@@ -24,8 +24,9 @@ for (const id of ids) {
   if (!(await page.evaluate(([i, a]) => window.__auditSupported(i, a), [id, aspect])).supported) { report.push({ id, aspect, blocked: true }); continue }
   const rows = []
   const span = Math.min(info.frames - 1, 120)
-  for (let i = 0; i < N; i++) {
-    const frame = Math.round((span * (i + 0.5)) / N)
+  const explicit = opt('frames', '') ? opt('frames', '').split(',').map(Number) : null
+  for (let i = 0; i < (explicit ? explicit.length : N); i++) {
+    const frame = explicit ? explicit[i] : Math.round((span * (i + 0.5)) / N)
     await page.evaluate((c) => window.__cmpMount(c), { id, aspect, frame })
     const p = PNG.sync.read(await page.screenshot({ clip: { x: 0, y: 0, width: info.width, height: info.height } }))
     const r = await page.evaluate((c) => window.__cmpCapture(c), { id, aspect, frame })

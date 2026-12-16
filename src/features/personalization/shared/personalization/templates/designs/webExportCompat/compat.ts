@@ -118,6 +118,15 @@ export interface RotatedFace {
   flattened: boolean
   /** The perspective distance (px) actually written; 0 when the turn is drawn without perspective at all. */
   perspective: number
+  /**
+   * Only with `approximate`, on frames where the renderer cannot draw the design's own perspective (a face nearly edge-on): the face is
+   * drawn as vertical strips, each a flat 2D copy of the face mapped to the exact projected position, width and height of that part of the
+   * turned face (a piecewise-linear stand-in for the perspective). Write each strip with `transform-origin: 0 0`, its `transform` and its
+   * `clip-path`; `transform` is then ignored.
+   */
+  strips?: Array<{ transform: string; clipPath: string }>
+  /** With `strips`: the face is turned away from the viewer (a browser would cull it with `backface-visibility: hidden`); do not draw it. */
+  hidden?: boolean
 }
 
 /**
@@ -136,6 +145,12 @@ export function rotateYForWebRenderer(options: {
   vanishingPoint?: Point
   /** Turn about the X axis instead (window blinds, flaps); the default is Y. */
   axis?: 'x' | 'y'
+  /**
+   * Y axis only. Where the renderer cannot draw the design's own perspective (a face nearly edge-on), draw the face's exact projected
+   * silhouette as a flat 2D shape (`silhouette`) instead of weakening the perspective: the width, height, position and keystone of the
+   * turned face then match the preview; only the picture inside is not keystoned (it is scaled flat, which is invisible in a sliver).
+   */
+  approximate?: boolean
 }): RotatedFace {
   return rotateForWebRenderer({ ...options, axis: options.axis ?? 'y' })
 }
@@ -147,6 +162,7 @@ function rotateForWebRenderer(options: {
   frame: { width: number; height: number }
   transformOrigin: Point
   vanishingPoint?: Point
+  approximate?: boolean
 }): RotatedFace {
   const { angle, frame, transformOrigin } = options
   const design = Math.max(1, options.perspective)
@@ -161,6 +177,11 @@ function rotateForWebRenderer(options: {
   }
   const write = (d: number): string => `${perspectiveTransform({ perspective: d, vanishingPoint: v, transformOrigin })} ${rot}`
   if (drawable(design)) return { transform: write(design), flattened: false, perspective: design }
+  if (options.approximate && options.axis === 'y') {
+    const full = mul(mul(mul(translateM(transformOrigin.x, transformOrigin.y), mul(mul(translateM(dx, dy), perspectiveM(design)), translateM(-dx, -dy))), rotM(angle)), translateM(-transformOrigin.x, -transformOrigin.y))
+    const sil = silhouetteOfFace(full, frame)
+    if (sil) return { transform: 'none', flattened: true, perspective: design, strips: sil.strips, hidden: sil.hidden }
+  }
   let lo = design
   let hi = design * 2
   const limit = design * 400
@@ -177,6 +198,47 @@ function rotateForWebRenderer(options: {
   // 3 % past the bisection edge so rounding in the renderer's own maths cannot tip it back over.
   const d = Math.ceil(hi * 1.03)
   return { transform: write(d), flattened: true, perspective: d }
+}
+
+/**
+ * The projection of a face (a `frame`-sized rectangle at the frame origin) through a page-space matrix as `count` vertical strips. Strip k
+ * covers local x in [x_k, x_k+1]; it is a 2D affine copy of the face that maps that x range onto the projected (screen) x range of the
+ * turned face and scales y to the projected height of the face at the strip centre, so width, height, position and keystone of the
+ * silhouette are those of the real 3D turn (continuous between strips), and the picture is foreshortened strip by strip. Returns null when a
+ * corner is behind the camera.
+ */
+export function silhouetteOfFace(matrix: Mat4, frame: { width: number; height: number }, count = 48): { strips: Array<{ transform: string; clipPath: string }>; hidden: boolean } | null {
+  const [m11, m12, , m14, m21, m22, , m24, , , , , m41, m42, , m44] = matrix
+  const project = (x: number, y: number): { x: number; y: number; w: number } => {
+    const w = m14 * x + m24 * y + m44
+    return { x: (m11 * x + m21 * y + m41) / w, y: (m12 * x + m22 * y + m42) / w, w }
+  }
+  const { width: W, height: H } = frame
+  const corners = [project(0, 0), project(0, H), project(W, 0), project(W, H)]
+  if (corners.some((p) => !(p.w > 1e-6) || !Number.isFinite(p.x) || !Number.isFinite(p.y))) return null
+  const hidden = !(project(W, H / 2).x > project(0, H / 2).x)
+  const strips: Array<{ transform: string; clipPath: string }> = []
+  for (let k = 0; k < count; k++) {
+    const x0 = (W * k) / count
+    const x1 = (W * (k + 1)) / count
+    const xc = (x0 + x1) / 2
+    const p0 = project(x0, H / 2)
+    const p1 = project(x1, H / 2)
+    const top = project(xc, 0)
+    const bottom = project(xc, H)
+    const mid = project(xc, H / 2)
+    const a = (p1.x - p0.x) / (x1 - x0)
+    if (!(Math.abs(a) > 1e-9)) continue
+    const d = Math.max(1e-3, (bottom.y - top.y) / H)
+    const e = p0.x - a * x0
+    const f = mid.y - (d * H) / 2
+    // 0.6 screen px of overlap on each side hides the seam between neighbouring strips.
+    const pad = 0.6 / Math.abs(a)
+    const lx0 = trim(x0 - (k === 0 ? 0 : pad))
+    const lx1 = trim(x1 + (k === count - 1 ? 0 : pad))
+    strips.push({ transform: `matrix(${sig(a)}, 0, 0, ${sig(d)}, ${trim(e)}, ${trim(f)})`, clipPath: `polygon(${lx0}px 0px, ${lx1}px 0px, ${lx1}px ${trim(H)}px, ${lx0}px ${trim(H)}px)` })
+  }
+  return { strips, hidden }
 }
 
 export interface RadialStop {
@@ -299,9 +361,16 @@ export function irisHoleClipPath(options: { width: number; height: number; cx: n
  * The renderer draws nothing for a sized radial gradient, so the layer is a solid fill with the circle punched out by a clip-path hole.
  * `radius` in px; a radius of 0 or less is a plain full fill.
  */
-export function outsideCircleStyle(options: { width: number; height: number; radius: number; color: string }): { background: string; clipPath: string | undefined } {
+export function outsideCircleStyle(options: { width: number; height: number; radius: number; color: string }): { background: string; clipPath: string | undefined; display?: 'none' } {
   const { width, height, radius, color } = options
+  // the hole already covers the whole frame (corner distance): nothing is left to paint
+  if (radius >= Math.hypot(width / 2, height / 2)) return { background: color, clipPath: undefined, display: 'none' }
   return { background: color, clipPath: irisHoleClipPath({ width, height, cx: width / 2, cy: height / 2, radius }) }
+}
+
+/** 6 significant digits (a strip of a face turned almost edge-on has an x scale of about 0.002, which three decimals would round away). */
+function sig(n: number): string {
+  return String(Number(n.toPrecision(6)))
 }
 
 function trim(n: number): string {
