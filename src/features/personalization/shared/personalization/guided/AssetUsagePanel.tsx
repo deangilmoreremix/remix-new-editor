@@ -9,6 +9,7 @@ import { useLocalAI } from '../localAI/useLocalAI'
 import { blobToFile, fileToFileList, sharpenedFileName, shouldOfferSharpen } from '../preview/imageUpscale'
 import { LocalAINotice } from './LocalAINotice'
 import { summarizeAssetUsage, type AssetUsage } from '../preview/assetUsage'
+import { findAddedImageLayers } from '../preview/presets'
 import { buildPreviewInput } from './buildPreviewInput'
 import { C, badgeStyle, hintStyle, panelStyle, secondaryButtonStyle } from './tokens'
 
@@ -22,7 +23,7 @@ const STATE_LABEL: Record<AssetUsage['state'], string> = { imported: 'Imported â
  */
 export function AssetUsagePanel(): React.JSX.Element | null {
   const ctx = useDemoPersonalize()
-  const { assets, previewSettings, updatePreviewLayer } = ctx
+  const { assets, previewSettings, updatePreviewLayer, addImageLayer, removeImageLayer } = ctx
   const [tracing, setTracing] = useState<string | null>(null)
   const [traceNote, setTraceNote] = useState<{ id: string; text: string } | null>(null)
   const sharpenAi = useLocalAI('upscale')
@@ -45,9 +46,13 @@ export function AssetUsagePanel(): React.JSX.Element | null {
 
   const assign = (a: AssetUsage, kind: 'productImage' | 'serviceImage') => {
     const layer = layerOf(kind)
-    if (layer) updatePreviewLayer(layer.id, { imageUrl: a.url, visible: true, imageStyle: undefined })
+    if (layer) { updatePreviewLayer(layer.id, { imageUrl: a.url, visible: true, imageStyle: undefined }); return }
+    // This layout has no slot for that picture. Pressing the button must still do what it says, so the picture is
+    // added on top of the layout as its own layer (the same way a cutout is added), unless it is already there.
+    if (!findAddedImageLayers(previewSettings).some((l) => l.imageUrl === a.url)) addImageLayer?.(a.url)
   }
   const remove = (a: AssetUsage) => {
+    for (const added of findAddedImageLayers(previewSettings)) if (added.imageUrl === a.url) removeImageLayer?.(added.id)
     for (const kind of ['productImage', 'serviceImage'] as const) {
       const layer = layerOf(kind)
       if (layer && (layer.imageUrl === a.url)) updatePreviewLayer(layer.id, { imageUrl: undefined, visible: false })

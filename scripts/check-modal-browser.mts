@@ -73,12 +73,31 @@ check(/already on your video/.test(t) && !/No logo was found on the website/.tes
 check(/Oswald 700/.test(t) && /Poppins/.test(t), 'step 3 proposes the website fonts (Oswald headings, Poppins text) matched to embedded fonts')
 await page.click('[data-testid="pick-services-Leak repair"]').catch(() => undefined); await page.waitForTimeout(800); await shot('03-personalize')
 check(errors.length === 0, 'picking a service to feature does not crash the panel')
+const altIds = await page.$$eval('[data-testid^="alt-"]', (els: Element[]) => els.map((e) => ({ id: (e as HTMLElement).dataset.testid as string, options: Array.from((e as HTMLSelectElement).options).map((o) => o.textContent) })))
+console.log('choose-another pickers on step 3:', JSON.stringify(altIds).slice(0, 700))
 await page.click('[data-testid=apply-plan]'); await page.waitForTimeout(3500)
 const after = await ctx<{ fonts: unknown; form: Record<string, string>; cta: string | undefined }>('(c) => ({ fonts: c.previewSettings && c.previewSettings.brandFonts, form: { businessName: c.clientForm.businessName, phone: c.clientForm.phone, website: c.clientForm.website, ctaHeadline: c.clientForm.ctaHeadline, offer: c.clientForm.offer }, cta: c.clientForm.callToAction })')
 check(JSON.stringify(after.fonts ?? {}).includes('Oswald'), `applying the plan sets the heading brand font on the video (${JSON.stringify(after.fonts)})`)
 check(/Riverside Plumbing/.test(after.form.businessName ?? '') && /813/.test(after.form.phone ?? ''), `the business name and phone are in the personalization fields (${JSON.stringify(after.form)})`)
 await shot('03b-after-apply')
 
+// ── Change one picture on the video (Choose another): the layer and the preview must really change ──────
+const productLayer = () => ctx<{ url: string | null; visible: boolean }>('(c) => { const l = c.previewSettings.layers.find((x) => x.kind === "productImage"); return { url: l ? (l.imageUrl || null) : null, visible: l ? !!l.visible : false } }')
+console.log('layers:', JSON.stringify(await ctx('(c) => c.previewSettings.layers.map((l) => ({ id: l.id, kind: l.kind, visible: l.visible, img: l.imageUrl ? String(l.imageUrl).slice(-20) : null }))')).slice(0, 900))
+const before = await productLayer()
+const rows = await page.$$eval('[data-testid^="asset-usage-"][data-state]', (els: Element[]) => els.map((e) => ({ id: (e as HTMLElement).dataset.testid as string, state: (e as HTMLElement).dataset.state as string, label: (e.querySelector('button[aria-label$="as the product image"]') as HTMLElement | null)?.getAttribute('aria-label') ?? '' })))
+console.log('pictures listed in "Your pictures in the video":', rows.length, '| product layer before:', before.url)
+const other = rows.find((r) => r.label && r.state !== 'rendered')
+check(rows.length >= 2 && Boolean(other), 'step 3 lists the pictures with their state, including one that is not in the video yet')
+if (other) {
+  await page.click(`button[aria-label="${other.label}"]`); await page.waitForTimeout(1500)
+  const afterPick = await productLayer()
+  check(afterPick.visible && afterPick.url !== null && afterPick.url !== before.url, `pressing the product button for another picture changes the product image layer (${before.url?.slice(-24)} -> ${afterPick.url?.slice(-24)})`)
+  await shot('03c-after-choose-another')
+  const bytesA = await page.locator('[data-testid=player-view-wrapper]').first().screenshot().catch(() => null)
+  check(Boolean(afterPick.url) && (await page.$$eval('img', (imgs: Element[], u: string) => imgs.some((i) => (i as HTMLImageElement).src === u), afterPick.url as string)), 'the chosen picture is drawn in the page (the list thumbnail and the video layer use it)')
+  void bytesA
+}
 // ── Step 4: Preview and approve ───────────────────────────────────────────
 await page.click('button:has-text("STEP 4")'); await page.waitForTimeout(5000); await shot('04-preview')
 const toggle = page.locator('[role=button]:text-is("Before"), [role=button]:text-is("After")').first()

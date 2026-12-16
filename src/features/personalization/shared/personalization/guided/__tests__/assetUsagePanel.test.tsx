@@ -195,3 +195,34 @@ describe('AssetUsagePanel sharpen 2x', () => {
     expect(add.addLogoUrl).not.toHaveBeenCalled()
   })
 })
+
+describe('AssetUsagePanel: layouts without a product slot', () => {
+  const addLayer = vi.fn()
+  const removeLayer = vi.fn()
+  const pic = (id: string) => ({ id, role: 'product_image', name: `pic-${id}`, url: `https://x/${id}.png`, isPrimary: false, createdAt: '' })
+  const mount = (settings: unknown, products: unknown[]) => {
+    ctx.assets = { logos: [], products }
+    ctx.previewSettings = settings
+    ctx.previewVideo = null; ctx.source = null; ctx.clientForm = { businessName: 'B' }
+    ctx.updatePreviewLayer = update; ctx.addImageLayer = addLayer; ctx.removeImageLayer = removeLayer
+    const el = document.createElement('div'); document.body.appendChild(el)
+    act(() => { createRoot(el).render(<AssetUsagePanel />) })
+    return el
+  }
+  afterEach(() => { addLayer.mockClear(); removeLayer.mockClear() })
+
+  it('pressing Product adds the picture on the video instead of doing nothing', () => {
+    const el = mount(applyLayoutPreset(createDefaultPreviewSettings(), 'business-introduction'), [pic('0'), pic('1')])
+    act(() => { (el.querySelector('button[aria-label="Use pic-1 as the product image"]') as HTMLButtonElement).click() })
+    expect(update).not.toHaveBeenCalled()
+    expect(addLayer).toHaveBeenCalledWith('https://x/1.png')
+  })
+  it('does not add the same picture twice, and Remove takes an added picture off the video', () => {
+    const base = applyLayoutPreset(createDefaultPreviewSettings(), 'business-introduction')
+    const el = mount({ ...base, layers: [...base.layers, { ...base.layers[0], id: 'image-1', kind: 'productImage', visible: true, imageUrl: 'https://x/1.png' }] }, [pic('1')])
+    act(() => { (el.querySelector('button[aria-label="Use pic-1 as the product image"]') as HTMLButtonElement).click() })
+    expect(addLayer).not.toHaveBeenCalled()
+    act(() => { (el.querySelector('button[aria-label="Remove pic-1 from the video"]') as HTMLButtonElement).click() })
+    expect(removeLayer).toHaveBeenCalledWith('image-1')
+  })
+})
