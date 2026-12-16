@@ -9,7 +9,7 @@ import { exportProject, type ExportFormat } from './exportImage';
 import type { ImageLayer } from './model';
 import type { RenderAssets } from './render';
 import {
-  BULK_FIELDS, CSV_TEMPLATE, MAX_BULK_ROWS, compileThumbnail, contactData, contactsFromTable, findDuplicates, guessMapping, manifestCsv,
+  BULK_FIELDS, CSV_TEMPLATE, FIELD_CHOICES, MAX_BULK_ROWS, compileThumbnail, contactData, contactsFromTable, findDuplicates, guessMapping, manifestCsv,
   parseTable, retryable, runBatch, type BatchResult, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
 } from './personalized';
 import type { Measure } from './model';
@@ -42,6 +42,9 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const [wording, setWording] = useState<{ headline: string; subtitle: string }>({ headline: '', subtitle: '' });
+  const headRef = useRef<HTMLInputElement | null>(null);
+  const subRef = useRef<HTMLInputElement | null>(null);
   const abort = useRef<AbortController | null>(null);
   const images = useRef(new Map<string, Promise<HTMLImageElement>>());
   const urls = useRef(new Set<string>());
@@ -55,7 +58,7 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
   const parsed = useMemo(() => contactsFromTable(table, mapping), [table, mapping]);
   const contacts = useMemo(() => parsed.contacts.filter((c) => !removed.has(c.key)).map((c) => ({ ...c, values: { ...c.values, ...(overrides[c.key] ?? {}) } })), [parsed, removed, overrides]);
   const dups = useMemo(() => findDuplicates(contacts), [contacts]);
-  const built = useMemo(() => new Map(contacts.map((c) => [c.key, contactData(c, baseData)])), [contacts, baseData]);
+  const built = useMemo(() => new Map(contacts.map((c) => [c.key, contactData(c, baseData, wording)])), [contacts, baseData, wording]);
   const valid = contacts.filter((c) => (built.get(c.key)?.errors.length ?? 0) === 0);
   const headers = table[0] ?? [];
 
@@ -75,9 +78,9 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
   /** One contact: lay the template out with their values, load only the pictures they have (shared by address between contacts), draw, encode. */
   const makeOne = useCallback(async (c: BulkContact): Promise<Made> => {
     if (!template) throw new Error('Pick a layout first.');
-    const b = built.get(c.key) ?? contactData(c, baseData);
+    const b = built.get(c.key) ?? contactData(c, baseData, wording);
     if (b.errors.length) throw new Error(b.errors[0]);
-    let compiled = compileThumbnail(template, b.data, { width, height, measure });
+    let compiled = compileThumbnail(template, b.data, { width, height, measure, headline: b.data.headline || undefined, subtitle: b.data.subtitle || undefined });
     const wanted = (p: typeof compiled.project) => {
       const list = p.layers.filter((l): l is ImageLayer => l.kind === 'image').map((l) => l.src);
       if (p.background.imageSrc) list.push(p.background.imageSrc);
@@ -89,12 +92,12 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
       try { const img = await image(src); assets[src] = img; sizes[src] = naturalSize(img); }
       catch { throw new Error('A picture could not be loaded. Check the link, or replace it with an uploaded picture.'); }
     }
-    compiled = compileThumbnail(template, b.data, { width, height, measure, assetSizes: sizes });
+    compiled = compileThumbnail(template, b.data, { width, height, measure, assetSizes: sizes, headline: b.data.headline || undefined, subtitle: b.data.subtitle || undefined });
     for (const src of wanted(compiled.project)) if (!assets[src]) assets[src] = await image(src);
     const out = await exportProject(compiled.project, assets, { format, maxBytes: MAX_BYTES });
     const note = [...b.warnings, ...(compiled.missing.length ? [`No ${compiled.missing.join(', ')} for this contact, so that spot is left empty`] : [])].join('; ');
     return { blob: out.blob, width: out.width, height: out.height, bytes: out.blob.size, note };
-  }, [template, built, baseData, width, height, measure, format]);
+  }, [template, built, baseData, wording, width, height, measure, format]);
 
   const run = useCallback(async (only?: BulkContact[]) => {
     if (!template || running) return;
@@ -158,6 +161,23 @@ export function BulkPanel({ template, baseData, width, height, measure }: { temp
       <p className="text-[10px] text-white/45">Free: every thumbnail is drawn in your browser, one list in, one picture per contact out. No AI credits.<Hint tip={{ title: 'Bulk thumbnails', body: 'Paste or upload a list with one contact per row. The layout you picked in Personalize is applied to each contact with their own name, logo and pictures. Nothing is made up: a missing logo or screenshot is simply left out of that thumbnail.' }} /></p>
       {!template && <p role="status" className="rounded-lg p-2 text-[11px] text-amber-200" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}>Pick a layout in Personalize first; bulk uses that layout for every contact.</p>}
       {template && <p className="text-[11px] text-white/70">Layout: <strong>{template.name}</strong> at {width} × {height}.</p>}
+
+      <div className="grid grid-cols-1 gap-2 rounded-lg p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="bulk-wording">
+        <p className="text-[11px] font-semibold text-white/80">Wording for everyone<Hint tip={{ title: 'Fields in your wording', body: 'Write the headline once and drop in fields such as the first name or business name; each contact gets their own. If a contact does not have a field, that line falls back to the layout\'s own wording instead of showing a blank or a placeholder. A headline column in your list wins over this.' }} /></p>
+        {([['headline', 'Headline', headRef], ['subtitle', 'Subtitle', subRef]] as const).map(([k, label, ref]) => (
+          <div key={k} className="flex items-end gap-2">
+            <label className="min-w-0 flex-1 text-[10px] text-white/50">{label}
+              <input ref={ref} value={wording[k]} onChange={(e) => { const v = e.target.value; setWording((w) => ({ ...w, [k]: v })); setResults({}); }} placeholder={k === 'headline' ? 'A video for {{firstName}}' : 'Made for {{businessName}}'} className="mt-0.5 w-full rounded-md px-2 py-1 text-[11px]" style={inputStyle} />
+            </label>
+            <label className="text-[10px] text-white/50">Insert field
+              <select aria-label={`Insert a field into the ${label.toLowerCase()}`} value="" onChange={(e) => { const tok = e.target.value; if (!tok) return; const el = ref.current; const cur = wording[k]; const at = el?.selectionStart ?? cur.length; setWording((w) => ({ ...w, [k]: `${cur.slice(0, at)}${tok}${cur.slice(el?.selectionEnd ?? at)}` })); setResults({}); el?.focus(); }} className="mt-0.5 block rounded-md px-1.5 py-1 text-[11px]" style={inputStyle}>
+                <option value="">Choose…</option>
+                {FIELD_CHOICES.map((f) => <option key={f.key} value={f.token}>{f.label}</option>)}
+              </select>
+            </label>
+          </div>
+        ))}
+      </div>
 
       <textarea aria-label="Contact list" value={text} onChange={(e) => load(e.target.value)} placeholder={'name,business,website,logo\nPriya Nair,Nair Dental,https://nairdental.com,https://…/logo.png'} rows={4} className="w-full rounded-lg p-2 font-mono text-[11px]" style={inputStyle} />
       <div className="flex flex-wrap items-center gap-2">

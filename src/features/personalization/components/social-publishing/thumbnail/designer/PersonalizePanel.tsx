@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Search, Sparkles, Upload } from 'lucide-react';
+import { Search, Sparkles, Star, Upload } from 'lucide-react';
 import { type DesignProject, type Measure } from './model';
 import { renderProject, type DrawableImage } from './render';
 import { useTemplateFonts } from './personalized/useTemplateFonts';
@@ -10,8 +10,9 @@ import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { PUBLIC_DOWNLOAD_ROUTE, downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
 import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
+import { getFavorites, getRecent, noteRecent, toggleFavorite } from './personalized/shortlist';
 import {
-  CATEGORIES, SAMPLE_DATA, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+  CATEGORIES, SAMPLE_DATA, TEMPLATES, TIPS, type TipKey, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
 type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo';
@@ -71,6 +72,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
+  const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
+  const [recent, setRecent] = useState<string[]>(() => getRecent());
   /** Layouts come first: most people choose a look, then fill in the contact. Both views stay mounted so nothing typed is lost. */
   const [view, setView] = useState<'layouts' | 'details'>('layouts');
   const uid = useId();
@@ -201,6 +204,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     if (pendingApply.current) { pendingApply.current = false; setNotice('You changed something while the template was loading, so it was not applied. Pick it again.'); }
   }, [width, height, form, pics, qr, fontFamily, editStamp]);
   const applyNow = (tpl: ThumbTemplate) => {
+    setRecent(noteRecent(tpl.id));
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name under Contact details to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });
     onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: { ...data, isSample: false }, sizes });
@@ -215,12 +219,15 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       {tip && <span className="absolute right-0 top-0"><Hint tip={TIPS[tip]} /></span>}
     </div>
   );
-  const card = (tpl: ThumbTemplate, why?: string[]) => (
-    <button key={tpl.id} type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} title={why?.length ? `${tpl.description} (${why.join(', ')})` : tpl.description} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+  const card = (tpl: ThumbTemplate, why?: string[], keyPrefix = '') => (
+    <div key={`${keyPrefix}${tpl.id}`} className="relative">
+    <button type="button" onClick={() => apply(tpl)} aria-label={`Use ${tpl.name}`} title={why?.length ? `${tpl.description} (${why.join(', ')})` : tpl.description} data-testid={`ptemplate-${tpl.id}`} className="w-full rounded-lg p-1.5 text-left transition-colors hover:bg-white/5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
       <Preview tpl={tpl} data={previewData} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
       <span className="mt-1 block truncate text-[11px] font-medium text-white/85">{tpl.number}. {tpl.name}</span>
       {why?.length ? <span className="block truncate text-[10px] text-white/45">{why.join(' · ')}</span> : null}
     </button>
+    <button type="button" aria-pressed={favorites.includes(tpl.id)} aria-label={favorites.includes(tpl.id) ? `Remove ${tpl.name} from favorites` : `Add ${tpl.name} to favorites`} title={favorites.includes(tpl.id) ? 'Remove from favorites' : 'Add to favorites'} data-testid={`favorite-${tpl.id}`} onClick={() => setFavorites(toggleFavorite(tpl.id))} className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.55)', color: favorites.includes(tpl.id) ? '#d9ff00' : 'rgba(255,255,255,0.7)' }}><Star size={12} fill={favorites.includes(tpl.id) ? 'currentColor' : 'none'} /></button>
+    </div>
   );
 
   return (
@@ -243,6 +250,18 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         </div>
         </div>
         <div className="max-h-[max(18rem,calc(100vh-25rem))] space-y-3 overflow-y-auto pr-1" data-testid="template-scroll">
+          {!query.trim() && category === 'All' && favorites.length > 0 && (
+            <div data-testid="favorite-templates">
+              <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Star size={12} />Your favorites</h4>
+              <div className="grid grid-cols-2 gap-2">{favorites.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t): t is ThumbTemplate => !!t).map((t) => card(t, undefined, 'fav-'))}</div>
+            </div>
+          )}
+          {!query.trim() && category === 'All' && recent.length > 0 && (
+            <div data-testid="recent-templates">
+              <h4 className="mb-1.5 text-[11px] font-semibold text-white/80">Recently used</h4>
+              <div className="grid grid-cols-2 gap-2">{recent.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t): t is ThumbTemplate => !!t).map((t) => card(t, undefined, 'rec-'))}</div>
+            </div>
+          )}
           {!query.trim() && category === 'All' && (
             <div>
               <h4 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80"><Sparkles size={12} />Suggested for this contact<Hint tip={TIPS.suggestions} /></h4>

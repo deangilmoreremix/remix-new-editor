@@ -168,7 +168,12 @@ The designer has a **Bulk** tab next to Personalize. Pick a layout in Personaliz
 - **Each contact gets only their own pictures.** Only the campaign wording (headline, subtitle, offer, call to action), the presenter and the sender's font carry over from the open design, and only where the row is empty.
 - **Controlled work.** At most two thumbnails are drawn at a time; a picture shared by address is loaded once. Cancel stops the run, Retry redoes the failed rows, and each row has Edit, Download and Make again. The first 50 rows show a preview; all rows are generated.
 - **Output.** PNG, JPEG or WebP at the open design's size (kept under 2 MB each). **Download .zip** holds one file per contact plus `manifest.csv` (row, contact, business, file, status, note, size, landing page link); the manifest escapes cells that would run as spreadsheet formulas.
+- **Wording with fields.** Under **Wording for everyone** write a headline or subtitle once and use **Insert field** (first name, business name, website and so on, from the existing token list). Each contact gets their own; a contact missing a field falls back to the layout's own wording, never a blank or a {{token}}. A headline column in the list wins over it.
 - **Free.** Drawn in the browser with the same renderer as the preview and export. No AI call and no credits.
 - **Not stored.** The list and results are not kept after the page is reloaded, and the zip is built in memory, so for very large lists download in smaller lists.
 
 Code: `designer/BulkPanel.tsx` (screen) and `designer/personalized/bulk.ts` (table reading, column match, per-contact values, manifest; tests in `personalized/__tests__/bulk.test.ts`). Browser-checked in Chromium with 12 rows: all made in about 1 s, 12 different files, each with its own name, logo and colour.
+
+## Favorites and recently used layouts
+
+Every layout card in Personalize has a star. Starred layouts appear under **Your favorites** and the last six used under **Recently used**, above the suggestions (not while searching or filtering). They are kept in this browser only (template ids, nothing about contacts).

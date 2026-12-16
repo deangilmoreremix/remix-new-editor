@@ -60,3 +60,21 @@ describe('bulk contact list', () => {
     for (const id of ['name', 'business', 'website', 'logo', 'screenshot', 'product', 'service', 'brandColor', 'headline', 'offer', 'cta']) expect(BULK_FIELDS.some((f) => f.id === id)).toBe(true)
   })
 })
+
+describe('wording with fields', () => {
+  it('fills the same line differently for each contact and never leaves a token', async () => {
+    const { FIELD_CHOICES } = await import('../bulk')
+    expect(FIELD_CHOICES.map((f) => f.token)).toContain('{{firstName}}')
+    const w = { headline: 'A video for {{firstName}} at {{businessName}}' }
+    const a = contactData({ key: 'r2', line: 2, values: { name: 'Priya Nair', business: 'Nair Dental' } }, null, w)
+    const b = contactData({ key: 'r3', line: 3, values: { business: 'Webb Plumbing' } }, null, w)
+    expect(a.data.headline).toBe('A video for Priya at Nair Dental')
+    // no first name for the second contact: the line is dropped, not shown as "A video for  at ..." or with a token
+    expect(b.data.headline).toBe('')
+    expect(`${a.data.headline}${b.data.headline}`).not.toMatch(/\{\{/)
+  })
+  it('a headline column beats the shared wording', () => {
+    const c = contactData({ key: 'r2', line: 2, values: { name: 'Priya Nair', headline: 'Hello {{firstName}}!' } }, null, { headline: 'ignored {{firstName}}' })
+    expect(c.data.headline).toBe('Hello Priya!')
+  })
+})

@@ -7,7 +7,8 @@
  * carried over from the open design are campaign-level wording (headline, subtitle, offer, call to action), the presenter and
  * the sender's own font, never another contact's logo or website picture.
  */
-import { domainOf, safeImageUrl, toThumbData, type ThumbData } from './data'
+import { TOKEN_DEFS } from '../../../../../../../components/personalize/tokenSchema.js'
+import { domainOf, pickWording, safeImageUrl, toThumbData, type ThumbData } from './data'
 
 export const MAX_BULK_ROWS = 2000
 const MAX_CELL = 8192
@@ -46,7 +47,7 @@ const norm = (h: string) => h.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]
 
 /** Reads a delimited table. Quotes may hold the delimiter, a line break or a doubled quote. Comma or tab is detected from the first line. */
 export function parseTable(text: string): string[][] {
-  const src = String(text ?? '').replace(/^﻿/, '')
+  const src = String(text ?? '').replace(/^\uFEFF/, '')
   const first = src.split(/\r?\n/, 1)[0] ?? ''
   const tabs = (first.match(/\t/g) ?? []).length
   const commas = (first.match(/,/g) ?? []).length
@@ -116,13 +117,24 @@ const colour = (v: string | undefined): string => {
   return NAMED.test(t) ? `#${t}` : ''
 }
 
+/** Words typed once for the whole list; they may hold {{fields}} that are filled in for each contact. */
+export interface BulkWording { headline?: string; subtitle?: string }
+
+/**
+ * The text fields a person can drop into wording, from the existing token list (no second token format). Image tokens are left
+ * out: a picture is chosen with a column or in the designer, not typed into a sentence.
+ */
+export const FIELD_CHOICES: { key: string; label: string; token: string }[] = (TOKEN_DEFS as { key: string; label: string; kind?: string }[])
+  .filter((d) => d.kind !== 'image' && ['firstName', 'lastName', 'fullName', 'businessName', 'company', 'website', 'industry', 'location', 'offer', 'callToAction'].includes(d.key))
+  .map((d) => ({ key: d.key, label: d.label, token: `{{${d.key}}}` }))
+
 export interface BulkBuilt { data: ThumbData; warnings: string[]; errors: string[] }
 
 /**
  * One contact's thumbnail values. `base` is the open design's values: only the campaign wording, the presenter, the sender's own
  * font and the video length carry over, and only where the row is blank.
  */
-export function contactData(c: BulkContact, base: ThumbData | null): BulkBuilt {
+export function contactData(c: BulkContact, base: ThumbData | null, wording: BulkWording = {}): BulkBuilt {
   const v = c.values
   const warnings: string[] = []
   const errors: string[] = []
@@ -160,6 +172,11 @@ export function contactData(c: BulkContact, base: ThumbData | null): BulkBuilt {
     serviceUrls: v.service ? [pic('service', v.service)].filter(Boolean) : [],
     photoUrls: [], beforeUrl: '', afterUrl: '', qrUrl: '', custom: {},
   })
+  // Wording may use {{fields}}. A line whose fields this contact does not have is dropped (the layout's own wording is used),
+  // so a {{token}} can never reach the picture and nothing is invented to fill it.
+  const worded = (own: string | undefined, shared: string | undefined, carried: string | undefined): string => pickWording([own || shared || carried || ''], data)
+  data.headline = worded(v.headline, wording.headline, base?.headline)
+  data.subtitle = worded(v.subtitle, wording.subtitle, base?.subtitle)
   return { data, warnings, errors }
 }
 
