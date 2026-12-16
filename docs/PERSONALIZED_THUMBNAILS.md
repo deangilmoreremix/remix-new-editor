@@ -159,3 +159,16 @@ Per-template results (needs, optional assets, static and GIF export sizes, quali
 
 
 **Phone and tablet widths (Chromium emulation, real stylesheet, production build):** the demo page and the designer were opened at 390, 360 and 768 px wide. Content stacks into one column and the designer toolbar wraps; nothing inside the thumbnail pages overflows. At 390 and 360 px the whole app page scrolls sideways by 7 px because two fixed app-shell containers (`#timeline-modal-root`, `#alert-service-root`) are wider than the viewport. That comes from the shell, not these pages (the home page does not show it), and was left alone. Real phones and Safari/Firefox were not tested.
+
+## Bulk tab in the designer (one thumbnail per contact)
+
+The designer has a **Bulk** tab next to Personalize. Pick a layout in Personalize, then paste or upload a `.csv` or `.tsv` list (one contact per row, header row first). Columns are matched by their usual names (name, business, website, logo, screenshot, brand colour, headline, offer, call to action, landing page) and can be changed in **Match columns**.
+
+- **Nothing is made up.** A blank cell stays blank and that spot is left off. A picture link that does not start with `https://` (or is not a data or blob address) is ignored, with a warning on that row. A row with no name and no business is held back ("Needs a name"); a repeated contact is flagged.
+- **Each contact gets only their own pictures.** Only the campaign wording (headline, subtitle, offer, call to action), the presenter and the sender's font carry over from the open design, and only where the row is empty.
+- **Controlled work.** At most two thumbnails are drawn at a time; a picture shared by address is loaded once. Cancel stops the run, Retry redoes the failed rows, and each row has Edit, Download and Make again. The first 50 rows show a preview; all rows are generated.
+- **Output.** PNG, JPEG or WebP at the open design's size (kept under 2 MB each). **Download .zip** holds one file per contact plus `manifest.csv` (row, contact, business, file, status, note, size, landing page link); the manifest escapes cells that would run as spreadsheet formulas.
+- **Free.** Drawn in the browser with the same renderer as the preview and export. No AI call and no credits.
+- **Not stored.** The list and results are not kept after the page is reloaded, and the zip is built in memory, so for very large lists download in smaller lists.
+
+Code: `designer/BulkPanel.tsx` (screen) and `designer/personalized/bulk.ts` (table reading, column match, per-contact values, manifest; tests in `personalized/__tests__/bulk.test.ts`). Browser-checked in Chromium with 12 rows: all made in about 1 s, 12 different files, each with its own name, logo and colour.

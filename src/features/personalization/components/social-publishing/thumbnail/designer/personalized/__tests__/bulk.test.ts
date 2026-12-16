@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest'
+import { BULK_FIELDS, contactData, contactsFromTable, findDuplicates, guessMapping, manifestCsv, parseTable } from '../bulk'
+
+const sample = 'Name,Company,URL,Logo,Brand Colour\r\n"Nair, Priya",Nair Dental,https://nairdental.com,https://x.test/logo.png,#1a73e8\r\nSam Lee,"Lee ""Best"" Bakery",leebakery.com,http://insecure.test/l.png,red\r\n'
+
+describe('bulk contact list', () => {
+  it('reads quoted commas, doubled quotes and a BOM', () => {
+    const t = parseTable('﻿' + sample)
+    expect(t[0]).toEqual(['Name', 'Company', 'URL', 'Logo', 'Brand Colour'])
+    expect(t[1][0]).toBe('Nair, Priya')
+    expect(t[2][1]).toBe('Lee "Best" Bakery')
+  })
+  it('detects tab and semicolon lists', () => {
+    expect(parseTable('a\tb\n1\t2')[1]).toEqual(['1', '2'])
+    expect(parseTable('a;b\n1;2')[1]).toEqual(['1', '2'])
+  })
+  it('matches columns by their usual names, once each', () => {
+    const m = guessMapping(['Name', 'Company', 'URL', 'Logo', 'Brand Colour', 'Notes', 'Business'])
+    expect(m).toMatchObject({ Name: 'name', Company: 'business', URL: 'website', Logo: 'logo', 'Brand Colour': 'brandColor', Notes: null })
+    expect(m.Business).toBeNull() // "business" is already used by Company
+  })
+  it('builds each contact from their own row only', () => {
+    const t = parseTable(sample)
+    const { contacts } = contactsFromTable(t, guessMapping(t[0]))
+    expect(contacts).toHaveLength(2)
+    const a = contactData(contacts[0], null)
+    const b = contactData(contacts[1], null)
+    expect(a.data.fullName).toBe('Nair, Priya')
+    expect(a.data.logoUrl).toBe('https://x.test/logo.png')
+    expect(a.data.brandColor).toBe('#1a73e8')
+    // the second contact never inherits the first one's logo, and a non-https picture link is dropped with a warning
+    expect(b.data.logoUrl).toBe('')
+    expect(b.warnings.join(' ')).toMatch(/Logo link ignored/)
+    expect(b.warnings.join(' ')).toMatch(/Brand colour ignored/)
+    expect(b.data.domain).toBe('leebakery.com')
+  })
+  it('carries only campaign wording from the open design and never another contact\'s pictures', () => {
+    const base = { ...contactData({ key: 'k', line: 2, values: { name: 'Sender', logo: 'https://x.test/mine.png', headline: 'Watch this', offer: 'Free consult' } }, null).data, presenterUrl: 'https://x.test/me.png' }
+    const c = contactData({ key: 'row-2', line: 2, values: { business: 'ABC Dental' } }, base)
+    expect(c.data.headline).toBe('Watch this')
+    expect(c.data.offer).toBe('Free consult')
+    expect(c.data.presenterUrl).toBe('https://x.test/me.png')
+    expect(c.data.logoUrl).toBe('')
+    expect(c.data.fullName).toBe('')
+    expect(c.errors).toEqual([])
+  })
+  it('refuses a row with no name and no business', () => {
+    expect(contactData({ key: 'row-2', line: 2, values: { offer: 'x' } }, null).errors[0]).toMatch(/name or a business/)
+  })
+  it('flags repeated contacts', () => {
+    const cs = contactsFromTable(parseTable('name,business\nA,B\na,b\nC,D'), { name: 'name', business: 'business' }).contacts
+    expect(findDuplicates(cs)).toEqual({ 'row-3': 2 })
+  })
+  it('writes a manifest that cannot run as a spreadsheet formula', () => {
+    const csv = manifestCsv([{ line: 2, name: '=HYPERLINK("x")', business: 'A, B', file: '001-a.png', status: 'done', note: '' }])
+    expect(csv.split('\r\n')[1]).toContain("\"'=HYPERLINK(\"\"x\"\")\"")
+    expect(csv).toContain('"A, B"')
+  })
+  it('has a field for every thumbnail value the brief names', () => {
+    for (const id of ['name', 'business', 'website', 'logo', 'screenshot', 'product', 'service', 'brandColor', 'headline', 'offer', 'cta']) expect(BULK_FIELDS.some((f) => f.id === id)).toBe(true)
+  })
+})

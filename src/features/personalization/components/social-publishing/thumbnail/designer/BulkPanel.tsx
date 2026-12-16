@@ -1,0 +1,234 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, Download, Loader2, RefreshCw, Upload, X } from 'lucide-react';
+import { createZip, safeFileName } from '../../../../../../lib/outreach/zipStore.js';
+import { chip, Hint, inputStyle } from './designerUi';
+import { loadImage, naturalSize } from './designerAssets';
+import { exportProject, type ExportFormat } from './exportImage';
+import type { ImageLayer } from './model';
+import type { RenderAssets } from './render';
+import {
+  BULK_FIELDS, CSV_TEMPLATE, MAX_BULK_ROWS, compileThumbnail, contactData, contactsFromTable, findDuplicates, guessMapping, manifestCsv,
+  parseTable, retryable, runBatch, type BatchResult, type BulkContact, type BulkFieldId, type BulkMapping, type ManifestRow, type ThumbData, type ThumbTemplate,
+} from './personalized';
+import type { Measure } from './model';
+
+const MAX_BYTES = 2 * 1024 * 1024;
+const SHOWN = 50;
+const EXT: Record<ExportFormat, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/webp', label: 'WebP' }];
+const OVERRIDES: BulkFieldId[] = ['name', 'business', 'headline', 'offer'];
+
+interface Made { blob: Blob; width: number; height: number; bytes: number; note: string }
+
+const save = (blob: Blob, name: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+};
+
+export function BulkPanel({ template, baseData, width, height, measure }: { template: ThumbTemplate | null; baseData: ThumbData | null; width: number; height: number; measure: Measure }) {
+  const [text, setText] = useState('');
+  const [table, setTable] = useState<string[][]>([]);
+  const [mapping, setMapping] = useState<BulkMapping>({});
+  const [overrides, setOverrides] = useState<Record<string, Partial<Record<BulkFieldId, string>>>>({});
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const [format, setFormat] = useState<ExportFormat>('image/png');
+  const [results, setResults] = useState<Record<string, BatchResult<Made>>>({});
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const images = useRef(new Map<string, Promise<HTMLImageElement>>());
+  const urls = useRef(new Set<string>());
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    const u = urls.current;
+    return () => { mounted.current = false; abort.current?.abort(); u.forEach((x) => URL.revokeObjectURL(x)); u.clear(); images.current.clear(); };
+  }, []);
+
+  const parsed = useMemo(() => contactsFromTable(table, mapping), [table, mapping]);
+  const contacts = useMemo(() => parsed.contacts.filter((c) => !removed.has(c.key)).map((c) => ({ ...c, values: { ...c.values, ...(overrides[c.key] ?? {}) } })), [parsed, removed, overrides]);
+  const dups = useMemo(() => findDuplicates(contacts), [contacts]);
+  const built = useMemo(() => new Map(contacts.map((c) => [c.key, contactData(c, baseData)])), [contacts, baseData]);
+  const valid = contacts.filter((c) => (built.get(c.key)?.errors.length ?? 0) === 0);
+  const headers = table[0] ?? [];
+
+  const load = useCallback((fileText: string) => {
+    const t = parseTable(fileText);
+    setText(fileText); setTable(t); setMapping(t[0] ? guessMapping(t[0]) : {}); setResults({}); setRemoved(new Set()); setOverrides({}); setEditing(null);
+    setPreviews((old) => { Object.values(old).forEach((u) => { URL.revokeObjectURL(u); urls.current.delete(u); }); return {}; });
+    setNotice(t.length < 2 ? 'Add a header row and at least one contact.' : null);
+  }, []);
+
+  const image = (src: string) => {
+    let p = images.current.get(src);
+    if (!p) { p = loadImage(src); images.current.set(src, p); p.catch(() => images.current.delete(src)); }
+    return p;
+  };
+
+  /** One contact: lay the template out with their values, load only the pictures they have (shared by address between contacts), draw, encode. */
+  const makeOne = useCallback(async (c: BulkContact): Promise<Made> => {
+    if (!template) throw new Error('Pick a layout first.');
+    const b = built.get(c.key) ?? contactData(c, baseData);
+    if (b.errors.length) throw new Error(b.errors[0]);
+    let compiled = compileThumbnail(template, b.data, { width, height, measure });
+    const wanted = (p: typeof compiled.project) => {
+      const list = p.layers.filter((l): l is ImageLayer => l.kind === 'image').map((l) => l.src);
+      if (p.background.imageSrc) list.push(p.background.imageSrc);
+      return Array.from(new Set(list));
+    };
+    const assets: RenderAssets = {};
+    const sizes: Record<string, { w: number; h: number }> = {};
+    for (const src of wanted(compiled.project)) {
+      try { const img = await image(src); assets[src] = img; sizes[src] = naturalSize(img); }
+      catch { throw new Error('A picture could not be loaded. Check the link, or replace it with an uploaded picture.'); }
+    }
+    compiled = compileThumbnail(template, b.data, { width, height, measure, assetSizes: sizes });
+    for (const src of wanted(compiled.project)) if (!assets[src]) assets[src] = await image(src);
+    const out = await exportProject(compiled.project, assets, { format, maxBytes: MAX_BYTES });
+    const note = [...b.warnings, ...(compiled.missing.length ? [`No ${compiled.missing.join(', ')} for this contact, so that spot is left empty`] : [])].join('; ');
+    return { blob: out.blob, width: out.width, height: out.height, bytes: out.blob.size, note };
+  }, [template, built, baseData, width, height, measure, format]);
+
+  const run = useCallback(async (only?: BulkContact[]) => {
+    if (!template || running) return;
+    const list = only ?? valid;
+    if (!list.length) { setNotice('There is nobody to generate for yet.'); return; }
+    const ctl = new AbortController();
+    abort.current = ctl;
+    setRunning(true); setNotice(null); setProgress({ done: 0, total: list.length });
+    const skip: Record<string, Made> = {};
+    if (!only) for (const c of list) { const r = results[c.key]; if (r?.status === 'done' && r.result) skip[c.key] = r.result; }
+    const items = list.map((c) => ({ key: c.key, input: c }));
+    const res = await runBatch<BulkContact, Made>({
+      items, skip, signal: ctl.signal, concurrency: 2, run: (c) => makeOne(c),
+      onProgress: (done, total, last) => { if (!mounted.current) return; setProgress({ done, total }); setResults((r) => ({ ...r, [last.key]: last })); },
+    });
+    if (!mounted.current) return;
+    setResults((r) => { const n = { ...r }; for (const x of res) n[x.key] = x; return n; });
+    // Pictures for the first rows only: the rest stay as blobs for the zip, so a big batch does not hold hundreds of previews.
+    setPreviews((old) => {
+      const next = { ...old };
+      list.slice(0, SHOWN).forEach((c) => { const m = res.find((x) => x.key === c.key); if (m?.status === 'done' && m.result) { if (next[c.key]) { URL.revokeObjectURL(next[c.key]); urls.current.delete(next[c.key]); } const u = URL.createObjectURL(m.result.blob); urls.current.add(u); next[c.key] = u; } });
+      return next;
+    });
+    const failed = res.filter((x) => x.status === 'failed').length;
+    const cancelled = res.filter((x) => x.status === 'cancelled').length;
+    setNotice(ctl.signal.aborted ? `Stopped. ${res.filter((x) => x.status === 'done').length} done; run again to finish the rest.` : failed ? `${res.length - failed} done, ${failed} could not be made. Retry them below.` : `All ${res.length} are ready.`);
+    if (cancelled && !ctl.signal.aborted) setNotice('Some were cancelled. Run again to finish them.');
+    setRunning(false); abort.current = null;
+  }, [template, running, valid, results, makeOne]);
+
+  const retry = () => {
+    const items = retryable(valid.map((c) => ({ key: c.key, input: c })), Object.values(results));
+    void run(items.map((i) => i.input));
+  };
+  const redo = (c: BulkContact) => { setResults((r) => { const n = { ...r }; delete n[c.key]; return n; }); void run([c]); };
+
+  const done = valid.filter((c) => results[c.key]?.status === 'done' && results[c.key]?.result);
+  const failedCount = valid.filter((c) => results[c.key]?.status === 'failed').length;
+  const nameFor = (c: BulkContact, i: number) => `${String(i + 1).padStart(3, '0')}-${safeFileName(built.get(c.key)?.data.businessName || built.get(c.key)?.data.fullName || `contact-${c.line}`)}.${EXT[format]}`;
+  const manifest = (): ManifestRow[] => contacts.map((c, i) => {
+    const r = results[c.key]; const b = built.get(c.key);
+    const ok = r?.status === 'done' && r.result;
+    const err = b?.errors[0] ?? (r?.status === 'failed' ? r.error : '');
+    return { line: c.line, name: b?.data.fullName ?? '', business: b?.data.businessName ?? '', file: ok ? nameFor(c, i) : '', status: ok ? 'done' : r?.status ?? 'not run', note: err || (ok ? r.result?.note ?? '' : ''), width: ok ? r.result?.width : undefined, height: ok ? r.result?.height : undefined, bytes: ok ? r.result?.bytes : undefined, landing: b?.data.landingUrl };
+  });
+  const downloadZip = async () => {
+    const files = contacts.flatMap((c, i) => { const r = results[c.key]; return r?.status === 'done' && r.result ? [{ name: nameFor(c, i), blob: r.result.blob }] : []; });
+    const data = await Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) })));
+    data.push({ name: 'manifest.csv', data: new TextEncoder().encode(manifestCsv(manifest())) });
+    save(new Blob([createZip(data)], { type: 'application/zip' }), 'personalized-thumbnails.zip');
+  };
+
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { setNotice('That file is larger than 5 MB. Split it into smaller lists.'); return; }
+    load(await f.text());
+  };
+
+  return (
+    <div className="space-y-3" data-testid="bulk-panel">
+      <p className="text-[10px] text-white/45">Free: every thumbnail is drawn in your browser, one list in, one picture per contact out. No AI credits.<Hint tip={{ title: 'Bulk thumbnails', body: 'Paste or upload a list with one contact per row. The layout you picked in Personalize is applied to each contact with their own name, logo and pictures. Nothing is made up: a missing logo or screenshot is simply left out of that thumbnail.' }} /></p>
+      {!template && <p role="status" className="rounded-lg p-2 text-[11px] text-amber-200" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}>Pick a layout in Personalize first; bulk uses that layout for every contact.</p>}
+      {template && <p className="text-[11px] text-white/70">Layout: <strong>{template.name}</strong> at {width} × {height}.</p>}
+
+      <textarea aria-label="Contact list" value={text} onChange={(e) => load(e.target.value)} placeholder={'name,business,website,logo\nPriya Nair,Nair Dental,https://nairdental.com,https://…/logo.png'} rows={4} className="w-full rounded-lg p-2 font-mono text-[11px]" style={inputStyle} />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(false)}><Upload size={12} />Upload .csv or .tsv<input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} /></label>
+        <button type="button" onClick={() => save(new Blob([CSV_TEMPLATE], { type: 'text/csv' }), 'thumbnail-contacts-template.csv')} className="rounded-lg px-3 py-1.5 text-[11px]" style={chip(false)}>Download a template</button>
+        <span className="text-[10px] text-white/40">Up to {MAX_BULK_ROWS} rows. Picture links must start with https://</span>
+      </div>
+
+      {headers.length > 0 && (
+        <details open className="rounded-lg p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <summary className="cursor-pointer text-[11px] font-semibold text-white/80">Match columns ({Object.values(mapping).filter(Boolean).length} of {headers.length} used)</summary>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {headers.map((h) => (
+              <label key={h} className="text-[10px] text-white/50">{h}
+                <select value={mapping[h] ?? ''} onChange={(e) => setMapping((m) => ({ ...m, [h]: (e.target.value || null) as BulkFieldId | null }))} className="mt-0.5 w-full rounded-md px-1.5 py-1 text-[11px]" style={inputStyle}>
+                  <option value="">Do not use</option>
+                  {BULK_FIELDS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </details>
+      )}
+      {parsed.truncated && <p role="status" className="text-[10px] text-amber-200">Only the first {MAX_BULK_ROWS} rows are used.</p>}
+
+      {contacts.length > 0 && (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="radiogroup" aria-label="File format" className="flex gap-1">{FORMATS.map((f) => <button key={f.value} type="button" role="radio" aria-checked={format === f.value} onClick={() => { setFormat(f.value); setResults({}); }} className="rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(format === f.value)}>{f.label}</button>)}</div>
+            {!running
+              ? <button type="button" disabled={!template || valid.length === 0} onClick={() => void run()} className="flex h-9 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold disabled:opacity-50">Generate {valid.length} thumbnail{valid.length === 1 ? '' : 's'}</button>
+              : <button type="button" onClick={() => abort.current?.abort()} className="flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-semibold" style={chip(true)}><X size={13} />Cancel</button>}
+            {failedCount > 0 && !running && <button type="button" onClick={retry} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium" style={chip(false)}><RefreshCw size={12} />Retry {failedCount} failed</button>}
+          </div>
+          {running && <div role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label="Bulk progress" className="space-y-1"><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-primary transition-all" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></div><p className="flex items-center gap-1.5 text-[10px] text-white/50"><Loader2 size={11} className="animate-spin" />{progress.done} of {progress.total} done</p></div>}
+          {notice && <p role="status" data-testid="bulk-notice" className="text-[11px] text-emerald-300">{notice}</p>}
+
+          <ul className="space-y-1.5" data-testid="bulk-rows">
+            {contacts.slice(0, SHOWN).map((c, i) => {
+              const b = built.get(c.key); const r = results[c.key];
+              const warn = [...(b?.warnings ?? []), ...(dups[c.key] ? [`Same as row ${dups[c.key]}`] : [])];
+              return (
+                <li key={c.key} data-testid="bulk-row" className="rounded-lg p-2 text-[11px]" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-10 w-[71px] shrink-0 items-center justify-center overflow-hidden rounded bg-black/40">{previews[c.key] ? <img src={previews[c.key]} alt={`Thumbnail for ${b?.data.businessName || b?.data.fullName || `row ${c.line}`}`} className="h-full w-full object-cover" /> : r?.status === 'running' ? <Loader2 size={12} className="animate-spin text-white/50" /> : null}</div>
+                    <div className="min-w-0 flex-1"><p className="truncate font-medium text-white/85">{b?.data.fullName || b?.data.businessName || `Row ${c.line}`}</p><p className="truncate text-[10px] text-white/40">{[b?.data.businessName && b?.data.fullName ? b.data.businessName : '', b?.data.domain].filter(Boolean).join(' · ') || ' '}</p></div>
+                    <span data-testid="bulk-status" className="shrink-0 text-[10px]">{b?.errors.length ? <span className="text-red-300">Needs a name</span> : r?.status === 'done' ? <span className="flex items-center gap-1 text-emerald-300"><CheckCircle2 size={11} />Done</span> : r?.status === 'failed' ? <span className="text-red-300">Failed</span> : r?.status === 'cancelled' ? <span className="text-amber-200">Stopped</span> : r?.status === 'running' ? <span className="text-white/50">Making…</span> : <span className="text-white/35">Waiting</span>}</span>
+                    <button type="button" onClick={() => setEditing(editing === c.key ? null : c.key)} className="shrink-0 text-[10px] underline text-white/50">Edit</button>
+                    {r?.status === 'done' && !running && <>
+                      <button type="button" aria-label="Download this thumbnail" onClick={() => r.result && save(r.result.blob, nameFor(c, i))} className="shrink-0 text-white/60"><Download size={13} /></button>
+                      <button type="button" aria-label="Make this one again" onClick={() => redo(c)} className="shrink-0 text-white/60"><RefreshCw size={12} /></button></>}
+                    <button type="button" aria-label="Leave this contact out" onClick={() => setRemoved((s) => new Set(s).add(c.key))} className="shrink-0 text-white/40"><X size={12} /></button>
+                  </div>
+                  {(r?.status === 'failed' && r.error) && <p className="mt-1 flex items-start gap-1.5 text-[10px] text-red-200"><AlertCircle size={11} className="mt-0.5 shrink-0" />{r.error}</p>}
+                  {(warn.length > 0 || (r?.status === 'done' && r.result?.note)) && <p className="mt-1 text-[10px] text-amber-200/80">{[...warn, ...(r?.status === 'done' && r.result?.note && !warn.length ? [r.result.note] : [])].join('; ')}</p>}
+                  {editing === c.key && (
+                    <div className="mt-2 grid grid-cols-2 gap-2">{OVERRIDES.map((f) => <label key={f} className="text-[10px] text-white/50">{BULK_FIELDS.find((x) => x.id === f)?.label}<input value={c.values[f] ?? ''} onChange={(e) => { const v = e.target.value; setOverrides((o) => ({ ...o, [c.key]: { ...o[c.key], [f]: v } })); setResults((rs) => { const n = { ...rs }; delete n[c.key]; return n; }); }} className="mt-0.5 w-full rounded-md px-1.5 py-1 text-[11px]" style={inputStyle} /></label>)}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {contacts.length > SHOWN && <p className="text-[10px] text-white/40">Showing the first {SHOWN} of {contacts.length}. All of them are generated and included in the download.</p>}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" disabled={running || done.length === 0} onClick={() => void downloadZip()} className="flex h-9 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold disabled:opacity-50"><Download size={13} />Download .zip ({done.length})</button>
+            <button type="button" disabled={running || contacts.every((c) => !results[c.key])} onClick={() => save(new Blob([manifestCsv(manifest())], { type: 'text/csv' }), 'thumbnails-manifest.csv')} className="rounded-lg px-3 py-1.5 text-[11px]" style={chip(false)}>Download manifest .csv</button>
+          </div>
+          <p className="text-[10px] text-white/35">The zip holds one picture per contact plus manifest.csv (file, status, size and notes). It is built in this browser, so very large batches can be downloaded in smaller lists.</p>
+        </>
+      )}
+    </div>
+  );
+}

@@ -25,6 +25,7 @@ import ExportPanel from './ExportPanel';
 import SavedDesignsPanel from './SavedDesignsPanel';
 import { defaultDesignRemote } from './personalized/cloudClient';
 import VideoFramesPanel from './VideoFramesPanel';
+import { BulkPanel } from './BulkPanel';
 import PlayButtonPanel from './PlayButtonPanel';
 import { compileThumbnail, isUniformScale, scaleProject, useTemplateFonts, type ThumbData, type ThumbTemplate } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
@@ -67,7 +68,7 @@ export interface ThumbnailDesignerProps {
   onCancel?: () => void;
 }
 
-type Tab = 'layers' | 'personalize' | 'video' | 'background' | 'checks';
+type Tab = 'layers' | 'personalize' | 'video' | 'background' | 'bulk' | 'checks';
 const SHAPES: { shape: ShapeType; label: string }[] = [
   { shape: 'arrow', label: 'Arrow' }, { shape: 'circle', label: 'Circle' }, { shape: 'badge', label: 'Badge' }, { shape: 'rect', label: 'Box' }, { shape: 'divider', label: 'Divider' },
 ];
@@ -413,6 +414,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     { id: 'layers', label: 'Layers' },
     { id: 'video', label: 'Video frames' },
     { id: 'background', label: 'Background' },
+    { id: 'bulk', label: 'Bulk' },
     { id: 'checks', label: warnings.length ? `Checks (${warnings.length})` : 'Checks' },
   ];
 
@@ -502,6 +504,11 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           {tab === 'background' && (
             <div role="tabpanel" id="designer-panel-background" aria-labelledby="designer-tab-background">
               <BackgroundControls background={project.background} onChange={editBackground} planned={adjustments} onUploadBackground={uploadBackground} onEditRegion={() => { setEditNote(null); setEditing(true); }} variants={project.variants} onSaveVariant={onSaveVariant} onPickVariant={onPickVariant} />
+            </div>
+          )}
+          {tab === 'bulk' && (
+            <div role="tabpanel" id="designer-panel-bulk" aria-labelledby="designer-tab-bulk">
+              <BulkPanel template={applied.current?.template ?? null} baseData={applied.current?.data ?? null} width={project.width} height={project.height} measure={measure} />
             </div>
           )}
           {tab === 'checks' && (

@@ -1,0 +1,195 @@
+/**
+ * Bulk thumbnails from a contact list (pasted or uploaded .csv / .tsv): reading the table, matching its columns to the
+ * thumbnail fields, building each contact's values and the CSV manifest of what was made.
+ *
+ * Pure functions only (no DOM), so they can be tested. Nothing is invented: a blank cell stays blank, and a picture link that
+ * is not https, data or blob is ignored with a warning rather than fetched. Each contact gets its own values; the only things
+ * carried over from the open design are campaign-level wording (headline, subtitle, offer, call to action), the presenter and
+ * the sender's own font, never another contact's logo or website picture.
+ */
+import { domainOf, safeImageUrl, toThumbData, type ThumbData } from './data'
+
+export const MAX_BULK_ROWS = 2000
+const MAX_CELL = 8192
+
+export type BulkFieldId =
+  | 'name' | 'firstName' | 'lastName' | 'business' | 'website' | 'logo' | 'screenshot' | 'product' | 'service' | 'contactPhoto'
+  | 'brandColor' | 'headline' | 'subtitle' | 'offer' | 'cta' | 'landing' | 'industry' | 'location'
+
+export interface BulkField { id: BulkFieldId; label: string; aliases: string[]; picture?: boolean }
+
+export const BULK_FIELDS: BulkField[] = [
+  { id: 'name', label: 'Contact name', aliases: ['name', 'full_name', 'fullname', 'contact', 'contact_name', 'prospect', 'prospect_name'] },
+  { id: 'firstName', label: 'First name', aliases: ['first_name', 'firstname', 'first', 'given_name'] },
+  { id: 'lastName', label: 'Last name', aliases: ['last_name', 'lastname', 'last', 'surname', 'family_name'] },
+  { id: 'business', label: 'Business name', aliases: ['business', 'business_name', 'company', 'company_name', 'organization', 'organisation'] },
+  { id: 'website', label: 'Website', aliases: ['website', 'url', 'site', 'domain', 'web', 'website_url'] },
+  { id: 'logo', label: 'Logo (picture link)', aliases: ['logo', 'logo_url', 'logourl', 'business_logo'], picture: true },
+  { id: 'screenshot', label: 'Website screenshot (picture link)', aliases: ['screenshot', 'website_screenshot', 'screenshot_url', 'site_image'], picture: true },
+  { id: 'product', label: 'Product picture (link)', aliases: ['product', 'product_image', 'product_url', 'product_photo'], picture: true },
+  { id: 'service', label: 'Service picture (link)', aliases: ['service', 'service_image', 'service_url', 'service_photo'], picture: true },
+  { id: 'contactPhoto', label: 'Contact photo (link)', aliases: ['photo', 'avatar', 'avatar_url', 'contact_photo', 'profile_image'], picture: true },
+  { id: 'brandColor', label: 'Brand colour', aliases: ['brand_color', 'brand_colour', 'color', 'colour', 'primary_color', 'primary_colour'] },
+  { id: 'headline', label: 'Headline', aliases: ['headline', 'title', 'heading'] },
+  { id: 'subtitle', label: 'Subtitle', aliases: ['subtitle', 'subheadline', 'tagline', 'description'] },
+  { id: 'offer', label: 'Offer', aliases: ['offer', 'promotion', 'promo', 'discount'] },
+  { id: 'cta', label: 'Call to action', aliases: ['cta', 'cta_text', 'call_to_action', 'button', 'button_text'] },
+  { id: 'landing', label: 'Landing page link', aliases: ['landing', 'landing_url', 'landing_page', 'video_url', 'video', 'page', 'link', 'page_url'] },
+  { id: 'industry', label: 'Industry', aliases: ['industry', 'category', 'sector'] },
+  { id: 'location', label: 'Location', aliases: ['location', 'city', 'town', 'region'] },
+]
+
+/** Fields that a column is matched to; `null` means "do not use this column". */
+export type BulkMapping = Record<string, BulkFieldId | null>
+
+const norm = (h: string) => h.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+
+/** Reads a delimited table. Quotes may hold the delimiter, a line break or a doubled quote. Comma or tab is detected from the first line. */
+export function parseTable(text: string): string[][] {
+  const src = String(text ?? '').replace(/^﻿/, '')
+  const first = src.split(/\r?\n/, 1)[0] ?? ''
+  const tabs = (first.match(/\t/g) ?? []).length
+  const commas = (first.match(/,/g) ?? []).length
+  const semis = (first.match(/;/g) ?? []).length
+  const d = tabs > commas && tabs >= semis ? '\t' : semis > commas && semis > tabs ? ';' : ','
+  const rows: string[][] = []
+  let row: string[] = []
+  let cell = ''
+  let quoted = false
+  const endCell = () => { row.push(cell.slice(0, MAX_CELL).trim()); cell = '' }
+  const endRow = () => { endCell(); if (row.some((c) => c !== '')) rows.push(row); row = [] }
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (quoted) {
+      if (ch === '"') { if (src[i + 1] === '"') { cell += '"'; i++ } else quoted = false } else cell += ch
+    } else if (ch === '"' && cell === '') quoted = true
+    else if (ch === d) endCell()
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && src[i + 1] === '\n') i++; endRow() }
+    else cell += ch
+    if (rows.length > MAX_BULK_ROWS + 1) break
+  }
+  if (cell !== '' || row.length) endRow()
+  return rows
+}
+
+/** Matches each header to a field by its usual names. Each field is used once; unknown columns are left unmatched. */
+export function guessMapping(headers: string[]): BulkMapping {
+  const taken = new Set<BulkFieldId>()
+  const out: BulkMapping = {}
+  for (const h of headers) {
+    const n = norm(h)
+    const f = BULK_FIELDS.find((x) => !taken.has(x.id) && (x.aliases.includes(n) || norm(x.label) === n))
+    if (f) { taken.add(f.id); out[h] = f.id } else out[h] = null
+  }
+  return out
+}
+
+export interface BulkContact {
+  /** Stable key for the run, from the row number: "row-2" is the first row under the header. */
+  key: string
+  line: number
+  values: Partial<Record<BulkFieldId, string>>
+}
+
+export function contactsFromTable(table: string[][], mapping: BulkMapping): { contacts: BulkContact[]; truncated: boolean } {
+  if (table.length < 2) return { contacts: [], truncated: false }
+  const headers = table[0]
+  const body = table.slice(1)
+  const truncated = body.length > MAX_BULK_ROWS
+  const contacts = body.slice(0, MAX_BULK_ROWS).map((cells, i) => {
+    const values: BulkContact['values'] = {}
+    headers.forEach((h, c) => {
+      const f = mapping[h]
+      const v = (cells[c] ?? '').trim()
+      if (f && v && values[f] === undefined) values[f] = v
+    })
+    return { key: `row-${i + 2}`, line: i + 2, values }
+  })
+  return { contacts, truncated }
+}
+
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+const NAMED = /^[0-9a-f]{6}$/i
+const colour = (v: string | undefined): string => {
+  const t = (v ?? '').trim()
+  if (HEX.test(t)) return t
+  return NAMED.test(t) ? `#${t}` : ''
+}
+
+export interface BulkBuilt { data: ThumbData; warnings: string[]; errors: string[] }
+
+/**
+ * One contact's thumbnail values. `base` is the open design's values: only the campaign wording, the presenter, the sender's own
+ * font and the video length carry over, and only where the row is blank.
+ */
+export function contactData(c: BulkContact, base: ThumbData | null): BulkBuilt {
+  const v = c.values
+  const warnings: string[] = []
+  const errors: string[] = []
+  const split = (v.name ?? '').split(/\s+/).filter(Boolean)
+  const firstName = v.firstName || split[0] || ''
+  const lastName = v.lastName || (split.length > 1 ? split.slice(1).join(' ') : '')
+  const fullName = v.name || [firstName, lastName].filter(Boolean).join(' ')
+  const pic = (id: BulkFieldId, raw: string | undefined): string => {
+    if (!raw) return ''
+    const ok = safeImageUrl(raw)
+    if (!ok) warnings.push(`${BULK_FIELDS.find((f) => f.id === id)?.label.replace(/ \(.*/, '') ?? id} link ignored: it must start with https://`)
+    return ok
+  }
+  const brandColor = colour(v.brandColor)
+  if (v.brandColor && !brandColor) warnings.push('Brand colour ignored: use a value like #1a73e8')
+  if (!fullName && !v.business) errors.push('Needs a contact name or a business name')
+  const landing = (v.landing ?? '').trim()
+  const landingUrl = /^https:\/\//i.test(landing) ? landing : ''
+  if (landing && !landingUrl) warnings.push('Landing page link ignored: it must start with https://')
+  const website = v.website ?? ''
+  const data = toThumbData(null, {
+    firstName, lastName, fullName,
+    businessName: v.business ?? '',
+    website, domain: domainOf(website),
+    industry: v.industry ?? '', location: v.location ?? '',
+    headline: v.headline || base?.headline || '', subtitle: v.subtitle || base?.subtitle || '',
+    offer: v.offer || base?.offer || '', cta: v.cta || base?.cta || '',
+    landingUrl,
+    durationSeconds: base?.durationSeconds ?? null,
+    brandColor, accentColor: brandColor ? '' : base?.accentColor ?? '', brandFont: base?.brandFont ?? '',
+    logoUrl: pic('logo', v.logo), screenshotUrl: pic('screenshot', v.screenshot),
+    contactPhotoUrl: pic('contactPhoto', v.contactPhoto),
+    presenterUrl: base?.presenterUrl ?? '',
+    productUrls: v.product ? [pic('product', v.product)].filter(Boolean) : [],
+    serviceUrls: v.service ? [pic('service', v.service)].filter(Boolean) : [],
+    photoUrls: [], beforeUrl: '', afterUrl: '', qrUrl: '', custom: {},
+  })
+  return { data, warnings, errors }
+}
+
+/** Contacts that repeat an earlier row (same name, business and website). Returns key -> the line it repeats. */
+export function findDuplicates(contacts: BulkContact[]): Record<string, number> {
+  const seen = new Map<string, number>()
+  const dup: Record<string, number> = {}
+  const id = (c: BulkContact) => [c.values.name || [c.values.firstName, c.values.lastName].filter(Boolean).join(' '), c.values.business, c.values.website].map((s) => (s ?? '').toLowerCase().trim()).join('|')
+  for (const c of contacts) {
+    const k = id(c)
+    if (k === '||') continue
+    if (seen.has(k)) dup[c.key] = seen.get(k) as number
+    else seen.set(k, c.line)
+  }
+  return dup
+}
+
+export interface ManifestRow { line: number; name: string; business: string; file: string; status: string; note: string; width?: number; height?: number; bytes?: number; landing?: string }
+
+const cell = (s: unknown): string => {
+  let t = String(s ?? '')
+  // A cell that starts with = + - @ would run as a formula in a spreadsheet: keep it as text.
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`
+  return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t
+}
+
+export function manifestCsv(rows: ManifestRow[]): string {
+  const head = ['row', 'contact', 'business', 'file', 'status', 'note', 'width', 'height', 'bytes', 'landing_page']
+  const lines = rows.map((r) => [r.line, r.name, r.business, r.file, r.status, r.note, r.width ?? '', r.height ?? '', r.bytes ?? '', r.landing ?? ''].map(cell).join(','))
+  return [head.join(','), ...lines].join('\r\n') + '\r\n'
+}
+
+export const CSV_TEMPLATE = 'name,business,website,logo,screenshot,brand_color,headline,offer,cta,landing_page\r\nPriya Nair,Nair Dental,https://nairdental.com,https://example.com/logo.png,,#1a73e8,A video for Priya,Free first visit,Watch your video,https://example.com/p/abc123\r\n'
