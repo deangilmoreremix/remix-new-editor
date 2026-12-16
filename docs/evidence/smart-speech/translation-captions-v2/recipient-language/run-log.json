@@ -1,0 +1,387 @@
+[
+  {
+    "t": "2026-12-16T21:38:55.580Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T21:38:56.537Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:38:57.538Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:38:59.539Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:39:00.891Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/business-profiles"
+  },
+  {
+    "t": "2026-12-16T21:39:00.994Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project?list=true&sourceId=remix-image"
+  },
+  {
+    "t": "2026-12-16T21:39:01.034Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/features/personalization/shared/personalization/backgroundRemoval/removeBa"
+  },
+  {
+    "t": "2026-12-16T21:39:01.069Z",
+    "k": "modal open"
+  },
+  {
+    "t": "2026-12-16T21:39:02.787Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:39:03.539Z",
+    "k": "console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/rest/v1/instructions?select=*&studio_id=eq.image' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:"
+  },
+  {
+    "t": "2026-12-16T21:39:04.971Z",
+    "k": "mapping",
+    "v": "Match each column to what it fills. Language, voice and pronunciation columns steer the speech; the rest fill {{tokens}}. First name Not used Recipient ID (optional) Language Voice Pronunciation (Name = how to say it) Speaking speed First Name Last Name Full Name Company Company Name Title Email Loc"
+  },
+  {
+    "t": "2026-12-16T21:39:05.075Z",
+    "k": "without translation",
+    "v": "4 recipients · 3 ready · 1 need attention"
+  },
+  {
+    "t": "2026-12-16T21:39:05.398Z",
+    "k": "recipient checks",
+    "v": "Maple Dental Ready “Hi Sarah, this video is for Maple Dental. Ask about our SmartBrace plan and book your free checkup today.” · en Noor Dental Ready “Hi Carlos, this video is for Noor Dental. Ask about our SmartBrace plan and book your free checkup today.” · es Noor Dental Ready “Hi Layla, this video is for Noor Dental. Ask about our SmartBrace plan and book your free checkup today.” · ar Pine Dental Missing offer"
+  },
+  {
+    "t": "2026-12-16T21:39:05.562Z",
+    "k": "http 500",
+    "v": "http://127.0.0.1:3214/api/personalization/project"
+  },
+  {
+    "t": "2026-12-16T21:39:05.708Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/lib/captionStudio/transcribe.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T21:39:13.634Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/6b886335-77c8-4932-972d-511ed89db403"
+  },
+  {
+    "t": "2026-12-16T21:39:13.679Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/b5e047cb-2dcf-4fd5-850e-615074b09636"
+  },
+  {
+    "t": "2026-12-16T21:39:20.742Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/b5e047cb-2dcf-4fd5-850e-615074b09636"
+  },
+  {
+    "t": "2026-12-16T21:39:20.765Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/6b886335-77c8-4932-972d-511ed89db403"
+  },
+  {
+    "t": "2026-12-16T21:39:20.777Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:39:20.883Z",
+    "k": "worker",
+    "v": "http://127.0.0.1:3214/src/lib/editor/ml/ml.worker.js?worker_file&type=module"
+  },
+  {
+    "t": "2026-12-16T21:39:21.072Z",
+    "k": "console.warning",
+    "v": "WARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results."
+  },
+  {
+    "t": "2026-12-16T21:39:21.785Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:39:24.044Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:39:28.445Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-16T21:39:31.857Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/43d2fdfa-13b3-4851-89a6-16762515c972"
+  },
+  {
+    "t": "2026-12-16T21:39:31.883Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/8302ec88-d4b3-481e-b5f1-5277903f4b0c"
+  },
+  {
+    "t": "2026-12-16T21:39:39.104Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/8302ec88-d4b3-481e-b5f1-5277903f4b0c"
+  },
+  {
+    "t": "2026-12-16T21:39:39.156Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/43d2fdfa-13b3-4851-89a6-16762515c972"
+  },
+  {
+    "t": "2026-12-16T21:39:39.394Z",
+    "k": "console.warning",
+    "v": "WARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results."
+  },
+  {
+    "t": "2026-12-16T21:39:39.411Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:39:40.674Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 2/4), retrying in 2000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:39:42.932Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 3/4), retrying in 4000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:39:47.192Z",
+    "k": "console.error",
+    "v": "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalization/lib/apiAuth.ts:50:76)\n    at Object.internalRegisterUsageEvent (http://127"
+  },
+  {
+    "t": "2026-12-16T21:39:49.020Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/64dd2947-cbff-4e55-99f6-94aa3a29b71c"
+  },
+  {
+    "t": "2026-12-16T21:39:49.046Z",
+    "k": "worker",
+    "v": "blob:http://127.0.0.1:3214/ed134a32-beaf-44f0-b755-cc6d22c2e3d9"
+  },
+  {
+    "t": "2026-12-16T21:39:59.199Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/ed134a32-beaf-44f0-b755-cc6d22c2e3d9"
+  },
+  {
+    "t": "2026-12-16T21:39:59.218Z",
+    "k": "worker closed",
+    "v": "blob:http://127.0.0.1:3214/64dd2947-cbff-4e55-99f6-94aa3a29b71c"
+  },
+  {
+    "t": "2026-12-16T21:39:59.474Z",
+    "k": "console.log",
+    "v": "Failed to send usage event (attempt 1/4), retrying in 1000ms... TypeError: Failed to fetch\n    at window.fetch (http://127.0.0.1:3214/src/features/personalizati"
+  },
+  {
+    "t": "2026-12-16T21:39:59.819Z",
+    "k": "batch finished",
+    "v": 54.197
+  },
+  {
+    "t": "2026-12-16T21:39:59.911Z",
+    "k": "job translation lines",
+    "v": [
+      "Translated en to es on this device (opus-mt) · 3 on-screen texts · voice es_ES-davefx-medium",
+      "Translated en to ar on this device (opus-mt) · 3 on-screen texts · voice ar_JO-kareem-low · This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used."
+    ]
+  },
+  {
+    "t": "2026-12-16T21:39:59.972Z",
+    "k": "manifest items",
+    "v": [
+      {
+        "file": "row-2__Maple_Dental.mp4",
+        "language": "en",
+        "voice": "en_US-lessac-medium",
+        "spokenText": "Hi Sarah, this video is for Maple Dental. Ask about our SmartBrace plan and book your free checkup today.",
+        "onScreen": {
+          "businessName": "Maple Dental",
+          "headline": "Welcome to Maple Dental",
+          "offer": "Free dental checkup",
+          "cta": "Book your visit today"
+        }
+      },
+      {
+        "file": "row-3__Noor_Dental.mp4",
+        "language": "es",
+        "voice": "es_ES-davefx-medium",
+        "translation": {
+          "from": "en",
+          "to": "es",
+          "engines": [
+            "opus-mt"
+          ],
+          "onScreenTranslated": 3,
+          "warnings": []
+        },
+        "spokenText": "Hola Carlos, este video es para Noor Dental. Pregunte acerca de nuestro plan SmartBrace y reserve su chequeo gratuito hoy.",
+        "onScreen": {
+          "businessName": "Noor Dental",
+          "headline": "Bienvenido a Noor Dental",
+          "offer": "Control dental gratuito",
+          "cta": "Reserve su visita hoy"
+        }
+      },
+      {
+        "file": "row-4__Noor_Dental.mp4",
+        "language": "ar",
+        "voice": "ar_JO-kareem-low",
+        "translation": {
+          "from": "en",
+          "to": "ar",
+          "engines": [
+            "opus-mt"
+          ],
+          "onScreenTranslated": 3,
+          "warnings": [
+            "This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used.",
+            "Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it."
+          ]
+        },
+        "spokenText": "Layla هذا الفيديو هو لـ Noor Dental. اسأل عن خطتنا SmartBrace واحجز فحصك المجاني اليوم.",
+        "onScreen": {
+          "businessName": "Noor Dental",
+          "headline": "إلى Noor Dental",
+          "offer": "الفحص المباشر",
+          "cta": "كتاب سفرك اليوم"
+        }
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T21:40:09.838Z",
+    "k": "whisper",
+    "v": [
+      {
+        "name": "Sarah",
+        "lang": "en",
+        "similarity": 0.94,
+        "heard": "Hi Sarah, this video is from April Dental. Ask about our smart brace plan and book your free checkup today."
+      },
+      {
+        "name": "Carlos",
+        "lang": "es",
+        "similarity": 0.99,
+        "heard": "Hola Carlos, este video es para No Orden tal. Pregunte acerca de nuestro plan smartbrac y reserve su chequeo gratuito hoy."
+      },
+      {
+        "name": "Layla",
+        "lang": "ar",
+        "similarity": 0.64,
+        "heard": "لل هذا الفيديو هو الناد انتل أسلعنخنا سمات بيس وحجز فحست المجاني اليوم"
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T21:40:15.040Z",
+    "k": "frames",
+    "v": [
+      {
+        "name": "Sarah",
+        "frames": [
+          {
+            "t": 1.2,
+            "file": "frame-sarah-0.png",
+            "ocr": "Welcome to Maple Dental Maple Dental HI SARAH THIS VIDEO IS FOR MAPLE"
+          },
+          {
+            "t": 2.5,
+            "file": "frame-sarah-1.png",
+            "ocr": "Welcome to Maple Dental Maple Dental DENTAL"
+          },
+          {
+            "t": 3.8,
+            "file": "frame-sarah-2.png",
+            "ocr": "Welcome to Maple Dental Maple Dental ASK ABOUT OUR SMARTBRACE PLAN AND BOOK"
+          },
+          {
+            "t": 5,
+            "file": "frame-sarah-3.png",
+            "ocr": "Welcome to Maple Dental Maple Dental ASK ABOUT OUR SMARTBRACE PLAN AND BOOK"
+          }
+        ]
+      },
+      {
+        "name": "Carlos",
+        "frames": [
+          {
+            "t": 1.2,
+            "file": "frame-carlos-0.png",
+            "ocr": "Bienvenido a Noor Dental Noor Dental HOLA CARLOS ESTE VIDEO ES PARA NOOR"
+          },
+          {
+            "t": 2.5,
+            "file": "frame-carlos-1.png",
+            "ocr": "Bienvenido a Noor Dental Noor Dental DENTAL"
+          },
+          {
+            "t": 3.8,
+            "file": "frame-carlos-2.png",
+            "ocr": "Bienvenido a Noor Dental Noor Dental PREGUNTE ACERCA DE NUESTRO PLAN SMARTBRACE Y"
+          },
+          {
+            "t": 5,
+            "file": "frame-carlos-3.png",
+            "ocr": "Bienvenido a Noor Dental Noor Dental PREGUNTE ACERCA DE NUESTRO PLAN SMARTBRACE Y"
+          },
+          {
+            "t": 6.5,
+            "file": "frame-carlos-4.png",
+            "ocr": "Noor Dental"
+          }
+        ]
+      },
+      {
+        "name": "Layla",
+        "frames": [
+          {
+            "t": 1.2,
+            "file": "frame-layla-0.png",
+            "ocr": "J] Noor Dental Noor Dental NOOR J ‏هذا الفيديو هو‎ LAYLA DENTAL"
+          },
+          {
+            "t": 2.5,
+            "file": "frame-layla-1.png",
+            "ocr": "J] Noor Dental Noor Dental NOOR J ‏هذا الفيديو هو‎ LAYLA DENTAL"
+          },
+          {
+            "t": 3.8,
+            "file": "frame-layla-2.png",
+            "ocr": "J] Noor Dental Noor Dental NOOR J ‏هذا الفيديو هو‎ LAYLA DENTAL"
+          },
+          {
+            "t": 5,
+            "file": "frame-layla-3.png",
+            "ocr": "J] Noor Dental Noor Dental SMARTBRACE ‏عن خطتنا‎ Jlwl ‏واحجز فحصك المجاني‎"
+          },
+          {
+            "t": 6.5,
+            "file": "frame-layla-4.png",
+            "ocr": "‎Noor Dental‏ إلى ‎Noor Dental‏ ‎Jlwl‏ عن خطتنا ‎SMARTBRACE‏ ‏واحجز فحصك المجاني"
+          }
+        ]
+      }
+    ]
+  }
+]

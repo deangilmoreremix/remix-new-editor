@@ -1,0 +1,226 @@
+{
+  "translate": {
+    "es": {
+      "seconds": 90.074,
+      "phases": [
+        "running"
+      ],
+      "progressTexts": [
+        "Translating caption 1 of 4…"
+      ],
+      "asked": null,
+      "note": "Translated 4 captions to Spanish with opus-mt. Each one keeps its original timing, and the original is kept. Names, numbers and links are kept as written. Machine translation: please read it before you publish.",
+      "lines": [
+        "Hola Sarah Bienvenido a Acme Dental",
+        "Consigue un presupuesto gratis hoy",
+        "Visita AcmeDental",
+        "com para reservar su visita"
+      ]
+    },
+    "ar": {
+      "seconds": 90.063,
+      "phases": [
+        "running"
+      ],
+      "progressTexts": [
+        "Translating caption 1 of 4…"
+      ],
+      "asked": null,
+      "note": "Translated 4 captions to Arabic with opus-mt. Each one keeps its original timing, and the original is kept. Names, numbers and links are kept as written. Machine translation: please read it before you publish. 1 line was left as written. Names and links were kept as they are and the words around them were translated separately, so the wording may be less fluent. Read it before using it. This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used. A line was left as written because its translation would have damaged a name, number or link.",
+      "lines": [
+        "أُججي Sarah في Acme Dental",
+        "الحصول على تقدير حر اليوم",
+        "Visit AcmeDental",
+        "إلى حجز زيارتك"
+      ]
+    },
+    "zh": {
+      "note": "Translated 4 captions to Chinese with opus-mt. Each one keeps its original timing, and the original is kept. Names, numbers and links are kept as written. Machine translation: please read it before you publish. 1 line was left as written. This language pair has not been read by a person in this project. Have someone who speaks it read the line before it is used. A line was left as written because its translation would have damaged a name, number or link.",
+      "lines": [
+        "Sarah 欢迎来到Acme Dental",
+        "今天免费估算",
+        "访问 AcmeDental",
+        "com to book your visit"
+      ]
+    },
+    "zhMode": "translated on device (opus-mt)"
+  },
+  "renders": {
+    "bilingualEnEs": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5,
+      "frames": [
+        {
+          "t": 1,
+          "file": "bilingual-en-es-frame-0.png",
+          "ocr": "Your personalized video preview HI SARAH WELCOME TO ACME DENTAL Hola Sarah Bienvenido a Acme Dental"
+        },
+        {
+          "t": 2.4,
+          "file": "bilingual-en-es-frame-1.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding GET A FREE ESTIMATE TODAY Consigue un presupuesto gratis hoy"
+        },
+        {
+          "t": 3.43,
+          "file": "bilingual-en-es-frame-2.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding VISIT ACMEDENTAL Visita AcmeDental"
+        },
+        {
+          "t": 4.31,
+          "file": "bilingual-en-es-frame-3.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding COM TO BOOK YOUR VISIT com para reservar su visita"
+        }
+      ],
+      "hasEnglish": true,
+      "hasSpanish": true
+    },
+    "arabic": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5,
+      "frames": [
+        {
+          "t": 1,
+          "file": "captions-ar-frame-0.png",
+          "ocr": "الا1/126١© ‎06١5011311260 171060 ١‏ ١0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 م أججي 95887511 في 01/18 ام ع0"
+        },
+        {
+          "t": 2.4,
+          "file": "captions-ar-frame-1.png",
+          "ocr": "الا1/126١© ‎06١5011311260 171060 ١‏ ١0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 الحصول على تقدير حر اليوم"
+        },
+        {
+          "t": 3.43,
+          "file": "captions-ar-frame-2.png",
+          "ocr": "بسلأ/١6١٠‏ 171060 ‎026١50112112260‏ ١نا0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 18 20/1201 ١١5الا‏"
+        },
+        {
+          "t": 4.31,
+          "file": "captions-ar-frame-3.png",
+          "ocr": "بسلأ/١6١٠‏ 171060 ‎026١50112112260‏ ١نا0لا‏ 039 نفلا لمع اناعام و1 118906 اه 111060 3 5616261 اع ساى إِ لى حجر زيا رتك"
+        }
+      ],
+      "arabicLettersRead": [
+        35,
+        46,
+        34,
+        47
+      ]
+    },
+    "chinese": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5,
+      "frames": [
+        {
+          "t": 1,
+          "file": "captions-zh-frame-0.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding HISARAH WELCOME TO ACME DENTAL Sarah 欢迎 来 到 Acme Dental"
+        },
+        {
+          "t": 2.4,
+          "file": "captions-zh-frame-1.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding GET A FREE ESTIMATE TODAY 今天 免费 估算"
+        },
+        {
+          "t": 3.43,
+          "file": "captions-zh-frame-2.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding VISIT ACMEDENTAL 访问 AcmeDental"
+        },
+        {
+          "t": 4.31,
+          "file": "captions-zh-frame-3.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding COM TO BOOK YOUR VISIT com to book your visit"
+        }
+      ],
+      "cjkRead": [
+        4,
+        6,
+        2,
+        0
+      ]
+    },
+    "bilingualEnAr": {
+      "v": "h264 1080x1080",
+      "a": "aac",
+      "duration": 12.010667,
+      "mean": -22.1,
+      "max": -1.5,
+      "frames": [
+        {
+          "t": 1,
+          "file": "bilingual-en-ar-frame-0.png",
+          "ocr": "Your personalized video preview HI SARAH WELCOME TO ACME DENTAL Acme Dental ‏في‎ 07 ceed]"
+        },
+        {
+          "t": 2.4,
+          "file": "bilingual-en-ar-frame-1.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding GET A FREE ESTIMATE TODAY ‏الحصول على تقدير حر اليوم‎"
+        },
+        {
+          "t": 3.43,
+          "file": "bilingual-en-ar-frame-2.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding VISIT ACMEDENTAL Visit AcmeDental"
+        },
+        {
+          "t": 4.31,
+          "file": "bilingual-en-ar-frame-3.png",
+          "ocr": "Your personalized video preview Select a video or image to preview your branding COM TO BOOK YOUR VISIT ‏إلى حجز زيارتك‎"
+        }
+      ],
+      "arabicLettersRead": [
+        2,
+        21,
+        0,
+        12
+      ]
+    }
+  },
+  "enLines": [
+    "Hi Sarah welcome to Acme Dental",
+    "Get a free estimate today",
+    "Visit AcmeDental",
+    "com to book your visit"
+  ],
+  "states": {
+    "forgot": 6,
+    "notDownloaded": "OPUS-MT (small, one language pair) translates your captions on this device, not on a server, and costs nothing. It needs a one-time download of about 120 MB, then it is kept in this browser. DOWNLOAD AND CONTINUE NOT NOW",
+    "failed": "Translation failed: Failed to fetch",
+    "failedButton": "TRY AGAIN",
+    "running": "Starting…",
+    "cancelled": "The translation was cancelled. Nothing was changed."
+  },
+  "sidecars": {
+    "srt": "1\n00:00:00,161 --> 00:00:01,839\nHi Sarah welcome to Acme Dental\nHola Sarah Bienvenido a Acme Dental\n\n2\n00:00:01,839 --> 00:00:02,968\nGet a free estimate today\nConsigue un presupuesto gratis hoy\n\n3\n00:00:03,065 --> 00:00:03,790\nVisit AcmeDental\nVisita AcmeDental\n\n4\n00:00:03,790 --> 00:00:04,839\ncom t",
+    "vtt": "WEBVTT\n\n1\n00:00:00.161 --> 00:00:01.839\nHi Sarah welcome to Acme Dental\nHola Sarah Bienvenido a Acme Dental\n\n2\n00:00:01.839 --> 00:00:02.968\nGet a free estimate",
+    "ass": [
+      "Dialogue: 0,0:00:00.16,0:00:00.24,Default,,0,0,0,,{\\pos(540,972)}{\\c&H0015CCFA}HI{\\r} SARAH WELCOME TO \\N ACME DENTAL HOLA SARAH",
+      "Dialogue: 0,0:00:00.24,0:00:00.38,Default,,0,0,0,,{\\pos(540,972)}HI {\\c&H0015CCFA}SARAH{\\r} WELCOME TO \\N ACME DENTAL HOLA SARAH"
+    ]
+  },
+  "arLines": [
+    "أُججي Sarah في Acme Dental",
+    "الحصول على تقدير حر اليوم",
+    "Visit AcmeDental",
+    "إلى حجز زيارتك"
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3214",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "www.remotion.pro"
+  ],
+  "paid": []
+}

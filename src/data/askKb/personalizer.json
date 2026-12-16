@@ -56,7 +56,9 @@
     "Smart Speech translation memory and glossary: a line already translated is reused, your own wording wins, and glossary lines (term = wording) are kept in every translation",
     "Smart Speech language detection (the browser's detector when ready, otherwise a local check of the words), right-to-left text direction, and dates and prices written the local way",
     "Smart Speech token check: old spellings such as {{first_name}} are listed and can be updated to the current names in one click; unknown details are flagged and never spoken",
-    "Captions: timing .json download, bilingual .srt and .vtt, editable words and times for each line, and a label that says where the timing came from (native, forced, transcribed or estimated)"
+    "Captions: timing .json download, bilingual .srt, .vtt and .ass, editable words and times for each line, and a label that says where the timing came from (native, forced, transcribed or estimated)",
+    "Translate captions to another language on this device (names, numbers and links kept): a visible progress, a download question first, Cancel, and a plain Try again after a failure; the original is kept and both languages can be drawn in the video, including Arabic (right to left) and Chinese",
+    "Batch videos: a Language column in the CSV plus Translate each recipient's line gives each recipient their own translated spoken line, on-screen headline, offer and call to action, voice and captions; words you list under Words to keep as written stay unchanged"
   ],
   "featureExplanations": [
     {
@@ -301,7 +303,7 @@
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
     "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
-    "Bilingual captions are files only; the video shows one language at a time.",
+    "Bilingual captions: tick Show two languages on screen to draw a second, smaller line under every caption in the video; the files (.srt, .vtt, .ass) stack both languages too. The translation needs the one-time small download of its language pair.",
     "The translation check catches broken names, links and numbers, not wrong meaning: have a speaker read ar, zh and ja."
   ],
   "limitationDetails": [

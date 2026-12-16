@@ -1,0 +1,23 @@
+{
+  "model": "onnx-community/whisper-small",
+  "rows": [
+    {
+      "lang": "sarah__en",
+      "similarity": 0.94,
+      "expected": "Hi Sarah, this video is for Maple Dental. Ask about our SmartBrace plan and book your free checkup today.",
+      "heard": "Hi Sarah, this video is from April Dental. Ask about our smart brace plan and book your free checkup today."
+    },
+    {
+      "lang": "carlos__es",
+      "similarity": 0.99,
+      "expected": "Hola Carlos, este video es para Noor Dental. Pregunte acerca de nuestro plan SmartBrace y reserve su chequeo gratuito hoy.",
+      "heard": "Hola Carlos, este video es para No Orden tal. Pregunte acerca de nuestro plan smartbrac y reserve su chequeo gratuito hoy."
+    },
+    {
+      "lang": "layla__ar",
+      "similarity": 0.64,
+      "expected": "  هذا الفيديو هو لـ    . اسأل عن خطتنا   واحجز فحصك المجاني اليوم.",
+      "heard": "لل هذا الفيديو هو الناد انتل أسلعنخنا سمات بيس وحجز فحست المجاني اليوم"
+    }
+  ]
+}

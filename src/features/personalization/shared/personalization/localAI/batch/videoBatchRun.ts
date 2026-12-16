@@ -191,7 +191,7 @@ export class VideoBatchRun {
         let sha256: string | undefined
         if (opts.hashes && globalThis.crypto?.subtle) { const b = await this.blobs.get(j.result.videoKey); if (b) sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())), (x) => x.toString(16).padStart(2, '0')).join('') }
         const x = j.result
-        items.push({ ...base, file: x.fileName, bytes: x.bytes, ...(sha256 ? { sha256 } : {}), spokenText: x.spokenText, onScreen: x.onScreen, language: x.language, voice: x.voice, provider: x.provider, speed: x.speed, modelRevision: x.modelRevision, speechKey: x.speechKey, speechCacheHit: x.speechCacheHit, speechSec: x.speechSec, qa: x.qa, timing: { source: x.timingSource, verified: x.timingVerified }, output: x.output, ms: x.ms, warnings: x.warnings })
+        items.push({ ...base, file: x.fileName, bytes: x.bytes, ...(sha256 ? { sha256 } : {}), spokenText: x.spokenText, onScreen: x.onScreen, language: x.language, ...(x.translation ? { translation: x.translation } : {}), voice: x.voice, provider: x.provider, speed: x.speed, modelRevision: x.modelRevision, speechKey: x.speechKey, speechCacheHit: x.speechCacheHit, speechSec: x.speechSec, qa: x.qa, timing: { source: x.timingSource, verified: x.timingVerified }, output: x.output, ms: x.ms, warnings: x.warnings })
       } else items.push({ ...base, error: j.error ?? null, attempts: j.attempts })
     }
     return {

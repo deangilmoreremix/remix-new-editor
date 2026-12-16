@@ -204,6 +204,38 @@ function fakeDeps(over: Partial<BatchDeps> = {}) {
 const config = (o: Partial<VideoBatchConfig> = {}): VideoBatchConfig => ({ batchId: 'b1', provider: 'piper', voice: 'en_US-lessac-medium', language: 'en', speed: 1, script: 'Hi {{firstName}}, welcome {{businessName}}.', visual: { businessName: '{{businessName}}' }, startSec: 0.2, allowExtendSec: 10, ...o })
 const people = (n: number): Recipient[] => Array.from({ length: n }, (_, i) => ({ id: `r${i}`, label: `Person ${i}`, variables: { firstName: `First${i}`, businessName: `Biz${i}`, email: `p${i}@x.test` }, source: 'csv' as const }))
 
+describe('per-recipient language (translation in the processor)', () => {
+  it('translates the line and on-screen text for a recipient of another language, protects values, uses a voice of that language, and leaves the script-language recipient alone', async () => {
+    const calls: Array<{ text: string; to: string; terms: string[] }> = []
+    const f = fakeDeps({ async translate(r) { calls.push({ text: r.text, to: r.to, terms: r.terms }); return { text: `[${r.to}] ${r.text}`, engine: 'fake-opus' } } })
+    const rs: Recipient[] = [
+      { id: 'en1', label: 'En', variables: { firstName: 'Ann', businessName: 'Ann Co', offer: 'Free quote' }, source: 'csv' },
+      { id: 'es1', label: 'Es', variables: { firstName: 'Eva', businessName: 'Eva SA', offer: 'Free quote' }, source: 'csv', language: 'es' },
+    ]
+    const { run } = await VideoBatchRun.create({ config: config({ translate: true, protectedTerms: ['SmartBrace'], script: 'Hi {{firstName}}, try SmartBrace.', visual: { businessName: '{{businessName}}', offer: '{{offer}}' } }), recipients: rs, template: baseProps(), approvedSignature: 's', concurrency: 1 }, { deps: f.deps, blobs: memoryBlobStore(), store: memoryQueueStore(), cache: new SpeechCache(memorySpeechKv()) })
+    run.start()
+    await vi.waitFor(() => expect(run.queue.getState()).toBe('finished'), { timeout: 5000 })
+    const [en, es] = run.jobs().map((j) => j.result!)
+    expect(en.spokenText).toBe('Hi Ann, try SmartBrace.')
+    expect(en.translation).toBeUndefined()
+    expect(es.spokenText).toBe('[es] Hi Eva, try SmartBrace.')
+    expect(es.translation).toMatchObject({ from: 'en', to: 'es', engines: ['fake-opus'] })
+    expect(es.voice).toMatch(/^es_/)
+    expect(es.onScreen.offer).toBe('[es] Free quote')
+    expect(es.onScreen.businessName).toBe('Eva SA')
+    expect(calls.every((c) => c.terms.includes('SmartBrace') && c.terms.includes('Eva'))).toBe(true)
+    expect(f.spoken).toEqual(['Hi Ann, try SmartBrace.', '[es] Hi Eva, try SmartBrace.'])
+  })
+  it('without the translate switch a recipient of another language is not translated (and has no voice match)', async () => {
+    const f = fakeDeps({ async translate() { throw new Error('must not translate') } })
+    const rs: Recipient[] = [{ id: 'es1', label: 'Es', variables: { firstName: 'Eva', businessName: 'Eva SA' }, source: 'csv', language: 'es' }]
+    const { run } = await VideoBatchRun.create({ config: config(), recipients: rs, template: baseProps(), approvedSignature: 's', concurrency: 1 }, { deps: f.deps, blobs: memoryBlobStore(), store: memoryQueueStore(), cache: new SpeechCache(memorySpeechKv()) })
+    run.start()
+    await vi.waitFor(() => expect(run.queue.getState()).toBe('finished'), { timeout: 5000 })
+    expect(run.jobs()[0].status).toBe('failed')
+  })
+})
+
 describe('batch run', () => {
   it('makes a different video per recipient, each with its own speech and text, none leaking', async () => {
     const f = fakeDeps()
