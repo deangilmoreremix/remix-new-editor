@@ -11,7 +11,17 @@ export const VOICE_STATUS = {
     "piper:es_ES-mls_9972-low": "Whisper heard something else (agreement 0.08, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
     "piper:ne_NP-google-x_low": "Whisper heard something else (agreement 0.67, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
     "piper:nl_NL-mls_7432-low": "Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)",
-    "local:zf_xiaoni": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)"
+    "local:zf_xiaoni": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/jf_alpha": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/jf_gongitsune": "Whisper heard something else (agreement 0.22, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/jf_nezumi": "Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/jf_tebukuro": "Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/jm_kumo": "Whisper heard something else (agreement 0.27, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/zf_xiaoni": "Whisper heard something else (agreement 0.14, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/zf_xiaoyi": "Whisper heard something else (agreement 0.59, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/zm_yunjian": "Whisper heard something else (agreement 0.58, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:kokoro-multi/zm_yunyang": "Whisper heard something else (agreement 0.69, needs 0.7) (voice-matrix run 2026-12-16)",
+    "sherpa:piper-lv/lv_LV-aivars-medium": "Whisper heard something else (agreement 0.68, needs 0.7) (voice-matrix run 2026-12-16)"
   },
   "verified": {
     "local:af_heart": {
@@ -821,6 +831,186 @@ export const VOICE_STATUS = {
     "local:pm_santa": {
       "similarity": 0.94,
       "language": "pt"
+    },
+    "sherpa:kokoro-multi/af_alloy": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_aoede": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_bella": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_heart": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_jessica": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_kore": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_nicole": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_nova": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_river": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_sarah": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/af_sky": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_adam": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_echo": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_eric": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_fenrir": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_liam": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_michael": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_onyx": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_puck": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/am_santa": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bf_alice": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bf_emma": {
+      "similarity": 0.96,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bf_isabella": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bf_lily": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bm_daniel": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bm_fable": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bm_george": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/bm_lewis": {
+      "similarity": 1,
+      "language": "en"
+    },
+    "sherpa:kokoro-multi/ef_dora": {
+      "similarity": 0.98,
+      "language": "es"
+    },
+    "sherpa:kokoro-multi/em_alex": {
+      "similarity": 0.98,
+      "language": "es"
+    },
+    "sherpa:kokoro-multi/ff_siwis": {
+      "similarity": 0.9,
+      "language": "fr"
+    },
+    "sherpa:kokoro-multi/hf_alpha": {
+      "similarity": 0.83,
+      "language": "hi"
+    },
+    "sherpa:kokoro-multi/hf_beta": {
+      "similarity": 0.75,
+      "language": "hi"
+    },
+    "sherpa:kokoro-multi/hm_omega": {
+      "similarity": 0.72,
+      "language": "hi"
+    },
+    "sherpa:kokoro-multi/hm_psi": {
+      "similarity": 0.81,
+      "language": "hi"
+    },
+    "sherpa:kokoro-multi/if_sara": {
+      "similarity": 0.95,
+      "language": "it"
+    },
+    "sherpa:kokoro-multi/im_nicola": {
+      "similarity": 0.96,
+      "language": "it"
+    },
+    "sherpa:kokoro-multi/pf_dora": {
+      "similarity": 0.98,
+      "language": "pt"
+    },
+    "sherpa:kokoro-multi/pm_alex": {
+      "similarity": 0.98,
+      "language": "pt"
+    },
+    "sherpa:kokoro-multi/pm_santa": {
+      "similarity": 0.98,
+      "language": "pt"
+    },
+    "sherpa:kokoro-multi/zf_xiaobei": {
+      "similarity": 0.9,
+      "language": "zh"
+    },
+    "sherpa:kokoro-multi/zf_xiaoxiao": {
+      "similarity": 0.93,
+      "language": "zh"
+    },
+    "sherpa:kokoro-multi/zm_yunxi": {
+      "similarity": 0.93,
+      "language": "zh"
+    },
+    "sherpa:kokoro-multi/zm_yunxia": {
+      "similarity": 0.9,
+      "language": "zh"
+    },
+    "sherpa:kokoro-multi/em_santa": {
+      "similarity": 0.9,
+      "language": "es"
     }
   }
 };

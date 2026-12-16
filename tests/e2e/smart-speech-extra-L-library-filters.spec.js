@@ -66,7 +66,7 @@ test('L: auto engine choice, library filters, recommended, favorites and default
   await lib.locator('[data-vl-f="language"]').selectOption('es');
   const es = await rowKeys(lib);
   expect(es.length).toBeGreaterThan(5);
-  expect(es.every((k) => /^(piper|multi|chatterbox|qwen3):/.test(k)), `Spanish rows are Spanish-capable engines: ${es}`).toBe(true);
+  expect(es.every((k) => /^(piper|multi|sherpa|chatterbox|qwen3):/.test(k)), `Spanish rows are Spanish-capable engines: ${es}`).toBe(true);
   const accentOpts = await lib.locator('[data-vl-f="accent"] option').evaluateAll((os) => os.map((o) => ({ value: o.value, text: o.textContent })));
   note('accents offered for Spanish', accentOpts);
   const mx = accentOpts.find((o) => /mexic/i.test(o.text));

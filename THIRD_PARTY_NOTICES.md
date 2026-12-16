@@ -104,3 +104,20 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
   (for example harming, defrauding or deceiving people, impersonation or deceptive synthetic media presented as real, discrimination, breaking the law), and anyone given the
   model must receive the same restrictions. Only the 10 preset voices are used; no voice is cloned or fine-tuned. Full text: https://huggingface.co/Supertone/supertonic-3.
   The owner has still to confirm these restrictions are acceptable for the product (see `SMART_SPEECH_BLOCKERS.md`).
+
+## Sherpa-ONNX free voices (Smart Speech)
+
+The "Sherpa-ONNX" voices in Smart Speech run on the person's device through a WebAssembly build of sherpa-onnx text-to-speech:
+
+- **sherpa-onnx** WebAssembly runtime (`public/vendor/sherpa-tts/`) — Apache License 2.0, the Next-gen Kaldi team (k2-fsa). Taken from the
+  Hugging Face Space `k2-fsa/web-assembly-en-tts-pocket` (revision `035f5f7a1b2450e869ab86cdfeaf7f0b8b449ab6`) with two small, documented
+  edits; hashes and the edits are in `public/vendor/sherpa-tts/NOTICE.md`. The binary statically contains **espeak-ng (GPL-3.0-or-later)**,
+  onnxruntime (MIT), kaldifst/OpenFst (Apache-2.0) and cppjieba (MIT). The espeak-ng pronunciation data files the voices fetch at run time
+  (`espeak-ng-data/`, GPL-3.0-or-later) come from the same Hugging Face repositories. The app already ships espeak-ng for Piper; the
+  licence decision for it applies here too (see `SMART_SPEECH_BLOCKERS.md`).
+- **Kokoro-82M** multi-language voice weights, int8 (`csukuangfj/kokoro-int8-multi-lang-v1_0`, revision `57adb37f`) — Apache License 2.0
+  (hexgrad/Kokoro-82M; sherpa-onnx packaging). Downloaded by the browser from huggingface.co after the person agrees, then cached.
+- **Piper Latvian "Aivars"** (`csukuangfj/vits-piper-lv_LV-aivars-medium`, revision `5dabfb05`) — voice data CC0 1.0, Piper runtime MIT.
+  Downloaded after the person agrees.
+- Voice models were checked against their model cards before being listed; the voices with non-commercial or unclear terms (for example
+  the Piper Hindi voices under CC BY-NC-SA, the Lithuanian voice under a RAIL licence) are not offered.

@@ -29,7 +29,7 @@ const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 describe('pure library functions', () => {
   const all = listVoices();
   it('search and filters combine, and only offer values that exist', () => {
-    expect(L.filterVoices(all, { q: 'emma' }).map((v) => v.key)).toEqual(['local:bf_emma']);
+    expect(L.filterVoices(all, { q: 'emma' }).map((v) => v.key)).toEqual(['local:bf_emma', 'sherpa:kokoro-multi/bf_emma']); // the same Kokoro voice also runs through Sherpa-ONNX
     expect(L.filterVoices(all, { language: 'ja' }).every((v) => v.languages.includes('ja'))).toBe(true);
     expect(L.filterVoices(all, { accent: 'British', gender: 'female', execution: 'local', provider: 'local' }).map((v) => v.id).sort()).toEqual(['bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily']);
     expect(L.filterVoices(all, { execution: 'worker' }).every((v) => ['chatterbox', 'qwen3'].includes(v.provider))).toBe(true);
@@ -75,7 +75,7 @@ describe('the library in the window', () => {
     const total = rows(el).length;
     expect(total).toBe(30); // first page
     type(el, '[data-vl="q"]', 'emma');
-    expect(rows(el)).toEqual(['local:bf_emma']);
+    expect(rows(el)).toEqual(['local:bf_emma', 'sherpa:kokoro-multi/bf_emma']);
     type(el, '[data-vl="q"]', '');
     pick(el, '[data-vl-f="language"]', 'ja');
     expect(rows(el).every((k) => k.startsWith('local:j') || k.startsWith('multi:') || k.startsWith('chatterbox:') || k.startsWith('qwen3:'))).toBe(true);
@@ -163,10 +163,10 @@ describe('the library in the window', () => {
       const { el } = kit();
       open(el);
       type(el, '[data-vl="q"]', 'santa');
-      expect(rows(el).sort()).toEqual(['head:am_santa', 'local:em_santa', 'local:pm_santa']); // the same voice in the Timed engine is a different voice and stays; other Santa voices are unaffected
+      expect(rows(el).sort()).toEqual(['head:am_santa', 'local:em_santa', 'local:pm_santa', 'sherpa:kokoro-multi/am_santa', 'sherpa:kokoro-multi/em_santa', 'sherpa:kokoro-multi/pm_santa']); // the same voice in the Timed engine is a different voice and stays; other Santa voices are unaffected
       el.querySelector('[data-vl="showoff"]').checked = true;
       el.querySelector('[data-vl="showoff"]').dispatchEvent(new Event('change', { bubbles: true }));
-      expect(rows(el).sort()).toEqual(['head:am_santa', 'local:am_santa', 'local:em_santa', 'local:pm_santa']);
+      expect(rows(el).sort()).toEqual(['head:am_santa', 'local:am_santa', 'local:em_santa', 'local:pm_santa', 'sherpa:kokoro-multi/am_santa', 'sherpa:kokoro-multi/em_santa', 'sherpa:kokoro-multi/pm_santa']);
       expect(el.querySelector('.speech-vlib__off').textContent).toMatch(/Whisper heard something else/);
       expect(el.querySelector('[data-vl-row="local:am_santa"] [data-vl-act="use"]').disabled).toBe(true);
     } finally { delete VOICE_STATUS.disabled['local:am_santa']; }

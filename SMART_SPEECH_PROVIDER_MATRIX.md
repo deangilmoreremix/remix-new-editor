@@ -23,6 +23,7 @@ Last run: 2026-12-16T18:35:56.105Z · Whisper model onnx-community/whisper-small
 | Timed (head) | 20 | 20 | 20 | 0 | 0 |
 | Piper (piper) | 124 | 124 | 119 | 5 | 0 |
 | Multilingual (multi) | 10 | 10 | 10 | 0 | 0 |
+| Sherpa-ONNX (sherpa) | 55 | 55 | 45 | 10 | 0 |
 | MiniMax (minimax) | 12 | 0 | 0 | 0 | not run: paid cloud voice: needs your own key, never run by this check |
 | OpenAI (openai) | 13 | 0 | 0 | 0 | not run: paid cloud voice: needs your own key, never run by this check |
 | Chatterbox (chatterbox) | 1 | 0 | 0 | 0 | not run: needs your own GPU worker (paid compute): not deployed here |

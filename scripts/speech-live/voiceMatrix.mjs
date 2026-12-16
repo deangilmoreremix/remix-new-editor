@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withBrowserLock } from './browserLock.mjs';
-import { managedDir, assertFreeMB, removeManaged } from './tempDirs.mjs';
+import { managedDir, assertFreeMB, removeManaged, MANAGED_ROOT } from './tempDirs.mjs';
 import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey, listVoices } from '../../src/lib/editor/agent/speechRegistry.js';
 import { kokoroLanguageOf } from '../../src/lib/editor/agent/localVoices.js';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
@@ -74,6 +74,8 @@ export function buildCases({ includeDisabled = false, grid = false, long = false
   const seenLocale = new Set(); const piper = enabled('piper');
   const firsts = piper.filter((v) => { const k = v.locale || v.id.split('-')[0]; if (seenLocale.has(k)) return false; seenLocale.add(k); return true; });
   for (const v of [...firsts, ...piper.filter((v) => !firsts.includes(v))]) add('piper', v.id, v.languages[0], 'voice');
+  // Sherpa-ONNX: every voice in its own language (Kokoro multi-language: 54 voices; Piper Latvian through the same engine).
+  for (const v of enabled('sherpa')) add('sherpa', v.id, v.languages[0], 'voice');
   return cases.filter((c, i) => cases.findIndex((x) => x.id === c.id) === i);
 }
 let statusNow = {};
@@ -182,9 +184,12 @@ async function runChunk(cases, dir, { app }) {
 async function runNode(cases, dir) {
   const { spawnSync } = await import('node:child_process');
   fs.writeFileSync(path.join(dir, 'cases.json'), JSON.stringify(cases.map((c) => ({ id: c.id, voice: c.voice, text: c.text }))));
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/speech-live/kokoroNode.mjs'), path.join(dir, 'cases.json'), dir], { stdio: 'inherit', env: process.env });
-  if (r.status !== 0) throw new Error('kokoroNode.mjs failed');
-  return JSON.parse(fs.readFileSync(path.join(dir, 'kokoro-node.json'), 'utf8'));
+  // Sherpa-ONNX voices: the app's own WebAssembly engine and model files in Node (one process per model and language); the model files are cached between chunks
+  const sherpa = cases[0]?.provider === 'sherpa';
+  const script = sherpa ? 'sherpaTtsNode.mjs' : 'kokoroNode.mjs';
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/speech-live', script), path.join(dir, 'cases.json'), dir, ...(sherpa ? [path.join(MANAGED_ROOT, 'sherpa-tts-cache')] : [])], { stdio: 'inherit', env: process.env });
+  if (r.status !== 0) throw new Error(`${script} failed`);
+  return JSON.parse(fs.readFileSync(path.join(dir, sherpa ? 'sherpa-node.json' : 'kokoro-node.json'), 'utf8'));
 }
 
 async function main() {
@@ -192,7 +197,7 @@ async function main() {
   const results = load();
   statusNow = Object.fromEntries(results.cases.filter((c) => c.scope === 'voice' && !c.ok && c.provider !== 'multi-language').map((c) => [c.key, 1]));
   if (!flag('report')) {
-    const wanted = (opt('providers', flag('grid') || flag('long') ? 'multi' : 'local,head,multi,piper')).split(',');
+    const wanted = (opt('providers', flag('grid') || flag('long') ? 'multi' : 'local,head,multi,piper,sherpa')).split(',');
     let todo = buildCases({ includeDisabled: flag('retest'), grid: flag('grid'), long: flag('long') }).filter((c) => wanted.includes(c.provider));
     if (!flag('retest')) { const done = new Set(results.cases.map((c) => c.id)); todo = todo.filter((c) => !done.has(c.id)); }
     if (opt('voices')) { const only = new Set(opt('voices').split(',')); todo = todo.filter((c) => only.has(c.voice)); }
@@ -211,7 +216,7 @@ async function main() {
       const dir = managedDir('vmatrix');
       try {
         console.log(`chunk ${first}: ${chunk.length} lines`);
-        const viaNode = first === 'local' && flag('node');
+        const viaNode = (first === 'local' || first === 'sherpa') && flag('node');
         // --runs N: the line is generated N times, each in a FRESH browser page (inside one page every run comes out identical: the noise seed is per page),
         // and the voice passes when a majority of the runs is heard back. Borderline voices flip between 0.6 and 0.85 from page to page.
         const runs = Number(opt('runs', 1));

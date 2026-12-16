@@ -9,42 +9,42 @@ Last run: 2026-12-16T18:35:56.105Z. Each free engine voice generated one short l
 | Arabic | ar | right-to-left | Piper, Multilingual (+ Chatterbox, paid) | 14/14 | 1.00 | heard back |
 | Bulgarian | bg | left-to-right | Multilingual | 11/11 | 1.00 | heard back |
 | Catalan | ca | left-to-right | Piper | 3/3 | 0.96 | heard back |
-| Chinese | zh | left-to-right | Local, Piper (+ Chatterbox, Qwen3-TTS, paid) | 8/10 | 1.00 | partly: 2 line(s) not heard back |
+| Chinese | zh | left-to-right | Local, Piper, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 12/18 | 1.00 | partly: 6 line(s) not heard back |
 | Croatian | hr | left-to-right | Multilingual | 11/11 | 1.00 | heard back |
 | Czech | cs | left-to-right | Piper, Multilingual | 13/13 | 1.00 | heard back |
 | Danish | da | left-to-right | Piper, Multilingual (+ Chatterbox, paid) | 12/12 | 1.00 | heard back |
 | Dutch | nl | left-to-right | Piper, Multilingual (+ Chatterbox, paid) | 17/18 | 1.00 | partly: 1 line(s) not heard back |
-| English | en | left-to-right | Local, Timed, Piper, Multilingual (+ MiniMax, OpenAI, Chatterbox, Qwen3-TTS, paid) | 103/103 | 1.00 | heard back |
+| English | en | left-to-right | Local, Timed, Piper, Multilingual, Sherpa-ONNX (+ MiniMax, OpenAI, Chatterbox, Qwen3-TTS, paid) | 131/131 | 1.00 | heard back |
 | Estonian | et | left-to-right | Multilingual | 11/11 | 0.96 | heard back |
 | Farsi | fa | right-to-left | Piper | 2/2 | 0.92 | heard back |
 | Finnish | fi | left-to-right | Piper, Multilingual (+ Chatterbox, paid) | 13/13 | 1.00 | heard back |
-| French | fr | left-to-right | Local, Piper, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 19/19 | 1.00 | heard back |
+| French | fr | left-to-right | Local, Piper, Multilingual, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 20/20 | 1.00 | heard back |
 | Georgian | ka | left-to-right | Piper | 1/1 | 0.80 | heard back |
 | German | de | left-to-right | Piper, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 22/22 | 1.00 | heard back |
 | Greek | el | left-to-right | Piper, Multilingual (+ Chatterbox, paid) | 11/12 | 1.00 | partly: 1 line(s) not heard back |
 | Hebrew | he | right-to-left | - (+ Chatterbox, paid) | 0/0 | - | not run (Chatterbox only: paid) |
-| Hindi | hi | left-to-right | Local, Multilingual (+ Chatterbox, paid) | 16/16 | 0.91 | heard back |
+| Hindi | hi | left-to-right | Local, Multilingual, Sherpa-ONNX (+ Chatterbox, paid) | 20/20 | 0.91 | heard back |
 | Hungarian | hu | left-to-right | Piper, Multilingual | 14/14 | 0.98 | heard back |
 | Icelandic | is | left-to-right | Piper | 4/4 | 0.95 | heard back |
 | Indonesian | id | left-to-right | Multilingual | 11/11 | 1.00 | heard back |
-| Italian | it | left-to-right | Local, Piper, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 15/15 | 1.00 | heard back |
-| Japanese | ja | left-to-right | Local, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 17/17 | 1.00 | heard back |
+| Italian | it | left-to-right | Local, Piper, Multilingual, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 17/17 | 1.00 | heard back |
+| Japanese | ja | left-to-right | Local, Multilingual, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 17/22 | 1.00 | partly: 5 line(s) not heard back |
 | Kazakh | kk | left-to-right | Piper | 3/3 | 0.85 | heard back |
 | Korean | ko | left-to-right | Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 12/12 | 1.00 | heard back |
-| Latvian | lv | left-to-right | Multilingual | 11/11 | 0.98 | heard back |
+| Latvian | lv | left-to-right | Multilingual, Sherpa-ONNX | 11/12 | 0.98 | partly: 1 line(s) not heard back |
 | Lithuanian | lt | left-to-right | Multilingual | 11/11 | 1.00 | heard back |
 | Luxembourgish | lb | left-to-right | Piper | 1/1 | 0.72 | heard back |
 | Malay | ms | left-to-right | - (+ Chatterbox, paid) | 0/0 | - | not run (Chatterbox only: paid) |
 | Nepali | ne | left-to-right | Piper | 1/2 | 0.81 | partly: 1 line(s) not heard back |
 | Norwegian | no | left-to-right | Piper (+ Chatterbox, paid) | 1/1 | 0.84 | heard back |
 | Polish | pl | left-to-right | Piper, Multilingual (+ Chatterbox, paid) | 15/15 | 1.00 | heard back |
-| Portuguese | pt | left-to-right | Local, Piper, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 17/17 | 1.00 | heard back |
+| Portuguese | pt | left-to-right | Local, Piper, Multilingual, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 20/20 | 1.00 | heard back |
 | Romanian | ro | left-to-right | Piper, Multilingual | 12/12 | 1.00 | heard back |
 | Russian | ru | left-to-right | Piper, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 15/15 | 1.00 | heard back |
 | Serbian | sr | left-to-right | Piper | 1/1 | 0.90 | heard back |
 | Slovak | sk | left-to-right | Piper, Multilingual | 12/12 | 1.00 | heard back |
 | Slovenian | sl | left-to-right | Piper, Multilingual | 12/12 | 1.00 | heard back |
-| Spanish | es | left-to-right | Local, Piper, Multilingual (+ Chatterbox, Qwen3-TTS, paid) | 20/21 | 1.00 | partly: 1 line(s) not heard back |
+| Spanish | es | left-to-right | Local, Piper, Multilingual, Sherpa-ONNX (+ Chatterbox, Qwen3-TTS, paid) | 23/24 | 1.00 | partly: 1 line(s) not heard back |
 | Swahili | sw | left-to-right | Piper (+ Chatterbox, paid) | 1/1 | 0.71 | heard back |
 | Swedish | sv | left-to-right | Piper, Multilingual (+ Chatterbox, paid) | 12/12 | 1.00 | heard back |
 | Turkish | tr | left-to-right | Piper, Multilingual (+ Chatterbox, paid) | 14/14 | 1.00 | heard back |
@@ -60,3 +60,13 @@ Last run: 2026-12-16T18:35:56.105Z. Each free engine voice generated one short l
 - `piper:ne_NP-google-x_low`: Whisper heard something else (agreement 0.67, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)
 - `piper:nl_NL-mls_7432-low`: Whisper heard something else (agreement 0.58, needs 0.7) (1 of 3 runs heard back) (voice-matrix run 2026-12-16)
 - `local:zf_xiaoni`: Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/jf_alpha`: Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/jf_gongitsune`: Whisper heard something else (agreement 0.22, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/jf_nezumi`: Whisper heard something else (agreement 0.4, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/jf_tebukuro`: Whisper heard something else (agreement 0.31, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/jm_kumo`: Whisper heard something else (agreement 0.27, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/zf_xiaoni`: Whisper heard something else (agreement 0.14, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/zf_xiaoyi`: Whisper heard something else (agreement 0.59, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/zm_yunjian`: Whisper heard something else (agreement 0.58, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:kokoro-multi/zm_yunyang`: Whisper heard something else (agreement 0.69, needs 0.7) (voice-matrix run 2026-12-16)
+- `sherpa:piper-lv/lv_LV-aivars-medium`: Whisper heard something else (agreement 0.68, needs 0.7) (voice-matrix run 2026-12-16)
