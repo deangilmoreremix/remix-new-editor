@@ -17,9 +17,10 @@ const MIN_ROOM_SEC = 0.3;
 /**
  * @typedef {{ startSec: number, endSec: number, label?: string }} Span
  * @param {{ videoSec: number, playheadSec?: number|null, selection?: Span|null, scenes?: Span[], voiceovers?: Span[],
- *   sceneLocked?: boolean, canExtendHost?: boolean }} i
+ *   sceneLocked?: boolean, canExtendHost?: boolean, canRipple?: boolean }} i
+ * `canRipple`: the host can push everything after the scene later when the scene grows (speechRipple.js), so a scene in the middle may be extended too.
  */
-export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = null, scenes = [], voiceovers = [], sceneLocked = false, canExtendHost = true }) {
+export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = null, scenes = [], voiceovers = [], sceneLocked = false, canExtendHost = true, canRipple = false }) {
   const total = Number.isFinite(videoSec) && videoSec > 0 ? videoSec : 0;
   const windows = voiceovers.filter((v) => Number.isFinite(v.startSec) && Number.isFinite(v.endSec) && v.endSec > v.startSec)
     .map((v) => ({ startSec: v.startSec, endSec: v.endSec }));
@@ -52,7 +53,7 @@ export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = 
   const locked = !!sceneLocked;
   return {
     startSec: start, endSec: start + availableSec, availableSec, source, label, stoppedByVoiceover,
-    canTrim: true, canExtend: !!canExtendHost && !locked && atVideoEnd, canExtendHost: !!canExtendHost, locked, videoSec: total, otherWindows: windows,
+    canTrim: true, canExtend: !!canExtendHost && !locked && (atVideoEnd || (!!canRipple && source !== 'playhead')), canExtendHost: !!canExtendHost, canRipple: !!canRipple, sceneStartSec: start, sceneEndSec: start + availableSec, locked, videoSec: total, otherWindows: windows,
   };
 }
 
@@ -60,18 +61,19 @@ export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = 
 export function withSceneLock(target, locked) {
   if (!target) return target;
   const atEnd = target.videoSec > 0 && target.startSec + target.availableSec >= target.videoSec - EPS;
-  return { ...target, locked: !!locked, canExtend: target.canExtendHost !== false && !locked && atEnd && !target.stoppedByVoiceover };
+  return { ...target, locked: !!locked, canExtend: target.canExtendHost !== false && !locked && ((target.canRipple && target.source !== 'playhead') ? true : atEnd && !target.stoppedByVoiceover) };
 }
 
 /**
  * What the fit did, in the words the window shows. `status`: 'fits' (nothing changed), 'adjusted' (sped up and/or the scene grew) or
  * 'needs-review' (it still does not fit, or a protected phrase could not be confirmed).
- * @param {{ fits: boolean, rate: number, extendSec: number, trimStartSec?: number, warning?: string }} fit
+ * @param {{ fits: boolean, rate: number, stretchRate?: number, extendSec: number, trimStartSec?: number, warning?: string }} fit
  */
 export function describeFit(fit, { audioSec, target, protectedProblems = [], manualRate = null } = {}) {
   const chips = [];
   if (fit.rate > 1.001) chips.push(`${manualRate ? 'Sped up (your setting)' : 'Sped up'} ${fit.rate.toFixed(2)}×`);
   else if (manualRate && manualRate < 0.999) chips.push(`Slowed ${manualRate.toFixed(2)}×`);
+  if (fit.stretchRate > 1.001) chips.push(`Stretched ${fit.stretchRate.toFixed(2)}× (pitch kept)`);
   if (fit.extendSec > 0.01) chips.push(`Scene extended ${fit.extendSec.toFixed(1)} s`);
   if (fit.trimStartSec) chips.push('Silence trimmed');
   const review = [];

@@ -7,7 +7,7 @@
  */
 import {
   availableModes, MODES, makeSegment, scenesToSegments, websiteSegments, regenerateSegment, regenerateUnapproved, canRegenerate, needsApproval,
-  parseSpeakerScript, speakersIn, clearOfVoiceovers, bookendSegments, cueTriggers, factProblem, isVerifiedFact, newSegmentId,
+  parseSpeakerScript, speakersIn, clearOfVoiceovers, placeBookend, bookendSegments, cueTriggers, factProblem, isVerifiedFact, newSegmentId,
 } from './speechModes.js';
 import {
   hasToken, resolveScript, resolveVisual, missingTokens, toSpoken, parsePronunciations, splitSentences, createHistory, pushVersion, versionById, diffWords,
@@ -18,6 +18,7 @@ import { buildTtsTiming, transcribeAudioUrl } from './speechTiming.js';
 import { planSpeechFit } from './speechFit.js';
 import { visualCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
 import { resolveLineFor } from '../personalize/perContact.js';
+import { planBusinessCues } from './speechBusinessCues.js';
 
 const PRON_KEY = 'remix.smartSpeech.pronunciations';
 const SEG_MODES = ['replace', 'video', 'scenes', 'speakers', 'bookends', 'website'];
@@ -162,7 +163,7 @@ export function createModeController(api) {
   function factsHtml() {
     const facts = ui.facts || [];
     if (!facts.length) return '<p class="speech-modal__empty">No website facts yet. Find a business in the Personalize window; what the website published (products, services, offers, reviews) appears here to approve.</p>';
-    const kinds = [['product', 'Products'], ['service', 'Services'], ['offer', 'Offers'], ['testimonial', 'Reviews'], ['cta', 'Calls to action']];
+    const kinds = [['logo', 'Logo'], ['product', 'Products'], ['service', 'Services'], ['offer', 'Offers'], ['testimonial', 'Reviews'], ['cta', 'Calls to action']];
     return `<div class="speech-facts" data-facts><p class="speech-modal__hint">Tick what may be said. Nothing is used until you tick it, and only facts with a page address. The website’s words are shown as plain text and are never treated as instructions.</p>
       ${kinds.map(([k, title]) => { const list = facts.filter((f) => f.kind === k); return list.length ? `<fieldset class="speech-facts__group"><legend>${title}</legend>${list.map((f) => {
         const problem = factProblem(f); const url = safeHttp(f.sourceUrl);
@@ -190,6 +191,7 @@ export function createModeController(api) {
         ${canRecord ? `<button type="button" class="speech-modal__btn" data-act="${ui.recording ? 'rec-stop' : 'rec-start'}">${ui.recording ? '■ Stop recording' : '● Record with the microphone'}</button>` : ''}
         <label class="speech-modal__btn">Choose an audio file<input type="file" accept="audio/*,video/*" data-human-file hidden/></label>
       </div>
+      <label class="speech-modal__check"><input type="checkbox" data-k="humanDenoise"${ui.humanDenoise ? ' checked' : ''}/> Reduce background noise when it is added <small>(RNNoise, BSD-3-Clause, on this device: hiss, hum and room noise; not other voices or music. <a href="/licenses/third-party-audio.txt" target="_blank" rel="noreferrer">Licences</a>)</small></label>
       ${h ? `<p class="speech-modal__note" data-human-info>${esc(h.name)} · ${fmt(h.duration || 0)}</p><audio controls src="${esc(h.url)}" class="speech-modal__audio"></audio>` : '<p class="speech-modal__empty">Nothing recorded or chosen yet.</p>'}
       <label class="speech-modal__field speech-modal__field--text"><span>What it says (optional: leave empty to have it transcribed)</span>
         <textarea data-k="humanScript" rows="2">${esc(ui.humanScript || '')}</textarea></label></div>`;
@@ -205,13 +207,54 @@ export function createModeController(api) {
   function panelHtml() {
     switch (ui.mode) {
       case 'replace': return replaceHtml() + (ui.segs.length ? segListHtml() : '');
-      case 'video': case 'scenes': return llmHtml() + segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '');
+      case 'video': case 'scenes': return analyzeHtml() + llmHtml() + segListHtml(ui.sceneInfo?.source ? `<p class="speech-modal__hint">From ${esc(ui.sceneInfo.source)}. ${ui.mode === 'scenes' ? 'Each line starts where its scene starts.' : 'The lines play one after another.'} <button type="button" class="speech-modal__ghost" data-act="reload-scenes">Read the scenes again</button></p>` : '');
       case 'speakers': return `<p class="speech-modal__hint">Give each line a speaker name and pick a voice for each speaker. Every line is voiced separately and they play one after another.</p>${segListHtml()}`;
       case 'bookends': return `<p class="speech-modal__hint">The introduction plays at the start and the closing ends the video. Use {{tokens}}; each needs a fallback line.</p>${segListHtml()}`;
       case 'website': return factsHtml() + segListHtml();
       case 'human': return humanHtml();
       default: return '';
     }
+  }
+  /**
+   * The Timeline Editor has no analyzer panel: this reads the uploaded clip itself (scene detection, and the text on screen when the person agrees
+   * to the reader's download) and replaces the clip-and-title scenes with what the picture shows. Nothing runs, and nothing downloads, until the click.
+   */
+  function analyzeHtml() {
+    if (!services.analyzeScenes) return '';
+    const a = ui.analyze;
+    const busy = a?.state === 'running';
+    return `<div class="speech-modal__hint" data-analyze>
+      <label><input type="checkbox" data-analyze-ocr ${ui.analyzeOcr ? 'checked' : ''} ${busy ? 'disabled' : ''}/> Also read the text on screen (about 7 MB, downloaded once, asked first)</label>
+      <button type="button" class="speech-modal__ghost" data-act="analyze-scenes" ${busy ? 'disabled' : ''}>${busy ? 'Looking at the video…' : 'Look at the video to find its scenes'}</button>
+      ${busy ? '<button type="button" class="speech-modal__ghost" data-act="analyze-stop">Stop</button>' : ''}
+      <small data-analyze-status>${esc(a?.status || 'Finds the scenes in your uploaded video from its pictures, on this device. No model is needed for scenes; the lines below come from the clips and titles until you do.')}</small></div>`;
+  }
+  async function analyzeScenes() {
+    if (!services.analyzeScenes || ui.analyze?.state === 'running') return;
+    const ctl = new AbortController();
+    ui.analyze = { state: 'running', status: 'Starting…', ctl };
+    draw();
+    let last = 0;
+    const status = (text) => { if (ui.analyze) { ui.analyze.status = text; const now = Date.now(); if (now - last > 400) { last = now; draw(); } } };
+    try {
+      let ocr = !!ui.analyzeOcr;
+      if (ocr) {
+        const message = 'Reading the text on screen downloads a text reader (about 7 MB) once to this browser. The video stays on this device. Download it now? If not, only the scenes are found.';
+        const yes = services.confirmModelDownload ? await services.confirmModelDownload({ sizeMB: 7, label: 'On-screen text reader (Tesseract)', message }) : !!globalThis.confirm?.(message);
+        if (!yes) { ocr = false; ui.analyzeOcr = false; }
+      }
+      const r = await services.analyzeScenes({ ocr, signal: ctl.signal, onStatus: status });
+      if (!r.scenes?.length) { ui.analyze = { state: 'done', status: r.note || 'No scenes were found.' }; draw(); return; }
+      version('Before the scenes read from the video');
+      ui.sceneInfo = { note: '', source: r.source || '', rewrite: r.rewrite };
+      ui.segs = scenesToSegments(r.scenes).map((s) => ({ ...s, place: ui.mode === 'scenes' ? 'scene' : 'sequence' }));
+      version('Script from the video\'s own pictures');
+      ui.analyze = { state: 'done', status: `${r.scenes.length} scene${r.scenes.length === 1 ? '' : 's'} found${r.textRead ? ', on-screen text read' : ''}${r.reused ? ' (reused: this video was analysed before)' : ''}. Check each line, then approve.`, report: r.report };
+      ui.note = ui.analyze.status;
+    } catch (e) {
+      ui.analyze = { state: 'done', status: e?.name === 'AbortError' ? 'Stopped. The clip and title lines stay.' : `The video could not be analysed (${String(e?.message || e).slice(0, 140)}). The clip and title lines stay.` };
+    }
+    draw();
   }
   /** "From the video" only: the optional local model. The template lines are already there; this asks first, then offers its lines as suggestions. */
   function llmHtml() {
@@ -412,13 +455,25 @@ export function createModeController(api) {
           variants[key] = await services.generate(requestFor(seg, spoken), { signal });
         }
       }
-      const startSec = seg.place === 'start' ? 0
-        : seg.place === 'end' && Number.isFinite(videoSec) ? Math.max(0, videoSec - audio.duration)
-          : (ui.mode === 'scenes' || ui.mode === 'replace') && Number.isFinite(seg.startSec) ? seg.startSec
-            : clearOfVoiceovers(cursor, audio.duration, [...(target?.otherWindows ?? []), ...added.map((a) => ({ startSec: a.startSec, endSec: a.startSec + a.duration }))]);
+      const taken = [...(target?.otherWindows ?? []), ...added.map((a) => ({ startSec: a.startSec, endSec: a.startSec + a.duration }))];
+      let startSec;
+      if (seg.place === 'start' || seg.place === 'end') {
+        // the introduction wants the start and the closing wants the end, but never on top of a voiceover that is already there
+        const b = placeBookend(seg.place, audio.duration, videoSec, taken);
+        startSec = b.startSec;
+        if (b.note) warnings.push(b.note);
+      } else startSec = (ui.mode === 'scenes' || ui.mode === 'replace') && Number.isFinite(seg.startSec) ? seg.startSec : clearOfVoiceovers(cursor, audio.duration, taken);
       const tts = { ...ttsMeta({ ...d, voice: voiceFor(seg), text: seg.text, fallback: seg.fallback }), ...(timing ? { timing } : {}), mode: ui.mode, ...(seg.speaker ? { speaker: seg.speaker } : {}), ...(seg.provenance ? { sources: seg.provenance.map((p) => p.sourceUrl).filter(Boolean) } : {}) };
       if (variants && Object.keys(variants).length) tts.variants = variants;
-      if (seg.cue?.imageUrl) {
+      // From the website: the approved facts this line speaks are drawn on the video's own layers at the spoken words (picture, logo, offer, call to action)
+      if (ui.mode === 'website' && services.cueLayers) {
+        const keys = new Set((seg.provenance || []).map((p) => p.key).filter(Boolean));
+        const cl = services.cueLayers();
+        const plan = planBusinessCues({ facts: (ui.facts || []).filter((f) => keys.has(f.key)), approved: [...keys].filter((k) => ui.approvedFacts.has(k)), typed: ui.typed || {}, layers: cl.layers, timing, language: language(), fps: cl.fps, trackStartSec: startSec, totalFrames: cl.totalFrames });
+        for (const c of plan.cues) cueRows.push({ planned: true, kind: c.kind, layerId: c.layerId, apply: c.apply, startFrame: c.startFrame, endFrame: c.endFrame, startSec: c.startSec, endSec: c.endSec, source: c.timingSource, provenance: c.provenance, alt: c.phrase });
+        if (plan.skipped) warnings.push(plan.skipped);
+        for (const r of plan.rejected) if (r.reason !== 'Not approved.') warnings.push(`${r.kind}: ${r.reason}`);
+      } else if (seg.cue?.imageUrl) {
         const r = visualCues(timing?.words || [], cueTriggers([seg]), language(), timing?.source ?? null, audio.duration);
         if (r.cues[0]) cueRows.push({ imageUrl: seg.cue.imageUrl, alt: seg.cue.alt || seg.cue.phrase, kind: seg.cue.kind, startSec: startSec + r.cues[0].startSec, endSec: startSec + audio.duration, source: r.cues[0].source });
         else warnings.push(`“${seg.cue.phrase}” was not heard in the line, so its picture was not placed.`);
@@ -469,15 +524,22 @@ export function createModeController(api) {
     ui.busy = true; ui.errors = []; ui.genController = new AbortController(); draw();
     try {
       const { signal } = ui.genController;
+      // Noise reduction first, so the words are timed on (and the timeline plays) the same cleaned file that the export uses.
+      let blob = h.blob; let src = h.url; let cleaned = false;
+      if (ui.humanDenoise) {
+        const { denoiseAudio } = await import('../../audio/noiseReduce.js');
+        const out = await denoiseAudio(h.blob, { signal });
+        blob = out.blob; src = URL.createObjectURL(out.blob); cleaned = true;
+      }
       let script = String(ui.humanScript || '').trim();
       let words = null;
       if (!script) {
-        const t = await transcribeAudioUrl(h.url, { language: language(), signal, confirmDownload: services.confirmTimingDownload }).catch(() => null);
+        const t = await transcribeAudioUrl(src, { language: language(), signal, confirmDownload: services.confirmTimingDownload }).catch(() => null);
         if (t?.text) { script = t.text; words = t.words; }
       }
-      const timing = script ? await buildTtsTiming({ url: h.url, script, language: language(), confirmDownload: services.confirmTimingDownload }) : null;
-      const url = await services.persistAudio(h.blob, h.name);
-      const tts = { provider: 'human', voice: 'recorded', speed: 1, text: script, fallback: '', personalized: false, human: true, mode: 'human', ...(timing ? { timing } : {}), ...(words && !timing ? { timing: { source: 'transcribed', verified: true, confidence: 0.8, words, captions: [] } } : {}) };
+      const timing = script ? await buildTtsTiming({ url: src, script, language: language(), confirmDownload: services.confirmTimingDownload }) : null;
+      const url = await services.persistAudio(blob, cleaned ? `${h.name} (cleaned)` : h.name);
+      const tts = { provider: 'human', voice: 'recorded', speed: 1, text: script, fallback: '', personalized: false, human: true, mode: 'human', ...(cleaned ? { denoised: true } : {}), ...(timing ? { timing } : {}), ...(words && !timing ? { timing: { source: 'transcribed', verified: true, confidence: 0.8, words, captions: [] } } : {}) };
       services.add?.({ url, duration: h.duration || 3, tts, name: `${h.name}${script ? `: ${script.slice(0, 30)}` : ''}` });
       services.toast?.(timing ? 'Narration added, with word timing for captions.' : 'Narration added. It was not timed, so captions need the words typed in.', timing ? 'success' : 'warning');
       api.close();
@@ -560,7 +622,9 @@ export function createModeController(api) {
     if (t.dataset?.segApprove) { const s = seg(t.dataset.segApprove); if (s) { s.approved = t.checked; draw(); } return true; }
     if (t.dataset?.fact) { if (t.checked) ui.approvedFacts.add(t.dataset.fact); else ui.approvedFacts.delete(t.dataset.fact); rebuildWebsite(); draw(); return true; }
     if (t.dataset?.speakerVoice) { ui.speakerVoices[t.dataset.speakerVoice] = t.value; return true; }
+    if (t.dataset?.analyzeOcr !== undefined) { ui.analyzeOcr = t.checked; return true; }
     if (t.dataset?.k === 'replaceOriginal') { ui.replaceOriginal = t.value; return true; }
+    if (t.dataset?.k === 'humanDenoise') { ui.humanDenoise = !!t.checked; return true; }
     if (t.dataset?.k === 'verA') { ui.compare.a = t.value; draw(); return true; }
     if (t.dataset?.k === 'verB') { ui.compare.b = t.value; draw(); return true; }
     if (t.dataset?.humanFile !== undefined && t.files?.[0]) { setHuman(t.files[0], t.files[0].name.replace(/\.[^.]+$/, '') || 'Uploaded narration'); return true; }
@@ -596,6 +660,8 @@ export function createModeController(api) {
       case 'llm-write': llmWrite(); return true;
       case 'llm-stop': ui.llm?.ctl?.abort(); return true;
       case 'reload-scenes': loadScenes(); draw(); return true;
+      case 'analyze-scenes': analyzeScenes(); return true;
+      case 'analyze-stop': ui.analyze?.ctl?.abort(); return true;
       case 'transcribe': transcribe(); return true;
       case 'stop-transcribe': ui.trCtl?.abort(); return true;
       case 'rec-start': startRecording(); return true;

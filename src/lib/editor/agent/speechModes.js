@@ -169,7 +169,9 @@ export function websiteSegments(facts, approved, typed = {}, now = Date.now()) {
     const place = clean(typed.location);
     const biz = good.find((f) => f.kind === 'business');
     const gen = { type: 'intro', variant: 0, args: { name, ...(place ? { place } : {}) } };
-    segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'intro', provenance: biz ? prov(biz) : [{ key: 'typed:businessName', kind: 'typed' }] }));
+    // the logo (approved like any fact) rides on the introduction: planBusinessCues shows it when the business name is spoken
+    const logo = good.find((f) => f.kind === 'logo');
+    segs.push(makeSegment({ text: renderGen(gen), gen, origin: 'generated', kind: 'intro', provenance: [...(biz ? prov(biz) : [{ key: 'typed:businessName', kind: 'typed' }]), ...(logo ? prov(logo) : [])] }));
   }
   for (const f of good) {
     if (f.kind === 'product' || f.kind === 'service') {
@@ -246,4 +248,22 @@ export function clearOfVoiceovers(startSec, lengthSec, windows = []) {
     }
   }
   return at;
+}
+
+/**
+ * Where an intro (`place: 'start'`) or outro (`place: 'end'`) goes without landing on top of a voiceover that is already on the timeline.
+ * The intro wants 0 s and the outro wants to end exactly at the end of the video; when that spot is taken the line moves to the first clear
+ * moment after the voiceover that is in the way (so the outro may end after the video and the video grows), and `note` says so.
+ * Returns { startSec, moved, note }.
+ */
+export function placeBookend(place, lengthSec, videoSec, windows = []) {
+  const wanted = place === 'end' && Number.isFinite(videoSec) ? Math.max(0, videoSec - lengthSec) : 0;
+  const at = clearOfVoiceovers(wanted, lengthSec, windows);
+  const moved = at > wanted + 0.001;
+  const where = place === 'end' ? 'closing' : 'introduction';
+  const fmt = (n) => `${n.toFixed(1)} s`;
+  const note = moved
+    ? `The ${where} starts at ${fmt(at)} instead of ${fmt(wanted)} because a voiceover is already playing there; lines never overlap.${place === 'end' && Number.isFinite(videoSec) && at + lengthSec > videoSec + 0.05 ? ` The video grows to ${fmt(at + lengthSec)}.` : ''}`
+    : '';
+  return { startSec: at, moved, note };
 }

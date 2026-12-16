@@ -71,17 +71,24 @@ export function useSpokenLine() {
       },
       setOriginalVolume: (v: number) => { demoRef.current.updatePreviewComposition({ videoVolume: Math.max(0, Math.min(1, v)) }) },
       persistAudio: async (blob: Blob) => URL.createObjectURL(blob),
-      addCues: (cues: Array<{ imageUrl: string; alt?: string; kind: string; startSec: number; endSec: number; source?: string }>) => {
+      // the layers a website cue may use, and the video's frame rate / length: planBusinessCues only ever picks a layer that exists here
+      cueLayers: () => { const ps = live.current.previewSettings; return { layers: ps.layers, fps: ps.fps > 0 ? ps.fps : 30, totalFrames: ps.durationInFrames } },
+      addCues: (cues: Array<{ imageUrl?: string; alt?: string; kind: string; startSec: number; endSec: number; source?: string; planned?: boolean; layerId?: string; apply?: { imageUrl?: string; text?: string }; startFrame?: number; endFrame?: number }>) => {
         // The picture goes on the video's own product / service picture layer, at the spoken time. One picture per layer.
         const fpsNow = live.current.previewSettings.fps > 0 ? live.current.previewSettings.fps : 30
         const used = new Set<string>()
         const notes: string[] = []
         for (const cue of cues) {
+          if (cue.planned && cue.layerId && cue.apply) {
+            // planBusinessCues already chose a real layer and a verified time: draw the fact's own picture or plain text there
+            live.current.updatePreviewLayer(cue.layerId, { visible: true, startFrame: cue.startFrame ?? 0, ...(cue.endFrame !== undefined ? { endFrame: cue.endFrame } : {}), ...(cue.apply.text ? { text: cue.apply.text } : { imageUrl: cue.apply.imageUrl }) })
+            continue
+          }
           const layerId = cue.kind === 'service' ? 'serviceImage' : 'productImage'
           const layer = live.current.previewSettings.layers.find((l) => l.kind === layerId)
           if (!layer || used.has(layerId)) { notes.push(`“${cue.alt ?? cue.kind}”: this video has one ${cue.kind} picture slot, so only the first ${cue.kind} picture is shown.`); continue }
           used.add(layerId)
-          live.current.updatePreviewLayer(layer.id, { visible: true, imageUrl: cue.imageUrl, startFrame: Math.round(cue.startSec * fpsNow), endFrame: Math.round(cue.endSec * fpsNow) })
+          live.current.updatePreviewLayer(layer.id, { visible: true, imageUrl: cue.imageUrl ?? '', startFrame: Math.round(cue.startSec * fpsNow), endFrame: Math.round(cue.endSec * fpsNow) })
         }
         return { note: notes.join(' ') }
       },
@@ -117,7 +124,7 @@ export function useSpokenLine() {
       },
       cueControls: true,
       // Word timing needs a speech recogniser. It is only downloaded after a yes.
-      confirmTimingDownload: ({ sizeMB, model, purpose }: { sizeMB: number; model?: string; purpose?: string }) => !!globalThis.confirm?.(purpose === 'listen' ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
+      confirmTimingDownload: ({ sizeMB, model, forced, license, purpose }: { sizeMB: number; model?: string; forced?: boolean; license?: string; purpose?: string }) => !!globalThis.confirm?.(purpose === 'listen' ? `To check what is actually spoken (wrong name, price, address, missing or repeated words), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, nothing is checked and nothing is shown as passed.` : forced ? `To fit your script to the audio word by word, the alignment model ${model || ''} (about ${sizeMB} MB${license ? `, ${license}` : ''}) is downloaded once to this browser. The audio and text stay on this device. Download it? If not, the timing stays as it is.` : `To time the words exactly (so captions and on-screen text appear as they are spoken), the speech recogniser ${model || 'Whisper base'} (about ${sizeMB} MB) is downloaded once to this browser. Download it? If not, the timing stays estimated and nothing is moved automatically.`),
       listContacts: () => [{ id: CURRENT_BUSINESS_ID, name: businessName || 'This business', variables: profile.variables }],
       tokens: (TOKEN_DEFS as Array<{ key: string; label: string; kind?: string }>).filter((d) => d.kind !== 'image').map((d) => [d.key, d.label]),
       resolveTokens: (text: string) => resolveTokensInText(text, profile),

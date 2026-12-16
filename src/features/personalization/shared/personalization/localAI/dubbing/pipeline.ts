@@ -9,6 +9,9 @@
  * model download goes through a `confirmDownload` the caller answers from what the person approved. Segment text is never logged.
  */
 import { fitNarration, type FitStep } from '../fitting/durationFit'
+import { chooseWording } from '../fitting/chooseWording'
+import { getStretcher, stretchInput } from '../fitting/stretch'
+import { properNouns } from './terms'
 import { trimSilence } from '../audio/energy'
 import { resampleLinear } from '../audio/audioReplacement'
 import { renderDubMix, type DubMixReport, type DubPlacement, type OriginalVoiceMode } from './mix'
@@ -95,6 +98,8 @@ export interface DubbedSegment {
   steps: FitStep[]
   /** Seconds the dub runs past the original window (0 when it fits). */
   overflowSec: number
+  /** Set when the wording was shortened to fit: the translation as it was before (the original is kept so a person can compare). */
+  shortenedFrom?: string
   /** Seconds the dub starts after the original window began (pushed later by a previous long segment). */
   startDriftSec: number
   warnings: string[]
@@ -120,8 +125,14 @@ export interface DubOptions {
   voice: DubVoice
   from: string
   mode?: OriginalVoiceMode
-  /** Fastest the dub may be spoken to fit a window (1 = never speed up). */
+  /** Fastest the dub may be spoken to fit a window (1 = never speed up). The natural limit; default 1.25. */
   maxSpeed?: number
+  /** Longest a dub may run past its original window into free room (no later line, inside the video), in seconds. 0 = fixed length. Default 0.5. */
+  maxExtendSec?: number
+  /** Try shorter wording (protected items untouched) before anything else when a line is too long. Default true. */
+  shorten?: boolean
+  /** Extra phrases (business name, offer, call to action) that wording changes must never touch. Names, prices, numbers and web addresses are always kept. */
+  keep?: readonly string[]
   confirmDownload: { translation: TranslateConfirm; voice: (i: { sizeMB: number }) => Promise<boolean> }
   signal?: AbortSignal
   onStage?: (s: DubStage) => void
@@ -168,17 +179,31 @@ export async function dubInto(deps: DubDeps, a: Pick<Analysis, 'channels' | 'sam
     o.onStage?.({ stage: 'speak', target: o.target, index: i + 1, count: translated.length })
     const window = seg.end - seg.start
     const next = translated.slice(i + 1).find((x) => x.text !== null)?.seg
-    const gapAfter = Math.max(0, Math.min(0.5, (next ? next.start : a.durationSec) - seg.end - 0.12))
-    const say = async (speed: number) => {
-      const r = await deps.speak({ text: t.text as string, voice: o.voice, speed }, { signal: o.signal, confirmDownload: o.confirmDownload.voice })
+    // free room after the line: up to the next line (or the end of the video), less a small margin; the person's limit decides how much of it may be used
+    const freeAfter = Math.max(0, (next ? next.start : a.durationSec) - seg.end - 0.12)
+    const gapAfter = Math.max(0, Math.min(Math.max(0, o.maxExtendSec ?? 0.5), freeAfter))
+    const say = async (text: string, speed: number) => {
+      const r = await deps.speak({ text, voice: o.voice, speed }, { signal: o.signal, confirmDownload: o.confirmDownload.voice })
       if (!r.samples.length || !audible(r.samples)) throw new Error('The voice returned silence for one line. Nothing was added for it.')
       return { raw: r.samples, trimmed: trimSilence(r.samples, r.sampleRate), rate: r.sampleRate }
     }
-    let said = await say(1)
-    const plan = fitNarration({ speechSec: said.raw.length / said.rate, trimmableSilenceSec: Math.max(0, (said.raw.length - said.trimmed.length) / said.rate), sceneSec: window, sceneLocked: false, maxSpeed, maxExtendSec: gapAfter, canFreeze: false, canLoopBroll: false, order: ['trim-silence', 'speed-up', 'extend-scene'] })
+    // 1. shorter wording, only when the line does not fit as spoken (names, prices, numbers, web addresses, tokens and `keep` are never touched)
+    const keepHere = [...properNouns(seg.text), ...(o.keep ?? [])]
+    const wording = await chooseWording({
+      text: t.text, language: o.target, keep: keepHere, roomSec: window, disabled: o.shorten === false, // the chain order: shorter wording first, before silence, speed or any run-on is considered
+      measure: async (txt) => { const m = await say(txt, 1); return { ...m, sec: m.raw.length / m.rate, trimmableSec: Math.max(0, (m.raw.length - m.trimmed.length) / m.rate), text: txt } },
+    })
+    const lineText = wording.text
+    let said = wording.attempt
+    // 2-6. trim silence, speed up within the natural limit, pluggable stretch (skipped until one is registered), extend into free room, then flag
+    const plan = fitNarration({ speechSec: wording.attempt.sec, trimmableSilenceSec: wording.attempt.trimmableSec, sceneSec: window, sceneLocked: false, maxSpeed, maxExtendSec: gapAfter, canFreeze: false, canLoopBroll: false, stretch: stretchInput(), order: ['trim-silence', 'speed-up', 'stretch', 'extend-scene'] })
+    const steps: FitStep[] = [...(wording.shortened ? [{ strategy: 'shorten' as const, detail: `Shorter wording (removed: ${wording.removed.join(', ')}); names, prices, numbers and web addresses kept.` }] : []), ...plan.steps.filter((x) => x.strategy !== 'flag')]
     let speed = 1
-    if (plan.playbackRate > 1.02) { speed = Number(plan.playbackRate.toFixed(2)); said = await say(speed) }
-    const clipSec = said.trimmed.length / said.rate
+    if (plan.playbackRate > 1.02) { speed = Number(plan.playbackRate.toFixed(2)); const again = await say(lineText, speed); said = { ...wording.attempt, ...again, sec: again.raw.length / again.rate, trimmableSec: 0, text: lineText } }
+    let clip = said.trimmed
+    const stretcher = getStretcher()
+    if (plan.stretchRate > 1.001 && stretcher) clip = await stretcher.stretch(clip, plan.stretchRate, said.rate)
+    const clipSec = clip.length / said.rate
     const onset = seg.onset ?? seg.start
     const start = Math.max(onset, cursor + MIN_GAP)
     const end = start + clipSec
@@ -187,10 +212,12 @@ export async function dubInto(deps: DubDeps, a: Pick<Analysis, 'channels' | 'sam
     const startDrift = Math.max(0, start - onset)
     const st: SegmentStatus = overflow <= 0.02 ? (speed > 1 ? 'sped-up' : 'fits') : overflow <= gapAfter + 0.02 ? 'extended' : 'overflow'
     const wr: string[] = []
-    if (st === 'overflow') wr.push(`The dub is ${overflow.toFixed(2)} s longer than the original window even at ${speed.toFixed(2)}x. Nothing was cut; it runs past the window and pushes the next line later. Shorten the translation or allow a higher speed.`)
+    if (st === 'extended') wr.push(`The dub runs ${overflow.toFixed(2)} s past the original line (inside the free room after it); the speaker's mouth has stopped by then.`)
+    if (st === 'overflow') wr.push(...overflowAdvice({ overflow, speed, maxSpeed, clipSec, window, freeAfter, maxExtendSec: o.maxExtendSec ?? 0.5, language: languageName(o.target), nextStart: next ? next.start : null }))
     if (startDrift > 0.25) wr.push(`This dub starts ${startDrift.toFixed(2)} s after the original line began because the line before it ran long.`)
-    placements.push({ id: seg.id, windowStart: seg.start, windowEnd: seg.end, startSec: start, clip: said.trimmed, clipRate: said.rate })
-    out.push({ ...base, text: t.text, placedStart: start, placedEnd: end, clipSec, speed, status: st, steps: plan.steps, overflowSec: Number(overflow.toFixed(3)), startDriftSec: Number(startDrift.toFixed(3)), warnings: wr })
+    const said2 = { ...said, trimmed: clip }
+    placements.push({ id: seg.id, windowStart: seg.start, windowEnd: seg.end, startSec: start, clip: said2.trimmed, clipRate: said2.rate })
+    out.push({ ...base, text: lineText, placedStart: start, placedEnd: end, clipSec, speed, status: st, steps, overflowSec: Number(overflow.toFixed(3)), startDriftSec: Number(startDrift.toFixed(3)), warnings: wr, ...(wording.shortened ? { shortenedFrom: t.text } : {}) })
   }
   if (!placements.length) throw new Error('No line could be dubbed, so no audio was made.')
   o.onStage?.({ stage: 'mix', target: o.target })
@@ -207,6 +234,18 @@ export async function dubInto(deps: DubDeps, a: Pick<Analysis, 'channels' | 'sam
   }
   o.onStage?.({ stage: 'done', target: o.target })
   return result
+}
+
+/** What a person can do about a dub that still runs past its window after every allowed step. The numbers are the real ones for this line. */
+export function overflowAdvice(i: { overflow: number; speed: number; maxSpeed: number; clipSec: number; window: number; freeAfter: number; maxExtendSec: number; language: string; nextStart: number | null }): string[] {
+  const over = i.overflow
+  const out = [`The ${i.language} dub is ${over.toFixed(2)} s longer than the original line (${i.window.toFixed(1)} s) even at ${i.speed.toFixed(2)}x. Nothing was cut and no name, price or web address was changed. It needs a decision:`]
+  const needRate = Math.min(1.6, i.speed * (i.clipSec / Math.max(0.1, i.clipSec - over)))
+  if (i.speed >= i.maxSpeed - 0.01 && needRate > i.maxSpeed + 0.01 && needRate <= 1.45) out.push(`- raise "Fastest dub speech" to ${(Math.ceil(needRate * 20) / 20).toFixed(2)}x (now ${i.maxSpeed.toFixed(2)}x);`)
+  if (i.freeAfter + 0.02 >= over && i.maxExtendSec < over) out.push(`- raise "Let a dub run past its line" to ${Math.ceil(over * 2) / 2} s or more: ${i.freeAfter.toFixed(1)} s of free picture follows this line${i.nextStart === null ? ' to the end of the video' : ''} (now ${i.maxExtendSec.toFixed(1)} s);`)
+  else if (i.freeAfter + 0.02 < over) out.push(`- the free room after this line is only ${i.freeAfter.toFixed(1)} s, so the dub cannot be allowed to run on; the video would have to be made longer, which a dub of an uploaded file cannot do (use "Put this dub in the project video" and extend the scene there);`)
+  out.push(`- or shorten the English line by about ${Math.max(1, Math.round((over / Math.max(0.1, i.clipSec)) * 100))}% before translating (names, prices and the web address stay), or approve the overrun by hand.`)
+  return [out.join(' ')]
 }
 
 /** A plain-language summary of what the mix did, for the results panel (never claims voice isolation). */

@@ -1,0 +1,322 @@
+[
+  {
+    "t": "2026-12-16T07:37:54.372Z",
+    "k": "video uploaded and placed on V1"
+  },
+  {
+    "t": "2026-12-16T07:37:54.576Z",
+    "k": "modes offered in the Timeline Editor",
+    "v": [
+      "add",
+      "replace",
+      "video",
+      "scenes",
+      "speakers",
+      "human",
+      "hybrid",
+      "bookends"
+    ]
+  },
+  {
+    "t": "2026-12-16T07:37:54.945Z",
+    "k": "scene header",
+    "v": "Scene 1 · 0.5s–12.5s"
+  },
+  {
+    "t": "2026-12-16T07:37:55.225Z",
+    "k": "dialog",
+    "v": "The Piper voice en_US-lessac-medium needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text y"
+  },
+  {
+    "t": "2026-12-16T07:38:03.850Z",
+    "k": "blobs seen",
+    "v": [
+      [
+        "audio/x-wav",
+        154156
+      ]
+    ]
+  },
+  {
+    "t": "2026-12-16T07:38:03.867Z",
+    "k": "scene audio files",
+    "v": [
+      "scene-0.wav"
+    ]
+  },
+  {
+    "t": "2026-12-16T07:38:03.871Z",
+    "k": "timeline clips after scene mode",
+    "v": [
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 464,
+        "visible": true,
+        "cardLeft": 454,
+        "cardRight": 629
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T07:38:04.195Z",
+    "k": "speaker voices",
+    "v": [
+      "en_GB-alan-low",
+      "en_GB-aru-medium"
+    ]
+  },
+  {
+    "t": "2026-12-16T07:38:04.608Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-alan-low needs a one-time 63 MB download (MIT runtime; the voice has its own licence) to this browser. The text you ty"
+  },
+  {
+    "t": "2026-12-16T07:38:07.774Z",
+    "k": "dialog",
+    "v": "The Piper voice en_GB-aru-medium needs a one-time 77 MB download (MIT runtime; the voice has its own licence) to this browser. The text you "
+  },
+  {
+    "t": "2026-12-16T07:38:14.753Z",
+    "k": "timeline clips after speakers mode",
+    "v": [
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 11,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 464,
+        "visible": true,
+        "cardLeft": 454,
+        "cardRight": 629
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 639,
+        "visible": true,
+        "cardLeft": 629,
+        "cardRight": 739
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 757,
+        "visible": true,
+        "cardLeft": 747,
+        "cardRight": 842
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T07:38:22.506Z",
+    "k": "timeline clips after intro and outro",
+    "v": [
+      {
+        "text": "Thank you for watching.",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Hi there, thanks for watching.",
+        "left": 11,
+        "visible": true
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 11,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 125,
+        "visible": true
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Hi there, thanks for watching.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Thank you for watching.",
+        "left": 0,
+        "visible": false
+      },
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 464,
+        "visible": true,
+        "cardLeft": 454,
+        "cardRight": 629
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 639,
+        "visible": true,
+        "cardLeft": 629,
+        "cardRight": 739
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 757,
+        "visible": true,
+        "cardLeft": 747,
+        "cardRight": 842
+      },
+      {
+        "text": "Hi there, thanks for watching.",
+        "left": 860,
+        "visible": true,
+        "cardLeft": 850,
+        "cardRight": 935
+      },
+      {
+        "text": "Thank you for watching.",
+        "left": 998,
+        "visible": true,
+        "cardLeft": 988,
+        "cardRight": 1054
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T07:38:22.508Z",
+    "k": "voiceover clip cards (px)",
+    "v": [
+      {
+        "text": "Welcome to Acme Dental. Schedule you…",
+        "left": 454,
+        "right": 629
+      },
+      {
+        "text": "Anna: Hello and welcome to our clinic.",
+        "left": 629,
+        "right": 739
+      },
+      {
+        "text": "Ben: Thanks Anna, we are happy to help.",
+        "left": 747,
+        "right": 842
+      },
+      {
+        "text": "Hi there, thanks for watching.",
+        "left": 850,
+        "right": 935
+      },
+      {
+        "text": "Thank you for watching.",
+        "left": 988,
+        "right": 1054
+      }
+    ]
+  },
+  {
+    "t": "2026-12-16T07:38:22.508Z",
+    "k": "voiceover overlaps",
+    "v": []
+  },
+  {
+    "t": "2026-12-16T07:39:52.511Z",
+    "k": "quality check after the bookends",
+    "v": ""
+  },
+  {
+    "t": "2026-12-16T07:39:58.584Z",
+    "k": "whisper scene",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Welcome to Acme Dental. Schedule your appointment today.",
+          "heard": "Welcome to ACME Dental, schedule your appointment today."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T07:40:05.132Z",
+    "k": "whisper speakers",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 0.88,
+          "expected": "Hello and welcome to our clinic. Thanks Anna, we are happy to help.",
+          "heard": "Hello and welcome to Arqvinnik. Thanks Anna, we are happy to help."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T07:40:10.930Z",
+    "k": "whisper bookends",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi there, thanks for watching. Thank you for watching.",
+          "heard": "Hi there, thanks for watching. Thank you for watching."
+        }
+      ]
+    }
+  }
+]

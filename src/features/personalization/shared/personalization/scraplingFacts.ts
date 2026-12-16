@@ -7,7 +7,7 @@ import type { DiscoveredAsset } from './types'
  * Nothing here is approved: the window lists them unticked, and only facts the person ticks (and that have a source page) can reach a
  * script. The text is untrusted: the script generator sanitizes it and the window escapes it.
  */
-export type FactKind = 'business' | 'product' | 'service' | 'offer' | 'testimonial' | 'cta'
+export type FactKind = 'business' | 'product' | 'service' | 'offer' | 'testimonial' | 'cta' | 'logo'
 export interface ProfileFact {
   key: string
   kind: FactKind
@@ -57,6 +57,9 @@ export function factsFromProfile(profile: BeamBusinessProfile | null | undefined
     const text = (t.text ?? '').trim()
     if (text) add({ key: `testimonial:${slug(text).slice(0, 40)}`, kind: 'testimonial', text, author: t.author ?? undefined, sourceUrl: t.source_url, method: t.method })
   }
+  // the logo the site publishes (its own brand section, or a photo the discovery sorted as a logo): shown while the business name is spoken
+  const logoUrl = https(profile.brand?.logo_variants?.find((u) => https(u))) ?? https(assets.find((a) => !a.rejected && a.category === 'logo')?.previewUrl) ?? https(assets.find((a) => !a.rejected && a.category === 'logo')?.sourceUrl)
+  if (logoUrl) add({ key: `logo:${slug(logoUrl).slice(-40)}`, kind: 'logo', name: 'Logo', imageUrl: logoUrl, sourceUrl: https(profile.about_source_url) ?? logoUrl, method: profile.brand?.logo_variants?.length ? 'brand.logo_variants' : 'discovered-photo' })
   for (const c of profile.ctas ?? []) {
     const text = (c.text ?? '').trim()
     if (text) add({ key: `cta:${slug(text)}`, kind: 'cta', text, sourceUrl: c.source_url, method: c.method })

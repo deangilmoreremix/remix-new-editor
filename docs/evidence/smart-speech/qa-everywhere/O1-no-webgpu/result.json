@@ -1,0 +1,25 @@
+{
+  "gpu": {
+    "hasGpuObject": false,
+    "adapter": false
+  },
+  "hwText": "This browser has no WebGPU, so this voice runs on the processor (WASM). It still finishes, but a line can take several times longer than on a computer with a graphics card. For faster voices use a current Chrome or Edge with hardware acceleration on, or pick the Piper voices (made for the processor).",
+  "seconds": 14.955,
+  "duration": 3.145,
+  "mean": -23.7,
+  "max": -4.1,
+  "heard": {
+    "lang": "local__en",
+    "similarity": 1,
+    "expected": "Hi Sarah, welcome to Acme Dental.",
+    "heard": "Hi Sarah, welcome to Acme Dental.",
+    "id": "local"
+  },
+  "workers": [
+    "http://127.0.0.1:3204/src/features/personalization/shared/personalization/backgroundRemoval/removeBackgroundWorker.js?wo"
+  ],
+  "dialogs": [
+    "Local voices need a one-time 93 MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?"
+  ],
+  "paid": []
+}

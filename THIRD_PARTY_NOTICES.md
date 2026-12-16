@@ -64,3 +64,12 @@ The ISC license requires this notice to be kept with copies of the covered mater
 ## Embedded caption and brand fonts
 
 The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts from Fontsource packages as data inside the app, so previews and exports make no font request. Each font keeps its own licence (SIL Open Font License 1.1, except Permanent Marker, Apache-2.0), named in the first line of its file in `src/lib/captionStudio/fonts/data/`. Added with `scripts/build-caption-fonts.mjs`: Lora, Manrope, Figtree, Fraunces, Lexend, Nunito, Onest, DM Sans, Newsreader, Work Sans, Caveat, Fredoka, Baloo 2, Be Vietnam Pro, Cormorant Garamond, DM Serif Display and Patrick Hand. A website's own font files are never downloaded or reused: a website's font only decides which embedded font is nearest.
+
+## Smart Speech audio tools: time stretch and noise reduction (`src/lib/audio/`)
+
+- **soundtouchjs** 0.3.0 (npm, unmodified) — GNU Lesser General Public License v2.1. Pitch-preserving time stretch of a spoken line when the voice cannot
+  go faster (`src/lib/audio/timeStretch.js`, the only importer). It is bundled as its own lazily loaded file (`vendor-soundtouch` in `vite.config.js`), so it
+  can be replaced by changing that one module. The licence text and the notice shown in the app are in `public/licenses/third-party-audio.txt`
+  (linked from the Audio mix panel and the Smart Speech window). Separate from the older vendored copy under `src/cinegen/vendor-soundtouch/`.
+- **@jitsi/rnnoise-wasm** 0.2.1 (npm, unmodified) — Apache License 2.0 for the wrapper; **RNNoise** itself is BSD 3-Clause (Xiph.Org Foundation, Mozilla,
+  Jean-Marc Valin). On-device background noise reduction (`src/lib/audio/noiseReduce.js`), loaded on demand as `vendor-rnnoise`.

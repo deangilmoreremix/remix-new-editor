@@ -1,0 +1,221 @@
+[
+  {
+    "t": "2026-12-16T08:22:40.882Z",
+    "k": "control: console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T08:22:41.853Z",
+    "k": "control: lazy chunk requested",
+    "v": "/src/cinegen/vendor-soundtouch/time-stretch.ts"
+  },
+  {
+    "t": "2026-12-16T08:22:49.368Z",
+    "k": "control: console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797409369366_nfljci2c.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-16T08:22:57.567Z",
+    "k": "control: timeline ready"
+  },
+  {
+    "t": "2026-12-16T08:22:58.168Z",
+    "k": "control: added",
+    "v": {
+      "seconds": 0.195
+    }
+  },
+  {
+    "t": "2026-12-16T08:23:00.954Z",
+    "k": "control: pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T08:23:15.004Z",
+    "k": "control: render complete",
+    "v": {
+      "seconds": 14.077
+    }
+  },
+  {
+    "t": "2026-12-16T08:23:15.173Z",
+    "k": "control: downloaded",
+    "v": 3723771
+  },
+  {
+    "t": "2026-12-16T08:23:15.234Z",
+    "k": "control: probe",
+    "v": {
+      "video": "h264 1920x1080",
+      "audio": "aac",
+      "duration": "12.501333"
+    }
+  },
+  {
+    "t": "2026-12-16T08:23:15.396Z",
+    "k": "control: audio level",
+    "v": {
+      "mean": -25,
+      "max": -5.5
+    }
+  },
+  {
+    "t": "2026-12-16T08:23:21.475Z",
+    "k": "control: whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 1,
+          "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation.",
+          "heard": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T08:23:21.846Z",
+    "k": "control: measured",
+    "v": {
+      "noiseOnlyLeadRmsDb": -30.789915,
+      "noiseOnlyTailRmsDb": -30.660816,
+      "noiseFloorMeanDb": -30.73,
+      "speechRmsDb": -21.626704,
+      "wholeFile": {
+        "rmsDb": -24.932277,
+        "peakDb": -5.205881,
+        "noiseFloorDb": -120
+      },
+      "exportDurationSec": 12.501333,
+      "whisper": [
+        {
+          "similarity": 1,
+          "heard": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T08:23:21.892Z",
+    "k": "control: console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T08:23:22.150Z",
+    "k": "control: lazy chunk requested",
+    "v": "/src/cinegen/vendor-soundtouch/time-stretch.ts"
+  },
+  {
+    "t": "2026-12-16T08:23:29.209Z",
+    "k": "denoised: console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T08:23:30.183Z",
+    "k": "denoised: lazy chunk requested",
+    "v": "/src/cinegen/vendor-soundtouch/time-stretch.ts"
+  },
+  {
+    "t": "2026-12-16T08:23:37.647Z",
+    "k": "denoised: console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/storage/v1/object/uploads/smartvideo/anonymous/1797409417645_c36blahu.mp4' violates the following Content Security Policy directive: \"connect-src 'self' https: bl"
+  },
+  {
+    "t": "2026-12-16T08:23:45.843Z",
+    "k": "denoised: timeline ready"
+  },
+  {
+    "t": "2026-12-16T08:23:46.601Z",
+    "k": "denoised: lazy chunk requested",
+    "v": "/node_modules/.vite/deps/@jitsi_rnnoise-wasm_dist_rnnoise-sync__js.js?v=de42f8d5"
+  },
+  {
+    "t": "2026-12-16T08:23:47.169Z",
+    "k": "denoised: added",
+    "v": {
+      "seconds": 0.719
+    }
+  },
+  {
+    "t": "2026-12-16T08:23:49.968Z",
+    "k": "denoised: pageerror",
+    "v": "SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  },
+  {
+    "t": "2026-12-16T08:24:04.029Z",
+    "k": "denoised: render complete",
+    "v": {
+      "seconds": 14.09
+    }
+  },
+  {
+    "t": "2026-12-16T08:24:04.226Z",
+    "k": "denoised: downloaded",
+    "v": 3676317
+  },
+  {
+    "t": "2026-12-16T08:24:04.281Z",
+    "k": "denoised: probe",
+    "v": {
+      "video": "h264 1920x1080",
+      "audio": "aac",
+      "duration": "12.501333"
+    }
+  },
+  {
+    "t": "2026-12-16T08:24:04.503Z",
+    "k": "denoised: audio level",
+    "v": {
+      "mean": -25.9,
+      "max": -6
+    }
+  },
+  {
+    "t": "2026-12-16T08:24:10.725Z",
+    "k": "denoised: whisper",
+    "v": {
+      "model": "onnx-community/whisper-small",
+      "rows": [
+        {
+          "lang": "en",
+          "similarity": 0.99,
+          "expected": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today and get a free whitening consultation.",
+          "heard": "Hi Sarah, welcome to Acne Dental, schedule your appointment today and get a free whitening consultation."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T08:24:11.060Z",
+    "k": "denoised: measured",
+    "v": {
+      "noiseOnlyLeadRmsDb": -91.196924,
+      "noiseOnlyTailRmsDb": -120,
+      "noiseFloorMeanDb": -105.6,
+      "speechRmsDb": -22.387761,
+      "wholeFile": {
+        "rmsDb": -25.939345,
+        "peakDb": -5.98177,
+        "noiseFloorDb": -120
+      },
+      "exportDurationSec": 12.501333,
+      "whisper": [
+        {
+          "similarity": 0.99,
+          "heard": "Hi Sarah, welcome to Acne Dental, schedule your appointment today and get a free whitening consultation."
+        }
+      ]
+    }
+  },
+  {
+    "t": "2026-12-16T08:24:11.103Z",
+    "k": "denoised: console.error",
+    "v": "Connecting to 'http://127.0.0.1:54321/functions/v1/muapi-proxy' violates the following Content Security Policy directive: \"connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:30"
+  },
+  {
+    "t": "2026-12-16T08:24:11.330Z",
+    "k": "denoised: lazy chunk requested",
+    "v": "/src/cinegen/vendor-soundtouch/time-stretch.ts"
+  }
+]

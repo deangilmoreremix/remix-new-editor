@@ -27,7 +27,9 @@ Generated numbers (languages, voices) come from the code in `src/lib/editor/agen
 | Sherpa-ONNX VAD (Silero) | WASM | PARTIALLY WORKING | verified on real clips; not exposed in the UI |
 | HeadTTS native timing | in the engine | IMPLEMENTED AND VERIFIED | labelled native |
 | Exported-MP4 cue timing | Whisper on the exported audio + frame differences | IMPLEMENTED AND VERIFIED | cues/: "book" heard 2.36 s, picture changes 2.42 s (0.06 s) |
-| WhisperX, Stable-TS, Montreal Forced Aligner | - | NOT STARTED | no browser build; would need a worker. No SpeechAlignmentProviderRegistry yet |
+| CTC forced aligner: wav2vec2 letter model through onnxruntime-web (en: Xenova/wav2vec2-base-960h 91 MB, es: XDcobra/wav2vec2-large-xlsr-53-spanish-ONNX 339 MB; both Apache-2.0, pinned revision + SHA-256) | WASM worker (ctcAlign.worker.js) | IMPLEMENTED AND VERIFIED (en + es, real Chromium: docs/evidence/smart-speech/alignment-analyzer-scrapling/README.md) | asks before the download with the size; labels timing forced with a confidence per word; "Align to script" in Smart Speech; hand-edited word times persist. Real Chromium: forced vs Whisper word starts differ by 0.15-0.16 s mean (max 0.31 s), Whisper later |
+| WhisperX, Stable-TS, Montreal Forced Aligner | Python only | WORKER-ONLY (not browser) | They need PyTorch/Kaldi and Python; there is no browser build. Not faked: the registry lists them as rejected. Only a Python worker (Beam/own server) could run them |
+| MMS forced aligner (MahmoudAshraf/mms-300m-1130-forced-aligner, 1100+ languages) | - | EXCLUDED | CC-BY-NC-4.0 licence (non-commercial); the project only ships free-to-use commercial-safe models |
 | Speaker diarization, punctuation restoration, audio tagging, speech enhancement (Sherpa) | - | NOT STARTED | |
 
 ## Pronunciation
@@ -54,7 +56,10 @@ Generated numbers (languages, voices) come from the code in `src/lib/editor/agen
 | API | Status | Note |
 |---|---|---|
 | Web Audio / OfflineAudioContext (mix, ducking, limiter, loudness) | IMPLEMENTED AND VERIFIED | audio/ evidence; -16 LUFS measured with ffmpeg |
-| Wavesurfer.js, Demucs, RNNoise, SoundTouchJS, FFmpeg.wasm | NOT STARTED | pitch is kept by re-speaking at the voice's own faster speed, not by time-stretching |
+| SoundTouchJS 0.3.0 (pitch-preserving stretch, LGPL-2.1) | IMPLEMENTED AND VERIFIED | `src/lib/audio/timeStretch.js`; Smart Speech fit chain after the voice's own speed; real Timeline Editor export measured (audio-stretch-rnnoise/) |
+| RNNoise via @jitsi/rnnoise-wasm 0.2.1 | IMPLEMENTED AND VERIFIED (narration and voiceover tracks) | `src/lib/audio/noiseReduce.js`; noise floor measured with ffmpeg astats in real exports (audio-stretch-rnnoise/). Original video sound is not cleaned |
+| FFmpeg.wasm | NOT NEEDED | WebCodecs / Mediabunny cover the export; stretch and noise reduction run on PCM. Already a dependency of other tools |
+| Wavesurfer.js, Demucs | NOT STARTED | |
 
 ## Video intelligence
 

@@ -197,12 +197,43 @@ describe('Smart Speech fits the line into the room the host has', () => {
     expect(added[0].fit).toMatchObject({ fits: true });
     expect(added[0].fit.rate).toBeCloseTo(8 / 7, 2);
   });
+  it('a voice that cannot go faster is stretched (pitch kept): the added clip is the stretched file, shorter by the rate, with its timing scaled', async () => {
+    // jsdom has no audio decoder, so the browser's decode step is replaced by one that returns a real 440 Hz sine; the stretch itself is the real SoundTouch.
+    const SR = 48000;
+    const sine = Float32Array.from({ length: 6 * SR }, (_, i) => 0.4 * Math.sin((2 * Math.PI * 440 * i) / SR));
+    const realFetch = globalThis.fetch; const RealCtx = globalThis.OfflineAudioContext;
+    globalThis.fetch = async () => ({ arrayBuffer: async () => new ArrayBuffer(8) });
+    globalThis.OfflineAudioContext = class { decodeAudioData() { return Promise.resolve({ length: sine.length, numberOfChannels: 1, sampleRate: SR, getChannelData: () => sine }); } };
+    const made = []; const origCreate = URL.createObjectURL; URL.createObjectURL = (b) => { made.push(b); return `blob:stretched-${made.length}`; };
+    try {
+      const added = [];
+      const m = openSmartSpeechModal({
+        storage: memory(), hasKey: () => false,
+        getTarget: () => ({ availableSec: 5, canTrim: false, canExtend: false }),
+        generate: async () => ({ url: 'blob:raw', duration: 6 }), // 6 s line, 5 s of room
+        add: (c) => added.push(c),
+      });
+      m.el.querySelector('[data-provider="multi"]').click(); // a voice with no speed control: the chain cannot ask it to go faster
+      const ta = m.el.querySelector('[data-k="text"]');
+      ta.value = 'Hi there, this is a long enough line.'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+      m.el.querySelector('[data-act="add"]').click();
+      await wait(() => added.length);
+      expect(added[0].url).toBe('blob:stretched-1');
+      expect(added[0].url).not.toBe('blob:raw');
+      expect(added[0].duration).toBeCloseTo(5, 1);
+      expect(added[0].fit).toMatchObject({ fits: true });
+      expect(added[0].fit.stretchRate).toBeCloseTo(1.2, 2);
+      expect(added[0].fit.steps.join(' ')).toMatch(/Stretched 1\.20x with the pitch kept/);
+      expect(added[0].tts.fit.stretchRate).toBeCloseTo(1.2, 2);
+    } finally { globalThis.fetch = realFetch; globalThis.OfflineAudioContext = RealCtx; URL.createObjectURL = origCreate; }
+  });
   it('does not add a line that cannot fit until the person presses Add again; nothing is cut', async () => {
     const added = [];
     const m = openSmartSpeechModal({
       storage: memory(), hasKey: () => false,
       getTarget: () => ({ availableSec: 3, canTrim: false, canExtend: false }),
       generate: async () => ({ url: 'blob:x', duration: 9 }),
+      maxStretch: 1, // this test is about the add-anyway flow, not about stretching
       add: (c) => added.push(c),
     });
     m.el.querySelector('[data-provider="multi"]').click();
