@@ -1,0 +1,90 @@
+{
+  "app": "real Chromium, Timeline Editor (/?dev#/timeline), uploaded multi-scene.mp4 (14 s, cuts at 6.0 s and 10.0 s)",
+  "before": 1,
+  "after": 3,
+  "status": "3 scenes found, on-screen text read. Check each line, then approve.",
+  "heads": [
+    "Scene 1 · 0.5s–6.3s",
+    "Scene 2 · 6.3s–10.3s",
+    "Scene 3 · 10.3s–14.5s"
+  ],
+  "lines": [
+    "",
+    "",
+    "Visit acme.example."
+  ],
+  "consent": "Reading the text on screen downloads a text reader (about 7 MB) once to this browser. The video stays on this device. Download it now? If not, only the scenes are found.",
+  "sceneByScene": 1,
+  "workers": [
+    "localAI/analysis/structure.worker.ts?worker_file&type=module"
+  ],
+  "hosts": [
+    "",
+    "127.0.0.1:3203",
+    "cdn.jsdelivr.net",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com"
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T07:35:24.896Z",
+      "k": "editor open"
+    },
+    {
+      "t": "2026-12-16T07:35:33.140Z",
+      "k": "video on the timeline"
+    },
+    {
+      "t": "2026-12-16T07:35:33.304Z",
+      "k": "scenes before analysing (from the clip)",
+      "v": 1
+    },
+    {
+      "t": "2026-12-16T07:35:33.690Z",
+      "k": "dialog",
+      "v": "Reading the text on screen downloads a text reader (about 7 MB) once to this browser. The video stays on this device. Download it now? If not, only the scenes are found."
+    },
+    {
+      "t": "2026-12-16T07:35:36.009Z",
+      "k": "consent shown",
+      "v": "Reading the text on screen downloads a text reader (about 7 MB) once to this browser. The video stays on this device. Download it now? If not, only the scenes are found."
+    },
+    {
+      "t": "2026-12-16T07:35:36.014Z",
+      "k": "status",
+      "v": "3 scenes found, on-screen text read. Check each line, then approve."
+    },
+    {
+      "t": "2026-12-16T07:35:36.027Z",
+      "k": "scene heads",
+      "v": [
+        "Scene 1 · 0.5s–6.3s",
+        "Scene 2 · 6.3s–10.3s",
+        "Scene 3 · 10.3s–14.5s"
+      ]
+    },
+    {
+      "t": "2026-12-16T07:35:36.027Z",
+      "k": "scene lines",
+      "v": [
+        "",
+        "",
+        "Visit acme.example."
+      ]
+    },
+    {
+      "t": "2026-12-16T07:35:36.215Z",
+      "k": "scene starts (timeline seconds)",
+      "v": [
+        0.5,
+        6.3,
+        10.3
+      ]
+    },
+    {
+      "t": "2026-12-16T07:35:36.306Z",
+      "k": "scene-by-scene lines",
+      "v": 1
+    }
+  ]
+}

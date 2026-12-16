@@ -7,6 +7,9 @@
  * recogniser by itself, and never labels estimated timing as verified.
  */
 import { nativeTimingFor } from './speechNativeTiming.js';
+import { ctcModelFor } from './ctcAlignCore.js';
+import { forcedTimingFor, ctcModelCached } from './forcedAlignment.js';
+import { silenceBounds } from '../../../features/personalization/shared/personalization/localAI/alignment/silence';
 import { alignNarration, captionCues } from '../../../features/personalization/shared/personalization/localAI/alignment/alignNarration';
 
 async function decode(url) {
@@ -52,12 +55,22 @@ async function cachedTranscriber(url, signal, confirmDownload) {
  * `onIssue` receives plain-language reasons the timing is missing or only estimated (decode failed, recogniser declined), so the window can show them.
  * @returns {Promise<object|null>} compact timing, or null when it could not be computed (the clip is still added)
  */
-export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber, confirmDownload, onIssue }) {
+export async function buildTtsTiming({ url, script, language = 'en', signal, decodeAudio = decode, transcriber, confirmDownload, onIssue, forced, forcedRunner, forcedCached }) {
   // The voice engine measured its own timing (HeadTTS): use it as is, labelled native.
   const native = nativeTimingFor(url);
   if (native) return { ...native, aligner: 'native', captions: captionCues(native.words), notes: ['Timing came from the voice model itself.'] };
   try {
     const { samples, sampleRate } = await decodeAudio(url);
+    // Forced alignment of the known script (CTC letter model): used when asked for (`forced: true`, with the person's yes to the download)
+    // or when its model is already on this device and the language has one. The result is labelled `forced`; a failure falls through.
+    if (!transcriber && forced !== false && ctcModelFor(language)) {
+      const have = forcedCached ?? await ctcModelCached(language);
+      if (forced || have) {
+        const f = await forcedTimingFor({ samples, sampleRate, script, language }, { confirmDownload: forced ? confirmDownload : undefined, signal, run: forcedRunner, cached: have }).catch((e) => { onIssue?.(`Forced alignment failed (${e?.message || 'unknown'}); the recogniser is used instead.`); return null; });
+        if (f && f.source === 'forced' && f.words.length) return forcedResult(f, samples, sampleRate, language, onIssue);
+        if (forced && !f) onIssue?.('Forced alignment was not run (declined or not available for this language).');
+      }
+    }
     // zh, yue, ja, ko, en: word times from SenseVoice when the person already has it on this device (never downloaded from here)
     const sherpa = transcriber ? undefined : (await import('./sherpaSpeech.js')).sherpaTranscriberIfReady(language, { signal });
     const transcribe = transcriber ?? sherpa ?? (await cachedTranscriber(url, signal, confirmDownload).catch(() => undefined));
@@ -67,6 +80,7 @@ export async function buildTtsTiming({ url, script, language = 'en', signal, dec
     const sel = selectAlignment({ url, language, ready: { sensevoice: !!sherpa, whisper: !!transcribe } });
     const a = await alignNarration({ script, language, samples, sampleRate, transcribe });
     if (transcribe && a.source === 'estimated') onIssue?.('The recogniser could not match the spoken words to the script, so the timing is estimated.');
+    else if (a.source === 'transcribed' && a.total && a.matched / a.total < 0.8 && ctcModelFor(language)) onIssue?.(`The recogniser only matched ${a.matched} of ${a.total} script words. "Align to script" fits the known script to the audio and is more reliable for this language.`);
     return {
       source: a.source,
       aligner: a.source === 'estimated' ? 'estimated' : used,
@@ -83,6 +97,21 @@ export async function buildTtsTiming({ url, script, language = 'en', signal, dec
     onIssue?.(`The audio could not be decoded (${err?.message || 'unknown error'}), so its timing was not measured. Captions and on-screen text will not be synchronised to it.`);
     return null;
   }
+}
+
+const r3 = (v) => Number(v.toFixed(3));
+/** A forced result in the same compact shape as the other sources, plus a confidence per word. */
+function forcedResult(f, samples, sampleRate, language, onIssue) {
+  const words = f.words.map((w) => ({ word: w.word, startSec: r3(w.startSec), endSec: r3(Math.max(w.endSec, w.startSec)), confidence: w.confidence, ...(w.aligned ? {} : { aligned: false }) }));
+  const cues = captionCues(words);
+  const { startSec, endSec } = silenceBounds(samples, sampleRate);
+  if (f.confidence < 0.3) onIssue?.('The audio does not match the script well (alignment confidence below 30%), so the timing is not shown as verified.');
+  if (f.aligned < f.total) onIssue?.(`${f.total - f.aligned} word(s) have no letters the alignment model knows (numbers or symbols); their times are interpolated.`);
+  return {
+    source: 'forced', aligner: 'ctc-wav2vec2', alignerChoice: 'forced', model: f.model, confidence: Number(f.confidence.toFixed(2)), verified: f.aligned > 0 && f.confidence >= 0.3,
+    speechStartSec: r3(Math.min(startSec, words[0].startSec)), speechEndSec: r3(Math.max(endSec, words[words.length - 1].endSec)),
+    words, captions: cues, notes: f.notes, language,
+  };
 }
 
 /**

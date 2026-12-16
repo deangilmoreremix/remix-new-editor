@@ -13,6 +13,7 @@
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
 import { checkStorage } from './storagePreflight.js';
+import { ctcModelFor, editWordTiming } from './ctcAlignCore.js';
 import { buildTtsTiming, TIMING_MODEL_LABEL, TIMING_MODEL_MB } from './speechTiming.js';
 import { withSceneLock, describeFit, protectedPhrases, protectedCut } from './speechTarget.js';
 import { nativeTimingFor } from './speechNativeTiming.js';
@@ -89,13 +90,26 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       </footer>`;
   }
 
+  /** One row per word with its start and end in seconds, so a wrong word time can be fixed by hand. The label (forced, transcribed, ...) stays. */
+  const wordTimesHtml = (l) => {
+    const t = l && ui.timing && ui.timingKey === l.key ? ui.timing : null;
+    if (!t?.words?.length) return '';
+    const rows = t.words.slice(0, 80).map((w, i) => `<tr data-word-row="${i}"${w.edited ? ' data-edited="true"' : ''}${typeof w.confidence === 'number' && w.confidence < 0.5 ? ' data-low-confidence="true"' : ''}>
+        <th scope="row">${esc(w.word)}</th>
+        <td><input type="number" step="0.01" min="0" aria-label="Start of ${esc(w.word)} in seconds" data-word-i="${i}" data-word-edge="start" value="${Number(w.startSec).toFixed(2)}"></td>
+        <td><input type="number" step="0.01" min="0" aria-label="End of ${esc(w.word)} in seconds" data-word-i="${i}" data-word-edge="end" value="${Number(w.endSec).toFixed(2)}"></td>
+        <td>${typeof w.confidence === 'number' ? `${Math.round(w.confidence * 100)}%${w.confidence < 0.5 ? ' (check)' : ''}` : '-'}${w.edited ? ' edited' : ''}</td></tr>`).join('');
+    return `<details class="speech-modal__words" data-word-times><summary>Word times (${esc(t.source)}${t.verified ? '' : ', estimated'})</summary>
+      <table><thead><tr><th>Word</th><th>Start s</th><th>End s</th><th>Sure</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+  };
+
   /** The room the host has for the line, with the person's scene lock applied. Null when the host cannot say. */
   const target = () => withSceneLock(services.getTarget?.() ?? null, ui.sceneLock);
   const speedCeiling = () => PROVIDER_SETTINGS[d.provider].speed[1];
   const brandNow = () => ({ ...(services.getBrand?.() || {}), terms: services.protectedTerms?.() || [] });
   const spokenFor = (forTimeline) => (forTimeline && hasTokens(d.text) ? String(d.fallback).trim() : previewLine(d, services.resolveTokens));
   const timingLabel = (t) => (!t ? 'Timing not measured yet.'
-    : t.verified && t.source !== 'estimated' ? `Timing verified (${t.source}, confidence ${Number(t.confidence).toFixed(2)}).`
+    : t.verified && t.source !== 'estimated' ? `Timing verified (${t.source}, confidence ${Number(t.confidence).toFixed(2)}).${t.edited ? ` ${t.edited} word${t.edited > 1 ? 's' : ''} adjusted by hand.` : ''}`
       : 'Timing is ESTIMATED, not verified: words are spread over the speech by length. Nothing is trimmed or moved by it.');
   /** What the fit would do to the audio generated so far, before Add. Estimated timing never trims. */
   function previewFit() {
@@ -125,6 +139,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       <p class="speech-modal__timing" data-timing-label data-verified="${ui.timing && ui.timingKey === last?.key && ui.timing.verified ? 'true' : 'false'}">${esc(timingLabel(ui.timingKey === last?.key ? ui.timing : null))}
         ${last ? `<button type="button" class="speech-modal__ghost" data-act="verify"${ui.verifying ? ' disabled' : ''}>${ui.verifying ? 'Verifying…' : 'Verify timing'}</button>
           <small data-verify-note>Uses ${esc(TIMING_MODEL_LABEL)} (about ${TIMING_MODEL_MB} MB, downloaded once). It asks before downloading anything.</small>` : ''}</p>
+      ${last && ctcModelFor(d.language || 'en') ? `<p class="speech-modal__timing-forced"><button type="button" class="speech-modal__ghost" data-act="align-forced"${ui.verifying ? ' disabled' : ''}>Align to script</button>
+          <small data-forced-note>Fits the exact script to the audio with ${esc(ctcModelFor(d.language || 'en').label)} (about ${ctcModelFor(d.language || 'en').sizeMB} MB, ${esc(ctcModelFor(d.language || 'en').license.split(' ')[0])}, downloaded once, asked first). Gives a confidence for every word.</small></p>` : ''}
+      ${wordTimesHtml(last)}
       ${ui.timingIssues.length ? `<ul class="speech-modal__warn" role="alert" data-timing-warning>${ui.timingIssues.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
     </section>`;
   }
@@ -410,6 +427,24 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
   }
 
+  /** Fits the exact script to the audio with the CTC letter model. Asks first (model and size) when it is not already in this browser. */
+  async function alignForced() {
+    if (!last || ui.verifying) return;
+    ui.verifying = true; ui.timingIssues = []; draw();
+    const key = last.key;
+    try {
+      const tts = ttsMeta(d);
+      const issues = [];
+      const language = tts.language || 'en';
+      const m = ctcModelFor(language);
+      const t = await buildTtsTiming({ url: last.url, script: tts.personalized ? tts.fallback : tts.text, language, forced: true,
+        confirmDownload: services.confirmTimingDownload ? (info) => services.confirmTimingDownload({ ...info, model: m?.label || info.model, forced: true }) : undefined, onIssue: (x) => issues.push(x) });
+      if (closed) return;
+      ui.timing = t; ui.timingKey = key; ui.timingIssues = issues;
+      if (t && t.source !== 'forced') ui.timingIssues = [...issues, `The result is ${t.verified ? t.source : 'estimated'}, not forced alignment.`];
+    } finally { ui.verifying = false; if (!closed) draw(); }
+  }
+
   /** Measures where each word is spoken with Whisper. Asks first (stating the model and its size) if the model is not already in this browser. */
   async function verifyTiming() {
     if (!last || ui.verifying) return;
@@ -470,6 +505,11 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (pronunciationPanelInput(e, { ui, storage, redraw: draw })) return;
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
     if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; return; }
+    if (e.target.dataset?.wordI !== undefined && ui.timing) {
+      const i = Number(e.target.dataset.wordI), v = Number(e.target.value);
+      ui.timing = editWordTiming(ui.timing, i, e.target.dataset.wordEdge === 'start' ? { startSec: v } : { endSec: v });
+      ui.fitAckKey = null; draw(); return;
+    }
     const fitKey = e.target.dataset?.fit;
     if (fitKey) {
       if (fitKey === 'sceneLock') { ui.sceneLock = !!e.target.checked; if (ui.sceneLock) ui.allowExtend = 0; }
@@ -583,6 +623,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       return;
     }
     if (act === 'verify') { await verifyTiming(); return; }
+    if (act === 'align-forced') { await alignForced(); return; }
     if (act === 'add' && hasTokens(d.text)) {
       const errors = validateSpeech(d);
       if (errors.length) { setErrors(errors); return; }

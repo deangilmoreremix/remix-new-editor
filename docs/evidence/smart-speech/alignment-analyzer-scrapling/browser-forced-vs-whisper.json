@@ -1,0 +1,378 @@
+{
+  "app": "real Chromium, onnxruntime-web WASM worker",
+  "results": [
+    {
+      "lang": "en",
+      "wav": "audio/piper-en.wav",
+      "script": "Hi Sarah, welcome to Acme Dental. Schedule your appointment today.",
+      "issues": [],
+      "wIssues": [
+        "The recogniser only matched 7 of 10 script words. \"Align to script\" fits the known script to the audio and is more reliable for this language."
+      ],
+      "forcedMs": 4889,
+      "againMs": 1402,
+      "whisperMs": 7661,
+      "forced": {
+        "source": "forced",
+        "aligner": "ctc-wav2vec2",
+        "alignerChoice": "forced",
+        "model": "wav2vec2-base-960h",
+        "confidence": 0.88,
+        "verified": true,
+        "speechStartSec": 0.04,
+        "speechEndSec": 3.93,
+        "words": [
+          {
+            "word": "Hi",
+            "startSec": 0.06,
+            "endSec": 0.18,
+            "confidence": 0.954
+          },
+          {
+            "word": "Sarah",
+            "startSec": 0.341,
+            "endSec": 0.642,
+            "confidence": 0.887
+          },
+          {
+            "word": "welcome",
+            "startSec": 0.902,
+            "endSec": 1.243,
+            "confidence": 0.955
+          },
+          {
+            "word": "to",
+            "startSec": 1.283,
+            "endSec": 1.363,
+            "confidence": 0.999
+          },
+          {
+            "word": "Acme",
+            "startSec": 1.484,
+            "endSec": 1.704,
+            "confidence": 0.998
+          },
+          {
+            "word": "Dental",
+            "startSec": 1.804,
+            "endSec": 2.085,
+            "confidence": 0.723
+          },
+          {
+            "word": "Schedule",
+            "startSec": 2.446,
+            "endSec": 2.827,
+            "confidence": 0.403
+          },
+          {
+            "word": "your",
+            "startSec": 2.887,
+            "endSec": 3.007,
+            "confidence": 0.994
+          },
+          {
+            "word": "appointment",
+            "startSec": 3.067,
+            "endSec": 3.508,
+            "confidence": 0.976
+          },
+          {
+            "word": "today",
+            "startSec": 3.549,
+            "endSec": 3.889,
+            "confidence": 0.86
+          }
+        ],
+        "captions": [
+          {
+            "text": "Hi Sarah welcome to Acme Dental Schedule",
+            "startSec": 0.06,
+            "endSec": 2.827
+          },
+          {
+            "text": "your appointment today",
+            "startSec": 2.887,
+            "endSec": 3.889
+          }
+        ],
+        "notes": [
+          "1 word below 50% confidence: the audio may not say the script there."
+        ],
+        "language": "en"
+      },
+      "again": {
+        "source": "forced",
+        "verified": true,
+        "confidence": 0.88
+      },
+      "whisper": {
+        "source": "transcribed",
+        "verified": true,
+        "confidence": 0.75,
+        "words": [
+          {
+            "word": "Hi",
+            "startSec": 0.22,
+            "endSec": 0.56
+          },
+          {
+            "word": "Sarah",
+            "startSec": 0.56,
+            "endSec": 0.92
+          },
+          {
+            "word": "welcome",
+            "startSec": 1.14,
+            "endSec": 1.42
+          },
+          {
+            "word": "to",
+            "startSec": 1.42,
+            "endSec": 1.54
+          },
+          {
+            "word": "Acme",
+            "startSec": 1.54,
+            "endSec": 1.878
+          },
+          {
+            "word": "Dental",
+            "startSec": 1.878,
+            "endSec": 2.351
+          },
+          {
+            "word": "Schedule",
+            "startSec": 2.351,
+            "endSec": 2.96
+          },
+          {
+            "word": "your",
+            "startSec": 2.96,
+            "endSec": 3.3
+          },
+          {
+            "word": "appointment",
+            "startSec": 3.3,
+            "endSec": 3.78
+          },
+          {
+            "word": "today",
+            "startSec": 3.78,
+            "endSec": 4
+          }
+        ]
+      },
+      "cmpAll": {
+        "pairs": 10,
+        "start": {
+          "mean": 0.152,
+          "max": 0.238,
+          "median": 0.16
+        },
+        "end": {
+          "mean": 0.226,
+          "max": 0.38,
+          "median": 0.266
+        }
+      },
+      "norm": "x",
+      "asked": [
+        {
+          "sizeMB": 91,
+          "model": "English letter model (wav2vec2 base, 8-bit)",
+          "license": "Apache-2.0 (facebook/wav2vec2-base-960h)"
+        }
+      ],
+      "asked2": []
+    },
+    {
+      "lang": "es",
+      "wav": "audio/piper-es.wav",
+      "script": "Hola Sarah, bienvenida a Acme Dental. Programa tu cita hoy.",
+      "issues": [],
+      "wIssues": [
+        "The recogniser only matched 5 of 10 script words. \"Align to script\" fits the known script to the audio and is more reliable for this language."
+      ],
+      "forcedMs": 12169,
+      "againMs": 2942,
+      "whisperMs": 6439,
+      "forced": {
+        "source": "forced",
+        "aligner": "ctc-wav2vec2",
+        "alignerChoice": "forced",
+        "model": "wav2vec2-large-xlsr-53-spanish",
+        "confidence": 0.82,
+        "verified": true,
+        "speechStartSec": 0,
+        "speechEndSec": 3.263,
+        "words": [
+          {
+            "word": "Hola",
+            "startSec": 0,
+            "endSec": 0.181,
+            "confidence": 0.54
+          },
+          {
+            "word": "Sarah",
+            "startSec": 0.262,
+            "endSec": 0.544,
+            "confidence": 0.773
+          },
+          {
+            "word": "bienvenida",
+            "startSec": 0.664,
+            "endSec": 1.228,
+            "confidence": 0.982
+          },
+          {
+            "word": "a",
+            "startSec": 1.268,
+            "endSec": 1.288,
+            "confidence": 0.036
+          },
+          {
+            "word": "Acme",
+            "startSec": 1.349,
+            "endSec": 1.55,
+            "confidence": 0.906
+          },
+          {
+            "word": "Dental",
+            "startSec": 1.59,
+            "endSec": 1.933,
+            "confidence": 0.958
+          },
+          {
+            "word": "Programa",
+            "startSec": 2.174,
+            "endSec": 2.577,
+            "confidence": 1
+          },
+          {
+            "word": "tu",
+            "startSec": 2.637,
+            "endSec": 2.718,
+            "confidence": 1
+          },
+          {
+            "word": "cita",
+            "startSec": 2.778,
+            "endSec": 2.98,
+            "confidence": 1
+          },
+          {
+            "word": "hoy",
+            "startSec": 3.04,
+            "endSec": 3.161,
+            "confidence": 1
+          }
+        ],
+        "captions": [
+          {
+            "text": "Hola Sarah bienvenida a Acme Dental",
+            "startSec": 0,
+            "endSec": 1.933
+          },
+          {
+            "text": "Programa tu cita hoy",
+            "startSec": 2.174,
+            "endSec": 3.161
+          }
+        ],
+        "notes": [
+          "1 word below 50% confidence: the audio may not say the script there."
+        ],
+        "language": "es"
+      },
+      "again": {
+        "source": "forced",
+        "verified": true,
+        "confidence": 0.82
+      },
+      "whisper": {
+        "source": "transcribed",
+        "verified": true,
+        "confidence": 0.65,
+        "words": [
+          {
+            "word": "Hola",
+            "startSec": 0.18,
+            "endSec": 0.44
+          },
+          {
+            "word": "Sarah",
+            "startSec": 0.44,
+            "endSec": 0.765
+          },
+          {
+            "word": "bienvenida",
+            "startSec": 0.765,
+            "endSec": 1.36
+          },
+          {
+            "word": "a",
+            "startSec": 1.36,
+            "endSec": 1.48
+          },
+          {
+            "word": "Acme",
+            "startSec": 1.48,
+            "endSec": 1.897
+          },
+          {
+            "word": "Dental",
+            "startSec": 1.897,
+            "endSec": 2.48
+          },
+          {
+            "word": "Programa",
+            "startSec": 2.48,
+            "endSec": 2.72
+          },
+          {
+            "word": "tu",
+            "startSec": 2.72,
+            "endSec": 2.88
+          },
+          {
+            "word": "cita",
+            "startSec": 2.88,
+            "endSec": 3.2
+          },
+          {
+            "word": "hoy",
+            "startSec": 3.2,
+            "endSec": 3.28
+          }
+        ]
+      },
+      "cmpAll": {
+        "pairs": 10,
+        "start": {
+          "mean": 0.164,
+          "max": 0.307,
+          "median": 0.16
+        },
+        "end": {
+          "mean": 0.234,
+          "max": 0.547,
+          "median": 0.22
+        }
+      },
+      "norm": "x",
+      "asked": [
+        {
+          "sizeMB": 339,
+          "model": "Spanish letter model (XLSR-53, 8-bit)",
+          "license": "Apache-2.0 (jonatasgrosman/wav2vec2-large-xlsr-53-spanish)"
+        },
+        {
+          "sizeMB": 339,
+          "model": "Spanish letter model (XLSR-53, 8-bit)",
+          "license": "Apache-2.0 (jonatasgrosman/wav2vec2-large-xlsr-53-spanish)"
+        }
+      ],
+      "asked2": []
+    }
+  ]
+}

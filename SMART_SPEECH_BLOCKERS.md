@@ -101,3 +101,11 @@ Runs and verified in Chromium: VAD, offline ASR (Whisper tiny/base, SenseVoice),
 ## Timeline export at the default 1080p preset (RESOLVED for a warm machine; cold-start cause not isolated)
 Update: the default 1080p preset passed on a warm dev server in 2.7 min (render 18 s; docs/evidence/smart-speech/real-app-timeline-1080p/).
 Earlier timeline runs sat at "Rendering... 0%" for 20 minutes on the default 1080p/30 fps preset with the export runner posting no messages. With the Draft 720p preset and a warm dev server the same export finished in about 10 s. I did not retest the default preset after warming, so I cannot say whether it works in this sandbox (no GPU, shared 16 GB machine).
+
+## Forced alignment, Timeline Editor analyzer and website cues (agent E, 2026-12-16)
+- **WhisperX, Stable-TS and Montreal Forced Aligner are worker-only.** They are Python (PyTorch/Kaldi) tools with no browser build. They are listed as rejected in `speechAlignmentRegistry.js`, never faked. The browser forced aligner is a CTC wav2vec2 model through onnxruntime-web instead.
+- **Only English and Spanish have a pinned CTC model.** The multilingual MMS aligner (1100+ languages) is CC-BY-NC-4.0, so it is excluded. Apache-2.0 per-language wav2vec2 checkpoints exist for de, fr, nl, pl, pt, ru (about 355 MB each) but were not tested, so they are not offered. Other languages keep Whisper (transcribed) or estimated timing. The Spanish model is 339 MB; the person is asked before each download.
+- **Forced alignment needs the script and the audio to agree.** If the audio says something else, confidence per word drops and the timing is not marked verified. Audio is limited to 90 s per call.
+- **Timeline Editor analyzer reads on-screen text in English only** (Tesseract `eng`), with no speech or describe stage there. Scenes come from the structure worker (cut detection) and OCR. Offers and calls to action read from a picture stay "needs your confirmation".
+- **No website screenshot comes from Scrapling yet.** The cue planner accepts a screenshot asset (it uses a free product-image slot), but the Scrapling profile carries none, so the screenshot cue is only unit-tested.
+- **A cue is only placed when the design has a free layer of the right kind.** Otherwise it is reported as not placed, never drawn on a guess.
