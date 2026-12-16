@@ -244,6 +244,10 @@ export interface PersonalizationPreviewSettings {
   imageHints?: Record<string, ImageHints>
   /** A color and film look for the footage (not the brand overlays). Optional so saved projects restore unchanged. */
   look?: import('./effects').LookSettings
+  /** Shape layers (rectangles, stars, arrows, lines, progress bar, counter) drawn over the video. Optional so saved projects restore unchanged. */
+  shapes?: import('./shapes').ShapeLayer[]
+  /** Lottie animations placed on the video. Optional so saved projects restore unchanged. */
+  lotties?: import('./lottie').LottieClip[]
   /** Timed captions over the video, with the spoken word highlighted. Optional so saved projects restore unchanged. */
   captions?: import('./captions').CaptionSettings
   /** Named looks for text layers and captions, saved with the project. Optional so saved projects restore unchanged. */

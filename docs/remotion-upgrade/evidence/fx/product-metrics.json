@@ -1,0 +1,455 @@
+{
+ "noise": 0.49,
+ "rows": [
+  {
+   "id": "look-neutral",
+   "label": "look: none",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "look-exposure+",
+   "label": "look: exposure +1",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.59,
+   "noise_floor": 0.49,
+   "effect_preview": 38.19,
+   "effect_export": 38.19
+  },
+  {
+   "id": "look-exposure-",
+   "label": "look: exposure -1",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.58,
+   "noise_floor": 0.49,
+   "effect_preview": 32.86,
+   "effect_export": 33.07
+  },
+  {
+   "id": "look-contrast",
+   "label": "look: contrast 1.5",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.6,
+   "noise_floor": 0.49,
+   "effect_preview": 11.05,
+   "effect_export": 11.07
+  },
+  {
+   "id": "look-saturation0",
+   "label": "look: saturation 0",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.45,
+   "noise_floor": 0.49,
+   "effect_preview": 38.52,
+   "effect_export": 38.49
+  },
+  {
+   "id": "look-saturation2",
+   "label": "look: saturation 2",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.48,
+   "noise_floor": 0.49,
+   "effect_preview": 13.96,
+   "effect_export": 13.94
+  },
+  {
+   "id": "look-temp-warm",
+   "label": "look: temperature +1 (warm)",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.45,
+   "noise_floor": 0.49,
+   "effect_preview": 12.37,
+   "effect_export": 12.36
+  },
+  {
+   "id": "look-temp-cool",
+   "label": "look: temperature -1 (cool)",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.44,
+   "noise_floor": 0.49,
+   "effect_preview": 15.28,
+   "effect_export": 15.27
+  },
+  {
+   "id": "look-tint-magenta",
+   "label": "look: tint +1 (magenta)",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.46,
+   "noise_floor": 0.49,
+   "effect_preview": 13.4,
+   "effect_export": 13.39
+  },
+  {
+   "id": "look-tint-green",
+   "label": "look: tint -1 (green)",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.45,
+   "noise_floor": 0.49,
+   "effect_preview": 10.06,
+   "effect_export": 10.06
+  },
+  {
+   "id": "look-blur",
+   "label": "look: blur 8",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.52,
+   "noise_floor": 0.49,
+   "effect_preview": 2.24,
+   "effect_export": 1.94
+  },
+  {
+   "id": "look-vignette",
+   "label": "look: vignette 1",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.47,
+   "noise_floor": 0.49,
+   "effect_preview": 9.98,
+   "effect_export": 9.94
+  },
+  {
+   "id": "look-overlay",
+   "label": "look: color overlay",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.4,
+   "noise_floor": 0.49,
+   "effect_preview": 27.61,
+   "effect_export": 27.6
+  },
+  {
+   "id": "look-light-leak",
+   "label": "look: light leak (frame 30 of 60)",
+   "group": null,
+   "baseline": "look-neutral-f30",
+   "parity": 0.41,
+   "noise_floor": 0.49,
+   "effect_preview": 46.6,
+   "effect_export": 46.62
+  },
+  {
+   "id": "look-light-leak-hue",
+   "label": "look: light leak, hue shift 180",
+   "group": null,
+   "baseline": "look-neutral-f30",
+   "parity": 0.38,
+   "noise_floor": 0.49,
+   "effect_preview": 48.63,
+   "effect_export": 48.65
+  },
+  {
+   "id": "look-neutral-f30",
+   "label": "look: none (frame 30)",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "look-hue",
+   "label": "look: hue shift 90",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.48,
+   "noise_floor": 0.49,
+   "effect_preview": 51.44,
+   "effect_export": 51.41
+  },
+  {
+   "id": "look-grayscale",
+   "label": "look: grayscale 1",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.45,
+   "noise_floor": 0.49,
+   "effect_preview": 38.51,
+   "effect_export": 38.49
+  },
+  {
+   "id": "look-sepia",
+   "label": "look: sepia 1",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 40.28,
+   "effect_export": 40.24
+  },
+  {
+   "id": "look-grain",
+   "label": "look: film grain 1",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 1.31,
+   "noise_floor": 0.49,
+   "effect_preview": 23.41,
+   "effect_export": 23.65
+  },
+  {
+   "id": "look-preset-cinematic",
+   "label": "look: preset cinematic",
+   "group": null,
+   "baseline": "look-neutral",
+   "parity": 0.92,
+   "noise_floor": 0.49,
+   "effect_preview": 10.52,
+   "effect_export": 11.02
+  },
+  {
+   "id": "layer-brightness",
+   "label": "layer: brightness 1.6",
+   "group": null,
+   "baseline": "layer-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 4.61,
+   "effect_export": 4.53
+  },
+  {
+   "id": "layer-contrast",
+   "label": "layer: contrast 1.8",
+   "group": null,
+   "baseline": "layer-neutral",
+   "parity": 0.51,
+   "noise_floor": 0.49,
+   "effect_preview": 3.84,
+   "effect_export": 3.79
+  },
+  {
+   "id": "layer-saturation",
+   "label": "layer: saturation 0",
+   "group": null,
+   "baseline": "layer-neutral",
+   "parity": 0.45,
+   "noise_floor": 0.49,
+   "effect_preview": 9.29,
+   "effect_export": 9.32
+  },
+  {
+   "id": "layer-blur",
+   "label": "layer: blur 6",
+   "group": null,
+   "baseline": "layer-neutral",
+   "parity": 0.82,
+   "noise_floor": 0.49,
+   "effect_preview": 1.79,
+   "effect_export": 1.62
+  },
+  {
+   "id": "layer-glow",
+   "label": "layer: glow",
+   "group": null,
+   "baseline": "layer-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 1.7,
+   "effect_export": 1.69
+  },
+  {
+   "id": "layer-shadow",
+   "label": "layer: shadow",
+   "group": null,
+   "baseline": "layer-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 0.55,
+   "effect_export": 0.56
+  },
+  {
+   "id": "layer-neutral",
+   "label": "layer: none",
+   "group": null,
+   "baseline": "layer-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "imgstyle-neutral",
+   "label": "image style: rounded rect, no shadow",
+   "group": null,
+   "baseline": "imgstyle-neutral",
+   "parity": 0.49,
+   "noise_floor": 0.49,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "imgstyle-circle",
+   "label": "image mask: circle",
+   "group": null,
+   "baseline": "imgstyle-neutral",
+   "parity": 0.46,
+   "noise_floor": 0.49,
+   "effect_preview": 3.64,
+   "effect_export": 3.7
+  },
+  {
+   "id": "imgstyle-pill",
+   "label": "image mask: pill",
+   "group": null,
+   "baseline": "imgstyle-neutral",
+   "parity": 0.46,
+   "noise_floor": 0.49,
+   "effect_preview": 3.64,
+   "effect_export": 3.7
+  },
+  {
+   "id": "imgstyle-soft-mask",
+   "label": "image mask: feathered (mask-image)",
+   "group": null,
+   "baseline": "imgstyle-neutral",
+   "parity": 0.46,
+   "noise_floor": 0.49,
+   "effect_preview": 6.6,
+   "effect_export": 6.64
+  },
+  {
+   "id": "imgstyle-shadow",
+   "label": "image shadow: medium",
+   "group": null,
+   "baseline": "imgstyle-neutral",
+   "parity": 0.51,
+   "noise_floor": 0.49,
+   "effect_preview": 0.37,
+   "effect_export": 0.35
+  },
+  {
+   "id": "imgstyle-glow",
+   "label": "image glow",
+   "group": null,
+   "baseline": "imgstyle-neutral",
+   "parity": 1.1,
+   "noise_floor": 0.49,
+   "effect_preview": 1.54,
+   "effect_export": 0.89
+  },
+  {
+   "id": "shapes-none",
+   "label": "shapes: none",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.26,
+   "noise_floor": 0.26,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  },
+  {
+   "id": "shapes-all",
+   "label": "shapes: all kinds, settled (frame 90)",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.55,
+   "noise_floor": 0.26,
+   "effect_preview": 14.59,
+   "effect_export": 14.64
+  },
+  {
+   "id": "shapes-draw-mid",
+   "label": "shapes: line draw-in at 50% (frame 15 of 30)",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.34,
+   "noise_floor": 0.26,
+   "effect_preview": 4.49,
+   "effect_export": 4.52
+  },
+  {
+   "id": "shapes-counter-mid",
+   "label": "shapes: counter + bar mid-count (frame 15 of 30)",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.48,
+   "noise_floor": 0.26,
+   "effect_preview": 2.88,
+   "effect_export": 2.91
+  },
+  {
+   "id": "shapes-916",
+   "label": "shapes: 9:16 aspect",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.53,
+   "noise_floor": 0.26,
+   "effect_preview": 47.05,
+   "effect_export": 47.01
+  },
+  {
+   "id": "lottie-f15",
+   "label": "lottie spin-square frame 15",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.34,
+   "noise_floor": 0.26,
+   "effect_preview": 1.17,
+   "effect_export": 1.03
+  },
+  {
+   "id": "lottie-f45",
+   "label": "lottie spin-square frame 45",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.34,
+   "noise_floor": 0.26,
+   "effect_preview": 1.26,
+   "effect_export": 1.12
+  },
+  {
+   "id": "lottie-xform",
+   "label": "lottie frame 15, rotated 30 deg, opacity .6, off-centre",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.28,
+   "noise_floor": 0.26,
+   "effect_preview": 0.68,
+   "effect_export": 0.53
+  },
+  {
+   "id": "lottie-loop",
+   "label": "lottie loop: frame 75 = frame 15 of 2nd pass",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.28,
+   "noise_floor": 0.26,
+   "effect_preview": 1.17,
+   "effect_export": 1.03
+  },
+  {
+   "id": "lottie-speed2",
+   "label": "lottie speed 2: frame 15 shows animation frame 30",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.27,
+   "noise_floor": 0.26,
+   "effect_preview": 1.26,
+   "effect_export": 1.12
+  },
+  {
+   "id": "lottie-start30",
+   "label": "lottie start 30: frame 15 shows nothing",
+   "group": null,
+   "baseline": "shapes-none",
+   "parity": 0.26,
+   "noise_floor": 0.26,
+   "effect_preview": 0.0,
+   "effect_export": 0.0
+  }
+ ]
+}

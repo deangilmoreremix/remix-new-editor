@@ -118,7 +118,8 @@ describe('preset rendering', () => {
   it('Soft Masked Image: feathered mask, no border and no shadow', () => {
     const el = mount(presetStyle('soft-masked'), { aspect: 1.5 })
     const clip = q(el, '[data-styled-image="clip"]')!
-    expect(clip.style.maskImage || clip.style.getPropertyValue('-webkit-mask-image')).toContain('radial-gradient')
+    // The feathered edge is a raster URL mask the exporter can draw (a radial-gradient mask is ignored by it; see softMask.ts), or the radial gradient where no canvas exists.
+    expect(clip.style.maskImage || clip.style.getPropertyValue('-webkit-mask-image')).toMatch(/url\("?data:image\/png|radial-gradient/)
     expect(clip.style.border).toBe('')
     expect(q(el, '[data-styled-image="outer"]')!.style.boxShadow).toBe('')
   })
