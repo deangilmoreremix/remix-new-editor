@@ -4,8 +4,9 @@ import { endCardFrames } from '../endCard'
 import { resolveLayerImageUrl, resolveLayerText } from '../layerContent'
 import { shadowBleedPx } from '../imageStyle'
 import { resolveImageLook } from '../imagePresets'
+import { itemRect, itemWindowSeconds, listOverlayItems } from '../overlayItems'
 import type { PersonalizationPreviewSettings, PreviewInputProps } from '../types'
-import type { LumaSample, PlacementInput, ProtectedZone } from './types'
+import type { FixedPlacementBox, LumaSample, PlacementInput, ProtectedZone } from './types'
 
 /**
  * Builds the placement/quality input from the project's own settings.
@@ -23,7 +24,13 @@ export function buildPlacementInput(args: {
   designFacts?: (designId: string) => { id: string; category?: string; supported: boolean } | undefined
 }): PlacementInput {
   const { settings, brand } = args
+  const endCardStart = settings.showEndCard ? endCardFrames(settings.durationInFrames).start : null
+  const fixedBoxes: FixedPlacementBox[] = listOverlayItems(settings).filter((i) => i.visible).map((i) => {
+    const [tStart, tEnd] = itemWindowSeconds(i, settings.fps, settings.durationInFrames, endCardStart)
+    return { id: i.id, label: i.label, kind: i.source, rect: itemRect(i, settings.width, settings.height), tStart, tEnd, locked: i.locked, front: i.front }
+  })
   return {
+    ...(fixedBoxes.length ? { fixedBoxes } : {}),
     brandFonts: settings.brandFonts,
     width: settings.width,
     height: settings.height,

@@ -27,6 +27,7 @@ import {
   zoneToPx,
 } from './geometry'
 import { COLLISION_RATIO } from './collisions'
+import { collidingFixed } from './fixedBoxes'
 import { boxOf, samplesFor, visibleSeconds, worstContrast } from './engine'
 import { hasTextScrim, peakFromLuminance, scrimAlphaOverBox, scrimForBox } from '../scrim'
 import type { PlacementInput, PlacementLayer, QualityIssue, QualityReport } from './types'
@@ -147,6 +148,17 @@ export function evaluateLayoutQuality(input: PlacementInput): QualityReport {
           tStart: Math.max(as, bs), tEnd: Math.min(ae, be), fixable: movable(a) || movable(b),
           message: `${contractFor(b.role).label} overlaps ${contractFor(a.role).label.toLowerCase()}.` })
       }
+    }
+  }
+
+  // text and pictures against shapes and Lottie clips (placed by the customer, so they are the ones that stay put)
+  for (const l of drawn) {
+    if (l.layer.kind === 'design' || contractFor(l.role).mayCoverSubject) continue
+    const box = boxes.get(l.layer.id)
+    if (!box) continue
+    for (const f of collidingFixed(box, l.bleedPx ?? 0, window(l), input.fixedBoxes, COLLISION_RATIO)) {
+      issues.push({ code: 'overlay-collision', severity: 'adjust', layerId: l.layer.id, tStart: Math.max(window(l)[0], f.tStart), tEnd: Math.min(window(l)[1], f.tEnd),
+        fixable: movable(l), message: `${contractFor(l.role).label} overlaps ${f.kind === 'lottie' ? 'the animation' : 'the shape'} “${f.label}”.` })
     }
   }
 

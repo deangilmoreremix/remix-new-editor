@@ -29,6 +29,8 @@ import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
 import { ShapesLayer } from './ShapesLayer'
+import { MotionBlurWrap, useShiftedFrame } from './MotionBlurWrap'
+import { isMotionBlurActive } from './motionBlur'
 import { LottieLayer } from './LottieLayer'
 import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
@@ -315,6 +317,16 @@ const EndCard: React.FC<{
  * source video (or poster image) as the background layer with the customer's
  * branding overlays on top. Never calls any paid API.
  */
+/** A layer drawn at the keyframe state of the moment it is asked for (a motion-blur copy reads its own moment through `useCurrentFrame`). */
+const KeyframedNode: React.FC<{ keyframes: NonNullable<PreviewLayer['keyframes']>; offset: number; compW: number; compH: number; cx: number; cy: number; children: React.ReactNode }> = ({ keyframes, offset, compW, compH, cx, cy, children }) => {
+  const state = keyframeStateFor(keyframes, useShiftedFrame(offset))
+  return (
+    <AbsoluteFill style={{ transform: keyframeTransformParts(state, compW, compH).join(' ') || undefined, transformOrigin: `${cx}px ${cy}px`, opacity: state.opacity, pointerEvents: 'none' }}>
+      {children}
+    </AbsoluteFill>
+  )
+}
+
 export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   videoUrl,
   posterUrl,
@@ -386,10 +398,19 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   const withKeyframes = (layer: PreviewLayer, node: React.ReactNode): React.ReactNode => {
     if (!node || layer.kind === 'design' || !layer.keyframes?.length) return node
     const state = keyframeStateFor(layer.keyframes, frame)
-    if (isNeutralKeyframeState(state)) return node
+    const blur = layer.effects?.motionBlur
+    if (isNeutralKeyframeState(state) && !isMotionBlurActive(blur)) return node
     const m = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : resolveLayerText(layer, brand), settings.brandFonts)
     const cx = m.leftPx + m.widthPx / 2
     const cy = m.topPx + m.heightPx / 2
+    // Motion blur / trail: the moving layer is drawn at several moments, each copy reading its own keyframe state.
+    if (isMotionBlurActive(blur)) {
+      return (
+        <MotionBlurWrap key={layer.id} motion={blur} zIndex={layerZIndex(roleForLayer(layer), visibleLayers.indexOf(layer))}>
+          <KeyframedNode keyframes={layer.keyframes} offset={compFrame - frame} compW={compW} compH={compH} cx={cx} cy={cy}>{node}</KeyframedNode>
+        </MotionBlurWrap>
+      )
+    }
     return (
       <AbsoluteFill
         key={layer.id}

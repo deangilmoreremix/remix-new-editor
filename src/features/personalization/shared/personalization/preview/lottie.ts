@@ -8,6 +8,8 @@
  *
  * Pure data and functions (no React): unit-tested without a browser. Optional on the settings, so saved projects restore unchanged.
  */
+import { normalizeKeyframes, type LayerKeyframe } from './keyframes'
+import { normalizeMotionBlur, type MotionBlurSettings } from './motionBlur'
 import type { PreviewAnimationId } from './types'
 
 /** Largest Lottie file accepted, in bytes of JSON text (a few hundred KB covers real UI animations; photos belong on image layers). */
@@ -159,6 +161,12 @@ export interface LottieClip {
   animation: PreviewAnimationId
   /** Drawn above the text layers. */
   front?: boolean
+  /** The customer locked it: never dragged, resized, rotated, aligned or auto-placed until unlocked. Optional so saved projects restore unchanged. */
+  locked?: boolean
+  /** Values the clip takes at chosen moments (move, size, fade, tilt); same model as the other layers. Optional. */
+  keyframes?: LayerKeyframe[]
+  /** Motion blur or a trail while the clip moves (keyframes). Optional; absent = none. */
+  motionBlur?: MotionBlurSettings
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -196,6 +204,11 @@ export function normalizeLottieClips(raw: unknown): LottieClip[] | undefined {
     })
     if (fin(r.endFrame)) clip.endFrame = Math.max(clip.startFrame, Math.round(clamp(r.endFrame, 0, 360000)))
     if (r.front === true) clip.front = true
+    if (r.locked === true) clip.locked = true
+    const kfs = normalizeKeyframes(r.keyframes)
+    if (kfs) clip.keyframes = kfs
+    const mb = normalizeMotionBlur(r.motionBlur)
+    if (mb) clip.motionBlur = mb
     out.push(clip)
   }
   return out.length ? out : undefined

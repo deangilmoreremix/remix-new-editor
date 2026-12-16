@@ -1,6 +1,10 @@
 import React from 'react'
 import { AbsoluteFill } from 'remotion'
 import { entranceFor, exitFor } from './motion'
+import { MotionBlurWrap, useShiftedFrame } from './MotionBlurWrap'
+import { isMotionBlurActive } from './motionBlur'
+import { useCurrentFrame } from 'remotion'
+import { keyframeStateFor, keyframeTransformParts } from './keyframes'
 import { fontStackById } from './presets'
 import { buildShapeGeometry, formatCounter, shapeAsEntranceLayer, shapeTimeline, type ShapeLayer } from './shapes'
 
@@ -13,14 +17,27 @@ const Z_FRONT = 9000
  * Plain SVG and CSS only (no filters, masks or blend modes), which the browser exporter draws as the preview does.
  * `frame` is the main video's frame (the intro is not counted), exactly like the other overlay layers.
  */
-export const ShapesLayer: React.FC<{ shapes: ShapeLayer[] | undefined; frame: number; fps: number; compW: number; compH: number; fallbackFont?: string }> = ({ shapes, frame, fps, compW, compH, fallbackFont }) => {
+export const ShapesLayer: React.FC<{ shapes: ShapeLayer[] | undefined; frame: number; fps: number; compW: number; compH: number; fallbackFont?: string; /** Off for a still drawn outside a Remotion composition (the editor's still stage): blur needs the composition clock. */ motionBlur?: boolean }> = ({ shapes, frame, fps, compW, compH, fallbackFont, motionBlur = true }) => {
   if (!shapes || shapes.length === 0) return null
   return (
     <>
-      {shapes.map((s) => <OneShape key={s.id} shape={s} frame={frame} fps={fps} compW={compW} compH={compH} fallbackFont={fallbackFont} />)}
+      {shapes.map((s) => (motionBlur && isMotionBlurActive(s.motionBlur)
+        ? <BlurredShape key={s.id} shape={s} frame={frame} fps={fps} compW={compW} compH={compH} fallbackFont={fallbackFont} />
+        : <OneShape key={s.id} shape={s} frame={frame} fps={fps} compW={compW} compH={compH} fallbackFont={fallbackFont} />))}
     </>
   )
 }
+
+/** A moving shape with motion blur / trail: each blur copy re-reads the clock, so the shape is at a slightly different place in every copy. */
+const BlurredShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW: number; compH: number; fallbackFont?: string }> = (props) => {
+  const offset = useCurrentFrame() - props.frame
+  return (
+    <MotionBlurWrap motion={props.shape.motionBlur} zIndex={props.shape.front ? Z_FRONT : Z_BEHIND_TEXT}>
+      <ShiftedShape {...props} offset={offset} />
+    </MotionBlurWrap>
+  )
+}
+const ShiftedShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW: number; compH: number; fallbackFont?: string; offset: number }> = ({ offset, ...p }) => <OneShape {...p} frame={useShiftedFrame(offset)} />
 
 const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW: number; compH: number; fallbackFont?: string }> = ({ shape: s, frame, fps, compW, compH, fallbackFont }) => {
   const g = buildShapeGeometry(s, compW, compH)
@@ -28,7 +45,9 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
   if (!t.visible) return null
   const entrance = entranceFor(shapeAsEntranceLayer(s), frame, fps)
   const exit = exitFor({ endFrame: s.endFrame }, frame)
-  const opacity = s.opacity * entrance.opacity * exit.opacity
+  // Keyframes (move / size / fade / tilt at chosen moments) ride on top of the shape's own position and entrance.
+  const kf = keyframeStateFor(s.keyframes, frame)
+  const opacity = s.opacity * entrance.opacity * exit.opacity * kf.opacity
   const isBar = s.kind === 'progress-bar'
   const isCounter = s.kind === 'counter'
   const boxH = isBar ? Math.max(2, Math.round(s.height * compW)) : isCounter ? Math.round((s.fontSize ?? 0.08) * compW * 1.25) : g.height
@@ -36,6 +55,7 @@ const OneShape: React.FC<{ shape: ShapeLayer; frame: number; fps: number; compW:
   const pad = Math.ceil(g.strokePx / 2) + 1
   const transform = [
     `translate(${Math.round(s.x * compW - boxW / 2)}px, ${Math.round(s.y * compH - boxH / 2)}px)`,
+    ...(s.keyframes?.length ? keyframeTransformParts(kf, compW, compH) : []),
     entrance.translateX || entrance.translateY + exit.translateY ? `translate(${entrance.translateX}px, ${entrance.translateY + exit.translateY}px)` : '',
     entrance.scale !== 1 ? `scale(${entrance.scale})` : '',
     s.rotation ? `rotate(${s.rotation}deg)` : '',

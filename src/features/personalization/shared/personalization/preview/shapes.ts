@@ -8,6 +8,8 @@
  */
 import { makeArrow, makeCircle, makeEllipse, makePolygon, makeRect, makeStar, makeTriangle } from '@remotion/shapes'
 import { evolvePath, getLength, scalePath } from '@remotion/paths'
+import { normalizeKeyframes, type LayerKeyframe } from './keyframes'
+import { normalizeMotionBlur, type MotionBlurSettings } from './motionBlur'
 import type { PreviewAnimationId } from './types'
 
 export const SHAPE_KINDS = ['rect', 'rounded-rect', 'circle', 'ellipse', 'triangle', 'polygon', 'star', 'arrow', 'line', 'divider', 'progress-bar', 'counter'] as const
@@ -68,6 +70,12 @@ export interface ShapeLayer {
   drawIn?: number
   /** Drawn above the text layers instead of behind them. */
   front?: boolean
+  /** The customer locked it: it is never dragged, resized, rotated, aligned or auto-placed until unlocked. Optional so saved projects restore unchanged. */
+  locked?: boolean
+  /** Values the shape takes at chosen moments (move, size, fade, tilt); same model as the other layers. Optional. */
+  keyframes?: LayerKeyframe[]
+  /** Motion blur or a trail while the shape moves (keyframes). Optional; absent = none. */
+  motionBlur?: MotionBlurSettings
   /** Progress bar: the track colour behind the bar, and the percentage it fills to (0..100). */
   trackColor?: string
   value?: number
@@ -147,6 +155,11 @@ export function normalizeShapes(raw: unknown): ShapeLayer[] | undefined {
     else if (r.drawIn === undefined && d.drawIn) s.drawIn = d.drawIn
     else delete s.drawIn
     if (r.front === true) s.front = true
+    if (r.locked === true) s.locked = true
+    const kfs = normalizeKeyframes(r.keyframes)
+    if (kfs) s.keyframes = kfs
+    const mb = normalizeMotionBlur(r.motionBlur)
+    if (mb) s.motionBlur = mb
     if (kind === 'progress-bar') {
       s.trackColor = colorOr(r.trackColor, d.trackColor ?? 'rgba(255,255,255,0.25)')
       s.value = num(r.value, d.value ?? 80, 0, 100)

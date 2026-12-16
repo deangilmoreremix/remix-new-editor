@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Shapes, Trash2, Copy } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { ColorField } from './editor/ColorField'
@@ -18,16 +18,30 @@ const STROKE_KINDS: ShapeKind[] = ['line', 'divider']
  * @remotion/paths), a progress bar and an animated counter. Saved with the project and drawn by the same composition in the
  * preview and in the downloaded video. Everything here is plain data; nothing is uploaded and nothing costs credits.
  */
-export function ShapesPanel({ inputProps }: { inputProps: PreviewInputProps }): React.JSX.Element {
+const SHAPE_GEOMETRY: (keyof ShapeLayer)[] = ['x', 'y', 'width', 'height', 'rotation', 'fontSize']
+
+export function ShapesPanel({ inputProps, selectedId: controlledId, onSelectedChange }: { inputProps: PreviewInputProps; selectedId?: string; onSelectedChange?: (id: string) => void }): React.JSX.Element {
   const { previewSettings, updatePreviewComposition } = useDemoPersonalize()
   const [open, setOpen] = useState(false)
-  const [selectedId, setSelectedId] = useState<string>('')
+  const [localId, setLocalId] = useState<string>('')
+  // The editor can drive the selection (clicking a shape on the video); on its own the panel keeps its own.
+  const selectedId = controlledId ?? localId
+  const setSelectedId = (id: string) => { setLocalId(id); onSelectedChange?.(id) }
   const shapes: ShapeLayer[] = previewSettings.shapes ?? []
   const selected = shapes.find((s) => s.id === selectedId) ?? null
   const fps = previewSettings.fps > 0 ? previewSettings.fps : 30
   const brand = previewSettings.brandColors
+  // Selecting a shape on the video opens its controls here.
+  useEffect(() => { if (controlledId && shapes.some((s) => s.id === controlledId)) setOpen(true) }, [controlledId]) // eslint-disable-line react-hooks/exhaustive-deps
   const write = (next: ShapeLayer[]) => updatePreviewComposition({ shapes: next.length ? next : undefined })
-  const patch = (id: string, p: Partial<ShapeLayer>) => write(shapes.map((s) => (s.id === id ? { ...s, ...p } : s)))
+  // A locked shape keeps its position, size and rotation until it is unlocked.
+  const patch = (id: string, p: Partial<ShapeLayer>) => write(shapes.map((s) => {
+    if (s.id !== id) return s
+    if (!s.locked || p.locked === false) return { ...s, ...p }
+    const rest = { ...p }
+    for (const k of SHAPE_GEOMETRY) delete rest[k]
+    return { ...s, ...rest }
+  }))
   const add = (kind: ShapeKind) => {
     if (shapes.length >= MAX_SHAPES) return
     const id = nextShapeId(shapes, kind)
@@ -95,6 +109,9 @@ export function ShapesPanel({ inputProps }: { inputProps: PreviewInputProps }): 
             <div data-testid="shape-inspector" style={{ display: 'grid', gap: 8, borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button type="button" data-testid="shape-duplicate" onClick={() => duplicate(selected)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 8px', display: 'flex', alignItems: 'center', gap: 4 }}><Copy size={12} aria-hidden /> Duplicate</button>
+                <label style={{ fontSize: 10, color: C.muted, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <input type="checkbox" data-testid="shape-locked" checked={!!selected.locked} onChange={(e) => patch(selected.id, { locked: e.target.checked || undefined })} /> Lock position
+                </label>
                 <button type="button" data-testid="shape-delete" onClick={() => { write(shapes.filter((s) => s.id !== selected.id)); setSelectedId('') }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 8px', display: 'flex', alignItems: 'center', gap: 4 }}><Trash2 size={12} aria-hidden /> Remove</button>
               </div>
 

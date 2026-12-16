@@ -25,6 +25,12 @@ export const ARRANGE_SAFE_MARGIN = 0.02
 
 export interface VisualBox { left: number; top: number; right: number; bottom: number }
 
+/**
+ * A shape or Lottie clip taking part in an Arrange action next to the layers. `box` is where its pixels are (rotated bounds, composition
+ * px); `x` / `y` are its centre as fractions of the frame, which is what the patch writes. A locked item is never moved.
+ */
+export interface ArrangeItem { id: string; box: VisualBox; x: number; y: number; locked?: boolean }
+
 /** Where a layer's pixels are: the glyph extent for measured text (plus its background box), the box for pictures, grown to the rotated bounds. */
 export function visualBox(layer: PreviewLayer, ctx: ArrangeContext): VisualBox {
   const m: LayerBoxMetrics = layerBoxMetrics(layer, ctx.width, ctx.height, isImageLayerKind(layer.kind) || layer.kind === 'design' ? undefined : ctx.textOf(layer), ctx.brandFonts)
@@ -82,30 +88,44 @@ function alignTo(layers: PreviewLayer[], edge: AlignEdge, target: (layer: Previe
   return out
 }
 
-/** Align each layer to the frame (edges at the safe margin, centers at the middle of the frame). */
-export function alignToComposition(layers: PreviewLayer[], edge: AlignEdge, ctx: ArrangeContext): LayerPatch[] {
+const itemMovable = (i: ArrangeItem) => !i.locked
+const shiftItem = (i: ArrangeItem, dxPx: number, dyPx: number, ctx: ArrangeContext): LayerPatch['patch'] => ({ x: r4(clamp01(i.x + dxPx / ctx.width)), y: r4(clamp01(i.y + dyPx / ctx.height)) })
+function alignItems(items: ArrangeItem[], edge: AlignEdge, target: number, ctx: ArrangeContext): LayerPatch[] {
+  const out: LayerPatch[] = []
+  for (const i of items.filter(itemMovable)) {
+    const delta = target - edgeValue(i.box, edge)
+    if (Math.abs(delta) < 0.5) continue
+    out.push({ id: i.id, patch: shiftItem(i, horizontal(edge) ? delta : 0, horizontal(edge) ? 0 : delta, ctx) })
+  }
+  return out
+}
+
+/** Align each layer to the frame (edges at the safe margin, centers at the middle of the frame). Shapes and Lottie clips follow when given as `items`. */
+export function alignToComposition(layers: PreviewLayer[], edge: AlignEdge, ctx: ArrangeContext, items: ArrangeItem[] = []): LayerPatch[] {
   const mx = ctx.width * ARRANGE_SAFE_MARGIN
   const my = ctx.height * ARRANGE_SAFE_MARGIN
-  const t = (_l: PreviewLayer, _b: VisualBox) =>
+  const value =
     edge === 'left' ? mx : edge === 'right' ? ctx.width - mx : edge === 'hcenter' ? ctx.width / 2 : edge === 'top' ? my : edge === 'bottom' ? ctx.height - my : ctx.height / 2
-  return alignTo(layers, edge, t, ctx)
+  return [...alignTo(layers, edge, () => value, ctx), ...alignItems(items, edge, value, ctx)]
 }
 
 /** Align the layers to each other: to the left-most left edge, the right-most right edge, the group's centre, and so on. */
-export function alignToEachOther(layers: PreviewLayer[], edge: AlignEdge, ctx: ArrangeContext): LayerPatch[] {
+export function alignToEachOther(layers: PreviewLayer[], edge: AlignEdge, ctx: ArrangeContext, items: ArrangeItem[] = []): LayerPatch[] {
   const group = layers.filter(movable)
-  if (group.length < 2) return []
-  const boxes = group.map((l) => visualBox(l, ctx))
+  const itemGroup = items.filter(itemMovable)
+  if (group.length + itemGroup.length < 2) return []
+  const boxes = [...group.map((l) => visualBox(l, ctx)), ...itemGroup.map((i) => i.box)]
   const bounds: VisualBox = { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)), right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) }
   const target = edgeValue(bounds, edge)
-  return alignTo(group, edge, () => target, ctx)
+  return [...alignTo(group, edge, () => target, ctx), ...alignItems(itemGroup, edge, target, ctx)]
 }
 
 /** Equal gaps between three or more layers along an axis; the two outermost stay where they are. */
-export function distribute(layers: PreviewLayer[], axis: 'horizontal' | 'vertical', ctx: ArrangeContext): LayerPatch[] {
+export function distribute(layers: PreviewLayer[], axis: 'horizontal' | 'vertical', ctx: ArrangeContext, extra: ArrangeItem[] = []): LayerPatch[] {
   const group = layers.filter((l) => l.kind !== 'endCard' && l.kind !== 'design')
-  if (group.length < 3) return []
-  const items = group.map((l) => ({ l, b: visualBox(l, ctx) })).sort((a, b) => (axis === 'horizontal' ? a.b.left - b.b.left : a.b.top - b.b.top))
+  if (group.length + extra.length < 3) return []
+  type Entry = { l?: PreviewLayer; it?: ArrangeItem; b: VisualBox }
+  const items: Entry[] = [...group.map((l): Entry => ({ l, b: visualBox(l, ctx) })), ...extra.map((it): Entry => ({ it, b: it.box }))].sort((a, b) => (axis === 'horizontal' ? a.b.left - b.b.left : a.b.top - b.b.top))
   const size = (b: VisualBox) => (axis === 'horizontal' ? b.right - b.left : b.bottom - b.top)
   const first = items[0]!.b
   const last = items[items.length - 1]!.b
@@ -117,8 +137,11 @@ export function distribute(layers: PreviewLayer[], axis: 'horizontal' | 'vertica
     const start = axis === 'horizontal' ? item.b.left : item.b.top
     const delta = cursor - start
     cursor += size(item.b) + gap
-    if (!movable(item.l) || Math.abs(delta) < 0.5) continue
-    out.push({ id: item.l.id, patch: shift(item.l, axis === 'horizontal' ? delta : 0, axis === 'vertical' ? delta : 0, ctx) })
+    if (Math.abs(delta) < 0.5) continue
+    const dx = axis === 'horizontal' ? delta : 0
+    const dy = axis === 'vertical' ? delta : 0
+    if (item.l) { if (movable(item.l)) out.push({ id: item.l.id, patch: shift(item.l, dx, dy, ctx) }) }
+    else if (item.it && itemMovable(item.it)) out.push({ id: item.it.id, patch: shiftItem(item.it, dx, dy, ctx) })
   }
   return out
 }
