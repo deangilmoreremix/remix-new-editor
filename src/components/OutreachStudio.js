@@ -1,4 +1,5 @@
 import { goTo } from '../lib/routeUrl.js';
+import { peekPitch, takePitch } from '../lib/smartsalesHandoff.js';
 // src/components/OutreachStudio.js
 //
 // Video Outreach studio (route: #/outreach), a standalone studio: record one
@@ -1070,6 +1071,24 @@ export function OutreachStudio() {
     ta.placeholder = '[pause]\nI recorded this for you because…';
     ta.value = draft.script || '';
     ta.addEventListener('input', () => { draft.script = ta.value; persist(); });
+    // An approved pitch from SmartSales AI (#/smartsales) can be dropped straight into the script the teleprompter reads.
+    // It is imported once and the slot is cleared, so a later campaign cannot pick up the same pitch by accident.
+    const pendingPitch = peekPitch();
+    if (pendingPitch) {
+      const take = button('Use approved pitch from SmartSales AI', { small: true });
+      take.setAttribute('data-smartsales-import', '');
+      take.title = pendingPitch.businessName
+        ? `From your practice call about ${pendingPitch.businessName}${pendingPitch.score !== null ? ` (scored ${pendingPitch.score})` : ''}`
+        : 'From your last SmartSales AI practice call';
+      take.addEventListener('click', () => {
+        const pitch = takePitch();
+        if (!pitch) return;
+        draft.script = pitch.text;
+        persist();
+        render();
+      });
+      box.append(take);
+    }
     const toggle = button(writer.open ? 'Close AI writer' : 'Write with AI', { small: true });
     toggle.setAttribute('data-outreach-ai-writer', '');
     toggle.addEventListener('click', () => { writer.open = !writer.open; render(); });

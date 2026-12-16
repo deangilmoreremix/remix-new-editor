@@ -41,6 +41,7 @@ import {
   resolveForRenderStudio,
 } from './studioBridge.js';
 import { getPersonalizationAccessToken } from '../../lib/personalizationAuth.js';
+import { openVideoPractice } from '../../lib/smartsalesLinks.js';
 
 /**
  * The six spec roles the hub manages, with their display labels.
@@ -375,6 +376,17 @@ function renderClientSection(body) {
       row.append(labelEl, valueEl);
       summary.appendChild(row);
     });
+
+    // Practice selling the video made for this profile: rehearse the pitch, the benefits and the objections in SmartSales AI.
+    // Only this profile's id and business name travel; the project and the video are untouched and nothing is sent to the prospect.
+    const practice = document.createElement('button');
+    practice.type = 'button';
+    practice.className = 'pzh-btn';
+    practice.dataset.practiceVideo = '';
+    practice.textContent = 'Practice selling this video';
+    practice.title = 'Rehearse pitching the video you made for this business in SmartSales AI';
+    practice.addEventListener('click', () => openVideoPractice(current));
+    summary.appendChild(practice);
     body.appendChild(summary);
   } else {
     const hint = document.createElement('p');
