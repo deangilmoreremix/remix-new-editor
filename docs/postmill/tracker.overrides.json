@@ -153,7 +153,7 @@
       "category": "SmartVideo integration",
       "shared": {
         "status": "integration-tested",
-        "verifiedWith": "local throwaway Postgres only (not Supabase); real upstream Prisma client",
+        "verifiedWith": "local throwaway Postgres rehearsal plus structural comparison against the live Supabase schema (per-table index/constraint hashes identical); real upstream Prisma client; no Postmill service has connected to the live schema",
         "targets": [
           {
             "file": "services/postmill/db/guard.mjs",
@@ -169,9 +169,10 @@
         ],
         "evidence": [
           "docs/postmill/evidence/db-rehearsal.txt",
-          "docs/postmill/evidence/runtime-targeting.txt"
+          "docs/postmill/evidence/runtime-targeting.txt",
+          "docs/postmill/evidence/production-apply.txt"
         ],
-        "note": "Nothing applied to the real Supabase project; admin step and baseline await approval."
+        "note": "Admin step, baseline (100 tables) and pgvector applied to the real project and structurally verified; runtime grants fixed after verification. Roles have no passwords; no service has connected, so this stays at integration-tested."
       },
       "remix": {
         "status": "integration-tested",

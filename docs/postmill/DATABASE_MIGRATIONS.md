@@ -1,6 +1,6 @@
 # Database: the shared Postmill schema in the existing SmartVideo Supabase database
 
-Status: **prepared and rehearsed offline. Nothing has been applied to the real Supabase project.** Admin review package: see "Admin approval package" below.
+Status: **applied to the real Supabase project on 2026-12-16** (schema `postmill`, 100 tables, 404 indexes, 235 constraints, pgvector table included), in chunks via the Supabase MCP, not via `apply-baseline.sh`. Structure matches the offline rehearsal table by table. Roles have no passwords yet and no Postmill service has connected. Evidence: `evidence/production-apply.txt`. Admin review package: see "Admin approval package" below.
 
 ## Decision
 
@@ -94,7 +94,7 @@ Prisma forces `search_path` to exactly `"postmill"`, so Supabase's `extensions.v
 Fixed without moving or reinstalling the extension: schema-qualified SQL in a carried patch plus the reviewed migration `0002`. Details, every upstream reference, and results in
 `PGVECTOR_COMPATIBILITY.md`; command output in `evidence/pgvector.txt`. Until `0002` and the patch are both applied on the real project, Postmill keeps using its text-search fallback (vector search is **incomplete**).
 
-## To apply (after approval) — none of this has been run
+## To apply (after approval) — steps 1-4 and 6 were done another way, see `evidence/production-apply.txt`; steps 5 and 7 and password setup remain
 
 1. Take a Supabase backup or branch point. Run `db/verify/fingerprint.sql` as admin and keep the output (`before.txt`).
 2. As an admin, run `admin/00_prepare_postmill.sql` with generated passwords (it creates only the schema and two roles).

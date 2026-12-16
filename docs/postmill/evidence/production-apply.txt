@@ -1,0 +1,56 @@
+Postmill schema applied to the existing SmartVideo Supabase project (bzxohkrxcwodllketcpz), 2026-12-16
+=====================================================================================================
+Method: Supabase MCP apply_migration (not services/postmill/db/apply-baseline.sh). Each migration starts with
+SET LOCAL ROLE postmill_migrator, SET LOCAL search_path = postmill, extensions and ends with RESET ROLE (the tool's own
+bookkeeping insert fails if the role is left switched). The baseline file was applied in chunks, in file order:
+types+tables, indexes, foreign keys; 0002 (pgvector) separately. The SQL is the reviewed text
+(evidence/review-package.txt), split mechanically, nothing added.
+
+Migrations recorded in supabase_migrations.schema_migrations (11):
+  postmill_approvals                 public.postmill_approvals (RLS on, no policies, service_role only)
+  postmill_schema_and_roles          schema postmill, roles postmill_migrator / postmill_runtime (no passwords)
+  postmill_runtime_schema_usage      USAGE on schema postmill for postmill_runtime
+  postmill_baseline_01_types_tables_a   8 enums + 20 tables
+  postmill_baseline_02_tables_b         40 tables
+  postmill_baseline_03_tables_c         39 tables
+  postmill_baseline_04_indexes_a        indexes 1-158
+  postmill_baseline_05_indexes_b        indexes 159-303
+  postmill_baseline_06_foreign_keys     135 foreign keys
+  postmill_baseline_07_pgvector         AIContentEmbedding (extensions.vector(1536)) + btree + hnsw index
+  postmill_runtime_table_grants         DML on postmill tables + default privileges (see "Found and fixed")
+
+Result (queried on the live project):
+  postmill tables 100 (99 baseline + AIContentEmbedding), columns 1067, indexes 404, constraints 235, enums 8
+  all postmill objects owned by postmill_migrator; none owned by postgres
+  public base tables 520 (519 before + postmill_approvals); no other public object touched
+  vector extension stays in schema "extensions"; embedding column type vector(1536)
+
+Fidelity check against the local rehearsal (PG16, full file + 0002 applied by the apply script):
+  tables, columns, enums: whole-schema md5 identical.
+  indexes and constraints: per-table counts and per-table md5 (100 tables / 99 constrained tables): identical, 0 diffs.
+  The whole-schema md5 of indexes/constraints differs only because string_agg ORDER BY indexname sorts under a
+  different collation locally than on Supabase; the per-table comparison does not depend on order.
+
+Found and fixed during verification:
+  The default privileges registered in the admin step did not cover tables created by postmill_migrator, so
+  postmill_runtime had no table access at all. Fixed by postmill_runtime_table_grants, run as the migrator:
+  GRANT SELECT/INSERT/UPDATE/DELETE on all postmill tables and USAGE/SELECT on sequences to postmill_runtime, plus
+  ALTER DEFAULT PRIVILEGES FOR ROLE postmill_migrator IN SCHEMA postmill for both.
+  (information_schema.role_table_grants hid these grants from the postgres session; use has_table_privilege.)
+
+Privilege check after the fix (has_table_privilege / has_schema_privilege):
+  postmill_runtime: SELECT+INSERT+UPDATE+DELETE on 100/100 postmill tables; TRUNCATE/REFERENCES/TRIGGER on 0;
+    no CREATE in schema postmill; SELECT on 0 public tables; there are no sequences in the schema.
+  postmill_migrator: SELECT on 0 public tables.
+  anon, authenticated: SELECT on 0 postmill tables.
+  RLS is not enabled on postmill tables (the service uses the runtime role over a direct connection; PostgREST does
+  not expose the schema and anon/authenticated have no grants).
+
+Not done / still open:
+  * postmill_migrator and postmill_runtime have NO passwords and cannot log in until the owner sets them out of band.
+  * Upstream's own Prisma migration history (_prisma_migrations) was not written; migrate deploy must not be used
+    against this schema (the baseline is a snapshot). MigrationLedger table exists but is empty.
+  * Both roles can CREATE in schema public (the project's existing default on public). Not changed here.
+  * No Postmill service has connected to this schema yet; nothing here is service-level verification.
+  * Edge functions: none to deploy. 233 are deployed, none Postmill; this branch changed nothing under
+    supabase/functions in either repo. Postmill's server pieces are Netlify functions (not deployed).
