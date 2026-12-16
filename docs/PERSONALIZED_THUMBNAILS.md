@@ -250,3 +250,17 @@ Bulk export draws each thumbnail in a background worker when the browser can (so
 
 What this does not do: Outreach's classic thumbnail look still has its own drawing code on top of the shared parts, and the worker is skipped when you run the app with `npm run dev` (the production build uses it). The speed gain is modest: 60 thumbnails in the worker took 1162 ms against 1389 ms on the page, and the page can still pause briefly while many are queued at once.
 
+## Business branding
+
+In **Personalize**, the branding block lets one design wear the prospect's look, yours, or both.
+
+- **Modes.** *Their brand* uses the contact's logo and colours. *My brand* uses yours. *Both* keeps their colours and adds your logo as a small badge. The three small previews show the same design in each mode before you apply it.
+- **Three colours.** Each side has a main, a second and an accent colour. *From logo* reads them from the logo in your browser (no AI, no credits). You can change any of them by hand. The line under the row says whether white or dark text is used on the main colour, and its contrast.
+- **Readable by rule.** A brand never turns a dark template light or a light one dark. If the accent cannot be read on the picture, the template's own accent is used instead. Very bright brand colours therefore give a deeper, calmer background on dark templates.
+- **Logo corner.** In *Both* mode, pick which corner your badge sits in. It moves clear of the duration badge.
+- **Apply business branding.** One click updates the logo, colours and font. Layers you locked are left alone, and Ctrl+Z undoes it.
+- **Brand fonts.** An uploaded font is loaded and checked before the lettering is drawn, so the picture never shows a fallback by mistake.
+- **Saved brands.** *Save brand* keeps the mode, corner, three colours and your logo in this browser (up to 12). It holds no font file and nothing leaves your device.
+- **Bulk.** Choose the mode once and every contact follows it. In *Both* mode a contact with a logo gets the colours of their own logo, never yours.
+
+Limits: presets are stored in this browser only; the prospect's logo position is set by the template; tested in Chromium only.

@@ -10,8 +10,11 @@ import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { PUBLIC_DOWNLOAD_ROUTE, downloadImagesForImport } from '@ohb/shared/personalization/importDownload';
 import WebsitePictures, { type PictureSlot } from './WebsitePictures';
 import { Hint, chip, inputStyle } from './designerUi';
-import { colorFromImage } from './personalized/brandColor';
-import { applyBranding, BRANDING_MODES, type BrandingMode } from './personalized/branding';
+import { applyBranding, BRANDING_MODES, type BrandingMode, type SenderBrand } from './personalized/branding';
+import { CO_LOGO_POSITIONS, isHex, paletteFromImage, type BrandPalette, type CoLogoPos } from './personalized/brandKit';
+import { deletePreset, loadPresets, savePreset, type BrandPreset } from './personalized/brandPresets';
+import { BrandPaletteRow, PresetBar, shrinkLogo } from './BrandControls';
+import { brandFontReady } from './personalized/brandFont';
 import { type AssetRole } from './personalized/assetPrefs';
 import { getFavorites, getRecent, noteRecent, toggleFavorite } from './personalized/shortlist';
 import {
@@ -73,11 +76,17 @@ function Preview({ tpl, data, width, height, measure, sizes, assets }: { tpl: Th
 export default function PersonalizePanel({ width, height, measure, initialData, onApply, editStamp }: PersonalizePanelProps) {
   const [logoColorNote, setLogoColorNote] = useState<string | null>(null);
   const [brandNote, setBrandNote] = useState<string | null>(null);
-  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', landingUrl: '' });
+  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', secondaryColor: initialData?.secondaryColor ?? '', accentColor: initialData?.accentColor ?? '', landingUrl: '' });
   const [qr, setQr] = useState('');
   const [mode, setMode] = useState<BrandingMode>('prospect');
   const [photoRole, setPhotoRole] = useState<PhotoRole>('photo');
   const [senderColor, setSenderColor] = useState('');
+  const [senderSecond, setSenderSecond] = useState('');
+  const [senderAccent, setSenderAccent] = useState('');
+  const [coPos, setCoPos] = useState<CoLogoPos>('bottom-left');
+  const [presets, setPresets] = useState<BrandPreset[]>(() => loadPresets());
+  const [presetNote, setPresetNote] = useState<string | null>(null);
+  const [paletteNote, setPaletteNote] = useState<{ them?: string; me?: string }>({});
   const [fontFamily, setFontFamily] = useState('');
   useEffect(() => {
     let live = true;
@@ -145,17 +154,17 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   }, [initialData]);
 
   // `blank` holds no sample values: what is applied or exported only ever carries what the user typed or uploaded.
-  const buildData = useCallback((base: ThumbData): ThumbData => {
+  const buildData = useCallback((base: ThumbData, m: BrandingMode = mode, f: typeof form = form, sb: SenderBrand = { logoUrl: pics.senderLogoUrl?.src ?? '', color: senderColor, secondary: senderSecond, accent: senderAccent, logoPos: coPos }): ThumbData => {
     let domain = '';
-    try { if (form.website.trim()) domain = new URL(/^[a-z]+:\/\//i.test(form.website.trim()) ? form.website.trim() : `https://${form.website.trim()}`).hostname.replace(/^www\./, ''); } catch { /* not a URL */ }
-    const hex = /^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '';
+    try { if (f.website.trim()) domain = new URL(/^[a-z]+:\/\//i.test(f.website.trim()) ? f.website.trim() : `https://${f.website.trim()}`).hostname.replace(/^www\./, ''); } catch { /* not a URL */ }
+    const hex = isHex(f.brandColor) ? f.brandColor : '';
     return applyBranding({
-      ...base, firstName: form.firstName.trim(), fullName: form.firstName.trim(), businessName: form.businessName.trim(), website: form.website.trim(), domain,
-      industry: form.industry.trim(), offer: form.offer.trim(), cta: form.cta.trim(), brandColor: hex, brandFont: fontFamily,
+      ...base, firstName: f.firstName.trim(), fullName: f.firstName.trim(), businessName: f.businessName.trim(), website: f.website.trim(), domain,
+      industry: f.industry.trim(), offer: f.offer.trim(), cta: f.cta.trim(), brandColor: hex, secondaryColor: isHex(f.secondaryColor) ? f.secondaryColor : '', accentColor: isHex(f.accentColor) ? f.accentColor : '', brandFont: fontFamily,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
       photoUrls: pics.photo && photoRole !== 'product' && photoRole !== 'service' ? [pics.photo.src] : [], productUrls: pics.photo && photoRole === 'product' ? [pics.photo.src] : [], serviceUrls: pics.photo && photoRole === 'service' ? [pics.photo.src] : [], qrUrl: qr,
-    }, mode, { logoUrl: pics.senderLogoUrl?.src ?? '', color: senderColor });
-  }, [form, pics, qr, fontFamily, mode, senderColor, photoRole]);
+    }, m, sb);
+  }, [form, pics, qr, fontFamily, mode, senderColor, senderSecond, senderAccent, coPos, photoRole]);
   const blank: ThumbData = useMemo(() => ({ ...SAMPLE_DATA, isSample: false, firstName: '', lastName: '', fullName: '', businessName: '', website: '', domain: '', offer: '', cta: '', durationSeconds: null, location: '' }), []);
   const hasAny = Object.values(form).some(Boolean) || Object.keys(pics).length > 0;
   /** What is applied: only the contact's own values. */
@@ -168,6 +177,8 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
 
   const list = useMemo(() => searchTemplates(query, { category }), [query, category]);
   const suggestions = useMemo(() => recommendTemplates(previewData, { aspect: width / height > 1.2 ? 'wide' : width / height < 0.8 ? 'tall' : 'square', channel: 'email' }, 4), [previewData, width, height]);
+  /** The layout the three brand previews and "Apply business branding" use: the one used last, else the first suggestion. */
+  const previewTpl = getTemplate(recent[0] ?? '') ?? suggestions[0]?.template ?? null;
 
   // The latest choice for each slot wins: a slow import must not land on top of a picture chosen after it started.
   const slotOps = useRef<Record<string, number>>({});
@@ -227,35 +238,74 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
     applyId.current += 1;
     if (pendingApply.current) { pendingApply.current = false; setNotice('You changed something while the template was loading, so it was not applied. Pick it again.'); }
   }, [width, height, form, pics, qr, fontFamily, editStamp]);
-  const applyNow = (tpl: ThumbTemplate, opts: { colorOverride?: string; keepLocked?: boolean } = {}) => {
+  const applyNow = (tpl: ThumbTemplate, opts: { data?: ThumbData; keepLocked?: boolean } = {}) => {
     setRecent(noteRecent(tpl.id));
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name under Contact details to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
-    const used: ThumbData = { ...data, ...(opts.colorOverride ? { brandColor: opts.colorOverride } : {}), isSample: false };
+    const used: ThumbData = { ...(opts.data ?? data), isSample: false };
     const c = compileThumbnail(tpl, used, { width, height, measure, assetSizes: sizes });
     onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: used, sizes, ...(opts.keepLocked ? { keepLocked: true } : {}) });
     setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (add it under Contact details and apply again).` : ''}`);
   };
 
+  /** Fills the three colours of one side from its logo. Returns what was found, or says why nothing was. */
+  const colorsFromLogo = async (side: 'them' | 'me'): Promise<BrandPalette | null> => {
+    const pic = side === 'me' ? pics.senderLogoUrl : pics.logoUrl;
+    if (!pic) return null;
+    let found: ReturnType<typeof paletteFromImage> = null;
+    try { found = paletteFromImage(await loadImage(pic.src)); } catch { found = null; }
+    if (!found) { setPaletteNote((n) => ({ ...n, [side]: 'No colour could be read from this logo (it may be grey, or the site does not let the browser read it). Pick the colours by hand.' })); return null; }
+    const made = [found.derived.secondary ? 'second' : '', found.derived.accent ? 'accent' : ''].filter(Boolean);
+    setPaletteNote((n) => ({ ...n, [side]: made.length ? `The logo has fewer colours, so the ${made.join(' and ')} colour ${made.length > 1 ? 'were' : 'was'} made from the main one. Change ${made.length > 1 ? 'them' : 'it'} if you like.` : null }));
+    return { primary: found.primary, secondary: found.secondary, accent: found.accent };
+  };
+  const setThem = (c: Partial<BrandPalette>) => setForm((f) => ({ ...f, brandColor: c.primary ?? '', secondaryColor: c.secondary ?? '', accentColor: c.accent ?? '' }));
+  const setMe = (c: Partial<BrandPalette>) => { setSenderColor(c.primary ?? ''); setSenderSecond(c.secondary ?? ''); setSenderAccent(c.accent ?? ''); };
+
   /**
-   * One click: take the colour from the logo when none is set, then redraw the layout that was last used with the chosen brand.
-   * Layers the user locked are kept; Ctrl+Z in the editor undoes it, like any other change.
+   * One click: take the colours from the logo when none are set, load the brand font, then redraw the layout that was last used
+   * with the chosen brand. Layers the user locked are kept; Ctrl+Z in the editor undoes it, like any other change.
    */
   const applyBusinessBranding = async () => {
     setError(null); setBrandNote(null);
     const tpl = getTemplate(recent[0] ?? '') ?? suggestions[0]?.template;
     if (!tpl) { setBrandNote('Pick a layout first, then apply the branding.'); return; }
-    const brandLogo = mode === 'sender' ? pics.senderLogoUrl : pics.logoUrl;
-    if (!brandLogo && !(mode === 'sender' ? senderColor : form.brandColor)) { setBrandNote(mode === 'sender' ? 'Upload your logo or choose your colour first.' : 'Upload the business logo or choose a brand colour first.'); return; }
-    let colorOverride: string | undefined;
-    if (mode !== 'sender' && !form.brandColor && pics.logoUrl) {
-      const hex = colorFromImage(await loadImage(pics.logoUrl.src));
-      if (hex) { colorOverride = hex; setForm((f) => ({ ...f, brandColor: hex })); }
-    } else if (mode === 'sender' && !senderColor && pics.senderLogoUrl) {
-      const hex = colorFromImage(await loadImage(pics.senderLogoUrl.src));
-      if (hex) { colorOverride = hex; setSenderColor(hex); }
+    const mine = mode === 'sender';
+    const anything = mine ? pics.senderLogoUrl || isHex(senderColor) : mode === 'both' ? pics.logoUrl || isHex(form.brandColor) || pics.senderLogoUrl || isHex(senderColor) : pics.logoUrl || isHex(form.brandColor);
+    if (!anything) { setBrandNote(mine ? 'Upload your logo or choose your colours first.' : 'Upload the business logo or choose a brand colour first.'); return; }
+    let nextForm = form;
+    let nextSender: SenderBrand = { logoUrl: pics.senderLogoUrl?.src ?? '', color: senderColor, secondary: senderSecond, accent: senderAccent, logoPos: coPos };
+    if (mine ? !isHex(senderColor) && pics.senderLogoUrl : mode !== 'sender' && !isHex(form.brandColor) && pics.logoUrl) {
+      const found = await colorsFromLogo(mine ? 'me' : 'them');
+      if (found && mine) { nextSender = { ...nextSender, color: found.primary, secondary: nextSender.secondary || found.secondary, accent: nextSender.accent || found.accent }; setMe({ primary: nextSender.color, secondary: nextSender.secondary, accent: nextSender.accent }); }
+      else if (found) { nextForm = { ...form, brandColor: found.primary, secondaryColor: form.secondaryColor || found.secondary, accentColor: form.accentColor || found.accent }; setThem({ primary: nextForm.brandColor, secondary: nextForm.secondaryColor, accent: nextForm.accentColor }); }
     }
-    applyNow(tpl, { colorOverride, keepLocked: true });
+    if (fontFamily) await brandFontReady(fontFamily);
+    applyNow(tpl, { data: buildData(blank, mode, nextForm, nextSender), keepLocked: true });
     setBrandNote(`Branding applied to ${tpl.name}. Locked layers were kept; Ctrl+Z undoes it.`);
+  };
+
+  const saveBrandPreset = async (name: string) => {
+    setError(null); setPresetNote(null);
+    try {
+      let logo = '';
+      let shrunk = true;
+      if (pics.senderLogoUrl) { logo = await shrinkLogo(pics.senderLogoUrl.src).catch(() => ''); shrunk = !!logo; }
+      setPresets(savePreset({ name, mode, logo, primary: isHex(senderColor) ? senderColor : '', secondary: isHex(senderSecond) ? senderSecond : '', accent: isHex(senderAccent) ? senderAccent : '', logoPos: coPos, fontFamily: /^Brand /.test(fontFamily) ? fontFamily : '' }));
+      setPresetNote(`Saved “${name}”.${shrunk ? '' : ' The logo could not be kept (it is too large or the browser will not read it), so upload it again next time.'}${/^Brand /.test(fontFamily) ? ' The font name is kept, not the font file.' : ''}`);
+    } catch (e) { setError(e instanceof Error ? e.message : 'The preset could not be saved.'); }
+  };
+  const usePreset = async (p: BrandPreset) => {
+    setError(null); setPresetNote(null);
+    setMode(p.mode); setMe({ primary: p.primary, secondary: p.secondary, accent: p.accent }); setCoPos(p.logoPos);
+    if (p.logo) {
+      try { const img = await loadImage(p.logo); const sz = naturalSize(img); setPics((x) => ({ ...x, senderLogoUrl: { src: p.logo, w: sz.w, h: sz.h, img } })); } catch { setError('The saved logo could not be opened. Upload it again.'); }
+    } else setPics((x) => { const { senderLogoUrl: _gone, ...rest } = x; return rest; });
+    let fontNote = '';
+    if (p.fontFamily) {
+      const there = typeof document !== 'undefined' && document.fonts && Array.from(document.fonts).some((f) => f.family.replace(/["']/g, '') === p.fontFamily);
+      if (there) setFontFamily(p.fontFamily); else fontNote = ` Its font (${p.fontFamily.replace(/^Brand /, '')}) is not loaded: upload the font file again to use it.`;
+    }
+    setPresetNote(`“${p.name}” is ready. Press Apply business branding to put it on the layout.${fontNote}`);
   };
 
   const field = (label: string, key: keyof typeof form, ph: string, tip?: TipKey) => (
@@ -333,12 +383,11 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         {field('Offer', 'offer', 'e.g. Free first consult', 'offer')}
         {field('Call to action', 'cta', 'e.g. Watch your video', 'cta')}
         {field('Landing page link (makes a QR code)', 'landingUrl', 'https://…', 'landingUrl')}
-        <div className="relative"><label className="block text-[10px] text-white/50">Brand colour
-          <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '#2563eb'} onChange={(e) => setForm((f) => ({ ...f, brandColor: e.target.value }))} aria-label="Brand colour" className="mt-0.5 h-7 w-full rounded-lg" />
-        </label><span className="absolute right-0 top-0"><Hint tip={TIPS.brandColor} /></span></div>
-        {pics.logoUrl && <button type="button" data-testid="brand-from-logo" onClick={async () => { setLogoColorNote(null); try { const hex = colorFromImage(await loadImage(pics.logoUrl!.src)); if (hex) setForm((f) => ({ ...f, brandColor: hex })); else setLogoColorNote('Could not read a colour from this logo. Pick one by hand.'); } catch { setLogoColorNote('Could not open the logo to read its colour. Pick one by hand.'); } }} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/80 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.05)' }}>Use the logo&rsquo;s colour</button>}
-        {logoColorNote && <p className="col-span-full text-[10px] text-amber-300" role="status">{logoColorNote}</p>}
-        {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
+        <div className="col-span-full">
+          <BrandPaletteRow testid="brand" label="Their brand colours" value={{ primary: form.brandColor, secondary: form.secondaryColor, accent: form.accentColor }} onChange={setThem} hasLogo={!!pics.logoUrl}
+            onFromLogo={() => { void colorsFromLogo('them').then((c) => { if (c) setThem(c); }); }} note={paletteNote.them} />
+          {!form.brandColor && <p className="mt-1 text-[10px] text-white/40">Empty: each template keeps its own colours.</p>}
+        </div>
       </div>
       <div className="space-y-1.5 rounded-xl p-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="branding">
         <p className="text-[10px] font-bold uppercase tracking-widest text-white/30">Whose brand?</p>
@@ -348,19 +397,36 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
           ))}
         </div>
         <p className="text-[10px] text-white/45">{BRANDING_MODES.find((m) => m.id === mode)?.help}</p>
-        {mode !== 'prospect' && (
-          <div className="flex flex-wrap items-end gap-1.5">
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#d9ff00]" style={{ background: 'rgba(255,255,255,0.04)' }}>
-              <Upload size={11} />{pics.senderLogoUrl ? 'Your logo ✓' : 'Your logo'}
-              <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Upload your logo" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload('senderLogoUrl', file); e.target.value = ''; }} />
-            </label>
-            {mode === 'sender' && (
-              <label className="block text-[10px] text-white/50">Your colour
-                <input type="color" value={/^#[0-9a-f]{6}$/i.test(senderColor) ? senderColor : '#2563eb'} onChange={(e) => setSenderColor(e.target.value)} aria-label="Your brand colour" className="ml-1 h-6 w-10 align-middle" />
-              </label>
-            )}
+        {previewTpl && (
+          <div className="grid grid-cols-3 gap-1.5" data-testid="brand-previews" aria-label={`How ${previewTpl.name} looks in each brand`}>
+            {BRANDING_MODES.map((m) => (
+              <button key={m.id} type="button" data-testid={`brand-preview-${m.id}`} aria-pressed={mode === m.id} onClick={() => setMode(m.id)} className="space-y-0.5 rounded-lg p-1 text-left" style={{ border: `1px solid ${mode === m.id ? 'rgba(217,255,0,0.5)' : 'rgba(255,255,255,0.08)'}`, background: mode === m.id ? 'rgba(217,255,0,0.06)' : 'transparent' }}>
+                <Preview tpl={previewTpl} data={buildData(hasAny ? blank : SAMPLE_DATA, m)} width={width} height={height} measure={measure} sizes={sizes} assets={assets} />
+                <span className="block text-center text-[10px] text-white/60">{m.label}</span>
+              </button>
+            ))}
           </div>
         )}
+        {mode !== 'prospect' && (
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-end gap-1.5">
+              <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#d9ff00]" style={{ background: 'rgba(255,255,255,0.04)' }}>
+                <Upload size={11} />{pics.senderLogoUrl ? 'Your logo ✓' : 'Your logo'}
+                <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Upload your logo" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload('senderLogoUrl', file); e.target.value = ''; }} />
+              </label>
+              {mode === 'both' && (
+                <label className="block text-[10px] text-white/50"><span className="flex items-center gap-1">Logo corner<Hint tip={TIPS.logoCorner} /></span>
+                  <select value={coPos} onChange={(e) => setCoPos(e.target.value as CoLogoPos)} aria-label="Corner for your logo" data-testid="logo-corner" className="mt-0.5 rounded-lg px-2 py-1 text-[11px]" style={inputStyle}>
+                    {CO_LOGO_POSITIONS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+            <BrandPaletteRow testid="sender-brand" label="Your brand colours" value={{ primary: senderColor, secondary: senderSecond, accent: senderAccent }} onChange={setMe} hasLogo={!!pics.senderLogoUrl}
+              onFromLogo={() => { void colorsFromLogo('me').then((c) => { if (c) setMe(c); }); }} note={paletteNote.me} />
+          </div>
+        )}
+        <PresetBar presets={presets} onSave={saveBrandPreset} onApply={(pr) => { void usePreset(pr); }} onDelete={(pr) => { try { setPresets(deletePreset(pr.id)); setPresetNote(`Deleted “${pr.name}”.`); } catch (e) { setError(e instanceof Error ? e.message : 'Could not delete.'); } }} note={presetNote} />
         <button type="button" data-testid="apply-branding" onClick={() => { void applyBusinessBranding().catch(() => setBrandNote('The logo could not be read, so the colour was not changed.')); }} className="rounded-lg px-2 py-1.5 text-[11px] font-medium" style={chip(true)}>Apply business branding</button>
         {brandNote && <p role="status" data-testid="branding-note" className="text-[10px] text-emerald-300">{brandNote}</p>}
       </div>

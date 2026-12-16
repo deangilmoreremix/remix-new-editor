@@ -6,6 +6,7 @@ import { createZip, safeFileName } from '../../../../../../lib/outreach/zipStore
 import { chip, Hint, inputStyle } from './designerUi';
 import { loadDraft } from '../../../../../../lib/outreach/draft.js';
 import { loadImage, naturalSize } from './designerAssets';
+import { paletteFromImage } from './personalized/brandKit';
 import type { ExportFormat } from './exportImage';
 import { exportProjectPreferWorker } from './personalized/workerRender';
 import type { ImageLayer } from './model';
@@ -146,7 +147,17 @@ export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp,
       try { const img = await image(src); assets[src] = img; sizes[src] = naturalSize(img); }
       catch { throw new Error('A picture could not be loaded. Check the link, or replace it with an uploaded picture.'); }
     }
-    compiled = compileThumbnail(template, b.data, { width, height, measure, assetSizes: sizes, headline: b.data.headline || undefined, subtitle: b.data.subtitle || undefined });
+    // A contact with a logo but no brand colour of their own gets the colours read from that logo (in the browser, nothing sent anywhere).
+    let data = b.data;
+    const theirLogo = data.logoUrl ? assets[data.logoUrl] : undefined;
+    if (theirLogo && !data.brandColor && data.brandMode !== 'sender') {
+      const found = paletteFromImage(theirLogo as unknown as HTMLImageElement);
+      if (found) data = { ...data, brandColor: found.primary, secondaryColor: found.secondary, ...(found.derived.accent ? {} : { accentColor: found.accent }) };
+    }
+    // Both brands, and the logo gave no colour: fall back to the sender's colours rather than leaving the layout uncoloured.
+    const sb = data.senderBrand;
+    if (data.brandMode === 'both' && !data.brandColor && sb?.color) data = { ...data, brandColor: sb.color, secondaryColor: sb.secondary ?? '', accentColor: sb.accent ?? '' };
+    compiled = compileThumbnail(template, data, { width, height, measure, assetSizes: sizes, headline: data.headline || undefined, subtitle: data.subtitle || undefined });
     for (const src of wanted(compiled.project)) if (!assets[src]) assets[src] = await image(src);
     const out = await exportProjectPreferWorker(compiled.project, assets, { format, maxBytes: MAX_BYTES });
     const note = [...b.warnings, ...(compiled.missing.length ? [`No ${compiled.missing.join(', ')} for this contact, so that spot is left empty`] : [])].join('; ');

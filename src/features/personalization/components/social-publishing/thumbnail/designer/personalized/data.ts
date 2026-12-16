@@ -5,6 +5,8 @@
  * Nothing is invented: a field with no value stays empty and templates fall back to a shorter wording.
  */
 // @ts-expect-error plain JS module
+import type { BrandingMode, SenderBrand } from './branding'
+import type { CoLogoPos } from './brandKit'
 import { resolveToken, resolveTokensInText, TOKEN_PATTERN } from '../../../../../../../components/personalize/tokenSchema.js'
 
 export type Industry = 'general' | 'real-estate' | 'restaurant' | 'automotive' | 'fitness' | 'beauty' | 'professional' | 'ecommerce' | 'agency'
@@ -28,11 +30,18 @@ export interface ThumbData {
   durationSeconds: number | null
   brandColor: string
   accentColor: string
+  /** A second brand colour (used for the second end of the background). Empty = the template's own. */
+  secondaryColor?: string
   brandFont: string
   /** Picture URLs. Empty string = not available (never replaced by a made-up picture). */
   logoUrl: string
   /** Second logo for co-branded thumbnails (the sender's, shown as a small badge). Empty = none. */
   coLogoUrl?: string
+  /** Which corner the sender's logo badge sits in. */
+  coLogoPos?: CoLogoPos
+  /** Whose brand this data wears and the sender's brand, carried so Bulk can brand every contact the same way. */
+  brandMode?: BrandingMode
+  senderBrand?: SenderBrand
   screenshotUrl: string
   presenterUrl: string
   contactPhotoUrl: string
