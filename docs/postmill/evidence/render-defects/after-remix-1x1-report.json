@@ -1,0 +1,123 @@
+{
+  "label": "remix",
+  "aspect": "1:1",
+  "limit": 3,
+  "wallMs": 23557,
+  "summary": {
+    "counts": {
+      "projects": 3,
+      "videosRendered": 3,
+      "queued": 0,
+      "rendering": 0,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "buildCounts": {
+      "rows": 3,
+      "ready": 3,
+      "invalid": 0,
+      "duplicates": 0
+    },
+    "totalMs": 23539,
+    "memoryBytes": 47400000
+  },
+  "paidGenerationRequests": 0,
+  "files": [
+    {
+      "row": 1,
+      "business": "Bright Smile Dental",
+      "file": "remix-1x1-01.mp4",
+      "bytes": 1202744,
+      "sha256": "bf1421ec4b265e368d0f41210b98e84c6eae027ae080e7ab66fe2b4eb2690a92",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": 5.013333,
+      "video": {
+        "codec": "h264",
+        "w": 1080,
+        "h": 1080,
+        "fps": "30/1"
+      },
+      "audio": {
+        "codec": "aac"
+      },
+      "renderMs": 7704,
+      "state": "done"
+    },
+    {
+      "row": 2,
+      "business": "Harbor Coffee Roasters",
+      "file": "remix-1x1-02.mp4",
+      "bytes": 1226739,
+      "sha256": "e9c665339f852c67fe505a04b90542434cfc30331b616e383e12e7f0e3395a49",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": 5.013333,
+      "video": {
+        "codec": "h264",
+        "w": 1080,
+        "h": 1080,
+        "fps": "30/1"
+      },
+      "audio": {
+        "codec": "aac"
+      },
+      "renderMs": 8057,
+      "state": "done"
+    },
+    {
+      "row": 3,
+      "business": "Summit Roofing Co",
+      "file": "remix-1x1-03.mp4",
+      "bytes": 1233481,
+      "sha256": "dde42fc56c060e2b10a1d75e7257d91828f408b6d09e786b522d3ca96ab1b5dc",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": 5.013333,
+      "video": {
+        "codec": "h264",
+        "w": 1080,
+        "h": 1080,
+        "fps": "30/1"
+      },
+      "audio": {
+        "codec": "aac"
+      },
+      "renderMs": 7777,
+      "state": "done"
+    }
+  ],
+  "consoleErrors": [
+    "reqfailed http://localhost:5311/tools/postmill-render-harness/_assets-defects/master-1x1.mp4 net::ERR_ABORTED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to send usage event TypeError: Failed to fetch\n    at window.fetch (http://localhost:5311/tools/postmill-render-harness/main.ts:58:10)\n    at Object.internalRegisterUsageEvent (http://localhost:5311/node_modules/.vite/deps/@remotion_web-renderer.js?v=4f332f48:1927:25)\n    at async sendUsageEv",
+    "reqfailed http://localhost:5311/tools/postmill-render-harness/_assets-defects/master-1x1.mp4 net::ERR_ABORTED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "reqfailed https://www.remotion.pro/api/track/register-usage-point net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "sampleRequests": [
+    "http://localhost:5311/tools/postmill-render-harness/_assets-defects/master-1x1.mp4",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "http://localhost:5311/tools/postmill-render-harness/_assets-defects/master-1x1.mp4",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "http://localhost:5311/tools/postmill-render-harness/_assets-defects/master-1x1.mp4",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "https://www.remotion.pro/api/track/register-usage-point",
+    "https://www.remotion.pro/api/track/register-usage-point"
+  ]
+}

@@ -172,7 +172,15 @@ w.__batch = {
     lastExport = await exportBatch(store!, persistence!.current(), { capBytes: o.capBytes, paidGenerationRequests: paidCalls, generatedAt: new Date() })
     return { archives: lastExport.archives.map((a) => ({ name: a.name, bytes: a.bytes, sha256: a.sha256, files: a.files.length })), manifest: lastExport.manifest, usage: lastExport.usage, errorReport: lastExport.errorReport, unreadable: lastExport.unreadable, oversize: lastExport.oversize }
   },
-  async uploadArchive(i: number, url: string) { const a = lastExport!.archives[i]; const r = await realFetch(url, { method: 'PUT', body: await a.blob.arrayBuffer() }); return r.ok },
+  /** Uploads in 8 MB chunks (`<url>.0`, `<url>.1`, ...) so no single message to the driver is huge. Returns the chunk count. */
+  async uploadArchive(i: number, url: string) {
+    const a = lastExport!.archives[i]; const size = 8 * 1024 * 1024; let n = 0
+    for (let off = 0; off < a.blob.size; off += size, n++) {
+      const r = await realFetch(`${url}.${n}`, { method: 'PUT', body: await a.blob.slice(off, off + size).arrayBuffer() })
+      if (!r.ok) throw new Error('upload failed')
+    }
+    return n
+  },
   /** Reads every saved output back from IndexedDB and re-hashes it against the hash recorded when it was saved. */
   async verifyStore() {
     const out: Array<{ row: number, ok: boolean, error?: string }> = []

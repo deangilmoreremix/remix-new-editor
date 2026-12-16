@@ -26,7 +26,11 @@ const sha = (buf) => createHash('sha256').update(buf).digest('hex')
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), `[${label}]`, ...a)
 
-rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'mp4'), { recursive: true }); mkdirSync(join(out, 'zip'), { recursive: true })
+// --export-only: re-open the persistent profile of an earlier run (outputs already saved in IndexedDB), recover the batch from a
+// FRESH browser launch and run only the verification/export phases. The earlier report is kept and extended.
+const exportOnly = process.argv.includes('--export-only')
+if (exportOnly) { rmSync(join(out, 'mp4'), { recursive: true, force: true }); rmSync(join(out, 'zip'), { recursive: true, force: true }) } else rmSync(out, { recursive: true, force: true })
+mkdirSync(join(out, 'mp4'), { recursive: true }); mkdirSync(join(out, 'zip'), { recursive: true })
 const assetDir = join(here, '_assets')
 rmSync(assetDir, { recursive: true, force: true }); cpSync(assets, assetDir, { recursive: true })
 
@@ -89,9 +93,16 @@ try {
   await openPage()
   report.capabilities = await page.evaluate(() => window.__batch.capabilities())
   log('capabilities', JSON.stringify(report.capabilities))
-  initInfo = await page.evaluate((o) => window.__batch.init(o), initOpts(true))
-  report.phases.init = initInfo
+  if (exportOnly) {
+    Object.assign(report, JSON.parse(readFileSync(join(out, `${label}-batch-report.json`), 'utf8')))
+    report.exportOnly = { note: 'Verification/export phases re-run after a fresh browser launch on the same persistent profile (the first run died in the ZIP upload step; the batch was already complete in IndexedDB).', at: new Date().toISOString() }
+  }
+  initInfo = await page.evaluate((o) => window.__batch.init(o), initOpts(!exportOnly))
+  if (exportOnly) report.phases.exportOnlyInit = { resumed: initInfo.resumed, recovery: initInfo.recovery, batch: initInfo.batch, queued: initInfo.queued }
+  else report.phases.init = initInfo
   log('init', JSON.stringify({ projects: initInfo.projects, batch: initInfo.batch }))
+  let failLabel = null
+  if (!exportOnly) {
   const failLabel = (await page.evaluate(() => window.__batch.items()))[failRow - 1]?.label
   report.injectedFailureRow = { row: failRow, label: failLabel, note: 'Told to fail its FIRST attempt (QA harness fault injection, not a renderer failure).' }
   save()
@@ -180,10 +191,11 @@ try {
     log('selective retry', JSON.stringify(report.phases.selectiveRetry)); save()
   }
   if (Date.now() >= deadline) report.aborted = report.aborted ?? 'time budget reached'
+  }
 
   const finalItems = await page.evaluate(() => window.__batch.items())
   const finalStatus = await page.evaluate(() => window.__batch.status())
-  report.final = { batch: finalStatus.batch, paidGenerationRequestsCounted: finalStatus.paidCalls, storeErrors: finalStatus.errors, wallS: Math.round((Date.now() - startedAll) / 1000) }
+  report.final = { batch: finalStatus.batch, paidGenerationRequestsCounted: finalStatus.paidCalls, storeErrors: finalStatus.errors, wallS: exportOnly ? report.final?.wallS : Math.round((Date.now() - startedAll) / 1000) }
 
   // ---- per-render metrics ----
   const metrics = await page.evaluate(() => window.__batch.metrics())
@@ -246,8 +258,8 @@ try {
   const zips = []
   for (let i = 0; i < exp.archives.length; i++) {
     const a = exp.archives[i]; const key = `zip-${i}`
-    await page.evaluate(([n, u]) => window.__batch.uploadArchive(n, u), [i, `/__upload/${key}`])
-    const buf = uploads.get(key); uploads.delete(key)
+    const chunks = await page.evaluate(([n, u]) => window.__batch.uploadArchive(n, u), [i, `/__upload/${key}`])
+    const buf = Buffer.concat(Array.from({ length: chunks }, (_, c) => uploads.get(`${key}.${c}`))); for (let c = 0; c < chunks; c++) uploads.delete(`${key}.${c}`)
     const path = join(out, 'zip', a.name); writeFileSync(path, buf)
     const t = spawnSync('unzip', ['-t', path], { encoding: 'utf8' })
     const ex = join(out, 'zip', `x-${i}`); mkdirSync(ex, { recursive: true }); spawnSync('unzip', ['-o', '-q', path, '-d', ex])

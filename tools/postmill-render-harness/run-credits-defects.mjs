@@ -19,8 +19,10 @@ process.on('exit', stop)
 for (let i = 0; i < 120 && !/Local:/.test(log); i++) await new Promise((r) => setTimeout(r, 500))
 const browser = await chromium.launch()
 const page = await browser.newPage()
+page.on('pageerror', (e) => console.error('pageerror', String(e).slice(0, 400)))
+page.on('console', (m) => { if (m.type() === 'error' && !/remotion.pro|ERR_TUNNEL/.test(m.text())) console.error('console.error', m.text().slice(0, 300)) })
 await page.goto(`http://localhost:${vitePort}/tools/postmill-render-harness/credits-defects.html`)
-await page.waitForFunction(() => document.getElementById('log')?.textContent === 'ready', null, { timeout: 180000 })
+await page.waitForFunction(() => document.getElementById('log')?.textContent === 'ready', null, { timeout: 90000 })
 const masterUrl = `http://localhost:${vitePort}/tools/postmill-render-harness/_assets-credits-defects/master-16x9.mp4`
 // ffprobe does not surface the iTunes-style description atom, so read it from the MP4's ilst box directly.
 const ilstDescription = (buf) => {
