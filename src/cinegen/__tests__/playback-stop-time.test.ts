@@ -1,5 +1,5 @@
 // Playback stops where the viewer shows the end, not 30 s of empty tail later.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PlaybackEngine, playbackStopTime } from '@cinegen/lib/editor/playback-engine';
 
 describe('playbackStopTime', () => {
@@ -40,6 +40,21 @@ describe('range loop', () => {
     expect(playbackStopTime(18, engine.playbackEnd)).toBe(48);
     engine.setRangeLoop(false);
     expect(engine.playbackEnd).toBe(18);
+    engine.destroy();
+  });
+
+  it('hides finished clips when playback stops at the end, as a seek to the same time does', () => {
+    const engine = make();
+    const e = engine as unknown as { timeline: unknown; tick: (now: number) => void; syncVideo: () => void; lastFrameTime: number };
+    e.timeline = { duration: 1, clips: [], tracks: [] };
+    engine.setPlaybackEnd(1);
+    const sync = vi.spyOn(e, 'syncVideo').mockImplementation(() => {});
+    engine.seek(0.9);
+    sync.mockClear();
+    e.lastFrameTime = 0;
+    e.tick(500); // half a second on: past the end
+    expect(engine.currentTime).toBe(1);
+    expect(sync).toHaveBeenCalled();
     engine.destroy();
   });
 });

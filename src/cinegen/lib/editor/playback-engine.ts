@@ -1219,6 +1219,7 @@ export class PlaybackEngine {
         this.pause();
         this._currentTime = nextTime;
         this.callbacks.onTimeUpdate(nextTime);
+        this.syncVideo(); // [remix] hide the clips that end here, as a seek to the same time does, so no last frame is left showing
         this.updateActiveClips();
         return;
       }
