@@ -28,7 +28,8 @@
     "AI copy rewrite for page sections with accept or reject.",
     "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing.",
     "Leads tab: score from your rules (you set the points; it is not a forecast of who will buy), with the reasons shown, sort, minimum-score filter and a score column in the CSV.",
-    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version."
+    "Analytics tab: form abandonment (started, completed, abandoned; counts only, never what was typed) and an A/B test of the page headline and button text with views and clicks per version.",
+    "Video response request: a section that asks visitors for a short video reply (they record in the browser or choose a file, tick a consent box and send it). You review the replies in the Leads tab."
   ],
   "featureExplanations": [
     {
@@ -66,6 +67,12 @@
       "explanation": "In the Analytics tab, write a version B headline and/or button text and switch the test on. Each visitor keeps one version. A results table shows views and button clicks per version; it warns 'Sample too small' under 100 views per version and names a winner only after 500 views each with a gap chance rarely produces. The form card shows started, completed and abandoned counts.",
       "whyToUse": "Learn which wording gets more clicks without guessing.",
       "inputRequired": "A published page with traffic."
+    },
+    {
+      "feature": "Video response request",
+      "explanation": "Add the 'Video response request' section (Visitor replies in the editor). You set the prompt, the longest reply (30 to 120 seconds) and the consent wording. The visitor presses Record, previews, can record again, ticks the consent box and sends. Nothing is recorded or sent before they press the buttons.",
+      "whyToUse": "Collect a customer's own words on video, such as a testimonial, a question or a reply to your outreach video.",
+      "inputRequired": "A published page with the section on it."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one. Or open a video in your Library and choose Create landing page. Or open My Video Pages from Library and press + New page. The #/video-pages link now just opens Library.\n\n2. Choose a video if none is attached. You can pick one from your library or a generated video, or upload one.\n\n3. Pick a page design.\n\n4. Edit the sections, add your call to action and lead form, and apply a brand if you want one.\n\n5. Optionally attach a customer to personalize the page.\n\n6. Publish, then copy the page link (/p/<slug>) or the embed code.\n\n7. Open the page statistics and contacts to see views and leads.",
@@ -131,7 +138,8 @@
     "Statistics depend on visitors loading the public page.",
     "Create from a website uses the quick scan, so a business with little on its website gets a short page; sections the site does not support are left out and listed.",
     "Form abandonment and A/B counts need the database update that adds their event kinds; until it is applied the Analytics tab says they are not available.",
-    "The A/B test changes the page headline and button text only; on editable pages it changes the Hero headline and the video button label."
+    "The A/B test changes the page headline and button text only; on editable pages it changes the Hero headline and the video button label.",
+    "Video replies: WebM or MP4 only, up to 50 MB and 120 seconds; a visitor can send a few per hour per page."
   ],
   "limitationDetails": [
     {
@@ -151,6 +159,14 @@
         "Check the file size.",
         "Try a smaller or compressed file.",
         "Upload again."
+      ]
+    },
+    {
+      "issue": "A visitor cannot record a video reply",
+      "steps": [
+        "Camera permission may be blocked: allow it in the browser's address bar and try again.",
+        "In an in-app browser or an older browser recording may be unavailable: the visitor can choose a video file instead (WebM or MP4, up to 50 MB).",
+        "Check that the page is published and inside its go-live and expiry window."
       ]
     }
   ],
@@ -208,6 +224,10 @@
     {
       "question": "When does the A/B test name a winner?",
       "answer": "Only when each version has at least 500 views and the click-rate gap is statistically significant (about 95%). Before that the table says no winner, and under 100 views per version it warns that the sample is too small."
+    },
+    {
+      "question": "Where do video replies go and who can see them?",
+      "answer": "They are saved privately and appear under Video replies in the page's Leads tab. Only you can play, download, archive or delete them. A play or download link works for about 2 minutes. Deleting a reply also deletes its video file. A reply can add points through the scoring rule 'Sent a video reply'."
     }
   ],
   "glossary": {

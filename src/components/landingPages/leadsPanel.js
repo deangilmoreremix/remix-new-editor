@@ -6,7 +6,9 @@ import { fetchLeadRows, leadsToCsv, runWebhookTest, webhookTestMessage, fetchDel
 import { fetchPageStats, listContacts, loadFormSettings, saveFormSettings } from '../../lib/landingPages/client.js';
 import { defaultFormSettings, sanitizeFormSettings, activeWebhooks } from '../../lib/landingPages/formSettings.js';
 
-import { scoreLead, sanitizeScoreRules, RULE_TYPES, SCORE_LABEL, SCORE_NOTE, reasonsText, MAX_RULES } from '../../lib/landingPages/leadScoring.js';
+import { videoRepliesCard } from './videoRepliesPanel.js';
+import { listVideoReplies, repliedKeys } from '../../lib/landingPages/videoResponse.js';
+import { scoreLead, sanitizeScoreRules, RULE_TYPES, VIDEO_REPLY_KEY, SCORE_LABEL, SCORE_NOTE, reasonsText, MAX_RULES } from '../../lib/landingPages/leadScoring.js';
 
 const INPUT = 'rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-sm text-white focus:outline-none focus:border-primary/50';
 const BTN = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white hover:border-primary/60 hover:text-primary';
@@ -36,6 +38,16 @@ export function leadTableRows(rows, byId) {
   }));
 }
 
+/** Mark leads that also sent a video reply (same personal link or same email) so the "Sent a video reply" rule can score them. */
+export function withVideoReplyFlag(rows, replies) {
+  const { ids, emails } = repliedKeys(replies);
+  if (!ids.size && !emails.size) return rows;
+  return rows.map((r) => {
+    const mail = Object.values(r.answers || {}).map((v) => String(v ?? '').trim().toLowerCase()).find((v) => emails.has(v));
+    return (r.contactId && ids.has(r.contactId)) || mail ? { ...r, answers: { ...r.answers, [VIDEO_REPLY_KEY]: 'yes' } } : r;
+  });
+}
+
 /** Add "score" and "reasons" to each row from the owner's rules (none = every score 0, no reasons). */
 export function scoreRows(rows, rules) {
   return rows.map((r) => { const s = scoreLead(r.answers, rules); return { ...r, score: s.score, reasons: s.reasons }; });
@@ -59,15 +71,16 @@ export function leadsPanel({ page, getClient, toast }) {
 
   (async () => {
     const client = await getClient();
-    const [leads, stats, contacts, formSettings] = await Promise.all([
+    const [leads, stats, contacts, formSettings, replies] = await Promise.all([
       fetchLeadRows(client, { projectId: page.id }),
       fetchPageStats(client, page.id).catch(() => null),
       listContacts(client, page.id).catch(() => []),
       loadFormSettings(client, page.id).catch(() => null),
+      listVideoReplies(client, page.id).catch(() => []),
     ]);
     let rules = sanitizeScoreRules(formSettings?.scoreRules);
     const byId = new Map(contacts.map((c) => [c.id, c]));
-    const baseRows = leadTableRows(leads.rows, byId);
+    const baseRows = withVideoReplyFlag(leadTableRows(leads.rows, byId), replies);
     let rows = scoreRows(baseRows, rules);
     box.replaceChildren();
 
@@ -126,6 +139,7 @@ export function leadsPanel({ page, getClient, toast }) {
     });
     card.append(head, el('p', 'text-xs text-secondary', SCORE_NOTE), table);
     box.appendChild(card);
+    box.appendChild(videoRepliesCard({ page, client, toast, contactName: (id) => (id && byId.has(id) ? contactLabel(id, byId) : '') }));
     box.appendChild(scoringCard({ page, client, toast, rules, onSaved: (saved) => { rules = saved; rows = scoreRows(baseRows, rules); draw(); } }));
 
     box.appendChild(deliveryCard({ page, client, toast }));

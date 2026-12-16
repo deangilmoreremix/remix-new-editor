@@ -224,3 +224,16 @@
 /* Video viewer extras: text on the video, and a button that appears at a chosen moment */
 .pk-video-overlay { position: absolute; left: 12px; top: 12px; max-width: 70%; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(8,12,24,.62); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
 .pk-video-cta { position: absolute; right: 12px; bottom: 52px; z-index: 2; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+
+/* Video response request: a visitor records or chooses a short video reply. */
+.pk-vr { max-width: 720px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px); display: grid; gap: 14px; }
+.pk-vr-prompt { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.pk-vr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pk-vr-row input[type="text"], .pk-vr-row input[type="email"] { flex: 1 1 200px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(127, 127, 127, 0.4); background: transparent; color: inherit; font: inherit; }
+.pk-vr-stage { display: grid; gap: 12px; }
+.pk-vr-video { width: 100%; max-height: 60vh; border-radius: 12px; background: #000; }
+.pk-vr-note, .pk-vr-timer { margin: 0; font-size: 0.9rem; opacity: 0.8; }
+.pk-vr-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 0.95rem; }
+.pk-vr-consent input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.pk-vr-error { margin: 0; color: #b42318; font-weight: 600; }
+.pk-vr-file { position: relative; cursor: pointer; overflow: hidden; }

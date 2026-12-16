@@ -13,7 +13,10 @@ export const RULE_TYPES = Object.freeze({
   business_email: 'Email is a business domain',
   phone_provided: 'A phone number was given',
   quote_requested: 'Asked for a quote or booking',
+  video_reply: 'Sent a video reply',
 });
+/** The answer key the Leads tab adds (value "yes") to a lead that also sent a video reply; the rule above reads it. */
+export const VIDEO_REPLY_KEY = 'Video reply';
 export const MAX_RULES = 20;
 export const MAX_POINTS = 50; // per rule, either sign
 export const MAX_SCORE = 100;
@@ -65,6 +68,7 @@ export function describeRule(rule) {
     case 'business_email': return `Email is a business domain (${p})`;
     case 'phone_provided': return `Phone number provided (${p})`;
     case 'quote_requested': return `Asked for a quote or booking (${p})`;
+    case 'video_reply': return `Sent a video reply (${p})`;
     default: return '';
   }
 }
@@ -79,6 +83,7 @@ function fires(rule, entries) {
       return !!m && !FREE_EMAIL_DOMAINS.includes(m[1].toLowerCase());
     }
     case 'phone_provided': return entries.some(([k, v]) => v && (/PHONE|MOBILE|TEL|CELL/.test(norm(k))) && phoneLike(v));
+    case 'video_reply': return entries.some(([k, v]) => k === VIDEO_REPLY_KEY && v === 'yes');
     case 'quote_requested': return entries.some(([k, v]) => v && /QUOTE|ESTIMATE|BOOK|APPOINTMENT|CONSULT|DEMO/.test(norm(k)) && !/^(n|no|false|0|none)\b/i.test(v) && (YES.test(v) || v.length > 1))
       || entries.some(([, v]) => /\b(quote|estimate|book(ing)?|appointment)\b/i.test(v) && v.length < 400);
     default: return false;

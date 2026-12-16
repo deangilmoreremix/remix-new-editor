@@ -14,6 +14,7 @@ import { ThanksContext, AfterSubmitContext } from './context.js';
 import { AFTER_SUBMIT_OPTIONS } from '../afterSubmit.js';
 import { choicesField } from './choicesField.jsx';
 import { formOptionsField } from './formOptions.jsx';
+import { videoResponseConfig } from './videoResponse.jsx';
 import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
 // Designs may ship extra components (editor/extensions/NN-name.jsx exporting `components`), merged in automatically.
@@ -69,11 +70,13 @@ export const editorConfig = {
   },
   categories: {
     sections: { title: 'Sections', components: ['NavBar', 'Hero', 'Strip', 'TextBlock', 'Grid', 'Band', 'ContactBand', 'CtaBar', 'Showcase', 'Footer', 'PageImage'] },
+    replies: { title: 'Visitor replies', components: ['VideoResponse'] },
     extras: { title: 'Design extras', components: Object.keys(EXT_COMPONENTS), defaultExpanded: false },
     cards: { title: 'Cards (drop into a Grid)', components: ['LeadMagnetCard', 'TableCard', 'StatsCard', 'ChecklistCard', 'QuoteCard', 'StepsCard', 'FeaturesCard', 'FaqCard', 'KpiCard', 'ScheduleCard', 'ButtonCard'] },
   },
   components: {
     ...EXT_COMPONENTS,
+    VideoResponse: videoResponseConfig,
     NavBar: {
       label: 'Menu bar',
       fields: { brand: T('Brand name'), logo: T('Logo image (https link)'), logoAlt: T('Screen-reader description of the brand mark (alt text)'), links: linkArray('Menu links'), loginLabel: T('Log-in text (empty = none)'), loginUrl: T('Log-in link'), ctaLabel: T('Button text'), ctaUrl: T('Button link (empty = scrolls to the form)') },
