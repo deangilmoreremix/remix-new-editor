@@ -110,6 +110,7 @@ export function saveEntries(entries, storage = globalThis.localStorage) {
  * so the window can show it.
  */
 export function withPronunciation(params, { entries = loadEntries(), context = {} } = {}) {
+  if (params?.noDictionary) { const { noDictionary, ...rest } = params; return { params: { ...rest, pronunciation: '' }, applied: [] }; } // "hear it as written": text goes to the voice unchanged
   if (!params || typeof params.text !== 'string') return { params, applied: [] };
   const project = parseEntries(params.pronunciation, { layer: 'project' }).entries;
   const ctx = { provider: params.provider, language: params.language, voice: params.voice, recipientId: params.recipientId, businessName: params.businessName, projectId: params.projectId, ...context };

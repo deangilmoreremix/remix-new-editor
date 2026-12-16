@@ -34,7 +34,7 @@ Generated numbers (languages, voices) come from the code in `src/lib/editor/agen
 
 | Processor | Status | Note |
 |---|---|---|
-| Layered pronunciation dictionary (builtin/global/language/provider/project/business/recipient) | PARTIALLY WORKING | connected to Piper, Timed, Multilingual, Local; real-app effect measured for one word (pronunciation/). No editor UI for the non-project layers, no import/export UI, no A/B button |
+| Layered pronunciation dictionary (builtin/global/language/provider/project/business/recipient) | PARTIALLY WORKING | connected to Piper, Timed, Multilingual, Local; real-app effect measured for one word (pronunciation/). The window has a dictionary editor (everyone / language / engine), import/export and a "Hear it as written" A/B button (DOM-tested, not yet driven in a real browser); no editor for the business and recipient layers |
 | espeak-ng (inside Piper's wasm) | EXISTING AND VERIFIED | used by Piper; phonemes checked against espeak-ng 1.51 |
 | URL / phone / currency spoken forms | PARTIALLY WORKING | speechScript.js toSpoken, English only, modes window only |
 | Misaki, phonemizer, G2P-En, Open JTalk, pypinyin, Intl.* number/date speech forms | NOT STARTED | |

@@ -23,6 +23,7 @@ import {
   loadSavedVoices, saveVoice,
 } from './smartSpeech.js';
 import { workerPanelHtml, workerPanelAction } from './smartSpeechWorkerPanel.js';
+import { pronunciationPanelHtml, pronunciationPanelAction, pronunciationPanelInput } from './pronunciationPanel.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 import { createModeController } from './speechModeUi.js';
 
@@ -165,7 +166,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           ${p.instructions ? `<label class="speech-modal__field"><span>Delivery</span>
             <input type="text" data-k="instructions" maxlength="500" placeholder="e.g. warm and upbeat, like a friendly host" value="${esc(d.instructions)}"/></label>` : ''}
           ${p.pronunciation ? `<label class="speech-modal__field speech-modal__field--text"><span>Pronunciation</span>
-            <textarea data-k="pronunciation" rows="2" maxlength="1000" placeholder="One per line: Nguyen = win">${esc(d.pronunciation)}</textarea></label>` : ''}
+            <textarea data-k="pronunciation" rows="2" maxlength="1000" placeholder="One per line: Nguyen = win">${esc(d.pronunciation)}</textarea></label>
+          ${pronunciationPanelHtml({ d, ui, text: previewText(), esc, storage })}` : ''}
           ${mc.showsTextBox() ? `
           <label class="speech-modal__field speech-modal__field--text"><span>Text <output data-out="text" class="${d.text.length > limit ? 'is-over' : ''}">${d.text.length}/${limit}</output></span>
             <textarea data-k="text" rows="3" placeholder="Hi {{firstname}}, thanks for watching!">${esc(d.text)}</textarea></label>
@@ -374,13 +376,19 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   const setErrors = (list) => { ui.errors = list; const ul = backdrop.querySelector('.speech-modal__errors'); if (ul) ul.innerHTML = list.map((e) => `<li>${esc(e)}</li>`).join(''); };
 
   // The request the Preview player was made from; once a setting changes the old clip is no longer shown.
-  function previewKey() { try { return JSON.stringify(speechRequest(d, mc.speakable(previewLine(d, services.resolveTokens)))); } catch { return null; } }
+  function previewText() { try { return mc.speakable(previewLine(d, services.resolveTokens)); } catch { return String(d.text || ''); } }
+  function downloadText(name, text) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function previewKey() { try { return JSON.stringify({ ...speechRequest(d, mc.speakable(previewLine(d, services.resolveTokens))), ...(ui.raw ? { noDictionary: true } : {}) }); } catch { return null; } }
   async function ensureAudio(forTimeline) {
     const errors = validateSpeech(d);
     if (errors.length) { setErrors(errors); return null; }
     let spoken;
     try { spoken = mc.speakable(forTimeline && hasTokens(d.text) ? String(d.fallback).trim() : previewLine(d, services.resolveTokens)); } catch (err) { setErrors([err.message]); return null; }
     const req = speechRequest(d, spoken);
+    if (ui.raw && !forTimeline) req.noDictionary = true;
     const key = JSON.stringify(req);
     if (last?.key === key) return last;
     ui.busy = true;
@@ -432,6 +440,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   mc = createModeController({ d, ui, services, esc, draw, storage, voices, close, setErrors, root: () => backdrop, isClosed: () => closed });
 
   backdrop.addEventListener('input', (e) => {
+    if (pronunciationPanelInput(e, { ui, storage, redraw: draw })) return;
     if (mc.onInput(e)) return;
     const k = e.target.dataset?.k;
     if (!k || k === 'voice') return;
@@ -457,6 +466,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
 
   backdrop.addEventListener('change', (e) => {
     if (mc.onChange(e)) return;
+    if (pronunciationPanelInput(e, { ui, storage, redraw: draw })) return;
     if (e.target.dataset?.k === 'voice') { d.voice = e.target.value; draw(); }
     if (e.target.dataset?.k === 'xlang') { ui.xlang = e.target.value; return; }
     const fitKey = e.target.dataset?.fit;
@@ -538,7 +548,10 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       }
       return;
     }
-    const act = t.closest('[data-act]')?.dataset.act;
+    let act = t.closest('[data-act]')?.dataset.act;
+    if (act?.startsWith('dict-') && pronunciationPanelAction(act, t.closest('[data-act]'), { d, ui, storage, redraw: draw, download: downloadText })) return;
+    // "Hear it as written": the same Preview, with no pronunciation changes, so the two can be compared by ear
+    if (act === 'preview-raw') { act = 'preview'; ui.raw = true; } else if (act === 'preview' || act === 'add') ui.raw = false;
     if (act === 'tokens') { ui.tokenMenu = !ui.tokenMenu; draw(); return; }
     if (act === 'save') {
       const v = voiceInfo(d.provider, d.voice);
