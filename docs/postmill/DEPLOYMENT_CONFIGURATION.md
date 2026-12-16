@@ -30,7 +30,7 @@
 | `SSRF_ALLOWED_PRIVATE_CIDRS` | upstream | used locally only with a loopback proxy; **must not be set in production** |
 | `SMARTVIDEO_FRAME_ANCESTORS` | carried patch `0004-smartvideo-frame-ancestors.patch` (Postmill frontend, **build time**) | unset = upstream default `frame-ancestors 'none'` (cannot be framed). Comma-separated exact origins that may embed Postmill. See "Embedding Postmill in a host page" |
 
-`start.sh` mentions an `env.example`; **no such file exists** in the repository. Writing one is open work.
+Templates now exist: `services/postmill/deploy/env.example` (the service) and `env.hosts.example` (both host apps), generated from `gen-keys.mjs` so they cannot drift. The step-by-step procedure, the image definition and the pre-deploy checker are in `DEPLOYMENT_RUNBOOK.md`.
 
 ## Embedding Postmill in a host page (frame-ancestors)
 Upstream Postmill sends `Content-Security-Policy: frame-ancestors 'none'` from the Next.js frontend (`apps/frontend/next.config.ts`) and sends no `X-Frame-Options`. The Social pages of both host apps put Postmill in an iframe (`<postmill>/sso/handoff?token=...`), so a deployment must allow exactly the host origins. Patch `0004-smartvideo-frame-ancestors.patch` does this and nothing else.

@@ -51,6 +51,17 @@ test('DATABASE_URL must be the approved host, database and schema, with a restri
   assert.equal(checkDatabaseUrl(ok.replace('/postgres', '/other'), opts).ok, false)
   assert.equal(checkDatabaseUrl(ok.replace('postmill_runtime.bzxo', 'postgres'), opts).ok, false)
   assert.equal(checkDatabaseUrl(ok, {}).ok, false)
+  // pooler: the project ref is the username suffix; any other ref, a missing ref, or a look-alike host is refused
+  const pool = (user, host) => `postgresql://${user}:pw@${host}:5432/postgres?schema=postmill`
+  const ref = 'bzxohkrxcwodllketcpz'
+  assert.equal(checkDatabaseUrl(pool(`postmill_runtime.${ref}`, 'aws-0-us-east-1.pooler.supabase.com'), opts).ok, true)
+  assert.equal(checkDatabaseUrl(pool('postmill_runtime.otherprojectref1', 'aws-0-us-east-1.pooler.supabase.com'), opts).ok, false)
+  assert.equal(checkDatabaseUrl(pool('postmill_runtime', 'aws-0-us-east-1.pooler.supabase.com'), opts).ok, false)
+  assert.equal(checkDatabaseUrl(pool(`postgres.${ref}`, 'aws-0-us-east-1.pooler.supabase.com'), opts).ok, false)
+  assert.equal(checkDatabaseUrl(pool(`postmill_runtime.${ref}`, 'pooler.supabase.com.evil.example'), opts).ok, false)
+  assert.equal(checkDatabaseUrl(pool(`postmill_runtime.${ref}`, 'db.evil.example'), opts).ok, false)
+  assert.equal(checkDatabaseUrl(pool('postmill_runtime', `evil-${ref}.example.com`), opts).ok, false)
+  assert.equal(checkDatabaseUrl(pool('postmill_runtime', `db.${ref}.supabase.co`), opts).ok, true)
   assert.equal(checkDatabaseUrl('not a url', opts).ok, false)
   assert.equal(checkDatabaseUrl(ok.replace('postgresql:', 'mysql:'), opts).ok, false)
 })

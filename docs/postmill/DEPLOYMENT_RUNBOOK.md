@@ -1,0 +1,106 @@
+# Deployment runbook: one shared Postmill service for both SmartVideo apps
+
+> Written 2026-12-16. Identical in `remix-new-editor` and `OpenHiggsBolt`. Pinned upstream `postmill-ai/postmill-app` `21505377e1fdb4560b26856d86c9ab19465953c4` (v1.6.0).
+> **Nothing in this runbook has been run against a real host.** The bundle (`services/postmill/deploy/`) was tested in a sandbox with no container daemon, so **the image has never been built**. What was tested is listed under "What the bundle proves" so nobody mistakes it for a deployment.
+
+## Where things stand
+| Piece | State |
+|---|---|
+| Postmill schema in the existing Supabase project | **Applied** (100 tables, grants fixed). Roles have **no passwords** yet. `evidence/production-apply.txt` |
+| Shared service (frontend + backend + broker) | **Not running anywhere.** Image defined, never built |
+| Redis, Inngest, hosting, DNS for `social.smartvid.app` / `api.social.smartvid.app` | **Nothing exists.** Each needs a decision (below) |
+| Host side (both apps): `postmill-session`, `postmill-bridge-token`, `/social` page | Code merged on the working branch; **not deployed**; env keys not set |
+
+## What the bundle proves (and what it does not)
+Files: `services/postmill/deploy/{Dockerfile, entrypoint.sh, render-nginx.mjs, gen-keys.mjs, preflight.mjs, make-templates.mjs, env.example, env.hosts.example, test/deploy.test.mjs}`.
+
+| Claim | Evidence | Limit |
+|---|---|---|
+| All five carried patches apply to a fresh copy of the snapshot | ran `apply-patches.sh` on a copy, exit 0 | the `Dockerfile` stage that does this was not run |
+| nginx config derived from upstream's is valid and routes correctly | `nginx -t` ok; real nginx in front of stub servers: `/sso/*` -> broker, `/api/*` -> backend (prefix stripped), everything else -> frontend, API host `/*` -> backend with the WebSocket `Upgrade` header forwarded, unknown host -> frontend | stub backends, not Postmill |
+| Entrypoint refuses unsafe config and stops cleanly | stub run: missing secret exits 64; `SSO_INSECURE_COOKIE` / `SSRF_ALLOWED_PRIVATE_CIDRS` / `INNGEST_DEV` exit 65; SIGTERM stops both children; one child dying exits non-zero and stops the other | stub processes |
+| Generated keys work with the real broker | `test/deploy.test.mjs`: each host's generated key signs a handoff the broker accepts; one app's key cannot sign as the other | not a Clerk session |
+| Preflight catches the mistakes that break sign-in | 10 tests; key mismatch, wrong DB role/schema/project, registration open, local-testing flags set | checks configuration, not services |
+| Upstream's entrypoint never migrates | read `vendor/postmill/docker/entrypoint.sh` | the schema is applied once, separately (done) |
+| **Not tested:** `docker build`, the image's size/boot time, memory, the Next.js build inside the image, Inngest callbacks, Redis, the Supabase pooler connection, DNS/TLS, any host app deploy | | |
+
+## Decisions only the owner can make
+1. **Hosting runtime.** Postmill needs a Node 24 container with chromium and ffmpeg, WebSockets, one long-lived instance (the broker's replay guard is in memory) and a persistent `/uploads` volume (or S3). **Whether Beam can scale this to zero is unmeasured**; do not assume it. Upstream also ships a `railway.toml`, and any container host that supports WebSockets and a volume qualifies. Prices were not looked up; get quotes and measure (section "Measure").
+2. **Redis.** None was found. Needs a TCP `redis://`/`rediss://` URL (upstream uses it for cache, pub/sub and one-time OAuth state). A managed free allowance may be enough; unverified.
+3. **Inngest.** Hosted Inngest (free allowance, unverified for this usage) needs an account with an event key and signing key.
+4. **Setup wizard.** Postmill asks a new organization for a customer AI key before the dashboard (observed in the local run). SSO users would hit it. Choose: patch it out, or pre-create the organizations.
+5. **Batch store default** for remix, and OpenHiggsBolt reload-resume (see the tracker).
+6. **Hostnames.** Default plan: `social.smartvid.app` (frontend, `/sso/*`, `/api/*`) and `api.social.smartvid.app` (backend on its own origin, required for the AI Designer socket). Both point to the **same container, port 5000**; nginx separates them by `Host`.
+
+## Steps
+All commands run from the repository root. Nothing here is automatic; do each step and check its result.
+
+### 1. Give the two database roles passwords (you, in the Supabase SQL editor)
+```sql
+ALTER ROLE postmill_runtime  PASSWORD '<long random, letters and digits only>';
+ALTER ROLE postmill_migrator PASSWORD '<another one>';   -- only needed if a migration is ever run again
+```
+Use passwords without `@ : / ? #` so they need no URL encoding. Never paste them into chat or commit them.
+
+### 2. Connection string
+Open the project's **Connect** panel in the Supabase dashboard. Two forms exist:
+- **Session pooler** (port 5432, host `aws-0-<region>.pooler.supabase.com`): user must be `postmill_runtime.bzxohkrxcwodllketcpz`. Works from IPv4-only hosts. The guard accepts it (added in this bundle, tested).
+- **Direct** (`db.bzxohkrxcwodllketcpz.supabase.co:5432`): user `postmill_runtime`. Per Supabase's documentation it may be IPv6-only unless an add-on is bought; check the panel and do **not** buy an add-on without deciding.
+- Do **not** use the transaction pooler (port 6543): Prisma needs extra flags there and it was never tried.
+Append `?schema=postmill`. Neither form was connected to from this environment.
+
+### 3. Generate keys and fill in the rest
+```bash
+node services/postmill/deploy/gen-keys.mjs            # writes .postmill-secrets/ (git-ignored, mode 0600); prints only fingerprints
+```
+Edit `.postmill-secrets/service.env`: replace `DATABASE_URL`, `REDIS_URL`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`. Then:
+```bash
+node services/postmill/deploy/preflight.mjs all \
+  --service .postmill-secrets/service.env --remix .postmill-secrets/host-remix.env --ohb .postmill-secrets/host-ohb.env
+```
+It must end with "no FAIL". The cross-checks confirm each host's signing key matches the public key registered with the broker (a mismatch would show up in production as `bad-signature`). Run `gen-keys.mjs` once: running it again replaces every key and invalidates what you already set (`--force` is required).
+
+### 4. Build the image (on a machine with a container daemon)
+```bash
+set -a; . <(grep -v '^#' .postmill-secrets/build-args.txt); set +a
+docker build -f services/postmill/deploy/Dockerfile -t smartvideo-postmill \
+  --build-arg SMARTVIDEO_API_HOST="$SMARTVIDEO_API_HOST" \
+  --build-arg SMARTVIDEO_FRAME_ANCESTORS="$SMARTVIDEO_FRAME_ANCESTORS" \
+  --build-arg NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS="$NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS" .
+```
+One image per environment: the frame-ancestor list and bridge hosts are baked in. The Next.js build may stop once with a security-advisory message after compiling; the Dockerfile retries once. Expect a long build and a large image (not measured).
+
+### 5. Run it
+- One instance only. Port 5000 (HTTP), health check `GET /api/health/live`.
+- Environment: everything in `service.env`. Mount a volume at `/uploads` (or set the `S3_*` variables).
+- Route **both** hostnames to port 5000, forward WebSockets, and keep the original `Host` header (nginx routes by it). Terminate TLS at the platform.
+- Do not set `SSRF_ALLOWED_PRIVATE_CIDRS`, `SSO_INSECURE_COOKIE`, `INNGEST_DEV` or `NODE_EXTRA_CA_CERTS`; the entrypoint refuses the first three.
+
+### 6. Inngest
+In the Inngest dashboard register the app URL (the backend's public origin; `INNGEST_SERVE_ORIGIN` is set to it, default path `/api/inngest`). **Verify the callback is reachable: this is the first smoke test.** With the backend on its own origin the exact path was never tested end to end.
+
+### 7. Host apps (each repo), then deploy
+Set the variables in `.postmill-secrets/host-remix.env` on smartvid.app and `host-ohb.env` on go.smartvid.app (names in `env.hosts.example`). The `VITE_*` / `NEXT_PUBLIC_*` values are build-time, so trigger a new build after setting them. Deploying to production needs your explicit authorization: remix builds production from `develop` (a PR against `develop`, with lint, build and `npm run check:docs` passing); OpenHiggsBolt deploys from `main`.
+
+### 8. Smoke tests, in this order, stop at the first failure
+1. `GET https://api.social.smartvid.app/health/live` and `https://social.smartvid.app/api/health/live` both 200.
+2. `GET .../auth/can-register` returns `{"register":false}` (registration closed).
+3. Inngest dashboard shows the app and its functions as reachable; 29 of upstream's 74 are registered (patch 0001 removes the 45 publishing jobs: `post-publish-*`, `autopost-process`, `missing-post-finder`; `evidence/backend-e2e/README.md`).
+4. Open `/social` in smartvid.app signed in as an entitled QA account: the iframe renders (not blocked), one click on "Sign in with SmartVideo" completes, the Postmill dashboard shows (setup wizard decision above).
+5. Same from go.smartvid.app. The two users must be separate Postmill users (identity `smartvid:<id>` vs `go:<id>`).
+6. A non-entitled account gets `403 not_entitled`; replaying a handoff URL is refused.
+7. Bulk Create: import a 3-row CSV, start, three playable MP4s appear (Free mode: the usage report must show 0 paid generation requests).
+8. Calendar: planning a post with a date publishes nothing (no scheduled publish; the publishing jobs are not registered).
+
+### 9. Measure (the cost report needs numbers, not guesses)
+While the stack is idle for an hour and during one 10-row batch record: `docker stats --no-stream` (CPU, memory), the platform's billed compute for the period, cold start time (stop then request: seconds until `/api/health/live` is 200), and Redis, Inngest and Supabase usage. Put the numbers in `COST_AND_INFRASTRUCTURE_REPORT.md`.
+
+### 10. Roll back
+Stop the container and remove the two DNS records: the host apps' `/social` pages then show their not-configured state (the bridge only starts when its env keys are set; unset them to hide it). The schema can stay (it is isolated; nothing else reads it). Data removal is a separate, deliberate step (`DATABASE_MIGRATIONS.md`, rollback section).
+
+## Known limits carried into the deployment
+- The broker's replay guard is per process: run **one** instance, or add a shared store first.
+- Postmill's own session cookie lives about a year and is not re-checked against Clerk; removing a customer's entitlement does not end an existing Postmill session.
+- `NEXT_PUBLIC_BACKEND_URL` is rewritten at boot by upstream's entrypoint, but the frame-ancestor list and bridge hosts are not: changing them needs a rebuild.
+- An iframe on a different registrable domain (for example a `*.netlify.app` preview) is cross-site and its cookies will be third-party cookies; use same-site hosts or open Postmill in a new tab.
+- AGPL-3.0: the running service must offer its corresponding source (including patches 0001 to 0004) to its users.

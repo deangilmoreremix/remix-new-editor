@@ -1,0 +1,120 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { randomBytes } from 'node:crypto'
+import { renderNginx } from '../render-nginx.mjs'
+import { buildFiles } from '../gen-keys.mjs'
+import { parseEnv, checkService, checkHost, checkCross } from '../preflight.mjs'
+import { signHandoffJwt, verifyHandoffJwt } from '../../broker/src/tokens.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const upstreamNginx = readFileSync(join(here, '../../../../vendor/postmill/docker/nginx.prod.conf'), 'utf8')
+const gen = () => buildFiles({ socialHost: 'social.smartvid.app', apiHost: 'api.social.smartvid.app' })
+const parsed = (files) => ({ service: parseEnv(files['service.env']), remix: parseEnv(files['host-remix.env']), ohb: parseEnv(files['host-ohb.env']) })
+const filled = (service) => ({ ...service, DATABASE_URL: 'postgresql://postmill_runtime:pw@db.bzxohkrxcwodllketcpz.supabase.co:5432/postgres?schema=postmill', REDIS_URL: 'rediss://default:pw@redis.example:6379', INNGEST_EVENT_KEY: 'evt', INNGEST_SIGNING_KEY: 'sig' })
+const fails = (rows) => rows.filter((r) => r.status === 'FAIL').map((r) => r.name)
+
+test('nginx: adds the broker route and API host, and refuses a changed upstream', () => {
+  const out = renderNginx(upstreamNginx, { apiHost: 'api.social.smartvid.app' })
+  assert.match(out, /location \/sso\/ \{\s+proxy_pass http:\/\/127\.0\.0\.1:5100;/)
+  assert.match(out, /server_name api\.social\.smartvid\.app;/)
+  assert.equal(out.split('location /api/ {').length, 2)
+  assert.throws(() => renderNginx(upstreamNginx.replace('location /api/ {', 'location /v2/ {'), { apiHost: 'api.x.example' }), /anchor/)
+  assert.throws(() => renderNginx(upstreamNginx, { apiHost: 'bad host;' }), /api-host/)
+})
+
+test('gen-keys: every host gets its own SSO and bridge pair, and no host key is shared', () => {
+  const { files, fingerprints } = gen()
+  const p = parsed(files)
+  assert.notEqual(p.remix.POSTMILL_SSO_PRIVATE_KEY, p.ohb.POSTMILL_SSO_PRIVATE_KEY)
+  assert.notEqual(p.remix.POSTMILL_BRIDGE_PRIVATE_KEY, p.ohb.POSTMILL_BRIDGE_PRIVATE_KEY)
+  assert.equal(p.remix.POSTMILL_HOST_APP, 'smartvid'); assert.equal(p.ohb.POSTMILL_HOST_APP, 'go')
+  assert.ok(p.remix.VITE_POSTMILL_BRIDGE_PUBLIC_KEY && !p.remix.NEXT_PUBLIC_POSTMILL_BRIDGE_PUBLIC_KEY)
+  assert.ok(p.ohb.NEXT_PUBLIC_POSTMILL_BRIDGE_PUBLIC_KEY && !p.ohb.VITE_POSTMILL_BRIDGE_PUBLIC_KEY)
+  assert.deepEqual(Object.keys(fingerprints), ['smartvid', 'go'])
+  assert.match(files['build-args.txt'], /NEXT_PUBLIC_SMARTVIDEO_BRIDGE_HOSTS=https:\/\/smartvid\.app=smartvid,https:\/\/go\.smartvid\.app=go/)
+  assert.equal(files['build-args.txt'].includes('PRIVATE'), false)
+})
+
+test('generated keys interoperate with the real broker: each host signs, the broker accepts only its own', () => {
+  const { files } = gen()
+  const p = parsed(files)
+  const hostApps = JSON.parse(p.service.SSO_HOST_APPS)
+  const now = Math.floor(Date.now() / 1000)
+  const claims = (iss) => ({ iss, aud: 'postmill', sub: 'user_1', ent: ['social'], iat: now, exp: now + 60, jti: randomBytes(16).toString('hex') })
+  const unescape = (v) => v.replace(/\\n/g, '\n')
+  assert.equal(verifyHandoffJwt(signHandoffJwt(unescape(p.remix.POSTMILL_SSO_PRIVATE_KEY), claims('smartvid')), hostApps).ok, true)
+  assert.equal(verifyHandoffJwt(signHandoffJwt(unescape(p.ohb.POSTMILL_SSO_PRIVATE_KEY), claims('go')), hostApps).ok, true)
+  // one app cannot sign as the other
+  assert.equal(verifyHandoffJwt(signHandoffJwt(unescape(p.ohb.POSTMILL_SSO_PRIVATE_KEY), claims('smartvid')), hostApps).reason, 'bad-signature')
+  assert.equal(verifyHandoffJwt(signHandoffJwt(unescape(p.remix.POSTMILL_SSO_PRIVATE_KEY), claims('go')), hostApps).reason, 'bad-signature')
+})
+
+test('preflight: untouched generated files fail only on what the owner must supply', () => {
+  const p = parsed(gen().files)
+  assert.deepEqual(fails(checkService(p.service)).sort(), ['DATABASE_URL', 'INNGEST_EVENT_KEY', 'INNGEST_SIGNING_KEY', 'REDIS_URL'])
+  assert.deepEqual(fails(checkHost('remix', p.remix)), [])
+  assert.deepEqual(fails(checkHost('ohb', p.ohb)), [])
+  assert.deepEqual(fails(checkCross(p.service, p.remix, p.ohb)), [])
+})
+
+test('preflight: a filled-in set passes', () => {
+  const p = parsed(gen().files)
+  assert.deepEqual(fails(checkService(filled(p.service))), [])
+})
+
+test('preflight catches the mistakes that would break sign-in or weaken the deployment', () => {
+  const p = parsed(gen().files)
+  const svc = filled(p.service)
+  const bad = (patch, name) => assert.ok(fails(checkService({ ...svc, ...patch })).some((n) => n.includes(name)), `${name} should fail for ${JSON.stringify(Object.keys(patch))}`)
+  bad({ DATABASE_URL: svc.DATABASE_URL.replace('postmill_runtime', 'postgres') }, 'DATABASE_URL')
+  bad({ DATABASE_URL: svc.DATABASE_URL.replace('postmill_runtime', 'postmill_migrator') }, 'DATABASE_URL role')
+  bad({ DATABASE_URL: svc.DATABASE_URL.replace('schema=postmill', 'schema=public') }, 'DATABASE_URL')
+  bad({ DATABASE_URL: svc.DATABASE_URL.replace('bzxohkrxcwodllketcpz', 'other-project') }, 'DATABASE_URL')
+  bad({ DISABLE_REGISTRATION: 'false' }, 'DISABLE_REGISTRATION')
+  bad({ SSRF_ALLOWED_PRIVATE_CIDRS: '127.0.0.0/8' }, 'SSRF_ALLOWED_PRIVATE_CIDRS')
+  bad({ SSO_INSECURE_COOKIE: '1' }, 'SSO_INSECURE_COOKIE')
+  bad({ INNGEST_DEV: '1' }, 'INNGEST_DEV')
+  bad({ SMARTVIDEO_ALLOWED_SOCIAL_PROVIDERS: 'x' }, 'no social providers')
+  bad({ POSTMILL_OAUTH_CLIENT_SECRET: 'different' }, 'OIDC client')
+  bad({ POSTMILL_OAUTH_TOKEN_URL: 'https://elsewhere.example/sso/token' }, 'POSTMILL_OAUTH_TOKEN_URL')
+  bad({ FRONTEND_URL: 'http://social.smartvid.app' }, 'FRONTEND_URL')
+  bad({ JWT_SECRET: 'random string that is unique to every install - just type random characters here!' }, 'JWT_SECRET')
+  bad({ USE_INNGEST: 'false' }, 'USE_INNGEST')
+  bad({ SSO_HOST_APPS: '{"smartvid":{"publicKeyPem":"nope","home":"https://smartvid.app"}}' }, 'SSO_HOST_APPS')
+})
+
+test('preflight cross-check: a signing key that does not match the broker is a FAIL', () => {
+  const a = parsed(gen().files), b = parsed(gen().files)
+  assert.deepEqual(fails(checkCross(a.service, a.remix, a.ohb)), [])
+  assert.ok(fails(checkCross(a.service, b.remix, a.ohb)).some((n) => n.startsWith('remix')))
+  assert.ok(fails(checkCross(a.service, a.remix, b.ohb)).some((n) => n.startsWith('ohb')))
+  assert.ok(fails(checkCross(a.service, a.remix, { ...a.ohb, POSTMILL_SSO_PRIVATE_KEY: a.remix.POSTMILL_SSO_PRIVATE_KEY })).length > 0)
+})
+
+test('preflight host: bridge keys must be a pair and origins must agree', () => {
+  const p = parsed(gen().files), other = parsed(gen().files)
+  assert.ok(fails(checkHost('remix', { ...p.remix, VITE_POSTMILL_BRIDGE_PUBLIC_KEY: other.remix.VITE_POSTMILL_BRIDGE_PUBLIC_KEY })).some((n) => n.includes('matches the private key')))
+  assert.ok(fails(checkHost('remix', { ...p.remix, POSTMILL_BRIDGE_ORIGINS: 'https://*.smartvid.app' })).length > 0)
+  assert.ok(fails(checkHost('ohb', { ...p.ohb, POSTMILL_HOST_APP: 'smartvid' })).includes('POSTMILL_HOST_APP'))
+  assert.ok(fails(checkHost('ohb', { ...p.ohb, POSTMILL_URL: 'http://social.smartvid.app' })).includes('POSTMILL_URL'))
+})
+
+test('the committed templates list exactly the variables gen-keys produces (no drift, no secret values)', () => {
+  const { files } = gen()
+  const keys = (t) => Object.keys(parseEnv(t)).sort()
+  const svc = readFileSync(join(here, '../env.example'), 'utf8'), hosts = readFileSync(join(here, '../env.hosts.example'), 'utf8')
+  assert.deepEqual(keys(svc), keys(files['service.env']))
+  assert.deepEqual([...new Set(keys(hosts))].sort(), [...new Set([...keys(files['host-remix.env']), ...keys(files['host-ohb.env'])])].sort())
+  for (const t of [svc, hosts]) assert.equal(/BEGIN (PRIVATE|PUBLIC) KEY-----[A-Za-z0-9+/=]{20,}|=[A-Za-z0-9_-]{43,}\s*$/m.test(t), false, 'template must not contain a generated secret')
+})
+
+test('preflight accepts the Supabase session pooler for the runtime role and rejects it for the wrong project', () => {
+  const p = parsed(gen().files)
+  const svc = filled(p.service)
+  const pooled = (user) => ({ ...svc, DATABASE_URL: `postgresql://${user}:pw@aws-0-us-east-1.pooler.supabase.com:5432/postgres?schema=postmill` })
+  assert.deepEqual(fails(checkService(pooled('postmill_runtime.bzxohkrxcwodllketcpz'))), [])
+  assert.ok(fails(checkService(pooled('postmill_runtime.someotherprojectref'))).includes('DATABASE_URL (guard)'))
+})

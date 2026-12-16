@@ -343,7 +343,14 @@ export function checkDatabaseUrl(url, { allowedHost, allowedDatabase = 'postgres
   try { u = new URL(url) } catch { return { ok: false, problems: ['DATABASE_URL is not a valid URL.'] } }
   if (!/^postgres(ql)?:$/.test(u.protocol)) problems.push('DATABASE_URL must be postgres://.')
   if (!allowedHost) problems.push('POSTMILL_ALLOWED_DB_HOST is not set: refusing to guess which database is approved.')
-  else if (!(u.hostname === allowedHost || u.hostname.endsWith(`.${allowedHost}`) || u.hostname.includes(allowedHost))) problems.push(`Host is not the approved database (${allowedHost}).`)
+  else {
+    // Approved: the exact host, a sub-domain of it, the project's direct host (db.<ref>.supabase.co), or Supabase's pooler, where the
+    // project ref is the username suffix (postmill_runtime.<ref>) because every project shares the pooler host names.
+    const [, userRef = ''] = decodeURIComponent(u.username).split(/\.(.*)/s)
+    const direct = u.hostname === allowedHost || u.hostname.endsWith(`.${allowedHost}`) || u.hostname === `db.${allowedHost}.supabase.co`
+    const pooler = /^[a-z0-9-]+\.pooler\.supabase\.com$/.test(u.hostname) && userRef === allowedHost
+    if (!(direct || pooler)) problems.push(`Host is not the approved database (${allowedHost}).`)
+  }
   if (u.searchParams.get('schema') !== SCHEMA) problems.push(`DATABASE_URL must contain schema=${SCHEMA}.`)
   const db = decodeURIComponent(u.pathname.replace(/^\//, ''))
   if (db !== allowedDatabase) problems.push(`Database "${db}" is not the approved database "${allowedDatabase}".`)
