@@ -1,0 +1,13 @@
+{
+  "hosts": [
+    "",
+    "127.0.0.1:3100",
+    "cdn.jsdelivr.net",
+    "cdn.muapi.ai",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "model:127.0.0.1:3100",
+    "model:cdn.jsdelivr.net"
+  ],
+  "paid": []
+}

@@ -1,10 +1,12 @@
 /**
  * The real browser implementations behind `DubDeps`: WebAudio decoding, the Whisper worker, the token-safe translator and the free local voices.
- * Nothing here calls a paid service: translation runs with the browser's own translator or an OPUS-MT pair model (the 480 MB M2M100 model is switched off, because
- * it would answer pairs this project has not verified), and speech uses Piper or the multilingual Supertonic model. Downloads go through the callbacks.
+ * Nothing here calls a paid service: translation runs with the browser's own translator or an OPUS-MT pair model; the 480 MB M2M100 model is used only for the
+ * pairs the small ones cannot do well (English to Arabic, Chinese and Japanese), with names protected, and it is switched off for every other pair. Speech uses Piper or the multilingual Supertonic model. Downloads go through the callbacks.
  */
 import type { DecodedChannels, DubDeps } from './pipeline'
 import { transcribeVideo } from '../engine'
+import { needsLargeTranslator } from './languages'
+import { properNouns } from './terms'
 // @ts-ignore -- untyped JS module
 import { translateLine } from '../../../../../../lib/editor/agent/speechTranslate.js'
 // @ts-ignore -- untyped JS module
@@ -50,7 +52,9 @@ export function makeBrowserDeps(source: Blob): DubDeps {
       return { text: out.text, captions: out.captions }
     },
     translate: async (text, from, to, o) => {
-      const r = await translateLine({ text, from, to, signal: o.signal, confirmDownload: o.confirmDownload, disabled: ['m2m100'] })
+      // the large pair: only M2M100, with every name in the line protected (the same token protection and unchanged quality check Smart Speech uses)
+      const large = needsLargeTranslator(from, to)
+      const r = await translateLine({ text, from, to, signal: o.signal, confirmDownload: o.confirmDownload, ...(large ? { terms: properNouns(text), disabled: ['browser', 'opus-mt'] } : { disabled: ['m2m100'] }) })
       return { text: r.text as string, engine: r.engine as string, warnings: r.warnings as string[] | undefined }
     },
     speak: async ({ text, voice, speed }, o) => {

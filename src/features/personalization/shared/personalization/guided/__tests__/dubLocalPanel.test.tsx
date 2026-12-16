@@ -53,9 +53,8 @@ describe('DubLocalPanel', () => {
     await waitFor(() => expect(screen.getByTestId('dub-local-segments')).toBeTruthy())
     expect((screen.getByTestId('dub-local-from') as HTMLSelectElement).value).toBe('en')
     expect((screen.getByTestId('dub-local-segment-text') as HTMLInputElement).value).toMatch(/Hello there/)
-    // unsupported targets are visible, disabled, and explained
-    expect((screen.getByTestId('dub-local-pick-ar') as HTMLInputElement).disabled).toBe(true)
-    expect(screen.getByTestId('dub-local-unsupported-ar').textContent).toMatch(/quality checks/)
+    // Arabic, Chinese and Japanese are offered from English (large translator), flagged as not read by a person
+    for (const c of ['ar', 'zh', 'ja']) { expect((screen.getByTestId(`dub-local-pick-${c}`) as HTMLInputElement).disabled).toBe(false); expect(screen.getByTestId(`dub-local-target-${c}`).textContent).toMatch(/not yet checked by a person/i) }
     expect((screen.getByTestId('dub-local-pick-es') as HTMLInputElement).disabled).toBe(false)
     expect((screen.getByTestId('dub-local-start') as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByTestId('dub-local-pick-es'))
@@ -68,6 +67,21 @@ describe('DubLocalPanel', () => {
     expect(screen.getByTestId('dub-local-timing').textContent).toMatch(/lines dubbed/)
     expect(screen.getByTestId('dub-ab-original')).toBeTruthy(); expect(screen.getByTestId('dub-ab-dubbed')).toBeTruthy()
     expect(screen.getByTestId('dub-local-export')).toBeTruthy(); expect(screen.getByTestId('dub-local-srt')).toBeTruthy(); expect(screen.getByTestId('dub-local-vtt')).toBeTruthy()
+  })
+  it('asks again, with the size, before the 480 MB translator and the 398 MB voice download, and blocks Make until yes', async () => {
+    mount()
+    fireEvent.click(screen.getByTestId('dub-local-agree')); fireEvent.click(screen.getByTestId('dub-local-analyze'))
+    await waitFor(() => expect(screen.getByTestId('dub-local-segments')).toBeTruthy())
+    expect(screen.queryByTestId('dub-local-agree-large')).toBeNull()
+    fireEvent.click(screen.getByTestId('dub-local-pick-ja'))
+    expect(screen.getByTestId('dub-local-plan').textContent).toMatch(/M2M100.*about 480 MB/)
+    expect(screen.getByTestId('dub-local-agree-large').textContent).toMatch(/M2M100.*about 480 MB.*398 MB/)
+    expect((screen.getByTestId('dub-local-start') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByTestId('dub-local-agree-large-box'))
+    expect((screen.getByTestId('dub-local-start') as HTMLButtonElement).disabled).toBe(false)
+    // an ordinary pair never asks the large-download question
+    fireEvent.click(screen.getByTestId('dub-local-pick-ja')); fireEvent.click(screen.getByTestId('dub-local-pick-es'))
+    expect(screen.queryByTestId('dub-local-agree-large')).toBeNull()
   })
   it('one failing language does not stop the others', async () => {
     let n = 0

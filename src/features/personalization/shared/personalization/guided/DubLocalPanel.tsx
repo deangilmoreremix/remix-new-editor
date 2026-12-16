@@ -8,6 +8,7 @@ import { defaultDubVoice, dubVoicesFor, type DubVoice } from '../localAI/dubbing
 import { downloadPlan, dubFileName, channelsToWav } from '../localAI/dubbing/plan'
 import { exportDubbedVideo, type DubExportOk } from '../localAI/dubbing/exportDub'
 import { makeBrowserDeps } from '../localAI/dubbing/browserDeps'
+import { modelCached } from '../localAI/translation/TranslationProviderRegistry'
 import { probeExport } from '../localAI/qa/probeExport'
 import { toPlayablePreviewMediaUrl } from '../preview/remoteMedia'
 import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
@@ -22,6 +23,8 @@ import type { DubSegment } from '../localAI/dubbing/segments'
  */
 const DUB_TRACK_PREFIX = 'Dubbed soundtrack'
 export const staleDubTrackIds = (tracks?: ReadonlyArray<{ id: string; name?: string }>): string[] => (tracks ?? []).filter((t) => (t.name ?? '').startsWith(DUB_TRACK_PREFIX)).map((t) => t.id)
+/** A model this big gets its own question, with its size, before it downloads. */
+export const LARGE_DOWNLOAD_MB = 300
 const whisperKey = (model: string) => `remix-whisper-consent:${model}`
 const fmtT = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`
 
@@ -93,7 +96,8 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
   const [playUrl, setPlayUrl] = useState('')
   const abort = useRef<AbortController | null>(null)
   const approved = useRef(false)
-  approved.current = agreed
+  // a large download (the 480 MB translator, the 398 MB multilingual voice) is asked about again, with its size, once the languages are chosen: the first box is ticked before any language is
+  const [agreedBig, setAgreedBig] = useState<string[]>([])
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; abort.current?.abort(); if (objectUrl.current) URL.revokeObjectURL(objectUrl.current) } }, [])
 
@@ -101,10 +105,17 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
   const hasVideo = !!(file || projectUrl)
   const targets = useMemo(() => (from ? dubTargets(from) : []), [from])
   const chosen = targets.filter((t) => picked[t.code] && t.status.supported)
+  const [largeCached, setLargeCached] = useState(false)
+  useEffect(() => { let live = true; void modelCached('Xenova/m2m100_418M').then((c) => { if (live) setLargeCached(c) }); return () => { live = false } }, [busy])
   const plan = useMemo(() => downloadPlan({
+    translationCached: (_f, to) => (['ar', 'zh', 'ja'].includes(to) ? largeCached : false),
     whisperModel: model, whisperCached: (() => { try { return globalThis.localStorage?.getItem(whisperKey(model)) === '1' } catch { return false } })(),
     from: from || null, targets: chosen.map((t) => ({ code: t.code, voice: dubVoicesFor(t.code).find((v) => v.voice === voices[t.code]) ?? defaultDubVoice(t.code) })),
-  }), [model, from, chosen.map((t) => t.code).join(','), voices])
+  }), [model, from, chosen.map((t) => t.code).join(','), voices, largeCached])
+
+  const bigItems = plan.items.filter((it) => !it.cached && it.sizeMB >= LARGE_DOWNLOAD_MB)
+  const bigPending = bigItems.filter((it) => !agreedBig.includes(it.id))
+  approved.current = agreed && bigPending.length === 0
 
   // a different video invalidates everything built from the previous one
   useEffect(() => { setAnalysis(null); setSegments([]); setResults({}); setFailed({}); setExported({}); setNotes([]); setError(null); blobRef.current = null; blobKey.current = '' }, [key])
@@ -299,7 +310,13 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
                   <option value={1}>Never speed up</option><option value={1.15}>1.15x</option><option value={1.25}>1.25x</option><option value={1.4}>1.4x</option>
                 </select>
               </div>
-              <button type="button" data-testid="dub-local-start" disabled={!chosen.length || !agreed || busy !== null} onClick={() => void dubAll()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px', alignSelf: 'flex-start' }}>
+              {bigItems.length > 0 && (
+                <label data-testid="dub-local-agree-large" style={{ fontSize: 11, color: C.text, display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+                  <input type="checkbox" data-testid="dub-local-agree-large-box" checked={bigPending.length === 0} disabled={busy !== null} onChange={(e) => setAgreedBig(e.target.checked ? bigItems.map((it) => it.id) : [])} />
+                  <span>These are large downloads, one time, to this browser: {bigItems.map((it) => `${it.label} (about ${it.sizeMB} MB)`).join('; ')}. Download them and run them on this device (about {bigItems.reduce((a, it) => a + it.sizeMB, 0)} MB).</span>
+                </label>
+              )}
+              <button type="button" data-testid="dub-local-start" disabled={!chosen.length || !agreed || bigPending.length > 0 || busy !== null} onClick={() => void dubAll()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 11, padding: '0 12px', alignSelf: 'flex-start' }}>
                 {chosen.length ? `Make ${chosen.length} dub${chosen.length === 1 ? '' : 's'}: ${chosen.map((t) => t.name).join(', ')}` : 'Pick at least one language to dub into'}
               </button>
               {Object.entries(failed).map(([c, m]) => <div key={c} role="alert" data-testid={`dub-local-failed-${c}`} style={{ color: '#fca5a5', fontSize: 11 }}>{languageName(c)}: {m}</div>)}
@@ -315,7 +332,7 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
               </div>
               {res && (
                 <>
-                  <div data-testid="dub-local-summary" style={hintStyle}>{mixSummary(res)} The voice is {res.voice.label}. Translated with {res.translator === 'browser' ? 'this browser’s translator' : 'OPUS-MT'}.</div>
+                  <div data-testid="dub-local-summary" style={hintStyle}>{mixSummary(res)} The voice is {res.voice.label}. Translated with {res.translator === 'browser' ? 'this browser’s translator' : res.translator === 'm2m100' ? 'M2M100 (large model)' : 'OPUS-MT'}.</div>
                   <div data-testid="dub-local-timing" style={hintStyle}>
                     Timing: {res.timing.dubbed} of {res.timing.segments} lines dubbed; average start offset {res.timing.meanStartDriftSec.toFixed(2)} s, worst {res.timing.maxStartDriftSec.toFixed(2)} s; {res.timing.overflowCount} line{res.timing.overflowCount === 1 ? '' : 's'} longer than the original window (worst +{res.timing.maxOverflowSec.toFixed(2)} s, nothing was cut off).
                   </div>

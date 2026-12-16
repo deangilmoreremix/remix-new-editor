@@ -274,11 +274,11 @@ const DUBSRC = 'localAI/dubbing/*, guided/DubLocalPanel.tsx';
 for (const [l, o] of Object.entries({
   'Detect source language': { rem: 'Guessed from the transcript words (en detected in the real run); no acoustic language ID, the person can pick it.' },
   'Extract original audio': {}, 'Transcribe original narration': {}, 'Detect speech segments': {}, 'Detect silence': {},
-  'Translate narration': { rem: 'es and fr real; other offered pairs carry the unread-pair warning; ar, zh, ja are still not offered in dubbing (they translate in the Smart Speech window; dubbing with them was not run).' },
+  'Translate narration': { rem: 'es and fr real; other offered pairs carry the unread-pair warning. en to ja, zh and ar run through the large M2M100 translator with names protected and the unchanged quality gate (docs/evidence/smart-speech/dub-arzhja: one 10 s line, real Chromium, MP4 exported, Whisper hears each language); none read by a native speaker; other sources into ar/zh/ja are not offered.' },
   'Generate dubbed speech': {}, 'Align translated speech': { rem: 'Dub start is placed on the speech onset measured from the audio.' },
   'Adjust duration': { rem: 'Trim, speed up to 1.25x, use the gap after the line; overflow is flagged, never cut.' },
   'Preserve background audio': { rem: 'Only OUTSIDE the speech windows. Without source separation, music inside a window is muted or lowered with the voice.' },
-  'Translated captions': {}, 'Export dubbed MP4': {}, 'Multiple language versions': { rem: 'es and fr in one run.' },
+  'Translated captions': {}, 'Export dubbed MP4': {}, 'Multiple language versions': { rem: 'es and fr in one run; ja, zh and ar together in one run (dub-arzhja).' },
   'Described as audio replacement, not lip-sync': { ev: 'dubLocalPanel.test.tsx asserts the on-screen wording', src: DUBSRC },
 })) set('DUB', l, IV, { src: DUBSRC, ui: 'Spoken personalization > Dub into other languages', tests: 'dubbing.test.ts, dubLocalPanel.test.tsx', ev: DUBEV, ...o });
 for (const l of ['Preview original', 'Preview dubbed', 'Compare audio tracks'])

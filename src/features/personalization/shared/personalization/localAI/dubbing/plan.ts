@@ -1,6 +1,6 @@
 /** What a dub run will download, shown with sizes BEFORE anything starts (nothing is fetched without a yes), and small file helpers. */
-import { OPUS_SIZE_MB } from '../translation/TranslationProviderRegistry'
-import { languageName } from './languages'
+import { M2M100_SIZE_MB, OPUS_SIZE_MB } from '../translation/TranslationProviderRegistry'
+import { languageName, needsLargeTranslator } from './languages'
 import type { DubVoice } from './voices'
 
 /** Approximate one-time sizes of the Whisper choices (the labels in WHISPER_CHOICES quote the same numbers). */
@@ -14,7 +14,10 @@ export function downloadPlan(i: { whisperModel: string; whisperCached: boolean; 
   const items: DownloadItem[] = [{ id: 'whisper', label: 'Speech recognition (Whisper)', sizeMB: WHISPER_SIZE_MB[i.whisperModel] ?? 80, cached: i.whisperCached }]
   const seenVoice = new Set<string>()
   for (const t of i.targets) {
-    if (i.from) items.push({ id: `tr-${i.from}-${t.code}`, label: `Translation ${languageName(i.from)} to ${languageName(t.code)} (OPUS-MT)`, sizeMB: OPUS_SIZE_MB, cached: i.translationCached?.(i.from, t.code) ?? false })
+    if (i.from && needsLargeTranslator(i.from, t.code)) {
+      // one model answers every large-translator pair, so it is listed (and counted) once
+      if (!items.some((x) => x.id === 'tr-m2m100')) items.push({ id: 'tr-m2m100', label: 'Translation into Arabic, Chinese and Japanese (M2M100, one large model)', sizeMB: M2M100_SIZE_MB, cached: i.translationCached?.(i.from, t.code) ?? false })
+    } else if (i.from) items.push({ id: `tr-${i.from}-${t.code}`, label: `Translation ${languageName(i.from)} to ${languageName(t.code)} (OPUS-MT)`, sizeMB: OPUS_SIZE_MB, cached: i.translationCached?.(i.from, t.code) ?? false })
     if (t.voice) {
       const id = t.voice.engine === 'multi' ? 'voice-multi' : `voice-${t.voice.voice}`
       if (!seenVoice.has(id)) { seenVoice.add(id); items.push({ id, label: `${languageName(t.code)} voice: ${t.voice.label}`, sizeMB: t.voice.sizeMB, cached: i.voiceCached?.(t.voice) ?? false }) }

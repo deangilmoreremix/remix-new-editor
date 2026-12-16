@@ -25,7 +25,9 @@ export function protect(text: string, opts: { terms?: readonly string[]; style?:
   const terms = [...(opts.terms ?? [])].filter((t) => t.trim()).sort((a, b) => b.length - a.length)
   for (const t of terms) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu')
-    out = out.replace(re, swap)
+    // a term inside a web address ("AcmeDental" in "AcmeDental.com") is left to the address, which is protected whole below
+    const inUrl = [...out.matchAll(new RegExp(URL_RE.source, 'gi'))].map((m) => [m.index ?? 0, (m.index ?? 0) + m[0].length])
+    out = out.replace(re, (m: string, offset: number) => (inUrl.some(([a, b]) => offset >= a && offset < b) ? m : swap(m)))
   }
   out = out.replace(URL_RE, swap)
   const amounts = [...out.matchAll(PRICE_RE)].map((m) => m[0].match(/\d[\d,]*(?:\.\d+)?/)![0])

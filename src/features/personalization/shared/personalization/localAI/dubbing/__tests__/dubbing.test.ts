@@ -85,8 +85,17 @@ describe('language pairs', () => {
     const it = dubPairStatus('en', 'it')
     expect(it.supported).toBe(true); expect(it.verified).toBe(false); expect(it.note).toMatch(/not been read by a person/)
   })
-  it('refuses Arabic, Chinese and Japanese output and says why instead of claiming it works', () => {
-    for (const to of ['ar', 'zh', 'ja']) { const s = dubPairStatus('en', to); expect(s.supported).toBe(false); expect(s.reason).toMatch(/quality checks/) }
+  it('offers English to Arabic, Chinese and Japanese through the large translator, with the standing warning and never as verified', () => {
+    for (const to of ['ar', 'zh', 'ja']) { const s = dubPairStatus('en', to); expect(s).toMatchObject({ supported: true, verified: false, large: true }); expect(s.note).toMatch(/not been read by a person/) }
+  })
+  it('does not offer Arabic, Chinese or Japanese from any other language, and says why', () => {
+    for (const to of ['ar', 'zh', 'ja']) { const s = dubPairStatus('es', to); expect(s.supported).toBe(false); expect(s.reason).toMatch(/only English to/) }
+  })
+  it('leaves the large-translator pairs out on a device that reports under 8 GB', () => {
+    vi.stubGlobal('navigator', { deviceMemory: 4 })
+    try { const s = dubPairStatus('en', 'ja'); expect(s.supported).toBe(false); expect(s.reason).toMatch(/less than 8 GB/); expect(dubPairStatus('en', 'es').supported).toBe(true) } finally { vi.unstubAllGlobals() }
+    vi.stubGlobal('navigator', { deviceMemory: 8 })
+    try { expect(dubPairStatus('en', 'ja').supported).toBe(true) } finally { vi.unstubAllGlobals() }
   })
   it('says clearly when no translator covers a pair, or the language is the same', () => {
     expect(dubPairStatus('es', 'fr')).toMatchObject({ supported: false, reason: expect.stringMatching(/No free on-device translator/) })
@@ -96,7 +105,8 @@ describe('language pairs', () => {
   it('lists supported targets first and keeps the rejected ones visible but off', () => {
     const t = dubTargets('en')
     expect(t[0].status.supported).toBe(true)
-    expect(t.find((x) => x.code === 'ar')?.status.supported).toBe(false)
+    expect(t.find((x) => x.code === 'ja')?.status).toMatchObject({ supported: true, verified: false })
+    expect(t.find((x) => x.code === 'ko')).toBeUndefined()
     expect(t.find((x) => x.code === 'es')?.status.verified).toBe(true)
     expect(t.some((x) => x.code === 'en')).toBe(false)
     expect(dubSources()).toContain('en')
@@ -303,8 +313,15 @@ describe('dubInto', () => {
   })
   it('refuses a pair that is not supported before anything is translated or downloaded', async () => {
     const deps = fakeDeps(); const a = await analyzeVideo(deps, { whisperModel: 'm' })
-    await expect(dubInto(deps, a, a.segments, { ...base, target: 'ar' })).rejects.toThrow(/quality checks/)
+    await expect(dubInto(deps, a, a.segments, { ...base, from: 'es', target: 'ar' })).rejects.toThrow(/only English to Arabic/)
     expect(deps.calls.translate).toBe(0)
+  })
+  it('lists the large translator once, at 480 MB, however many of its languages are picked', () => {
+    const p = downloadPlan({ whisperModel: 'onnx-community/whisper-base_timestamped', whisperCached: true, from: 'en', targets: [{ code: 'ja', voice: defaultDubVoice('ja') }, { code: 'zh', voice: defaultDubVoice('zh') }] })
+    expect(p.items.filter((i) => i.id === 'tr-m2m100')).toHaveLength(1)
+    expect(p.items.find((i) => i.id === 'tr-m2m100')?.sizeMB).toBe(480)
+    expect(p.totalMB).toBe(480 + (defaultDubVoice('ja')?.sizeMB ?? 0) + (defaultDubVoice('zh')?.sizeMB ?? 0))
+    expect(downloadPlan({ whisperModel: 'x', whisperCached: true, from: 'en', targets: [{ code: 'ja', voice: null }], translationCached: () => true }).totalMB).toBe(0)
   })
   it('hands the download questions to the caller and stops when they say no', async () => {
     const asked: string[] = []

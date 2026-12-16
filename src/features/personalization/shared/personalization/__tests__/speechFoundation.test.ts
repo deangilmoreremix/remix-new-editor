@@ -51,6 +51,12 @@ describe('SpeechProviderRegistry', () => {
 
 describe('protected tokens', () => {
   const terms = ['Acme Roofing']
+  it('keeps a brand that is also the start of a web address, and the address whole', () => {
+    const p = protect('Welcome to AcmeDental. Book at AcmeDental.com today.', { terms: ['AcmeDental'] })
+    expect(p.map.map((m) => m.original).sort()).toEqual(['AcmeDental', 'AcmeDental.com'])
+    expect(p.text).not.toMatch(/\.com/)
+    expect(restore(p.text, p)).toMatchObject({ ok: true, text: 'Welcome to AcmeDental. Book at AcmeDental.com today.' })
+  })
   it('round-trips tokens, brands and URLs', () => {
     const p = protect('Hola {{firstName}}, visit acme.com for Acme Roofing.', { terms })
     expect(p.text).not.toMatch(/\{\{|acme/i)

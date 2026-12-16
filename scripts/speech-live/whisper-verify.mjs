@@ -12,7 +12,7 @@ import { pipeline } from '@huggingface/transformers'
 const [dir, prefix = 'speech', samplesFile] = process.argv.slice(2)
 if (!dir || !samplesFile) { console.error('usage: whisper-verify.mjs <dir> <prefix> <samples.json>'); process.exit(2) }
 const EXPECT = JSON.parse(fs.readFileSync(samplesFile, 'utf8'))
-const LANG_NAME = { en: 'english', es: 'spanish', fr: 'french', de: 'german', ja: 'japanese', hi: 'hindi', ar: 'arabic', ko: 'korean', it: 'italian', pt: 'portuguese', ru: 'russian', tr: 'turkish', nl: 'dutch', pl: 'polish', vi: 'vietnamese', id: 'indonesian', uk: 'ukrainian', el: 'greek', cs: 'czech', sv: 'swedish', fi: 'finnish', da: 'danish', hu: 'hungarian', ro: 'romanian', bg: 'bulgarian', hr: 'croatian', sk: 'slovak', sl: 'slovenian', et: 'estonian', lt: 'lithuanian', lv: 'latvian' }
+const LANG_NAME = { en: 'english', es: 'spanish', fr: 'french', de: 'german', ja: 'japanese', zh: 'chinese', hi: 'hindi', ar: 'arabic', ko: 'korean', it: 'italian', pt: 'portuguese', ru: 'russian', tr: 'turkish', nl: 'dutch', pl: 'polish', vi: 'vietnamese', id: 'indonesian', uk: 'ukrainian', el: 'greek', cs: 'czech', sv: 'swedish', fi: 'finnish', da: 'danish', hu: 'hungarian', ro: 'romanian', bg: 'bulgarian', hr: 'croatian', sk: 'slovak', sl: 'slovenian', et: 'estonian', lt: 'lithuanian', lv: 'latvian' }
 
 const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[\p{P}\p{S}\s\p{M}]+/gu, '')
 function similarity(a, b) {
