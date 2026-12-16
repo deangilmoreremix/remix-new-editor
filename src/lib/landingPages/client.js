@@ -15,7 +15,7 @@ import { notify } from '../notifications/index.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
 export const CONTACT_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
-export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like']);
+export const PAGE_EVENT_KINDS = Object.freeze(['view', 'play', 'progress_25', 'progress_50', 'progress_75', 'complete', 'cta_click', 'lead', 'like', 'form_start', 'form_submit', 'ab_view_a', 'ab_view_b', 'ab_cta_a', 'ab_cta_b']);
 
 export const pageUrl = (id, origin = globalThis.location?.origin || '') => `${origin}/p/${encodeURIComponent(id)}`;
 export const personalUrl = (id, contactId, origin) => `${pageUrl(id, origin)}?c=${encodeURIComponent(contactId)}`;
@@ -112,6 +112,14 @@ export async function fetchPageStats(client, id) {
     views: num(r.views), plays: num(r.plays), completes: num(r.completes),
     ctaClicks: num(r.cta_clicks), leads: num(r.leads), likes: num(r.likes), uniqueContacts: num(r.unique_contacts),
   };
+}
+
+/** Form-funnel and A/B counters (page_funnel_stats). Throws if the database update that adds it has not been applied. */
+export async function fetchFunnelStats(client, id) {
+  const { data, error } = await client.rpc('page_funnel_stats', { page_id: id });
+  if (error) throw error;
+  const r = (Array.isArray(data) ? data[0] : data) || {};
+  return { formStarts: num(r.form_starts), formSubmits: num(r.form_submits), views_a: num(r.views_a), views_b: num(r.views_b), cta_a: num(r.cta_a), cta_b: num(r.cta_b) };
 }
 
 export async function fetchContactStats(client, id) {

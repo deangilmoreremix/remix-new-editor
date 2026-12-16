@@ -961,6 +961,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           });
           box.replaceChildren(grid);
           if (!current.published) box.appendChild(el('p', 'text-xs text-secondary', 'Publish the page to start collecting views.'));
+          import('./landingPages/funnelAbPanel.js').then(({ funnelAbPanel }) => box.appendChild(funnelAbPanel({ page: current, getClient: ownerClient, onConfigSaved: (ab) => { current.config = { ...current.config, abTest: ab }; } }))).catch(() => { /* optional */ });
           import('./landingPages/heatPanel.js').then(({ heatPanel }) => box.appendChild(heatPanel({ page: current, getClient: ownerClient }))).catch(() => { /* heat maps are optional */ });
         } catch (err) {
           box.replaceChildren(el('p', 'text-sm text-red-300', err.message || 'Could not load analytics.'));

@@ -7,6 +7,7 @@
  * get. Everything here is pure so it can be unit tested.
  */
 
+import { sanitizeAbTest } from './pageAbTest.js';
 import { SITE_TEMPLATES } from './siteTemplates.js';
 import { ICON_KEYS } from './siteIcons.js';
 import { EDITABLE_TEMPLATES } from './editor/designs.js';
@@ -626,6 +627,7 @@ export function sanitizeConfig(input) {
     brand: { name: clip(brand.name, 60), tagline: clip(brand.tagline, 100) },
     badge: clip(c.badge, 100),
     headline: clip(c.headline, 200),
+    abTest: sanitizeAbTest(c.abTest),
     subhead: clip(c.subhead, 300),
     cta: {
       label: clip(cta.label, 60),
