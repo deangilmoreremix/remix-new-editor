@@ -17,6 +17,8 @@ import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioDuck, normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
 import { normalizeFocusTrack } from './focusTrack'
 import { normalizeKeyframes } from './keyframes'
+import { NEW_ANIMATION_IDS, normalizeMotion } from './motionFx'
+import { normalizeSceneTransition } from './sceneTransition'
 import { normalizeLayerEffects, normalizeLook } from './effects'
 import { normalizeCutout } from './cutout/cutoutSettings'
 import { contractFor, roleForLayer } from './mediaRoles'
@@ -69,6 +71,7 @@ const ANIMATION_IDS: PreviewAnimationId[] = [
   'logo-reveal',
   'lower-third',
   'cta-pulse',
+  ...NEW_ANIMATION_IDS,
 ]
 
 const LAYOUT_IDS: PreviewLayoutId[] = [
@@ -247,6 +250,15 @@ export const PREVIEW_ANIMATIONS: { id: PreviewAnimationId; label: string }[] = [
   { id: 'logo-reveal', label: 'Logo Reveal' },
   { id: 'lower-third', label: 'Lower Third' },
   { id: 'cta-pulse', label: 'CTA Pulse' },
+  { id: 'typewriter', label: 'Typewriter (text)' },
+  { id: 'blur-in', label: 'Blur In (text)' },
+  { id: 'mask-reveal', label: 'Mask Reveal (text)' },
+  { id: 'wipe', label: 'Wipe (text)' },
+  { id: 'flip', label: 'Flip' },
+  { id: 'glitch', label: 'Glitch' },
+  { id: 'pulse', label: 'Pulse (loop)' },
+  { id: 'shake', label: 'Shake' },
+  { id: 'float', label: 'Float (loop)' },
 ]
 
 export const PREVIEW_POSITIONS: {
@@ -1297,6 +1309,8 @@ function normalizeLayer(raw: unknown): PreviewLayer | null {
   if (rotation !== 0) normalized.rotation = rotation
   const keyframes = normalizeKeyframes(raw.keyframes)
   if (keyframes) normalized.keyframes = keyframes
+  const motion = normalizeMotion(raw.motion)
+  if (motion) normalized.motion = motion
   const effects = normalizeLayerEffects(raw.effects)
   if (effects) normalized.effects = effects
   const imageStyle = normalizeImageStyle(raw.imageStyle)
@@ -1526,6 +1540,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (textStyles) out.textStyles = textStyles
   const cutout = normalizeCutout(raw.cutout)
   if (cutout) out.cutout = cutout
+  const sceneTransition = normalizeSceneTransition(raw.sceneTransition)
+  if (sceneTransition) out.sceneTransition = sceneTransition
   const hints = normalizeImageHints(raw.imageHints)
   if (hints) out.imageHints = hints
   const rawScenes = isRecord(raw.remotionSceneIds) ? raw.remotionSceneIds : {}

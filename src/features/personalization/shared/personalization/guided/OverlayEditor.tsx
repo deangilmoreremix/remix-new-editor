@@ -32,6 +32,9 @@ import type { PlayerRef } from '@remotion/player'
 import { Timeline } from './editor/Timeline'
 import { EditorTour } from './editor/EditorTour'
 import { KeyframePanel } from './editor/KeyframePanel'
+import { MotionControls } from './editor/MotionControls'
+import { SceneTransitionControl } from './editor/SceneTransitionControl'
+import { TEXT_ONLY_NEW_ANIMATIONS } from '../preview/motionFx'
 import { moveKeyframe } from '../preview/keyframes'
 import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from '../preview/keyframes'
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
@@ -1604,6 +1607,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               </div>
 
               <div id={controlId('panel-timing')} hidden={inspectorTab !== 'timing'} style={{ display: inspectorTab === 'timing' ? 'flex' : 'none', flexDirection: 'column', gap: 10 }}>
+              {nativeIntro + nativeOutro > 0 && (
+                <SceneTransitionControl value={settings.sceneTransition} onChange={(sceneTransition) => updatePreviewComposition({ sceneTransition })} />
+              )}
               <div>
                 <label style={labelStyle} htmlFor={controlId('animation')}>Animation</label>
                 <select
@@ -1615,7 +1621,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   }
                   style={inputStyle}
                 >
-                  {PREVIEW_ANIMATIONS.map((animation) => (
+                  {PREVIEW_ANIMATIONS.filter((animation) => !isImageLayerKind(selected.kind) || !(TEXT_ONLY_NEW_ANIMATIONS as readonly string[]).includes(animation.id) || animation.id === selected.animation).map((animation) => (
                     <option key={animation.id} value={animation.id}>{animation.label}</option>
                   ))}
                 </select>
@@ -1651,6 +1657,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   />
                 </div>
               </div>
+
+              {selected.kind !== 'design' && selected.kind !== 'endCard' && (
+                <MotionControls layer={selected} onChange={(motion) => updatePreviewLayer(selected.id, { motion })} />
+              )}
 
               {selected.kind !== 'design' && contractOf(selected).userMovable && (
                 <KeyframePanel

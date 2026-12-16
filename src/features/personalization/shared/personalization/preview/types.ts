@@ -22,6 +22,8 @@ export type PreviewLayerKind =
 export type PreviewAnimationId =
   | 'none' | 'fade' | 'slide-up' | 'slide-down' | 'slide-left'
   | 'pop' | 'logo-reveal' | 'lower-third' | 'cta-pulse'
+  /** Motion library additions (text reveals and effect loops); see `motionFx.ts`. */
+  | 'typewriter' | 'blur-in' | 'mask-reveal' | 'wipe' | 'flip' | 'glitch' | 'pulse' | 'shake' | 'float'
 
 export type PreviewPositionId =
   | 'top-left' | 'top-center' | 'top-right' | 'center'
@@ -43,6 +45,8 @@ export interface PreviewLayer {
   animation: PreviewAnimationId
   /** Animation delay in frames. */
   animationDelay: number
+  /** Optional motion controls (spring, easing, direction, distance, intensity, stagger, loop). Absent = the animation's defaults. */
+  motion?: import('./motionFx').LayerMotion
   /** First frame the layer is visible at (0 = from start). */
   startFrame: number
   /** Last frame the layer is visible at; undefined = composition end. */
@@ -264,6 +268,8 @@ export interface PersonalizationPreviewSettings {
    * Settings only: the measured masks live in memory (preview/cutout/maskStore.ts), never in the project.
    */
   cutout?: import('./cutout/cutoutSettings').CutoutSettings
+  /** Transition between the opening / closing scene and the video (`@remotion/transitions`). Absent = a hard cut, as before. */
+  sceneTransition?: import('./sceneTransition').SceneTransition
   /**
    * Ids of the full-frame scenes that open and close the video, or null.
    * Optional so older projects restore; the normalizer falls back to nulls.
