@@ -10,6 +10,8 @@ import { brandFontStack, effectiveLayerTypography, layerWidthFactor, normalizeBr
 import { anchorH, anchorV, applyTextCase, effectiveLetterSpacingEm, effectiveLineHeight, layerFontPx, normalizeTypography } from './textTypography'
 import { CTA_PAD_X_EM, CTA_PAD_Y_EM, ROLE_TEXT_METRICS, TEXT_CHAR_WIDTH_RATIO as ESTIMATED_CHAR_WIDTH_RATIO, blockTop, layoutText, normalizeHorizontalAlign, normalizeVerticalAlign, type TextLayoutResult, type TextRole } from './textLayout'
 import { normalizeLibraryAnimations } from './libraryAnimations'
+import { normalizeShapes } from './shapes'
+import { normalizeLottieClips } from './lottie'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioDuck, normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
@@ -1514,6 +1516,10 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   if (zones) out.protectedZones = zones
   const look = normalizeLook(raw.look)
   if (look) out.look = look
+  const shapes = normalizeShapes(raw.shapes)
+  if (shapes) out.shapes = shapes
+  const lotties = normalizeLottieClips(raw.lotties)
+  if (lotties) out.lotties = lotties
   const captions = normalizeCaptions(raw.captions)
   if (captions) out.captions = captions
   const textStyles = normalizeTextStyles(raw.textStyles)

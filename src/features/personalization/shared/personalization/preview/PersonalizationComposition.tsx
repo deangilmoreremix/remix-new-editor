@@ -28,6 +28,8 @@ import { rotateCss, rotatedExtent } from './rotation'
 import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from './keyframes'
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
+import { ShapesLayer } from './ShapesLayer'
+import { LottieLayer } from './LottieLayer'
 import { hasFocus } from './focusTrack'
 import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
@@ -907,6 +909,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             </React.Fragment>
           )
         })()))}
+        <ShapesLayer shapes={settings.shapes} frame={frame} fps={settings.fps} compW={compW} compH={compH} fallbackFont={settings.brandFonts?.heading} />
+        <LottieLayer clips={settings.lotties} frame={frame} fps={settings.fps} compW={compW} compH={compH} mainLen={mainLen} />
         <CaptionsLayer captions={clearedCaptions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so

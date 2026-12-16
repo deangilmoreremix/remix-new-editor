@@ -36,6 +36,8 @@ import { moveKeyframe } from '../preview/keyframes'
 import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from '../preview/keyframes'
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
 import { LookPanel } from './LookPanel'
+import { ShapesPanel } from './ShapesPanel'
+import { LottiePanel } from './LottiePanel'
 import { AudioPanel } from './AudioPanel'
 import { PersonalizationTypePicker } from './PersonalizationTypePicker'
 import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
@@ -1155,6 +1157,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
+          {/* Shapes and Lottie are advanced graphics: with the other option panels (Advanced Editing), not in the guided steps. */}
+          {showOptionPanels && <ShapesPanel inputProps={inputProps} />}
+          {showOptionPanels && <LottiePanel />}
           {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
           {showOptionPanels && <PersonalizationOptionPanels />}
