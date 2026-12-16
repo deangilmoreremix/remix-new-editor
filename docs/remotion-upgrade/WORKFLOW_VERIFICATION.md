@@ -2,6 +2,35 @@
 
 Everything below was run in this container in real Chromium (`/opt/pw-browsers/chromium`, headless, no GPU) against the repo's own vite dev server. Numbers are copied from the files in `evidence/journey/`. Anything not run is listed under "Not verified".
 
+## Re-run on the final code (slice `ui3`, branch `worktree-agent-a03f9e4fec487c6f1`)
+
+The whole journey was run again, in real Chromium (`/opt/pw-browsers/chromium`, headless), against the repo's own vite dev server (`npx vite --port 5333`, worktree HEAD after the ui3 changes: studio caption typography, 1-line captions, SVG text stroke, PiP file upload and poster, cut-list waveform strip, vendored library assets). Scripts and fixtures are the ones described below (`harness/journey/*`); evidence is in `evidence/ui3/journey/` (step JSON with the network log, decoded frames, onset analysis).
+
+**Network assertion in every run: AI/MuAPI requests = 0** (`ai: []` in `journey-simple-short.json`, `journey-advanced-short.json`, `journey-advrender.json`, `batch-journey.json`). Every non-local host is aborted and logged; the only external attempts were `POST https://www.remotion.pro/api/track/register-usage-point` (the Remotion web renderer's usage ping, blocked by the sandbox; not an AI call and the output is unaffected). Page errors: 0 in every run. The app's own `/api/personalization/research-business`, `/discover-assets` and `/business-profiles` were answered from local fixtures (logo, photos, product, source clip); every other `/api/*` call got a 404.
+
+Fixtures: `fixtures/source-click.mp4` (6 s, 1280x720, tone + clicks at 1.0 / 2.5 / 4.0 s), `logo.png`, and `photo1.jpg`, `photo2.jpg`, `product.jpg` (generated gradient stills; the earlier JPG fixtures were git-ignored and were missing from this checkout, so they were regenerated and force-added).
+
+| Step | Simple Mode | Advanced Mode | Batch, 5 recipients |
+|---|---|---|---|
+| Open the production modal | PASS | PASS | PASS |
+| Source video (uploaded clip) | PASS (step 2) | PASS (A3) | PASS (clip uploaded in step 2 of the setup) |
+| Business details + asset discovery (stubbed, local fixtures) | PASS (step 1) | PASS (A1: stubbed research + discovery) | PASS |
+| Approve assets | PASS (1b, Continue) | PASS (A2: 4 assets assigned across 3 blocks, approve = keep) | PASS |
+| Design | PASS (4a, recommended "Animated Bullets" added on top) | PASS (A5/A6, "Picture in Picture" added on top) | n/a (not part of the batch scenario) |
+| Auto layout | PASS (3: 5 layout thumbnails, details typed) | PASS (A4: live editor with 3 handles) | PASS |
+| Preview | PASS (3b: text boxes measured in the DOM, `outOfFrame: []`) | PASS (B3: edits survive the switch to Simple, `outOfFrame: []`) | n/a |
+| Manual adjust (real mouse drag of the Headline) | PASS (4b, moved dx +44.5 px, dy -61.8 px, no workaround) | PASS (A7, moved 17.25 % of frame height; B3 shows the same position after the mode switch) | n/a |
+| Quality check + Apply all | PASS (4c: panel opened, "Apply all safe corrections" clicked; status stays "Review required", score 90/100) | PASS (A8: "Fix all safe issues" clicked, 2 to fix -> nothing to fix; B4 check run) | n/a |
+| Export without AI | PASS (5: "Render branded video", 0 AI requests) | PASS (B6 after switching to Simple; and A9 from the Advanced "Render and download (no AI)" panel) | PASS (step 4: Start, Cancel mid-run -> "Cancelled, 0 of 5 done, 5 cancelled", Retry -> "Finished, 5 of 5 done"; 10.6 to 11.4 s per file) |
+| Decode the download | PASS: H.264 1920x1080, 150 frames, 5.0 s, AAC 48 kHz; clicks at 1.0 / 2.5 / 4.0 s (delta -0.02 / 0.00 / 0.00 ms against the source) | PASS: same container facts; same onsets and deltas; the Advanced-panel render is also H.264 1920x1080 | PASS: all 5 downloads ffprobe H.264 1920x1080, 150 frames, AAC; the frame at 2.0 s of each shows that contact's own name (`batch-sheet.png`: Acme Plumbing, the Arabic name, No Phone Bakery, Zed Roofing & Gutters Ltd., Mueller & Soehne Heizung with its umlauts) |
+
+Batch details: the 5 contacts (one Arabic, one without phone, one with `&` and `.`, one with umlauts) were seeded in `remix_contact_profiles`; naming pattern `{{business_name}}-promo`; "Download all" saved 5 files. Chromium reported two of the five names as `download` (the Arabic one and the umlaut one: non-ASCII names; the panel lists the right file names and the content is right). `harness/journey/batch.mjs` now takes the output folder as its first argument and seeds 5 contacts.
+
+Observations from this re-run (not hidden):
+- The Simple final frame at 2.0 s (`final-simple-2s.jpg`) shows the headline overlapping the third bullet of the added "Animated Bullets" design and the business name. The scripted drag moved the headline up and right by design (step 4b), so the overlap is the result of the manual adjustment; "Apply all safe corrections" did not resolve it and the panel still says "Review required". Text stays inside the frame (`outOfFrame: []`), so the step is recorded as PASS, but the picture is not a clean layout.
+- In Simple step 1 the panel text read "No logo found yet / No photos found yet" while the stubbed assets were already used (the logo is in the exported frames). This is the stale step-1 panel recorded as item 5 below; still not fixed.
+- Firefox and WebKit were not run (only Chromium builds exist here), the source clip is 6 s, and the business lookup is a stub.
+
 ## What was mounted
 
 The PRODUCTION modal: `src/features/personalization/mount.jsx` (`openPersonalization`) opens `DemoPersonalizeProvider` + `PersonalizationModal` with the app's own CSS. The page is `harness/journey.html` (a thin shell, no copy of any component). Simple Mode = `guided/SimpleModeWizard` (steps Find your business, Your video, Personalize, Preview and approve). Advanced Mode = the modal's tabs (Client, Assets, Overlays and Create). The final video is made by the production "Render branded video" button (`exportPersonalizedVideo`, in-browser Remotion web renderer, no server, no AI), and downloaded through the "Download video" button (a blob anchor, captured by Playwright's download event).
