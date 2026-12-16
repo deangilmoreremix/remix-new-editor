@@ -21,3 +21,5 @@ Status vocabulary as in the brief. Only rows with evidence are above AUDITED. Ma
 
 
 **Phase 1:** package-level classification DONE (`REMOTION_FEATURE_MATRIX.md`, `audit-packages.mjs`, `package-usage.json`). Per-API classification and the docs review (remotion.dev) are NOT done.
+
+**Update (slice cert):** Phase 1 per-API classification DONE (`REMOTION_API_AUDIT.md`, `audit-apis.mjs`); the online docs are still not reviewed (remotion.dev unreachable). Phase 22 back-compat corpus test and gating/network scans DONE (`slice-cert.md`). The capability matrix is now 113 rows generated from `matrix-rows.json` (`build-matrix.mjs`).
