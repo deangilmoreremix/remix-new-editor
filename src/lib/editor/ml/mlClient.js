@@ -94,6 +94,7 @@ const piperWorker = createWorkerClient(() => new Worker(new URL('./piper.worker.
 // classic worker (not a module): the sherpa-onnx runtime is an Emscripten script loaded with importScripts
 const sherpaWorker = createWorkerClient(() => new Worker(new URL('./sherpa.worker.js', import.meta.url)));
 const supertonicWorker = createWorkerClient(() => new Worker(new URL('./supertonic.worker.js', import.meta.url), { type: 'module' }));
+const phonemizerWorker = createWorkerClient(() => new Worker(new URL('./kokoroPhonemizer.worker.js', import.meta.url), { type: 'module' }));
 const ctcAlignWorker = createWorkerClient(() => new Worker(new URL('./ctcAlign.worker.js', import.meta.url), { type: 'module' }));
 
 /** Run one task in ml.worker.js. */
@@ -106,6 +107,9 @@ export const runSupertonicTask = (task, input, opts) => supertonicWorker.run(tas
 
 /** Run one task in piper.worker.js (free Piper voices, 34 languages). */
 export const runPiperTask = (task, input, opts) => piperWorker.run(task, input, opts);
+
+/** Run one task in kokoroPhonemizer.worker.js (eSpeak NG phonemes for the non-English Kokoro voices). */
+export const runPhonemizerTask = (task, input, opts) => phonemizerWorker.run(task, input, opts);
 
 /** Run one task in ctcAlign.worker.js (forced alignment of a known script to speech). */
 export const runCtcAlignTask = (task, input, opts) => ctcAlignWorker.run(task, input, opts);
@@ -126,6 +130,7 @@ export function terminateLocalAI() {
   piperWorker.terminate();
   sherpaWorker.terminate();
   ctcAlignWorker.terminate();
+  phonemizerWorker.terminate();
 }
 
 /** Download a model ahead of use (shows progress), without running it. */

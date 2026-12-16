@@ -32,7 +32,50 @@ export const LOCAL_VOICES = [
   ['bm_fable', 'Fable — UK male'],
   ['bm_george', 'George — UK male'],
   ['bm_lewis', 'Lewis — UK male'],
+  // Non-English Kokoro voices (same model, same voice files). Spoken through the lazy eSpeak NG phonemiser (kokoroPhonemizer.js);
+  // Japanese and Mandarin are listed so the library can say why they are off (see KOKORO_BLOCKED).
+  ['ef_dora', 'Dora — Spanish female'],
+  ['em_alex', 'Alex — Spanish male'],
+  ['em_santa', 'Santa — Spanish male'],
+  ['ff_siwis', 'Siwis — French female'],
+  ['hf_alpha', 'Alpha — Hindi female'],
+  ['hf_beta', 'Beta — Hindi female'],
+  ['hm_omega', 'Omega — Hindi male'],
+  ['hm_psi', 'Psi — Hindi male'],
+  ['if_sara', 'Sara — Italian female'],
+  ['im_nicola', 'Nicola — Italian male'],
+  ['pf_dora', 'Dora — Brazilian Portuguese female'],
+  ['pm_alex', 'Alex — Brazilian Portuguese male'],
+  ['pm_santa', 'Santa — Brazilian Portuguese male'],
+  ['jf_alpha', 'Alpha — Japanese female'],
+  ['jf_gongitsune', 'Gongitsune — Japanese female'],
+  ['jf_nezumi', 'Nezumi — Japanese female'],
+  ['jf_tebukuro', 'Tebukuro — Japanese female'],
+  ['jm_kumo', 'Kumo — Japanese male'],
+  ['zf_xiaobei', 'Xiaobei — Mandarin female'],
+  ['zf_xiaoni', 'Xiaoni — Mandarin female'],
+  ['zf_xiaoxiao', 'Xiaoxiao — Mandarin female'],
+  ['zf_xiaoyi', 'Xiaoyi — Mandarin female'],
+  ['zm_yunjian', 'Yunjian — Mandarin male'],
+  ['zm_yunxi', 'Yunxi — Mandarin male'],
+  ['zm_yunxia', 'Yunxia — Mandarin male'],
+  ['zm_yunyang', 'Yunyang — Mandarin male'],
 ];
+
+/** Kokoro voice-id first letter -> app language code. a/b are the English voices; the rest need the eSpeak NG phonemiser. */
+export const KOKORO_PREFIX_LANG = { a: 'en', b: 'en', e: 'es', f: 'fr', h: 'hi', i: 'it', p: 'pt', j: 'ja', z: 'zh' };
+export const kokoroLanguageOf = (id) => KOKORO_PREFIX_LANG[String(id || '')[0]] || 'en';
+/** [code, name] languages the Local (Kokoro) provider offers: English plus the ones with a working non-English voice. Japanese and Mandarin voices are listed but off (KOKORO_BLOCKED), so those languages are not offered. */
+export const LOCAL_LANGUAGES = [['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['hi', 'Hindi'], ['it', 'Italian'], ['pt', 'Portuguese']];
+/** eSpeak NG voice per language (misaki's EspeakG2P uses these languages for Kokoro; this WebAssembly build names French 'fr', not 'fr-fr'). Languages missing here cannot be spoken. */
+export const KOKORO_ESPEAK_VOICE = { es: 'es', fr: 'fr', hi: 'hi', it: 'it', pt: 'pt-br' };
+/** Languages Kokoro has voices for but no JavaScript text front end: the exact reason shown in the voice library. */
+export const KOKORO_BLOCKED = {
+  ja: "Japanese needs misaki's Japanese text front end, which uses pyopenjtalk (Python and MeCab). There is no JavaScript version, so this voice cannot be run in the browser.",
+  zh: "Mandarin needs misaki's Chinese text front end, which uses pypinyin and jieba (Python). There is no JavaScript version, so this voice cannot be run in the browser.",
+};
+/** One-time download of the eSpeak NG phonemiser data (GPL-3.0, 24,014,553 bytes), asked before it starts. Needed by every non-English Kokoro voice. */
+export const PHONEMIZER_MB = 24;
 
 /** Approximate one-time download shown before any model file is fetched (kokoro-82m-q8, models-audio.ts). */
 export const LOCAL_MODEL_MB = 93;

@@ -13,6 +13,7 @@
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
 import { checkStorage } from './storagePreflight.js';
+import { kokoroLanguageOf } from './localVoices.js';
 import { ctcModelFor, editWordTiming } from './ctcAlignCore.js';
 import { buildTtsTiming, TIMING_MODEL_LABEL, TIMING_MODEL_MB } from './speechTiming.js';
 import { withSceneLock, describeFit, protectedPhrases, protectedCut } from './speechTarget.js';
@@ -189,6 +190,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     return `<div class="speech-modal__engine" data-engine>
       ${ui.notice ? `<p class="speech-modal__note" role="status" data-notice>${esc(ui.notice)}</p>` : ''}
       <small data-model-status="${esc(ms.state)}">${esc(ms.requirement)}${STATE_TEXT[ms.state] ? ` · ${esc(STATE_TEXT[ms.state])}` : ''}</small>
+      ${d.provider === 'local' && kokoroLanguageOf(d.voice) !== 'en' ? `<small class="speech-modal__hint" data-phonemizer-credit>Spanish, French, Hindi, Italian and Portuguese voices turn text into sounds with eSpeak NG (open source, GPL-3.0, replaceable, downloaded only after you agree): <a href="/licenses/third-party-audio.txt" target="_blank" rel="noopener">licence</a>.</small>` : ''}
       ${opts.length ? `<label class="speech-modal__field"><span>Run on</span><select data-k="exec">${opts.map((o) => `<option value="${o.mode}"${d.exec === o.mode || (!d.exec && o.mode === 'auto') ? ' selected' : ''}${o.available ? '' : ' disabled'}>${esc(o.label)}${o.available ? '' : ' (not available in this browser)'}</option>`).join('')}</select></label>` : ''}
       ${free ? `<small data-exec="${ex.ok ? esc(ex.mode) : 'blocked'}">${ex.ok ? `Runs on ${esc(ex.mode.toUpperCase())}${d.exec && d.exec !== 'auto' ? ' (your choice)' : opts.length ? ' (automatic)' : ''}.` : ''}</small>${ex.ok ? '' : `<p class="speech-modal__errors" role="alert" data-exec-error>${esc(ex.reason)}</p>`}` : ''}
       <details data-autopick><summary>Pick an engine for me</summary>
@@ -223,7 +225,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           ${engineHtml()}
           <label class="speech-modal__field"><span>Voice <button type="button" class="speech-modal__ghost" data-act="open-voices" style="margin-left:8px">Browse voices…</button></span>
-            <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
+            <select data-k="voice">${(voices().some(([id]) => id === d.voice) ? voices() : [...p.voices.filter(([id]) => id === d.voice), ...voices()]).map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
           ${p.languages ? `<label class="speech-modal__field"><span>Language</span>
             <select data-k="language">${p.languages.map(([c, name]) => `<option value="${esc(c)}"${c === d.language ? ' selected' : ''}>${esc(c.toUpperCase())} · ${esc(name)}</option>`).join('')}</select></label>` : ''}
           ${p.languages ? `<div class="speech-modal__field speech-modal__translate"><span>Translate this line</span>

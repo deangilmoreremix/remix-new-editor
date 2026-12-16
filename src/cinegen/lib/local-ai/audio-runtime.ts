@@ -4,6 +4,8 @@
 import { AudioModelManager, ManagerError, type GenerateRequest, type ModelRuntime, type RawAudio } from './audio-manager';
 import { AUDIO_MODELS, type AudioModel } from './models-audio';
 import { chunkText, concatSamples } from './wav';
+// @ts-ignore -- untyped JS module (plain data)
+import { kokoroLanguageOf } from '../../../lib/editor/agent/localVoices.js';
 
 const CACHE_NAME = 'transformers-cache'; // transformers.js default env.cacheKey
 
@@ -145,7 +147,12 @@ const withAbort = <T,>(p: Promise<T>, signal: AbortSignal): Promise<T> => {
   return new Promise<T>((res, rej) => { if (signal.aborted) { rej(aborted()); return; } const on = () => rej(aborted()); signal.addEventListener('abort', on, { once: true }); p.then(res, rej).finally(() => signal.removeEventListener('abort', on)); });
 };
 
-type KokoroLike = { generate(text: string, o: { voice: string; speed: number }): Promise<{ audio: Float32Array; sampling_rate: number }> };
+type KokoroAudio = { audio: Float32Array; sampling_rate: number };
+type KokoroLike = {
+  generate(text: string, o: { voice: string; speed: number }): Promise<KokoroAudio>;
+  tokenizer?: (text: string, o: { truncation: boolean }) => { input_ids: unknown };
+  generate_from_ids?(ids: unknown, o: { voice: string; speed: number }): Promise<KokoroAudio>;
+};
 export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Promise<void> } }): ModelRuntime {
   return {
     async generate(req: GenerateRequest, io): Promise<RawAudio> {
@@ -155,7 +162,15 @@ export function kokoroRuntime(tts: KokoroLike & { model?: { dispose?: () => Prom
       for (const [i, part] of parts.entries()) {
         if (io.signal.aborted) throw aborted();
         io.onProgress(`Speaking part ${i + 1} of ${parts.length}…`, i / parts.length);
-        const a = await tts.generate(part, { voice: req.voice, speed: req.speed });
+        let a: KokoroAudio;
+        if (kokoroLanguageOf(req.voice) === 'en') a = await tts.generate(part, { voice: req.voice, speed: req.speed });
+        else {
+          // non-English voice: kokoro-js only knows English text, so the eSpeak NG phonemizer (lazy chunk, asked before its download) makes the phonemes and the model runs from them
+          if (!tts.tokenizer || !tts.generate_from_ids) throw new ManagerError('failed', 'This Kokoro build cannot speak from phonemes.');
+          const { phonemize } = await import('../../../lib/editor/agent/kokoroPhonemizer.js');
+          const ph = await phonemize(part, req.voice, { signal: io.signal });
+          a = await tts.generate_from_ids(tts.tokenizer(ph, { truncation: true }).input_ids, { voice: req.voice, speed: req.speed });
+        }
         if (!a.audio?.length) throw new ManagerError('failed', 'The voice returned no audio for part ' + (i + 1) + '.');
         sr = a.sampling_rate; out.push(a.audio);
         out.push(new Float32Array(Math.round(sr * 0.12))); // short gap between sentences

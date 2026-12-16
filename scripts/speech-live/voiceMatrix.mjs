@@ -22,7 +22,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withBrowserLock } from './browserLock.mjs';
 import { managedDir, assertFreeMB, removeManaged } from './tempDirs.mjs';
-import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey } from '../../src/lib/editor/agent/speechRegistry.js';
+import { PROVIDER_IDS, providerDef, providerVoices, languageList, languageName, voiceKey, listVoices } from '../../src/lib/editor/agent/speechRegistry.js';
+import { kokoroLanguageOf, KOKORO_BLOCKED } from '../../src/lib/editor/agent/localVoices.js';
 import { SAMPLE_LINES } from '../../src/lib/editor/agent/speechSamples.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -33,6 +34,8 @@ const MIN_SEC = 0.8;
 const MIN_RMS = 0.004;
 const WHISPER = process.env.WHISPER_MODEL || 'onnx-community/whisper-small';
 
+// SS_LOCKED=1: the caller (run-locked.mjs) already holds the machine-wide Chromium lock for the whole run, so do not take it again
+const lock = process.env.SS_LOCKED ? (_owner, fn) => fn() : withBrowserLock;
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -44,7 +47,9 @@ export function buildCases({ includeDisabled = false } = {}) {
   const cases = [];
   const add = (provider, voice, language, scope) => cases.push({ id: `${provider}:${voice}:${language}`, key: voiceKey(provider, voice), provider, voice, language, scope, text: SAMPLE_LINES[language] });
   const enabled = (p) => providerVoices(p).filter((v) => includeDisabled || !isOff(p, v.id));
-  for (const p of ['local', 'head']) for (const v of enabled(p)) add(p, v.id, 'en', 'voice');
+  // Kokoro voices speak their own language (Spanish, French, Hindi, Italian, Portuguese go through the eSpeak NG phonemizer); Japanese and Mandarin are blocked (no JavaScript text front end) and never generated.
+  for (const v of enabled('local')) if (!KOKORO_BLOCKED[kokoroLanguageOf(v.id)]) add('local', v.id, kokoroLanguageOf(v.id), 'voice');
+  for (const v of enabled('head')) add('head', v.id, 'en', 'voice');
   // Supertonic: every voice in English (the voice verdict) and every language with a rotating voice, so 10 voices x 31 languages are sampled across the grid.
   const multi = enabled('multi');
   for (const v of multi) add('multi', v.id, 'en', 'voice');
@@ -183,7 +188,7 @@ async function main() {
       try {
         console.log(`chunk ${first}: ${chunk.length} lines`);
         const viaNode = first === 'local' && flag('node');
-        const made = viaNode ? await runNode(chunk, dir) : await withBrowserLock('agentD-voiceMatrix', () => runChunk(chunk, dir, { app }));
+        const made = viaNode ? await runNode(chunk, dir) : await lock('agentD-voiceMatrix', () => runChunk(chunk, dir, { app }));
         for (const c of chunk) {
           const m = made.find((x) => x.id === c.id);
           const row = { ...c, ok: false, ran: viaNode ? 'node: kokoro-js on ONNX Runtime (same model and voice files as the app)' : 'browser: the app\'s own generateAudio' };
@@ -222,7 +227,8 @@ export function report(results) {
     const listed = providerVoices(id).length;
     const own = results.cases.filter((c) => c.provider === id && c.scope === 'voice');
     const passed = own.filter((c) => c.ok).length;
-    return { id, listed, tested: own.length, passed, failed: own.length - passed, untested: listed - own.length };
+    const blocked = id === 'local' ? providerVoices(id).filter((v) => KOKORO_BLOCKED[kokoroLanguageOf(v.id)]).length : 0; // listed, turned off with a fixed reason, never generated
+    return { id, listed, tested: own.length, passed, failed: own.length - passed + blocked, untested: listed - own.length - blocked, blocked };
   });
   const paid = PROVIDER_IDS.filter((id) => providerDef(id).kind !== 'free').map((id) => ({ id, listed: providerVoices(id).length, reason: providerDef(id).kind === 'cloud' ? 'paid cloud voice: needs your own key, never run by this check' : 'needs your own GPU worker (paid compute): not deployed here' }));
   results.notRun = paid;
@@ -255,6 +261,8 @@ export function report(results) {
   }
   const off = Object.entries(disabled);
   lm.push('', '## Voices turned off because their line was not heard back', '', off.length ? off.map(([k, why]) => `- \`${k}\`: ${why}`).join('\n') : 'None.');
+  const blockedVoices = listVoices({ provider: 'local', includeDisabled: true }).filter((v) => KOKORO_BLOCKED[kokoroLanguageOf(v.id)]);
+  lm.push('', '## Kokoro voices that cannot run in the browser (no JavaScript text front end; never generated, never faked)', '', ...Object.entries(KOKORO_BLOCKED).map(([lang, why]) => `- ${languageName(lang)} (${blockedVoices.filter((v) => kokoroLanguageOf(v.id) === lang).map((v) => `\`local:${v.id}\``).join(', ')}): ${why}`));
   fs.writeFileSync(path.join(ROOT, 'SMART_SPEECH_LANGUAGE_MATRIX.md'), `${lm.join('\n')}\n`);
   console.log(`report: ${rows.map((r) => `${r.id} ${r.passed}/${r.tested}`).join(', ')}; ${off.length} voices turned off`);
 }

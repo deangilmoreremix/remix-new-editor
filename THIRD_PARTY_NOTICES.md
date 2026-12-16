@@ -73,3 +73,9 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
   (linked from the Audio mix panel and the Smart Speech window). Separate from the older vendored copy under `src/cinegen/vendor-soundtouch/`.
 - **@jitsi/rnnoise-wasm** 0.2.1 (npm, unmodified) — Apache License 2.0 for the wrapper; **RNNoise** itself is BSD 3-Clause (Xiph.Org Foundation, Mozilla,
   Jean-Marc Valin). On-device background noise reduction (`src/lib/audio/noiseReduce.js`), loaded on demand as `vendor-rnnoise`.
+- **@echogarden/espeak-ng-emscripten** 0.3.5 (npm, unmodified; **eSpeak NG** compiled to WebAssembly) — **GNU General Public License v3.0**. Turns text into phonemes
+  for the non-English Kokoro voices on the free Local provider (Spanish, French, Hindi, Italian, Brazilian Portuguese) in `src/lib/editor/ml/kokoroPhonemizer.worker.js`
+  (the only importer). It runs in its own worker and is bundled as its own lazily loaded file (`vendor-espeak` in `vite.config.js`); it is never loaded unless one of
+  those voices is used, and its 24 MB data is downloaded only after the person agrees. It can be replaced by changing that one worker. The project owner approved
+  adding this GPL-3.0 package (2026-12-16); the licence text and the notice shown in the app are in `public/licenses/third-party-audio.txt`. The English Kokoro
+  path already used eSpeak NG through the `phonemizer` package (see the Kokoro entry above). The Kokoro model and voices stay Apache-2.0.

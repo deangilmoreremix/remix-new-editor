@@ -163,10 +163,10 @@ describe('the library in the window', () => {
       const { el } = kit();
       open(el);
       type(el, '[data-vl="q"]', 'santa');
-      expect(rows(el)).toEqual(['head:am_santa']); // the same voice in the Timed engine is a different voice and stays
+      expect(rows(el).sort()).toEqual(['head:am_santa', 'local:em_santa', 'local:pm_santa']); // the same voice in the Timed engine is a different voice and stays; other Santa voices are unaffected
       el.querySelector('[data-vl="showoff"]').checked = true;
       el.querySelector('[data-vl="showoff"]').dispatchEvent(new Event('change', { bubbles: true }));
-      expect(rows(el).sort()).toEqual(['head:am_santa', 'local:am_santa']);
+      expect(rows(el).sort()).toEqual(['head:am_santa', 'local:am_santa', 'local:em_santa', 'local:pm_santa']);
       expect(el.querySelector('.speech-vlib__off').textContent).toMatch(/Whisper heard something else/);
       expect(el.querySelector('[data-vl-row="local:am_santa"] [data-vl-act="use"]').disabled).toBe(true);
     } finally { delete VOICE_STATUS.disabled['local:am_santa']; }
@@ -204,8 +204,9 @@ describe('voice and language for each line (modes)', () => {
     await vi.waitFor(() => expect(add).toHaveBeenCalledTimes(2));
     const reqs = generate.mock.calls.map((c) => c[0]);
     expect(reqs[0]).toMatchObject({ provider: 'local', text: 'Hello there' });
-    expect(reqs[1].provider).not.toBe('local');
-    expect(reqs[1]).toMatchObject({ language: 'es', text: 'Hola amigos' });
+    // the free Local (Kokoro) engine now has Spanish voices of its own, so the Spanish line stays on it with a Spanish voice
+    expect(reqs[1]).toMatchObject({ provider: 'local', language: 'es', text: 'Hola amigos' });
+    expect(reqs[1].voice).toMatch(/^e[fm]_/);
     expect(add.mock.calls[1][0].tts).toMatchObject({ language: 'es', provider: reqs[1].provider, voice: reqs[1].voice });
     expect(add.mock.calls[0][0].tts).toMatchObject({ provider: 'local', voice: 'af_heart' });
   });

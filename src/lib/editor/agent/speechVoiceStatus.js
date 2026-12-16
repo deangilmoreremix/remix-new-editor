@@ -4,7 +4,7 @@
  * `verified`: voices that passed (key -> { similarity, language }).
  */
 export const VOICE_STATUS = {
-  "generatedAt": "2026-12-16T13:04:20.078Z",
+  "generatedAt": "2026-12-16T18:55:48.773Z",
   "disabled": {
     "piper:cy_GB-gwryw_gogleddol-medium": "Unexpected token 'E', \"Entry not found\" is not valid JSON (voice-matrix run 2026-12-16)",
     "piper:de_DE-eva_k-x_low": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Non-zero status code returned while running Gather node. Name:'/enc_p/emb/Gather' Status Message: indices element out of data bounds, idx=140 must be within the inclusive range [-130,129] (voice-matrix run 2026-12-16)",
@@ -639,6 +639,58 @@ export const VOICE_STATUS = {
     "piper:tr_TR-fettah-medium": {
       "similarity": 0.95,
       "language": "tr"
+    },
+    "local:ef_dora": {
+      "similarity": 0.98,
+      "language": "es"
+    },
+    "local:em_alex": {
+      "similarity": 0.98,
+      "language": "es"
+    },
+    "local:em_santa": {
+      "similarity": 0.92,
+      "language": "es"
+    },
+    "local:ff_siwis": {
+      "similarity": 1,
+      "language": "fr"
+    },
+    "local:hf_alpha": {
+      "similarity": 0.84,
+      "language": "hi"
+    },
+    "local:hf_beta": {
+      "similarity": 0.78,
+      "language": "hi"
+    },
+    "local:hm_omega": {
+      "similarity": 0.78,
+      "language": "hi"
+    },
+    "local:hm_psi": {
+      "similarity": 0.81,
+      "language": "hi"
+    },
+    "local:if_sara": {
+      "similarity": 0.96,
+      "language": "it"
+    },
+    "local:im_nicola": {
+      "similarity": 0.96,
+      "language": "it"
+    },
+    "local:pf_dora": {
+      "similarity": 0.96,
+      "language": "pt"
+    },
+    "local:pm_alex": {
+      "similarity": 0.96,
+      "language": "pt"
+    },
+    "local:pm_santa": {
+      "similarity": 0.94,
+      "language": "pt"
     }
   }
 };
