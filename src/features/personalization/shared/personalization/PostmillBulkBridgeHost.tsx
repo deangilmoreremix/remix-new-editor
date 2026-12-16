@@ -16,6 +16,7 @@ import type { startHostBridge as StartHostBridge } from '../../../../../services
 import { getApiKey as readStoredApiKey } from '../../lib/authConfig'
 import { loadMasterCatalog, type PostmillMasterCatalog } from './postmillMasters'
 import { POSTMILL_BRIDGE_APP_ID, POSTMILL_BRIDGE_TOKEN_ENDPOINT, bridgeConfigFromEnv } from './postmillBridgeConfig'
+import type { DurableBridgeOptions } from './postmillDurableBridge'
 
 export type PostmillBridgeStatus = 'starting' | 'ready' | 'no-masters' | 'not-configured' | 'error'
 
@@ -54,6 +55,11 @@ export interface PostmillBulkBridgeHostProps {
   loadCatalog?: () => Promise<PostmillMasterCatalog>
   /** The customer's own storage key for uploads (never sent over the bridge). Default: the key saved in Settings. */
   getApiKey?: () => string | null
+  /**
+   * Opt-in: keep every batch and finished MP4 in the browser batch store and let a reloaded page resume (postmillDurableBridge.ts).
+   * Off by default, which keeps the in-memory bridge of hostAdapters.ts. Ignored when `startBridge` is given.
+   */
+  durable?: boolean | DurableBridgeOptions
   /** Test seam; default loads the real bridge lazily so the render engine is only fetched on the page that needs it. */
   startBridge?: typeof StartHostBridge
   fetchImpl?: typeof fetch
@@ -85,7 +91,13 @@ export function PostmillBulkBridgeHost(props: PostmillBulkBridgeHostProps) {
       try {
         const catalog = await (p.loadCatalog ?? loadMasterCatalog)()
         if (cancelled) return
-        const start = p.startBridge ?? (await import('../../../../../services/postmill/bridge/src/hostAdapters')).startHostBridge
+        const start = p.startBridge ?? (p.durable
+          ? await (async () => {
+            const { startDurableHostBridge } = await import('./postmillDurableBridge')
+            const durable = p.durable === true ? {} : p.durable as DurableBridgeOptions
+            return ((opts, win) => startDurableHostBridge(opts, durable, win)) as typeof StartHostBridge
+          })()
+          : (await import('../../../../../services/postmill/bridge/src/hostAdapters')).startHostBridge)
         if (cancelled) return
         stop = start({
           verifier: config,

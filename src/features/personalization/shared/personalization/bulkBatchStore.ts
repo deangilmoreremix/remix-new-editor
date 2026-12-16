@@ -64,6 +64,18 @@ export interface BatchProjectRecord {
   issues: string[]
 }
 
+/**
+ * Set by the Postmill Bulk Create host engine (postmillHostEngine.ts): where the batch came from, so a reloaded host page can
+ * resume it and keep reporting to the same dialog. Absent for batches made by other callers.
+ */
+export interface BatchBridgeMeta {
+  appId: 'smartvid' | 'go'
+  /** The Postmill origin that started the batch (results are posted back only to this origin). */
+  origin: string
+  /** Aspect ratios requested by the dialog; the queue item ids are `<project id>@<aspect>`. */
+  aspects: string[]
+}
+
 export interface BatchRecord {
   version: 1
   batchId: string
@@ -79,6 +91,8 @@ export interface BatchRecord {
   projects: BatchProjectRecord[]
   /** One per ready, non-duplicate project, in row order. */
   items: BatchItemRecord[]
+  /** Only for batches started through the Postmill bridge. */
+  bridge?: BatchBridgeMeta
 }
 
 export interface BatchSummary {
@@ -255,6 +269,7 @@ export interface CreateBatchInput {
   fieldMap: FieldMap
   rows: Array<Record<string, unknown>>
   projects: FactoryProject[]
+  bridge?: BatchBridgeMeta
   now?: number
 }
 
@@ -263,7 +278,7 @@ export function createBatchRecord(input: CreateBatchInput): MergeResult {
   const empty: BatchRecord = {
     version: 1, batchId: input.batchId, masterId: input.masterId, createdAt: now, updatedAt: now, mode: input.mode ?? 'free', aspect: input.aspect,
     durationSec: input.durationSec ?? null, fieldMap: input.fieldMap, rows: input.rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, readCell(v)]))),
-    projects: [], items: [],
+    projects: [], items: [], ...(input.bridge ? { bridge: input.bridge } : {}),
   }
   return mergeProjects(empty, input.projects, now)
 }

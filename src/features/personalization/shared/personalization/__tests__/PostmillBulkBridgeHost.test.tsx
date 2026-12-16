@@ -12,6 +12,9 @@ import { createRenderBridgeHost } from '../../../../../../services/postmill/brid
 import { createHostVerifier } from '../../../../../../services/postmill/bridge/src/verifier'
 import { fakeBuildProjects, fakeExporter, fakeQueueFactory, envelope, startPayload, type FakeProps } from '../../../../../../services/postmill/bridge/test/helpers'
 
+const durableStarter = vi.hoisted(() => vi.fn((..._args: unknown[]) => () => {}))
+vi.mock('../postmillDurableBridge', () => ({ startDurableHostBridge: durableStarter }))
+
 beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
@@ -51,6 +54,21 @@ describe('PostmillBulkBridgeHost', () => {
     expect(stop).not.toHaveBeenCalled()
     act(() => mounted[0].root.unmount())
     expect(stop).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses the durable batch-store bridge only when asked, with the same options and the embedder\'s reattach', async () => {
+    durableStarter.mockClear()
+    const reattach = vi.fn(() => null)
+    await mount({ config, loadCatalog: async () => catalog(1), durable: { reattach }, getApiKey: () => 'k' })
+    expect(durableStarter).toHaveBeenCalledTimes(1)
+    const [opts, durable] = durableStarter.mock.calls[0] as unknown as [{ verifier: unknown; masters: unknown[]; getApiKey: () => string | null }, { reattach: unknown }]
+    expect(opts.verifier).toBe(config)
+    expect(opts.masters).toHaveLength(1)
+    expect(opts.getApiKey()).toBe('k')
+    expect(durable.reattach).toBe(reattach)
+    durableStarter.mockClear()
+    await mount({ config, loadCatalog: async () => catalog(1), durable: true })
+    expect(durableStarter.mock.calls[0][1]).toEqual({})
   })
 
   it('does not start without a bridge configuration (fails closed) and says so', async () => {
