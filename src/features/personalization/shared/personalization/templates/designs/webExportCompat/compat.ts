@@ -218,6 +218,50 @@ export function offCenterRadial(options: { shape?: 'circle' | 'ellipse'; width: 
   return { left: cx - radiusX, top: cy - radiusY, width: radiusX * 2, height: radiusY * 2, background: `radial-gradient(${shape}, ${list})`, radiusX, radiusY }
 }
 
+/**
+ * A `radial-gradient(RXpx RYpx at cx cy, stops...)` with EXPLICIT radii (an ellipse, or a circle when equal) as a centred gradient in a box.
+ * Same trick as `offCenterRadial` (box of twice the radii centred on the gradient centre, stops rescaled by 1/sqrt(2)); use it for
+ * `radial-gradient(120% 120% at 50% 0%, ...)` and `circle 120px at ...`, which the renderer does not draw.
+ */
+export function sizedRadial(options: { radiusX: number; radiusY: number; cx: number; cy: number; stops: RadialStop[] }): OffCenterRadial {
+  const { radiusX, radiusY, cx, cy, stops } = options
+  const k = 1 / Math.SQRT2
+  const list = stops.map((s) => `${s.color} ${trim(Math.max(0, Math.min(1, s.at)) * k * 100)}%`).join(', ')
+  const shape = Math.abs(radiusX - radiusY) < 1e-6 ? 'circle' : 'ellipse'
+  return { left: cx - radiusX, top: cy - radiusY, width: radiusX * 2, height: radiusY * 2, background: `radial-gradient(${shape}, ${list})`, radiusX, radiusY }
+}
+
+/**
+ * `radial-gradient(ellipse RX RY at cx cy, stops...)` where RX, RY, cx, cy are FRACTIONS of the container (0.78 = 78%), as a centred gradient in
+ * a moved box written in percentages, so it needs no pixel size. Put the returned box inside an `overflow: hidden` container.
+ */
+export function sizedRadialPercent(options: { rx: number; ry: number; cx: number; cy: number; stops: RadialStop[] }): { left: string; top: string; width: string; height: string; background: string } {
+  const { rx, ry, cx, cy, stops } = options
+  const k = 1 / Math.SQRT2
+  const list = stops.map((s) => `${s.color} ${trim(Math.max(0, Math.min(1, s.at)) * k * 100)}%`).join(', ')
+  return { left: `${trim((cx - rx) * 100)}%`, top: `${trim((cy - ry) * 100)}%`, width: `${trim(rx * 200)}%`, height: `${trim(ry * 200)}%`, background: `radial-gradient(ellipse, ${list})` }
+}
+
+/**
+ * Evenly spaced hard stripes (what `repeating-linear-gradient(0deg|90deg, ...)` draws), as an inline SVG of rects with explicit pixel size.
+ * The renderer draws a `repeating-linear-gradient` as one smooth wrong gradient. `direction` "up" starts at the bottom edge like `0deg`,
+ * "right" starts at the left edge like `90deg`. `stripe` and `period` are in px; `colors` (one per stripe within a period) default to one.
+ */
+export function stripeRects(options: { width: number; height: number; direction: 'up' | 'right'; period: number; stripes: Array<{ offset: number; size: number; color: string }> }): Array<{ x: number; y: number; width: number; height: number; fill: string }> {
+  const { width, height, direction, period, stripes } = options
+  const out: Array<{ x: number; y: number; width: number; height: number; fill: string }> = []
+  const length = direction === 'up' ? height : width
+  for (let start = 0; start < length; start += period) {
+    for (const st of stripes) {
+      const a = start + st.offset
+      if (a >= length) continue
+      const size = Math.min(st.size, length - a)
+      out.push(direction === 'up' ? { x: 0, y: height - a - size, width, height: size, fill: st.color } : { x: a, y: 0, width: size, height, fill: st.color })
+    }
+  }
+  return out
+}
+
 /** Same colour at alpha 0 (a `transparent` stop interpolates through black in a canvas gradient, a premultiplied browser one does not). */
 export function fadeToSelf(rgbTriplet: string, alpha: number): string {
   return `rgba(${rgbTriplet}, ${trim(Math.max(0, Math.min(1, alpha)))})`
@@ -235,6 +279,16 @@ export function irisHoleClipPath(options: { width: number; height: number; cx: n
   const outer = `M0 0H${trim(width)}V${trim(height)}H0Z`
   const hole = `M${trim(cx - radius)} ${trim(cy)}a${r} ${r} 0 1 0 ${trim(radius * 2)} 0a${r} ${r} 0 1 0 ${trim(-radius * 2)} 0Z`
   return `path(evenodd, "${outer}${hole}")`
+}
+
+/**
+ * Export-only style of a "colour everywhere except a circle" layer (`radial-gradient(circle Rpx at 50% 50%, transparent, colour)`).
+ * The renderer draws nothing for a sized radial gradient, so the layer is a solid fill with the circle punched out by a clip-path hole.
+ * `radius` in px; a radius of 0 or less is a plain full fill.
+ */
+export function outsideCircleStyle(options: { width: number; height: number; radius: number; color: string }): { background: string; clipPath: string | undefined } {
+  const { width, height, radius, color } = options
+  return { background: color, clipPath: irisHoleClipPath({ width, height, cx: width / 2, cy: height / 2, radius }) }
 }
 
 function trim(n: number): string {
