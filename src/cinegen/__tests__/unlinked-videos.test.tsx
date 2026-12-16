@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const { list, enable, orphans, unpub, client } = vi.hoisted(() => ({ list: vi.fn(), enable: vi.fn(), orphans: vi.fn(), unpub: vi.fn(), client: vi.fn() }));
 vi.mock('@cinegen/components/leads/use-publish', () => ({ getClient: client }));
-vi.mock('@cinegen/lib/leads/project-link', () => ({ listUnlinkedVideos: list, enableRetargetForVideo: enable, listOrphanedPublished: orphans, unpublishVideo: unpub }));
+vi.mock('@cinegen/lib/leads/project-link', () => ({ listUnlinkedVideos: list, enableRetargetForVideo: enable, listOrphanedPublished: orphans, unpublishOrphanedVideo: unpub }));
 
 import { UnlinkedVideos } from '@cinegen/components/overview/unlinked-videos';
 
@@ -86,6 +86,27 @@ describe('Published videos whose project was deleted', () => {
     expect(container).toBeEmptyDOMElement();
     window.dispatchEvent(new CustomEvent('remix:projects-changed'));
     expect(await screen.findByText('Just deleted')).toBeInTheDocument();
+  });
+  it('says so and looks again when the project was restored after the list loaded', async () => {
+    list.mockResolvedValue([]);
+    orphans.mockResolvedValueOnce([{ id: 'o1', title: 'Old promo' }]).mockResolvedValue([]);
+    unpub.mockRejectedValue(new Error('This video\'s project was restored, so it was left published.'));
+    const { container } = render(<UnlinkedVideos />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Unpublish' }));
+    await waitFor(() => expect(orphans).toHaveBeenCalledTimes(2));
+    expect(container).toBeEmptyDOMElement(); // the refreshed list no longer has it
+  });
+  it('keeps the newest result when two loads overlap and the older one finishes last', async () => {
+    list.mockResolvedValue([]);
+    let releaseOld: (v: unknown[]) => void = () => {};
+    orphans.mockReturnValueOnce(new Promise((r) => { releaseOld = r; })).mockResolvedValue([{ id: 'o9', title: 'Just deleted' }]);
+    render(<UnlinkedVideos />);
+    await waitFor(() => expect(orphans).toHaveBeenCalledTimes(1));
+    window.dispatchEvent(new CustomEvent('remix:projects-changed')); // a second, newer load
+    expect(await screen.findByText('Just deleted')).toBeInTheDocument();
+    releaseOld([]); // the first, older load now finishes with a stale empty list
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByText('Just deleted')).toBeInTheDocument();
   });
   it('shows both lists together, each with its own button', async () => {
     list.mockResolvedValue([{ id: 'a1', title: 'Promo', published: true }]);
