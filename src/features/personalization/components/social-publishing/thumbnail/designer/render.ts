@@ -2,6 +2,7 @@
  * Draws a DesignProject onto a 2D context. The context is passed in (and only a small subset of it is
  * used) so the same code serves the live stage, the exporter and unit tests with a recording context.
  */
+import { makeCanvas } from '../../../../../../lib/thumbnailCore/canvas.js'
 import { fontString, isHighlighted, textLayout, toRad, type DesignProject, type ImageLayer, type Layer, type ShapeLayer, type TextLayer } from './model'
 
 export type DrawableImage = CanvasImageSource & { width?: number; height?: number; naturalWidth?: number; naturalHeight?: number }
@@ -13,12 +14,11 @@ export interface Surface { canvas: CanvasImageSource; ctx: CanvasRenderingContex
 export type SurfaceFactory = (width: number, height: number) => Surface | null
 
 function defaultSurface(width: number, height: number): Surface | null {
-  if (typeof document === 'undefined') return null
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d')
-  return ctx ? { canvas, ctx } : null
+  try {
+    const canvas = makeCanvas(width, height)
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | null
+    return ctx ? { canvas, ctx } : null
+  } catch { return null }
 }
 
 export interface RenderOptions {

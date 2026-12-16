@@ -110,6 +110,35 @@ export function toThumbData(profile: Profile | null | undefined, extra: Partial<
   return { ...base, ...extra }
 }
 
+/** A contact as the app's studios hold one (Video Outreach, Lead Finder results, saved business profiles, CSV rows). */
+export interface ContactInput {
+  firstName?: string; lastName?: string; fullName?: string
+  company?: string; businessName?: string
+  website?: string; industry?: string
+  city?: string; location?: string
+  offer?: string; cta?: string; jobTitle?: string; email?: string
+  /** Any other contact or CRM fields, kept as custom values the {{token}} resolver can read. */
+  custom?: Record<string, string>
+}
+
+/**
+ * The ONE way a contact becomes thumbnail values, whichever screen asks (Video Outreach, the designer, bulk). It builds the
+ * canonical profile and reads it with the app's own token resolver, so a name, company, location or custom field resolves
+ * the same everywhere. Nothing is invented: a field the contact does not have stays empty.
+ */
+export function thumbDataFromContact(c: ContactInput | null | undefined, extra: Partial<ThumbData> = {}): ThumbData {
+  const x = c || {}
+  const v = (s: unknown) => clean(s)
+  const variables: Record<string, string> = {
+    ...(x.custom || {}),
+    firstName: v(x.firstName), lastName: v(x.lastName), fullName: v(x.fullName),
+    businessName: v(x.businessName) || v(x.company), company: v(x.company) || v(x.businessName),
+    website: v(x.website), industry: v(x.industry), location: v(x.location) || v(x.city),
+    offer: v(x.offer), callToAction: v(x.cta), jobTitle: v(x.jobTitle), email: v(x.email),
+  }
+  return toThumbData({ variables }, extra)
+}
+
 /**
  * The Personalization Modal's brand block ({ businessName, headline, offer, cta, website, logoUrl, productUrl, serviceUrl })
  * as thumbnail values. Only what is present and safe is returned; nothing is invented, and a picture address that is not

@@ -6,7 +6,8 @@ import { createZip, safeFileName } from '../../../../../../lib/outreach/zipStore
 import { chip, Hint, inputStyle } from './designerUi';
 import { loadDraft } from '../../../../../../lib/outreach/draft.js';
 import { loadImage, naturalSize } from './designerAssets';
-import { exportProject, type ExportFormat } from './exportImage';
+import type { ExportFormat } from './exportImage';
+import { exportProjectPreferWorker } from './personalized/workerRender';
 import type { ImageLayer } from './model';
 import type { RenderAssets } from './render';
 import {
@@ -147,7 +148,7 @@ export function BulkPanel({ template: tplProp, baseData: baseProp, width: wProp,
     }
     compiled = compileThumbnail(template, b.data, { width, height, measure, assetSizes: sizes, headline: b.data.headline || undefined, subtitle: b.data.subtitle || undefined });
     for (const src of wanted(compiled.project)) if (!assets[src]) assets[src] = await image(src);
-    const out = await exportProject(compiled.project, assets, { format, maxBytes: MAX_BYTES });
+    const out = await exportProjectPreferWorker(compiled.project, assets, { format, maxBytes: MAX_BYTES });
     const note = [...b.warnings, ...(compiled.missing.length ? [`No ${compiled.missing.join(', ')} for this contact, so that spot is left empty`] : [])].join('; ');
     return { blob: out.blob, width: out.width, height: out.height, bytes: out.blob.size, note };
   }, [template, built, baseData, wording, width, height, measure, format]);

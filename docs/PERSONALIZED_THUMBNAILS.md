@@ -232,3 +232,18 @@ When the Personalization Modal finishes a personalized image that has a web addr
 In the text editor under Layers, **Insert a field** puts a contact's name, business, website, location, offer or call to action into the text where your cursor is. The design keeps the field (for example `{{firstName}}`); the preview, the checks and every export (PNG, JPEG, WebP, GIF, MP4) show the value of the contact you chose in Personalize. A field with no value is left out, so a placeholder never reaches an export. Words that came with a layout are plain text, not fields.
 
 **My templates** (top of the Personalize tab) lists your saved designs, newest version of each. Open one to put it on the canvas; its fields fill in from the contact you chose last. Save a design under Layers › Saved designs to add it. They are the same saved designs as before (this browser, plus your account when signed in).
+
+## One engine for Video Outreach and the designer
+
+Video Outreach and the Thumbnail designer used to carry their own copies of the same plumbing. They now share one set of parts in `src/lib/thumbnailCore/`, so a fix made once helps both:
+
+- **Canvas and pictures.** One way to make a canvas (on the page, or an OffscreenCanvas inside a worker), one picture loader with a small cache, and one place that explains why a picture cannot be used.
+- **Video frames.** One way to open a video, jump to a time and grab a frame. A jump that can never finish now ends with a clear message instead of hanging.
+- **GIFs.** One GIF encoder (the existing gifenc worker) with the same size limit and frame settings.
+- **Text and cropping.** One text-wrap and cover-crop calculation.
+- **Contact fields.** One adapter, `thumbDataFromContact`, turns a contact into the fields a design uses. Outreach keeps its own wording for missing fields.
+
+Bulk export draws each thumbnail in a background worker when the browser can (so a big batch does not take over the page) and draws on the page when it cannot. A design set in Inter goes to the worker only when the page has Inter loaded as well; designs that use an uploaded brand font are drawn on the page.
+
+What this does not do: Outreach's classic thumbnail look still has its own drawing code on top of the shared parts, and the worker is skipped when you run the app with `npm run dev` (the production build uses it). The speed gain is modest: 60 thumbnails in the worker took 1162 ms against 1389 ms on the page, and the page can still pause briefly while many are queued at once.
+

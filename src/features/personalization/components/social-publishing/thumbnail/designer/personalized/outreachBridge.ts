@@ -6,7 +6,7 @@
 import { renderProject, type RenderAssets, type DrawableImage } from '../render'
 import { makeMeasure } from '../measure'
 import { animationFrames, compileThumbnail, type Compiled } from './compile'
-import { domainOf, type ThumbData } from './data'
+import { thumbDataFromContact, type ThumbData } from './data'
 import { getTemplate, TEMPLATES } from './templates'
 import { ensureTemplateFonts, onTemplateFonts } from './templateFonts'
 
@@ -42,17 +42,16 @@ const KEYS = { frame: 'outreach:frame', site: 'outreach:site', logo: 'outreach:l
 const dim = (i: DrawableImage, a: 'Width' | 'Height'): number => { const o = i as unknown as Record<string, number | undefined>; return o[`natural${a}`] ?? o[`video${a}`] ?? o[a.toLowerCase()] ?? 0 }
 export const sizeOf = (i: DrawableImage) => ({ w: dim(i, 'Width'), h: dim(i, 'Height') })
 
-/** Thumbnail data from the contact and the pictures the outreach designer holds. Only what really exists is filled in. */
+/**
+ * Thumbnail data from the contact and the pictures the outreach designer holds. Only what really exists is filled in.
+ * The contact goes through the shared adapter (thumbDataFromContact), the same one the designer and bulk use.
+ */
 export function outreachData(i: OutreachDraw): ThumbData {
-  const first = (i.contact.firstName || '').trim(), last = (i.contact.lastName || '').trim()
-  const website = (i.contact.website || '').trim()
-  return {
-    firstName: first, lastName: last, fullName: [first, last].filter(Boolean).join(' '), businessName: (i.contact.company || '').trim(),
-    website, domain: domainOf(website), industry: (i.contact.industry || '').trim(), location: (i.contact.city || '').trim(), headline: '', subtitle: '', greeting: '', offer: '', cta: '', landingUrl: '', durationSeconds: i.durationSeconds ?? null,
-    brandColor: /^#[0-9a-f]{6}$/i.test(i.brandColor || '') ? (i.brandColor as string) : '', accentColor: '', brandFont: '',
-    logoUrl: i.logo ? KEYS.logo : '', screenshotUrl: i.site ? KEYS.site : '', presenterUrl: i.frame ? KEYS.frame : '', contactPhotoUrl: '',
-    photoUrls: [], productUrls: [], serviceUrls: [], beforeUrl: '', afterUrl: '', qrUrl: '', isSample: false, custom: {},
-  } as ThumbData
+  return thumbDataFromContact(i.contact, {
+    brandColor: /^#[0-9a-f]{6}$/i.test(i.brandColor || '') ? (i.brandColor as string) : '',
+    logoUrl: i.logo ? KEYS.logo : '', screenshotUrl: i.site ? KEYS.site : '', presenterUrl: i.frame ? KEYS.frame : '',
+    isSample: false,
+  })
 }
 
 export function compileOutreach(i: OutreachDraw, measure = makeMeasure()): Compiled {
