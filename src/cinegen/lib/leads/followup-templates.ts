@@ -19,6 +19,8 @@ export type LibraryClip = {
 export interface MatchOptions { library?: LibraryClip[]; limit?: number; allowBranded?: boolean; orientation?: 'landscape' | 'portrait' | 'square' }
 
 export const MAX_TEMPLATE_CLIPS = 3;
+/** How many ranked candidates the clip chooser offers (the picks plus alternates). */
+export const CANDIDATE_LIMIT = 12;
 export const MAX_CLIP_SECONDS = 6;
 const MIN_SCORE = 2;
 const COMMERCIAL_TYPES = new Set(['pricing', 'offer', 'cta', 'product']);
@@ -39,8 +41,8 @@ export function interestTypeOf(brief: { interest?: unknown; interestType?: unkno
   return hit ? interestType(hit.interest) : '';
 }
 
-/** Library clips for the brief's interest, best first. Empty when nothing matches well enough. */
-export function matchTemplateClips(brief: { interest?: unknown; interestType?: unknown }, interestMap: unknown, opts: MatchOptions = {}): LibraryClip[] {
+/** Library clips for the brief's interest, best first, up to opts.limit (default CANDIDATE_LIMIT). Empty when nothing matches well enough. */
+export function rankTemplateClips(brief: { interest?: unknown; interestType?: unknown }, interestMap: unknown, opts: MatchOptions = {}): LibraryClip[] {
   const words = [...new Set(tokens(brief.interest))];
   const type = interestTypeOf(brief, interestMap);
   const commercial = COMMERCIAL_TYPES.has(type);
@@ -60,7 +62,25 @@ export function matchTemplateClips(brief: { interest?: unknown; interestType?: u
     scored.push({ clip, score, gap: Math.abs((clip.duration ?? MAX_CLIP_SECONDS) - MAX_CLIP_SECONDS) });
   }
   scored.sort((a, b) => b.score - a.score || a.gap - b.gap || (a.clip.id < b.clip.id ? -1 : 1));
-  return scored.slice(0, Math.max(1, opts.limit ?? MAX_TEMPLATE_CLIPS)).map((s) => s.clip);
+  return scored.slice(0, Math.max(1, opts.limit ?? CANDIDATE_LIMIT)).map((s) => s.clip);
+}
+
+/** The few library clips the follow-up uses by default: the best MAX_TEMPLATE_CLIPS of the ranking. */
+export function matchTemplateClips(brief: { interest?: unknown; interestType?: unknown }, interestMap: unknown, opts: MatchOptions = {}): LibraryClip[] {
+  return rankTemplateClips(brief, interestMap, { ...opts, limit: opts.limit ?? MAX_TEMPLATE_CLIPS });
+}
+
+/** The library clips with these ids, in the order given (unknown and repeated ids dropped), at most MAX_TEMPLATE_CLIPS. */
+export function libraryClipsByIds(ids: readonly string[], library: LibraryClip[] = templateVideos as unknown as LibraryClip[]): LibraryClip[] {
+  const byId = new Map<string, LibraryClip>();
+  for (const c of library.filter(Boolean)) if (!byId.has(c.id)) byId.set(c.id, c);
+  const out: LibraryClip[] = [];
+  for (const id of ids) {
+    const c = byId.get(id);
+    if (c && c.videoSrc && !out.includes(c)) out.push(c);
+    if (out.length >= MAX_TEMPLATE_CLIPS) break;
+  }
+  return out;
 }
 
 /**
