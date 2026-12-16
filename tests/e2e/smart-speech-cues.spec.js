@@ -12,7 +12,7 @@
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { disableTours, watchNetwork, run } from './smart-speech-helpers.js';
+import { disableTours, watchNetwork, run, warmDevServer } from './smart-speech-helpers.js';
 
 const APP = process.env.APP || 'http://127.0.0.1:3150';
 const LINE = 'Hi Sarah, welcome to Acme Dental. Schedule your appointment today.';
@@ -20,7 +20,7 @@ const RENDER_MIN = Number(process.env.SS_RENDER_MIN || 20);
 const OUT = process.env.SS_OUT || path.join(process.cwd(), 'test-results/smart-speech-cues-evidence');
 test.setTimeout(40 * 60 * 1000);
 
-async function openModalToStep3(page, root, btn) {
+async function openModalToStep3(page, root, btn, note = () => {}) {
   await page.goto(`${APP}/?dev#/image`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.btn-personalize', { timeout: 180000 });
   for (let attempt = 1; ; attempt++) {
@@ -31,11 +31,13 @@ async function openModalToStep3(page, root, btn) {
     if (attempt >= 6) throw new Error('the Personalization Modal did not open');
   }
   // the business the line is for: its name is what the on-screen businessName layer shows, and what the narration says
-  await root.locator('#guided-business-name-step1').fill('Acme Dental');
+  note('modal open, step 1');
+  await root.locator('#guided-business-name-step1').fill('Acme Dental', { timeout: 60000 });
   await btn(/^continue/i).click();
   await btn(/^continue/i).waitFor({ timeout: 30000 });
   // the headline layer shows this text; the window times it to the moment the words are spoken
-  await root.locator('#guided-headline').fill('Schedule your appointment today');
+  note('step 2');
+  await root.locator('#guided-headline').fill('Schedule your appointment today', { timeout: 60000 });
   await btn(/^continue/i).click();
   await root.locator('[data-testid="free-content-toggle"]').waitFor({ timeout: 60000 });
 }
@@ -50,6 +52,7 @@ test('target, fit result, Verify timing, cue length -> a rendered MP4 whose pict
     ? await chromium.launchPersistentContext(process.env.SS_PROFILE, { viewport: { width: 1500, height: 1000 }, acceptDownloads: true, args: ['--no-sandbox', '--disable-gpu'], executablePath: process.env.PW_CHROMIUM_PATH || undefined, ...(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {}) })
     : await browser.newContext({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });
   await disableTours(context);
+  await warmDevServer(context, APP);
   const net = watchNetwork(context);
   const page = await context.newPage();
   const dialogs = [];
@@ -58,7 +61,7 @@ test('target, fit result, Verify timing, cue length -> a rendered MP4 whose pict
   const root = page.locator('#remix-personalization-root');
   const btn = (re) => root.getByRole('button', { name: re }).first();
   note('start');
-  await openModalToStep3(page, root, btn);
+  await openModalToStep3(page, root, btn, note);
   note('modal at step 3');
 
   await root.locator('[data-testid="free-content-toggle"]').click();
