@@ -11,15 +11,15 @@ function mount(over = {}, draftOver = {}) {
   const draft = defaultDraft();
   draft.voice = { ...draft.voice, mode: 'local' }; draft.greeting = 'Hi {{firstname}}! Call me.'; Object.assign(draft, draftOver);
   draft.contacts = [{ id: 'c1', firstName: 'Nguyen', email: 'n@x.co' }];
-  const host = el('div'); let panel;
+  const host = el('div'); const ref = {};
   const o = {
-    getDraft: () => draft, persist: vi.fn(), rerender: () => { host.replaceChildren(panel.render()); }, ui: { el, button },
+    getDraft: () => draft, persist: vi.fn(), rerender: () => { host.replaceChildren(ref.panel.render()); }, ui: { el, button },
     previewContact: () => draft.contacts[0], previewLine: () => 'Hi Nguyen! Call me.',
     synth: vi.fn(async (t) => ({ samples: new Float32Array(t.length * 10).fill(0.1), sampleRate: 1000 })),
     saveGreeting: vi.fn(async () => {}), insertLine: vi.fn(), videoSeconds: () => 20, speechStartSec: () => undefined,
     device: { webAssembly: true, webGpu: true, deviceMemoryGb: 8, cores: 8, indexedDb: true }, ...over,
   };
-  panel = createLocalVoicePanel(o); o.rerender();
+  const panel = createLocalVoicePanel(o); ref.panel = panel; o.rerender();
   return { host, draft, o, panel };
 }
 
