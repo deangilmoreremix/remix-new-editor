@@ -1351,6 +1351,260 @@
         ],
         "note": "Usage verdicts + provenance restore (normalizePreviewSettings). Not yet wired into duplication/export paths."
       }
+    },
+    {
+      "id": "PM-SV-approvals",
+      "title": "Server-signed publish and spend approvals (single use) and approval dialog",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "services/postmill/host-core/src/service.ts",
+            "symbol": "approve"
+          }
+        ],
+        "tests": [
+          "services/postmill/host-core/test/dialogModel.test.ts"
+        ],
+        "note": "Ed25519-signed PublishApproval (publish_now only, <=1h) and SpendAuthorization (<=24h); fakes only. No live Clerk, Supabase or MuAPI; migration written, not applied; dialog behind a flag, off by default."
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "netlify/functions/postmill-approvals.js",
+            "symbol": "approve_publish"
+          }
+        ],
+        "tests": [
+          "netlify/functions/__tests__/postmill-approvals.test.js"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/lib/postmill/approvalsEndpoint.ts",
+            "symbol": "approve_publish"
+          }
+        ],
+        "tests": [
+          "tests/postmill-approvals-route.vitest.test.ts"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-bulk-batch-durability",
+      "title": "Durable bulk batch store, recovery and ZIP export (100-project real run)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium with a persistent profile; real exportPersonalizedVideo; 100 MP4s per repo, 100 distinct sha256, ffprobe and decode checked; 0 paid requests; cancel, reload recovery, selective retry, ZIP (unzip -t) exercised",
+        "note": "Not wired into the Bulk Create UI. 16:9 only; second browser launch produced the downloaded MP4s and ZIPs. PM-18 stays open until the original UI drives it.",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/runner.ts",
+            "symbol": "QueueCountsLike"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/runner.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/batch-100/contact-sheet-20-of-100.jpg"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium, real renderer, 100 MP4s",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/bulkBatchStore.ts",
+            "symbol": "createIndexedDbBatchStore"
+          },
+          {
+            "file": "src/features/personalization/shared/personalization/bulkZipExport.ts",
+            "symbol": "exportBatch"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/bulkBatchStore.test.ts",
+          "src/features/personalization/shared/personalization/__tests__/bulkZipExport.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/batch-100/contact-sheet-20-of-100.jpg"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium, real renderer, 100 MP4s",
+        "targets": [
+          {
+            "file": "src/shared/personalization/bulkBatchStore.ts",
+            "symbol": "createIndexedDbBatchStore"
+          },
+          {
+            "file": "src/shared/personalization/bulkZipExport.ts",
+            "symbol": "exportBatch"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/bulkBatchStore.test.ts",
+          "src/shared/personalization/__tests__/bulkZipExport.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/batch-100/contact-sheet-20-of-100.jpg"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-bulk-create-dialog-browser",
+      "title": "Patched upstream Bulk Create dialog in a real browser (PNG path and video path to a test host)",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real Chromium against a real upstream build; host was a local test page with a fake exporter and fake upload URLs; local throwaway Postgres and Redis; dev-only auth fixture",
+        "note": "Not PM-17: real renderer, SSO and production hosts not involved. OHB host engine not run. Postmill sends frame-ancestors 'none'; only the popup path was verified.",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/client.ts",
+            "symbol": "parseEnvelope"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/patch.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/postmill-ui/README.md"
+        ]
+      },
+      "remix": {
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/client.ts",
+            "symbol": "parseEnvelope"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/patch.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/postmill-ui/README.md"
+        ]
+      },
+      "ohb": {
+        "status": "integration-tested",
+        "targets": [
+          {
+            "file": "services/postmill/bridge/src/client.ts",
+            "symbol": "parseEnvelope"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/patch.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/postmill-ui/README.md"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-render-defects",
+      "title": "End-card dot wrap, logo plate and 1:1 headline fixes re-rendered with the real renderer",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium, real exportPersonalizedVideo; 16:9 x10, 9:16 and 1:1 x3, frames inspected; synthetic assets",
+        "note": "Logo plate is a heuristic tuned on 10 synthetic logos.",
+        "targets": [
+          {
+            "file": "docs/postmill/evidence/render-defects/README.md"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/runner.test.ts"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/render-defects/README.md"
+        ]
+      },
+      "remix": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium, real renderer",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/preview/endCard.ts",
+            "symbol": "contactRows"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/preview/__tests__/endCardLayoutDefects.test.tsx"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/render-defects/after-remix-9x16.png"
+        ]
+      },
+      "ohb": {
+        "status": "browser-verified",
+        "verifiedWith": "real headless Chromium, real renderer",
+        "targets": [
+          {
+            "file": "src/shared/personalization/preview/endCard.ts",
+            "symbol": "contactRows"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/preview/__tests__/endCardLayoutDefects.test.tsx"
+        ],
+        "evidence": [
+          "docs/postmill/evidence/render-defects/after-ohb-9x16.png"
+        ]
+      }
+    },
+    {
+      "id": "PM-SV-openverse-modal-wiring",
+      "title": "Openverse audio and provenance wired into the Personalization modal; credits in MP4 metadata",
+      "category": "SmartVideo integration",
+      "shared": {
+        "status": "unit-tested",
+        "note": "Modal-level jsdom tests plus real renders confirming the credits atom; no live Openverse import in a real browser.",
+        "targets": [
+          {
+            "file": "docs/postmill/evidence/render-defects/README.md"
+          }
+        ],
+        "tests": [
+          "services/postmill/bridge/test/runner.test.ts"
+        ]
+      },
+      "remix": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/features/personalization/shared/personalization/provenanceWiring.ts",
+            "symbol": "creditsForInput"
+          }
+        ],
+        "tests": [
+          "src/features/personalization/shared/personalization/__tests__/PersonalizationModalProvenance.test.tsx",
+          "src/features/personalization/shared/personalization/__tests__/provenanceWiring.test.ts"
+        ]
+      },
+      "ohb": {
+        "status": "unit-tested",
+        "targets": [
+          {
+            "file": "src/shared/personalization/provenanceWiring.ts",
+            "symbol": "creditsForInput"
+          }
+        ],
+        "tests": [
+          "src/shared/personalization/__tests__/PersonalizationModalProvenance.test.tsx",
+          "src/shared/personalization/__tests__/provenanceWiring.test.ts"
+        ]
+      }
     }
   ]
 }
