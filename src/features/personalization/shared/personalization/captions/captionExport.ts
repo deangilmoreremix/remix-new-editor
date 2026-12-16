@@ -36,6 +36,15 @@ export function bilingualCues(caps: CaptionSettings, otherKey: string): CaptionC
   return caps.cues.map((c, i) => ({ ...c, text: `${c.text}\n${other[i]!.text}`, words: undefined }))
 }
 
+/** The second line of a bilingual caption: the words of line `i` in the stored version `caps.bilingual`, and that version's language (undefined for the original). Null when it does not line up. */
+export function bilingualLine(caps: CaptionSettings, i: number): { text: string; language: string | undefined } | null {
+  const key = caps.bilingual
+  if (!key || key === (caps.language ?? 'original')) return null
+  const other = caps.variants?.[key]?.cues
+  const t = other && other.length === caps.cues.length ? other[i]?.text : undefined
+  return t && t.trim() ? { text: t, language: key === 'original' ? undefined : key } : null
+}
+
 const clean = (t: string) => t.replace(/\s+/g, ' ').trim()
 
 /** New words for line `i`; its word times are shared out again inside the line's own window. An empty text is refused. */

@@ -31,7 +31,7 @@ import { speechRequest, limitsFor } from '../../../../../../lib/editor/agent/sma
 import { planSpeechFit } from '../../../../../../lib/editor/agent/speechFit.js'
 
 // @ts-ignore -- untyped JS module: the speech registry is the one list of engines
-import { FREE_PROVIDER_IDS, checkChoice } from '../../../../../../lib/editor/agent/speechRegistry.js'
+import { FREE_PROVIDER_IDS, checkChoice, voicesFor } from '../../../../../../lib/editor/agent/speechRegistry.js'
 
 export type FreeProvider = 'piper' | 'local' | 'head' | 'multi'
 export const FREE_PROVIDERS = FREE_PROVIDER_IDS as FreeProvider[]
@@ -56,6 +56,14 @@ export interface VideoBatchConfig {
   allowExtendSec: number
   /** Height in pixels of every video (width follows the design's shape). Absent = the size of the approved design. Smaller is faster and lighter. */
   outputHeight?: number
+  /**
+   * Per-recipient language: when a recipient's language (the CSV Language column) differs from `language`, the spoken line and the on-screen
+   * headline / offer / call to action are translated into it on this device (names, business names, links, numbers and `protectedTerms` stay as
+   * written) and the recipient is spoken with the first working voice of that language. Set only when the person allowed the translation download.
+   */
+  translate?: boolean
+  /** Words that must come through translation unchanged (product names, brand terms), besides the recipient's own name, business, website and phone. */
+  protectedTerms?: string[]
 }
 
 /** The approved composition every recipient's video starts from, plus facts measured once for the whole batch. */
@@ -103,6 +111,8 @@ export interface VideoJobResult {
   modelRevision: string
   /** The text laid on the picture for this recipient. */
   onScreen: Partial<Record<VisualKind, string>>
+  /** Present when this recipient's text was translated: from, to, which free translator ran, and how many on-screen texts were translated. */
+  translation?: { from: string; to: string; engines: string[]; onScreenTranslated: number; warnings: string[] }
   output: OutputChecks
   /** The quality check of this recipient's own video: its text, spoken line, timing and the finished file (qa/batchQa.ts). */
   qa: BatchRowQa
@@ -127,9 +137,22 @@ export interface BatchDeps {
   /** Word timing for the speech (native when the voice gave it, else estimated). */
   timing(args: { wav: Blob; nativeTiming?: unknown; script: string; language: string; signal: AbortSignal }): Promise<{ source: SpeechTrackInfo['source']; verified: boolean; confidence: number; words: SpeechTrackInfo['words']; speechStartSec: number; speechEndSec: number } | null>
   render(props: PreviewInputProps, o: { signal: AbortSignal; onProgress: (p: number) => void }): Promise<WebExportResult>
+  /** Translate one text on this device (free). `terms` are carried through unchanged. Absent = this run cannot translate. */
+  translate?(req: { text: string; from: string; to: string; terms: string[]; signal: AbortSignal }): Promise<{ text: string; engine: string; warnings?: string[] }>
   /** Decode the audio of the finished file and measure it; null when that is not possible here. */
   measureOutputAudio(blob: Blob): Promise<{ rms: number; peak: number } | null>
   now(): number
+}
+
+/** On-screen texts that are translated for a recipient of another language (the business name is a name, never translated). */
+const TRANSLATABLE_VISUALS: VisualKind[] = ['headline', 'offer', 'cta']
+
+/** Values that must survive translation untouched: the recipient's name, business, website, phone, email, and the batch's protected terms. */
+export function protectedValues(profile: BatchRecord['profile'], extra: string[] = []): string[] {
+  const v = (profile.variables ?? {}) as Record<string, unknown>
+  const keys = ['firstName', 'lastName', 'fullName', 'name', 'businessName', 'company', 'companyName', 'website', 'url', 'phone', 'email', 'city', 'address']
+  const out = [...extra, ...keys.map((k) => v[k]).filter((x): x is string => typeof x === 'string' && x.trim().length > 1).map((x) => x.trim())]
+  return [...new Set(out)].sort((a, b) => b.length - a.length)
 }
 
 const stripBlob = (u: string | null | undefined) => (u && /^blob:/i.test(u) ? null : u ?? null)
@@ -254,14 +277,41 @@ export function personalizedVideoProcessor(o: ProcessorOptions): Processor<Video
     const visuals = resolveVisuals(c.visual, profile)
     const missing = [...new Set([...script.missing, ...visuals.missing])]
     if (missing.length) throw new Error(`Missing ${missing.join(', ')}`)
-    const spokenText = script.text.replace(/\s{2,}/g, ' ').trim()
-    if (!spokenText) throw new Error('The line is empty for this recipient.')
+    let translateLayersLater: ((text: string) => Promise<string>) | null = null
     const { personalLimit, limit } = limitsFor(c.provider)
+    const language = recipient.language ?? c.language
+    // 1b. Per-recipient language: translate the line and the on-screen texts (names, links, numbers and protected terms are carried through unchanged).
+    const translating = !!c.translate && language !== c.language
+    let spokenText = script.text.replace(/\s{2,}/g, ' ').trim()
+    const trInfo: NonNullable<VideoJobResult['translation']> = { from: c.language, to: language, engines: [], onScreenTranslated: 0, warnings: [] }
+    let visualValues: Partial<Record<VisualKind, string>> = visuals.values
+    if (translating) {
+      if (!o.deps.translate) throw new Error('This run cannot translate: nothing was generated for this recipient.')
+      const terms = protectedValues(profile, c.protectedTerms)
+      const tr = async (text: string) => {
+        aborted()
+        const r = await o.speechLane.run(async () => { aborted(); return o.deps.translate!({ text, from: c.language, to: language, terms, signal: ctx.signal }) })
+        if (!trInfo.engines.includes(r.engine)) trInfo.engines.push(r.engine)
+        for (const w of r.warnings ?? []) if (!trInfo.warnings.includes(w)) trInfo.warnings.push(w)
+        return r.text
+      }
+      ctx.onProgress('Translating')
+      spokenText = (await tr(spokenText)).replace(/\s{2,}/g, ' ').trim()
+      visualValues = { ...visuals.values }
+      for (const k of TRANSLATABLE_VISUALS) if (visuals.values[k]) { visualValues[k] = await tr(visuals.values[k] as string); trInfo.onScreenTranslated++ }
+      translateLayersLater = tr
+    }
+    if (!spokenText) throw new Error('The line is empty for this recipient.')
     if (spokenText.length > Math.max(personalLimit, limit)) throw new Error(`The line is ${spokenText.length} characters; this voice allows ${Math.max(personalLimit, limit)}.`)
 
     // 2. Speech, through the isolation cache. The pronunciation respelling changes what is read, never what is shown.
-    const language = recipient.language ?? c.language
-    const voiceWanted = recipient.voice ?? c.voice
+    let voiceWanted = recipient.voice ?? c.voice
+    if (translating && !recipient.voice) {
+      // the first working voice of the recipient's language (listed in the manifest); a language with no voice stops this recipient, never another language's voice
+      const first = (voicesFor(c.provider, language) as Array<[string, string]>)[0]
+      if (!first) throw new Error(`${c.provider} has no working voice for ${language}. Nothing was generated for this recipient.`)
+      voiceWanted = first[0]
+    }
     const speed = recipient.speed ?? c.speed
     const pairs = parsePronunciationPairs(recipient.pronunciation)
     const readAloud = pairs.length ? applyPronunciations(spokenText, pairs) : spokenText
@@ -304,7 +354,18 @@ export function personalizedVideoProcessor(o: ProcessorOptions): Processor<Video
     try {
       const info: SpeechTrackInfo | null = tm && tm.words.length ? { language: parts.language, script: readAloud, source: tm.source, verified: tm.verified, confidence: tm.confidence, words: tm.words, ...(fit.extendSec ? { fit: { rate: 1, extendSec: fit.extendSec } } : {}) } : null
       const track = newAudioTrack({ url, name: 'Speech', kind: 'voiceover', start: c.startSec, ...(info ? { speech: info } : {}) })
-      const built = personalizeInputProps(an.template, profile, { visual: c.visual, speech: { track, info, extendSec: fit.extendSec, startSec: c.startSec } })
+      const built = personalizeInputProps(an.template, profile, { visual: translating ? (visualValues as VisualTemplates) : c.visual, speech: { track, info, extendSec: fit.extendSec, startSec: c.startSec } })
+      if (translating && translateLayersLater) {
+        // Scene-level text: any other headline / offer / call-to-action text of the approved design (not set by the batch's own on-screen fields) is translated too.
+        const done = new Set(Object.values(visualValues).filter(Boolean) as string[])
+        const layers = built.props.settings.layers
+        const next = []
+        for (const l of layers) {
+          if (l.visible !== false && l.text && TRANSLATABLE_VISUALS.includes(l.kind as VisualKind) && !done.has(l.text)) { next.push({ ...l, text: await translateLayersLater(l.text) }); trInfo.onScreenTranslated++ } else next.push(l)
+        }
+        built.props = { ...built.props, settings: { ...built.props.settings, layers: next } } as PreviewInputProps
+        for (const l of next) if (l.text && TRANSLATABLE_VISUALS.includes(l.kind as VisualKind) && l.visible !== false) (built.onScreen as Record<string, string>)[l.kind as string] = l.text
+      }
       if (built.missing.length) throw new Error(`Missing ${[...new Set(built.missing)].join(', ')}`)
       if (!tm || !tm.verified) warnings.push('Word timing is estimated, so captions and on-screen timing were not synchronised to the speech.')
       const plannedSec = totalDurationInFrames(built.props.settings) / Math.max(1, built.props.settings.fps || 30)
@@ -363,6 +424,7 @@ export function personalizedVideoProcessor(o: ProcessorOptions): Processor<Video
         timingSource: tm?.source ?? 'estimated', timingVerified: !!tm?.verified,
         provider: c.provider, voice: parts.voice, language: parts.language, speed: parts.speed, modelRevision: revision,
         onScreen: built.onScreen,
+        ...(translating ? { translation: trInfo } : {}),
         qa: rowQaResult,
         output: { hasVideo: probe.hasVideo, hasAudio: probe.hasAudio, videoCodec: probe.videoCodec, audioCodec: probe.audioCodec, durationSec: +probe.durationSec.toFixed(2), plannedSec: +plannedSec.toFixed(2), outputRms: out ? +out.rms.toFixed(4) : null, outputPeak: out ? +out.peak.toFixed(3) : null, checks },
         ms: { speech: Math.round(msSpeech), render: Math.round(msRender), verify: Math.round(msVerify), total: Math.round(o.deps.now() - t0) },
@@ -402,6 +464,13 @@ export function browserDeps(): BatchDeps {
       if (!url) throw new Error('This voice engine cannot be used for a batch.')
       const nativeTiming = req.provider === 'head' ? nativeTimingFor(url) : undefined
       try { return { wav: await (await fetch(url)).blob(), ...(nativeTiming ? { nativeTiming } : {}) } } finally { URL.revokeObjectURL(url) }
+    },
+    async translate({ text, from, to, terms, signal }) {
+      // The same free on-device translator Smart Speech uses (browser translator, OPUS-MT pair, never a paid service). The person allowed the
+      // download with the panel's translation box before the run could start; the large M2M100 model is not used for a batch.
+      const { translateLine } = await import('../../../../../../lib/editor/agent/speechTranslate.js')
+      const r = await translateLine({ text, from, to, terms, signal, confirmDownload: async () => true, disabled: ['m2m100'] }) as { text: string; engine: string; warnings?: string[] }
+      return { text: r.text, engine: r.engine, warnings: r.warnings }
     },
     async decode(wav) {
       const Ctx = (globalThis as { AudioContext?: typeof AudioContext }).AudioContext

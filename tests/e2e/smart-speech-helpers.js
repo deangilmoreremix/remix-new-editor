@@ -110,9 +110,11 @@ export async function goToStep3(page, root) {
   const toggle = root.locator('[data-testid="free-content-toggle"]');
   for (let i = 0; i < 8; i++) {
     if (await toggle.isVisible().catch(() => false)) return;
+    const step3 = root.getByRole('button', { name: /Personalize.*Step 3\s*$/ }).first();
+    if (await step3.isVisible().catch(() => false)) { await step3.click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(2500); continue; }
     const cont = root.getByRole('button', { name: /^continue/i }).first();
     const back = root.getByRole('button', { name: /^back/i }).first();
-    const onFour = await root.getByRole('button', { name: /approve this personalization/i }).first().isVisible().catch(() => false);
+    const onFour = await root.getByRole('button', { name: /approve this personalization|approved/i }).first().isVisible().catch(() => false);
     if (onFour && await back.isVisible().catch(() => false)) await back.click();
     else if (await cont.isVisible().catch(() => false) && await cont.isEnabled().catch(() => false)) await cont.click();
     await page.waitForTimeout(2500);

@@ -61,6 +61,10 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
   const [concurrency, setConcurrency] = useState(2)
   const [outputHeight, setOutputHeight] = useState(0)
   const [consent, setConsent] = useState(false)
+  // per-recipient language: translate each recipient's line and on-screen text into the CSV Language column (free, on this device; the model download is allowed here first)
+  const [translate, setTranslate] = useState(false)
+  const [translateConsent, setTranslateConsent] = useState(false)
+  const [keepWords, setKeepWords] = useState('')
   const [approved, setApproved] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
@@ -90,9 +94,11 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
   const voices = voicesFor(provider, language) as Array<[string, string]>
   const lim = limitsFor(provider) as { limit: number; personalLimit: number }
   const visualList = useMemo(() => Object.values(visual).filter((v): v is string => !!v && !!v.trim()), [visual])
-  const checks = useMemo(() => checkRecipients(recipients, { script, visualTemplates: visualList, maxChars: lim.personalLimit, languages: setting.languages ? languages.map(([c]) => c) : ['en'], defaultLanguage: language, provider }), [recipients, script, visualList, lim.personalLimit, setting.languages, languages, language, provider])
+  const protectedTerms = keepWords.split(/[,\n;]+/).map((w) => w.trim()).filter(Boolean)
+  const translating = translate && translateConsent
+  const checks = useMemo(() => checkRecipients(recipients, { script, visualTemplates: visualList, maxChars: lim.personalLimit, languages: setting.languages ? languages.map(([c]) => c) : ['en'], defaultLanguage: language, provider, translate: translating }), [recipients, script, visualList, lim.personalLimit, setting.languages, languages, language, provider, translating])
   const ready = recipients.filter((_, i) => !checks[i].missing.length && !checks[i].problems.length && !checks[i].duplicateOf)
-  const signature = useMemo(() => recipientsSignature(recipients, JSON.stringify([script, visual, provider, voice, language, speed, outputHeight])), [recipients, script, visual, provider, voice, language, speed, outputHeight])
+  const signature = useMemo(() => recipientsSignature(recipients, JSON.stringify([script, visual, provider, voice, language, speed, outputHeight, translating, keepWords])), [recipients, script, visual, provider, voice, language, speed, outputHeight, translating, keepWords])
   const isApproved = approved === signature
   useEffect(() => { if (approved && approved !== signature) setApproved(null) }, [approved, signature])
 
@@ -124,7 +130,7 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
   const onFile = (f: File | undefined) => { if (f) void guard('csv', async () => loadCsv(await readCsvFile(f))) }
 
   // ---- config ----
-  const config = (batchId: string): VideoBatchConfig => ({ batchId, provider, voice, language, speed, script, visual, startSec: 0.3, allowExtendSec: 15, ...(outputHeight ? { outputHeight } : {}) })
+  const config = (batchId: string): VideoBatchConfig => ({ batchId, provider, voice, language, speed, script, visual, startSec: 0.3, allowExtendSec: 15, ...(outputHeight ? { outputHeight } : {}), ...(translating ? { translate: true, ...(protectedTerms.length ? { protectedTerms } : {}) } : {}) })
   const template = () => buildPreviewInput({ source, previewSettings, previewVideo, clientForm: clientForm as never, assets })
 
   const startRun = () => guard('start', async () => {
@@ -301,6 +307,21 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
                 <span>Allow the free voice to download once to this browser ({MODEL_MB[provider]}). Text stays on this device; no paid voice is ever used.</span>
               </label>
 
+              <label style={{ display: 'flex', gap: 6, fontSize: 11, color: C.text, alignItems: 'flex-start' }}>
+                <input type="checkbox" data-testid="batchvid-translate" checked={translate} onChange={(e) => { setTranslate(e.target.checked); if (!e.target.checked) setTranslateConsent(false) }} />
+                <span>Translate each recipient’s line and on-screen headline, offer and call to action into the language in their Language column, and speak it with a voice of that language. Names, business names, links and numbers are kept as written.</span>
+              </label>
+              {translate && (
+                <div data-testid="batchvid-translate-options" style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingLeft: 20 }}>
+                  <input data-testid="batchvid-keep-words" aria-label="Words to keep as written" placeholder="Words to keep as written, e.g. product names: SmartBrace, Acme Plus" value={keepWords} onChange={(e) => setKeepWords(e.target.value)} style={{ ...inputStyle, minHeight: 28, fontSize: 11 }} />
+                  <label style={{ display: 'flex', gap: 6, fontSize: 11, color: C.text, alignItems: 'flex-start' }}>
+                    <input type="checkbox" data-testid="batchvid-translate-consent" checked={translateConsent} onChange={(e) => setTranslateConsent(e.target.checked)} />
+                    <span>Allow the free translation model to download once per language pair (about 120 MB each). Text stays on this device; no paid translator is ever used.</span>
+                  </label>
+                  {!translateConsent && <div style={hintStyle}>Tick the box to turn translation on. Until then recipients are spoken in the language of the script.</div>}
+                </div>
+              )}
+
               <div data-testid="batchvid-summary-pre" style={{ fontSize: 11, color: C.text }}>
                 {recipients.length} recipient{recipients.length === 1 ? '' : 's'} · {ready.length} ready{recipients.length - ready.length ? ` · ${recipients.length - ready.length} need attention` : ''}
               </div>
@@ -363,6 +384,7 @@ export function BatchVideoPanel({ defaultOpen = false }: { defaultOpen?: boolean
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <strong>{j.label}</strong> <span style={{ color: j.status === 'failed' ? '#fca5a5' : C.muted2 }}>{STATUS_LABEL[j.status]}{j.error ? `: ${j.error}` : ''}{j.progress ? ` · ${j.progress}` : ''}</span>
                       {j.result && <div style={hintStyle}>{j.result.output.durationSec}s · {(j.result.bytes / 1048576).toFixed(2)} MB · {j.result.output.videoCodec}/{j.result.output.audioCodec}{j.result.speechCacheHit ? ' · speech from cache' : ''}</div>}
+                      {j.result?.translation && <div data-testid="batchvid-job-translation" style={hintStyle}>Translated {j.result.translation.from} to {j.result.translation.to} on this device ({j.result.translation.engines.join(' + ') || 'translator'}) · {j.result.translation.onScreenTranslated} on-screen text{j.result.translation.onScreenTranslated === 1 ? '' : 's'} · voice {j.result.voice}{j.result.translation.warnings.length ? ` · ${j.result.translation.warnings[0]}` : ''}</div>}
                       {j.result?.qa && (
                         <details data-testid="batchvid-job-qa" data-ok={j.result.qa.ok ? 'true' : 'false'} style={{ ...hintStyle, color: j.result.qa.ok ? C.muted2 : '#fca5a5' }}>
                           <summary style={{ cursor: 'pointer' }}>Quality check: {j.result.qa.ok ? 'no failure' : 'something to fix'} · {j.result.qa.summary.pass} passed{j.result.qa.summary.fail ? ` · ${j.result.qa.summary.fail} to fix` : ''}{j.result.qa.summary.warn ? ` · ${j.result.qa.summary.warn} to look at` : ''}{j.result.qa.summary.review ? ` · ${j.result.qa.summary.review} to listen to` : ''}{j.result.qa.summary.notChecked ? ` · ${j.result.qa.summary.notChecked} not checked` : ''}</summary>

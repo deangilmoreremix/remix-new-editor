@@ -88,6 +88,11 @@ export interface CaptionSettings {
    * one into `cues`/`studio` and parks the current one here, so a translation never destroys the original.
    */
   variants?: Record<string, CaptionVariant>
+  /**
+   * Bilingual captions: the key of a stored version (`original`, `es`...) drawn as a second, smaller line under every caption, in the preview and in the
+   * exported video. Needs that version to have the same number of lines (translations always do). Absent = one language only.
+   */
+  bilingual?: string
 }
 
 export interface CaptionVariant { cues: CaptionCue[]; studio?: StudioCaptions }
@@ -240,7 +245,7 @@ export function normalizeCaptions(raw: unknown): CaptionSettings | undefined {
       variants[key] = { cues: normalizeCues(v.cues), ...(vs ? { studio: vs } : {}) }
     }
   }
-  return { enabled: raw.enabled === true, cues: normalizeCues(raw.cues), style, ...(studio ? { studio } : {}), ...(typeof raw.language === 'string' && LANGUAGE_CODE.test(raw.language) ? { language: raw.language } : {}), ...(Object.keys(variants).length ? { variants } : {}) }
+  return { enabled: raw.enabled === true, cues: normalizeCues(raw.cues), style, ...(studio ? { studio } : {}), ...(typeof raw.language === 'string' && LANGUAGE_CODE.test(raw.language) ? { language: raw.language } : {}), ...(Object.keys(variants).length ? { variants } : {}), ...(typeof raw.bilingual === 'string' && variants[raw.bilingual] ? { bilingual: raw.bilingual } : {}) }
 }
 
 // ── turning a script or subtitles into timed lines ──────────────────────────────────────────────────────────────

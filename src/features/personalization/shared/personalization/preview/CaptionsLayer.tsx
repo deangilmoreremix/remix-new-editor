@@ -8,6 +8,8 @@ import { ACTIVE_WORD, visibleWordRange } from './capite/activeWord'
 import { displayScale, scriptFor, withScriptFonts } from '../captions/scripts'
 import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
+import { activePageAt } from '../captions/studioLayout'
+import { bilingualLine } from '../captions/captionExport'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
 import { patchCaptionStyle, patchStudioStyle, type ViewerCaptionOverride } from './viewerOverride'
@@ -31,6 +33,20 @@ export const CaptionsLayer: React.FC<LayerProps> = (props) => {
   )
 }
 
+/**
+ * The second language of a bilingual caption: a smaller plain line centred on `centreY` (fraction of the frame height), with the script's own fonts and
+ * right-to-left direction. Drawn by the same layer in the preview and in the export.
+ */
+const SecondLanguageLine: React.FC<{ text: string; language: string | undefined; compH: number; sizePx: number; color: string; fontStack: string; centreY?: number; outline?: { size: number; color: string } }> = ({ text, language, compH, sizePx, color, fontStack, centreY, outline }) => {
+  const script = scriptFor(language, text)
+  const fontSize = Math.max(10, Math.round(sizePx * displayScale(language, text)))
+  return (
+    <div data-testid="caption-line-second" dir={script.rtl ? 'rtl' : 'ltr'} lang={language} style={{ ...(centreY === undefined ? { maxWidth: '100%', marginTop: '0.25em' } : { position: 'absolute' as const, left: '5%', right: '5%', top: `${(centreY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' }), textAlign: 'center', fontFamily: withScriptFonts(fontStack, script), fontSize, fontWeight: 600, lineHeight: 1.2, color, textShadow: TEXT_SHADOW, ...(outline ? { WebkitTextStroke: `${(outline.size * 2).toFixed(3)}em ${outline.color}`, paintOrder: 'stroke fill' as React.CSSProperties['paintOrder'] } : {}), ...(script.rtl ? { direction: 'rtl' as const, unicodeBidi: 'plaintext' as const } : {}) }}>
+      {text}
+    </div>
+  )
+}
+
 const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, viewerCaptions }) => {
   const frame = useCurrentFrame()
   const { fps, width } = useVideoConfig()
@@ -40,9 +56,21 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
     const viewerStudio = viewerCaptions ? { ...captions.studio, style: patchStudioStyle(captions.studio.style, viewerCaptions) } : captions.studio
     const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
     // A viewer's size, colour, box and position go onto a copy of the Studio style, which the Studio then lays out as usual.
+    const ms = (frame / fps) * 1000
+    const page = captions.bilingual ? activePageAt(viewerStudio.pages, ms) : null
+    const second = page ? bilingualLine(captions, viewerStudio.pages.indexOf(page)) : null
+    const st0 = viewerStudio.style as unknown as { fontSize: number; positionY?: number; position?: string; color?: string }
+    const baseY = Number.isFinite(st0.positionY) ? (st0.positionY as number) : ({ top: 0.08, middle: 0.5, bottom: 0.82 } as Record<string, number>)[st0.position ?? 'bottom'] ?? 0.82
+    const mainPx = (Math.max(1, st0.fontSize) / 100) * compH
+    const both = (
+      <>
+        {studioLine}
+        {second ? <SecondLanguageLine text={second.text} language={second.language} compH={compH} sizePx={mainPx * 0.72} color={st0.color || '#ffffff'} fontStack={fontStackById(fontFamily)} centreY={Math.min(0.97, baseY + (mainPx * 1.45) / compH)} /> : null}
+      </>
+    )
     return typeof viewerCaptions?.opacity === 'number' && viewerCaptions.opacity < 1
-      ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{studioLine}</AbsoluteFill>
-      : studioLine
+      ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{both}</AbsoluteFill>
+      : both
   }
   if (!captions?.enabled || captions.cues.length === 0) return null
   const cue = activeCue(captions.cues, frame, fps)
@@ -53,6 +81,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   const script = scriptFor(captions.language, cue.text)
   const fontSize = Math.max(10, Math.round(compH * st.size * displayScale(captions.language, cue.text)))
   const words = captionWords(cue, frame, fps, st.highlight)
+  const second = captions.bilingual ? bilingualLine(captions, captions.cues.indexOf(cue)) : null
   const activeIdx = words.findIndex((w) => w.active)
   const [from, to] = st.windowed ? visibleWordRange(words.length, activeIdx) : [0, words.length]
   const shown = words.map((w, i) => ({ w, i })).slice(from, to)
@@ -64,7 +93,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
     <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
-      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place, ...(st.offsetY ? { transform: `translateY(${Math.round(-st.offsetY * compH * 100) / 100}px)` } : {}) }}>
+      <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', flexDirection: 'column', alignItems: 'center', ...place, ...(st.offsetY ? { transform: `translateY(${Math.round(-st.offsetY * compH * 100) / 100}px)` } : {}) }}>
         <div
           data-testid="caption-line"
           style={{
@@ -116,6 +145,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
             )
           })}
         </div>
+        {second ? <SecondLanguageLine text={second.text} language={second.language} compH={compH} sizePx={fontSize * 0.72 / Math.max(0.01, displayScale(captions.language, cue.text))} color={st.color} fontStack={captionFontStack(st.fontFamily, fontStackById(fontFamily))} outline={st.outline} /> : null}
       </div>
     </AbsoluteFill>
   )

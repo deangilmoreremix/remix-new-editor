@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bilingualCues, captionTimingLabel, captionsToJson, editCueText, editCueTime } from '../captions/captionExport'
+import { bilingualLine, bilingualCues, captionTimingLabel, captionsToJson, editCueText, editCueTime } from '../captions/captionExport'
 import type { CaptionSettings } from '../preview/captions'
 
 const caps = (): CaptionSettings => ({
@@ -19,6 +19,13 @@ describe('caption export and edits', () => {
   it('bilingual stacks both versions only when they line up', () => {
     expect(bilingualCues(caps(), 'original')![0]!.text).toBe('Hola Sarah\nHi Sarah')
     expect(bilingualCues(caps(), 'fr')).toBeNull()
+  })
+  it('gives the second line of a bilingual caption only when the other version lines up', () => {
+    const c = { ...caps(), bilingual: 'original' }
+    expect(bilingualLine(c, 0)).toEqual({ text: 'Hi Sarah', language: undefined })
+    expect(bilingualLine({ ...c, bilingual: 'fr' }, 0)).toBeNull()
+    expect(bilingualLine({ ...c, bilingual: undefined }, 0)).toBeNull()
+    expect(bilingualLine({ ...c, bilingual: caps().language ?? 'es' }, 0)).toBeNull()
   })
   it('edits keep order and re-time words', () => {
     const c = caps()

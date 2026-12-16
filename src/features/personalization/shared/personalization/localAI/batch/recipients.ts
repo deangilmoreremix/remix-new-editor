@@ -9,7 +9,7 @@ import { resolveTemplate, validateTemplates } from '../../registry/variableRegis
 import type { BatchRecord } from './BatchPersonalizationQueue'
 import { cleanCell } from './csvSafe'
 // @ts-ignore -- untyped JS module: the speech registry is the one place voices and languages are listed
-import { checkChoice } from '../../../../../../lib/editor/agent/speechRegistry.js'
+import { checkChoice, voicesFor } from '../../../../../../lib/editor/agent/speechRegistry.js'
 // @ts-ignore -- untyped JS module
 import { TOKEN_DEFS, canonicalTokenKey } from '../../../../../../components/personalize/tokenSchema.js'
 
@@ -185,6 +185,8 @@ export interface CheckConfig {
   /** Languages the chosen voice can speak (codes). Empty = any. */
   languages?: string[]
   defaultLanguage: string
+  /** True when each recipient's line is translated into their language and spoken with a voice of that language: a language with no voice is a problem shown before anything is made. */
+  translate?: boolean
   /** Engine and default voice: a recipient's own voice (the CSV voice column) is checked against them, never swapped for another voice. */
   provider?: string
 }
@@ -202,6 +204,9 @@ export function checkRecipients(recipients: Recipient[], cfg: CheckConfig): Reci
     if (spokenText.length > cfg.maxChars) problems.push(`The line is ${spokenText.length} characters; this voice allows ${cfg.maxChars}.`)
     const lang = r.language ?? cfg.defaultLanguage
     if (cfg.languages?.length && !cfg.languages.includes(lang)) problems.push(`This voice cannot speak “${lang}”.`)
+    if (cfg.translate && cfg.provider && !r.voice && lang !== cfg.defaultLanguage) {
+      if (!(voicesFor(cfg.provider, lang) as unknown[]).length) problems.push(`No working ${cfg.provider} voice speaks “${lang}”, so this recipient cannot be translated and spoken.`)
+    }
     if (cfg.provider && r.voice) {
       const c = checkChoice({ provider: cfg.provider, voice: r.voice, language: lang }) as { ok: boolean; reason?: string }
       if (!c.ok) problems.push(`Voice column: ${c.reason}`)
