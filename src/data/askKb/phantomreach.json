@@ -4,7 +4,7 @@
   "route": "#/phantomreach",
   "description": "Local business audits: type a business name and get a report on its Google Business Profile, reviews, competitors, website speed, tech stack and social presence, with an optional AI-written summary, exported as PDF, Word, PowerPoint or Excel.",
   "shortDescription": "Audit a local business and export the report.",
-  "fullDescription": "Phantom Reach (#/phantomreach, under Marketing & Outreach in the side menu) is a local business audit tool. You enter a business name, and optionally a city and state. It collects public data (Google Business Profile, reviews, competitors, PageSpeed, tech stack, social presence and business details) and shows one report. An AI model can write a consultant-style narrative on top. A module whose key is missing is marked unavailable. It never fills the gap with made-up data.\n\nThe studio frames the Phantom Reach service, which runs on its own address (a Beam pod shared with the go.smartvid.app site) and opens on the Audits page. Its own menu has Audits, Scouts and Settings. Reports can be downloaded as PDF, DOCX, PPTX or XLSX. The service keeps its reports and saved keys in its own database, which is shared by everyone who can open it, on both sites.\n\nIt is included with SmartVideo full access. Anyone can open the page; people who have not bought it see an Unlock button instead of the service. The service is open-source (AGPL-3.0) and the page links to its source code.",
+  "fullDescription": "Phantom Reach (#/phantomreach, under Marketing & Outreach in the side menu) is a local business audit tool. You enter a business name, and optionally a city and state. It collects public data (Google Business Profile, reviews, competitors, PageSpeed, tech stack, social presence and business details) and shows one report. An AI model can write a consultant-style narrative on top. A module whose key is missing is marked unavailable. It never fills the gap with made-up data.\n\nThe studio frames the Phantom Reach service, which runs on its own address (a Beam pod shared with the go.smartvid.app site) and opens on the Audits page. Its own menu has Audits and Settings. It is shown in the SmartVideo look (dark, lime accent) rather than upstream's own light purple one. Reports can be downloaded as PDF, DOCX, PPTX or XLSX. The service keeps its reports and saved keys in its own database, which is shared by everyone who can open it, on both sites.\n\nIt is included with SmartVideo full access. Anyone can open the page; people who have not bought it see an Unlock button instead of the service. The service is open-source (AGPL-3.0) and the page links to its source code.",
   "bestFor": "Agencies and freelancers who want a quick, data-backed audit of a local business to use in a pitch or a review.",
   "whenToUse": [
     "You are pitching a local business and want facts about its profile, reviews and website.",
@@ -82,13 +82,21 @@
   "limitations": [
     "Sections whose data-source key is missing are marked unavailable.",
     "Reports and saved keys are shared by everyone who can open Phantom Reach, on smartvid.app and go.smartvid.app; there are no separate accounts inside it.",
-    "The service runs on its own address, so it can be unavailable even when the rest of the site works."
+    "The service runs on its own address, so it can be unavailable even when the rest of the site works.",
+    "The overall score is still calculated when most sources are unavailable (an audit with no keys scores about 71/100). Check the Audit Coverage section before trusting a score or sending a report.",
+    "A few labels come from upstream's hosted edition and do not apply here, for example 'Custom Research Direction (Pro/Agency)' and 'Uses 1 audit credit'. There are no credits or plans in this deployment.",
+    "The default report branding colors in Settings are upstream's purple (#8b5cf6 and #d8b4fe); exported PDF, Word, PowerPoint and Excel reports use them until you change them under Report Branding."
   ],
   "limitationDetails": [
     {
       "limitation": "Shared workspace",
       "impact": "Everyone with access sees the same audit history and settings.",
       "workaround": "Do not store client-confidential audits here if that matters; download the report and keep it elsewhere."
+    },
+    {
+      "limitation": "Score with missing data",
+      "impact": "A report can show a healthy-looking score even though Google Business Profile, reviews and competitors were not checked.",
+      "workaround": "Add the Google Places key in Settings before running audits you plan to share."
     }
   ],
   "troubleshooting": [
@@ -104,6 +112,13 @@
         "Click Unlock.",
         "Sign in to SmartVideo or buy full access.",
         "The service opens without reloading the page."
+      ]
+    },
+    {
+      "issue": "PDF does not download",
+      "steps": [
+        "Use the PDF button again; it opens the file in a new tab, so allow pop-ups for this site.",
+        "If it still fails, download DOCX or XLSX and report the problem to the person running the app."
       ]
     }
   ],
@@ -154,7 +169,8 @@
   ],
   "bestPractices": [
     "Set the data-source keys before the first audit.",
-    "Download reports you want to keep."
+    "Download reports you want to keep.",
+    "Read Audit Coverage first: it lists which sources were checked, sampled or not checked, and the score is only as good as that coverage."
   ],
   "relatedStudios": [
     "leadfinder",
@@ -184,12 +200,14 @@
     "netlify/functions/phantomreach-session.mjs",
     "apps/phantomreach-brand/gateway/ssoToken.mjs",
     "apps/phantomreach-brand/beam/app.py",
-    "docs/PHANTOMREACH_DEPLOYMENT.md"
+    "docs/PHANTOMREACH_DEPLOYMENT.md",
+    "apps/phantomreach-brand/theme/build-theme.mjs",
+    "apps/phantomreach-brand/next.config.js"
   ],
   "verification": {
-    "status": "code-review",
-    "evidence": "Read the studio page, the session function, the gateway and the upstream README and routes (audits, scouts, settings, report exports). Built the upstream app, ran the gateway, session-function and page tests, and ran the built upstream behind the gateway locally. Not run in a browser, not built as a Docker image and not deployed to Beam.",
+    "status": "tested-locally",
+    "evidence": "Run in Chromium against a local production build of the vendored app behind the real access gateway: sign-in handoff, a keyless audit end to end, the report, DOCX, PPTX, XLSX and PDF downloads (checked as valid files), Settings key save and test (a fake key is reported as denied), audits and saved keys surviving a restart, and screenshots of every page in the SmartVideo theme. Not tested: audits with real Google, PageSpeed or AI keys; the Beam deployment; a real SmartVideo sign-in.",
     "verifiedAt": "2026-12-16",
-    "verifiedBy": "Code review (LLM-assisted)"
+    "verifiedBy": "Claude Code"
   }
 }

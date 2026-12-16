@@ -1,13 +1,21 @@
 # Phantom Reach service: the vendored upstream app behind the single-sign-on gateway. The build context is the apps/ folder:
 #   docker build -f apps/phantomreach-brand/Dockerfile -t phantomreach apps
-# Run it: mount a volume at /data (the SQLite database and saved settings live there) and set PHANTOMREACH_SSO_SECRET and HOST_ORIGINS
+# Run it: mount a volume at /data (the SQLite databases and the key live there; /app/service/data is a link to it) and set PHANTOMREACH_SSO_SECRET and HOST_ORIGINS
 # (see README.md). On Beam it is deployed with beam/app.py.
 FROM node:22-bookworm-slim AS build
 WORKDIR /app/phantomreach
 COPY phantomreach/package.json phantomreach/package-lock.json ./
 RUN npm ci --no-audit --no-fund
+# React 19 for node_modules: upstream pins 18, but Next's app router runs its own React 19 and the PDF renderer (loaded from node_modules)
+# must use the same major, or every PDF export fails with "Minified React error #31". The guard fails the build if it did not take.
+ENV PR_REACT=19.3.1
+RUN npm install --no-save --no-audit --no-fund react@$PR_REACT react-dom@$PR_REACT
 COPY phantomreach/ ./
-RUN npm run build && npm prune --omit=dev
+# Our next.config.js wraps upstream's (serves the PDF renderer as an external package); upstream's own file is kept alongside.
+RUN mv next.config.js next.config.upstream.js
+COPY phantomreach-brand/next.config.js ./next.config.js
+RUN npm run build && npm prune --omit=dev && npm install --no-save --omit=dev --no-audit --no-fund react@$PR_REACT react-dom@$PR_REACT \
+ && node -e "const v=require('react/package.json').version; if(!v.startsWith('19.')){console.error('react is '+v);process.exit(1)}"
 
 FROM node:22-bookworm-slim
 # tini reaps child processes and passes signals on; setpriv (util-linux) lets start.sh drop root after it has fixed the /data disk's owner.
@@ -16,8 +24,12 @@ ENV NODE_ENV=production PHANTOM_REACH_HOME=/data UPSTREAM_URL=http://127.0.0.1:3
 WORKDIR /app
 COPY --from=build /app/phantomreach /app/service
 COPY phantomreach-brand/gateway/gateway.mjs phantomreach-brand/gateway/ssoToken.mjs phantomreach-brand/gateway/package.json /app/gateway/
+# The SmartVideo look for the vendored UI, injected into every page by the gateway (built by theme/build-theme.mjs).
+COPY phantomreach-brand/theme/theme.css /app/gateway/theme.css
 COPY phantomreach-brand/start.sh /app/start.sh
-RUN mkdir -p /data && chown -R node:node /data /app && chmod +x /app/start.sh
+# Upstream keeps its SQLite files (audits, saved keys) in <working directory>/data, and only the encryption key under PHANTOM_REACH_HOME.
+# Point that folder at the mounted disk, or every restart would lose the audits and the saved keys.
+RUN rm -rf /app/service/data && mkdir -p /data && ln -s /data /app/service/data && chown -R node:node /data /app && chown -h node:node /app/service/data && chmod +x /app/start.sh
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://127.0.0.1:3000/_gate/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"

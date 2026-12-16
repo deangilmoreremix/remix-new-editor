@@ -10,6 +10,9 @@
 //      session cookie and redirects to /audits.
 //   3. Every other request needs that cookie. Without it: 401, and an in-frame page that asks the host page for a new way in.
 //
+// It also gives the vendored UI the SmartVideo look without editing it: theme.css (built by ../theme/build-theme.mjs) is served at
+// /_gate/theme.css and a <link> to it is added to the head of every HTML page that passes through.
+//
 // The pod holds no Clerk keys: its only secret is PHANTOMREACH_SSO_SECRET (at least 32 characters, the same value on both SmartVideo sites).
 // Settings (environment):
 //   PHANTOMREACH_SSO_SECRET   shared signing secret; without it every request is refused
@@ -17,6 +20,9 @@
 //   UPSTREAM_URL              the Phantom Reach server, default http://127.0.0.1:3001
 //   PORT                      this gateway's port, default 3000
 //   INSECURE_COOKIES=1        local testing over http only: omit the Secure flag
+//   THEME_FILE                the stylesheet to inject, default ./theme.css next to this file (missing: the UI is left as upstream draws it)
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import { MIN_SECRET_LENGTH, signSession, verifySession, verifyToken } from './ssoToken.mjs';
 
@@ -49,8 +55,26 @@ function refuse(req, res, status, error, frameAncestors) {
   }
 }
 
+/** Reads the theme stylesheet: { css, link } or null when there is none. The link carries a content hash so a new theme is never served from cache. */
+export function loadTheme(file) {
+  try {
+    const css = readFileSync(file, 'utf8');
+    if (!css.trim()) return null;
+    const v = createHash('sha256').update(css).digest('hex').slice(0, 12);
+    return { css, link: `<link rel="stylesheet" href="/_gate/theme.css?v=${v}">` };
+  } catch {
+    return null;
+  }
+}
+
+/** Adds the theme link at the end of <head> (after upstream's own stylesheets, so it wins). Returns the same string when there is no head. */
+export function injectTheme(html, link) {
+  const i = html.search(/<\/head>/i);
+  return i < 0 ? html : html.slice(0, i) + link + html.slice(i);
+}
+
 /** The request handler: gate, then forward to the Phantom Reach server. */
-export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true }) {
+export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null }) {
   const target = new URL(upstream);
   const configured = typeof secret === 'string' && secret.length >= MIN_SECRET_LENGTH;
   const used = new Map(); // jti -> exp (seconds)
@@ -85,9 +109,18 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
     const session = verifySession(cookieValue(req.headers.cookie), secret, now());
     if (!session) { refuse(req, res, 401, 'SIGN_IN_REQUIRED', frameAncestors); return; }
 
+    if (theme && url.pathname === '/_gate/theme.css' && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'private, max-age=3600', 'Content-Length': Buffer.byteLength(theme.css) });
+      res.end(req.method === 'HEAD' ? undefined : theme.css);
+      return;
+    }
+
     const headers = {};
     for (const [k, v] of Object.entries(req.headers)) if (!HOP.has(k)) headers[k] = v;
     delete headers.authorization; // never handed on
+    // A page we are going to rewrite has to arrive uncompressed (this hop is on the same machine, so it costs nothing).
+    const wantsPage = Boolean(theme) && String(req.headers.accept || '').includes('text/html');
+    if (wantsPage) headers['accept-encoding'] = 'identity';
     headers.cookie = String(req.headers.cookie || '').split(/;\s*/).filter((c) => c && !c.startsWith(`${COOKIE}=`)).join('; ');
     if (!headers.cookie) delete headers.cookie;
     headers['x-forwarded-for'] = req.socket.remoteAddress || '';
@@ -97,8 +130,18 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
       const h = {};
       for (const [k, v] of Object.entries(up.headers)) if (!HOP.has(k) && k !== 'x-frame-options') h[k] = v;
       h['content-security-policy'] = [].concat(h['content-security-policy'] || [], `frame-ancestors ${frameAncestors}`).join('; ');
-      res.writeHead(up.statusCode || 502, h);
-      up.pipe(res);
+      const isPage = wantsPage && /^text\/html/i.test(String(h['content-type'] || '')) && !h['content-encoding'] && ![204, 304].includes(up.statusCode) && req.method !== 'HEAD';
+      if (!isPage) { res.writeHead(up.statusCode || 502, h); up.pipe(res); return; }
+      const parts = [];
+      up.on('data', (c) => parts.push(c));
+      up.on('end', () => {
+        const body = Buffer.from(injectTheme(Buffer.concat(parts).toString('utf8'), theme.link));
+        delete h['content-length'];
+        h['content-length'] = String(body.length);
+        res.writeHead(up.statusCode || 502, h);
+        res.end(body);
+      });
+      up.on('error', () => res.destroy());
     });
     out.on('error', () => { if (!res.headersSent) { res.writeHead(502, { 'Content-Type': 'application/json' }); res.end('{"error":"UPSTREAM_UNAVAILABLE"}'); } else res.destroy(); });
     req.pipe(out);
@@ -112,6 +155,7 @@ export function createGatewayFromEnv(env = process.env) {
     upstream: env.UPSTREAM_URL || 'http://127.0.0.1:3001',
     frameAncestors: ["'self'", ...origins].join(' '),
     secureCookies: env.INSECURE_COOKIES !== '1',
+    theme: loadTheme(env.THEME_FILE || new URL('./theme.css', import.meta.url)),
   }));
 }
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { COOKIE, cookieValue, createHandler } from './gateway.mjs';
+import { COOKIE, cookieValue, createHandler, injectTheme, loadTheme } from './gateway.mjs';
 import { SSO_AUDIENCE, signSession, signToken, verifySession, verifyToken } from './ssoToken.mjs';
 
 const SECRET = 'x'.repeat(40);
@@ -100,3 +100,60 @@ test('gateway: without a configured secret every request is refused (fails close
   assert.equal((await request(port, '/audits')).status, 503);
   assert.equal((await request(port, '/_gate/health')).status, 200);
 }, { secret: undefined }));
+
+const THEME = { css: ':root{--primary:68 100% 50%}', link: '<link rel="stylesheet" href="/_gate/theme.css?v=test">' };
+const get = (port, path, headers) => new Promise((resolve, reject) => {
+  http.get({ port, path, headers }, (res) => { const parts = []; res.on('data', (c) => parts.push(c)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(parts) })); }).on('error', reject);
+});
+
+async function withThemedGateway(upstreamHandler, run) {
+  const seen = [];
+  const upstream = http.createServer((req, res) => { seen.push(req.headers); upstreamHandler(req, res); });
+  const upPort = await listen(upstream);
+  const gw = http.createServer(createHandler({ secret: SECRET, upstream: `http://127.0.0.1:${upPort}`, now: () => NOW, theme: THEME }));
+  const port = await listen(gw);
+  const cookie = `${COOKIE}=${signSession({ sub: 'user_1', exp: t + 100 }, SECRET)}`;
+  try { await run({ port, cookie, seen }); } finally { gw.close(); upstream.close(); }
+}
+
+test('theme: injectTheme puts the link last in <head>, and leaves a document with no head alone', () => {
+  assert.equal(injectTheme('<html><head><title>a</title></head><body></body></html>', 'LINK'), '<html><head><title>a</title>LINK</head><body></body></html>');
+  assert.equal(injectTheme('<HTML><HEAD></HEAD>', 'LINK'), '<HTML><HEAD>LINK</HEAD>');
+  assert.equal(injectTheme('no head here', 'LINK'), 'no head here');
+});
+
+test('theme: loadTheme versions the link by content and is null for a missing or empty file', () => {
+  assert.equal(loadTheme('/definitely/not/here.css'), null);
+  const a = loadTheme(new URL('./package.json', import.meta.url));
+  assert.match(a.link, /href="\/_gate\/theme\.css\?v=[0-9a-f]{12}"/);
+});
+
+test('theme: HTML pages get the link and a correct length; the stylesheet needs a session; other responses pass through untouched', () => withThemedGateway((req, res) => {
+  if (req.url.startsWith('/api/')) { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":true}'); return; }
+  if (req.url === '/gz') { res.writeHead(200, { 'content-type': 'text/html', 'content-encoding': 'gzip' }); res.end('</head>'); return; }
+  const html = '<html><head></head><body>hi</body></html>';
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': String(Buffer.byteLength(html)) }); res.end(html);
+}, async ({ port, cookie, seen }) => {
+  const page = await get(port, '/audits', { cookie, accept: 'text/html' });
+  assert.equal(page.body.toString(), `<html><head>${THEME.link}</head><body>hi</body></html>`);
+  assert.equal(page.headers['content-length'], String(page.body.length), 'length matches the rewritten body');
+  assert.equal(seen.at(-1)['accept-encoding'], 'identity', 'asked upstream for an uncompressed page');
+
+  const css = await get(port, '/_gate/theme.css', { cookie });
+  assert.equal(css.status, 200); assert.equal(css.body.toString(), THEME.css); assert.match(css.headers['content-type'], /text\/css/);
+  assert.equal((await get(port, '/_gate/theme.css', {})).status, 401, 'the stylesheet is behind the session too');
+
+  const api = await get(port, '/api/x', { cookie, accept: 'application/json' });
+  assert.equal(api.body.toString(), '{"ok":true}');
+  assert.equal(seen.at(-1)['accept-encoding'], undefined, 'non-page requests are not changed');
+  const gz = await get(port, '/gz', { cookie, accept: 'text/html' });
+  assert.equal(gz.body.toString(), '</head>', 'an already compressed page is left alone');
+}));
+
+test('theme: with no theme file nothing is rewritten and the stylesheet path goes to the service', async () => {
+  await withGateway(async ({ port }) => {
+    const cookie = `${COOKIE}=${signSession({ sub: 'user_1', exp: t + 100 }, SECRET)}`;
+    const r = await get(port, '/_gate/theme.css', { cookie });
+    assert.equal(r.body.toString(), 'audit page', 'passed through to the service, not served by the gateway');
+  });
+});

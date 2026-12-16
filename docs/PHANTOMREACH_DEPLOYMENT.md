@@ -55,8 +55,11 @@ Beam bills compute only while the pod runs (check Beam's pricing page; the Agent
 - The Netlify proxy cuts a response after about 26 seconds and does not proxy WebSockets. Upstream uses neither: audits return at once and the page polls.
 - The single-use token list is kept in memory, so a restart forgets it; tokens live 60 seconds, which bounds the window.
 
+## Look and feel
+The service is shown in the SmartVideo scheme (dark, lime accent, Inter) by a stylesheet the gateway injects into every page, so nothing in `apps/phantomreach` is edited. Details and how to refresh it after an upstream update: `apps/phantomreach-brand/README.md` ("The look"). Exported PDF, Word, PowerPoint and Excel reports are not themed; they use the colors under Settings > Report Branding (default: upstream's purple).
+
 ## Status
-**Not deployed.** What has been checked from the sandbox: the gateway and token tests, the session functions' tests, the page's tests, the app's lint and build, and a local run of the built upstream behind the gateway. **Not checked:** the Docker build (no Docker daemon in the sandbox), whether Beam honors `apps/.dockerignore`, the Beam deploy itself, the Netlify proxy, and a real Clerk sign-in handoff. Treat the first deploy as the test of those.
+**Not deployed.** What has been checked from the sandbox: the gateway, token and theme tests, the session functions' tests, the page's tests, the app's lint and build, and a browser run (Chromium) of the built upstream behind the real gateway: sign-in handoff, an audit with no keys, the report, DOCX / PPTX / XLSX / PDF exports, Settings, and audits and saved keys surviving a restart. That run found and fixed two defects in upstream as shipped: the PDF export failed in a production build, and its data folder was outside the mounted disk (both fixed in the Dockerfile). **Not checked:** the Docker build (no Docker daemon in the sandbox), whether Beam honors `apps/.dockerignore`, the Beam deploy itself, the Netlify proxy, and a real Clerk sign-in handoff. Treat the first deploy as the test of those.
 
 ## Local
 ```bash
