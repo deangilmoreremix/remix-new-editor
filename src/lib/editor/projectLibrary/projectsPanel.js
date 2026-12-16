@@ -404,9 +404,10 @@ export function renderProjectsPanel(host, deps) {
           const unpublishError = error || e2;
           if (unpublishError) toast('Project deleted, but its public video could not be unpublished — unpublish it from the Share panel', 'error');
           else toast(card?.published ? 'Project deleted and its video unpublished' : 'Project deleted', 'success');
-          ui.selected = null; await refresh(); drawDetail();
-          // Tell the overview a project is gone, so a video it left live shows up for unpublishing without a reload.
+          // Tell the overview a project is gone, so a video it left live shows up for unpublishing without a reload. Sent
+          // before the redraw, so a redraw that throws cannot swallow it (that is when an orphan most needs to show).
           try { globalThis.window?.dispatchEvent(new CustomEvent('remix:projects-changed')); } catch { /* no window */ }
+          ui.selected = null; await refresh(); drawDetail();
         }
       }
     } catch (e) { toast(e.message || 'Action failed', 'error'); }
