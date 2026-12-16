@@ -1,4 +1,4 @@
-/* global window, document, Blob, MediaRecorder, FileReader, URL, navigator, performance, setTimeout, setInterval, clearInterval, console, Buffer, atob, Uint8Array, getComputedStyle, localStorage */
+/* global window, document, Blob, MediaRecorder, FileReader, URL, navigator, performance, setTimeout, setInterval, clearInterval, console, Buffer, atob, getComputedStyle, localStorage */
 // Real Chromium, fake camera and microphone (Chromium's built-in test devices, not a real device). Records a few seconds through
 // the recorder's real effects pipeline (MediaPipe segmenter, canvas, MediaRecorder), pauses and resumes, applies backgrounds, and
 // checks with ffprobe/ffmpeg that the output file decodes. Nothing is sent anywhere.
