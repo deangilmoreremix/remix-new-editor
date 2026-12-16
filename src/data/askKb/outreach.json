@@ -102,7 +102,8 @@
     "Step, split, reorder and freeze (Edit, Cut): the Previous frame and Next frame buttons under the preview (or the , and . keys) move one frame at a time, at the clip's own frame rate when the browser can tell it, else 30 fps, with a frame number and time shown. Split at playhead cuts the video in two at that moment (up to 12 parts); Earlier and Later change the order and Delete part removes one; Join all parts puts it back. Freeze frame at playhead holds that picture for 0.5 to 5 seconds, with silence meanwhile. FFmpeg builds the new video when you press Apply edits; the finished length, fades, muted seconds and captions follow the new order. The preview itself keeps the original order.",
     "Finishing touches for the picture (Edit, Look): sharpen, shadows and highlights, even out the exposure, reduce grain and a mild steady for shaky shots, and a Playback speed from half to double (sound and picture stay together; a fade out and the muted seconds count from the finished, faster or slower, video). These are ordinary filters, not AI, and skin smoothing is not offered.",
     "Campaign size (Prospects step): shows which tier the list is in (30, 100, 250 or 500) and a plain safety plan from the limits in the code and what your browser reports; a list over 500 is never cut, the extra contacts are held aside and offered as a CSV for the next batch",
-    "Campaign review (Generate & share, once a campaign exists): every prospect with a mark for approved profile, script, thumbnail, video fields, page link and message; filter by ready, missing something (or one missing thing), failed, approved, needs an asset; approve one prospect or all that are ready; per-prospect overrides and needs-an-asset exceptions; download only the approved prospects as a CSV or a ZIP"
+    "Campaign review (Generate & share, once a campaign exists): every prospect with a mark for approved profile, script, thumbnail, video fields, page link and message; filter by ready, missing something (or one missing thing), failed, approved, needs an asset; approve one prospect or all that are ready; per-prospect overrides and needs-an-asset exceptions; download only the approved prospects as a CSV or a ZIP",
+    "Free local voice (Voice step): greetings are spoken on your own computer with the Kokoro voice model (Apache-2.0), no credits and no upload; English only. Choose a voice and a speed, add ready-made lines (name, business, place, product, service, offer, call to action), say how a name should sound, and stop, retry or reuse a batch."
   ],
   "featureExplanations": [
     {
@@ -551,6 +552,13 @@
     {
       "feature": "Campaign review",
       "explanation": "After you generate, Campaign review lists every prospect. The marks are for: approved profile (research finished and something from it approved or typed in), script (every detail the greeting, header and message need is known), thumbnail (animated and still made), video fields (a link, the greeting voiced, their own website behind the camera, no failure), page link (only when the campaign uses pages) and message (an email address and a link). A tick is ready, a dash is missing, ! is failed, ~ is overridden. Use the filter to see ready, failed, approved or needs-an-asset prospects, or only those missing one thing. Approve approves one prospect; Approve all ready approves every prospect whose marks are all fine, and only those. Override skips one missing check for one prospect, with a note saying why (a failed check cannot be skipped; retry it). Needs asset flags a prospect that cannot go until a logo, picture or page exists. An approval is kept with the prospect's research, so it is saved in this browser and, when you are signed in, in your account with the same newer-copy-wins rule as the rest of the research (another device that saved first is kept, and you are told). If anything the approval was based on changes (the thumbnail, link, message, approved facts), the prospect shows Changed since approved and must be approved again; Approve all ready does not re-approve it. Download approved links (CSV) and Download approved pack (.zip: the same links as CSV and JSON, plus a README) include only approved prospects, and hold links and picture addresses only. Nothing is sent or published from this card."
+    },
+    {
+      "feature": "Free local voice",
+      "explanation": "On the Voice step choose Free local voice. Pick a voice and a speed (0.6x to 1.5x). 'Add a line' puts a ready-made sentence into the greeting for the prospect's name, business, location, product, service, offer or call to action; a prospect who has no value for a line does not hear that line (nothing is made up). 'How to say words' takes one respelling per line, such as 'Nguyen = win', for the whole campaign, and a second box for just the prospect being previewed, which wins. 'Change one part of this greeting' speaks the greeting a sentence at a time so you can speak one sentence again and keep the others. Generate voices every prospect on your computer: repeated names are voiced once, greetings made before (same words, voice and speed) are reused, a failed prospect is tried again once, and Stop ends the run. Prospects that still failed hear the fallback greeting; Generate again retries only them.",
+      "whyToUse": "Voice every prospect without credits and without sending their names to a speech service.",
+      "inputRequired": "A computer with WebAssembly; about 93 MB for the one-time download.",
+      "restrictions": "English only (other languages need your cloned or stock voice). No voice cloning. Old or low-memory devices can be slow, and the studio says so. Respellings are what you type; they are not guessed."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -616,7 +624,8 @@
   ],
   "generationModes": [
     "My cloned voice",
-    "Stock voice"
+    "Stock voice",
+    "Free local voice"
   ],
   "modeExplanations": [
     {
@@ -626,6 +635,10 @@
     {
       "mode": "Stock voice",
       "explanation": "The greeting uses one of the built-in MiniMax voices; no cloning or consent step."
+    },
+    {
+      "mode": "Free local voice",
+      "explanation": "The greeting is spoken in the browser by the Kokoro 82M voice model after a one-time download of about 93 MB (asked first, and removable). No credits are used and the text stays on your computer. English only."
     }
   ],
   "modelCapabilities": "Voice cloning and speech use MiniMax (speech-2.6-hd) through MuAPI on your own key.",
@@ -655,7 +668,8 @@
     "The audio-only download is speech quality (16 kHz mono) of the whole recording, not of your edited cut, and it is not a replacement for the full export.",
     "Noise reduction is mild (a steady hum or fan, not other voices), steady crops a little and is not a professional stabilizer, and sound edits are not previewed before you press Apply.",
     "Campaign review approvals are kept with each prospect's finished research. A prospect with no research record cannot be approved, and an exception on a prospect whose research failed stays in this browser only (the account stores finished research).",
-    "The campaign size plan uses limits from the code and what the browser reports; the 5 MB draft figure is a cautious planning number, not a measurement, and batches of 100 for small devices are a suggestion, not a tested limit."
+    "The campaign size plan uses limits from the code and what the browser reports; the 5 MB draft figure is a cautious planning number, not a measurement, and batches of 100 for small devices are a suggestion, not a tested limit.",
+    "The free local voice speaks English only and cannot clone your voice. It needs a one-time download of about 93 MB, and voicing many prospects on a slow computer takes a while."
   ],
   "limitationDetails": [
     {
@@ -750,6 +764,14 @@
     {
       "question": "How many prospects can I research at once?",
       "answer": "A quick read takes up to 50 new websites in one run (a longer list runs in several rounds, because the browser keeps 60 research profiles), a few at a time; a long run has not been timed on a real list yet, you can stop it at any time, and anything that fails can be retried. Deep and Complete profile reads use paid worker time and stay at 30 per run. Campaign review lists the prospects that still need something and downloads them as a CSV."
+    },
+    {
+      "question": "Can I use the free voice instead of paying for speech?",
+      "answer": "Yes for English. Choose Free local voice on the Voice step. It runs on your computer after a one-time download of about 93 MB; Remove the voice model deletes it again. For other languages or your own cloned voice use the cloud voices."
+    },
+    {
+      "question": "How do I make the voice say a name correctly?",
+      "answer": "Under the local voice, type the name and how it sounds on one line, for example 'Nguyen = win'. Use the second box for one prospect only. Play the preview to check it; the studio does not guess pronunciations."
     }
   ],
   "glossary": [
@@ -814,7 +836,9 @@
     "src/lib/outreach/thumbnail.js",
     "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts",
     "src/components/outreach/CampaignReviewPanel.js",
-    "src/lib/outreach/campaignReview.js"
+    "src/lib/outreach/campaignReview.js",
+    "src/components/outreach/LocalVoicePanel.js",
+    "src/lib/outreach/localVoiceover.js"
   ],
   "verification": {
     "status": "code-review",
