@@ -15,6 +15,7 @@ import * as PR from '../../../src/features/personalization/shared/personalizatio
 import { recommendPlacement, buildPlacementInput } from '../../../src/features/personalization/shared/personalization/preview/placement'
 import { DEFAULT_CAPTION_STYLE } from '../../../src/features/personalization/shared/personalization/preview/captions'
 import { plainCaptionBand } from '../../../src/features/personalization/shared/personalization/captions/captionReflow'
+import { exportPersonalizedVideo } from '../../../src/features/personalization/shared/personalization/webExport'
 import type { PreviewInputProps } from '../../../src/features/personalization/shared/personalization/preview/types'
 
 type Case = { id: string; aspect: '16:9' | '9:16' | '1:1' | '4:5'; brand: Partial<PreviewInputProps['brand']>; layout?: string; layerPatch?: Record<string, object>; endCard?: boolean; frame?: number; reflow?: boolean; images?: boolean; captions?: 'plain' | 'plain-pinned' }
@@ -89,6 +90,16 @@ w.__overlaps = (c: Case & { aspects?: Record<string, number> }) => {
   const after = pairs(moved)
   const q = PL.evaluateLayoutQuality(mk(moved)).issues.filter((i) => i.code === 'overlay-collision' || i.code === 'off-frame').map((i) => i.code + ':' + i.message)
   return { before, after, quality: q, moved: [...by.keys()] }
+}
+w.__exportVideo = async (c: Case) => {
+  const props = build(c)
+  const t0 = performance.now()
+  const r = await exportPersonalizedVideo({ inputProps: props })
+  const ms = Math.round(performance.now() - t0)
+  if (!r.ok) return { ok: false, error: r.error, reason: r.reason, ms }
+  const buf = new Uint8Array(await r.blob.arrayBuffer())
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return { ok: true, ext: r.extension, mime: r.mimeType, warning: r.warning, ms, bytes: buf.length, w: props.settings.width, h: props.settings.height, fps: props.settings.fps, frames: totalDurationInFrames(props.settings), b64: btoa(bin) }
 }
 w.__tl = TL
 w.__pr = PR

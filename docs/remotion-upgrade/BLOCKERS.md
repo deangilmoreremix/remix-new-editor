@@ -8,3 +8,6 @@
 6. **`@remotion/rounded-text-box` is not installed** (not in `package.json`); adding it was out of scope.
 7. **Playwright browser:** the repo's pinned Playwright cannot find its own Chromium here; the harness uses `/opt/pw-browsers/chromium` via `CHROMIUM_PATH`.
 8. **Root `tsc -p tsconfig.json` is not usable** (pre-existing syntax errors in `packages/layout`, `packages/tokens`); the changed files were type-checked with a targeted `tsc` invocation instead.
+
+
+**Update:** a real H.264/AAC MP4 export has now been rendered and decoded (see `EXPORT_VERIFICATION.md`). Still unverified: audio sync with real audio, WebM/GIF, codec options, batch, cancel/cleanup.
