@@ -109,6 +109,16 @@
       full.length ? h('p', { class: 'muted' }, 'Full-page pictures: ', full.map(function (a, i) { return [i ? ' · ' : '', a]; })) : null);
   }
 
+  // How much the first screen changed since this person's last audit of the same site.
+  function changes(r, id) {
+    var c = r.changes;
+    if (!c) return null;
+    var tone2 = c.percent < 1 ? 'good' : c.percent < 15 ? 'ok' : 'bad';
+    return h('div', { class: 'card' }, h('h3', null, 'Changed since your last audit'),
+      h('p', null, h('span', { class: 'pill ' + tone2 }, c.percent + '% of the first screen differs'), h('span', { class: 'muted' }, ' compared with the audit from ' + date(c.since) + '. Moving banners and ads can show as changes.')),
+      c.diff ? h('a', { href: API + '/' + id + '/assets/' + c.diff, target: '_blank', rel: 'noopener', class: 'shot-link diff' }, h('img', { src: API + '/' + id + '/assets/' + c.diff, alt: 'The first screen with the differences marked in red', loading: 'lazy', class: 'shot' })) : null);
+  }
+
   // Lighthouse scores and the speed numbers behind them.
   function speed(r) {
     var perf = r.categories.filter(function (c) { return c.id === 'performance'; })[0];
@@ -124,6 +134,29 @@
         h('tbody', null, runs.map(function (x) { return h('tr', null, h('td', null, h('span', { class: 'muted' }, x.url)), [x.scores.performance, x.scores.accessibility, x.scores.bestPractices, x.scores.seo].map(function (n) { return h('td', null, n === null ? '–' : String(n)); })); }))) : null);
   }
 
+  // Who is nearby and what the public sources say, from the Public footprint category.
+  function footprintCards(r) {
+    var fp = r.categories.filter(function (c) { return c.id === 'footprint'; })[0];
+    var d = fp && fp.data;
+    if (!d) return null;
+    var cards = [];
+    if (d.competitors && d.competitors.length) {
+      cards.push(h('div', { class: 'card' }, h('h3', null, 'Nearby ' + (d.kind || 'competitors')),
+        h('table', { class: 'pages' }, h('thead', null, h('tr', null, ['Business', 'Distance', 'Website'].map(function (x) { return h('th', null, x); }))),
+          h('tbody', null, d.competitors.map(function (c) { return h('tr', null, h('td', null, c.name), h('td', null, c.distanceM === null ? '–' : c.distanceM < 1000 ? c.distanceM + ' m' : (c.distanceM / 1000).toFixed(1) + ' km'), h('td', null, h('span', { class: 'muted' }, c.website || '–'))); }))),
+        h('p', { class: 'muted' }, 'Map data \u00a9 OpenStreetMap contributors (ODbL). Coverage varies, so treat this as a sample.')));
+    }
+    if (d.news && d.news.length) {
+      cards.push(h('div', { class: 'card' }, h('h3', null, 'In the news (last 3 months)'),
+        h('ul', { class: 'plain' }, d.news.map(function (n) { return h('li', null, n.title, h('span', { class: 'muted' }, ' — ' + n.domain)); }))));
+    }
+    if (d.records && d.records.length) {
+      cards.push(h('div', { class: 'card' }, h('h3', null, 'Public records'),
+        h('ul', { class: 'plain' }, d.records.map(function (x) { return h('li', null, h('strong', null, x.source + ': '), x.name, x.detail ? h('span', { class: 'muted' }, ' — ' + x.detail) : null); }))));
+    }
+    return cards.length ? h('div', { class: 'grid2' }, cards) : null;
+  }
+
   // Each area's score as a bar, lowest first, so the weak spots show at a glance.
   function bars(r) {
     var scored = r.categories.filter(function (c) { return c.score !== null; }).sort(function (a, b) { return a.score - b.score; });
@@ -135,6 +168,31 @@
       })));
   }
 
+  // The plain-English summary: what is strong, what is weak, the services to offer, a proposal outline and, when the person has their own OpenAI key
+  // saved, a written paragraph. The narrative is the model's text, so it is shown as plain text and split into paragraphs only.
+  function summaryCard(r) {
+    var s = r.summary;
+    if (!s) return null;
+    var list = function (items, render) { return h('ul', { class: 'plain' }, items.map(function (x) { return h('li', null, render(x)); })); };
+    var narrative = s.narrative && s.narrative.text
+      ? h('div', { class: 'narrative' }, String(s.narrative.text).split(/\n{2,}/).map(function (para) { return h('p', null, para); }),
+          h('p', { class: 'muted' }, (s.narrative.source || 'Written by a model') + ', from the scores and findings above. Check it before you send it on.'))
+      : h('p', { class: 'muted noprint' }, s.narrativeNote || 'Want a written version? Save your OpenAI key in SmartVideo\u2019s API settings and run the audit again. Your own key is used, and only for your audits.');
+    return h('div', { class: 'card summary' }, h('h3', null, 'In plain English'),
+      h('p', { class: 'lead' }, s.headline),
+      narrative,
+      s.strengths.length || s.weaknesses.length ? h('div', { class: 'grid2 tight' },
+        s.strengths.length ? h('div', null, h('h4', null, 'Strong'), list(s.strengths, function (x) { return [x.title + ' ', h('span', { class: 'pill good' }, String(x.score))]; })) : null,
+        s.weaknesses.length ? h('div', null, h('h4', null, 'Weak'), list(s.weaknesses, function (x) { return [x.title + ' ', h('span', { class: 'pill ' + tone(x.score) }, String(x.score))]; })) : null) : null,
+      s.quickWins.length ? h('div', null, h('h4', null, 'Quick wins'), list(s.quickWins, function (x) { return [h('strong', null, x.category + ': '), x.fix]; })) : null,
+      s.opportunities.length ? h('div', null, h('h4', null, 'Services this points to'),
+        h('div', { class: 'opps' }, s.opportunities.map(function (o) {
+          return h('div', { class: 'opp' }, h('div', null, h('strong', null, o.service), ' ', h('span', { class: 'chip ' + (o.priority === 'high' ? 'high' : 'medium') }, o.priority)),
+            h('div', { class: 'muted' }, o.pitch), o.evidence ? h('div', { class: 'fix' }, 'Seen on the site: ' + o.evidence) : null);
+        }))) : null,
+      s.proposal.length ? h('div', null, h('h4', null, 'Proposal outline'), h('ol', { class: 'plain' }, s.proposal.map(function (x) { return h('li', null, x); }))) : null);
+  }
+
   function report(r, id) {
     var top = r.priorityFixes || [];
     return h('section', { class: 'report' },
@@ -144,14 +202,17 @@
           h('div', { class: 'actions noprint' },
             h('button', { class: 'btn ghost', onclick: function () { window.print(); } }, 'Print / save as PDF'),
             h('button', { class: 'btn ghost', onclick: function () { download(r); } }, 'Download JSON')))),
+      summaryCard(r),
       top.length ? h('div', { class: 'card' }, h('h3', null, 'Fix these first'),
         h('ol', { class: 'fixes' }, top.slice(0, 8).map(function (f) {
           return h('li', null, h('span', { class: 'chip ' + f.impact }, f.impact), ' ', h('strong', null, f.categoryTitle + ': '), f.text, f.fix ? h('div', { class: 'fix' }, f.fix) : null);
         }))) : h('div', { class: 'card' }, h('h3', null, 'Nothing urgent to fix'), h('p', { class: 'muted' }, 'This site passes every check that needs no API key.')),
       bars(r),
       looks(r, id),
+      changes(r, id),
       speed(r),
       h('div', { class: 'grid2' }, snapshot(r), palette(r)),
+      footprintCards(r),
       h('h3', { class: 'sect' }, 'Every check'),
       r.categories.map(category),
       h('div', { class: 'card' }, h('h3', null, 'Pages read'), h('table', { class: 'pages' },

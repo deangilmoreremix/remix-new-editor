@@ -50,3 +50,27 @@ export function verifySession(value, secret, now = Date.now()) {
   const c = open(value, sessionKey(secret));
   return c && typeof c.sub === 'string' && c.sub && Number.isFinite(c.exp) && c.exp > Math.floor(now / 1000) ? c : null;
 }
+
+// A person's own OpenAI key, pushed to the pod by their SmartVideo site's server (never by the browser) so the free audit can write its summary
+// with it. Signed with a key derived from the same secret, so it is not a sign-in token and a sign-in token is not a key push. `key: null` clears it.
+export const KEY_AUDIENCE = 'phantomreach-key';
+const pushKey = (secret) => createHmac('sha256', secret).update('phantomreach-key-push').digest('hex');
+
+export function signKeyPush({ sub, key = null, iat, exp, jti }, secret) {
+  if (!secret || secret.length < MIN_SECRET_LENGTH) throw new Error('PHANTOMREACH_SSO_SECRET is missing or too short');
+  return signToken({ v: 1, aud: KEY_AUDIENCE, sub, key, iat, exp, jti }, pushKey(secret));
+}
+
+/** The claims of a genuine, unexpired key push, or null. */
+export function verifyKeyPush(text, secret, now = Date.now()) {
+  if (!secret || secret.length < MIN_SECRET_LENGTH) return null;
+  const c = open(text, pushKey(secret));
+  const t = Math.floor(now / 1000);
+  if (!c || c.v !== 1 || c.aud !== KEY_AUDIENCE || typeof c.sub !== 'string' || !c.sub || typeof c.jti !== 'string' || !c.jti) return null;
+  if (!(c.key === null || typeof c.key === 'string')) return null;
+  if (!Number.isFinite(c.iat) || !Number.isFinite(c.exp) || c.exp <= t || c.iat > t + CLOCK_SKEW_SECONDS || c.exp - c.iat > MAX_LIFETIME_SECONDS) return null;
+  return c;
+}
+
+/** What an OpenAI API key looks like (sk-… or sk-proj-…). Anything else is refused before it is sent or stored. */
+export const OPENAI_KEY_SHAPE = /^sk-[A-Za-z0-9_-]{20,200}$/;

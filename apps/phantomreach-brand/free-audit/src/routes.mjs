@@ -11,10 +11,11 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runAudit, normalizeUrl } from './audit.mjs';
+import { compareShots } from './compare.mjs';
 
 export const BASE = '/_gate/free-audit';
 const ID = /^[a-f0-9]{32}$/;
-const ASSET_NAME = /^(desktop|mobile)-(fold|full)\.jpg$/;
+const ASSET_NAME = /^((desktop|mobile)-(fold|full)|diff-desktop-fold)\.jpg$/;
 const ASSET_MAX = 2_500_000;
 const DAY = 86_400_000;
 const ASSET_DIR = new URL('./ui/', import.meta.url);
@@ -33,7 +34,7 @@ class Refusal extends Error {
 /** Runs audits in the background, a couple at a time, and keeps finished ones on disk. */
 export function createJobStore({
   dir, run = runAudit, auditOptions = {}, maxRunning = 2, maxQueued = 20, perUserPerHour = 12, perUserActive = 2, jobTimeoutMs = auditOptions.browser ? 300_000 : 150_000,
-  retentionMs = 60 * DAY, keep = 300, now = Date.now,
+  retentionMs = 60 * DAY, keep = 300, now = Date.now, narrate = null,
 } = {}) {
   const jobs = new Map();
   const queue = [];
@@ -41,6 +42,7 @@ export function createJobStore({
   let running = 0;
   if (dir) { try { mkdirSync(dir, { recursive: true }); } catch { /* memory only */ } }
 
+  const who = new Map(); // job id -> the signed-in person's id, memory only, so their own key can be used for the narrative
   const memAssets = new Map(); // id -> Map(name -> { buf, type }), used when there is no disk
   const file = (id) => join(dir, `${id}.json`);
   const assetDir = (id) => join(dir, `${id}.assets`);
@@ -66,6 +68,13 @@ export function createJobStore({
     try { const j = JSON.parse(readFileSync(file(id), 'utf8')); jobs.set(id, j); return j; } catch { return null; }
   }
 
+  function readAsset(id, name) {
+    const m = memAssets.get(id) && memAssets.get(id).get(name);
+    if (m) return m;
+    if (!dir) return null;
+    try { return { buf: readFileSync(join(assetDir(id), name)), type: 'image/jpeg' }; } catch { return null; }
+  }
+
   function saveAsset(id, name, buf, type) {
     if (!ASSET_NAME.test(name) || !Buffer.isBuffer(buf) || buf.length > ASSET_MAX) return false;
     if (dir) {
@@ -74,6 +83,35 @@ export function createJobStore({
     if (!memAssets.has(id)) memAssets.set(id, new Map());
     memAssets.get(id).set(name, { buf, type });
     return true;
+  }
+
+  /** If this site was audited before by the same person, say how much its first screen changed and keep a picture of the differences. */
+  async function compareWithPrevious(j) {
+    const r = j.report;
+    if (!r || !r.host || !(r.screenshots || []).some((x) => x.name === 'desktop-fold.jpg')) return;
+    const prev = [...jobs.values(), ...(dir ? readdirSync(dir).filter((n) => /^[a-f0-9]{32}\.json$/.test(n)).map((n) => load(n.slice(0, 32))) : [])]
+      .filter((p) => p && p.id !== j.id && p.owner === j.owner && p.status === 'done' && p.report && p.report.host === r.host && p.createdAt < j.createdAt && (p.report.screenshots || []).some((x) => x.name === 'desktop-fold.jpg'))
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0];
+    if (!prev) return;
+    const before = readAsset(prev.id, 'desktop-fold.jpg');
+    const after = readAsset(j.id, 'desktop-fold.jpg');
+    if (!before || !after) return;
+    const c = await compareShots(before.buf, after.buf);
+    const saved = saveAsset(j.id, 'diff-desktop-fold.jpg', c.diff, 'image/jpeg');
+    r.changes = { since: prev.createdAt, previousId: prev.id, percent: c.percent, diff: saved ? 'diff-desktop-fold.jpg' : null };
+  }
+
+  /** The optional written summary from a language model. Never fails or delays the audit for long; the built-in summary is already in the report. */
+  async function addNarrative(j) {
+    const sub = who.get(j.id);
+    who.delete(j.id);
+    if (!narrate || !sub || !j.report || !j.report.summary) return;
+    j.stage = 'Writing the summary';
+    try {
+      const n = await Promise.race([narrate(j.report, sub), new Promise((r) => { const t = setTimeout(() => r(null), 45_000); t.unref(); })]);
+      if (n && n.text) j.report.summary.narrative = { text: String(n.text).slice(0, 2000), source: String(n.source || '').slice(0, 80) };
+      else if (n && n.note) j.report.summary.narrativeNote = String(n.note).slice(0, 200);
+    } catch { /* the built-in summary stands */ }
   }
 
   async function execute(j) {
@@ -86,6 +124,8 @@ export function createJobStore({
         new Promise((_, reject) => { timer = setTimeout(() => reject(new Refusal(504, 'TIMEOUT', 'The audit took too long. The site may be very slow or very large.')), jobTimeoutMs); timer.unref(); }),
       ]);
       j.report = report;
+      await compareWithPrevious(j).catch(() => {});
+      await addNarrative(j);
       j.status = 'done';
       j.progress = 1;
     } catch (e) {
@@ -122,6 +162,7 @@ export function createJobStore({
       recent.set(owner, times);
       const j = { id: randomBytes(16).toString('hex'), owner, url, status: 'queued', stage: 'Waiting to start', progress: 0, createdAt: new Date(t).toISOString() };
       jobs.set(j.id, j);
+      if (narrate) who.set(j.id, sub);
       queue.push(j);
       pump();
       return { id: j.id };
@@ -145,11 +186,7 @@ export function createJobStore({
     /** A screenshot of one of this person's finished audits, as { buf, type }, or null. */
     asset(sub, id, name) {
       const j = this.get(sub, id);
-      if (!j || !ASSET_NAME.test(name)) return null;
-      const m = memAssets.get(id) && memAssets.get(id).get(name);
-      if (m) return m;
-      if (!dir) return null;
-      try { return { buf: readFileSync(join(assetDir(id), name)), type: 'image/jpeg' }; } catch { return null; }
+      return j && ASSET_NAME.test(name) ? readAsset(id, name) : null;
     },
     publicView(j) { return j.status === 'done' ? { ...summary(j), stage: 'Done', progress: 1, report: j.report } : { ...summary(j), stage: j.stage, progress: j.progress, error: j.error || null }; },
   };

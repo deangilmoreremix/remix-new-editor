@@ -9,6 +9,7 @@
 // Anyone can open the page. Buyers get the service; everyone else gets an Unlock button (the shared UpgradePrompt), never the service itself.
 import { createEditorBanner } from '../lib/thumbnails.js';
 import { hasPaidAccess, waitForClerkLoaded } from '../lib/clerkEntitlements.js';
+import { openaiKeyHeader } from '../lib/openaiKeyHeader.js';
 
 export const PHANTOMREACH_SOURCE_URL = 'https://github.com/deangilmoreremix/remix-new-editor/tree/develop/apps/phantomreach';
 const SESSION_ENDPOINT = '/.netlify/functions/phantomreach-session';
@@ -32,7 +33,7 @@ async function requestSignInUrl(clerk) {
   try {
     const token = await clerk?.session?.getToken?.();
     if (!token) return { problem: 'locked' };
-    const res = await fetch(SESSION_ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(SESSION_ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${token}`, ...openaiKeyHeader() } });
     return readSessionAnswer(res.status, await res.json().catch(() => ({})));
   } catch {
     return { problem: 'unavailable' };

@@ -54,7 +54,7 @@ describe('audit with a browser', () => {
     assert.ok(!JSON.stringify(r).includes('base64'));
     assert.ok(r.priorityFixes.some((x) => x.category === 'performance'));
     assert.match(r.notes[0], /real browser/);
-    assert.equal(r.version, 2);
+    assert.equal(r.version, 3);
   });
 
   it('measures colour contrast in the real page and says so', async () => {
@@ -85,7 +85,7 @@ describe('audit with a browser', () => {
     const boom = await runAudit(url(), { ...fakes, browser: async () => { throw new Error('The browser worker is not running.'); } });
     assert.ok(!boom.categories.some((c) => c.id === 'performance' || c.id === 'visual'));
     assert.ok(boom.notes.some((n) => /skipped: The browser worker is not running/.test(n)));
-    assert.equal(boom.categories.length, 10);
+    assert.equal(boom.categories.length, 12);
   });
 
   it('keeps screenshots out of the report when nothing can store them', async () => {

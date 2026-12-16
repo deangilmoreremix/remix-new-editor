@@ -17,7 +17,7 @@
     "Use Personalizer (#/personalizer) to build a personalized page for a prospect."
   ],
   "keyFeatures": [
-    "Free site audit: enter any business website and get a scored report on search visibility, security, accessibility, broken links, email setup, conversion, content, video, brand, speed (Lighthouse) and how it looks on desktop and phone, with screenshots, and no API keys",
+    "Free site audit: enter any business website and get a plain-English summary with a proposal outline and a scored report on search visibility, security, accessibility, broken links, email setup, conversion, content, video, brand, images and logo, customer voice, public footprint (map, nearby competitors, records, news), speed (Lighthouse) and how it looks on desktop and phone, with screenshots, and no API keys",
     "Audit from a business name (and optional city and state)",
     "Google Business Profile, reviews, competitors, PageSpeed, tech stack and social presence in one report",
     "Optional AI-written narrative",
@@ -28,7 +28,7 @@
   "featureExplanations": [
     {
       "feature": "Free site audit",
-      "explanation": "Choose Free site audit in the sidebar, type a business website and run it. Phantom Reach reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and the TLS certificate, accessibility, broken links, email domain setup (SPF, DMARC), conversion, content, video use, brand colours and local business details. It also opens the site in a real browser for desktop and phone screenshots, Lighthouse speed scores, colour contrast, and mobile layout problems; if the browser is unavailable that part is skipped and the report says so. It needs no API keys. Print the page to save a PDF, or download the JSON."
+      "explanation": "Choose Free site audit in the sidebar, type a business website and run it. Phantom Reach reads the site's public pages and returns a 0 to 100 score, a ranked list of what to fix first (each with how to fix it), and checks for search visibility, security and the TLS certificate, accessibility, broken links, email domain setup (SPF, DMARC), conversion, content, video use, brand colours and local business details. It also opens the site in a real browser for desktop and phone screenshots, Lighthouse speed scores, colour contrast, and mobile layout problems; if the browser is unavailable that part is skipped and the report says so. It also reads the images and logo, the tone of the reviews on the site, and keyless public data (the address on a map, nearby competitors, Wikidata and GLEIF records, recent news, and public Bluesky or Mastodon profiles). Each report opens with an 'In plain English' card: strengths, weaknesses, quick wins, the services the gaps point to and a proposal outline. If you have saved your own OpenAI key in the API settings, that card also gets a short written paragraph made with your key and only for your audits; without one the card still appears. Auditing the same site again shows how much the first screen changed. The audit itself needs no API keys. Print the page to save a PDF, or download the JSON."
     },
     {
       "feature": "Run an audit",
@@ -94,7 +94,8 @@
     "A few labels come from upstream's hosted edition and do not apply here, for example 'Custom Research Direction (Pro/Agency)' and 'Uses 1 audit credit'. There are no credits or plans in this deployment.",
     "The default report branding colors in Settings are upstream's purple (#8b5cf6 and #d8b4fe); exported PDF, Word, PowerPoint and Excel reports use them until you change them under Report Branding.",
     "The free site audit's page checks read what a site serves without running its JavaScript, so sites that draw their content in the browser are only partly visible to them; speed, screenshots and colour contrast come from a real browser. It does not include Google reviews and competitors.",
-    "The written AI summary is only available when whoever runs the service has set an AI key on it; a key typed into Settings is tested but not used for the summary."
+    "The written AI summary is only available when whoever runs the service has set an AI key on it; a key typed into Settings is tested but not used for the summary.",
+    "The free site audit's written paragraph uses only your own OpenAI key from the API settings (no platform key). It reaches the pod through SmartVideo's server over a signed request, is held in the pod's memory for 12 hours and is never saved. Public data sources (map, records, news, social) are keyless but rate-limited and incomplete; a source that is down is skipped and the report says so."
   ],
   "limitationDetails": [
     {
@@ -228,7 +229,12 @@
     "apps/phantomreach-brand/free-audit/src/routes.mjs",
     "apps/phantomreach-brand/free-audit/src/browser/worker.mjs",
     "apps/phantomreach-brand/free-audit/src/browser/proxy.mjs",
-    "apps/phantomreach-brand/free-audit/src/checks/browser.mjs"
+    "apps/phantomreach-brand/free-audit/src/checks/browser.mjs",
+    "apps/phantomreach-brand/gateway/keyPush.mjs",
+    "apps/phantomreach-brand/free-audit/src/summary.mjs",
+    "apps/phantomreach-brand/free-audit/src/narrate.mjs",
+    "apps/phantomreach-brand/free-audit/src/checks/footprint.mjs",
+    "apps/phantomreach-brand/free-audit/src/public/sources.mjs"
   ],
   "verification": {
     "status": "tested-locally",

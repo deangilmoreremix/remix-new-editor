@@ -5,20 +5,25 @@ import { mergeContrast, performance, visual } from './checks/browser.mjs';
 import { content } from './checks/content.mjs';
 import { conversion } from './checks/conversion.mjs';
 import { domain } from './checks/domain.mjs';
+import { footprint } from './checks/footprint.mjs';
+import { images } from './checks/images.mjs';
 import { links } from './checks/links.mjs';
 import { local } from './checks/local.mjs';
+import { reputation } from './checks/reputation.mjs';
 import { security } from './checks/security.mjs';
 import { seo } from './checks/seo.mjs';
 import { social } from './checks/social.mjs';
 import { crawl } from './crawl.mjs';
+import { buildSummary } from './summary.mjs';
+import { createPublicApi } from './public/api.mjs';
 import { dnsResolver, probeTls, rdapLookup } from './probes.mjs';
 import { FetchError, safeFetch } from './safeFetch.mjs';
 import { finding, result } from './util.mjs';
 
-export const REPORT_VERSION = 2;
+export const REPORT_VERSION = 3;
 
 // How much each category counts towards the overall score.
-const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3, performance: 14, visual: 6 };
+const WEIGHT = { seo: 20, security: 14, accessibility: 14, conversion: 16, content: 10, links: 8, domain: 6, social: 6, brand: 3, local: 3, images: 5, reputation: 3, performance: 14, visual: 6, footprint: 4 };
 const IMPACT_WORD = (n) => (n >= 6 ? 'high' : n >= 3 ? 'medium' : 'low');
 
 /** Turns whatever a person typed into an https address, or throws FetchError('BAD_URL'). */
@@ -38,7 +43,7 @@ export const gradeOf = (n) => (n === null ? '–' : n >= 90 ? 'A' : n >= 80 ? 'B
 
 const CHECKS = [
   ['seo', seo], ['social', social], ['security', security], ['domain', domain], ['links', links],
-  ['accessibility', accessibility], ['conversion', conversion], ['content', content], ['brand', brand], ['local', local],
+  ['accessibility', accessibility], ['conversion', conversion], ['content', content], ['brand', brand], ['images', images], ['reputation', reputation], ['local', local],
 ];
 
 /**
@@ -57,8 +62,10 @@ export async function runAudit(input, opts = {}) {
   progress('Fetching the homepage and key pages', 0.08);
   const site = await crawl(startUrl, { maxPages: opts.maxPages || 8, fetchOptions });
 
+  // Free public lookups (map, records, news, social). Off for tests that audit a private fixture, and when passed false.
+  const pub = opts.publicApi === false ? null : (opts.publicApi || (opts.allowPrivate ? null : createPublicApi({ fetchImpl: (u, x) => safeFetch(u, { ...fetchOptions, ...x }) })));
   const ctx = {
-    ...site, startUrl, now,
+    ...site, startUrl, now, pub, edgarEnabled: Boolean(opts.edgar),
     linkLimit: opts.linkLimit,
     fetch: (u, extra = {}) => safeFetch(u, { ...fetchOptions, ...extra }),
     probeTls: opts.probeTls || ((h) => probeTls(h, { allowPrivate: fetchOptions.allowPrivate === true, lookup: opts.lookup })),
@@ -73,13 +80,14 @@ export async function runAudit(input, opts = {}) {
     : null;
 
   let done = 0;
-  const categories = await Promise.all(CHECKS.map(async ([id, run]) => {
+  const checks = pub ? [...CHECKS, ['footprint', footprint]] : CHECKS;
+  const categories = (await Promise.all(checks.map(async ([id, run]) => {
     let r;
     try { r = await run(ctx); } catch (e) { r = result(id, id, [finding('info', `This check could not run (${String(e.message).slice(0, 80)}).`)], { error: true }); }
-    r.weight = WEIGHT[id];
-    progress(`Checked ${r.title}`, 0.15 + (0.8 * ++done) / CHECKS.length);
+    if (r) r.weight = WEIGHT[id];
+    progress(`Checked ${r ? r.title : id}`, 0.15 + (0.8 * ++done) / checks.length);
     return r;
-  }));
+  }))).filter(Boolean);
   let browserNote = null;
   const screenshots = [];
   if (browserRun) {
@@ -104,7 +112,7 @@ export async function runAudit(input, opts = {}) {
       if (b.r.blocked && b.r.blocked.length) browserNote = `The browser was stopped from loading ${b.r.blocked.length} address${b.r.blocked.length > 1 ? 'es' : ''} that are not public websites.`;
     }
   }
-  const ORDER = [...CHECKS.map(([i]) => i), 'performance', 'visual'];
+  const ORDER = [...CHECKS.map(([i]) => i), 'performance', 'visual', 'footprint'];
   categories.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
   const scored = categories.filter((c) => c.score !== null);
@@ -126,7 +134,7 @@ export async function runAudit(input, opts = {}) {
   if (site.robotsBlocked) notes.push(`${site.robotsBlocked} page${site.robotsBlocked > 1 ? 's were' : ' was'} skipped because the site’s robots.txt asks crawlers to stay out.`);
   if (site.home.truncated) notes.push('The homepage was very large, so only the first part was read.');
 
-  return {
+  const report = {
     version: REPORT_VERSION,
     url: startUrl, finalUrl: site.home.url, host: site.host,
     business: (categories.find((c) => c.id === 'local') || {}).data || {},
@@ -140,4 +148,6 @@ export async function runAudit(input, opts = {}) {
     screenshots,
     notes,
   };
+  report.summary = buildSummary(report);
+  return report;
 }

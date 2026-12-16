@@ -5,7 +5,10 @@
 //
 //   1. The caller must be signed in with Clerk AND a SmartVideo buyer: the Clerk Billing feature `smartvideo_full_access`, or
 //      `legacy_access` (the same rule as the page and as _shared/paidAccess.mjs). Anything that cannot be checked is refused.
-//   2. It returns a URL on the Phantom Reach origin carrying a token signed for 60 seconds. The page loads it in its iframe; the gateway
+//   2. If the request carries the person's own OpenAI key (header X-OpenAI-Key, the BYOK convention of the other functions), it is passed on to the pod
+//      server to server (signed, memory only) so the free audit can write its summary with it; no key means any earlier one is cleared. There is no
+//      platform-key fallback. The key is never logged or returned.
+//   3. It returns a URL on the Phantom Reach origin carrying a token signed for 60 seconds. The page loads it in its iframe; the gateway
 //      verifies it, sets a session cookie and opens /audits. See apps/phantomreach-brand/README.md.
 //
 // One pod serves smartvid.app and go.smartvid.app: both sign with the same secret (OpenHiggsBolt: app/api/phantomreach/session/route.ts).
@@ -17,6 +20,7 @@ import { randomBytes } from 'node:crypto';
 import { createPaidAccessCheck } from './_shared/paidAccess.mjs';
 // One signer for both sides: the gateway in the pod verifies tokens with this same file.
 import { MIN_SECRET_LENGTH, SSO_AUDIENCE, TOKEN_TTL_SECONDS, signToken } from '../../apps/phantomreach-brand/gateway/ssoToken.mjs';
+import { pushUserKey } from '../../apps/phantomreach-brand/gateway/keyPush.mjs';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -33,7 +37,7 @@ export function phantomreachOrigin(env = process.env) {
   }
 }
 
-export function createHandler({ check = createPaidAccessCheck(), env = process.env, now = Date.now } = {}) {
+export function createHandler({ check = createPaidAccessCheck(), env = process.env, now = Date.now, push = pushUserKey } = {}) {
   return async function phantomreachSession(req) {
     if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405, headers: NO_STORE });
 
@@ -52,6 +56,8 @@ export function createHandler({ check = createPaidAccessCheck(), env = process.e
       { v: 1, aud: SSO_AUDIENCE, iss: 'smartvid', sub: access.userId, iat, exp: iat + TOKEN_TTL_SECONDS, jti: randomBytes(16).toString('hex') },
       secret,
     );
+    // Before the page loads, so the key is there by the time the first audit is started. A failure only means no written summary.
+    await push({ origin, secret, sub: access.userId, key: req.headers.get('x-openai-key') || null, now });
     return Response.json({ url: `${origin}/_gate/exchange?token=${encodeURIComponent(token)}` }, { headers: NO_STORE });
   };
 }

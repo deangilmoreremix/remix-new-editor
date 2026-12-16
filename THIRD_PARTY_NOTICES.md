@@ -75,5 +75,9 @@ The Caption Studio and the brand-font feature embed Latin-subset woff2 fonts fro
 - **playwright-core** 1.x — Apache License 2.0. <https://github.com/microsoft/playwright>
 - **Lighthouse** 12.x — Apache License 2.0. <https://github.com/GoogleChrome/lighthouse>
 - **Chromium** (installed in the container image, used headless) — BSD-style licences. <https://www.chromium.org/>
+- **sharp** 0.34.x — Apache License 2.0; it ships the libvips image library as prebuilt binaries (LGPL-3.0-or-later), used unmodified. <https://github.com/lovell/sharp>
+- **vader-sentiment** 1.x — Apache License 2.0 (the JavaScript port of VADER). <https://github.com/vaderSentiment/vaderSentiment-js>
+- **pixelmatch** 8.x — ISC. <https://github.com/mapbox/pixelmatch>
 
 It runs on the server inside the Phantom Reach container and calls no paid or keyed API.
+Public data the audit can read, each from its own public endpoint with no key and a generic client name, never any contact detail: OpenStreetMap (Nominatim and Overpass; map data © OpenStreetMap contributors, ODbL, shown with that credit), Wikidata (CC0), GLEIF, GDELT, and the public read endpoints of Bluesky and Mastodon. SEC EDGAR is off unless an operator supplies a contact string. Calls are spaced and cached to respect each service's usage policy.

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { COOKIE, cookieValue, createHandler, injectTheme, loadTheme } from './gateway.mjs';
-import { SSO_AUDIENCE, signSession, signToken, verifySession, verifyToken } from './ssoToken.mjs';
+import { SSO_AUDIENCE, signKeyPush, signSession, signToken, verifyKeyPush, verifySession, verifyToken } from './ssoToken.mjs';
+import { createKeyStore } from '../free-audit/src/narrate.mjs';
 
 const SECRET = 'x'.repeat(40);
 const NOW = 1_800_000_000_000;
@@ -181,4 +182,49 @@ test('free audit: its page and API need the session, are never forwarded to the 
     assert.ok(!seen.some((u) => u.startsWith('/_gate/free-audit')), 'never forwarded to the Phantom Reach service');
     assert.equal((await get(port, '/audits', { cookie })).body.toString(), 'upstream', 'everything else still goes to the service');
   } finally { gw.close(); upstream.close(); }
+});
+
+// ---- a person's own OpenAI key, pushed by their site's server ----
+const post = (port, path, body) => new Promise((resolve, reject) => {
+  const req = http.request({ port, path, method: 'POST', headers: { 'content-length': Buffer.byteLength(body) } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+  req.on('error', reject); req.end(body);
+});
+const KEY = 'sk-proj-abcdefghijklmnopqrstuvwxyz0123';
+const push = (over = {}, secret = SECRET) => signKeyPush({ sub: 'user_9', key: KEY, iat: t, exp: t + 60, jti: `k${Math.random()}`, ...over }, secret);
+
+test('key push: only a signed, fresh, single-use push from the site stores a key, and it is kept per person in memory', async () => {
+  const keys = createKeyStore({ now: () => NOW });
+  const gw = http.createServer(createHandler({ secret: SECRET, upstream: 'http://127.0.0.1:1', now: () => NOW, keys }));
+  const port = await listen(gw);
+  try {
+    const good = push();
+    assert.equal(await post(port, '/_gate/key', good), 204);
+    assert.equal(keys.get('user_9'), KEY);
+    assert.equal(await post(port, '/_gate/key', good), 401, 'a push cannot be replayed');
+    assert.equal(await post(port, '/_gate/key', push({}, 'y'.repeat(40))), 401, 'wrong secret');
+    assert.equal(await post(port, '/_gate/key', push({ exp: t - 5, iat: t - 65 })), 401, 'expired');
+    assert.equal(await post(port, '/_gate/key', signToken(claims({ key: KEY }), SECRET)), 401, 'a sign-in token is not a key push');
+    assert.equal(verifyToken(push(), SECRET, NOW), null, 'and a key push is not a sign-in token');
+    assert.equal(await post(port, '/_gate/key', push({ sub: 'user_10', key: 'hunter2' })), 400, 'not shaped like an OpenAI key');
+    assert.equal(keys.get('user_10'), null);
+    assert.equal(await post(port, '/_gate/key', push({ sub: 'user_11', key: KEY })), 204);
+    assert.equal(keys.get('user_9'), KEY, 'one person’s push never touches another’s key');
+    assert.equal(await post(port, '/_gate/key', push({ key: null })), 204);
+    assert.equal(keys.get('user_9'), null, 'null clears it');
+    await post(port, '/_gate/key', 'x'.repeat(10_000)).catch(() => 0); // an oversized body is dropped (the connection may be closed on us)
+    assert.equal(keys.get('user_9'), null);
+    assert.equal((await get(port, '/_gate/key', {})).status, 404, 'GET is not the endpoint');
+  } finally { gw.close(); }
+});
+
+test('key push: without a key store the endpoint does not exist, and without a secret nothing is accepted', async () => {
+  const none = http.createServer(createHandler({ secret: SECRET, upstream: 'http://127.0.0.1:1', now: () => NOW }));
+  const p1 = await listen(none);
+  assert.equal(await post(p1, '/_gate/key', push()), 404);
+  none.close();
+  const open = http.createServer(createHandler({ secret: 'short', upstream: 'http://127.0.0.1:1', now: () => NOW, keys: createKeyStore() }));
+  const p2 = await listen(open);
+  assert.equal(await post(p2, '/_gate/key', push()), 503);
+  open.close();
+  assert.equal(verifyKeyPush(push(), 'short', NOW), null);
 });

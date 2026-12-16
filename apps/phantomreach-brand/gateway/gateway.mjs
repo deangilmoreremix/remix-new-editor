@@ -26,7 +26,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
-import { MIN_SECRET_LENGTH, signSession, verifySession, verifyToken } from './ssoToken.mjs';
+import { MIN_SECRET_LENGTH, signSession, verifyKeyPush, verifySession, verifyToken } from './ssoToken.mjs';
 
 export const COOKIE = 'pr_session';
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -76,7 +76,7 @@ export function injectTheme(html, link) {
 }
 
 /** The request handler: gate, then forward to the Phantom Reach server. */
-export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null }) {
+export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', frameAncestors = "'self'", now = Date.now, secureCookies = true, theme = null, freeAudit = null, keys = null }) {
   const target = new URL(upstream);
   const configured = typeof secret === 'string' && secret.length >= MIN_SECRET_LENGTH;
   const used = new Map(); // jti -> exp (seconds)
@@ -105,6 +105,21 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
         'Content-Security-Policy': `frame-ancestors ${frameAncestors}`,
       });
       res.end();
+      return;
+    }
+
+    // Their own OpenAI key, from their site's server (signed; see ssoToken.mjs). Memory only, used for the free audit's written summary.
+    if (url.pathname === '/_gate/key') {
+      if (req.method !== 'POST' || !keys) { res.writeHead(404, { 'Content-Type': 'application/json' }); res.end('{"error":"NOT_FOUND"}'); return; }
+      let text = ''; let over = false;
+      req.on('data', (c) => { text += c; if (text.length > 4096) { over = true; req.destroy(); } });
+      req.on('end', () => {
+        if (over) return;
+        const c = verifyKeyPush(text.trim(), secret, now());
+        const status = !c || used.has(c.jti) || !remember(c.jti, c.exp) ? 401 : keys.set(c.sub, c.key) ? 204 : 400;
+        res.writeHead(status, { 'Cache-Control': 'no-store' });
+        res.end();
+      });
       return;
     }
 
@@ -154,7 +169,7 @@ export function createHandler({ secret, upstream = 'http://127.0.0.1:3001', fram
 }
 
 /** freeAudit: optional function (frameAncestors) => routes from ../free-audit/src/routes.mjs; left out, the gateway runs without the free audit. */
-export function createGatewayFromEnv(env = process.env, { freeAudit = null } = {}) {
+export function createGatewayFromEnv(env = process.env, { freeAudit = null, keys = null } = {}) {
   const origins = String(env.HOST_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   const frameAncestors = ["'self'", ...origins].join(' ');
   let theme = loadTheme(env.THEME_FILE || new URL('./theme.css', import.meta.url));
@@ -168,12 +183,14 @@ export function createGatewayFromEnv(env = process.env, { freeAudit = null } = {
     secureCookies: env.INSECURE_COOKIES !== '1',
     theme,
     freeAudit: audit,
+    keys,
   }));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = Number(process.env.PORT || 3000);
   let freeAudit = null;
+  let keys = null;
   let browserOn = false;
   if (process.env.FREE_AUDIT !== '0') {
     try {
@@ -182,8 +199,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       let browser = null;
       try { browser = (await import('../free-audit/src/browser/client.mjs')).createBrowserClient(); } catch (e) { console.warn(`browser worker not used: ${e.message}`); }
       browserOn = Boolean(browser);
-      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: browser ? { browser } : {} });
+      // The written summary: a person's own OpenAI key (pushed to /_gate/key by their site's server, kept in memory), else the operator's local model.
+      const { createKeyStore, createNarrator } = await import('../free-audit/src/narrate.mjs');
+      keys = createKeyStore();
+      const narrate = createNarrator({ keys, ollamaUrl: process.env.OLLAMA_URL || '', ollamaModel: process.env.OLLAMA_MODEL || 'llama3.2', openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini' });
+      freeAudit = (frameAncestors) => createFreeAuditRoutes({ dir: process.env.FREE_AUDIT_DIR || '/data/free-audits', frameAncestors, auditOptions: browser ? { browser } : {}, narrate });
     } catch (e) { console.warn(`free site audit not loaded: ${e.message}`); }
   }
-  createGatewayFromEnv(process.env, { freeAudit }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));
+  createGatewayFromEnv(process.env, { freeAudit, keys }).listen(port, '0.0.0.0', () => console.log(`phantomreach gateway on :${port}${freeAudit ? ` (free site audit on${browserOn ? ', with browser checks' : ''})` : ''}`));
 }

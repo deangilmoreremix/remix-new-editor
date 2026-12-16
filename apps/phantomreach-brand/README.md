@@ -6,10 +6,10 @@ This folder holds everything around it, so the vendored sources never change:
 | File | What it is |
 |---|---|
 | `brand.json` | Product name, upstream commit and source link |
-| `gateway/gateway.mjs`, `gateway/ssoToken.mjs` | The access gate and the signed-token format. The gate lets a request through only with a session it set after verifying a 60-second token that SmartVideo's servers signed (tests: `npm run test:phantomreach-gateway`) |
+| `gateway/gateway.mjs`, `gateway/ssoToken.mjs`, `gateway/keyPush.mjs` | The access gate and the signed-token format. The gate lets a request through only with a session it set after verifying a 60-second token that SmartVideo's servers signed (tests: `npm run test:phantomreach-gateway`). `keyPush.mjs` is what both sites' servers call to hand a signed-in person's own OpenAI key to the pod (see "Written summary") |
 | `Dockerfile`, `start.sh`, `next.config.js` | Builds the upstream app and runs it behind the gateway in one container (build context: `apps/`). `next.config.js` wraps upstream's (see "Build-time adjustments") |
 | `theme/build-theme.mjs`, `theme/theme.css` | The SmartVideo look for the vendored UI. The generator reads the vendored sources and writes `theme.css`; the gateway injects it into every page (`npm run test:phantomreach-gateway` fails if it is out of date) |
-| `free-audit/` | The **free site audit**: crawls a public website and checks it with no API keys (see "Free site audit" below). Its own `package.json` (cheerio, axe-core, jsdom); the gateway loads it |
+| `free-audit/` | The **free site audit**: crawls a public website and checks it with no API keys (see "Free site audit" below). Its own `package.json` (cheerio, axe-core, jsdom, sharp, vader-sentiment, pixelmatch, playwright-core, lighthouse); the gateway loads it |
 | `beam/app.py` | The Beam pod: `beam deploy apps/phantomreach-brand/beam/app.py:pod` |
 | `proxy/` | The Netlify proxy that serves `phantomreach.smartvid.app` in front of the pod |
 | `verify-upstream.mjs` | `npm run verify:phantomreach -- <upstream clone>` fails on any difference from upstream |
@@ -31,6 +31,9 @@ pod reads its public pages and checks them. The gateway serves it behind the sam
 | Content and video | thin pages, reading ease, keyword/title match, blog activity from the feed, copyright year, video present or not |
 | Brand | logo, icons, share image, colour palette and fonts read from the site's CSS |
 | Local business | name, phone, email, address, hours, map, LocalBusiness structured data |
+| Images and logo | share picture size, shape and weight, logo sharpness, page images that are too heavy, in an old format or without dimensions, broken pictures (read with sharp; decode-bomb limits) |
+| Customer voice | sentiment of the testimonials and quotes on the site (VADER, runs locally) and any star rating in structured data; not scored when the site shows none |
+| Public footprint | the address on a map (OpenStreetMap), nearby competitors of the same kind, public records (Wikidata, GLEIF), news from the last 3 months (GDELT), and the business's public Bluesky and Mastodon profiles when the site links them. Every source is keyless, rate-limited and cached; one that is down is skipped and noted |
 | Speed & performance *(browser layer)* | Lighthouse on a phone for the homepage and up to two more pages (scores, Largest Contentful Paint, layout shift, blocking time, biggest savings), page weight, request count, console errors, failed files |
 | Look & mobile experience *(browser layer)* | desktop and phone screenshots, whether visitors see the content once scripts have run, sideways scrolling on a phone, small tap targets, tiny text, a call to action on the first screen |
 
@@ -50,8 +53,15 @@ through a guarded proxy (`browser/proxy.mjs`) that applies the same rules as `sa
 If the worker is missing or fails, the audit still completes without that layer and says so in its notes. `BROWSER_WORKER=0` turns it off; the pod then needs about 2Gi instead of 4Gi.
 Screenshots are stored with the audit (`<id>.assets/`), served only to their owner, and deleted with it.
 
-**Not included yet** (needs model downloads or has licence conditions): local AI summaries (Transformers.js / Ollama), OCR, video reports (Remotion).
-Tests: `npm run test:phantomreach-free-audit` (91 tests: the fetch guard, the browser proxy, every check against two fixture sites, the job store and routes, and the browser worker against real Chromium where one is installed).
+**Written summary.** Every report opens with an "In plain English" card built by rules from the audit itself (no model, no key): a headline, what is strong and weak, quick wins, the services each weak area points to for an agency, and a proposal outline.
+When the signed-in person has saved their own OpenAI key (in SmartVideo's API settings), their server passes it to the pod over a signed request (`POST /_gate/key`, 60-second, single-use, signed with a key derived from the same secret, so it is not a sign-in token). The pod keeps it **in memory only**
+(12 hours, at most 500 people, never on disk or in a log) and uses it only for that person's own audits to write a short narrative from the scores and findings. It sees nothing else from the site and is told to treat the data as data. There is no platform key and no fallback; without a key the card still appears, without the narrative. An operator can set `OLLAMA_URL` (and `OLLAMA_MODEL`) to a local model as a keyless alternative; `OPENAI_MODEL` changes the model. The key passes through the host site's server (Netlify, or OpenHiggsBolt's server) over TLS on its way to the pod.
+
+**Changes since last time.** An audit of a site the person has audited before compares the first-screen screenshot with the previous one and shows what percentage differs, with the differences marked.
+
+**Not included** (deliberate): in-browser or on-pod AI models (Transformers.js, ONNX, WebLLM, llama.cpp) and OCR, because they need model downloads at runtime; OpenCV.js and MediaPipe, which do not help a website audit; video reports (Remotion has commercial licence conditions); FFmpeg; annotated-report editors (Konva, Fabric) and chart libraries (the report uses plain SVG and CSS bars and gauges); Crawlee, Scrapling, Linkinator, Pa11y, Unlighthouse and Web Vitals, whose jobs the crawler, axe-core and Lighthouse already do; and the optional keyed integrations (YouTube, PageSpeed, CrUX, Census, GeoNames, FRED, BLS, Gemini, Groq, OpenRouter, Search Console, Analytics), which upstream's Settings page and Audits already cover in part.
+**Not verified against real services** from the sandbox: every public API above, the TLS, DNS and RDAP checks, and the OpenAI and Ollama calls were tested with local fixtures and injected fakes only.
+Tests: `npm run test:phantomreach-free-audit` (132 tests: the fetch guard, the browser proxy, every check against fixture sites, the public-data sources, the summary and narrator, the job store and routes, and the browser worker against real Chromium where one is installed).
 
 ## Why a separate service behind a gateway
 
