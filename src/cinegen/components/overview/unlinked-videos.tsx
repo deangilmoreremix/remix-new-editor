@@ -2,7 +2,7 @@
 // a "Turn on Retarget" button. Turning it on builds the video's project row, after which it shows in the overview below.
 import { useCallback, useEffect, useState } from 'react';
 import { getClient } from '@cinegen/components/leads/use-publish';
-import { enableRetargetForVideo, listOrphanedPublished, listUnlinkedVideos, unpublishVideo } from '@cinegen/lib/leads/project-link';
+import { enableRetargetForVideo, listOrphanedPublished, listUnlinkedVideos, unpublishOrphanedVideo } from '@cinegen/lib/leads/project-link';
 
 type V = { id: string; title: string; published: boolean };
 type Orphan = { id: string; title: string };
@@ -36,8 +36,8 @@ export function UnlinkedVideos({ onEnabled }: { onEnabled?: () => void }) {
   };
   const unpublish = async (id: string) => {
     setBusy(id); setOrphanError('');
-    try { await unpublishVideo(await getClient(), id); setOrphans((vs) => vs.filter((v) => v.id !== id)); onEnabled?.(); }
-    catch (e) { setOrphanError((e as Error).message || 'Could not unpublish the video'); }
+    try { await unpublishOrphanedVideo(await getClient(), id); setOrphans((vs) => vs.filter((v) => v.id !== id)); onEnabled?.(); }
+    catch (e) { setOrphanError((e as Error).message || 'Could not unpublish the video'); void load(); /* the list may be out of date */ }
     finally { setBusy(''); }
   };
   if (!videos.length && !orphans.length) return null;
