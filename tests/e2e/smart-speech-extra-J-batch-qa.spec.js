@@ -145,7 +145,7 @@ test('J2: a genuinely failed run (the voice-model download is refused) -> per-re
     const S = await open(browser, note, sink);
     const mediaSeen = new Set(); const srcUrl = '';
     const people = PEOPLE.slice(0, 2);
-    const csv = ['First name,Business,Email', ...people.map(([n, b], i) => `${n},"${b}",${n.toLowerCase()}${i}@example.test`)].join('\n');
+    const csv = ['First name,Business,Email,Offer,CTA', ...people.map(([n, b], i) => `${n},"${b}",${n.toLowerCase()}${i}@example.test,10 percent off,Call today`)].join('\n');
     await S.panel.locator('[data-testid="batchvid-csv-text"]').fill(csv);
     await S.panel.locator('[data-testid="batchvid-csv-read"]').click();
     await ready(S.panel, 2);

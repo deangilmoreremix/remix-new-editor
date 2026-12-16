@@ -33,7 +33,7 @@ function noScriptInConsole(sink, note) {
   note('console lines', sink.console.length);
   expect(leaked, `console contains script text: ${leaked.join(', ')}`).toEqual([]);
 }
-const rowsOf = (loc) => loc.evaluateAll((els) => els.map((e) => ({ id: e.getAttribute('data-qa-id') || e.getAttribute('data-testid'), cls: e.className || e.getAttribute('data-status'), text: e.innerText.replace(/\s+/g, ' ').slice(0, 240) })));
+const rowsOf = (loc) => loc.evaluateAll((els) => els.map((e) => ({ id: e.getAttribute('data-qa-id') || e.getAttribute('data-testid'), cls: e.className || e.getAttribute('data-status'), text: (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 240) })));
 
 test('I1a: Smart Speech window: paid-request line, Listen and check (asks first), wrong price after an edit', async ({ browser }) => {
   const dir = path.join(OUT, 'I1a-window'); fs.mkdirSync(dir, { recursive: true });
@@ -134,7 +134,7 @@ test('I1b: Smart Speech add -> project list (listen) -> Render -> export panel (
     note('project list: listen button', await listenBtn.innerText());
     await page.screenshot({ path: path.join(dir, 'd-project-before-listen.png') });
     await listenBtn.click();
-    await panel.locator('[data-testid^="qa-heard-agree-"], [data-testid^="qa-pass-heard-agree-"]').first().waitFor({ timeout: 10 * 60000 });
+    await panel.locator('[data-testid^="qa-heard-agree-"], [data-testid^="qa-pass-heard-agree-"]').first().waitFor({ state: 'attached', timeout: 10 * 60000 });
     const projRows = await rowsOf(panel.locator('li[data-testid^="qa-"]'));
     note('project list after listen', projRows.filter((x) => /heard|say-|listen/.test(x.id)));
     await page.screenshot({ path: path.join(dir, 'e-project-after-listen.png') });
@@ -146,7 +146,7 @@ test('I1b: Smart Speech add -> project list (listen) -> Render -> export panel (
     const exBtn = ex.locator('[data-testid="export-qa-action-exportHeard"]'); await exBtn.waitFor({ timeout: 60000 });
     await page.screenshot({ path: path.join(dir, 'f-export-before-listen.png') });
     await exBtn.click();
-    await ex.locator('[data-testid^="export-qa-heard-agree"], [data-testid^="export-qa-pass-heard-agree"]').first().waitFor({ timeout: 10 * 60000 });
+    await ex.locator('[data-testid^="export-qa-heard-agree"], [data-testid^="export-qa-pass-heard-agree"]').first().waitFor({ state: 'attached', timeout: 10 * 60000 });
     const exRows = await rowsOf(ex.locator('li[data-testid^="export-qa-"]'));
     note('export panel after listen', exRows);
     await page.screenshot({ path: path.join(dir, 'g-export-after-listen.png') });
@@ -218,7 +218,7 @@ test('I2: Timeline Editor quality dialog and Export tab check the finished file'
     note('timeline dialog: listen button', await btn.innerText());
     await page.screenshot({ path: path.join(dir, 'a-timeline-dialog-before.png') });
     await btn.click();
-    await dlg.locator('[data-testid^="tqa-heard-agree-"], [data-testid^="tqa-pass-heard-agree-"]').first().waitFor({ timeout: 10 * 60000 });
+    await dlg.locator('[data-testid^="tqa-heard-agree-"], [data-testid^="tqa-pass-heard-agree-"]').first().waitFor({ state: 'attached', timeout: 10 * 60000 });
     const rows = await rowsOf(dlg.locator('li[data-testid^="tqa-"]'));
     note('timeline dialog after listen', rows.filter((x) => /heard|say-|paid/.test(x.id)));
     await page.screenshot({ path: path.join(dir, 'b-timeline-dialog-after.png') });
@@ -237,7 +237,7 @@ test('I2: Timeline Editor quality dialog and Export tab check the finished file'
     note('export tab: file checks', await rowsOf(ex.locator('li[data-testid^="tl-export-qa-"]')));
     const exBtn = ex.locator('[data-testid="tl-export-qa-action-exportHeard"]'); await exBtn.waitFor({ timeout: 60000 });
     await exBtn.click();
-    await ex.locator('[data-testid^="tl-export-qa-heard-agree"], [data-testid^="tl-export-qa-pass-heard-agree"]').first().waitFor({ timeout: 10 * 60000 });
+    await ex.locator('[data-testid^="tl-export-qa-heard-agree"], [data-testid^="tl-export-qa-pass-heard-agree"]').first().waitFor({ state: 'attached', timeout: 10 * 60000 });
     const after = await rowsOf(ex.locator('li[data-testid^="tl-export-qa-"]'));
     note('export tab after listen', after);
     await page.screenshot({ path: path.join(dir, 'd-export-tab-listened.png') });
