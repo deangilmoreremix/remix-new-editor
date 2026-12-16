@@ -142,11 +142,11 @@ export interface Rig {
 }
 
 export async function makeRig(o: {
-  upload?: boolean | 'fail'; spend?: boolean; generate?: HostRuntime<FakeProps>['generate']; exporter?: ReturnType<typeof fakeExporter>;
-  keys?: Keys; maxRows?: number; apps?: HostVerifierConfig['apps']; queueOptions?: HostRuntime<FakeProps>['queueOptions'];
+  upload?: boolean | 'fail' | ((n: number) => { url: string; downloadUrl?: string }); spend?: boolean; generate?: HostRuntime<FakeProps>['generate']; exporter?: ReturnType<typeof fakeExporter>;
+  keys?: Keys; clock?: Clock; maxRows?: number; apps?: HostVerifierConfig['apps']; queueOptions?: HostRuntime<FakeProps>['queueOptions'];
 } = {}): Promise<Rig> {
   const keys = o.keys ?? await edKeys();
-  const clock = new Clock();
+  const clock = o.clock ?? new Clock();
   const exporter = o.exporter ?? fakeExporter();
   const posted: Rig['posted'] = [];
   const issued: Rig['issued'] = [];
@@ -172,7 +172,7 @@ export async function makeRig(o: {
     reshapeAspect: (p, aspect) => ({ ...p, aspect }),
     createQueue: fakeQueueFactory<FakeProps>(),
     exportVideo: exporter.exportVideo,
-    upload: o.upload ? async (blob) => { uploads.push({ size: blob.size }); if (o.upload === 'fail') throw new Error('storage down sk-abcdefghijklmnopqrstuvwxyz'); return { url: `https://cdn.smartvid.app/v/${uploads.length}.mp4` }; } : undefined,
+    upload: o.upload ? async (blob) => { uploads.push({ size: blob.size }); if (o.upload === 'fail') throw new Error('storage down sk-abcdefghijklmnopqrstuvwxyz'); if (typeof o.upload === 'function') return o.upload(uploads.length); return { url: `https://cdn.smartvid.app/v/${uploads.length}.mp4` }; } : undefined,
     createObjectUrl: () => `blob:${HOST_ORIGIN}/${++blobN}`,
     revokeObjectUrl: (u) => { revoked.push(u); },
     generate: o.generate,

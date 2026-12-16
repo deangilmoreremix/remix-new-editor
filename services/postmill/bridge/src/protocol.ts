@@ -22,6 +22,9 @@
  * Result delivery (host -> Postmill, `row-done.payload.delivery`):
  *  - `uploaded`  the host uploaded the MP4 through its EXISTING storage (uploadPersonalizationAsset: durable https URL) and
  *                sends only that https URL. This is the only form another origin (Postmill) can actually open.
+ *                It may also carry `downloadUrl`: a same-origin https URL on which the STORAGE SERVER itself answers with
+ *                `Content-Disposition: attachment` (e.g. a Supabase public object URL with `?download=<name>`), so a plain link
+ *                downloads the file with no CORS involved. Without it the dialog tries a CORS `fetch` and falls back to "Open".
  *  - `blob-url`  fallback when the host has no uploader: a `blob:` URL created in the HOST window. Blob URLs are scoped to the
  *                creating origin, so Postmill (a different origin) can display the row as "rendered" but cannot fetch it; the
  *                host window keeps the file and offers the download. Never base64 file contents over postMessage.
@@ -32,7 +35,7 @@ export const BRIDGE_AUDIENCE = 'smartvideo-render-bridge';
 export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
 export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
 
-export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row'] as const;
+export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status'] as const;
 export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error'] as const;
 export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
 export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
@@ -102,7 +105,13 @@ export interface CapabilitiesPayload {
   masters: Array<{ id: string; label: string }>;
   maxRows: number;
   spendAuthorization?: SpendAuthorization;
+  /**
+   * Optional protocol extensions this host understands (additive; an older host omits it and the dialog then does not use them):
+   * `status` (answers a `status` request with the batch's progress or `unknown-batch`) and `retry-all` (`retry-row {all:true}`).
+   */
+  features?: string[];
 }
+export const HOST_FEATURES = ['status', 'retry-all'] as const;
 export interface StartBatchPayload {
   masterId: string;
   mode: FactoryModeId;
@@ -121,7 +130,7 @@ export interface ProgressPayload {
 }
 export type RowStatus = 'done' | 'failed' | 'invalid' | 'cancelled';
 export type RowDelivery =
-  | { kind: 'uploaded'; url: string; mimeType: string; extension: string; bytes: number }
+  | { kind: 'uploaded'; url: string; /** Same-origin https URL that the storage server serves as an attachment; see the header. */ downloadUrl?: string; mimeType: string; extension: string; bytes: number }
   | { kind: 'blob-url'; url: string; mimeType: string; extension: string; bytes: number };
 export interface RowDonePayload {
   rowIndex: number;
@@ -133,7 +142,8 @@ export interface RowDonePayload {
   issues?: Array<{ column: string; message: string }>;
   delivery?: RowDelivery;
 }
-export interface RetryRowPayload { rowIndex: number; aspect?: VideoAspect }
+/** One row (`rowIndex`, optionally one `aspect`) or, with `all`, every failed or cancelled row (needs the `retry-all` feature). */
+export type RetryRowPayload = { rowIndex: number; aspect?: VideoAspect } | { all: true };
 export interface ErrorPayload { code: string; message: string; rowIndex?: number; fatal: boolean }
 
 export interface PayloadByType {
@@ -144,6 +154,8 @@ export interface PayloadByType {
   'row-done': RowDonePayload;
   cancel: Record<string, never>;
   'retry-row': RetryRowPayload;
+  /** Asks the host for the batch's current progress. Answered with `progress`, or `error` `unknown-batch` when the host has no such batch. */
+  status: Record<string, never>;
   error: ErrorPayload;
 }
 
@@ -285,10 +297,16 @@ export function findForbiddenContent(root: unknown, rootPath: string, opts: Guar
 
 const isCounts = (c: unknown): c is BatchCounts => isRecord(c)
   && ['rows', 'ready', 'invalid', 'duplicates', 'rendered', 'failed', 'cancelled', 'queued'].every((k) => Number.isInteger(c[k]) && (c[k] as number) >= 0);
+const originOf = (url: string): string | null => { try { return new URL(url).origin; } catch { return null; } };
 const isDelivery = (d: unknown): d is RowDelivery => {
   if (!isRecord(d) || !str(d.url, 4096) || !str(d.mimeType, 100) || !str(d.extension, 10)) return false;
   if (!Number.isInteger(d.bytes) || (d.bytes as number) < 0) return false;
   const scheme = urlSchemeOf(d.url as string);
+  if (d.downloadUrl !== undefined) {
+    // Only an uploaded file can have one, and it must be https on the very same origin as the file (never a third party).
+    if (d.kind !== 'uploaded' || !str(d.downloadUrl, 4096) || urlSchemeOf(d.downloadUrl as string) !== 'https' || originOf(d.downloadUrl as string) === null
+      || originOf(d.downloadUrl as string) !== originOf(d.url as string)) return false;
+  }
   return (d.kind === 'uploaded' && scheme === 'https') || (d.kind === 'blob-url' && scheme === 'blob');
 };
 
@@ -300,7 +318,10 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
       return str(p.client, 64) && p.protocol === 1 ? null : 'bad hello';
     case 'cancel':
       return Object.keys(p).length === 0 ? null : 'cancel takes no payload';
+    case 'status':
+      return Object.keys(p).length === 0 ? null : 'status takes no payload';
     case 'retry-row':
+      if (p.all !== undefined) return p.all === true && Object.keys(p).length === 1 ? null : 'bad retry-row';
       return Number.isInteger(p.rowIndex) && (p.rowIndex as number) >= 0 && (p.aspect === undefined || isAspect(p.aspect)) ? null : 'bad retry-row';
     case 'start-batch': {
       if (!str(p.masterId, 128) || !isMode(p.mode)) return 'bad masterId or mode';
@@ -334,6 +355,7 @@ export function validatePayload(type: BridgeMessageType, p: unknown): string | n
       if (!Array.isArray(p.masters) || p.masters.length > 50 || !p.masters.every((m) => isRecord(m) && str(m.id, 128) && str(m.label, 120))) return 'bad masters';
       if (!Number.isInteger(p.maxRows) || (p.maxRows as number) < 1 || (p.maxRows as number) > MAX_BRIDGE_ROWS) return 'bad maxRows';
       if (p.spendAuthorization !== undefined && !isSpendAuthorization(p.spendAuthorization)) return 'bad spendAuthorization';
+      if (p.features !== undefined && !(Array.isArray(p.features) && p.features.length <= 16 && p.features.every((f) => str(f, 32)))) return 'bad features';
       return null;
     }
     case 'progress': {

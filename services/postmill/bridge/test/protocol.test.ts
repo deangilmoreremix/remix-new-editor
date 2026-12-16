@@ -188,3 +188,44 @@ describe('nonce cache and origins', () => {
     }
   });
 });
+
+describe('dialog gaps: status, retry-all, features, downloadUrl', () => {
+  const delivery = (over: Record<string, unknown> = {}) => ({ kind: 'uploaded', url: 'https://cdn.example.com/storage/v1/object/public/b/a.mp4', mimeType: 'video/mp4', extension: 'mp4', bytes: 10, ...over });
+  const rowDone = (d: unknown) => validatePayload('row-done', { rowIndex: 0, aspect: '16:9', status: 'done', label: 'A', delivery: d });
+
+  it('status is a Postmill -> host message with an empty payload', () => {
+    expect(validatePayload('status', {})).toBeNull();
+    expect(validatePayload('status', { x: 1 })).not.toBeNull();
+    expect(parseEnvelope(envelope('status', {}), { direction: 'to-host', now: Date.now() }).ok).toBe(true);
+    expect(parseEnvelope(envelope('status', {}), { direction: 'to-postmill', now: Date.now() })).toMatchObject({ ok: false, code: 'bad-direction' });
+  });
+
+  it('retry-row takes one row or exactly { all: true }', () => {
+    expect(validatePayload('retry-row', { rowIndex: 2, aspect: '9:16' })).toBeNull();
+    expect(validatePayload('retry-row', { all: true })).toBeNull();
+    for (const bad of [{ all: false }, { all: 'yes' }, { all: true, rowIndex: 1 }, {}, { rowIndex: -1 }]) expect(validatePayload('retry-row', bad)).not.toBeNull();
+  });
+
+  it('capabilities may list features (additive); junk is refused', () => {
+    const caps = (features: unknown) => ({
+      token: 't', tokenExpiresAt: 1, aspectRatios: ['16:9'], modes: { free: true, hybrid: false, full: false }, fields: [], masters: [{ id: 'm', label: 'M' }], maxRows: 10, features,
+    });
+    expect(validatePayload('capabilities', caps(['status', 'retry-all']))).toBeNull();
+    expect(validatePayload('capabilities', caps(undefined))).toBeNull();
+    for (const bad of ['status', [1], ['x'.repeat(33)], new Array(17).fill('a')]) expect(validatePayload('capabilities', caps(bad))).toBe('bad features');
+  });
+
+  it('a delivery may carry a downloadUrl only for an uploaded file, https, on the same origin as the file', () => {
+    expect(rowDone(delivery())).toBeNull();
+    expect(rowDone(delivery({ downloadUrl: 'https://cdn.example.com/storage/v1/object/public/b/a.mp4?download=a.mp4' }))).toBeNull();
+    for (const downloadUrl of ['https://evil.example.net/a.mp4?download=a.mp4', 'http://cdn.example.com/a.mp4', 'javascript:alert(1)', 'not a url', '']) {
+      expect(rowDone(delivery({ downloadUrl })), downloadUrl).toBe('bad delivery');
+    }
+    expect(rowDone({ ...delivery({ kind: 'blob-url', url: 'blob:https://smartvid.app/1' }), downloadUrl: 'https://smartvid.app/x' })).toBe('bad delivery');
+  });
+
+  it('the content guard still refuses a credential smuggled in a downloadUrl', () => {
+    const env = { v: 1, type: 'row-done', appId: 'smartvid', batchId: 'batch_0123456789', nonce: 'n'.repeat(18), expiresAt: Date.now() + 10_000, payload: { rowIndex: 0, aspect: '16:9', status: 'done', label: 'A', delivery: delivery({ downloadUrl: 'https://cdn.example.com/a.mp4?download=a.mp4&api_key=abcd' }) } };
+    expect(parseEnvelope(env, { direction: 'to-postmill', now: Date.now() })).toMatchObject({ ok: false, code: 'forbidden-content' });
+  });
+});

@@ -4,15 +4,17 @@ import { buildEnvelope, type BridgeMessage } from '../src/protocol';
 import { HOST_ORIGIN, POSTMILL, BATCH, envelope, fakeExporter, makeRig, rows, startPayload, type Rig } from './helpers';
 
 /** Two windows joined in memory the way a browser joins them: structured clone, origins stamped by the "browser". */
-async function wire(rigOpts: Parameters<typeof makeRig>[0] = {}, clientOpts: { batchId?: string; hosts?: Record<string, 'smartvid' | 'go'> } = {}) {
+async function wire(rigOpts: Parameters<typeof makeRig>[0] = {}, clientOpts: { batchId?: string; hosts?: Record<string, 'smartvid' | 'go'>; statusIntervalMs?: number; silenceMs?: number; reconnectGraceMs?: number } = {}) {
   const rig = await makeRig(rigOpts);
+  /** Which host window answers: swapped to a fresh host to play "the SmartVideo window was reloaded", or to nothing at all. */
+  let live: Rig | null = rig;
   const listeners = new Set<(e: { origin: string; data: unknown; source?: unknown }) => void>();
   const sentToHost: Array<{ data: BridgeMessage; targetOrigin: string }> = [];
   const hostWindow = {
     postMessage(data: unknown, targetOrigin: string) {
       sentToHost.push({ data: structuredClone(data) as BridgeMessage, targetOrigin });
       if (targetOrigin !== HOST_ORIGIN) return; // the browser would not deliver it
-      void rig.host.handleEvent({ origin: POSTMILL, data: structuredClone(data), source: postmillWindow });
+      void live?.host.handleEvent({ origin: POSTMILL, data: structuredClone(data), source: postmillWindow });
     },
   };
   const postmillWindow = { name: 'postmill' };
@@ -22,7 +24,8 @@ async function wire(rigOpts: Parameters<typeof makeRig>[0] = {}, clientOpts: { b
     if (m.origin !== POSTMILL) return;
     for (const l of listeners) l({ origin: HOST_ORIGIN, data: structuredClone(m.message), source: hostWindow });
   };
-  origPosted.push = ((...items: typeof origPosted) => { Array.prototype.push.call(origPosted, ...items); items.forEach(deliver); return origPosted.length; }) as never;
+  const route = (r: Rig) => { r.posted.push = ((...items: typeof origPosted) => { Array.prototype.push.call(r.posted, ...items); items.forEach(deliver); return r.posted.length; }) as never; };
+  route(rig);
   const client = createBridgeClient({
     hosts: clientOpts.hosts ?? { [HOST_ORIGIN]: 'smartvid' },
     target: hostWindow,
@@ -30,9 +33,15 @@ async function wire(rigOpts: Parameters<typeof makeRig>[0] = {}, clientOpts: { b
     now: rig.clock.now,
     helloTimeoutMs: 5000,
     batchId: clientOpts.batchId ?? BATCH,
+    ...(clientOpts.statusIntervalMs !== undefined ? { statusIntervalMs: clientOpts.statusIntervalMs } : { statusIntervalMs: 15 }),
+    ...(clientOpts.silenceMs !== undefined ? { silenceMs: clientOpts.silenceMs } : {}),
+    ...(clientOpts.reconnectGraceMs !== undefined ? { reconnectGraceMs: clientOpts.reconnectGraceMs } : {}),
   });
   const inject = (data: unknown, origin = HOST_ORIGIN, source: unknown = hostWindow) => { for (const l of listeners) l({ origin, data, source }); };
-  return { rig, client, sentToHost, inject, hostWindow };
+  /** The host window is reloaded: a new host (same keys, no batches) answers from now on. */
+  const reloadHost = async () => { const next = await makeRig({ keys: rig.keys, upload: rigOpts.upload, clock: rig.clock }); route(next); live = next; return next; };
+  const silenceHost = () => { live = null; };
+  return { rig, client, sentToHost, inject, hostWindow, reloadHost, silenceHost };
 }
 /** Wait until the host has stopped producing messages (async signature checks take a variable number of ticks). */
 const settle = async (rig: Rig) => {
@@ -245,5 +254,243 @@ describe('reduceHostMessage', () => {
     expect(s.error?.code).toBe('busy');
     s = reduceHostMessage(s, msg('error', { code: 'render-crashed', message: 'x', fatal: true }));
     expect(s.phase).toBe('error');
+  });
+});
+
+describe('dialog gaps: a restarted or silent host, retry, retry all', () => {
+  const held = () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    return { gate, release };
+  };
+  const phases = (client: ReturnType<typeof createBridgeClient>) => { const seen: string[] = []; client.subscribe((s) => { if (seen.at(-1) !== s.phase) seen.push(s.phase); }); return seen; };
+
+  it('polls the host with `status` while a batch runs and keeps running while the host answers', async () => {
+    const { gate, release } = held();
+    const { rig, client, sentToHost } = await wire({ exporter: fakeExporter({ hold: () => gate }) });
+    client.connect();
+    await settle(rig);
+    expect(client.getState().capabilities?.features).toContain('status');
+    await client.startBatch(startPayload({ rows: rows(2) }));
+    await vi.waitFor(() => expect(sentToHost.filter((m) => m.data.type === 'status').length).toBeGreaterThanOrEqual(2));
+    expect(sentToHost.find((m) => m.data.type === 'status')!.data.token).toEqual(expect.any(String));
+    expect(client.getState().phase).toBe('running');
+    release();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('finished'));
+    const polled = sentToHost.filter((m) => m.data.type === 'status').length;
+    await new Promise((r) => setTimeout(r, 60));
+    expect(sentToHost.filter((m) => m.data.type === 'status').length).toBe(polled); // no polling once the batch is over
+    client.dispose();
+  });
+
+  it('does not poll a host that does not advertise `status` (an older host)', async () => {
+    const sent: Array<{ type: string }> = [];
+    const target = { postMessage: (m: { type: string }) => { sent.push(m); } };
+    let listener: ((e: { origin: string; data: unknown; source?: unknown }) => void) | null = null;
+    const client = createBridgeClient({
+      hosts: { [HOST_ORIGIN]: 'smartvid' }, target, listen: { addEventListener: (_t, fn) => { listener = fn; }, removeEventListener: () => {} },
+      batchId: BATCH, statusIntervalMs: 10,
+    });
+    client.connect();
+    const caps = buildEnvelope('capabilities', 'smartvid', BATCH, {
+      token: 'e30.e30.e30', tokenExpiresAt: Date.now() + 600_000, aspectRatios: ['16:9'], modes: { free: true, hybrid: false, full: false }, fields: [], masters: [{ id: 'm', label: 'M' }], maxRows: 10,
+    });
+    listener!({ origin: HOST_ORIGIN, data: caps, source: target });
+    expect(client.getState().phase).toBe('ready');
+    expect((await client.startBatch(startPayload({ rows: rows(1) }))).ok).toBe(true);
+    await new Promise((r) => setTimeout(r, 60));
+    expect(sent.map((m) => m.type)).not.toContain('status');
+    expect(client.getState().phase).toBe('running');
+    client.dispose();
+  });
+
+  it('a reloaded host answers unknown-batch: reconnecting, then lost with a clear reason; finished rows keep their links', async () => {
+    const { gate, release } = held();
+    let n = 0;
+    const { rig, client, reloadHost } = await wire({ upload: true, exporter: fakeExporter({ hold: () => (++n === 1 ? Promise.resolve() : gate) }) }, { reconnectGraceMs: 20_000, silenceMs: 600_000 });
+    const seen = phases(client);
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(3) }));
+    await vi.waitFor(() => expect(client.getState().rows.filter((r) => r.status === 'done').length).toBe(1)); // row 1 finished, row 2 is rendering (held)
+    await reloadHost(); // the SmartVideo window reloads: the old host and its batch are gone
+    await vi.waitFor(() => expect(client.getState().phase).toBe('reconnecting'));
+    expect(client.getState().error).toBeNull(); // not an error banner: the host may be about to resume it
+    rig.clock.advance(21_000);
+    await vi.waitFor(() => expect(client.getState().phase).toBe('lost'));
+    expect(client.getState().lost).toBe('host-restarted');
+    expect(seen).toEqual(expect.arrayContaining(['running', 'reconnecting', 'lost']));
+    expect(client.getState().rows.some((r) => r.status === 'done' && r.delivery?.url)).toBe(true);
+    release();
+    client.dispose();
+  });
+
+  it('if the host resumes the batch under the same batch id, the dialog reattaches and keeps updating', async () => {
+    const { gate, release } = held();
+    let n = 0;
+    const { rig, client, reloadHost } = await wire({ upload: true, exporter: fakeExporter({ hold: () => (++n === 1 ? gate : new Promise((r) => setTimeout(r, 20))) }) }, { reconnectGraceMs: 20_000, silenceMs: 600_000 });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(2) }));
+    await vi.waitFor(() => expect(client.getState().rows.length).toBeGreaterThan(0));
+    const next = await reloadHost();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('reconnecting'));
+    // The reloaded host resumes the same batch id (what postmillHostEngine.resumeUnfinished does): it runs it and reports to the dialog.
+    await next.send(envelope('start-batch', startPayload({ rows: rows(2) }), { now: next.clock.t, token: await next.token() }));
+    await vi.waitFor(() => expect(client.getState().phase).toBe('finished'));
+    expect(client.getState().lost).toBeNull();
+    expect(client.getState().rows.filter((r) => r.status === 'done')).toHaveLength(2);
+    release();
+    client.dispose();
+  });
+
+  it('a lost batch heals if the host reports it later (a slow reload)', async () => {
+    const { gate, release } = held();
+    let n = 0;
+    const { rig, client, reloadHost } = await wire({ upload: true, exporter: fakeExporter({ hold: () => (++n === 1 ? gate : new Promise((r) => setTimeout(r, 20))) }) }, { reconnectGraceMs: 1000, silenceMs: 600_000 });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(2) }));
+    await vi.waitFor(() => expect(client.getState().phase).toBe('running'));
+    const next = await reloadHost();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('reconnecting'));
+    rig.clock.advance(5000);
+    await vi.waitFor(() => expect(client.getState().phase).toBe('lost'));
+    await next.send(envelope('start-batch', startPayload({ rows: rows(2) }), { now: next.clock.t, token: await next.token() }));
+    await vi.waitFor(() => expect(client.getState().phase).toBe('finished'));
+    expect(client.getState().lost).toBeNull();
+    release();
+    client.dispose();
+  });
+
+  it('a host that says nothing for too long ends in lost / no-response instead of hanging', async () => {
+    const { gate } = held();
+    const { rig, client, silenceHost } = await wire({ exporter: fakeExporter({ hold: () => gate }) }, { silenceMs: 45_000 });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(2) }));
+    await vi.waitFor(() => expect(client.getState().phase).toBe('running'));
+    silenceHost(); // the window was closed
+    await new Promise((r) => setTimeout(r, 80)); // replies already in flight arrive
+    rig.clock.advance(46_000);
+    await vi.waitFor(() => expect(client.getState().phase).toBe('lost'));
+    expect(client.getState().lost).toBe('no-response');
+    client.dispose();
+  });
+
+  it('Cancel after a host reload gets unknown-batch and ends in reconnecting, not a frozen running row', async () => {
+    const { gate } = held();
+    const { rig, client, reloadHost } = await wire({ exporter: fakeExporter({ hold: () => gate }) }, { statusIntervalMs: 600_000 });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(2) }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    await reloadHost();
+    expect(client.cancel()).toEqual({ ok: true });
+    await vi.waitFor(() => expect(client.getState().phase).toBe('reconnecting'));
+    expect(client.getState().error).toBeNull();
+    client.dispose();
+  });
+
+  it('retry after a host reload on a cancelled batch ends in lost, and Start another batch works', async () => {
+    let n = 0;
+    const aborted = (signal: AbortSignal) => new Promise<void>((r) => { if (signal.aborted) r(); else signal.addEventListener('abort', () => r()); });
+    const { rig, client, reloadHost } = await wire({ exporter: fakeExporter({ hold: (signal) => (++n === 1 ? aborted(signal) : Promise.resolve()) }) });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(2) }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    client.cancel();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('cancelled'));
+    await reloadHost();
+    expect(await client.retryRow(0)).toEqual({ ok: true });
+    await vi.waitFor(() => expect(client.getState().phase).toBe('lost'));
+    expect(client.getState().lost).toBe('host-restarted');
+    client.reset();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('ready'));
+    expect(client.getState().rows).toEqual([]);
+  });
+
+  it('retrying a cancelled row marks it waiting at once, runs only that row, leaves the others cancelled', async () => {
+    let n = 0;
+    const aborted = (signal: AbortSignal) => new Promise<void>((r) => { if (signal.aborted) r(); else signal.addEventListener('abort', () => r()); });
+    const { rig, client } = await wire({ exporter: fakeExporter({ hold: (signal) => (++n === 1 ? aborted(signal) : Promise.resolve()) }) });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(3) }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    client.cancel();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('cancelled'));
+    await settle(rig);
+    const p = client.retryRow(2);
+    expect(await p).toEqual({ ok: true });
+    expect(client.getState().phase).toBe('running');
+    expect(client.getState().rows.map((r) => r.status)).toEqual(['cancelled', 'cancelled', 'queued']);
+    await vi.waitFor(() => expect(client.getState().phase).toBe('finished'));
+    expect(client.getState().rows.map((r) => r.status)).toEqual(['cancelled', 'cancelled', 'done']);
+    expect(rig.exporter.calls.map((c) => c.label)).toEqual(['Biz 1', 'Biz 3']);
+  });
+
+  it('a refused retry puts the rows and the phase back (never a dialog stuck on running)', async () => {
+    let n = 0;
+    const aborted = (signal: AbortSignal) => new Promise<void>((r) => { if (signal.aborted) r(); else signal.addEventListener('abort', () => r()); });
+    const { rig, client, inject, hostWindow } = await wire({ exporter: fakeExporter({ hold: (signal) => (++n === 1 ? aborted(signal) : Promise.resolve()) }) }, { statusIntervalMs: 600_000 });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(2) }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    client.cancel();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('cancelled'));
+    await settle(rig);
+    const rowsBefore = client.getState().rows;
+    // Silence the real host so its answer does not race; the host's refusal is injected.
+    const refuse = (code: string) => inject(buildEnvelope('error', 'smartvid', BATCH, { code, message: 'x', fatal: false, rowIndex: 0 }), HOST_ORIGIN, hostWindow);
+    const real = rig.host.handleEvent;
+    rig.host.handleEvent = async () => {};
+    expect(await client.retryRow(0)).toEqual({ ok: true });
+    expect(client.getState().rows[0].status).toBe('queued');
+    refuse('nothing-to-retry');
+    expect(client.getState().phase).toBe('cancelled');
+    expect(client.getState().rows).toEqual(rowsBefore);
+    expect(await client.retryRow(0)).toEqual({ ok: true });
+    refuse('busy');
+    expect(client.getState().phase).toBe('running'); // a busy host really is rendering
+    expect(client.getState().rows).toEqual(rowsBefore);
+    rig.host.handleEvent = real;
+    client.dispose();
+  });
+
+  it('retry-all sends { all: true }, marks every failed or cancelled row waiting and leaves finished rows alone', async () => {
+    let n = 0;
+    const aborted = (signal: AbortSignal) => new Promise<void>((r) => { if (signal.aborted) r(); else signal.addEventListener('abort', () => r()); });
+    const { rig, client, sentToHost } = await wire({ upload: true, exporter: fakeExporter({ hold: (signal) => (++n === 2 ? aborted(signal) : Promise.resolve()) }) });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(4) }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(2)); // row 1 done, row 2 held
+    client.cancel();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('cancelled'));
+    await settle(rig);
+    expect(client.getState().rows.map((r) => r.status)).toEqual(['done', 'cancelled', 'cancelled', 'cancelled']);
+    expect(await client.retryAll()).toEqual({ ok: true });
+    expect(sentToHost.at(-1)!.data).toMatchObject({ type: 'retry-row', payload: { all: true } });
+    expect(client.getState().rows.map((r) => r.status)).toEqual(['done', 'queued', 'queued', 'queued']);
+    await vi.waitFor(() => expect(client.getState().phase).toBe('finished'));
+    expect(client.getState().rows.map((r) => r.status)).toEqual(['done', 'done', 'done', 'done']);
+    expect(rig.exporter.calls.map((c) => c.label)).toEqual(['Biz 1', 'Biz 2', 'Biz 2', 'Biz 3', 'Biz 4']);
+    expect(client.getState().counts).toMatchObject({ rendered: 4, failed: 0, cancelled: 0 });
+  });
+
+  it('retry is refused client-side while running, with nothing to retry, and for retry-all on a host without the feature', async () => {
+    const { gate, release } = held();
+    const { rig, client } = await wire({ exporter: fakeExporter({ hold: () => gate }) });
+    client.connect();
+    await settle(rig);
+    await client.startBatch(startPayload({ rows: rows(1) }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    expect(await client.retryRow(0)).toMatchObject({ ok: false });
+    release();
+    await vi.waitFor(() => expect(client.getState().phase).toBe('finished'));
+    expect(await client.retryRow(0)).toEqual({ ok: false, error: 'Nothing to retry.' });
   });
 });

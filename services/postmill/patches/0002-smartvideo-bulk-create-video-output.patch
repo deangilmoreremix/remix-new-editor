@@ -1,18 +1,18 @@
 diff --git a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
-index 8f95258..5d5ccc2 100644
+index 8f95258..deb5469 100644
 --- a/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
 +++ b/apps/frontend/src/components/media-tools/designer/bulk-create-dialog.tsx
-@@ -14,6 +14,9 @@ import { parseSpreadsheetText } from '@postmill-ai/frontend/components/shared/cs
+@@ -14,6 +14,9 @@
  import { Button } from '@postmill-ai/react/form/button';
  import SafeImage from '@postmill-ai/react/helpers/safe.image';
  import { buildBulkTemplateCsv, inferBulkHeaderKind } from './bulk-create-template';
 +import { createBridgeClient, DEFAULT_BRIDGE_HOSTS, type BridgeClient, type BridgeClientState, type BridgeRowResult } from './bulk-video/client';
 +import { VIDEO_ASPECTS, VIDEO_FIELDS, type BridgeAppId, type FactoryModeId, type VideoAspect } from './bulk-video/protocol';
-+import { buildStartPayload, inferVideoFieldMap, videoModeAvailability, videoStartBlockers } from './bulk-video/videoOptions';
++import { buildStartPayload, fetchVideoBlob, inferVideoFieldMap, videoDownloadMethod, videoDownloadName, videoModeAvailability, videoStartBlockers } from './bulk-video/videoOptions';
  
  type Store = ReturnType<typeof import('./designer.store').createDesignerStore>;
  type Row = Record<string, string>;
-@@ -51,6 +54,20 @@ interface BulkJob {
+@@ -51,6 +54,20 @@
  
  const MAX_FILE_BYTES = 5 * 1024 * 1024;
  
@@ -33,7 +33,7 @@ index 8f95258..5d5ccc2 100644
  const mapBulkRows = (
    sourceRows: Row[],
    doc: ReturnType<Store['getState']>['doc'],
-@@ -81,6 +98,14 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -81,6 +98,16 @@
    const [starting, setStarting] = useState(false);
    const startingRef = useRef(false);
    const [job, setJob] = useState<BulkJob | null>(null);
@@ -43,12 +43,14 @@ index 8f95258..5d5ccc2 100644
 +  const [videoColumns, setVideoColumns] = useState<Record<string, string>>({});
 +  const [videoMasterId, setVideoMasterId] = useState('');
 +  const [bridge, setBridge] = useState<BridgeClientState | null>(null);
++  // Per finished row: 'busy' while a download is being fetched, otherwise why it could not be downloaded (the Open link still works).
++  const [videoDownloads, setVideoDownloads] = useState<Record<string, string>>({});
 +  const bridgeRef = useRef<BridgeClient | null>(null);
 +  const png = output === 'png';
    const doc = store((state) => state.doc);
    const designName = store((state) => state.designName);
    const resolvedSource = source || { kind: 'draft' as const, name: designName };
-@@ -113,6 +138,33 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -113,6 +140,33 @@
      if (pollTimer.current) clearTimeout(pollTimer.current);
    }, []);
  
@@ -82,7 +84,7 @@ index 8f95258..5d5ccc2 100644
    const poll = useCallback((jobId: string) => {
      const tick = async () => {
        try {
-@@ -185,6 +237,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -185,6 +239,7 @@
              ? nextHeaders.find((header) => inferBulkHeaderKind(header) === target.kind) || ''
              : '',
          ])));
@@ -90,7 +92,7 @@ index 8f95258..5d5ccc2 100644
        } catch (cause) {
          setError((cause as Error).message || t('designer_bulk_parse_failed', 'Could not parse the spreadsheet.'));
        }
-@@ -271,6 +324,41 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -271,6 +326,76 @@
      }
    };
  
@@ -101,7 +103,9 @@ index 8f95258..5d5ccc2 100644
 +    caps: videoCaps, rowCount: sourceRows.length, columnFor: videoColumns, aspects: videoAspects, masterId: videoMaster, mode: videoMode,
 +  });
 +  const videoPhase = bridge?.phase ?? 'idle';
-+  const videoBusy = videoPhase === 'running';
++  // `reconnecting` is a batch the host stopped answering for (its window was reloaded): nothing can be started or changed meanwhile.
++  const videoBusy = videoPhase === 'running' || videoPhase === 'reconnecting';
++  const videoRetryable = (bridge?.rows || []).filter((row) => row.status === 'failed' || row.status === 'cancelled').length;
 +
 +  const startVideo = async () => {
 +    const client = bridgeRef.current;
@@ -109,6 +113,7 @@ index 8f95258..5d5ccc2 100644
 +    startingRef.current = true;
 +    setStarting(true);
 +    setError('');
++    setVideoDownloads({});
 +    try {
 +      const result = await client.startBatch(buildStartPayload({
 +        caps: videoCaps, rowCount: sourceRows.length, columnFor: videoColumns, aspects: videoAspects, masterId: videoMaster,
@@ -119,6 +124,38 @@ index 8f95258..5d5ccc2 100644
 +      startingRef.current = false;
 +      setStarting(false);
 +    }
++  };
++
++  const retryVideo = async (row?: BridgeRowResult) => {
++    const client = bridgeRef.current;
++    if (!client) return;
++    setError('');
++    const result = await (row ? client.retryRow(row.rowIndex, row.aspect || undefined) : client.retryAll());
++    if (result.ok === false) setError(result.error);
++  };
++
++  // Browsers ignore `download` on a cross-origin link and a cross-origin fetch needs the storage server's permission, so: a link the
++  // storage server serves as an attachment when SmartVideo supplies one, else try a CORS fetch, else leave "Open video".
++  const downloadVideo = async (row: BridgeRowResult) => {
++    const delivery = row.delivery;
++    if (!delivery) return;
++    const key = `${row.rowIndex}:${row.aspect ?? '-'}`;
++    setVideoDownloads((current) => ({ ...current, [key]: 'busy' }));
++    // `window.fetch`, NOT this component's `fetch` (Postmill's own backend client, which adds the backend URL and the login).
++    const fetched = await fetchVideoBlob(delivery, (url, init) => window.fetch(url, init as RequestInit));
++    if (fetched.ok === false) {
++      setVideoDownloads((current) => ({ ...current, [key]: fetched.message }));
++      return;
++    }
++    const href = URL.createObjectURL(fetched.blob);
++    const link = document.createElement('a');
++    link.href = href;
++    link.download = videoDownloadName(row, delivery.extension);
++    document.body.appendChild(link);
++    link.click();
++    link.remove();
++    setTimeout(() => URL.revokeObjectURL(href), 60_000);
++    setVideoDownloads((current) => { const next = { ...current }; delete next[key]; return next; });
 +  };
 +
 +  const toggleVideoAspect = (aspect: VideoAspect) => setVideoAspects((current) => (
@@ -132,7 +169,7 @@ index 8f95258..5d5ccc2 100644
    const downloadTemplate = () => {
      const csv = buildBulkTemplateCsv(headers, (header) =>
        variables.find((variable) => mapping[variable.name] === header)?.kind ||
-@@ -315,6 +403,19 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -315,6 +440,19 @@
        </details>
        {!job && (
          <>
@@ -152,7 +189,7 @@ index 8f95258..5d5ccc2 100644
            <input
              ref={fileInput}
              type="file"
-@@ -337,7 +438,168 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -337,7 +475,239 @@
                {t('designer_bulk_rows_loaded', '{{count}} data rows loaded', { count: sourceRows.length })}
              </div>
            )}
@@ -246,7 +283,7 @@ index 8f95258..5d5ccc2 100644
 +                      <Button loading={starting} disabled={!!videoBlockers.length || videoBusy} onClick={startVideo}>
 +                        {t('designer_bulk_video_start', 'Create {{count}} videos', { count: sourceRows.length * videoAspects.length })}
 +                      </Button>
-+                      {videoBusy && (
++                      {videoPhase === 'running' && (
 +                        <Button secondary onClick={() => bridgeRef.current?.cancel()}>
 +                          {t('designer_bulk_video_cancel', 'Cancel')}
 +                        </Button>
@@ -256,15 +293,36 @@ index 8f95258..5d5ccc2 100644
 +                  )}
 +                </>
 +              )}
-+              {(videoPhase === 'running' || videoPhase === 'finished' || videoPhase === 'cancelled') && (
++              {(videoPhase === 'running' || videoPhase === 'reconnecting' || videoPhase === 'lost' || videoPhase === 'finished' || videoPhase === 'cancelled') && (
 +                <div className="space-y-2">
 +                  <div className="text-[13px] font-medium text-textColor">
 +                    {videoPhase === 'finished'
 +                      ? t('designer_bulk_video_complete', 'Videos rendered')
 +                      : videoPhase === 'cancelled'
 +                        ? t('designer_bulk_video_cancelled', 'Rendering cancelled')
-+                        : t('designer_bulk_video_running', 'Rendering videos one at a time…')}
++                        : videoPhase === 'reconnecting'
++                          ? t('designer_bulk_video_reconnecting', 'Reconnecting to SmartVideo…')
++                          : videoPhase === 'lost'
++                            ? t('designer_bulk_video_lost', 'This batch stopped')
++                            : t('designer_bulk_video_running', 'Rendering videos one at a time…')}
 +                  </div>
++                  {videoPhase === 'reconnecting' && (
++                    <p role="status" className="text-[12px] text-textColor/70">
++                      {t('designer_bulk_video_reconnecting_hint', 'The SmartVideo window restarted. Checking whether it resumed this batch…')}
++                    </p>
++                  )}
++                  {videoPhase === 'lost' && (
++                    <div role="alert" className="space-y-1 rounded-md border border-studioBorder p-2 text-[12px] text-dangerText">
++                      <p>
++                        {bridge?.lost === 'no-response'
++                          ? t('designer_bulk_video_lost_no_response', 'SmartVideo is not responding. Its window may have been closed; open it again and start a new batch.')
++                          : t('designer_bulk_video_lost_restarted', 'The SmartVideo window restarted; this batch is no longer running there.')}
++                      </p>
++                      <p className="text-textColor/70">
++                        {t('designer_bulk_video_lost_hint', 'Videos that finished keep their links below. Start a new batch to render the rest; if SmartVideo picks this batch up again, this list updates by itself.')}
++                      </p>
++                    </div>
++                  )}
 +                  {bridge?.counts && (
 +                    <div className="text-[12px] text-textColor/60">
 +                      {t('designer_bulk_video_progress', '{{done}} rendered · {{failed}} failed · {{queued}} waiting', {
@@ -277,28 +335,69 @@ index 8f95258..5d5ccc2 100644
 +                      <div key={`${row.rowIndex}:${row.aspect ?? '-'}`} className="flex items-center justify-between gap-3 p-2 text-[12px]">
 +                        <span className="text-textColor/70">{videoRowLabel(row)} · {row.label}</span>
 +                        {row.status === 'done' && row.delivery?.kind === 'uploaded' && (
-+                          <a href={row.delivery.url} target="_blank" rel="noreferrer" className="text-btnPrimaryAccent hover:underline">
-+                            {t('designer_bulk_video_open', 'Open video')}
-+                          </a>
++                          <span className="flex flex-wrap items-center justify-end gap-3">
++                            {videoDownloads[`${row.rowIndex}:${row.aspect ?? '-'}`] && videoDownloads[`${row.rowIndex}:${row.aspect ?? '-'}`] !== 'busy' && (
++                              <span role="status" className="max-w-[260px] text-[11px] text-textColor/60">{videoDownloads[`${row.rowIndex}:${row.aspect ?? '-'}`]}</span>
++                            )}
++                            {videoDownloadMethod(row.delivery) === 'attachment-link' && (
++                              <a
++                                href={row.delivery.downloadUrl}
++                                download={videoDownloadName(row, row.delivery.extension)}
++                                target="_blank"
++                                rel="noreferrer"
++                                className="text-btnPrimaryAccent hover:underline"
++                              >
++                                {t('designer_bulk_video_download', 'Download')}
++                              </a>
++                            )}
++                            {videoDownloadMethod(row.delivery) === 'fetch' && (
++                              <button
++                                type="button"
++                                disabled={videoDownloads[`${row.rowIndex}:${row.aspect ?? '-'}`] === 'busy'}
++                                className="text-btnPrimaryAccent hover:underline disabled:opacity-50"
++                                onClick={() => { void downloadVideo(row); }}
++                              >
++                                {videoDownloads[`${row.rowIndex}:${row.aspect ?? '-'}`] === 'busy'
++                                  ? t('designer_bulk_video_downloading', 'Downloading…')
++                                  : t('designer_bulk_video_download', 'Download')}
++                              </button>
++                            )}
++                            <a href={row.delivery.url} target="_blank" rel="noreferrer" className="text-btnPrimaryAccent hover:underline">
++                              {t('designer_bulk_video_open', 'Open video')}
++                            </a>
++                          </span>
 +                        )}
 +                        {row.status === 'done' && row.delivery?.kind === 'blob-url' && (
 +                          <span className="text-textColor/60">{t('designer_bulk_video_in_host', 'Rendered in SmartVideo')}</span>
 +                        )}
-+                        {row.status === 'rendering' && (
++                        {row.status === 'rendering' && (videoPhase === 'reconnecting' || videoPhase === 'lost') && (
++                          <span className="text-dangerText">{t('designer_bulk_video_row_interrupted', 'Interrupted')}</span>
++                        )}
++                        {row.status === 'rendering' && videoPhase !== 'reconnecting' && videoPhase !== 'lost' && (
 +                          <span className="text-textColor/60">{Math.round((row.progress ?? 0) * 100)}%</span>
 +                        )}
-+                        {row.status === 'cancelled' && <span className="text-textColor/60">{t('designer_bulk_video_row_cancelled', 'Cancelled')}</span>}
++                        {row.status === 'queued' && <span className="text-textColor/60">{t('designer_bulk_video_row_waiting', 'Waiting')}</span>}
++                        {row.status === 'cancelled' && (
++                          <span className="flex items-center gap-2">
++                            <span className="text-textColor/60">{t('designer_bulk_video_row_cancelled', 'Cancelled')}</span>
++                            {!videoBusy && videoPhase !== 'lost' && (
++                              <button type="button" className="text-btnPrimaryAccent hover:underline" onClick={() => { void retryVideo(row); }}>
++                                {t('designer_bulk_video_retry', 'Retry')}
++                              </button>
++                            )}
++                          </span>
++                        )}
 +                        {row.status === 'invalid' && (
 +                          <span className="text-dangerText">{row.issues?.map((issue) => issue.message).join(' ') || t('designer_bulk_row_failed', 'Failed')}</span>
 +                        )}
 +                        {row.status === 'failed' && (
 +                          <span className="flex items-center gap-2">
 +                            <span className="text-dangerText">{row.error || t('designer_bulk_row_failed', 'Failed')}</span>
-+                            {!videoBusy && (
++                            {!videoBusy && videoPhase !== 'lost' && (
 +                              <button
 +                                type="button"
 +                                className="text-btnPrimaryAccent hover:underline"
-+                                onClick={() => { void bridgeRef.current?.retryRow(row.rowIndex, row.aspect || undefined); }}
++                                onClick={() => { void retryVideo(row); }}
 +                              >
 +                                {t('designer_bulk_video_retry', 'Retry')}
 +                              </button>
@@ -309,9 +408,18 @@ index 8f95258..5d5ccc2 100644
 +                    ))}
 +                  </div>
 +                  {!videoBusy && (
-+                    <Button secondary onClick={() => bridgeRef.current?.reset()}>
-+                      {t('designer_bulk_video_another', 'Start another batch')}
-+                    </Button>
++                    <div className="flex flex-wrap items-center gap-2">
++                      {videoPhase !== 'lost' && videoRetryable > 1 && !!videoCaps?.features?.includes('retry-all') && (
++                        <Button secondary onClick={() => { void retryVideo(); }}>
++                          {t('designer_bulk_video_retry_all', 'Retry all failed or cancelled ({{count}})', { count: videoRetryable })}
++                        </Button>
++                      )}
++                      <Button secondary onClick={() => { setVideoDownloads({}); bridgeRef.current?.reset(); }}>
++                        {videoPhase === 'lost'
++                          ? t('designer_bulk_video_new_batch', 'Start a new batch')
++                          : t('designer_bulk_video_another', 'Start another batch')}
++                      </Button>
++                    </div>
 +                  )}
 +                </div>
 +              )}
@@ -322,7 +430,7 @@ index 8f95258..5d5ccc2 100644
              <div className="space-y-2">
                <div className="text-[12px] font-medium text-textColor/70">{t('designer_bulk_map_columns', 'Map spreadsheet columns')}</div>
                {variables.map((variable: BulkVariable) => (
-@@ -360,7 +622,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -360,7 +730,7 @@
                ))}
              </div>
            )}
@@ -331,7 +439,7 @@ index 8f95258..5d5ccc2 100644
              <div className="space-y-2 rounded-md border border-studioBorder p-3">
                <div className="text-[12px] font-medium text-textColor/70">
                  {t('designer_bulk_assign_elements', 'Assign design elements')}
-@@ -416,12 +678,12 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -416,12 +786,12 @@
                </Button>
              </div>
            )}
@@ -346,7 +454,7 @@ index 8f95258..5d5ccc2 100644
              <div className="flex gap-2">
                <Button secondary loading={previewLoading} disabled={!variables.length || starting} onClick={generatePreview}>
                  {t('designer_bulk_preview', 'Preview first row')}
-@@ -431,7 +693,7 @@ export const BulkCreateDialog: FC<BulkCreateDialogProps> = ({ store, source, onC
+@@ -431,7 +801,7 @@
                </Button>
              </div>
            )}
@@ -359,7 +467,7 @@ diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/client
 new file mode 100644
 --- /dev/null
 +++ b/apps/frontend/src/components/media-tools/designer/bulk-video/client.ts
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,300 @@
 +/**
 + * Postmill-side bridge client (runs inside the Bulk Create dialog; copied into the Postmill frontend by patch 0002).
 + *
@@ -382,15 +490,24 @@ new file mode 100644
 +  rowIndex: number;
 +  aspect: VideoAspect | null;
 +  label: string;
-+  status: RowStatus | 'rendering';
++  /** `queued`: the person asked for a retry and the host has not started that row yet. */
++  status: RowStatus | 'rendering' | 'queued';
 +  progress?: number;
 +  error?: string;
 +  issues?: Array<{ column: string; message: string }>;
 +  delivery?: RowDelivery;
 +}
-+export type BridgePhase = 'idle' | 'connecting' | 'ready' | 'no-host' | 'running' | 'finished' | 'cancelled' | 'error';
++/**
++ * `reconnecting`: a batch was running and the host answered `unknown-batch` (its window was reloaded); it may resume the batch
++ * under the same id, so the dialog waits a short grace period. `lost`: the host no longer has the batch (see `BridgeClientState.lost`).
++ * Both heal on their own if the host reports the batch again.
++ */
++export type BridgePhase = 'idle' | 'connecting' | 'ready' | 'no-host' | 'running' | 'reconnecting' | 'lost' | 'finished' | 'cancelled' | 'error';
++export type LostReason = 'host-restarted' | 'no-response';
 +export interface BridgeClientState {
 +  phase: BridgePhase;
++  /** Why the batch cannot be followed any more (phase `lost`). */
++  lost: LostReason | null;
 +  appId: BridgeAppId | null;
 +  batchId: string;
 +  capabilities: CapabilitiesPayload | null;
@@ -400,7 +517,7 @@ new file mode 100644
 +}
 +
 +export const initialBridgeState = (batchId: string): BridgeClientState => ({
-+  phase: 'idle', appId: null, batchId, capabilities: null, counts: null, rows: [], error: null,
++  phase: 'idle', lost: null, appId: null, batchId, capabilities: null, counts: null, rows: [], error: null,
 +});
 +
 +const rowKey = (r: { rowIndex: number; aspect: VideoAspect | null }) => `${r.rowIndex}:${r.aspect ?? '-'}`;
@@ -413,6 +530,7 @@ new file mode 100644
 +    case 'progress': {
 +      const p = msg.payload;
 +      const phase: BridgePhase = p.state === 'finished' ? 'finished' : p.state === 'cancelled' ? 'cancelled' : p.state === 'idle' ? state.phase : 'running';
++      // The host reporting the batch again is proof it is there: a reconnecting or lost batch is followed again.
 +      let rows = state.rows;
 +      if (p.current) {
 +        const cur = p.current;
@@ -422,7 +540,7 @@ new file mode 100644
 +        else if (existing) rows = rows.map((r) => (rowKey(r) === key ? { ...r, status: 'rendering', progress: cur.progress } : r));
 +        else rows = [...rows, { rowIndex: cur.rowIndex, aspect: cur.aspect, label: cur.label, status: 'rendering', progress: cur.progress }];
 +      }
-+      return { ...state, phase, counts: p.counts, rows };
++      return { ...state, phase, lost: phase === 'reconnecting' || phase === 'lost' ? state.lost : null, error: state.error?.code === 'unknown-batch' ? null : state.error, counts: p.counts, rows };
 +    }
 +    case 'row-done': {
 +      const p = msg.payload;
@@ -435,6 +553,12 @@ new file mode 100644
 +      return { ...state, rows };
 +    }
 +    case 'error':
++      if (msg.payload.code === 'unknown-batch') {
++        // The host has no such batch: its window was reloaded (or it never had it). Never leave the dialog "running" on a frozen row.
++        if (state.phase === 'running' || state.phase === 'reconnecting') return { ...state, phase: 'reconnecting', error: null };
++        if (state.phase === 'finished' || state.phase === 'cancelled') return { ...state, phase: 'lost', lost: 'host-restarted', error: null };
++        if (state.phase === 'lost') return state;
++      }
 +      return { ...state, error: { code: msg.payload.code, message: msg.payload.message }, phase: msg.payload.fatal ? 'error' : state.phase };
 +    default:
 +      return state;
@@ -456,6 +580,12 @@ new file mode 100644
 +  /** How long to wait for the host before reporting `no-host`. */
 +  helloTimeoutMs?: number;
 +  batchId?: string;
++  /** While a batch runs, ask the host this often whether it still has it (needs the host's `status` feature). Default 4 s. */
++  statusIntervalMs?: number;
++  /** Nothing at all heard from the host for this long while a batch runs -> `lost` / `no-response`. Default 45 s. */
++  silenceMs?: number;
++  /** After `unknown-batch` while running: wait this long for the host to resume the batch before `lost` / `host-restarted`. Default 20 s. */
++  reconnectGraceMs?: number;
 +}
 +export type StartResult = { ok: true } | { ok: false; error: string };
 +
@@ -475,7 +605,37 @@ new file mode 100644
 +  let attached = false;
 +  let waiter: ((ok: boolean) => void) | null = null;
 +  const subs = new Set<(s: BridgeClientState) => void>();
-+  const set = (next: BridgeClientState) => { state = next; for (const fn of subs) fn(state); };
++  const statusEveryMs = options.statusIntervalMs ?? 4000;
++  const silenceMs = options.silenceMs ?? 45_000;
++  const graceMs = options.reconnectGraceMs ?? 20_000;
++  let lastHeard = now();
++  let reconnectSince = 0;
++  let poller: ReturnType<typeof setInterval> | null = null;
++  let polling = false;
++  /** What a retry request changed optimistically, so a refused retry can put the rows back. */
++  let beforeRetry: { rows: BridgeRowResult[]; phase: BridgePhase } | null = null;
++
++  /** While a batch runs the dialog asks the host whether it still has it; a silent or restarted host must never leave it hanging. */
++  const syncPoller = () => {
++    const wanted = (state.phase === 'running' || state.phase === 'reconnecting') && !!options.target && !!state.capabilities?.features?.includes('status');
++    if (wanted && !poller) { lastHeard = now(); poller = setInterval(() => { void tick(); }, statusEveryMs); }
++    else if (!wanted && poller) { clearInterval(poller); poller = null; }
++  };
++  const set = (next: BridgeClientState) => {
++    if (next.phase === 'reconnecting' && state.phase !== 'reconnecting') reconnectSince = now();
++    state = next;
++    syncPoller();
++    for (const fn of subs) fn(state);
++  };
++  const tick = async () => {
++    if (state.phase !== 'running' && state.phase !== 'reconnecting') return;
++    const t = now();
++    if (state.phase === 'reconnecting' && t - reconnectSince > graceMs) { set({ ...state, phase: 'lost', lost: 'host-restarted' }); return; }
++    if (t - lastHeard > silenceMs) { set({ ...state, phase: 'lost', lost: 'no-response' }); return; }
++    if (polling) return;
++    polling = true;
++    try { if (await freshToken()) post('status', {}); } finally { polling = false; }
++  };
 +
 +  const onMessage = (e: { origin: string; data: unknown; source?: unknown }) => {
 +    const appId = hosts.get(e.origin);
@@ -487,13 +647,24 @@ new file mode 100644
 +    if (msg.appId !== appId || msg.batchId !== batchId) return;
 +    if (nonces.reserve(`${e.origin}:${msg.nonce}`, msg.expiresAt, now()) !== true) return;
 +    hostOrigin = e.origin;
++    lastHeard = now();
 +    if (msg.type === 'capabilities') {
 +      token = { value: msg.payload.token, expiresAt: msg.payload.tokenExpiresAt };
 +      if (timer) { clearTimeout(timer); timer = null; }
 +      state = { ...state, appId };
 +      waiter?.(true); waiter = null;
 +    }
-+    set(reduceHostMessage({ ...state, appId }, msg));
++    let next = reduceHostMessage({ ...state, appId }, msg);
++    if (msg.type === 'error' && msg.payload.code === 'unknown-batch' && beforeRetry) {
++      // A retry on a batch the host no longer has: nothing was running before it, so there is nothing to wait for.
++      next = { ...next, rows: beforeRetry.rows, phase: 'lost', lost: 'host-restarted', error: null };
++      beforeRetry = null;
++    } else if (msg.type === 'error' && beforeRetry && (msg.payload.code === 'nothing-to-retry' || msg.payload.code === 'busy')) {
++      // The host refused the retry: the rows go back to what they were. A busy host really is rendering; with nothing to retry it is not.
++      next = { ...next, rows: beforeRetry.rows, phase: msg.payload.code === 'busy' ? 'running' : beforeRetry.phase };
++      beforeRetry = null;
++    } else if (msg.type === 'progress' || msg.type === 'row-done') beforeRetry = null;
++    set(next);
 +  };
 +
 +  const postHello = () => {
@@ -516,17 +687,22 @@ new file mode 100644
 +    }, options.helloTimeoutMs ?? 4000);
 +  };
 +
-+  const freshToken = async (): Promise<boolean> => {
-+    if (token && token.expiresAt - now() > 15_000) return true;
-+    if (!options.target) return false;
-+    return new Promise<boolean>((resolve) => {
-+      waiter = resolve;
++  let refreshing: Promise<boolean> | null = null;
++  /** A token with enough life left, asking the host for a new one if needed. One request in flight at a time (the status poll and a click can overlap). */
++  const freshToken = (): Promise<boolean> => {
++    if (token && token.expiresAt - now() > 15_000) return Promise.resolve(true);
++    if (!options.target) return Promise.resolve(false);
++    if (refreshing) return refreshing;
++    refreshing = new Promise<boolean>((resolve) => {
++      const finish = (ok: boolean) => { if (waiter === finish) waiter = null; refreshing = null; clearTimeout(giveUp); resolve(ok); };
++      const giveUp = setTimeout(() => finish(false), options.helloTimeoutMs ?? 4000);
++      waiter = finish;
 +      postHello();
-+      setTimeout(() => { if (waiter === resolve) { waiter = null; resolve(false); } }, options.helloTimeoutMs ?? 4000);
 +    });
++    return refreshing;
 +  };
 +
-+  const post = (type: 'start-batch' | 'cancel' | 'retry-row', payload: unknown): StartResult => {
++  const post = (type: 'start-batch' | 'cancel' | 'retry-row' | 'status', payload: unknown): StartResult => {
 +    if (!options.target || !hostOrigin || !token) return { ok: false, error: 'Not connected to SmartVideo.' };
 +    const appId = hosts.get(hostOrigin)!;
 +    const envelope = buildEnvelope(type, appId, batchId, payload as never, { now: now(), token: token.value });
@@ -538,6 +714,21 @@ new file mode 100644
 +    }
 +    options.target.postMessage(envelope, hostOrigin);
 +    return { ok: true };
++  };
++
++  const retry = async (payload: { rowIndex: number; aspect?: VideoAspect } | { all: true }, select: (r: BridgeRowResult) => boolean): Promise<StartResult> => {
++    if (state.phase !== 'finished' && state.phase !== 'cancelled') return { ok: false, error: 'Wait for the batch to stop before retrying.' };
++    const retryable = state.rows.filter((r) => (r.status === 'failed' || r.status === 'cancelled') && select(r));
++    if (retryable.length === 0) return { ok: false, error: 'Nothing to retry.' };
++    if (!(await freshToken())) return { ok: false, error: 'The SmartVideo session expired. Reconnect and try again.' };
++    const result = post('retry-row', payload);
++    if (result.ok) {
++      beforeRetry = { rows: state.rows, phase: state.phase };
++      // Those rows now wait for their turn; the batch is running again (the host confirms with its own progress message).
++      const rows = state.rows.map((r): BridgeRowResult => (retryable.includes(r) ? { rowIndex: r.rowIndex, aspect: r.aspect, label: r.label, status: 'queued' } : r));
++      set({ ...state, phase: 'running', rows, error: null });
++    }
++    return result;
 +  };
 +
 +  return {
@@ -553,8 +744,12 @@ new file mode 100644
 +    },
 +    cancel: (): StartResult => post('cancel', {}),
 +    async retryRow(rowIndex: number, aspect?: VideoAspect): Promise<StartResult> {
-+      if (!(await freshToken())) return { ok: false, error: 'The SmartVideo session expired. Reconnect and try again.' };
-+      return post('retry-row', { rowIndex, ...(aspect ? { aspect } : {}) });
++      return retry({ rowIndex, ...(aspect ? { aspect } : {}) }, (r) => r.rowIndex === rowIndex && (!aspect || r.aspect === aspect));
++    },
++    /** Retry every failed or cancelled row (needs the host's `retry-all` feature; otherwise one request per row would be refused as busy). */
++    async retryAll(): Promise<StartResult> {
++      if (!state.capabilities?.features?.includes('retry-all')) return { ok: false, error: 'This SmartVideo version cannot retry all rows at once.' };
++      return retry({ all: true }, () => true);
 +    },
 +    /** After a finished/cancelled batch: new batch id, same host. */
 +    reset() {
@@ -565,6 +760,7 @@ new file mode 100644
 +    },
 +    dispose() {
 +      if (timer) clearTimeout(timer);
++      if (poller) { clearInterval(poller); poller = null; }
 +      if (attached) options.listen.removeEventListener('message', onMessage);
 +      attached = false;
 +      subs.clear();
@@ -576,7 +772,7 @@ diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/protoc
 new file mode 100644
 --- /dev/null
 +++ b/apps/frontend/src/components/media-tools/designer/bulk-video/protocol.ts
-@@ -0,0 +1,453 @@
+@@ -0,0 +1,475 @@
 +/**
 + * SmartVideo <-> Postmill rendering bridge: wire protocol, content guard and replay cache.
 + *
@@ -601,6 +797,9 @@ new file mode 100644
 + * Result delivery (host -> Postmill, `row-done.payload.delivery`):
 + *  - `uploaded`  the host uploaded the MP4 through its EXISTING storage (uploadPersonalizationAsset: durable https URL) and
 + *                sends only that https URL. This is the only form another origin (Postmill) can actually open.
++ *                It may also carry `downloadUrl`: a same-origin https URL on which the STORAGE SERVER itself answers with
++ *                `Content-Disposition: attachment` (e.g. a Supabase public object URL with `?download=<name>`), so a plain link
++ *                downloads the file with no CORS involved. Without it the dialog tries a CORS `fetch` and falls back to "Open".
 + *  - `blob-url`  fallback when the host has no uploader: a `blob:` URL created in the HOST window. Blob URLs are scoped to the
 + *                creating origin, so Postmill (a different origin) can display the row as "rendered" but cannot fetch it; the
 + *                host window keeps the file and offers the download. Never base64 file contents over postMessage.
@@ -611,7 +810,7 @@ new file mode 100644
 +export const BRIDGE_APP_IDS = ['smartvid', 'go'] as const;
 +export type BridgeAppId = (typeof BRIDGE_APP_IDS)[number];
 +
-+export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row'] as const;
++export const POSTMILL_TO_HOST = ['hello', 'start-batch', 'cancel', 'retry-row', 'status'] as const;
 +export const HOST_TO_POSTMILL = ['capabilities', 'progress', 'row-done', 'error'] as const;
 +export type PostmillToHostType = (typeof POSTMILL_TO_HOST)[number];
 +export type HostToPostmillType = (typeof HOST_TO_POSTMILL)[number];
@@ -681,7 +880,13 @@ new file mode 100644
 +  masters: Array<{ id: string; label: string }>;
 +  maxRows: number;
 +  spendAuthorization?: SpendAuthorization;
++  /**
++   * Optional protocol extensions this host understands (additive; an older host omits it and the dialog then does not use them):
++   * `status` (answers a `status` request with the batch's progress or `unknown-batch`) and `retry-all` (`retry-row {all:true}`).
++   */
++  features?: string[];
 +}
++export const HOST_FEATURES = ['status', 'retry-all'] as const;
 +export interface StartBatchPayload {
 +  masterId: string;
 +  mode: FactoryModeId;
@@ -700,7 +905,7 @@ new file mode 100644
 +}
 +export type RowStatus = 'done' | 'failed' | 'invalid' | 'cancelled';
 +export type RowDelivery =
-+  | { kind: 'uploaded'; url: string; mimeType: string; extension: string; bytes: number }
++  | { kind: 'uploaded'; url: string; /** Same-origin https URL that the storage server serves as an attachment; see the header. */ downloadUrl?: string; mimeType: string; extension: string; bytes: number }
 +  | { kind: 'blob-url'; url: string; mimeType: string; extension: string; bytes: number };
 +export interface RowDonePayload {
 +  rowIndex: number;
@@ -712,7 +917,8 @@ new file mode 100644
 +  issues?: Array<{ column: string; message: string }>;
 +  delivery?: RowDelivery;
 +}
-+export interface RetryRowPayload { rowIndex: number; aspect?: VideoAspect }
++/** One row (`rowIndex`, optionally one `aspect`) or, with `all`, every failed or cancelled row (needs the `retry-all` feature). */
++export type RetryRowPayload = { rowIndex: number; aspect?: VideoAspect } | { all: true };
 +export interface ErrorPayload { code: string; message: string; rowIndex?: number; fatal: boolean }
 +
 +export interface PayloadByType {
@@ -723,6 +929,8 @@ new file mode 100644
 +  'row-done': RowDonePayload;
 +  cancel: Record<string, never>;
 +  'retry-row': RetryRowPayload;
++  /** Asks the host for the batch's current progress. Answered with `progress`, or `error` `unknown-batch` when the host has no such batch. */
++  status: Record<string, never>;
 +  error: ErrorPayload;
 +}
 +
@@ -864,10 +1072,16 @@ new file mode 100644
 +
 +const isCounts = (c: unknown): c is BatchCounts => isRecord(c)
 +  && ['rows', 'ready', 'invalid', 'duplicates', 'rendered', 'failed', 'cancelled', 'queued'].every((k) => Number.isInteger(c[k]) && (c[k] as number) >= 0);
++const originOf = (url: string): string | null => { try { return new URL(url).origin; } catch { return null; } };
 +const isDelivery = (d: unknown): d is RowDelivery => {
 +  if (!isRecord(d) || !str(d.url, 4096) || !str(d.mimeType, 100) || !str(d.extension, 10)) return false;
 +  if (!Number.isInteger(d.bytes) || (d.bytes as number) < 0) return false;
 +  const scheme = urlSchemeOf(d.url as string);
++  if (d.downloadUrl !== undefined) {
++    // Only an uploaded file can have one, and it must be https on the very same origin as the file (never a third party).
++    if (d.kind !== 'uploaded' || !str(d.downloadUrl, 4096) || urlSchemeOf(d.downloadUrl as string) !== 'https' || originOf(d.downloadUrl as string) === null
++      || originOf(d.downloadUrl as string) !== originOf(d.url as string)) return false;
++  }
 +  return (d.kind === 'uploaded' && scheme === 'https') || (d.kind === 'blob-url' && scheme === 'blob');
 +};
 +
@@ -879,7 +1093,10 @@ new file mode 100644
 +      return str(p.client, 64) && p.protocol === 1 ? null : 'bad hello';
 +    case 'cancel':
 +      return Object.keys(p).length === 0 ? null : 'cancel takes no payload';
++    case 'status':
++      return Object.keys(p).length === 0 ? null : 'status takes no payload';
 +    case 'retry-row':
++      if (p.all !== undefined) return p.all === true && Object.keys(p).length === 1 ? null : 'bad retry-row';
 +      return Number.isInteger(p.rowIndex) && (p.rowIndex as number) >= 0 && (p.aspect === undefined || isAspect(p.aspect)) ? null : 'bad retry-row';
 +    case 'start-batch': {
 +      if (!str(p.masterId, 128) || !isMode(p.mode)) return 'bad masterId or mode';
@@ -913,6 +1130,7 @@ new file mode 100644
 +      if (!Array.isArray(p.masters) || p.masters.length > 50 || !p.masters.every((m) => isRecord(m) && str(m.id, 128) && str(m.label, 120))) return 'bad masters';
 +      if (!Number.isInteger(p.maxRows) || (p.maxRows as number) < 1 || (p.maxRows as number) > MAX_BRIDGE_ROWS) return 'bad maxRows';
 +      if (p.spendAuthorization !== undefined && !isSpendAuthorization(p.spendAuthorization)) return 'bad spendAuthorization';
++      if (p.features !== undefined && !(Array.isArray(p.features) && p.features.length <= 16 && p.features.every((f) => str(f, 32)))) return 'bad features';
 +      return null;
 +    }
 +    case 'progress': {
@@ -1034,13 +1252,13 @@ diff --git a/apps/frontend/src/components/media-tools/designer/bulk-video/videoO
 new file mode 100644
 --- /dev/null
 +++ b/apps/frontend/src/components/media-tools/designer/bulk-video/videoOptions.ts
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,131 @@
 +/**
 + * Pure helpers for the Bulk Create dialog's "Personalized video (SmartVideo)" output. No React, no DOM, so they are unit
 + * tested here and copied verbatim into the Postmill frontend by the patch.
 + */
 +import {
-+  type BridgeField, type CapabilitiesPayload, type FactoryModeId, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
++  type BridgeField, type CapabilitiesPayload, type FactoryModeId, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
 +  VIDEO_FIELDS, isSpendAuthorization,
 +} from './protocol';
 +
@@ -1127,4 +1345,42 @@ new file mode 100644
 +    masterId: i.masterId, mode: i.mode, aspectRatios: i.aspects, fieldMap, rows,
 +    ...(i.nameBase ? { nameBase: i.nameBase.slice(0, 200) } : {}),
 +  };
++}
++
++// ---- Downloading a finished video ---------------------------------------------------------------------------------------
++
++/** A readable, header-safe file name for a finished row ("Bright-Smile-Dental-16x9.mp4"). */
++export function videoDownloadName(row: { rowIndex: number; aspect: VideoAspect | null; label: string }, extension = 'mp4'): string {
++  const slug = row.label.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || `row-${row.rowIndex + 1}`;
++  const ext = extension.replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'mp4';
++  return `${slug}${row.aspect ? `-${row.aspect.replace(':', 'x')}` : ''}.${ext}`;
++}
++
++export type VideoDownloadMethod = 'attachment-link' | 'fetch' | 'open-only';
++/**
++ * How a finished video can be downloaded from another origin (browsers ignore `<a download>` across origins):
++ *  - `attachment-link`: the host supplied a `downloadUrl` the storage server serves as an attachment; a plain link is enough, no CORS.
++ *  - `fetch`: no such URL; try a CORS `fetch` into a blob. It works only if the storage server allows this origin (CORS) AND the page's
++ *    Content-Security-Policy `connect-src` lists the storage origin (Postmill's production CSP does not, as of this writing). Neither is assumed:
++ *    `fetchVideoBlob` reports the failure and the dialog falls back to the "Open video" link.
++ *  - `open-only`: a `blob:` delivery that lives in the host window, so nothing can be fetched here.
++ */
++export function videoDownloadMethod(delivery: RowDelivery | undefined): VideoDownloadMethod {
++  if (!delivery || delivery.kind !== 'uploaded') return 'open-only';
++  return delivery.downloadUrl ? 'attachment-link' : 'fetch';
++}
++
++export type FetchVideoResult =
++  | { ok: true; blob: Blob }
++  | { ok: false; reason: 'blocked' | 'http' | 'incomplete'; message: string };
++/** Fetch the file into memory for a "Download" click. Never throws; a CORS refusal, a network error and a short body are all reported. */
++export async function fetchVideoBlob(delivery: RowDelivery, fetchImpl: (url: string, init?: Record<string, unknown>) => Promise<{ ok: boolean; status: number; blob(): Promise<Blob> }>): Promise<FetchVideoResult> {
++  let res;
++  try { res = await fetchImpl(delivery.url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }); }
++  catch { return { ok: false, reason: 'blocked', message: 'Your browser blocked this download (the storage server or the page security policy does not allow it from here). Use Open video, then save the file from the new tab.' }; }
++  if (!res.ok) return { ok: false, reason: 'http', message: `The file could not be downloaded (HTTP ${res.status}). Use Open video.` };
++  let blob: Blob;
++  try { blob = await res.blob(); } catch { return { ok: false, reason: 'blocked', message: 'The download was interrupted. Use Open video.' }; }
++  if (blob.size === 0 || (delivery.bytes > 0 && blob.size !== delivery.bytes)) return { ok: false, reason: 'incomplete', message: 'The downloaded file was incomplete. Use Open video.' };
++  return { ok: true, blob };
 +}

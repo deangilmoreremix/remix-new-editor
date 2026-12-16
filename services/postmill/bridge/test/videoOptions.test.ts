@@ -59,3 +59,33 @@ describe('mode availability and start blockers', () => {
     expect(videoStartBlockers({ ...base, mode: 'hybrid' })).toContain('The selected mode is not available.');
   });
 });
+
+describe('download helpers', () => {
+  it('names the file after the row, safe for a header and a URL', async () => {
+    const { videoDownloadName } = await import('../src/videoOptions');
+    expect(videoDownloadName({ rowIndex: 0, aspect: '16:9', label: 'Bright Smile Dental' })).toBe('Bright-Smile-Dental-16x9.mp4');
+    expect(videoDownloadName({ rowIndex: 4, aspect: '9:16', label: 'Café "Ünï" / ../x; rm -rf' })).toMatch(/^[A-Za-z0-9._-]+-9x16\.mp4$/);
+    expect(videoDownloadName({ rowIndex: 4, aspect: null, label: '   ' }, 'webm')).toBe('row-5.webm');
+    expect(videoDownloadName({ rowIndex: 0, aspect: '1:1', label: 'x'.repeat(500) }).length).toBeLessThan(80);
+  });
+
+  it('picks the method: attachment link, CORS fetch, or open-only', async () => {
+    const { videoDownloadMethod } = await import('../src/videoOptions');
+    const up = { kind: 'uploaded' as const, url: 'https://cdn.example.com/a.mp4', mimeType: 'video/mp4', extension: 'mp4', bytes: 3 };
+    expect(videoDownloadMethod(up)).toBe('fetch');
+    expect(videoDownloadMethod({ ...up, downloadUrl: 'https://cdn.example.com/a.mp4?download=a.mp4' })).toBe('attachment-link');
+    expect(videoDownloadMethod({ kind: 'blob-url', url: 'blob:https://smartvid.app/1', mimeType: 'video/mp4', extension: 'mp4', bytes: 3 })).toBe('open-only');
+    expect(videoDownloadMethod(undefined)).toBe('open-only');
+  });
+
+  it('fetchVideoBlob returns the bytes, and reports (never throws) a CORS refusal, an HTTP error and a short body', async () => {
+    const { fetchVideoBlob } = await import('../src/videoOptions');
+    const up = { kind: 'uploaded' as const, url: 'https://cdn.example.com/a.mp4', mimeType: 'video/mp4', extension: 'mp4', bytes: 3 };
+    const ok = await fetchVideoBlob(up, async (url, init) => { expect(url).toBe(up.url); expect(init).toMatchObject({ mode: 'cors', credentials: 'omit' }); return { ok: true, status: 200, blob: async () => new Blob(['abc']) }; });
+    expect(ok.ok).toBe(true);
+    expect(await fetchVideoBlob(up, async () => { throw new TypeError('Failed to fetch'); })).toMatchObject({ ok: false, reason: 'blocked' });
+    expect(await fetchVideoBlob(up, async () => ({ ok: false, status: 403, blob: async () => new Blob([]) }))).toMatchObject({ ok: false, reason: 'http' });
+    expect(await fetchVideoBlob(up, async () => ({ ok: true, status: 200, blob: async () => new Blob(['ab']) }))).toMatchObject({ ok: false, reason: 'incomplete' });
+    expect(await fetchVideoBlob(up, async () => ({ ok: true, status: 200, blob: async () => { throw new Error('reset'); } }))).toMatchObject({ ok: false, reason: 'blocked' });
+  });
+});

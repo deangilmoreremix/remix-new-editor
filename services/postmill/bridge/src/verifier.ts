@@ -31,7 +31,7 @@ export type VerifyResult =
   | { ok: false; code: BridgeErrorCode; detail?: string };
 
 const SCOPE_FOR: Record<PostmillToHostType, BridgeScope | null> = {
-  hello: null, 'start-batch': 'render', cancel: 'render', 'retry-row': 'render',
+  hello: null, 'start-batch': 'render', cancel: 'render', 'retry-row': 'render', status: 'render',
 };
 
 export interface HostVerifier { verify(event: InboundEvent): Promise<VerifyResult>; isOriginAllowed(origin: string): boolean }

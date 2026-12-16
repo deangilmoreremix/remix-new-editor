@@ -3,7 +3,7 @@
  * tested here and copied verbatim into the Postmill frontend by the patch.
  */
 import {
-  type BridgeField, type CapabilitiesPayload, type FactoryModeId, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
+  type BridgeField, type CapabilitiesPayload, type FactoryModeId, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
   VIDEO_FIELDS, isSpendAuthorization,
 } from './protocol';
 
@@ -90,4 +90,42 @@ export function buildStartPayload(i: StartInputs & { sourceRows: Array<Record<st
     masterId: i.masterId, mode: i.mode, aspectRatios: i.aspects, fieldMap, rows,
     ...(i.nameBase ? { nameBase: i.nameBase.slice(0, 200) } : {}),
   };
+}
+
+// ---- Downloading a finished video ---------------------------------------------------------------------------------------
+
+/** A readable, header-safe file name for a finished row ("Bright-Smile-Dental-16x9.mp4"). */
+export function videoDownloadName(row: { rowIndex: number; aspect: VideoAspect | null; label: string }, extension = 'mp4'): string {
+  const slug = row.label.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || `row-${row.rowIndex + 1}`;
+  const ext = extension.replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'mp4';
+  return `${slug}${row.aspect ? `-${row.aspect.replace(':', 'x')}` : ''}.${ext}`;
+}
+
+export type VideoDownloadMethod = 'attachment-link' | 'fetch' | 'open-only';
+/**
+ * How a finished video can be downloaded from another origin (browsers ignore `<a download>` across origins):
+ *  - `attachment-link`: the host supplied a `downloadUrl` the storage server serves as an attachment; a plain link is enough, no CORS.
+ *  - `fetch`: no such URL; try a CORS `fetch` into a blob. It works only if the storage server allows this origin (CORS) AND the page's
+ *    Content-Security-Policy `connect-src` lists the storage origin (Postmill's production CSP does not, as of this writing). Neither is assumed:
+ *    `fetchVideoBlob` reports the failure and the dialog falls back to the "Open video" link.
+ *  - `open-only`: a `blob:` delivery that lives in the host window, so nothing can be fetched here.
+ */
+export function videoDownloadMethod(delivery: RowDelivery | undefined): VideoDownloadMethod {
+  if (!delivery || delivery.kind !== 'uploaded') return 'open-only';
+  return delivery.downloadUrl ? 'attachment-link' : 'fetch';
+}
+
+export type FetchVideoResult =
+  | { ok: true; blob: Blob }
+  | { ok: false; reason: 'blocked' | 'http' | 'incomplete'; message: string };
+/** Fetch the file into memory for a "Download" click. Never throws; a CORS refusal, a network error and a short body are all reported. */
+export async function fetchVideoBlob(delivery: RowDelivery, fetchImpl: (url: string, init?: Record<string, unknown>) => Promise<{ ok: boolean; status: number; blob(): Promise<Blob> }>): Promise<FetchVideoResult> {
+  let res;
+  try { res = await fetchImpl(delivery.url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+  catch { return { ok: false, reason: 'blocked', message: 'Your browser blocked this download (the storage server or the page security policy does not allow it from here). Use Open video, then save the file from the new tab.' }; }
+  if (!res.ok) return { ok: false, reason: 'http', message: `The file could not be downloaded (HTTP ${res.status}). Use Open video.` };
+  let blob: Blob;
+  try { blob = await res.blob(); } catch { return { ok: false, reason: 'blocked', message: 'The download was interrupted. Use Open video.' }; }
+  if (blob.size === 0 || (delivery.bytes > 0 && blob.size !== delivery.bytes)) return { ok: false, reason: 'incomplete', message: 'The downloaded file was incomplete. Use Open video.' };
+  return { ok: true, blob };
 }

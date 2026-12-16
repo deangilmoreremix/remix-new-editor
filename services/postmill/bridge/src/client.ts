@@ -20,15 +20,24 @@ export interface BridgeRowResult {
   rowIndex: number;
   aspect: VideoAspect | null;
   label: string;
-  status: RowStatus | 'rendering';
+  /** `queued`: the person asked for a retry and the host has not started that row yet. */
+  status: RowStatus | 'rendering' | 'queued';
   progress?: number;
   error?: string;
   issues?: Array<{ column: string; message: string }>;
   delivery?: RowDelivery;
 }
-export type BridgePhase = 'idle' | 'connecting' | 'ready' | 'no-host' | 'running' | 'finished' | 'cancelled' | 'error';
+/**
+ * `reconnecting`: a batch was running and the host answered `unknown-batch` (its window was reloaded); it may resume the batch
+ * under the same id, so the dialog waits a short grace period. `lost`: the host no longer has the batch (see `BridgeClientState.lost`).
+ * Both heal on their own if the host reports the batch again.
+ */
+export type BridgePhase = 'idle' | 'connecting' | 'ready' | 'no-host' | 'running' | 'reconnecting' | 'lost' | 'finished' | 'cancelled' | 'error';
+export type LostReason = 'host-restarted' | 'no-response';
 export interface BridgeClientState {
   phase: BridgePhase;
+  /** Why the batch cannot be followed any more (phase `lost`). */
+  lost: LostReason | null;
   appId: BridgeAppId | null;
   batchId: string;
   capabilities: CapabilitiesPayload | null;
@@ -38,7 +47,7 @@ export interface BridgeClientState {
 }
 
 export const initialBridgeState = (batchId: string): BridgeClientState => ({
-  phase: 'idle', appId: null, batchId, capabilities: null, counts: null, rows: [], error: null,
+  phase: 'idle', lost: null, appId: null, batchId, capabilities: null, counts: null, rows: [], error: null,
 });
 
 const rowKey = (r: { rowIndex: number; aspect: VideoAspect | null }) => `${r.rowIndex}:${r.aspect ?? '-'}`;
@@ -51,6 +60,7 @@ export function reduceHostMessage(state: BridgeClientState, msg: BridgeMessage):
     case 'progress': {
       const p = msg.payload;
       const phase: BridgePhase = p.state === 'finished' ? 'finished' : p.state === 'cancelled' ? 'cancelled' : p.state === 'idle' ? state.phase : 'running';
+      // The host reporting the batch again is proof it is there: a reconnecting or lost batch is followed again.
       let rows = state.rows;
       if (p.current) {
         const cur = p.current;
@@ -60,7 +70,7 @@ export function reduceHostMessage(state: BridgeClientState, msg: BridgeMessage):
         else if (existing) rows = rows.map((r) => (rowKey(r) === key ? { ...r, status: 'rendering', progress: cur.progress } : r));
         else rows = [...rows, { rowIndex: cur.rowIndex, aspect: cur.aspect, label: cur.label, status: 'rendering', progress: cur.progress }];
       }
-      return { ...state, phase, counts: p.counts, rows };
+      return { ...state, phase, lost: phase === 'reconnecting' || phase === 'lost' ? state.lost : null, error: state.error?.code === 'unknown-batch' ? null : state.error, counts: p.counts, rows };
     }
     case 'row-done': {
       const p = msg.payload;
@@ -73,6 +83,12 @@ export function reduceHostMessage(state: BridgeClientState, msg: BridgeMessage):
       return { ...state, rows };
     }
     case 'error':
+      if (msg.payload.code === 'unknown-batch') {
+        // The host has no such batch: its window was reloaded (or it never had it). Never leave the dialog "running" on a frozen row.
+        if (state.phase === 'running' || state.phase === 'reconnecting') return { ...state, phase: 'reconnecting', error: null };
+        if (state.phase === 'finished' || state.phase === 'cancelled') return { ...state, phase: 'lost', lost: 'host-restarted', error: null };
+        if (state.phase === 'lost') return state;
+      }
       return { ...state, error: { code: msg.payload.code, message: msg.payload.message }, phase: msg.payload.fatal ? 'error' : state.phase };
     default:
       return state;
@@ -94,6 +110,12 @@ export interface BridgeClientOptions {
   /** How long to wait for the host before reporting `no-host`. */
   helloTimeoutMs?: number;
   batchId?: string;
+  /** While a batch runs, ask the host this often whether it still has it (needs the host's `status` feature). Default 4 s. */
+  statusIntervalMs?: number;
+  /** Nothing at all heard from the host for this long while a batch runs -> `lost` / `no-response`. Default 45 s. */
+  silenceMs?: number;
+  /** After `unknown-batch` while running: wait this long for the host to resume the batch before `lost` / `host-restarted`. Default 20 s. */
+  reconnectGraceMs?: number;
 }
 export type StartResult = { ok: true } | { ok: false; error: string };
 
@@ -113,7 +135,37 @@ export function createBridgeClient(options: BridgeClientOptions) {
   let attached = false;
   let waiter: ((ok: boolean) => void) | null = null;
   const subs = new Set<(s: BridgeClientState) => void>();
-  const set = (next: BridgeClientState) => { state = next; for (const fn of subs) fn(state); };
+  const statusEveryMs = options.statusIntervalMs ?? 4000;
+  const silenceMs = options.silenceMs ?? 45_000;
+  const graceMs = options.reconnectGraceMs ?? 20_000;
+  let lastHeard = now();
+  let reconnectSince = 0;
+  let poller: ReturnType<typeof setInterval> | null = null;
+  let polling = false;
+  /** What a retry request changed optimistically, so a refused retry can put the rows back. */
+  let beforeRetry: { rows: BridgeRowResult[]; phase: BridgePhase } | null = null;
+
+  /** While a batch runs the dialog asks the host whether it still has it; a silent or restarted host must never leave it hanging. */
+  const syncPoller = () => {
+    const wanted = (state.phase === 'running' || state.phase === 'reconnecting') && !!options.target && !!state.capabilities?.features?.includes('status');
+    if (wanted && !poller) { lastHeard = now(); poller = setInterval(() => { void tick(); }, statusEveryMs); }
+    else if (!wanted && poller) { clearInterval(poller); poller = null; }
+  };
+  const set = (next: BridgeClientState) => {
+    if (next.phase === 'reconnecting' && state.phase !== 'reconnecting') reconnectSince = now();
+    state = next;
+    syncPoller();
+    for (const fn of subs) fn(state);
+  };
+  const tick = async () => {
+    if (state.phase !== 'running' && state.phase !== 'reconnecting') return;
+    const t = now();
+    if (state.phase === 'reconnecting' && t - reconnectSince > graceMs) { set({ ...state, phase: 'lost', lost: 'host-restarted' }); return; }
+    if (t - lastHeard > silenceMs) { set({ ...state, phase: 'lost', lost: 'no-response' }); return; }
+    if (polling) return;
+    polling = true;
+    try { if (await freshToken()) post('status', {}); } finally { polling = false; }
+  };
 
   const onMessage = (e: { origin: string; data: unknown; source?: unknown }) => {
     const appId = hosts.get(e.origin);
@@ -125,13 +177,24 @@ export function createBridgeClient(options: BridgeClientOptions) {
     if (msg.appId !== appId || msg.batchId !== batchId) return;
     if (nonces.reserve(`${e.origin}:${msg.nonce}`, msg.expiresAt, now()) !== true) return;
     hostOrigin = e.origin;
+    lastHeard = now();
     if (msg.type === 'capabilities') {
       token = { value: msg.payload.token, expiresAt: msg.payload.tokenExpiresAt };
       if (timer) { clearTimeout(timer); timer = null; }
       state = { ...state, appId };
       waiter?.(true); waiter = null;
     }
-    set(reduceHostMessage({ ...state, appId }, msg));
+    let next = reduceHostMessage({ ...state, appId }, msg);
+    if (msg.type === 'error' && msg.payload.code === 'unknown-batch' && beforeRetry) {
+      // A retry on a batch the host no longer has: nothing was running before it, so there is nothing to wait for.
+      next = { ...next, rows: beforeRetry.rows, phase: 'lost', lost: 'host-restarted', error: null };
+      beforeRetry = null;
+    } else if (msg.type === 'error' && beforeRetry && (msg.payload.code === 'nothing-to-retry' || msg.payload.code === 'busy')) {
+      // The host refused the retry: the rows go back to what they were. A busy host really is rendering; with nothing to retry it is not.
+      next = { ...next, rows: beforeRetry.rows, phase: msg.payload.code === 'busy' ? 'running' : beforeRetry.phase };
+      beforeRetry = null;
+    } else if (msg.type === 'progress' || msg.type === 'row-done') beforeRetry = null;
+    set(next);
   };
 
   const postHello = () => {
@@ -154,17 +217,22 @@ export function createBridgeClient(options: BridgeClientOptions) {
     }, options.helloTimeoutMs ?? 4000);
   };
 
-  const freshToken = async (): Promise<boolean> => {
-    if (token && token.expiresAt - now() > 15_000) return true;
-    if (!options.target) return false;
-    return new Promise<boolean>((resolve) => {
-      waiter = resolve;
+  let refreshing: Promise<boolean> | null = null;
+  /** A token with enough life left, asking the host for a new one if needed. One request in flight at a time (the status poll and a click can overlap). */
+  const freshToken = (): Promise<boolean> => {
+    if (token && token.expiresAt - now() > 15_000) return Promise.resolve(true);
+    if (!options.target) return Promise.resolve(false);
+    if (refreshing) return refreshing;
+    refreshing = new Promise<boolean>((resolve) => {
+      const finish = (ok: boolean) => { if (waiter === finish) waiter = null; refreshing = null; clearTimeout(giveUp); resolve(ok); };
+      const giveUp = setTimeout(() => finish(false), options.helloTimeoutMs ?? 4000);
+      waiter = finish;
       postHello();
-      setTimeout(() => { if (waiter === resolve) { waiter = null; resolve(false); } }, options.helloTimeoutMs ?? 4000);
     });
+    return refreshing;
   };
 
-  const post = (type: 'start-batch' | 'cancel' | 'retry-row', payload: unknown): StartResult => {
+  const post = (type: 'start-batch' | 'cancel' | 'retry-row' | 'status', payload: unknown): StartResult => {
     if (!options.target || !hostOrigin || !token) return { ok: false, error: 'Not connected to SmartVideo.' };
     const appId = hosts.get(hostOrigin)!;
     const envelope = buildEnvelope(type, appId, batchId, payload as never, { now: now(), token: token.value });
@@ -176,6 +244,21 @@ export function createBridgeClient(options: BridgeClientOptions) {
     }
     options.target.postMessage(envelope, hostOrigin);
     return { ok: true };
+  };
+
+  const retry = async (payload: { rowIndex: number; aspect?: VideoAspect } | { all: true }, select: (r: BridgeRowResult) => boolean): Promise<StartResult> => {
+    if (state.phase !== 'finished' && state.phase !== 'cancelled') return { ok: false, error: 'Wait for the batch to stop before retrying.' };
+    const retryable = state.rows.filter((r) => (r.status === 'failed' || r.status === 'cancelled') && select(r));
+    if (retryable.length === 0) return { ok: false, error: 'Nothing to retry.' };
+    if (!(await freshToken())) return { ok: false, error: 'The SmartVideo session expired. Reconnect and try again.' };
+    const result = post('retry-row', payload);
+    if (result.ok) {
+      beforeRetry = { rows: state.rows, phase: state.phase };
+      // Those rows now wait for their turn; the batch is running again (the host confirms with its own progress message).
+      const rows = state.rows.map((r): BridgeRowResult => (retryable.includes(r) ? { rowIndex: r.rowIndex, aspect: r.aspect, label: r.label, status: 'queued' } : r));
+      set({ ...state, phase: 'running', rows, error: null });
+    }
+    return result;
   };
 
   return {
@@ -191,8 +274,12 @@ export function createBridgeClient(options: BridgeClientOptions) {
     },
     cancel: (): StartResult => post('cancel', {}),
     async retryRow(rowIndex: number, aspect?: VideoAspect): Promise<StartResult> {
-      if (!(await freshToken())) return { ok: false, error: 'The SmartVideo session expired. Reconnect and try again.' };
-      return post('retry-row', { rowIndex, ...(aspect ? { aspect } : {}) });
+      return retry({ rowIndex, ...(aspect ? { aspect } : {}) }, (r) => r.rowIndex === rowIndex && (!aspect || r.aspect === aspect));
+    },
+    /** Retry every failed or cancelled row (needs the host's `retry-all` feature; otherwise one request per row would be refused as busy). */
+    async retryAll(): Promise<StartResult> {
+      if (!state.capabilities?.features?.includes('retry-all')) return { ok: false, error: 'This SmartVideo version cannot retry all rows at once.' };
+      return retry({ all: true }, () => true);
     },
     /** After a finished/cancelled batch: new batch id, same host. */
     reset() {
@@ -203,6 +290,7 @@ export function createBridgeClient(options: BridgeClientOptions) {
     },
     dispose() {
       if (timer) clearTimeout(timer);
+      if (poller) { clearInterval(poller); poller = null; }
       if (attached) options.listen.removeEventListener('message', onMessage);
       attached = false;
       subs.clear();

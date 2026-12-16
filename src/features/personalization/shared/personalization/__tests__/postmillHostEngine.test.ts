@@ -53,7 +53,7 @@ async function rig(store: BatchStore, o: { exported?: string[]; fail?: (label: s
   const engine = createPostmillHostEngine(options)
   const token = () => signBridgeToken(keys.sign, claims({ batchId: 'batch_0123456789' }))
   return {
-    engine, posted, exported, uploads,
+    engine, posted, exported, uploads, keys,
     start: async (payload = startPayload({ masterId: 'm1', rows: rowsOf(['Alpha', 'Bravo', 'Charlie']), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'] }), batchId = 'batch_0123456789') =>
       engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('start-batch', payload, { token: await signBridgeToken(keys.sign, claims({ batchId })), batchId }) }),
     cancel: async (batchId = 'batch_0123456789') => engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('cancel', {}, { token: await signBridgeToken(keys.sign, claims({ batchId })), batchId }) }),
@@ -191,5 +191,127 @@ describe('postmillHostEngine: media URL policy', () => {
     await r.engine.whenIdle()
     expect(r.exported.map((e) => e.split('|')[0]).sort()).toEqual(['Alpha', 'Bravo'])
     expect(r.of('row-done').filter((m) => m.payload.status === 'invalid')).toHaveLength(1)
+  })
+})
+
+describe('postmillHostEngine: cancelled rows can be retried (dialog gaps)', () => {
+  const BATCH = 'batch_0123456789'
+  const abortable = (signal: AbortSignal) => new Promise<void>((res) => signal.addEventListener('abort', () => res()))
+  /** A rig whose host also knows the signing key, so a test can send any command (retry-all, status, ...). */
+  async function commandRig(store: BatchStore, o: Parameters<typeof rig>[1] = {}) {
+    const r = await rig(store, o)
+    return r
+  }
+
+  it('retries a cancelled row: queue and batch store go cancelled -> queued -> rendering -> done, attempts counted, finished rows untouched', async () => {
+    const store = createMemoryBatchStore()
+    let held = true
+    const r = await commandRig(store, { hold: (label, signal) => (label === 'Bravo' && held ? abortable(signal) : null) })
+    await r.start(startPayload({ masterId: 'm1', rows: rowsOf(['Alpha', 'Bravo', 'Charlie']), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'] }))
+    for (let i = 0; i < 200 && r.exported.length < 2; i++) await new Promise((res) => setTimeout(res, 5))
+    await r.cancel()
+    await r.engine.whenIdle(); await r.engine.flush()
+    const cancelled = (await store.loadBatch(BATCH))!
+    expect(cancelled.items.map((i) => i.status)).toEqual(['done', 'cancelled', 'cancelled'])
+    expect(cancelled.items.map((i) => i.attempts)).toEqual([1, 1, 0])
+    const alphaOutput = cancelled.items[0].output
+    expect(r.of('row-done').map((m) => `${m.payload.rowIndex}:${m.payload.status}`)).toEqual(['0:done', '1:cancelled', '2:cancelled'])
+
+    held = false
+    r.exported.length = 0
+    await r.retry(2) // Charlie, which never started
+    await r.engine.whenIdle(); await r.engine.flush()
+    expect(r.exported).toEqual(['Charlie|16:9'])
+    const afterCharlie = (await store.loadBatch(BATCH))!
+    expect(afterCharlie.items.map((i) => i.status)).toEqual(['done', 'cancelled', 'done'])
+    expect(afterCharlie.items[2]).toMatchObject({ attempts: 1, error: null })
+    expect(afterCharlie.items[2].output?.bytes).toBeGreaterThan(0)
+    expect(afterCharlie.items[1]).toMatchObject({ status: 'cancelled', output: null })
+
+    await r.retry(1) // Bravo, which was aborted in flight
+    await r.engine.whenIdle(); await r.engine.flush()
+    expect(r.exported).toEqual(['Charlie|16:9', 'Bravo|16:9'])
+    const done = (await store.loadBatch(BATCH))!
+    expect(done.items.map((i) => i.status)).toEqual(['done', 'done', 'done'])
+    expect(done.items[1].attempts).toBe(2)
+    expect(done.items[0].output).toEqual(alphaOutput) // never re-rendered or re-saved
+    expect(r.of('row-done').map((m) => `${m.payload.rowIndex}:${m.payload.status}`)).toEqual(['0:done', '1:cancelled', '2:cancelled', '2:done', '1:done'])
+    expect(last(r.of('progress'))?.payload).toMatchObject({ state: 'finished', counts: { rendered: 3, cancelled: 0, failed: 0 } })
+    expect(r.engine.persistenceErrors()).toEqual([])
+  })
+
+  it('a retried cancelled row survives a reload: the store has it queued, and the reloaded engine resumes only that row', async () => {
+    const store = createMemoryBatchStore()
+    let phase: 'first' | 'retry' = 'first'
+    const r = await commandRig(store, { hold: (label, signal) => (label === 'Bravo' ? (phase === 'first' ? abortable(signal) : new Promise(() => {})) : null) })
+    await r.start(startPayload({ masterId: 'm1', rows: rowsOf(['Alpha', 'Bravo']), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'] }))
+    for (let i = 0; i < 200 && r.exported.length < 2; i++) await new Promise((res) => setTimeout(res, 5))
+    await r.cancel()
+    await r.engine.whenIdle(); await r.engine.flush()
+    phase = 'retry'
+    await r.retry(1) // the retry starts and the page "dies" mid-render
+    for (let i = 0; i < 200 && r.exported.length < 3; i++) await new Promise((res) => setTimeout(res, 5))
+    await r.engine.flush()
+    expect((await store.loadBatch(BATCH))!.items.map((i) => i.status)).toEqual(['done', 'rendering'])
+
+    const second = await rig(store)
+    const report = await second.engine.resumeUnfinished({ reattach: () => ({ source: WINDOW, origin: POSTMILL }) })
+    expect(report.resumed).toMatchObject({ doneItems: 1, pendingItems: 1 })
+    await second.engine.whenIdle(); await second.engine.flush()
+    expect(second.exported).toEqual(['Bravo|16:9'])
+    const after = (await store.loadBatch(BATCH))!
+    expect(after.items.map((i) => i.status)).toEqual(['done', 'done'])
+    expect(after.items[1]).toMatchObject({ attempts: 3, interruptions: 1 }) // first run, retry, resumed run
+  })
+
+  it('retry-all re-renders every failed and cancelled row of a stored batch and nothing else', async () => {
+    const store = createMemoryBatchStore()
+    let failCharlie = true
+    let n = 0
+    const r = await commandRig(store, {
+      hold: (label, signal) => (label === 'Bravo' && ++n === 1 ? abortable(signal) : null),
+      fail: (label) => (label === 'Charlie' && failCharlie ? 'encoder crashed' : null),
+    })
+    await r.start(startPayload({ masterId: 'm1', rows: rowsOf(['Alpha', 'Bravo', 'Charlie', 'Delta']), fieldMap: { ...FIELDS }, aspectRatios: ['16:9'] }))
+    for (let i = 0; i < 200 && r.exported.length < 2; i++) await new Promise((res) => setTimeout(res, 5))
+    await r.cancel()
+    await r.engine.whenIdle(); await r.engine.flush()
+    expect((await store.loadBatch(BATCH))!.items.map((i) => i.status)).toEqual(['done', 'cancelled', 'cancelled', 'cancelled'])
+    // Charlie fails on its way back; Delta and Bravo succeed
+    r.exported.length = 0
+    const keys = r.keys
+    await r.engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('retry-row', { all: true }, { token: await signBridgeToken(keys.sign, claims({ batchId: BATCH })), batchId: BATCH }) })
+    await r.engine.whenIdle(); await r.engine.flush()
+    expect(r.exported).toEqual(['Bravo|16:9', 'Charlie|16:9', 'Delta|16:9'])
+    expect((await store.loadBatch(BATCH))!.items.map((i) => i.status)).toEqual(['done', 'done', 'failed', 'done'])
+    failCharlie = false
+    r.exported.length = 0
+    await r.engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('retry-row', { all: true }, { token: await signBridgeToken(keys.sign, claims({ batchId: BATCH })), batchId: BATCH }) })
+    await r.engine.whenIdle(); await r.engine.flush()
+    expect(r.exported).toEqual(['Charlie|16:9'])
+    const final = (await store.loadBatch(BATCH))!
+    expect(final.items.map((i) => i.status)).toEqual(['done', 'done', 'done', 'done'])
+    expect(final.items.map((i) => i.attempts)).toEqual([1, 2, 2, 1])
+  })
+
+  it('answers status for a running batch and for a resumed one, and unknown-batch for a host that was reloaded without it', async () => {
+    const store = createMemoryBatchStore()
+    const first = await rig(store, { hold: (label) => (label === 'Bravo' ? new Promise(() => {}) : null) })
+    await first.start()
+    for (let i = 0; i < 200 && first.exported.length < 2; i++) await new Promise((res) => setTimeout(res, 5))
+    const status = async (r: Awaited<ReturnType<typeof rig>>) => r.engine.host.handleEvent({ origin: POSTMILL, source: WINDOW, data: envelope('status', {}, { token: await signBridgeToken(r.keys.sign, claims({ batchId: BATCH })), batchId: BATCH }) })
+    await status(first)
+    expect(last(first.of('progress'))?.payload).toMatchObject({ state: 'running', current: { rowIndex: 1 } })
+    await first.engine.flush()
+
+    // a reloaded page: before anything resumes, it does not know the batch
+    const second = await rig(store)
+    await status(second)
+    expect(second.of('error').map((m) => m.payload.code)).toEqual(['unknown-batch'])
+    const report = await second.engine.resumeUnfinished({ reattach: () => ({ source: WINDOW, origin: POSTMILL }) })
+    expect(report.resumed).toMatchObject({ batchId: BATCH })
+    await second.engine.whenIdle(); await second.engine.flush()
+    await status(second)
+    expect(last(second.of('progress'))?.payload).toMatchObject({ state: 'finished', counts: { rendered: 3 } })
   })
 })

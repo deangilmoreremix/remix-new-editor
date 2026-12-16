@@ -17,9 +17,10 @@
 import {
   type BatchCounts, type BatchState, type BridgeAppId, type BridgeMessage, type ErrorPayload, type PayloadByType,
   type BridgeMessageType, type RowDelivery, type StartBatchPayload, type VideoAspect, type VideoFieldTarget,
-  MAX_BRIDGE_ROWS, VIDEO_ASPECTS, VIDEO_FIELDS, buildEnvelope, isRecord, parseEnvelope, urlSchemeOf,
+  HOST_FEATURES, MAX_BRIDGE_ROWS, VIDEO_ASPECTS, VIDEO_FIELDS, buildEnvelope, isRecord, parseEnvelope, urlSchemeOf,
 } from './protocol';
 import type { BridgeTokenClaims } from './token';
+import { videoDownloadName } from './videoOptions';
 import type { HostVerifier, VerifyResult } from './verifier';
 
 // ---- Structural views of the host engine (hostAdapters.ts proves the real functions satisfy them) -----------------------
@@ -69,8 +70,11 @@ export interface HostRuntime<P> {
   reshapeAspect(inputProps: P, aspect: VideoAspect): P;
   createQueue(options: QueueFactoryOptions<P>): QueueLike<P>;
   exportVideo(options: ExportOptionsLike<P>): Promise<ExportResultLike>;
-  /** The host's existing storage upload; return its https URL. Omit to fall back to blob URLs. */
-  upload?(blob: Blob, meta: DeliverMeta): Promise<{ url: string }>;
+  /**
+   * The host's existing storage upload; return its https URL. Omit to fall back to blob URLs. `downloadUrl` (optional) is a URL on the
+   * SAME origin that the storage server serves as an attachment; when omitted the runner derives one for Supabase public object URLs.
+   */
+  upload?(blob: Blob, meta: DeliverMeta): Promise<{ url: string; downloadUrl?: string }>;
   createObjectUrl?(blob: Blob): string;
   revokeObjectUrl?(url: string): void;
   /** Optional paid-generation hook (Hybrid / Full). Without it those modes are not offered and are refused. */
@@ -93,6 +97,21 @@ interface BatchRec<P> {
 }
 
 const HELLOS_PER_MINUTE = 30;
+
+/**
+ * A URL on which the STORAGE SERVER sends `Content-Disposition: attachment`, so an ordinary link downloads the file without CORS
+ * (browsers ignore the `download` attribute across origins and a cross-origin `fetch` needs the server's permission). Only the
+ * Supabase public object route is known to do that (`.../storage/v1/object/public/<bucket>/<path>?download=<name>`); any other
+ * URL returns null and the dialog falls back to a CORS fetch, then to "Open video".
+ */
+export function storageDownloadUrl(url: string, fileName: string): string | null {
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) return null;
+  if (!/^\/storage\/v1\/object\/public\/[^/]+\/./.test(u.pathname)) return null;
+  u.searchParams.set('download', fileName);
+  return u.toString();
+}
 
 export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
   const now = rt.now ?? (() => Date.now());
@@ -178,9 +197,12 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     const meta: DeliverMeta = { batchId: rec.batchId, appId: rec.appId, rowIndex: item.rowIndex, aspect: item.aspect, label: item.label, mimeType: result.mimeType, extension: result.extension };
     const base = { mimeType: result.mimeType, extension: result.extension, bytes: result.blob.size };
     if (rt.upload) {
-      const { url } = await rt.upload(result.blob, meta);
+      const { url, downloadUrl } = await rt.upload(result.blob, meta);
       if (urlSchemeOf(url) !== 'https') throw new Error('the uploader must return an https URL');
-      return { kind: 'uploaded', url, ...base };
+      const attachment = downloadUrl ?? storageDownloadUrl(url, videoDownloadName({ rowIndex: item.rowIndex, aspect: item.aspect, label: item.label }, result.extension));
+      // The file's own origin only: a download link must never point at a third party.
+      const sameOrigin = (() => { try { return !!attachment && urlSchemeOf(attachment) === 'https' && new URL(attachment).origin === new URL(url).origin; } catch { return false; } })();
+      return { kind: 'uploaded', url, ...(sameOrigin && attachment ? { downloadUrl: attachment } : {}), ...base };
     }
     if (!rt.createObjectUrl) throw new Error('no way to hand the file back');
     const url = rt.createObjectUrl(result.blob);
@@ -202,7 +224,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
     send(to, 'capabilities', {
       token: issued.token, tokenExpiresAt: issued.expiresAt,
       aspectRatios: [...VIDEO_ASPECTS], modes: { free: true, hybrid: paid, full: paid },
-      fields: [...VIDEO_FIELDS], masters: rt.masters, maxRows,
+      fields: [...VIDEO_FIELDS], masters: rt.masters, maxRows, features: [...HOST_FEATURES],
       ...(issued.spend ? { spendAuthorization: issued.spend } : {}),
     });
   };
@@ -286,16 +308,34 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
   const handleRetry = (v: Extract<VerifyResult, { ok: true }>, p: PayloadByType['retry-row'], target: ReplyTarget) => {
     const rec = batches.get(v.message.batchId);
     const to = { target, appId: v.message.appId, batchId: v.message.batchId };
+    const rowIndex = 'rowIndex' in p ? p.rowIndex : undefined;
     if (!rec || rec.origin !== v.origin) return sendError(to, 'unknown-batch', 'No such batch.');
     rec.target = target;
-    if (rec.running) return sendError(rec, 'busy', 'The batch is still rendering.', false, p.rowIndex);
+    if (rec.running) return sendError(rec, 'busy', 'The batch is still rendering.', false, rowIndex);
     const retryable = new Set(['failed', 'cancelled']);
-    const ids = rec.queue.items()
-      .filter((s) => retryable.has(s.status) && rec.items.get(s.id)?.rowIndex === p.rowIndex && (!p.aspect || rec.items.get(s.id)?.aspect === p.aspect))
-      .map((s) => s.id);
-    if (ids.length === 0) return sendError(rec, 'nothing-to-retry', 'That row has nothing to retry.', false, p.rowIndex);
+    const wanted = (id: string) => {
+      if ('all' in p) return true;
+      const item = rec.items.get(id);
+      return item?.rowIndex === p.rowIndex && (!p.aspect || item.aspect === p.aspect);
+    };
+    // Only failed or cancelled items: finished rows are never rendered (or reported) again.
+    const ids = rec.queue.items().filter((s) => retryable.has(s.status) && wanted(s.id)).map((s) => s.id);
+    if (ids.length === 0) return sendError(rec, 'nothing-to-retry', 'That row has nothing to retry.', false, rowIndex);
+    // A retried item may be reported again even if it ends in the same state with the same attempt number (a row cancelled before it started).
+    for (const id of ids) for (const key of [...rec.reported]) if (key.startsWith(`${id}#`)) rec.reported.delete(key);
     rec.queue.retry(ids);
     run(rec, ids);
+  };
+
+  /** Answers a `status` request with the batch's current progress, or `unknown-batch` (the host was reloaded or never had it). */
+  const handleStatus = (v: Extract<VerifyResult, { ok: true }>, target: ReplyTarget) => {
+    const rec = batches.get(v.message.batchId);
+    const to = { target, appId: v.message.appId, batchId: v.message.batchId };
+    if (!rec || rec.origin !== v.origin) return sendError(to, 'unknown-batch', 'No such batch.');
+    rec.target = target;
+    const rendering = rec.queue.items().find((s) => s.status === 'rendering');
+    const item = rendering ? rec.items.get(rendering.id) : undefined;
+    sendProgress(rec, rec.running ? 'running' : rec.cancelled ? 'cancelled' : 'finished', rendering && item ? { item, progress: rendering.progress } : undefined);
   };
 
   /** Feed a window `message` event. Never throws. */
@@ -318,6 +358,7 @@ export function createRenderBridgeHost<P>(rt: HostRuntime<P>) {
       else if (m.type === 'start-batch') await handleStart(result, m.payload, target);
       else if (m.type === 'cancel') handleCancel(result, target);
       else if (m.type === 'retry-row') handleRetry(result, m.payload, target);
+      else if (m.type === 'status') handleStatus(result, target);
     } catch {
       sendError({ target, appId: result.message.appId, batchId: result.message.batchId }, 'internal-error', 'The request failed.', false);
     }

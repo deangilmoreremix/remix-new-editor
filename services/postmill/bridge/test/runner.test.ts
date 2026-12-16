@@ -378,3 +378,150 @@ describe('paid modes (Hybrid / Full)', () => {
     expect(rig.host.batchIds()).toEqual([]);
   });
 });
+
+describe('dialog gaps: retry cancelled / all, status, download URL', () => {
+  const cancelRig = async () => {
+    let n = 0;
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const rig = await makeRig({ exporter: fakeExporter({ hold: () => (++n === 1 ? gate : Promise.resolve()), fail: (l) => (l === 'Biz 3' && failBiz3 ? 'flaky' : null) }) });
+    return { rig, release };
+  };
+  let failBiz3 = false;
+
+  it('advertises the status and retry-all features', async () => {
+    const rig = await makeRig();
+    await hello(rig, { now: rig.clock.t });
+    expect(rig.of('capabilities')[0].payload.features).toEqual(['status', 'retry-all']);
+  });
+
+  it('retry-all re-renders every failed and cancelled row, never a finished one', async () => {
+    failBiz3 = true;
+    const { rig, release } = await cancelRig();
+    // 4 rows: row 1 is held then cancelled; row 2 and 3 are cancelled before they start; row 4... all cancelled
+    await rig.send(envelope('start-batch', startPayload({ rows: rows(4) }), { now: rig.clock.t, token: await rig.token() }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    await rig.send(envelope('cancel', {}, { now: rig.clock.t, token: await rig.token() }));
+    release();
+    await rig.host.whenIdle();
+    expect(rowDones(rig).map((r) => r.status)).toEqual(['cancelled', 'cancelled', 'cancelled', 'cancelled']);
+    // Retry one row first so it ends up finished, then retry-all must skip it.
+    failBiz3 = false;
+    await rig.send(envelope('retry-row', { rowIndex: 1 }, { now: rig.clock.t, token: await rig.token() }));
+    await rig.host.whenIdle();
+    const before = rig.exporter.calls.length;
+    await rig.send(envelope('retry-row', { all: true }, { now: rig.clock.t, token: await rig.token() }));
+    await rig.host.whenIdle();
+    expect(rig.exporter.calls.slice(before).map((c) => c.label)).toEqual(['Biz 1', 'Biz 3', 'Biz 4']);
+    expect(rig.of('progress').at(-1)!.payload).toMatchObject({ state: 'finished', counts: { rendered: 4, failed: 0, cancelled: 0 } });
+    expect(rig.exporter.peak()).toBe(1);
+    // nothing left: a further retry-all is refused
+    await rig.send(envelope('retry-row', { all: true }, { now: rig.clock.t, token: await rig.token() }));
+    expect(errors(rig).at(-1)).toBe('nothing-to-retry');
+  });
+
+  it('retry-all is refused while a render is running', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const rig = await makeRig({ exporter: fakeExporter({ hold: () => gate }) });
+    await rig.send(envelope('start-batch', startPayload({ rows: rows(1) }), { now: rig.clock.t, token: await rig.token() }));
+    await rig.send(envelope('retry-row', { all: true }, { now: rig.clock.t, token: await rig.token() }));
+    expect(errors(rig)).toEqual(['busy']);
+    release();
+    await rig.host.whenIdle();
+  });
+
+  it('a row cancelled before it started is reported again when it is retried and cancelled a second time', async () => {
+    let n = 0;
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((r) => { releaseFirst = r; });
+    let releaseSecond!: () => void;
+    const secondGate = new Promise<void>((r) => { releaseSecond = r; });
+    const rig = await makeRig({ exporter: fakeExporter({ hold: () => (++n === 1 ? firstGate : n === 2 ? secondGate : Promise.resolve()) }) });
+    await rig.send(envelope('start-batch', startPayload({ rows: rows(3) }), { now: rig.clock.t, token: await rig.token() }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    await rig.send(envelope('cancel', {}, { now: rig.clock.t, token: await rig.token() }));
+    releaseFirst();
+    await rig.host.whenIdle();
+    const cancelledReports = (row: number) => rowDones(rig).filter((r) => r.rowIndex === row && r.status === 'cancelled').length;
+    expect([cancelledReports(0), cancelledReports(1), cancelledReports(2)]).toEqual([1, 1, 1]);
+    await rig.send(envelope('retry-row', { all: true }, { now: rig.clock.t, token: await rig.token() }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(2)); // row 1 renders again, held
+    await rig.send(envelope('cancel', {}, { now: rig.clock.t, token: await rig.token() }));
+    releaseSecond();
+    await rig.host.whenIdle();
+    // rows 2 and 3 never started in either run (attempts 0 both times), and the dialog still hears about the second cancellation
+    expect([cancelledReports(0), cancelledReports(1), cancelledReports(2)]).toEqual([2, 2, 2]);
+  });
+
+  it('status answers with the batch progress: running (with the row in flight), cancelled, finished', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const rig = await makeRig({ exporter: fakeExporter({ hold: () => gate }) });
+    await rig.send(envelope('start-batch', startPayload({ rows: rows(2) }), { now: rig.clock.t, token: await rig.token() }));
+    await vi.waitFor(() => expect(rig.exporter.calls).toHaveLength(1));
+    const before = rig.of('progress').length;
+    await rig.send(envelope('status', {}, { now: rig.clock.t, token: await rig.token() }));
+    expect(rig.of('progress')).toHaveLength(before + 1);
+    expect(rig.of('progress').at(-1)!.payload).toMatchObject({ state: 'running', counts: { rows: 2, queued: 2 }, current: { rowIndex: 0, aspect: '16:9' } });
+    release();
+    await rig.host.whenIdle();
+    await rig.send(envelope('status', {}, { now: rig.clock.t, token: await rig.token() }));
+    expect(rig.of('progress').at(-1)!.payload).toMatchObject({ state: 'finished', counts: { rendered: 2 } });
+    await rig.send(envelope('cancel', {}, { now: rig.clock.t, token: await rig.token() }));
+    await rig.send(envelope('status', {}, { now: rig.clock.t, token: await rig.token() }));
+    expect(rig.of('progress').at(-1)!.payload.state).toBe('cancelled');
+  });
+
+  it('status for a batch the host does not have says unknown-batch (a reloaded host), and needs a valid token', async () => {
+    const rig = await makeRig();
+    await rig.send(envelope('status', {}, { now: rig.clock.t, token: await rig.token() }));
+    expect(errors(rig)).toEqual(['unknown-batch']);
+    await rig.send(envelope('status', {}, { now: rig.clock.t }));
+    expect(rig.rejected.at(-1)?.code).toBe('missing-token');
+    await rig.send(envelope('status', {}, { now: rig.clock.t, token: await rig.token({ scope: [] as never }) }));
+    expect(rig.rejected.at(-1)?.code).toBe('token-scope');
+    expect(rig.of('progress')).toHaveLength(0);
+  });
+
+  it('status from another origin cannot read a batch', async () => {
+    const rig = await makeRig({ upload: true });
+    await startedBatch(rig, startPayload({ rows: rows(1) }));
+    const before = rig.of('progress').length;
+    await rig.send(envelope('status', {}, { now: rig.clock.t, appId: 'go', token: await rig.token({ iss: 'go', origin: POSTMILL_GO }) }), POSTMILL_GO);
+    expect(errors(rig).at(-1)).toBe('unknown-batch');
+    expect(rig.of('progress')).toHaveLength(before);
+  });
+
+  describe('download URL', () => {
+    const supa = 'https://abc.supabase.co/storage/v1/object/public/personalization-assets/ws/asset/file.mp4';
+    const deliveryOf = async (upload: Parameters<typeof makeRig>[0] extends infer O ? NonNullable<O>['upload'] : never) => {
+      const rig = await makeRig({ upload });
+      await startedBatch(rig, startPayload({ rows: [{ businessName: 'Bright Smile / Dental', headline: 'x' }] }));
+      const d = rowDones(rig)[0].delivery;
+      return d;
+    };
+
+    it('derives an attachment URL for a Supabase public object URL, on the same origin, with a safe file name', async () => {
+      const d = await deliveryOf(() => ({ url: supa }));
+      expect(d).toMatchObject({ kind: 'uploaded', url: supa, downloadUrl: `${supa}?download=Bright-Smile-Dental-16x9.mp4` });
+    });
+    it('leaves other storage URLs without one (the dialog then tries a CORS fetch, then Open)', async () => {
+      const d = await deliveryOf(() => ({ url: 'https://cdn.smartvid.app/v/1.mp4' }));
+      expect(d).toMatchObject({ kind: 'uploaded' });
+      expect(d).not.toHaveProperty('downloadUrl');
+      expect(await deliveryOf(() => ({ url: `${supa}?token=abc` }))).not.toHaveProperty('downloadUrl');
+    });
+    it('keeps an uploader-supplied downloadUrl on the same origin and drops one on another origin', async () => {
+      expect(await deliveryOf(() => ({ url: 'https://cdn.smartvid.app/v/1.mp4', downloadUrl: 'https://cdn.smartvid.app/dl/1.mp4' }))).toMatchObject({ downloadUrl: 'https://cdn.smartvid.app/dl/1.mp4' });
+      expect(await deliveryOf(() => ({ url: 'https://cdn.smartvid.app/v/1.mp4', downloadUrl: 'https://evil.example.net/dl/1.mp4' }))).not.toHaveProperty('downloadUrl');
+    });
+    it('storageDownloadUrl only touches clean https Supabase public object URLs', async () => {
+      const { storageDownloadUrl } = await import('../src/runner');
+      expect(storageDownloadUrl(supa, 'a.mp4')).toBe(`${supa}?download=a.mp4`);
+      for (const bad of ['http://abc.supabase.co/storage/v1/object/public/b/f.mp4', 'https://abc.supabase.co/storage/v1/object/sign/b/f.mp4', 'https://abc.supabase.co/storage/v1/object/public/', 'https://u:p@abc.supabase.co/storage/v1/object/public/b/f.mp4', `${supa}#x`, 'nope']) {
+        expect(storageDownloadUrl(bad, 'a.mp4'), bad).toBeNull();
+      }
+    });
+  });
+});
