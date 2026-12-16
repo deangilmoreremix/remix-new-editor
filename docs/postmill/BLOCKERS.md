@@ -16,6 +16,6 @@
 | 10 | Pinned Next.js 16.4.2 has a reported vulnerability | production hardening | Owner decision on diverging from the verbatim snapshot |
 | 11 | AGPL compliance plan for the patched running service | any public deployment | Owner/legal decision; licence basis statement exists, source-offer plan does not |
 | 12 | No `env.example`, no container build recipe for the patched service | deployment | Engineering work |
-| 13 | OHB has no real-renderer evidence | PM-17 for OHB | Run the harness against OHB or build an equivalent |
+| 13 | ~~OHB has no real-renderer evidence~~ resolved on a local rig | PM-17 for OHB | Done locally: `evidence/pm17-ohb/` (original dialog, real renderer, 10 MP4s). Still fake: upload sink, signing key, Postmill login. Production wiring and live providers remain unverified |
 
 Blockers are about gates and missing work; none was bypassed or simulated to look complete.

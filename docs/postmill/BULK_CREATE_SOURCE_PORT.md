@@ -18,4 +18,4 @@ So the video requirement cannot be met by running upstream unchanged: it needs e
 ## Status
 - Original dialog wired to a video output: **not done** (`PM-SV-bulk-create-ui`: `not-started`).
 - Static Bulk Create (CSV/TSV import, PNG export, rerun) inside the running Postmill service: **not run** (PM-16: `not-started`).
-- Ten MP4s and 100-project creation through Bulk Create (PM-17, PM-18): not run. The ten-MP4 render in `evidence/render-remix` came from a test harness that **bypasses** the Bulk Create dialog and says so.
+- Ten MP4s through the original Bulk Create dialog (PM-17): met on a local rig in both repos (`evidence/pm17-remix/`, `evidence/pm17-ohb/`); upload sink, signing key and Postmill login are throwaway, so this is not production proof. 100-project creation through the dialog (PM-18): the 100-MP4 run in `evidence/batch-100` used the harness, not the dialog, so PM-18 is still open. The ten-MP4 render in `evidence/render-remix` bypasses the dialog and says so.
