@@ -928,6 +928,193 @@
       "featureIds": [
         "llm-tab-copilot"
       ]
+    },
+    {
+      "id": "director-stages",
+      "title": "Director: the five stages and Auto-sync",
+      "summary": "Walk through the Script, Breakdown, Shotlist, Storyboard and Generate stages and point at Auto-sync. Auto-sync is shown switched off, because turning it on re-runs the breakdown and shotlist with the LLM; the later stages are shown empty.",
+      "keywords": [
+        "director stages",
+        "stage tabs",
+        "script breakdown shotlist storyboard generate",
+        "auto-sync",
+        "auto sync"
+      ],
+      "file": "director-stages.mp4",
+      "poster": "director-stages.poster.webp",
+      "seconds": 31,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-start-script",
+      "title": "Director: start a script",
+      "summary": "See the three ways to start (blank screenplay, blank beat sheet, upload), type an idea and reach the Draft it / Brainstorm first choice, then fill in a beat sheet. The clip stops before Draft it and Brainstorm first, which call the LLM; Upload is only pointed at.",
+      "keywords": [
+        "start your script",
+        "new screenplay",
+        "new beat sheet",
+        "upload script",
+        "idea box",
+        "draft it",
+        "brainstorm"
+      ],
+      "file": "director-start-script.mp4",
+      "poster": "director-start-script.poster.webp",
+      "seconds": 37,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-script-assistant",
+      "title": "Director: script assistant (up to Send)",
+      "summary": "Select lines in the script so the assistant knows which part you mean, clear the selection and type a request. The clip stops before sending: the answer, and Accept and Decline on its edits, are not shown.",
+      "keywords": [
+        "script assistant",
+        "script chat",
+        "select lines",
+        "accept edits",
+        "decline edits",
+        "director chat"
+      ],
+      "file": "director-script-assistant.mp4",
+      "poster": "director-script-assistant.poster.webp",
+      "seconds": 27,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-tag-as",
+      "title": "Director: tag words by hand",
+      "summary": "Select a word in the Breakdown script and tag it as a Prop or Character with Tag as, then filter the list by kind. Run breakdown, which asks the LLM, is only pointed at.",
+      "keywords": [
+        "tag as",
+        "breakdown",
+        "run breakdown",
+        "prop",
+        "character",
+        "manual tag"
+      ],
+      "file": "director-tag-as.mp4",
+      "poster": "director-tag-as.poster.webp",
+      "seconds": 30,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-breakdown-cards",
+      "title": "Director: breakdown cards, assign or create an element",
+      "summary": "Link a breakdown card to an element already in your library with Assign to existing, and open the element window with Create new element. The clip cancels that window before its reference-building step, and only points at Add ref.",
+      "keywords": [
+        "breakdown card",
+        "assign to existing",
+        "create new element",
+        "add ref",
+        "generate ref",
+        "link element"
+      ],
+      "file": "director-breakdown-cards.mp4",
+      "poster": "director-breakdown-cards.poster.webp",
+      "seconds": 35,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-scene-coverage",
+      "title": "Director: scene notes, coverage and camera",
+      "summary": "On the Shotlist stage, write the scene event and physical action, choose coverage, set the line of action, a camera move and Life. Shotlist show and Shotlist scene, which call the LLM, are only pointed at, so no clips or shots appear.",
+      "keywords": [
+        "shotlist",
+        "scene event",
+        "physical action",
+        "coverage",
+        "line of action",
+        "camera movement",
+        "life slider"
+      ],
+      "file": "director-scene-coverage.mp4",
+      "poster": "director-scene-coverage.poster.webp",
+      "seconds": 35,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-import-json",
+      "title": "Director: Import Claude JSON (up to pasting)",
+      "summary": "Open Import Claude JSON, copy the Claude prompt, and see the paste box and the import check. Nothing is pasted or imported.",
+      "keywords": [
+        "import claude json",
+        "claude prompt",
+        "shotlist import",
+        "import check",
+        "paste json"
+      ],
+      "file": "director-import-json.mp4",
+      "poster": "director-import-json.poster.webp",
+      "seconds": 38,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-look-bible",
+      "title": "Director: look bible",
+      "summary": "Open the Look bible, pick a genre, add a film reference and a mood-board still, and edit the look notes. Rewrite with LLM is only pointed at.",
+      "keywords": [
+        "look bible",
+        "genre",
+        "film references",
+        "mood board",
+        "look notes",
+        "rewrite with llm"
+      ],
+      "file": "director-look-bible.mp4",
+      "poster": "director-look-bible.poster.webp",
+      "seconds": 30,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-setup",
+      "title": "Director: Setup drawer",
+      "summary": "Open Setup and change the clip length, aspect ratio, output resolution and Generate audio.",
+      "keywords": [
+        "setup drawer",
+        "clip length",
+        "aspect ratio",
+        "output resolution",
+        "generate audio"
+      ],
+      "file": "director-setup.mp4",
+      "poster": "director-setup.poster.webp",
+      "seconds": 21,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
+    },
+    {
+      "id": "director-llm-picker",
+      "title": "Director: the Director LLM picker",
+      "summary": "Open the Director LLM picker and see which models it offers. This account lists only OpenAI, greyed out until a key is added in Settings, so no model can be chosen.",
+      "keywords": [
+        "director llm",
+        "llm picker",
+        "openai key",
+        "model picker"
+      ],
+      "file": "director-llm-picker.mp4",
+      "poster": "director-llm-picker.poster.webp",
+      "seconds": 18,
+      "featureIds": [
+        "director-tab-script-to-generate"
+      ]
     }
   ]
 }

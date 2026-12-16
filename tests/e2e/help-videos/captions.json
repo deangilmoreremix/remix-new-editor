@@ -136,5 +136,82 @@
     "collapse-list": "Press the panel button to hide the chat list",
     "open-list": "Press the same button on the chat page to show it again",
     "new-chat": "New chat starts a blank conversation. Nothing is sent"
+  },
+  "director-stages": {
+    "script-stage": "Director turns a script into video in five stages. Script is where the story is written",
+    "breakdown-stage": "Breakdown lists the characters, locations and props. Run breakdown fills it: not pressed here",
+    "shotlist-stage": "Shotlist breaks each scene into clips and shots. It stays empty until it is run",
+    "storyboard-stage": "Storyboard shows one frame for every shot, so it waits for a shotlist",
+    "generate-stage": "Generate makes the video takes for each clip, once a shotlist exists",
+    "auto-sync": "Auto-sync re-runs breakdown and shotlist after every edit. It is off here: turning it on would call the LLM"
+  },
+  "director-start-script": {
+    "start-options": "A new Director project starts with a blank screenplay, a blank beat sheet or an uploaded script file",
+    "type-idea": "Or describe your idea in the box. The chips under it start the sentence for you",
+    "choose-start": "Send only moves to the next question. Draft it and Brainstorm first both call the LLM: we stop here",
+    "back": "Back returns to the start options. Nothing was written or sent",
+    "new-beat-sheet": "New Beat Sheet is a list of beats with no dialogue. Add beat starts the first one",
+    "fill-beat": "Each beat has a location, what happens, the shot and the mood"
+  },
+  "director-script-assistant": {
+    "script-page": "The Script stage is a screenplay editor. Scenes are listed on the left, the script assistant sits on the right",
+    "select-lines": "Drag across lines to show the assistant exactly which part you mean",
+    "clear-selection": "The cross clears the selection",
+    "type-request": "Type what you want changed. Ctrl+Enter or the arrow would send it",
+    "point-at-send": "Sending calls the LLM, and its edits come back as a diff to accept or decline. We stop here"
+  },
+  "director-tag-as": {
+    "run-breakdown": "Run breakdown asks the LLM to find characters, locations and props. It is only pointed at here",
+    "open-breakdown": "The Breakdown stage shows the script, and you can tag words yourself without the LLM",
+    "select-word": "Double-click or select a word and a Tag as menu appears",
+    "tag-prop": "Choose Prop: it is marked in the script and added to the list on the right",
+    "tag-character": "Tag a name as Character the same way",
+    "filter-kinds": "The tabs above the list filter it by kind"
+  },
+  "director-breakdown-cards": {
+    "cards": "Every tagged name becomes a card. It stays a suggestion until it is linked to an element",
+    "assign": "Assign to existing links the card to an element already in your library",
+    "linked": "A linked card can be re-assigned. Add ref opens the Elements tab: only pointed at here",
+    "create-new": "Create new element opens the element window, filled in from the card",
+    "cancel-window": "Its next steps build reference pictures with AI, so we cancel here. The card stays a suggestion"
+  },
+  "director-scene-coverage": {
+    "open-shotlist": "Shotlist Show and Shotlist scene ask the LLM to write the clips. They are only pointed at here",
+    "scene-event": "Scene event: the one thing everyone in the scene takes part in",
+    "physical-action": "Physical action: the surface activity the event plays through",
+    "coverage": "Coverage chooses how the scene is shot, such as singles or a two-shot",
+    "line-of-action": "Line of action says who stays on which side of the screen",
+    "camera-move": "Pick a camera move, and let the Life slider add more motion",
+    "point-at-shotlist": "Shotlist scene would now write the clips from these notes. It calls the LLM: we stop here"
+  },
+  "director-import-json": {
+    "open-shotlist": "Instead of the built-in LLM, a shotlist can come from Claude. Import Claude JSON opens that route",
+    "open-import": "The window has two steps: give Claude the instructions, then bring its answer back",
+    "copy-prompt": "Copy Claude prompt puts your scenes, elements and script in the clipboard. Paste it into Claude yourself",
+    "paste-area": "Claude's JSON goes in this box, or load it from a .json file. We paste nothing here",
+    "import-check": "The import check lists the scenes, clips and shots it found. Import stays grey until the JSON is valid",
+    "cancel": "Cancel closes the window. Nothing was imported"
+  },
+  "director-look-bible": {
+    "open-look-bible": "The Look bible holds the style notes added to the start of every clip prompt",
+    "genre": "Pick a genre and the look notes fill in",
+    "film-reference": "Add films as references. Press Add or Enter",
+    "mood-still": "Upload stills for the palette, lighting and texture you want",
+    "edit-notes": "The notes are plain text. Edit anything you like",
+    "rewrite": "Rewrite with LLM would expand the notes from genre, films and stills. It calls the LLM: not pressed"
+  },
+  "director-setup": {
+    "open-setup": "Setup holds the options that apply to the whole show",
+    "clip-length": "Clip length: how long each generated clip runs",
+    "aspect": "Aspect ratio: the shape of the frame",
+    "resolution": "Output resolution: 480p is fastest, 1080p takes longer and uses more compute",
+    "audio": "Generate audio asks the video model for sound as well as picture",
+    "close-setup": "Press Setup again to close the drawer"
+  },
+  "director-llm-picker": {
+    "point-at-picker": "The Director LLM is the model behind the breakdown, shotlist, look bible and assistant",
+    "open-picker": "Press it to see the models you can use",
+    "look-at-option": "Here only OpenAI is listed, greyed out until a key is added in Settings. Nothing can be chosen yet",
+    "close-picker": "Close the list. Nothing was changed"
   }
 }
