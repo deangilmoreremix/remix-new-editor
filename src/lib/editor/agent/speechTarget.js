@@ -17,9 +17,10 @@ const MIN_ROOM_SEC = 0.3;
 /**
  * @typedef {{ startSec: number, endSec: number, label?: string }} Span
  * @param {{ videoSec: number, playheadSec?: number|null, selection?: Span|null, scenes?: Span[], voiceovers?: Span[],
- *   sceneLocked?: boolean, canExtendHost?: boolean }} i
+ *   sceneLocked?: boolean, canExtendHost?: boolean, canRipple?: boolean }} i
+ * `canRipple`: the host can push everything after the scene later when the scene grows (speechRipple.js), so a scene in the middle may be extended too.
  */
-export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = null, scenes = [], voiceovers = [], sceneLocked = false, canExtendHost = true }) {
+export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = null, scenes = [], voiceovers = [], sceneLocked = false, canExtendHost = true, canRipple = false }) {
   const total = Number.isFinite(videoSec) && videoSec > 0 ? videoSec : 0;
   const windows = voiceovers.filter((v) => Number.isFinite(v.startSec) && Number.isFinite(v.endSec) && v.endSec > v.startSec)
     .map((v) => ({ startSec: v.startSec, endSec: v.endSec }));
@@ -52,7 +53,7 @@ export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = 
   const locked = !!sceneLocked;
   return {
     startSec: start, endSec: start + availableSec, availableSec, source, label, stoppedByVoiceover,
-    canTrim: true, canExtend: !!canExtendHost && !locked && atVideoEnd, canExtendHost: !!canExtendHost, locked, videoSec: total, otherWindows: windows,
+    canTrim: true, canExtend: !!canExtendHost && !locked && (atVideoEnd || (!!canRipple && source !== 'playhead')), canExtendHost: !!canExtendHost, canRipple: !!canRipple, sceneStartSec: start, sceneEndSec: start + availableSec, locked, videoSec: total, otherWindows: windows,
   };
 }
 
@@ -60,7 +61,7 @@ export function resolveSpeechTarget({ videoSec, playheadSec = null, selection = 
 export function withSceneLock(target, locked) {
   if (!target) return target;
   const atEnd = target.videoSec > 0 && target.startSec + target.availableSec >= target.videoSec - EPS;
-  return { ...target, locked: !!locked, canExtend: target.canExtendHost !== false && !locked && atEnd && !target.stoppedByVoiceover };
+  return { ...target, locked: !!locked, canExtend: target.canExtendHost !== false && !locked && ((target.canRipple && target.source !== 'playhead') ? true : atEnd && !target.stoppedByVoiceover) };
 }
 
 /**

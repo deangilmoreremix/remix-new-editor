@@ -7,7 +7,7 @@
  */
 import {
   availableModes, MODES, makeSegment, scenesToSegments, websiteSegments, regenerateSegment, regenerateUnapproved, canRegenerate, needsApproval,
-  parseSpeakerScript, speakersIn, clearOfVoiceovers, bookendSegments, cueTriggers, factProblem, isVerifiedFact, newSegmentId,
+  parseSpeakerScript, speakersIn, clearOfVoiceovers, placeBookend, bookendSegments, cueTriggers, factProblem, isVerifiedFact, newSegmentId,
 } from './speechModes.js';
 import {
   hasToken, resolveScript, resolveVisual, missingTokens, toSpoken, parsePronunciations, splitSentences, createHistory, pushVersion, versionById, diffWords,
@@ -412,10 +412,14 @@ export function createModeController(api) {
           variants[key] = await services.generate(requestFor(seg, spoken), { signal });
         }
       }
-      const startSec = seg.place === 'start' ? 0
-        : seg.place === 'end' && Number.isFinite(videoSec) ? Math.max(0, videoSec - audio.duration)
-          : (ui.mode === 'scenes' || ui.mode === 'replace') && Number.isFinite(seg.startSec) ? seg.startSec
-            : clearOfVoiceovers(cursor, audio.duration, [...(target?.otherWindows ?? []), ...added.map((a) => ({ startSec: a.startSec, endSec: a.startSec + a.duration }))]);
+      const taken = [...(target?.otherWindows ?? []), ...added.map((a) => ({ startSec: a.startSec, endSec: a.startSec + a.duration }))];
+      let startSec;
+      if (seg.place === 'start' || seg.place === 'end') {
+        // the introduction wants the start and the closing wants the end, but never on top of a voiceover that is already there
+        const b = placeBookend(seg.place, audio.duration, videoSec, taken);
+        startSec = b.startSec;
+        if (b.note) warnings.push(b.note);
+      } else startSec = (ui.mode === 'scenes' || ui.mode === 'replace') && Number.isFinite(seg.startSec) ? seg.startSec : clearOfVoiceovers(cursor, audio.duration, taken);
       const tts = { ...ttsMeta({ ...d, voice: voiceFor(seg), text: seg.text, fallback: seg.fallback }), ...(timing ? { timing } : {}), mode: ui.mode, ...(seg.speaker ? { speaker: seg.speaker } : {}), ...(seg.provenance ? { sources: seg.provenance.map((p) => p.sourceUrl).filter(Boolean) } : {}) };
       if (variants && Object.keys(variants).length) tts.variants = variants;
       if (seg.cue?.imageUrl) {

@@ -116,6 +116,9 @@ describe('the Smart Speech window with a target', () => {
     const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 6.5 }) });
     m.el.querySelector('[data-act="preview"]').click();
     await wait(() => m.el.querySelector('[data-fit-status]'));
+    expect(m.el.querySelector('[data-k="allowExtend"]')).toBeNull(); // fixed length: the extension limit is not offered
+    const mode = m.el.querySelector('[data-fit="lengthMode"]');
+    mode.value = 'flexible'; mode.dispatchEvent(new Event('change', { bubbles: true }));
     const ext = m.el.querySelector('[data-k="allowExtend"]');
     ext.value = '5'; ext.dispatchEvent(new Event('change', { bubbles: true }));
     expect(m.el.querySelector('[data-fit-status]').textContent).toMatch(/Scene extended/);
@@ -124,6 +127,36 @@ describe('the Smart Speech window with a target', () => {
     expect(m.el.querySelector('[data-k="allowExtend"]')).toBeNull();
     expect(m.el.querySelector('[data-fit-status]').dataset.fitStatus).toBe('needs-review');
     expect(m.el.querySelector('[data-fit-status]').textContent).toMatch(/Nothing was cut off/);
+  });
+  it('the fastest natural speech speed is a setting: at 1.0 the line no longer speeds up, and the message says what to raise it to', async () => {
+    const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 6.0 }) });
+    m.el.querySelector('[data-act="preview"]').click();
+    await wait(() => m.el.querySelector('[data-fit-status]'));
+    expect(m.el.querySelector('[data-fit-status]').textContent).toMatch(/Sped up/);
+    const sp = m.el.querySelector('[data-fit="maxSpeedUp"]');
+    sp.value = '1'; sp.dispatchEvent(new Event('change', { bubbles: true }));
+    const st = m.el.querySelector('[data-fit-status]');
+    expect(st.dataset.fitStatus).toBe('needs-review');
+    expect(st.textContent).toMatch(/raise the fastest speech speed to about 1\.20x/);
+    expect(st.textContent).toMatch(/unlock the scene|allow the scene to run at least/);
+    expect(st.textContent).toMatch(/Nothing was cut off/);
+  });
+  it('offers shorter wording when the line is too long, keeping names and prices, and Undo restores the words', async () => {
+    const { m } = open({ generate: async () => ({ url: 'blob:x', duration: 9 }) });
+    const ta = m.el.querySelector('[data-k="text"]');
+    const text = 'Hello Sarah, hello and welcome to Acme Dental, really book your cleaning for $50 today.';
+    ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    m.el.querySelector('[data-act="preview"]').click();
+    await wait(() => m.el.querySelector('[data-fit-status]'));
+    expect(m.el.querySelector('[data-fit-status]').dataset.fitStatus).toBe('needs-review');
+    const btn = m.el.querySelector('[data-act="shorten-line"]');
+    expect(btn).not.toBeNull();
+    btn.click();
+    const after = m.el.querySelector('[data-k="text"]').value;
+    expect(after.length).toBeLessThan(text.length);
+    expect(after).toContain('Sarah'); expect(after).toContain('$50'); expect(after).not.toMatch(/really/);
+    m.el.querySelector('[data-act="unshorten-line"]').click();
+    expect(m.el.querySelector('[data-k="text"]').value).toBe(text);
   });
   it('a manual speed override is used for the fit and shown as the person\'s setting', async () => {
     const { m } = open();

@@ -81,6 +81,8 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
   const [voices, setVoices] = useState<Record<string, string>>({})
   const [mode, setMode] = useState<'mute' | 'reduce'>('mute')
   const [maxSpeed, setMaxSpeed] = useState(1.25)
+  const [maxExtend, setMaxExtend] = useState(0.5)
+  const [shorten, setShorten] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -161,7 +163,7 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
       if (!voice) { setFailed((f) => ({ ...f, [t.code]: `No free voice speaks ${t.name}.` })); continue }
       try {
         const r = await dubInto(deps, analysis, lines, {
-          target: t.code, voice, from, mode, maxSpeed, signal,
+          target: t.code, voice, from, mode, maxSpeed, maxExtendSec: maxExtend, shorten, signal,
           confirmDownload: { translation: async () => approved.current, voice: async () => approved.current },
           onStage: (s) => setBusy(stageText(s)),
         })
@@ -307,8 +309,16 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
                 </select>
                 <label style={labelStyle} htmlFor="dub-local-speed">Fastest dub speech</label>
                 <select id="dub-local-speed" data-testid="dub-local-speed" value={maxSpeed} onChange={(e) => setMaxSpeed(Number(e.target.value))} disabled={busy !== null} style={{ ...inputStyle, minHeight: 26, width: 'auto', fontSize: 11 }}>
-                  <option value={1}>Never speed up</option><option value={1.15}>1.15x</option><option value={1.25}>1.25x</option><option value={1.4}>1.4x</option>
+                  <option value={1}>Never speed up</option><option value={1.15}>1.15x</option><option value={1.25}>1.25x</option><option value={1.4}>1.4x</option><option value={1.5}>1.5x (hurried)</option>
                 </select>
+                <label style={labelStyle} htmlFor="dub-local-extend">Let a dub run past its line</label>
+                <select id="dub-local-extend" data-testid="dub-local-extend" value={maxExtend} onChange={(e) => setMaxExtend(Number(e.target.value))} disabled={busy !== null} style={{ ...inputStyle, minHeight: 26, width: 'auto', fontSize: 11 }}>
+                  <option value={0}>Never (fixed length)</option><option value={0.5}>Up to 0.5 s</option><option value={1}>Up to 1 s</option><option value={2}>Up to 2 s</option><option value={3}>Up to 3 s</option><option value={5}>Up to 5 s</option>
+                </select>
+                <label style={{ ...labelStyle, display: 'flex', gap: 4, alignItems: 'center' }} htmlFor="dub-local-shorten">
+                  <input id="dub-local-shorten" type="checkbox" data-testid="dub-local-shorten" checked={shorten} disabled={busy !== null} onChange={(e) => setShorten(e.target.checked)} />
+                  Shorten the wording when a line is too long (names, prices and web addresses are never touched)
+                </label>
               </div>
               {bigItems.length > 0 && (
                 <label data-testid="dub-local-agree-large" style={{ fontSize: 11, color: C.text, display: 'flex', gap: 6, alignItems: 'flex-start' }}>
@@ -342,7 +352,8 @@ export function DubLocalPanel({ deps: depsOverride }: { deps?: (source: Blob) =>
                     {res.segments.map((s) => (
                       <div key={s.id} data-testid="dub-local-seg-row" style={{ fontSize: 10, color: s.status === 'overflow' ? '#fca5a5' : C.muted }}>
                         {fmtT(s.windowStart)} · {s.status === 'kept-original' ? 'kept original' : `${s.status}${s.speed > 1 ? ` ${s.speed.toFixed(2)}x` : ''}`} · {s.text || s.sourceText}
-                        {s.warnings.map((w, i) => <div key={i}>{w}</div>)}
+                        {s.shortenedFrom && <div data-testid="dub-local-shortened">Shortened to fit (was: {s.shortenedFrom}). {s.steps.find((x) => x.strategy === 'shorten')?.detail}</div>}
+                        {s.warnings.map((w, i) => <div key={i} role={s.status === 'overflow' ? 'alert' : undefined} data-testid={s.status === 'overflow' ? 'dub-local-overflow-warning' : undefined}>{w}</div>)}
                       </div>
                     ))}
                   </div>

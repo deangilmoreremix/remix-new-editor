@@ -20,7 +20,7 @@ import { makeSceneRewriter } from '../../../features/personalization/shared/pers
 
 export interface SmartSpeechHost {
   clips: () => Clip[];
-  add: (a: { url: string; duration: number; tts: Record<string, unknown>; name: string; startSec?: number; target?: { startSec: number } }) => void | Promise<void>;
+  add: (a: { url: string; duration: number; tts: Record<string, unknown>; name: string; startSec?: number; target?: { startSec: number; rippleClipId?: string }; /** What the fit did: `extendSec` is how much longer the scene was made so the line fits. */ fit?: { extendSec?: number } }) => void | Promise<void>;
   /** Where the line will land and how much room it has (selected clip, playhead, voiceover windows); the window fits the line into it. */
   getTarget?: () => unknown;
   toast?: (message: string, kind?: string) => void;

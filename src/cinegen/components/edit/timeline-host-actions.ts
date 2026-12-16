@@ -14,6 +14,8 @@ import { openSmartSpeech, OPEN_SPEECH_EVENT } from '@cinegen/lib/occ/smart-speec
 import { persistLocalMedia } from '@cinegen/adapters/local-media-restore';
 // @ts-expect-error plain JS: where Smart Speech fits the line (selected clip, playhead, voiceover windows)
 import { resolveSpeechTarget } from '../../../lib/editor/agent/speechTarget.js';
+// @ts-expect-error plain JS
+import { planRipple } from '../../../lib/editor/agent/speechRipple.js';
 import { QA_AFTER_ADD_EVENT } from './timeline-qa-dialog';
 
 type Dispatch = (action: any) => void; // the workspace reducer's dispatch (actions are checked at the call sites' reducer)
@@ -102,6 +104,30 @@ export function useHostTimelineActions(d: HostActionDeps) {
     if (next) setTimeline(next);
   }, [setTimeline, timelineRef]);
 
+  type RippleTarget = { rippleClipId?: string };
+  /**
+   * Makes the picture clip longer by `extendSec` and pushes everything after it later: clips on every track, on-screen layers (overlays) and their cues.
+   * Transitions follow their clips (they name them), and caption words follow the audio clips they are made from. Returns the new timeline and the layer changes; nothing is applied here.
+   */
+  const rippleTimeline = useCallback((tl: Timeline, target: RippleTarget | undefined, extendSec: number | undefined) => {
+    if (!target?.rippleClipId || !(Number(extendSec) > 0)) return null;
+    const clip = tl.clips.find((c) => c.id === target.rippleClipId);
+    if (!clip) return null;
+    const items = [
+      ...tl.clips.filter((c) => c.id !== clip.id).map((c) => ({ id: c.id, kind: 'clip' as const, startSec: c.startTime, endSec: clipEndTime(c) })),
+      ...overlaysRef.current.map((o) => ({ id: o.id, kind: 'overlay' as const, startSec: o.start, endSec: o.end })),
+    ];
+    const plan = planRipple({ fps: 30, scenes: [{ id: clip.id, startSec: clip.startTime, endSec: clipEndTime(clip) }], sceneId: clip.id, extendSec, items }) as { updates: Array<{ id: string; kind: string; startSec: number; endSec?: number }>; extendSec: number };
+    if (!(plan.extendSec > 0)) return null;
+    const byId = new Map(plan.updates.map((u) => [u.id, u]));
+    const timeline: Timeline = { ...tl, clips: tl.clips.map((c) => {
+      if (c.id === clip.id) return { ...c, duration: c.duration + plan.extendSec * (c.speed || 1) };
+      const u = byId.get(c.id);
+      return u && u.kind === 'clip' ? { ...c, startTime: u.startSec } : c;
+    }) };
+    return { timeline, overlayUpdates: plan.updates.filter((u) => u.kind === 'overlay') };
+  }, []);
+
   // Smart Speech (classic editor's modal): generated audio -> asset + audio clip at the playhead, settings kept on the clip
   const handleOpenSpeech = useCallback((text?: unknown) => { // also used as a click handler, so the argument may be an event
     openSmartSpeech({
@@ -146,15 +172,24 @@ export function useHostTimelineActions(d: HostActionDeps) {
         const sel = tl.clips.filter((c) => selectedClipIdsRef?.current.has(c.id) && !(c as { tts?: unknown }).tts);
         const selection = sel.length ? { startSec: Math.min(...sel.map((c) => c.startTime)), endSec: Math.max(...sel.map(clipEndTime)), label: sel.length === 1 ? `clip "${sel[0].name ?? ''}"` : `${sel.length} clips` } : null;
         const voiceovers = tl.clips.filter((c) => (c as { tts?: unknown }).tts).map((c) => ({ startSec: c.startTime, endSec: clipEndTime(c) }));
-        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers }), canTrim: false };
+        // A selected still picture can be held longer without inventing footage, so the host can ripple what follows it (rippleTimeline above).
+        // A selected video clip cannot (it would have to be frozen or looped), so those keep the older rule: the video grows only at its end.
+        const stillScene = sel.length === 1 && assetsRef.current.find((a) => a.id === sel[0].assetId)?.type === 'image';
+        return { ...resolveSpeechTarget({ videoSec, playheadSec: currentTimeRef.current, selection, voiceovers, canRipple: stillScene }), canTrim: false, rippleClipId: stillScene ? sel[0].id : undefined };
       },
-      add: async ({ url, duration, tts, name, startSec, target }) => {
+      add: async ({ url, duration, tts, name, startSec, target, fit }) => {
         // where the line goes: an explicit start (modes), else where the window fitted it, else the playhead
         const at = Number.isFinite(startSec) ? Math.max(0, startSec as number) : Number.isFinite(target?.startSec) ? (target as { startSec: number }).startSec : currentTime;
         const asset: Asset = { id: generateId(), name, type: 'audio', url, duration, createdAt: new Date().toISOString() };
         dispatch({ type: 'ADD_ASSET', asset });
         void persistLocalMedia(asset.id, url); // the narration is a blob: URL; keep it so the clip still plays after a reload
+        // the scene was made longer to fit the line: later clips, layers and cues move later with it (the plan's own ripple), then the line is placed
         let tl = timelineRef.current;
+        const rippled = rippleTimeline(tl, target as RippleTarget | undefined, fit?.extendSec);
+        if (rippled) {
+          tl = rippled.timeline;
+          for (const u of rippled.overlayUpdates) dispatch({ type: 'UPDATE_OVERLAY', overlayId: u.id, updates: { start: u.startSec, ...(u.endSec !== undefined ? { end: u.endSec } : {}) } } as never);
+        }
         // a free audio track at the playhead (the narration must not sit on top of the footage's own audio); add one when none is free
         const dur = asset.duration ?? 3;
         const free = (t: { id: string; kind: string; locked?: boolean }) => t.kind === 'audio' && !t.locked && !tl.clips.some((c) => c.trackId === t.id && c.startTime < at + dur && clipEndTime(c) > at);
@@ -167,7 +202,7 @@ export function useHostTimelineActions(d: HostActionDeps) {
         window.dispatchEvent(new CustomEvent(QA_AFTER_ADD_EVENT));
       },
     }, typeof text === 'string' ? text : '');
-  }, [dispatch, setTimeline, timelineRef, currentTime]);
+  }, [dispatch, setTimeline, timelineRef, currentTime, rippleTimeline]);
 
   // A Smart Text's "Convert to Smart Speech" button asks for the window with its text
   useEffect(() => {
