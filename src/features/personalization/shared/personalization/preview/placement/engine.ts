@@ -15,6 +15,7 @@
  */
 import { layerBoxMetrics } from '../../guided/overlayGeometry'
 import { contractFor } from '../mediaRoles'
+import { collidingFixed } from './fixedBoxes'
 import type { PreviewLayer } from '../types'
 import type { BrandFonts } from '../../templates/brandFont'
 import {
@@ -209,6 +210,15 @@ function scoreCandidate(
   }
   let p = 0
   const a = Math.max(1, area(box))
+  // Shapes and Lottie clips are fixed obstacles (a backing panel under the text is not one: see fixedBoxes.ts).
+  if (input.fixedBoxes?.length) {
+    const win = visibleSeconds(l.layer, input.fps, input.durationInFrames, input.endCardStartFrame)
+    for (const f of collidingFixed(box, l.bleedPx ?? 0, win, input.fixedBoxes, 0)) {
+      const ov = intersectionArea(inflate(box, l.bleedPx ?? 0), f.rect)
+      p += 400 * (ov / Math.max(1, Math.min(a, area(f.rect)))) + 12
+      reasons.push(`overlaps ${f.label.toLowerCase()}`)
+    }
+  }
   // what the layer visibly occupies, shadow included
   const hit = inflate(box, l.bleedPx ?? 0)
 

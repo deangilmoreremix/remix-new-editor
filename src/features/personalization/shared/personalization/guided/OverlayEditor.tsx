@@ -12,7 +12,7 @@ import { PLAYBACK_RATES } from '../preview/playbackRate'
 import { planLibraryTimeline } from '../preview/libraryAnimations'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Unlock } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Trash2, Unlock } from 'lucide-react'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from '../preview/StyledBusinessImage'
 import type { ImageStyle } from '../preview/imageStyle'
 import { imageRoleForLayerKind, presetStyle, resolveImageLook } from '../preview/imagePresets'
@@ -48,6 +48,12 @@ import { CaptionsPanel } from './CaptionsPanel'
 import { LayerEffectsControls } from './editor/LayerEffectsControls'
 import { TextTypographyControls } from './editor/TextTypographyControls'
 import { ArrangePanel } from './editor/ArrangePanel'
+import { OverlayItemBoxes, type ItemToolbarAction } from './editor/OverlayItemBoxes'
+import { StaticLookFx } from './editor/StaticLookFx'
+import {
+  canMoveOverlayItem, itemAsLayer, itemVisualBox, listOverlayItems, moveOverlayItem, patchOverlayItem, removeOverlayItem,
+  type ItemCompositionPatch, type ItemPatch, type ItemSettings,
+} from '../preview/overlayItems'
 import { CutoutPanel } from './CutoutPanel'
 import { HANDLES, cursorForHandle, resizeFromHandle, rotationFromPointer, type HandleId, type TransformBox } from './editor/transform'
 import { isRotated, normalizeAngle, rotateCss, rotatedExtent } from '../preview/rotation'
@@ -386,7 +392,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   useEffect(() => {
     const onSelect = (event: Event) => {
       const id = (event as CustomEvent<{ layerId?: string }>).detail?.layerId
-      if (id && settings.layers.some((l) => l.id === id)) setSelectedId(id)
+      if (id && settings.layers.some((l) => l.id === id)) { setSelectedItemId(null); setSelectedId(id) }
     }
     window.addEventListener('personalization:select-layer', onSelect)
     return () => window.removeEventListener('personalization:select-layer', onSelect)
@@ -400,11 +406,63 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   // Opening/closing scenes fill the whole frame and have no handles to drag; they are managed from the layer list.
   const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
+  // Shapes and Lottie clips live in their own stores but are edited like layers: this is the selection and the writes for them.
+  const itemSettings = useMemo<ItemSettings>(() => ({ shapes: settings.shapes, lotties: settings.lotties, width: compW, height: compH }), [settings.shapes, settings.lotties, compW, compH])
+  const items = useMemo(() => listOverlayItems(itemSettings), [itemSettings])
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
+  const [extraItemIds, setExtraItemIds] = useState<string[]>([])
+  const selectedItem = items.find((i) => i.id === selectedItemId) ?? null
+  const itemMultiIds = useMemo(
+    () => [...(selectedItem ? [selectedItem.id] : []), ...extraItemIds.filter((id) => id !== selectedItem?.id && items.some((i) => i.id === id))],
+    [selectedItem, extraItemIds, items],
+  )
+  const applyItemPatches = (patches: { id: string; patch: ItemPatch }[]) => {
+    let working = itemSettings
+    const out: ItemCompositionPatch = {}
+    for (const p of patches) {
+      const c = patchOverlayItem(working, p.id, p.patch)
+      if (c) { working = { ...working, ...c }; Object.assign(out, c) }
+    }
+    if (Object.keys(out).length) updatePreviewComposition(out)
+  }
+  const patchItem = (id: string, patch: ItemPatch) => applyItemPatches([{ id, patch }])
+  const selectItem = (id: string, event?: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean }) => {
+    if (advancedTypography && event && (event.shiftKey || event.metaKey || event.ctrlKey) && id !== selectedItem?.id) {
+      setExtraItemIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+      return
+    }
+    setSelectedItemId(id)
+    setExtraItemIds([])
+    setExtraIds([])
+  }
+  const itemAction = (id: string, action: ItemToolbarAction) => {
+    const it = items.find((i) => i.id === id)
+    if (!it) return
+    if (action === 'forward' || action === 'backward') {
+      const p = moveOverlayItem(itemSettings, id, action)
+      if (p) updatePreviewComposition(p)
+    } else if (action === 'lock') patchItem(id, { locked: !it.locked })
+    else if (action === 'hide') patchItem(id, { visible: false })
+    else {
+      const p = removeOverlayItem(itemSettings, id)
+      if (p) { updatePreviewComposition(p); setSelectedItemId(null); setExtraItemIds([]) }
+    }
+  }
+  // Layers the dragged item can snap to (the same boxes the layer drag snaps to).
+  const snapOthers = useMemo(
+    () => editableLayers
+      .filter((l) => l.visible && l.kind !== 'design' && (!isImageLayerKind(l.kind) || Boolean(layerImageUrl(l, brand))))
+      .map((l) => layerSnapBox(l, isImageLayerKind(l.kind) ? undefined : layerText(l, brand), compW, compH, settings.brandFonts)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.layers, brand, compW, compH, settings.brandFonts],
+  )
+  // A layout switch or a delete can remove the selected item.
+  useEffect(() => { if (selectedItemId && !items.some((i) => i.id === selectedItemId)) setSelectedItemId(null) }, [selectedItemId, items])
   // Shift/Ctrl/Cmd-click adds layers to the selection for the Arrange tools (Advanced mode); the inspector always edits the primary one.
   const [extraIds, setExtraIds] = useState<string[]>([])
   const multiSelectIds = useMemo(
-    () => (selected ? [selected.id, ...extraIds.filter((id) => id !== selected.id && settings.layers.some((l) => l.id === id))] : []),
-    [selected, extraIds, settings.layers],
+    () => (selected ? [...(selectedItem ? [] : [selected.id]), ...extraIds.filter((id) => id !== selected.id && settings.layers.some((l) => l.id === id))] : []),
+    [selected, selectedItem, extraIds, settings.layers],
   )
   const clickLayer = (id: string, event?: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean }): boolean => {
     if (advancedTypography && event && (event.shiftKey || event.metaKey || event.ctrlKey) && selected && id !== selected.id) {
@@ -412,6 +470,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
       return true
     }
     setExtraIds([])
+    setExtraItemIds([])
+    setSelectedItemId(null)
     setSelectedId(id)
     return false
   }
@@ -763,6 +823,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           {settings.look && settings.look.vignette > 0 ? (
             <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,${vignetteStops(settings.look.vignette)[2].alpha}) 100%)` }} />
           ) : null}
+          <StaticLookFx look={settings.look} width={compW} height={compH} fps={settings.fps} durationInFrames={settings.durationInFrames} />
           <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: settings.brandColors.backgroundDim, pointerEvents: 'none' }} />
             </>
           )}
@@ -787,6 +848,29 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
             <div key={`gy-${y}`} aria-hidden data-testid="snap-guide-y" style={{ position: 'absolute', left: 0, right: 0, top: `${y * 100}%`, height: 1, background: '#ff4fd8', opacity: 0.85, pointerEvents: 'none', zIndex: 50 }} />
           ))}
 
+          {/* Shapes and Lottie clips: selectable boxes with drag, resize, rotate, lock, hide, reorder and delete. Before the layers so a backing panel never blocks the text on it. */}
+          <OverlayItemBoxes
+            items={items}
+            shapes={settings.shapes}
+            selectedId={selectedItem?.id ?? null}
+            multiIds={itemMultiIds}
+            factor={factor}
+            compW={compW}
+            compH={compH}
+            fps={settings.fps}
+            stageRef={stageRef}
+            videoFrame={videoPlayFrame}
+            liveOn={liveOn}
+            snapOn={snapOn}
+            snapOthers={snapOthers}
+            canMove={(id, move) => canMoveOverlayItem(itemSettings, id, move)}
+            onSelect={selectItem}
+            onPatch={patchItem}
+            onAction={itemAction}
+            onGuides={setGuides}
+            onGrab={() => { try { playerRef.current?.pause() } catch { /* no player */ } }}
+          />
+
           {factor > 0 &&
             editableLayers.filter((layer) => layer.visible).map((layer) => {
               const isDesign = layer.kind === 'design'
@@ -799,7 +883,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               const imageUrl = layerImageUrl(layer, brand)
               if (!isDesign && !isImageLayerKind(layer.kind) && !text.trim()) return null
               if (isImageLayerKind(layer.kind) && !imageUrl) return null
-              const isSelected = selected?.id === layer.id
+              const isSelected = selected?.id === layer.id && !selectedItem
               const color = layer.color ?? (layer.kind === 'cta' ? settings.brandColors.accent : settings.brandColors.text)
               const design = isDesign && layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
               // Image presentation: the SAME resolver as the composition, so the stage shows what the video shows.
@@ -1139,17 +1223,19 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         )}
         {belowStage}
         <Timeline
-          layers={editableLayers}
-          labels={Object.fromEntries(editableLayers.map((l) => [l.id, layerLabel(l)]))}
+          layers={[...editableLayers, ...items.map(itemAsLayer)]}
+          labels={{ ...Object.fromEntries(editableLayers.map((l) => [l.id, layerLabel(l)])), ...Object.fromEntries(items.map((i) => [i.id, i.label])) }}
           durationInFrames={settings.durationInFrames}
           fps={settings.fps}
-          selectedId={selected?.id ?? ''}
-          onSelect={setSelectedId}
-          onChange={(id, patch) => updatePreviewLayer(id, patch)}
+          selectedId={selectedItem?.id ?? selected?.id ?? ''}
+          onSelect={(id) => { if (items.some((i) => i.id === id)) selectItem(id); else { setSelectedItemId(null); setSelectedId(id) } }}
+          onChange={(id, patch) => { if (items.some((i) => i.id === id)) patchItem(id, patch); else updatePreviewLayer(id, patch) }}
           playheadFrame={liveOn ? videoPlayFrame : undefined}
           audio={(settings.audioTracks ?? []).map((t) => ({ id: t.id, name: t.name, start: t.start, length: t.length, muted: t.muted }))}
           onAudioChange={(id, patch) => updatePreviewComposition({ audioTracks: (settings.audioTracks ?? []).map((t) => (t.id === id ? { ...t, start: patch.start, length: patch.length } : t)) })}
           onKeyframeMove={(id, from, to) => {
+            const item = items.find((i) => i.id === id)
+            if (item) { patchItem(id, { keyframes: moveKeyframe(item.keyframes, from, to, settings.durationInFrames) }); return }
             const layer = settings.layers.find((l) => l.id === id)
             if (layer) updatePreviewLayer(id, { keyframes: moveKeyframe(layer.keyframes, from, to, settings.durationInFrames) })
           }}
@@ -1161,8 +1247,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
           {/* Shapes and Lottie are advanced graphics: with the other option panels (Advanced Editing), not in the guided steps. */}
-          {showOptionPanels && <ShapesPanel inputProps={inputProps} />}
-          {showOptionPanels && <LottiePanel />}
+          {showOptionPanels && <ShapesPanel inputProps={inputProps} selectedId={selectedItem?.source === 'shape' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
+          {showOptionPanels && <LottiePanel selectedId={selectedItem?.source === 'lottie' ? selectedItem.id : ''} onSelectedChange={(id) => { if (id) selectItem(id); else setSelectedItemId(null) }} />}
           {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
           {showOptionPanels && <PersonalizationOptionPanels />}
@@ -1236,23 +1322,114 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           </SortableContext>
           </DndContext>
 
-          {advancedTypography && selected && (
+          {items.length > 0 && (
+            <div data-testid="item-list" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={labelStyle}>Shapes and animations</div>
+              {[...items].reverse().map((item) => {
+                const on = selectedItem?.id === item.id || itemMultiIds.includes(item.id)
+                const iconBtn = (id: string, label: string, icon: React.ReactNode, run: () => void, opts: { disabled?: boolean; pressed?: boolean } = {}) => (
+                  <button
+                    key={id}
+                    type="button"
+                    data-testid={`item-row-${id}-${item.id}`}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={opts.pressed}
+                    disabled={opts.disabled}
+                    onClick={(event) => { event.stopPropagation(); run() }}
+                    style={{ background: 'transparent', border: 'none', cursor: opts.disabled ? 'default' : 'pointer', color: opts.disabled ? C.muted2 : opts.pressed ? C.cyan : C.text, padding: 2, opacity: opts.disabled ? 0.5 : 1 }}
+                  >
+                    {icon}
+                  </button>
+                )
+                return (
+                  <div
+                    key={item.id}
+                    role="button"
+                    tabIndex={0}
+                    data-testid={`item-row-${item.id}`}
+                    aria-label={`Select ${item.label}`}
+                    aria-pressed={on}
+                    onClick={(event) => selectItem(item.id, event)}
+                    onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectItem(item.id) } }}
+                    style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 6, border: `1px solid ${on ? C.cyanBorder : C.border}`, cursor: 'pointer', opacity: item.visible ? 1 : 0.6 }}
+                  >
+                    <span style={{ color: C.text, fontSize: 12, fontWeight: 700, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</span>
+                    <span style={{ color: C.muted, fontSize: 10 }}>{item.front ? 'in front of text' : 'behind text'}</span>
+                    {iconBtn('forward', `Bring ${item.label} forward`, <ArrowUp size={13} />, () => itemAction(item.id, 'forward'), { disabled: !canMoveOverlayItem(itemSettings, item.id, 'forward') })}
+                    {iconBtn('backward', `Send ${item.label} backward`, <ArrowDown size={13} />, () => itemAction(item.id, 'backward'), { disabled: !canMoveOverlayItem(itemSettings, item.id, 'backward') })}
+                    {iconBtn('lock', item.locked ? `Unlock ${item.label}` : `Lock ${item.label}`, item.locked ? <Unlock size={13} /> : <Lock size={13} />, () => itemAction(item.id, 'lock'), { pressed: item.locked })}
+                    {iconBtn('visible', `${item.visible ? 'Hide' : 'Show'} ${item.label}`, item.visible ? <Eye size={14} /> : <EyeOff size={14} />, () => patchItem(item.id, { visible: !item.visible }), { pressed: item.visible })}
+                    {iconBtn('delete', `Delete ${item.label}`, <Trash2 size={13} />, () => itemAction(item.id, 'delete'))}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {advancedTypography && (selected || selectedItem) && (
             <div style={{ ...softPanelStyle, marginTop: 4 }}>
               <ArrangePanel
                 layers={settings.layers}
                 selectedIds={multiSelectIds}
-                primaryId={selected.id}
+                primaryId={selectedItem ? '' : selected?.id ?? ''}
+                items={items.filter((i) => itemMultiIds.includes(i.id)).map((i) => ({ id: i.id, box: itemVisualBox(i, compW, compH), x: i.x, y: i.y, locked: i.locked }))}
                 width={compW}
                 height={compH}
                 brandFonts={settings.brandFonts}
                 textOf={(l) => (isImageLayerKind(l.kind) || l.kind === 'design' ? undefined : applyTextCase(layerText(l, brand), l.typography?.textCase))}
-                onApply={(patches) => { for (const p of patches) updatePreviewLayer(p.id, p.patch) }}
+                onApply={(patches) => {
+                  const itemIds = new Set(items.map((i) => i.id))
+                  applyItemPatches(patches.filter((p) => itemIds.has(p.id)).map((p) => ({ id: p.id, patch: { x: p.patch.x, y: p.patch.y } })))
+                  for (const p of patches) if (!itemIds.has(p.id)) updatePreviewLayer(p.id, p.patch)
+                }}
                 inputProps={inputProps}
               />
             </div>
           )}
 
-          {selected && selected.kind !== 'endCard' && (
+          {selectedItem && (
+            <div data-testid="item-inspector" style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
+              <div style={{ color: C.text, fontSize: 12, fontWeight: 800 }}>{selectedItem.label}</div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: C.text, cursor: 'pointer' }}>
+                <input type="checkbox" aria-label="Lock position" data-testid="item-lock-position" checked={selectedItem.locked} onChange={(event) => patchItem(selectedItem.id, { locked: event.target.checked })} />
+                Lock position (dragging, resizing and automatic placement leave it alone)
+              </label>
+              <div style={{ color: C.muted, fontSize: 10 }}>
+                Position {Math.round(selectedItem.x * 100)}% / {Math.round(selectedItem.y * 100)}% · {Math.round(selectedItem.w)} x {Math.round(selectedItem.h)} px
+              </div>
+              {selectedItem.keyframes?.length ? (
+                <div data-testid="item-motion-blur" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <label style={labelStyle} htmlFor={controlId('item-motion-blur')}>{selectedItem.motionBlur?.mode === 'trail' ? 'Trail length' : 'Motion blur'}</label>
+                  <input
+                    id={controlId('item-motion-blur')}
+                    data-testid="item-motion-blur-intensity"
+                    type="range" min={0} max={1} step={0.05}
+                    value={selectedItem.motionBlur?.intensity ?? 0}
+                    onChange={(event) => { const v = Number(event.target.value); patchItem(selectedItem.id, { motionBlur: v > 0 ? { intensity: v, mode: selectedItem.motionBlur?.mode ?? 'blur' } : undefined }) }}
+                    style={{ width: '100%', accentColor: C.cyan }}
+                  />
+                  {selectedItem.motionBlur && (
+                    <select data-testid="item-motion-blur-mode" aria-label="Motion blur style" value={selectedItem.motionBlur.mode ?? 'blur'} onChange={(event) => patchItem(selectedItem.id, { motionBlur: { intensity: selectedItem.motionBlur!.intensity, mode: event.target.value === 'trail' ? 'trail' : 'blur' } })} style={{ ...inputStyle, minHeight: 30 }}>
+                      <option value="blur">Motion blur</option>
+                      <option value="trail">Trail</option>
+                    </select>
+                  )}
+                  <p style={{ ...hintStyle, margin: 0 }}>Blurs or trails it while it moves (its keyframes). It is drawn several times per frame, so turn it off if the download feels slow.</p>
+                </div>
+              ) : null}
+              <KeyframePanel
+                layer={itemAsLayer(selectedItem)}
+                playFrame={videoPlayFrame}
+                fps={settings.fps}
+                durationInFrames={settings.durationInFrames}
+                onChange={(keyframes) => patchItem(selectedItem.id, { keyframes })}
+                onSeek={liveOn ? seekVideo : undefined}
+              />
+            </div>
+          )}
+
+          {selected && !selectedItem && selected.kind !== 'endCard' && (
             <div style={{ ...softPanelStyle, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
               <div style={{ color: C.text, fontSize: 12, fontWeight: 800 }}>{layerLabel(selected)}</div>
 

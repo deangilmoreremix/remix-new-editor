@@ -11,6 +11,8 @@
  * Nothing here changes a file: effects are settings applied when drawing, and Reset removes them.
  */
 
+import { isMotionBlurActive, normalizeMotionBlur, type MotionBlurSettings } from './motionBlur'
+
 export interface LookOverlay {
   color: string
   /** 0 (invisible) .. 0.8 */
@@ -74,6 +76,8 @@ export interface LayerEffects {
   glow?: { color: string; amount: number }
   /** A soft dark drop shadow, 0..1. */
   shadow?: number
+  /** Motion blur or a trail while the layer moves with keyframes (`@remotion/motion-blur`). Optional so saved projects restore unchanged. */
+  motionBlur?: MotionBlurSettings
 }
 
 export const NEUTRAL_LAYER_EFFECTS: LayerEffects = { brightness: 1, contrast: 1, saturation: 1, blur: 0 }
@@ -173,6 +177,8 @@ export function normalizeLayerEffects(raw: unknown): LayerEffects | undefined {
   }
   const shadow = num(raw.shadow, 0, 0, 1)
   if (shadow > 0) fx.shadow = shadow
+  const mb = normalizeMotionBlur(raw.motionBlur)
+  if (mb) fx.motionBlur = mb
   return isNeutralLayerEffects(fx) ? undefined : fx
 }
 
@@ -182,7 +188,7 @@ export function isNeutralLook(l: LookSettings | undefined): boolean {
 }
 
 export function isNeutralLayerEffects(e: LayerEffects | undefined): boolean {
-  return !e || (e.brightness === 1 && e.contrast === 1 && e.saturation === 1 && e.blur === 0 && !e.glow && !e.shadow)
+  return !e || (e.brightness === 1 && e.contrast === 1 && e.saturation === 1 && e.blur === 0 && !e.glow && !e.shadow && !isMotionBlurActive(e.motionBlur))
 }
 
 // ── CSS ──────────────────────────────────────────────────────────────────────────────────────────────────────

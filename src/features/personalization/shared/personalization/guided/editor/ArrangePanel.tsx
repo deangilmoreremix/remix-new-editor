@@ -6,7 +6,7 @@ import { useLayoutQuality } from '../useLayoutQuality'
 import { C, hintStyle, labelStyle, secondaryButtonStyle } from '../tokens'
 import {
   alignToComposition, alignToEachOther, distribute, fitSelectedText, matchTextSizes, resetAlignment,
-  type AlignEdge, type ArrangeContext, type LayerPatch,
+  type AlignEdge, type ArrangeContext, type ArrangeItem, type LayerPatch,
 } from './arrange'
 import type { BrandFonts } from '../../templates/brandFont'
 import type { PreviewInputProps, PreviewLayer } from '../../preview/types'
@@ -26,11 +26,13 @@ const EDGES: { edge: AlignEdge; label: string; glyph: string }[] = [
  * the export use, and written through `onApply` as ordinary layer edits (so undo restores them in one step).
  */
 export function ArrangePanel({
-  layers, selectedIds, primaryId, width, height, brandFonts, textOf, onApply, inputProps,
+  layers, selectedIds, primaryId, items = [], width, height, brandFonts, textOf, onApply, inputProps,
 }: {
   layers: PreviewLayer[]
   selectedIds: string[]
   primaryId: string
+  /** Selected shapes and Lottie clips: aligned and distributed together with the layers (patches come back with the item's id). */
+  items?: ArrangeItem[]
   width: number
   height: number
   brandFonts?: BrandFonts
@@ -42,7 +44,7 @@ export function ArrangePanel({
   const selection = useMemo(() => layers.filter((l) => selectedIds.includes(l.id) && l.kind !== 'endCard'), [layers, selectedIds])
   const ctx: ArrangeContext = { width, height, brandFonts, textOf }
   const primary = selection.find((l) => l.id === primaryId) ?? selection[0]
-  const n = selection.length
+  const n = selection.length + items.length
   const btn = (label: string, disabled: boolean, onClick: () => void, testId: string, glyph?: string) => (
     <button
       key={testId} type="button" data-testid={testId} aria-label={label} title={label} disabled={disabled} onClick={onClick}
@@ -57,16 +59,16 @@ export function ArrangePanel({
       <p style={{ ...hintStyle, margin: 0 }}>Shift-click layers in the list or on the video to select several.</p>
       <div style={{ fontSize: 11, color: C.muted }}>Align to the video</div>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-        {EDGES.map((e) => btn(`Align ${e.label.toLowerCase()} to the video`, n < 1, () => onApply(alignToComposition(selection, e.edge, ctx)), `align-frame-${e.edge}`, e.glyph))}
+        {EDGES.map((e) => btn(`Align ${e.label.toLowerCase()} to the video`, n < 1, () => onApply(alignToComposition(selection, e.edge, ctx, items)), `align-frame-${e.edge}`, e.glyph))}
       </div>
       <div style={{ fontSize: 11, color: C.muted }}>Align to each other</div>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-        {EDGES.map((e) => btn(`Align ${e.label.toLowerCase()} to each other`, n < 2, () => onApply(alignToEachOther(selection, e.edge, ctx)), `align-each-${e.edge}`, e.glyph))}
+        {EDGES.map((e) => btn(`Align ${e.label.toLowerCase()} to each other`, n < 2, () => onApply(alignToEachOther(selection, e.edge, ctx, items)), `align-each-${e.edge}`, e.glyph))}
       </div>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-        {btn('Distribute horizontally', n < 3, () => onApply(distribute(selection, 'horizontal', ctx)), 'distribute-h')}
-        {btn('Distribute vertically', n < 3, () => onApply(distribute(selection, 'vertical', ctx)), 'distribute-v')}
-        {btn('Match text sizes', n < 2 || !primary, () => primary && onApply(matchTextSizes(selection, primary)), 'match-sizes')}
+        {btn('Distribute horizontally', n < 3, () => onApply(distribute(selection, 'horizontal', ctx, items)), 'distribute-h')}
+        {btn('Distribute vertically', n < 3, () => onApply(distribute(selection, 'vertical', ctx, items)), 'distribute-v')}
+        {btn('Match text sizes', selection.length < 2 || !primary, () => primary && onApply(matchTextSizes(selection, primary)), 'match-sizes')}
         {btn('Fit text', n < 1, () => onApply(fitSelectedText(selection, ctx)), 'fit-text')}
         {btn('Reset alignment', n < 1, () => onApply(resetAlignment(selection)), 'reset-alignment')}
         {inputProps ? <ImproveLayoutButton inputProps={inputProps} /> : null}

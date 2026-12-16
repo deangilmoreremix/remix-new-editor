@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Sparkles, Trash2 } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, secondaryButtonStyle } from './tokens'
@@ -27,17 +27,26 @@ function readText(file: File): Promise<string> {
  * addresses, no scripts); a refused file says why. Position, size, rotation, opacity, speed, start, end and looping are saved with
  * the project. Drawn by @remotion/lottie in the preview and in the download. Nothing is uploaded.
  */
-export function LottiePanel(): React.JSX.Element {
+export function LottiePanel({ selectedId: controlledId, onSelectedChange }: { selectedId?: string; onSelectedChange?: (id: string) => void } = {}): React.JSX.Element {
   const { previewSettings, updatePreviewComposition } = useDemoPersonalize()
   const [open, setOpen] = useState(false)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
-  const [selectedId, setSelectedId] = useState('')
+  const [localId, setLocalId] = useState('')
+  const selectedId = controlledId ?? localId
+  const setSelectedId = (id: string) => { setLocalId(id); onSelectedChange?.(id) }
   const fileRef = useRef<HTMLInputElement>(null)
   const clips: LottieClip[] = previewSettings.lotties ?? []
   const selected = clips.find((c) => c.id === selectedId) ?? null
   const fps = previewSettings.fps > 0 ? previewSettings.fps : 30
   const write = (next: LottieClip[]) => updatePreviewComposition({ lotties: next.length ? next : undefined })
-  const patch = (id: string, p: Partial<LottieClip>) => write(clips.map((c) => (c.id === id ? { ...c, ...p } : c)))
+  useEffect(() => { if (controlledId && clips.some((c) => c.id === controlledId)) setOpen(true) }, [controlledId]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A locked clip keeps its position, size and rotation until it is unlocked.
+  const patch = (id: string, p: Partial<LottieClip>) => write(clips.map((c) => {
+    if (c.id !== id) return c
+    if (!c.locked || p.locked === false) return { ...c, ...p }
+    const { x: _x, y: _y, width: _w, rotation: _r, ...rest } = p
+    return { ...c, ...rest }
+  }))
   const seconds = (frames: number | undefined) => (frames === undefined ? '' : String(Math.round((frames / fps) * 100) / 100))
   const toFrames = (v: string) => Math.max(0, Math.round((Number(v) || 0) * fps))
 
@@ -97,6 +106,9 @@ export function LottiePanel(): React.JSX.Element {
             <div data-testid="lottie-inspector" style={{ display: 'grid', gap: 8, borderTop: `1px solid ${C.border}`, paddingTop: 8 }}>
               <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input type="checkbox" data-testid="lottie-visible" checked={selected.visible} onChange={(e) => patch(selected.id, { visible: e.target.checked })} /> Show
+              </label>
+              <label style={{ fontSize: 11, color: C.muted, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <input type="checkbox" data-testid="lottie-locked" checked={!!selected.locked} onChange={(e) => patch(selected.id, { locked: e.target.checked || undefined })} /> Lock position
               </label>
               {slider('lottie-x', 'Left to right', Math.round(selected.x * 100), 0, 100, 1, (v) => patch(selected.id, { x: v / 100 }))}
               {slider('lottie-y', 'Top to bottom', Math.round(selected.y * 100), 0, 100, 1, (v) => patch(selected.id, { y: v / 100 }))}

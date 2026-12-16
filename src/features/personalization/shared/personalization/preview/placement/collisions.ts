@@ -11,6 +11,7 @@ import { contractFor } from '../mediaRoles'
 import { recommendPlacement } from './engine'
 import { boxOf, visibleSeconds } from './engine'
 import { area, inflate, intersectionArea } from './geometry'
+import { collidingFixed } from './fixedBoxes'
 import type { PlacementInput, PlacementLayer, PlacementProposal } from './types'
 
 /** Share of the smaller box that must be covered before the quality check REPORTS two overlays as colliding. */
@@ -36,6 +37,11 @@ export function collidingLayerIds(input: PlacementInput): Set<string> {
       const bb = inflate(boxes.get(b.layer.id)!, b.bleedPx ?? 0)
       if (intersectionArea(ba, bb) / Math.max(1, Math.min(area(ba), area(bb))) > REFLOW_COLLISION_RATIO) { out.add(a.layer.id); out.add(b.layer.id) }
     }
+  }
+  // Shapes and Lottie clips (never moved by the engine): the text or picture that overlaps one takes part in a collision.
+  for (const l of drawn) {
+    const hit = collidingFixed(boxes.get(l.layer.id)!, l.bleedPx ?? 0, win(l), input.fixedBoxes, REFLOW_COLLISION_RATIO)
+    for (const f of hit) { out.add(l.layer.id); out.add(f.id) }
   }
   return out
 }
