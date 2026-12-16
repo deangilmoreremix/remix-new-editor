@@ -42,9 +42,14 @@ for (let i = 0; i < 240 && !/Local:/.test(viteLog); i++) await sleep(500)
 if (!/Local:/.test(viteLog)) { console.error('vite did not start:\n' + viteLog.slice(-2000)); await stop(); process.exit(2) }
 
 const runId = `ccr-bh-${label}-${process.pid}`
-browser = await chromium.launch({ args: ['--enable-precise-memory-info', `--${runId}=1`] })
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
-const page = await ctx.newPage()
+// A persistent profile (--ephemeral to disable): Playwright's default context is incognito-like, and in that mode Chromium cannot
+// read IndexedDB blobs written by the page before a reload (NotFoundError). Real users have a disk-backed profile.
+const ephemeral = process.argv.includes('--ephemeral')
+const profileDir = join(out, 'profile')
+let ctx
+if (ephemeral) { browser = await chromium.launch({ args: ['--enable-precise-memory-info', `--${runId}=1`] }); ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }) }
+else { ctx = await chromium.launchPersistentContext(profileDir, { args: ['--enable-precise-memory-info', `--${runId}=1`], viewport: { width: 1280, height: 800 } }); browser = ctx }
+const page = ephemeral ? await ctx.newPage() : (ctx.pages()[0] ?? await ctx.newPage())
 const consoleErrors = []
 const navigations = []
 const startedAll = Date.now()
@@ -76,7 +81,7 @@ function rssNow() {
   return r.filter((p) => kids.has(p.pid)).reduce((n, p) => n + p.rss * 1024, 0)
 }
 
-const report = { label, aspect, count, batchId, startedAt: new Date().toISOString(), env: { node: process.version, chromium: browser.version(), cpus: spawnSync('nproc', { encoding: 'utf8' }).stdout.trim(), note: 'Another repo run may have shared this machine; render times are wall-clock under that contention.' }, phases: {}, samples: [] }
+const report = { label, aspect, count, batchId, startedAt: new Date().toISOString(), env: { node: process.version, chromium: ephemeral ? browser.version() : 'persistent-profile', profile: ephemeral ? 'ephemeral (incognito-like)' : 'persistent (disk-backed)', cpus: spawnSync('nproc', { encoding: 'utf8' }).stdout.trim(), note: 'Another repo run may have shared this machine; render times are wall-clock under that contention.' }, phases: {}, samples: [] }
 const save = () => writeFileSync(join(out, `${label}-batch-report.json`), JSON.stringify(report, null, 2))
 const deadline = startedAll + maxMinutes * 60_000
 let initInfo
@@ -148,6 +153,15 @@ try {
   report.phases.firstPass = { batch: st1.batch, failed: await page.evaluate(() => window.__batch.failedItems()), elapsedS: Math.round((Date.now() - startedAll) / 1000) }
   log('first pass', JSON.stringify(report.phases.firstPass)); save()
 
+  // Partial export while a row is still failed: proves the error report and manifest problems list are real, not empty.
+  if (report.phases.firstPass.failed.length) {
+    const part = await page.evaluate((o) => window.__batch.exportZip(o), { capBytes: 4 * 1024 * 1024 * 1024 })
+    report.phases.partialExport = { archives: part.archives.map((a) => ({ name: a.name, bytes: a.bytes, files: a.files })), manifestCounts: part.manifest.counts, problems: part.manifest.problems, usage: part.usage, errorReportCsv: part.errorReport }
+    if (evidence) { mkdirSync(evidence, { recursive: true }); writeFileSync(join(evidence, 'partial-error-report.csv'), part.errorReport); writeFileSync(join(evidence, 'partial-usage-report.json'), JSON.stringify(part.usage, null, 2) + '\n') }
+    log('partial export', JSON.stringify({ counts: part.manifest.counts, problems: part.manifest.problems.length }))
+    save()
+  }
+
   // Selective retry: only the failed row(s) re-render.
   const failed = report.phases.firstPass.failed.map((f) => f.label)
   if (failed.length) {
@@ -190,6 +204,8 @@ try {
   save()
 
   // ---- download every completed MP4 from the page's IndexedDB store ----
+  report.storeVerify = await page.evaluate(() => window.__batch.verifyStore())
+  log('storeVerify', JSON.stringify({ n: report.storeVerify.length, bad: report.storeVerify.filter((v) => !v.ok) }))
   const files = []
   for (const it of finalItems.filter((i) => i.hasOutput)) {
     const key = `mp4-${it.row}`

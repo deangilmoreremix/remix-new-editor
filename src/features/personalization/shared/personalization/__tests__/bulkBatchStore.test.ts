@@ -3,7 +3,7 @@ import { createBulkRenderQueue, type BulkRenderFn } from '../bulkRenderQueue'
 import { buildFactoryProjects, inferFieldMap } from '../bulkVideoFactory'
 import {
   createBatchPersistence, createBatchRecord, createDefaultBatchStore, createIndexedDbBatchStore, createMemoryBatchStore, countBatch,
-  itemsToRender, loadAndRecoverBatch, mergeProjects, outputKey, queueSnapshotOf, recoverBatch, sha256Hex, type BatchRecord,
+  itemsToRender, loadAndRecoverBatch, outputIsUsable, mergeProjects, outputKey, queueSnapshotOf, recoverBatch, sha256Hex, type BatchRecord,
 } from '../bulkBatchStore'
 import type { PreviewInputProps } from '../preview/types'
 
@@ -205,6 +205,24 @@ describe('persistence on top of the real queue', () => {
     expect(await store.hasOutput(outputKey('b1', 'x'))).toBe(false)
     expect(await store.hasOutput(outputKey('b2', 'x'))).toBe(true)
     expect(await store.loadBatch('b1')).toBeNull()
+  })
+})
+
+describe('output checks on load', () => {
+  it('requeues a done item whose saved blob is unreadable or the wrong size, even though the key still exists', async () => {
+    const store = createMemoryBatchStore()
+    const { batch, built } = make(3)
+    const { render } = fakeRender()
+    const { queue, persistence } = wire(store, batch, built, render)
+    await queue.start(); await persistence.flush()
+    const saved = (await store.loadBatch('b1'))!
+    // Simulate a browser that lost the blob's backing data for row 0, and a truncated file for row 1.
+    store.getOutput = async (k) => { if (k === saved.items[0].output!.key) throw new DOMException('A requested file or directory could not be found', 'NotFoundError'); if (k === saved.items[1].output!.key) return new Blob(['x']); return createMemoryBatchStore().getOutput(k).then(() => null) }
+    expect(await store.hasOutput(saved.items[0].output!.key)).toBe(true)
+    const lenient = await outputIsUsable(store, saved.items[0], 'exists')
+    expect(lenient).toBe(true)
+    const rec = (await loadAndRecoverBatch(store, 'b1', { staleAfterMs: 0 }))!
+    expect(rec.report.requeuedMissingOutput.sort()).toEqual([saved.items[0].id, saved.items[1].id, saved.items[2].id].sort())
   })
 })
 

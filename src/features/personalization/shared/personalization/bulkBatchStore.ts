@@ -315,12 +315,32 @@ export function recoverBatch(batch: BatchRecord, hasOutput: (item: BatchItemReco
   return { batch: { ...batch, items, updatedAt: now }, report }
 }
 
+export type OutputCheck = 'exists' | 'readable' | 'hash'
+
+/**
+ * Is a saved output really usable? `exists`: the store has the key. `readable` (default): the blob can be fetched, has the size
+ * recorded when it was saved, and its first and last bytes can be read (catches a browser that lost the blob's backing data,
+ * which `exists` cannot see). `hash`: the whole file is re-hashed against the saved sha256.
+ */
+export async function outputIsUsable(store: BatchStore, item: BatchItemRecord, check: OutputCheck = 'readable'): Promise<boolean> {
+  const ref = item.output
+  if (!ref) return false
+  try {
+    if (check === 'exists') return await store.hasOutput(ref.key)
+    const blob = await store.getOutput(ref.key)
+    if (!blob || blob.size !== ref.bytes) return false
+    if (check === 'hash') return (await sha256Hex(blob)) === ref.sha256
+    await readBlobBytes(blob.slice(0, 16)); await readBlobBytes(blob.slice(Math.max(0, blob.size - 16)))
+    return true
+  } catch { return false }
+}
+
 /** Load a batch, check its saved files, and apply `recoverBatch`. The result is saved so the recovery is itself durable. */
-export async function loadAndRecoverBatch(store: BatchStore, batchId: string, opts: RecoverOptions = {}): Promise<{ batch: BatchRecord, report: RecoverReport } | null> {
+export async function loadAndRecoverBatch(store: BatchStore, batchId: string, opts: RecoverOptions & { check?: OutputCheck } = {}): Promise<{ batch: BatchRecord, report: RecoverReport } | null> {
   const loaded = await store.loadBatch(batchId)
   if (!loaded) return null
   const present = new Set<string>()
-  for (const it of loaded.items) if (it.status === 'done' && it.output && await store.hasOutput(it.output.key)) present.add(it.id)
+  for (const it of loaded.items) if (it.status === 'done' && it.output && await outputIsUsable(store, it, opts.check ?? 'readable')) present.add(it.id)
   const result = recoverBatch(loaded, (it) => present.has(it.id), opts)
   await store.saveBatch(result.batch)
   return result

@@ -173,6 +173,21 @@ w.__batch = {
     return { archives: lastExport.archives.map((a) => ({ name: a.name, bytes: a.bytes, sha256: a.sha256, files: a.files.length })), manifest: lastExport.manifest, usage: lastExport.usage, errorReport: lastExport.errorReport, unreadable: lastExport.unreadable, oversize: lastExport.oversize }
   },
   async uploadArchive(i: number, url: string) { const a = lastExport!.archives[i]; const r = await realFetch(url, { method: 'PUT', body: await a.blob.arrayBuffer() }); return r.ok },
+  /** Reads every saved output back from IndexedDB and re-hashes it against the hash recorded when it was saved. */
+  async verifyStore() {
+    const out: Array<{ row: number, ok: boolean, error?: string }> = []
+    for (const it of persistence!.current().items) {
+      if (!it.output) continue
+      try {
+        const blob = await store!.getOutput(it.output.key)
+        if (!blob) { out.push({ row: it.rowIndex + 1, ok: false, error: 'missing' }); continue }
+        const ab = await blob.arrayBuffer()
+        const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', ab))].map((b) => b.toString(16).padStart(2, '0')).join('')
+        out.push({ row: it.rowIndex + 1, ok: digest === it.output.sha256 && ab.byteLength === it.output.bytes, error: digest === it.output.sha256 ? undefined : 'hash differs' })
+      } catch (e) { out.push({ row: it.rowIndex + 1, ok: false, error: String(e) }) }
+    }
+    return out
+  },
   async uploadOutput(label: string, url: string) {
     const it = persistence!.current().items.find((x) => x.label === label)
     if (!it?.output) return null

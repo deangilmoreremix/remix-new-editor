@@ -1210,7 +1210,7 @@ export type DemoPersonalizeContextValue = {
    /** Openverse audio import: checks the licence, adds the file as a music track and saves its provenance with the project. Throws the reason when refused. */
    addOpenverseAudio: (r: AudioImport) => Promise<void>
    /** Openverse image pick: the next image added (file or link) is saved with this provenance. Pass nothing to cancel a pick that failed. */
-   noteImageProvenance: (line: string | null, provenance?: AssetProvenance) => void
+   noteImageProvenance: (line: string | null, item: unknown, provenance?: AssetProvenance) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
    removeLibraryAnimation: (id: string) => void
@@ -3455,7 +3455,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // An Openverse image pick arrives before the file or link is added, so it is held until the next add claims it.
   const pendingImageProvenanceRef = useRef<{ p: AssetProvenance; at: number } | null>(null)
-  const noteImageProvenance = useCallback((_line: string | null, provenance?: AssetProvenance) => {
+  const noteImageProvenance = useCallback((_line: string | null, _item: unknown, provenance?: AssetProvenance) => {
     if (!provenance) { pendingImageProvenanceRef.current = null; return }
     assertUsable(provenance, { willEdit: true, automated: false })
     pendingImageProvenanceRef.current = { p: provenance, at: Date.now() }
