@@ -74,6 +74,7 @@ describe('rankTemplateClips (the clip chooser\'s candidates)', () => {
   it('returns more than three, up to the candidate limit, in the same order as matchTemplateClips', () => {
     const ranked = rankTemplateClips({ interest: 'Sushi' }, [], { library: many });
     expect(ranked).toHaveLength(CANDIDATE_LIMIT);
+    expect(ranked.map((c) => c.id).slice(0, 3)).toEqual(['s00', 's04', 's08']); // equal scores: the longer clips first, then library order
     expect(ranked.map((c) => c.id).slice(0, 3)).toEqual(matchTemplateClips({ interest: 'Sushi' }, [], { library: many }).map((c) => c.id));
     expect(rankTemplateClips({ interest: 'Sushi' }, [], { library: many, limit: 5 })).toHaveLength(5);
   });
@@ -91,5 +92,13 @@ describe('libraryClipsByIds', () => {
   it('keeps the given order, drops unknown and repeated ids, and stops at three', () => {
     expect(libraryClipsByIds(['c', 'zzz', 'a', 'c', 'b', 'd'], lib).map((c) => c.id)).toEqual(['c', 'a', 'b']);
     expect(libraryClipsByIds([], lib)).toEqual([]);
+  });
+  it('skips a hole (null) in the library and resolves a duplicate id to the first clip', () => {
+    const first = clip('x', { title: 'first' });
+    const holey = [null, first, clip('x', { title: 'second' }), undefined, clip('y')] as unknown as LibraryClip[];
+    expect(() => libraryClipsByIds(['x', 'y'], holey)).not.toThrow();
+    const out = libraryClipsByIds(['x', 'y'], holey);
+    expect(out.map((c) => c.id)).toEqual(['x', 'y']);
+    expect(out[0]).toBe(first);
   });
 });

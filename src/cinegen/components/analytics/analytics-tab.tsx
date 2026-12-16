@@ -27,7 +27,8 @@ import '../../../../styles/projects-panel.css';
 import '../../styles/analytics-tab.css';
 
 type FollowupArgs = Parameters<typeof openCinegenFollowup>[0] & { original: { settings?: { interestMap?: unknown } | null } };
-type PendingFollowup = { args: FollowupArgs; orientation: 'landscape' | 'portrait' | 'square'; interestMap: unknown; resolve: (v: { id: string }) => void; reject: (e: unknown) => void };
+type PendingFollowup = { args: FollowupArgs; orientation: 'landscape' | 'portrait' | 'square'; interestMap: unknown; resolve: (v: { id: string }) => void; reject: (e: unknown) => void; key: number };
+const cancelledError = () => Object.assign(new Error('Follow-up cancelled'), { cancelled: true });
 const aspectOrientation = (aspect: string): PendingFollowup['orientation'] => {
   const [w, h] = aspect.split(':').map(Number);
   return w > 0 && h > 0 ? (Math.abs(w / h - 1) < 0.12 ? 'square' : w > h ? 'landscape' : 'portrait') : 'landscape';
@@ -87,9 +88,12 @@ export function AnalyticsTab() {
   const [demosHidden] = useDemosHidden();
   const [demoId, setDemoId] = useState<string | null>(null); // the demo video that is open (its own Analytics screen), if any
   const [chooser, setChooser] = useState<PendingFollowup | null>(null); // Create follow-up waits here for the owner's clip choice
+  const pendingRef = useRef<PendingFollowup | null>(null); // the same entry as `chooser`, so a replaced or unmounted one can still be settled
+  const chooserKey = useRef(0); // a new key per open: a new brief never inherits the previous picks or checkbox
   const hostRef = useRef<HTMLDivElement>(null);
   const tl = state.timelines.find((t) => t.id === state.activeTimelineId) ?? state.timelines[0];
   const latest = useRef({ tl, state, title: pub.title }); latest.current = { tl, state, title: pub.title };
+  useEffect(() => () => { pendingRef.current?.reject(cancelledError()); pendingRef.current = null; }, []);
 
   const openView = useCallback((v: View, o: Record<string, unknown> = {}) => { setOpts(o); setView(v); }, []);
 
@@ -160,7 +164,13 @@ export function AnalyticsTab() {
         // A video that cannot be turned into a CineGen follow-up fails straight away, as before, instead of after the owner has picked clips.
         const supported = !!cinegenSource(args.original as Parameters<typeof cinegenSource>[0]) || (args.original as { settings?: { source?: string } })?.settings?.source === 'external';
         if (!supported || !rankTemplateClips(args.followup, interestMap, { orientation, limit: 1 }).length) return openCinegenFollowup(args);
-        return new Promise<{ id: string }>((resolve, reject) => setChooser({ args, orientation, interestMap, resolve, reject }));
+        return new Promise<{ id: string }>((resolve, reject) => {
+          pendingRef.current?.reject(cancelledError());
+          chooserKey.current += 1;
+          const next = { args, orientation, interestMap, resolve, reject, key: chooserKey.current };
+          pendingRef.current = next;
+          setChooser(next);
+        });
       },
     };
     let stop: (() => void) | null = null; let cancelled = false;
@@ -232,11 +242,11 @@ export function AnalyticsTab() {
           </>
         )}
       {chooser && (() => {
-        const done = (extra: { clipIds?: string[] }) => { const c = chooser; setChooser(null); openCinegenFollowup({ ...c.args, ...extra }).then(c.resolve, c.reject); };
+        const done = (extra: { clipIds?: string[] }) => { const c = chooser; pendingRef.current = null; setChooser(null); openCinegenFollowup({ ...c.args, ...extra }).then(c.resolve, c.reject); };
         return (
-          <FollowupClipChooser brief={chooser.args.followup} interestMap={chooser.interestMap} orientation={chooser.orientation}
+          <FollowupClipChooser key={chooser.key} brief={chooser.args.followup} interestMap={chooser.interestMap} orientation={chooser.orientation}
             onCreate={(clipIds) => done({ clipIds })} onUseOwnFootage={() => done({ clipIds: [] })}
-            onCancel={() => { const c = chooser; setChooser(null); c.reject(Object.assign(new Error('Follow-up cancelled'), { cancelled: true })); }} />
+            onCancel={() => { const c = chooser; pendingRef.current = null; setChooser(null); c.reject(cancelledError()); }} />
         );
       })()}
     </div>

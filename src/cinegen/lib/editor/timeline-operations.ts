@@ -70,7 +70,7 @@ export function paddedSequenceDuration(timelineDuration: number): number {
  */
 export function viewerEndTime(timeline: Pick<Timeline, 'duration'>, overlays: ReadonlyArray<{ type?: string; end?: number }> = []): number {
   const overlayEnds = overlays.filter((o) => o && o.type !== 'list-builder' && Number.isFinite(o.end)).map((o) => o.end as number);
-  return Math.max(0, timeline.duration, ...overlayEnds);
+  return Math.max(0, Number.isFinite(timeline.duration) ? timeline.duration : 0, ...overlayEnds);
 }
 
 function withDuration(timeline: Timeline): Timeline {

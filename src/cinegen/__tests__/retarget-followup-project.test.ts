@@ -212,6 +212,13 @@ describe('Create follow-up with clips chosen in the clip chooser', () => {
     expect(templateIds(projects.saveAvailableProject.mock.calls[0][1])).toEqual(auto);
   });
 
+  it('a non-empty list of only stale ids falls back to the automatic pick', async () => {
+    await openCinegenFollowup({ client: {}, original: withMap, followup: brief, clipIds: ['gone-1', 'gone-2'] });
+    const auto = matchTemplateClips(brief, withMap.settings.interestMap, { orientation: 'landscape' }).map((c) => c.id);
+    expect(auto.length).toBeGreaterThan(0);
+    expect(templateIds(projects.saveAvailableProject.mock.calls[0][1])).toEqual(auto);
+  });
+
   it('an empty list keeps the owner\'s own footage, cut to the mapped section', async () => {
     await openCinegenFollowup({ client: {}, original: withMap, followup: brief, clipIds: [] });
     const [, copy] = projects.saveAvailableProject.mock.calls[0];

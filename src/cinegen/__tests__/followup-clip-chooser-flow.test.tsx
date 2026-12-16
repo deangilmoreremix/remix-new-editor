@@ -2,7 +2,7 @@
 // Create follow-up in the CineGen Analytics tab opens the clip chooser first; its choice reaches openCinegenFollowup.
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 const { open, hooks } = vi.hoisted(() => ({ open: vi.fn(async () => ({ id: 'x' })), hooks: { openFollowup: null as null | ((a: unknown) => Promise<unknown>) } }));
 vi.mock('@cinegen/components/workspace/workspace-shell', () => ({
@@ -45,10 +45,12 @@ describe('Create follow-up opens the clip chooser in the Analytics tab', () => {
     const done = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
     expect(await screen.findByTestId('followup-clip-chooser')).toBeInTheDocument();
     expect(open).not.toHaveBeenCalled();
+    const shown = within(screen.getByTestId('followup-picks')).getAllByRole('listitem').map((li) => li.getAttribute('data-testid')!.replace('followup-pick-', ''));
     fireEvent.click(screen.getByTestId('followup-clips-create'));
     await done;
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ clipIds: expect.any(Array) }));
     const ids = (open.mock.calls[0] as unknown as [{ clipIds: string[] }])[0].clipIds;
+    expect(ids).toEqual(shown);
     expect(ids.length).toBeGreaterThanOrEqual(1);
     expect(ids.length).toBeLessThanOrEqual(3);
     expect(screen.queryByTestId('followup-clip-chooser')).not.toBeInTheDocument();
@@ -65,6 +67,26 @@ describe('Create follow-up opens the clip chooser in the Analytics tab', () => {
     fireEvent.click(await screen.findByTestId('followup-clips-cancel'));
     await expect(cancelled).rejects.toMatchObject({ cancelled: true });
     expect(open).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('followup-clip-chooser')).not.toBeInTheDocument();
+  });
+
+  it('a second open rejects the first as cancelled and shows the new brief\'s picks', async () => {
+    await start();
+    const first = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
+    const firstFailed = expect(first).rejects.toMatchObject({ cancelled: true });
+    await screen.findByTestId('followup-clip-chooser');
+    const picksOf = () => within(screen.getByTestId('followup-picks')).getAllByRole('listitem').map((li) => li.getAttribute('data-testid'));
+    const firstPicks = picksOf();
+    fireEvent.click(within(screen.getByTestId('followup-picks')).getAllByRole('button')[0]); // change the first brief's picks
+    const edited = picksOf();
+    expect(edited).not.toEqual(firstPicks);
+    const second = hooks.openFollowup!({ client: {}, original, followup: { interest: 'Pricing', interestType: 'pricing' } });
+    await firstFailed;
+    await waitFor(() => expect(picksOf()).toEqual(firstPicks)); // fresh chooser: the earlier edit is not inherited
+    expect(screen.getAllByTestId('followup-clip-chooser')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('followup-clips-create'));
+    await second;
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('skips the chooser and creates as before when the library has nothing for the interest', async () => {

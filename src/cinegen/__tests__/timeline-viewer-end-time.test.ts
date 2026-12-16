@@ -31,4 +31,9 @@ describe('viewer end time', () => {
     expect(viewerEndTime({ duration: 0 }, [{ type: 'overlay-text', end: 4 }])).toBe(4); // an overlay-only project stays seekable
     expect(viewerEndTime(tl)).toBe(6);
   });
+
+  it('ignores a duration that is not a finite number', () => {
+    expect(viewerEndTime({ duration: NaN }, [{ type: 'overlay-text', end: 7 }])).toBe(7);
+    expect(viewerEndTime({ duration: NaN })).toBe(0);
+  });
 });

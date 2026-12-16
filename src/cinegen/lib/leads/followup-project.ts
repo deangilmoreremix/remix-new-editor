@@ -67,7 +67,9 @@ function applyBrief(state: SavedProject, timelineId: string, original: OriginalR
   let mapForTrim = interestMap;
   // clipIds (the owner's choice in the clip chooser): exactly those library clips in that order; an empty list means "use my own footage" (the mapped sections).
   const hasTracks = Array.isArray(tl.tracks) && tl.tracks.length;
-  const chosen = Array.isArray(clipIds) ? libraryClipsByIds(clipIds) : null;
+  // A non-empty list that resolves to nothing (every id stale or unknown) falls back to the automatic pick.
+  const resolved = Array.isArray(clipIds) ? libraryClipsByIds(clipIds) : null;
+  const chosen = resolved && (resolved.length || !clipIds?.length) ? resolved : null;
   const picks = !hasTracks ? [] : chosen ?? matchTemplateClips(followup, interestMap, { orientation: aspectOrientation(tl.aspect ?? '16:9') });
   if (picks.length) {
     const built = buildTemplateTimeline(tl, picks);

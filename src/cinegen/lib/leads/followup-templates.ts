@@ -72,7 +72,8 @@ export function matchTemplateClips(brief: { interest?: unknown; interestType?: u
 
 /** The library clips with these ids, in the order given (unknown and repeated ids dropped), at most MAX_TEMPLATE_CLIPS. */
 export function libraryClipsByIds(ids: readonly string[], library: LibraryClip[] = templateVideos as unknown as LibraryClip[]): LibraryClip[] {
-  const byId = new Map(library.map((c) => [c.id, c]));
+  const byId = new Map<string, LibraryClip>();
+  for (const c of library.filter(Boolean)) if (!byId.has(c.id)) byId.set(c.id, c);
   const out: LibraryClip[] = [];
   for (const id of ids) {
     const c = byId.get(id);

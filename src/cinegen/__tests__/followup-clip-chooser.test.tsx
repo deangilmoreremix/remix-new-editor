@@ -26,11 +26,10 @@ describe('FollowupClipChooser', () => {
   it('shows the three best clips with poster, title and duration, and the rest as alternates', () => {
     setup();
     expect(screen.getByRole('dialog', { name: 'Choose clips for this follow-up' })).toBeInTheDocument();
-    const ids = pickIds();
-    expect(ids).toHaveLength(3);
-    const card = screen.getByTestId(`followup-pick-${ids[0]}`);
-    expect(within(card).getByText(/^Clip |Sushi/)).toBeInTheDocument();
-    expect(card.querySelector('img')).toHaveAttribute('src', `/cdn/${ids[0]}.jpg`);
+    expect(pickIds()).toEqual(['s1', 's2', 's3']);
+    const card = screen.getByTestId('followup-pick-s1');
+    expect(within(card).getByText('Sushi one')).toBeInTheDocument();
+    expect(card.querySelector('img')).toHaveAttribute('src', '/cdn/s1.jpg');
     expect(within(card).getByText('6 s')).toBeInTheDocument();
     expect(within(screen.getByTestId('followup-alternates')).getAllByRole('listitem')).toHaveLength(2); // the logo clip is not offered yet
     expect(screen.queryByTestId('followup-pick-logo')).not.toBeInTheDocument();
@@ -51,6 +50,15 @@ describe('FollowupClipChooser', () => {
     expect(onCreate).toHaveBeenCalledWith([first, third, alt]);
   });
 
+  it('moves focus to the clip in its new list after Add and Remove, and disables the buttons at the limits', () => {
+    setup();
+    expect(within(screen.getByTestId('followup-alt-s4')).getByRole('button')).toBeDisabled(); // three picks: Add is disabled
+    fireEvent.click(within(screen.getByTestId('followup-pick-s2')).getByRole('button'));
+    expect(within(screen.getByTestId('followup-alt-s2')).getByRole('button')).toHaveFocus();
+    fireEvent.click(within(screen.getByTestId('followup-alt-s2')).getByRole('button'));
+    expect(within(screen.getByTestId('followup-pick-s2')).getByRole('button')).toHaveFocus();
+  });
+
   it('never goes below one pick', () => {
     setup();
     for (let i = 0; i < 5; i += 1) {
@@ -58,6 +66,8 @@ describe('FollowupClipChooser', () => {
       fireEvent.click(btn);
     }
     expect(pickIds()).toHaveLength(1);
+    expect(within(screen.getByTestId(`followup-pick-${pickIds()[0]}`)).getByRole('button')).toBeDisabled();
+    expect(screen.getByText('One clip is the minimum.')).toBeInTheDocument();
     expect(screen.getByTestId('followup-clips-create')).not.toBeDisabled();
   });
 
@@ -67,10 +77,24 @@ describe('FollowupClipChooser', () => {
     expect(box).not.toBeChecked();
     fireEvent.click(box);
     expect(box).toBeChecked();
-    expect(pickIds()[0]).toBe('logo'); // the branded clip scores highest
-    expect(pickIds()).toHaveLength(3);
+    expect(pickIds()).toEqual(['s1', 's2', 's3']); // current picks stay
+    expect(screen.getByTestId('followup-alt-logo')).toBeInTheDocument(); // the logo clip is now offered
+    fireEvent.click(within(screen.getByTestId('followup-pick-s3')).getByRole('button'));
+    fireEvent.click(within(screen.getByTestId('followup-alt-logo')).getByRole('button'));
+    expect(pickIds()).toEqual(['s1', 's2', 'logo']);
     fireEvent.click(box);
-    expect(pickIds()).not.toContain('logo');
+    expect(pickIds()).toEqual(['s1', 's2', 's3']); // the excluded logo pick is dropped and the vacancy backfilled
+  });
+
+  it('keeps a swapped pick when the logo box is toggled', () => {
+    setup();
+    fireEvent.click(within(screen.getByTestId('followup-pick-s3')).getByRole('button')); // remove s3
+    fireEvent.click(within(screen.getByTestId('followup-alt-s4')).getByRole('button')); // add s4
+    expect(pickIds()).toEqual(['s1', 's2', 's4']);
+    fireEvent.click(screen.getByLabelText('Include clips with a logo or watermark'));
+    expect(pickIds()).toEqual(['s1', 's2', 's4']); // the logo clip would rank first, but the owner's picks stay
+    fireEvent.click(screen.getByLabelText('Include clips with a logo or watermark'));
+    expect(pickIds()).toEqual(['s1', 's2', 's4']);
   });
 
   it('Use my own footage instead and Cancel report back without clips', () => {

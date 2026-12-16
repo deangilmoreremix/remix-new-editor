@@ -1,7 +1,7 @@
 // [remix] "Choose clips for this follow-up": shown when Create follow-up is pressed in the CineGen Analytics tab. The ranked template
 // library clips for the interest are offered (the best three picked); the owner can drop a pick, add an alternate (1 to 3 clips),
 // include clips with a logo or watermark, or keep their own footage instead. Nothing is created here: it hands the choice back.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ModalShell } from '../ui/modal-shell';
 import { MAX_TEMPLATE_CLIPS, rankTemplateClips, type LibraryClip, type MatchOptions } from '@cinegen/lib/leads/followup-templates';
 import '../../styles/followup-clip-chooser.css';
@@ -22,12 +22,12 @@ export interface ClipChooserProps {
 const seconds = (d: number | null) => (d == null ? '' : `${Math.round(d)} s`);
 const top = (c: LibraryClip[]) => c.slice(0, MAX_TEMPLATE_CLIPS).map((x) => x.id);
 
-function ClipCard({ clip, action, label, onAction, testId }: { clip: LibraryClip; action: string; label: string; onAction: () => void; testId: string }) {
+function ClipCard({ clip, action, label, onAction, testId, disabled }: { clip: LibraryClip; action: string; label: string; onAction: () => void; testId: string; disabled?: boolean }) {
   return (
     <li className="cg-fclips__card" data-testid={testId}>
       {clip.posterSrc ? <img className="cg-fclips__poster" src={clip.posterSrc} alt="" loading="lazy" /> : <span className="cg-fclips__poster cg-fclips__poster--none" aria-hidden="true" />}
       <span className="cg-fclips__meta"><span className="cg-fclips__title">{clip.title}</span><span className="cg-fclips__dur">{seconds(clip.duration)}{clip.branding === 'logo' ? ' · logo' : ''}</span></span>
-      <button type="button" className="cg-fclips__act" aria-label={label} data-help={action} onClick={onAction}>{action === 'followup clips remove' ? 'Remove' : 'Add'}</button>
+      <button type="button" className="cg-fclips__act" aria-label={label} data-help={action} disabled={disabled} onClick={onAction}>{action === 'followup clips remove' ? 'Remove' : 'Add'}</button>
     </li>
   );
 }
@@ -40,9 +40,18 @@ export function FollowupClipChooser({ brief, interestMap, orientation, library, 
   const picks = pickIds.map((id) => byId.get(id)).filter((c): c is LibraryClip => !!c);
   const alternates = candidates.filter((c) => !pickIds.includes(c.id));
   const full = picks.length >= MAX_TEMPLATE_CLIPS;
+  const focusAfter = useRef<string | null>(null); // the testid of the card whose button gets focus once the lists have re-rendered
+  useEffect(() => {
+    if (!focusAfter.current) return;
+    document.querySelector<HTMLElement>(`[data-testid="${focusAfter.current}"] button`)?.focus();
+    focusAfter.current = null;
+  }, [pickIds]);
   const toggleBranded = (on: boolean) => {
     setBranded(on);
-    setPickIds(top(rankTemplateClips(brief, interestMap, { orientation, allowBranded: on, library })));
+    // Keep the owner's picks the new filter still allows (in their order), then backfill from the new ranking.
+    const ranked = rankTemplateClips(brief, interestMap, { orientation, allowBranded: on, library }).map((c) => c.id);
+    const kept = pickIds.filter((id) => ranked.includes(id));
+    setPickIds([...kept, ...ranked.filter((id) => !kept.includes(id))].slice(0, MAX_TEMPLATE_CLIPS));
   };
 
   return (
@@ -59,15 +68,15 @@ export function FollowupClipChooser({ brief, interestMap, orientation, library, 
         <h3 className="cg-fclips__h">Your picks ({picks.length} of {MAX_TEMPLATE_CLIPS})</h3>
         {picks.length ? (
           <ol className="cg-fclips__list" aria-label="Picked clips" data-testid="followup-picks">
-            {picks.map((c) => <ClipCard key={c.id} clip={c} action="followup clips remove" label={`Remove ${c.title}`} testId={`followup-pick-${c.id}`} onAction={() => setPickIds((p) => (p.length > 1 ? p.filter((id) => id !== c.id) : p))} />)}
+            {picks.map((c) => <ClipCard key={c.id} clip={c} action="followup clips remove" label={`Remove ${c.title}`} testId={`followup-pick-${c.id}`} disabled={picks.length <= 1} onAction={() => { if (pickIds.length > 1) { focusAfter.current = `followup-alt-${c.id}`; setPickIds((p) => p.filter((id) => id !== c.id)); } }} />)}
           </ol>
         ) : <p className="cg-fclips__note">No clips picked. Add one below, or use your own footage.</p>}
-        {picks.length === 1 && <p className="cg-fclips__note">At least one clip is needed.</p>}
+        {picks.length === 1 && <p className="cg-fclips__note">One clip is the minimum.</p>}
         <label className="cg-fclips__check"><input type="checkbox" checked={branded} onChange={(e) => toggleBranded(e.target.checked)} data-testid="followup-branded" /> Include clips with a logo or watermark</label>
         <h3 className="cg-fclips__h">Alternates</h3>
         {alternates.length ? (
           <ul className="cg-fclips__list" aria-label="Alternate clips" data-testid="followup-alternates">
-            {alternates.map((c) => <ClipCard key={c.id} clip={c} action="followup clips add" label={full ? `Add ${c.title} (remove a pick first)` : `Add ${c.title}`} testId={`followup-alt-${c.id}`} onAction={() => { if (!full) setPickIds((p) => [...p, c.id]); }} />)}
+            {alternates.map((c) => <ClipCard key={c.id} clip={c} action="followup clips add" label={full ? `Add ${c.title} (remove a pick first)` : `Add ${c.title}`} testId={`followup-alt-${c.id}`} disabled={full} onAction={() => { if (!full) { focusAfter.current = `followup-pick-${c.id}`; setPickIds((p) => [...p, c.id]); } }} />)}
           </ul>
         ) : <p className="cg-fclips__note">No more matching clips.</p>}
         {full && alternates.length > 0 && <p className="cg-fclips__note">Remove a pick to add another clip.</p>}
