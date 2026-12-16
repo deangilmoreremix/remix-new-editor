@@ -16,6 +16,7 @@ import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
+import { assignVariant, abActive, applyPageVariant, applyPageVariantToEditor } from '../lib/landingPages/pageAbTest.js';
 import { createAnalytics, consentMode } from '../lib/editor/publish/analyticsClient.js';
 
 function message(container, title, text) {
@@ -80,16 +81,25 @@ export async function mountVideoPage(container, id, deps = {}) {
   // and Retarget read (only for pages whose video was linked when the page was made).
   const videoId = pageVideoId(page);
   const analytics = videoId ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
+  // A/B test of the headline and button text: a stable version per visitor; only the version letter is counted.
+  const cfg = sanitizeConfig(page.config);
+  const ab = cfg.abTest;
+  let variant = 'A';
+  if (abActive(ab) && consent !== 'off') {
+    try { variant = deps.variant || assignVariant(page.id, { storage: consent === 'full' ? globalThis.localStorage : globalThis.sessionStorage }); } catch { variant = 'A'; }
+  }
+  const abKind = (what) => (abActive(ab) && consent !== 'off' ? `ab_${what}_${variant === 'B' ? 'b' : 'a'}` : null);
   const handlers = {
     onPlayerChange: (state) => analytics?.onPlayerChange(state),
     onPlay: () => track('play'),
     onProgress: (kind) => track(kind),
     onComplete: () => track('complete'),
-    onCta: () => track('cta_click'),
+    onCta: () => { track('cta_click'); const k = abKind('cta'); if (k) track(k); },
+    onFormStart: () => track('form_start'),
     onLike: () => track('like'),
     onLead: async (data, meta = {}) => {
       const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind });
-      if (!res?.error) track('lead');
+      if (!res?.error) { track('lead'); track('form_submit'); }
       return res;
     },
   };
@@ -99,22 +109,24 @@ export async function mountVideoPage(container, id, deps = {}) {
     const session = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0');
     createHeatCollector({ send: (events) => (deps.recordHeat || recordPageHeat)(page.id, { session, events, contactId: trackContact }) });
   };
-  const cfg = sanitizeConfig(page.config);
+  const abView = () => { const k = abKind('view'); if (k) track(k); };
   if (cfg.editor) {
     // Editable page: same video, tokens and tracking, rendered by the responsive component library.
     const { mountEditablePage } = await import('../lib/landingPages/editor/mount.jsx');
     container.replaceChildren();
     const host = document.createElement('div');
     container.appendChild(host);
-    const view = mountEditablePage(host, { page, data: cfg.editor, tokens, handlers });
+    const view = mountEditablePage(host, { page, data: applyPageVariantToEditor(cfg.editor, ab, variant), tokens, handlers });
     track('view');
+    abView();
     startHeat();
     return view;
   }
-  const view = renderLandingPage({ page, tokens, handlers });
+  const view = renderLandingPage({ page: { ...page, config: applyPageVariant(cfg, ab, variant) }, tokens, handlers });
 
   container.replaceChildren(view.root);
   track('view');
+  abView();
   startHeat();
   return view;
 }
