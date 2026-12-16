@@ -1,0 +1,490 @@
+{
+ "business_profile": {
+  "about_source_url": null,
+  "about_text": null,
+  "address": "4 Cedar St, Austin, TX",
+  "brand": {
+   "accent_color": null,
+   "background_color": null,
+   "body_font": null,
+   "body_style": null,
+   "body_weight": null,
+   "confidence": 0.6,
+   "heading_font": null,
+   "heading_style": null,
+   "heading_weight": null,
+   "headline": "Made to last",
+   "logo_variants": [
+    "https://cedar.example/assets/logo.png"
+   ],
+   "messaging": null,
+   "palette": [],
+   "personality": null,
+   "primary_color": null,
+   "secondary_color": null,
+   "slogan": null,
+   "source_url": "https://cedar.example/",
+   "tagline": null,
+   "tone_of_voice": null,
+   "typography": null
+  },
+  "category": "Furniture Store",
+  "city": "Austin",
+  "content_hash": "3df115ef5e4ae5a0",
+  "credentials": [
+   {
+    "kind": "rating",
+    "source_url": "https://cedar.example/",
+    "text": "4.9 out of 5 from 88 reviews, as published on the page"
+   }
+  ],
+  "ctas": [
+   {
+    "confidence": 0.7,
+    "detail": "shopping",
+    "intent": "purchase",
+    "method": "anchor-text",
+    "source_url": "https://cedar.example/",
+    "text": "Shop now",
+    "url": "https://cedar.example/shop"
+   }
+  ],
+  "email": null,
+  "events": [
+   {
+    "confidence": 0.9,
+    "end_date": null,
+    "location": "Cedar showroom",
+    "method": "json-ld",
+    "name": "Open house",
+    "source_url": "https://cedar.example/faq",
+    "start_date": "2099-05-01",
+    "url": null
+   }
+  ],
+  "extraction_method": "scrapling_static",
+  "faqs": [
+   {
+    "answer": "Delivery takes five to seven days.",
+    "confidence": 0.95,
+    "method": "json-ld",
+    "question": "How long is delivery?",
+    "source_url": "https://cedar.example/faq"
+   }
+  ],
+  "headlines": [
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://cedar.example/",
+    "subtext": null,
+    "text": "Made to last"
+   },
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://cedar.example/assembly",
+    "subtext": null,
+    "text": "Assembly"
+   },
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://cedar.example/shop",
+    "subtext": null,
+    "text": "Shop"
+   },
+   {
+    "confidence": 0.8,
+    "kind": "h1",
+    "method": "html-h1",
+    "source_url": "https://cedar.example/faq",
+    "subtext": null,
+    "text": "FAQ"
+   }
+  ],
+  "history": [
+   {
+    "confidence": 0.9,
+    "method": "json-ld",
+    "source_url": "https://cedar.example/",
+    "text": "Founded in 2004",
+    "year": 2004
+   }
+  ],
+  "industry_hints": [
+   {
+    "confidence": 0.9,
+    "kind": "schema-type",
+    "label": "Furniture Store",
+    "method": "json-ld",
+    "source_url": "https://cedar.example/",
+    "value": "FurnitureStore"
+   }
+  ],
+  "jobs": [],
+  "listings": [],
+  "locations": [
+   {
+    "address": "4 Cedar St, Austin, TX",
+    "city": "Austin",
+    "confidence": 0.85,
+    "location_id": "loc_1",
+    "method": "json-ld",
+    "name": "Cedar Furniture",
+    "phone": "+1 512 555 0177",
+    "source_url": "https://cedar.example/"
+   }
+  ],
+  "menu_items": [],
+  "multi_location": false,
+  "name": "Cedar Furniture",
+  "offers": [
+   {
+    "conditions": "on orders over $500.",
+    "confidence": 0.5,
+    "discount": "Free delivery",
+    "limited": true,
+    "method": "page-text",
+    "promo_code": null,
+    "season": null,
+    "source_url": "https://cedar.example/",
+    "text": "Free delivery on orders over $500. Limited time.",
+    "valid_until": null
+   }
+  ],
+  "opening_hours": [],
+  "people": [],
+  "phone": {
+   "confidence": 0.9,
+   "method": "json-ld",
+   "source_url": "https://cedar.example/",
+   "value": "+1 512 555 0177"
+  },
+  "products": [
+   {
+    "amount": "420.00",
+    "availability": "in_stock",
+    "benefits": [],
+    "category": null,
+    "confidence": 0.9,
+    "currency": "USD",
+    "description": "A sit-stand desk in solid walnut.",
+    "featured": null,
+    "features": [
+     "Height range: 70-120 cm"
+    ],
+    "image_url": "https://cedar.example/assets/desk.jpg",
+    "image_urls": [],
+    "item_url": "https://cedar.example/shop/walnut-desk",
+    "method": null,
+    "name": "Walnut desk",
+    "price": "USD 420.00",
+    "purchase_url": "https://cedar.example/buy/walnut-desk",
+    "source_url": "https://cedar.example/shop",
+    "variants": [],
+    "video_urls": []
+   },
+   {
+    "amount": "89.00",
+    "availability": "in_stock",
+    "benefits": [],
+    "category": null,
+    "confidence": 0.9,
+    "currency": "USD",
+    "description": "A wall shelf in oak.",
+    "featured": null,
+    "features": [],
+    "image_url": "https://cedar.example/assets/shelf.jpg",
+    "image_urls": [],
+    "item_url": null,
+    "method": null,
+    "name": "Oak shelf",
+    "price": "USD 89.00",
+    "purchase_url": "https://cedar.example/buy/oak-shelf",
+    "source_url": "https://cedar.example/shop",
+    "variants": [],
+    "video_urls": []
+   }
+  ],
+  "rating_summary": {
+   "best": null,
+   "count": 88,
+   "source_url": "https://cedar.example/",
+   "value": 4.9
+  },
+  "ratings": [
+   {
+    "best_rating": 5.0,
+    "confidence": 0.9,
+    "item_name": "Cedar Furniture",
+    "item_type": "FurnitureStore",
+    "kind": "aggregate",
+    "method": "json-ld",
+    "published_by": "site",
+    "rating_count": null,
+    "rating_value": 4.9,
+    "review_count": 88,
+    "source_url": "https://cedar.example/",
+    "worst_rating": null
+   },
+   {
+    "best_rating": 5.0,
+    "confidence": 0.85,
+    "item_name": null,
+    "item_type": "AggregateRating",
+    "kind": "aggregate",
+    "method": "json-ld",
+    "published_by": "site",
+    "rating_count": null,
+    "rating_value": 4.9,
+    "review_count": 88,
+    "source_url": "https://cedar.example/",
+    "worst_rating": null
+   }
+  ],
+  "selling_points": [],
+  "services": [
+   {
+    "amount": "60",
+    "area_served": null,
+    "benefits": [],
+    "booking_url": "https://cedar.example/book/assembly",
+    "category": null,
+    "confidence": 0.9,
+    "currency": "USD",
+    "description": "We assemble it for you.",
+    "featured": null,
+    "features": [],
+    "image_url": "https://cedar.example/assets/assembly.jpg",
+    "image_urls": [],
+    "item_url": null,
+    "name": "Furniture assembly",
+    "price": "USD 60",
+    "source_url": "https://cedar.example/assembly",
+    "video_urls": [
+     "https://www.youtube.com/embed/abc123"
+    ]
+   }
+  ],
+  "social_profiles": {},
+  "team_members": [],
+  "testimonials": [],
+  "video_items": [
+   {
+    "confidence": 0.7,
+    "description": null,
+    "duration_seconds": null,
+    "height": null,
+    "import_eligible": true,
+    "kind": "direct",
+    "method": "open-graph",
+    "note": null,
+    "poster_url": "https://cedar.example/assets/intro.jpg",
+    "product": null,
+    "provider": null,
+    "purpose": "promotional",
+    "service": null,
+    "source_url": "https://cedar.example/",
+    "title": null,
+    "url": "https://cedar.example/media/brand-intro.mp4",
+    "video_id": "vid_ef9c93d9c6",
+    "width": null
+   },
+   {
+    "confidence": 0.7,
+    "description": null,
+    "duration_seconds": null,
+    "height": null,
+    "import_eligible": false,
+    "kind": "embed",
+    "method": "html-embed",
+    "note": "Hosted on Youtube: it can be viewed there but not imported.",
+    "poster_url": null,
+    "product": null,
+    "provider": "youtube",
+    "purpose": "service_demo",
+    "service": "Furniture assembly",
+    "source_url": "https://cedar.example/assembly",
+    "title": "Furniture assembly walkthrough",
+    "url": "https://www.youtube.com/embed/abc123",
+    "video_id": "vid_eba897d8ab",
+    "width": null
+   },
+   {
+    "confidence": 0.9,
+    "description": "How the walnut desk raises and lowers.",
+    "duration_seconds": 90.0,
+    "height": 1080,
+    "import_eligible": true,
+    "kind": "direct",
+    "method": "json-ld",
+    "note": null,
+    "poster_url": "https://cedar.example/assets/desk-thumb.jpg",
+    "product": "Walnut desk",
+    "provider": null,
+    "purpose": "product_demo",
+    "service": null,
+    "source_url": "https://cedar.example/shop",
+    "title": "Walnut desk demonstration",
+    "url": "https://cedar.example/media/walnut-desk.mp4",
+    "video_id": "vid_014d33d044",
+    "width": 1920
+   },
+   {
+    "confidence": 0.7,
+    "description": null,
+    "duration_seconds": null,
+    "height": 720,
+    "import_eligible": true,
+    "kind": "direct",
+    "method": "html-video",
+    "note": null,
+    "poster_url": "https://cedar.example/assets/shelf-thumb.jpg",
+    "product": "Oak shelf",
+    "provider": null,
+    "purpose": "product_demo",
+    "service": null,
+    "source_url": "https://cedar.example/shop",
+    "title": "Oak shelf demo",
+    "url": "https://cedar.example/media/oak-shelf-demo.mp4",
+    "video_id": "vid_07c41f232a",
+    "width": 1280
+   }
+  ],
+  "videos": [
+   "https://www.youtube.com/embed/abc123",
+   "https://cedar.example/media/walnut-desk.mp4",
+   "https://cedar.example/media/oak-shelf-demo.mp4"
+  ],
+  "website": "https://cedar.example/"
+ },
+ "depth": "complete_profile",
+ "discovered_assets": [
+  {
+   "alt_text": "Cedar Furniture logo",
+   "aspect_ratio": 3.0,
+   "business_id": null,
+   "category": "logo",
+   "confidence": 0.7,
+   "context_text": null,
+   "extraction_method": "scrapling_static",
+   "height": 200,
+   "id": "disc_00",
+   "location_id": null,
+   "orientation": "landscape",
+   "preview_url": "https://cedar.example/assets/logo.png",
+   "quality_score": 0.7,
+   "reason": "words in its address or text: logo; declared size 600\u00d7200; kind: horizontal",
+   "related_kind": null,
+   "related_name": null,
+   "relevance_score": 0.85,
+   "source_page": "https://cedar.example/",
+   "source_url": "https://cedar.example/assets/logo.png",
+   "subtype": "horizontal",
+   "transparency_hint": "possible",
+   "width": 600
+  },
+  {
+   "alt_text": null,
+   "aspect_ratio": null,
+   "business_id": null,
+   "category": "brand",
+   "confidence": 0.7,
+   "context_text": "opengraph",
+   "extraction_method": "scrapling_static",
+   "height": null,
+   "id": "disc_01",
+   "location_id": null,
+   "orientation": null,
+   "preview_url": "https://cedar.example/assets/intro.jpg",
+   "quality_score": 0.5,
+   "reason": "no strong evidence; kept as a general brand image",
+   "related_kind": null,
+   "related_name": null,
+   "relevance_score": 0.5,
+   "source_page": "https://cedar.example/",
+   "source_url": "https://cedar.example/assets/intro.jpg",
+   "subtype": null,
+   "transparency_hint": "unlikely",
+   "width": null
+  },
+  {
+   "alt_text": "Furniture assembly",
+   "aspect_ratio": 1.5,
+   "business_id": null,
+   "category": "service",
+   "confidence": 0.7,
+   "context_text": null,
+   "extraction_method": "scrapling_static",
+   "height": 800,
+   "id": "disc_02",
+   "location_id": null,
+   "orientation": "landscape",
+   "preview_url": "https://cedar.example/assets/assembly.jpg",
+   "quality_score": 0.8,
+   "reason": "declared size 1200\u00d7800",
+   "related_kind": "service",
+   "related_name": "Furniture assembly",
+   "relevance_score": 0.55,
+   "source_page": "https://cedar.example/assembly",
+   "source_url": "https://cedar.example/assets/assembly.jpg",
+   "subtype": null,
+   "transparency_hint": "unlikely",
+   "width": 1200
+  },
+  {
+   "alt_text": "Walnut desk",
+   "aspect_ratio": 1.0,
+   "business_id": null,
+   "category": "product",
+   "confidence": 0.7,
+   "context_text": null,
+   "extraction_method": "scrapling_static",
+   "height": 1200,
+   "id": "disc_03",
+   "location_id": null,
+   "orientation": "square",
+   "preview_url": "https://cedar.example/assets/desk.jpg",
+   "quality_score": 0.8,
+   "reason": "declared size 1200\u00d71200",
+   "related_kind": "product",
+   "related_name": "Walnut desk",
+   "relevance_score": 0.55,
+   "source_page": "https://cedar.example/shop",
+   "source_url": "https://cedar.example/assets/desk.jpg",
+   "subtype": null,
+   "transparency_hint": "unlikely",
+   "width": 1200
+  },
+  {
+   "alt_text": "Oak shelf",
+   "aspect_ratio": 1.0,
+   "business_id": null,
+   "category": "product",
+   "confidence": 0.7,
+   "context_text": null,
+   "extraction_method": "scrapling_static",
+   "height": 1200,
+   "id": "disc_04",
+   "location_id": null,
+   "orientation": "square",
+   "preview_url": "https://cedar.example/assets/shelf.jpg",
+   "quality_score": 0.8,
+   "reason": "declared size 1200\u00d71200",
+   "related_kind": "product",
+   "related_name": "Oak shelf",
+   "relevance_score": 0.5,
+   "source_page": "https://cedar.example/shop",
+   "source_url": "https://cedar.example/assets/shelf.jpg",
+   "subtype": null,
+   "transparency_hint": "unlikely",
+   "width": 1200
+  }
+ ],
+ "pages_crawled": 4,
+ "raw_candidates": 5
+}

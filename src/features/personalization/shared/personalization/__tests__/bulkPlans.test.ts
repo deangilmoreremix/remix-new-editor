@@ -159,3 +159,43 @@ describe('landing page preparation', () => {
     expect(g.landingPage).toEqual({ ready: false, includes: [], heldBack: [] })
   })
 })
+
+describe('five businesses, one source video: each plan carries its own featured item, price, link, benefits, speech and footage', () => {
+  const src = (host: string) => ({ source_url: `https://${host}/` })
+  const biz = (host: string, item: string, price: string, link: string, benefit: string, withVideo: boolean): any => ({
+    name: host.split('.')[0], website: `https://${host}/`,
+    products: [{ name: item, price, image_url: `https://${host}/img/${item}.jpg`, purchase_url: link, benefits: [benefit], ...src(host) }],
+    ctas: [{ text: 'Book online', url: `https://${host}/book`, intent: 'booking', ...src(host) }, { text: `Buy ${item}`, url: link, intent: 'purchase', ...src(host) }],
+    video_items: withVideo ? [{ video_id: 'v_' + host, url: `https://${host}/m/${item}.mp4`, kind: 'direct', import_eligible: true, title: `${item} demo`, purpose: 'product_demo', product: item, method: 'json-ld', confidence: 0.9, ...src(host) }] : [],
+  })
+  const hosts = ['alpha.example', 'bravo.example', 'cedar.example', 'delta.example', 'echo.example']
+  const profiles = hosts.map((h, i) => biz(h, `Item${i}`, `$${10 + i}`, `https://${h}/buy`, `Benefit ${i}`, i !== 3))
+  const plans = profiles.map((p, i) => summarizeBusinessPlan({ name: p.name, website: p.website }, p, roles, new Date('2026-01-01'), undefined, undefined))
+
+  it('gives every business its own item, price, purchase link, benefit and spoken item, with no value from another business', () => {
+    plans.forEach((plan, i) => {
+      expect(plan.product).toBe(`Item${i}`)
+      expect(plan.price).toBe(`$${10 + i}`)
+      expect(plan.link).toBe(`https://${hosts[i]}/buy`)
+      expect(plan.benefits).toEqual([`Benefit ${i}`])
+      expect(plan.speech.find((s) => s.key === 'service')?.value).toBe(`Item${i}`)
+      expect(plan.cta).toBe(`Buy Item${i}`)
+      const text = JSON.stringify(plan)
+      hosts.forEach((h, j) => { if (j !== i) { expect(text).not.toContain(h); expect(text).not.toContain(`Item${j}`) } })
+    })
+  })
+  it('recommends each business\'s own demonstration footage, or says plainly there is none', () => {
+    plans.forEach((plan, i) => {
+      if (i === 3) { expect(plan.footage.status).toBe('missing'); expect(plan.footage.video).toBeNull() }
+      else { expect(plan.footage.status).toBe('selected_item'); expect(plan.footage.video?.url).toBe(`https://${hosts[i]}/m/Item${i}.mp4`) }
+    })
+  })
+  it('lists the price, link, benefits and footage in the campaign CSV, one row per business', () => {
+    const csv = plansToCsv(plans)
+    const [head, ...rows] = csv.trim().split('\r\n')
+    expect(head).toContain('price,link,benefits,footage')
+    expect(rows).toHaveLength(5)
+    expect(rows[2]).toContain('https://cedar.example/buy'); expect(rows[2]).toContain('selected_item: https://cedar.example/m/Item2.mp4')
+    expect(rows[3]).toContain('none:')
+  })
+})

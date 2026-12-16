@@ -43,7 +43,7 @@ import durable_checkpoint
 # (`--env WORKER_BUILD_SHA=$(git rev-parse HEAD)`), so a later check can tell which commit is actually running.
 WORKER_VERSION = "2026.12.21"
 # What this worker returns beyond the first version. A client or a deploy check can look for these to know it is current.
-WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds", "site_signals", "challenge_detection")
+WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit", "product_benefits", "history", "background_color", "offer_season", "item_videos", "people", "page_dedup", "gallery_subtypes", "offer_items", "faq_markup", "business_category", "catalog_options", "buy_book_links", "asset_ranking", "secondary_color", "tagline", "offer_terms", "cta_detail", "selling_reasons", "meta_summary", "filename_kinds", "site_signals", "challenge_detection", "embedded_data", "video_items")
 
 
 def _stamp() -> dict:

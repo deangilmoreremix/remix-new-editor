@@ -18,10 +18,12 @@ import { usePlanSelection } from '../planUiStore'
 import { COMPLETENESS_LABEL, evaluateCompleteness } from '../discoveryCompleteness'
 import { exportFileName, profileToCsv, profileToJson } from '../profileExport'
 import type { ProfileDiff } from '../savedProfile'
+import { DiscoveredVideosPanel } from './DiscoveredVideosPanel'
+import { discoveredVideos } from '../discoveredVideos'
 import type { DiscoveredAsset } from '../types'
 
-export type FoundTabId = 'photos' | 'overview' | 'offers' | 'brand' | 'contact' | 'reviews'
-const LABEL: Record<FoundTabId, string> = { photos: 'Photos', overview: 'Overview', offers: 'Services & offers', brand: 'Brand', contact: 'Contact & hours', reviews: 'Reviews & questions' }
+export type FoundTabId = 'photos' | 'overview' | 'offers' | 'videos' | 'brand' | 'contact' | 'reviews'
+const LABEL: Record<FoundTabId, string> = { photos: 'Photos', overview: 'Overview', offers: 'Services & offers', videos: 'Videos', brand: 'Brand', contact: 'Contact & hours', reviews: 'Reviews & questions' }
 
 interface Props {
   profile: BeamBusinessProfile | null
@@ -87,6 +89,7 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
     offers: facts && profile
       ? (profile.products ?? []).length + (profile.services ?? []).length + (profile.offers ?? []).length + (profile.selling_points ?? []).length + (profile.ctas ?? []).length
       : 0,
+    videos: facts && profile ? discoveredVideos(profile).length : 0,
     brand: facts ? colorsUnique.length + [brand?.heading_font, brand?.body_font, brand?.headline, brand?.slogan, brand?.tagline, brand?.messaging, brand?.tone_of_voice].filter(Boolean).length : 0,
     contact: facts && profile ? info.length + (profile.locations ?? []).length + hours.length + (profile.people ?? []).length + (profile.history ?? []).length + (profile.about_text ? 1 : 0) : 0,
     reviews: facts && profile ? (profile.testimonials ?? []).length + (profile.faqs ?? []).length + (profile.events ?? []).length + (profile.rating_summary ? 1 : 0) : 0,
@@ -260,6 +263,8 @@ export function FoundContentTabs({ onEdit, identity, profile, photos, photoCount
             )}
           </>
         )}
+
+        {active === 'videos' && profile && onApply && <DiscoveredVideosPanel profile={profile} />}
 
         {active === 'brand' && profile && onApply && brand && (
           <>

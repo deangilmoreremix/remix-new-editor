@@ -45,7 +45,8 @@
     "Bulk campaigns of 30, 100, 250 or 500 businesses with a server queue, per-business photo picks, readiness, review, retry and approvals that follow your account across devices",
     "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
     "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos",
-    "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo"
+    "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo",
+    "Bring a business's own published video into the personalization as the source footage: the Videos tab lists the product and service demonstrations found on its website, suggests the chosen item's own one, and imports a plain video file after you confirm you have the right to use it"
   ],
   "featureExplanations": [
     {
@@ -181,6 +182,10 @@
       "whyToUse": "Reach customers in their own language without re-recording the video.",
       "inputRequired": "A video at a public https address (up to 120 seconds), a language from the list, and your MuAPI key.",
       "restrictions": "Uses credits; the note shows the provider's estimate when it has one and never an invented price. Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Check names, numbers and pronunciation before you approve it. Not yet run against the real provider."
+    },
+    {
+      "feature": "Videos found on the website",
+      "explanation": "When a website publishes videos, the Videos tab in the 'What we found' area lists them with the page they came from and what each shows. A demonstration is matched to a product or service only when exactly one name fits, so one product's video is never offered for another. A plain video file (https .mp4, .webm or .mov) can be previewed and brought in as the source footage after you tick that you have the right to use it; the choice is saved with the project. YouTube and Vimeo videos and streaming formats are shown as references with a link and are never downloaded. Nothing is generated and no AI credits are used."
     }
   ],
   "howToUse": "1. Open the personalization window with the Personalize button. 2. Step 1, Find your business: search by name and city or paste a website, then pick the logo, photos and colours to use. 3. Step 2, Your video: pick the clip and run Check my video. 4. Step 3, Personalize: edit the layers, captions and audio. 5. Step 4, Preview and approve: choose the video shape, apply Fix all safe issues, then Approve. 6. Click Download video, or use the Email tab for merge links. Press the ? button any time for the feature list.",
@@ -259,7 +264,8 @@
     "Remove branding and other AI actions use credits and ask you to confirm first.",
     "Remove branding is for clips that show a logo or watermark; clips with none do not need it.",
     "Cover old captions hides captions that are part of the video picture; it cannot erase them.",
-    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it."
+    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it.",
+    "A business's video can only be brought in when its website allows the browser to copy it; otherwise download it and use Upload. Publishing a video does not mean you may use it, so the tab asks you to confirm your rights first. Embedded YouTube and Vimeo videos stay references only."
   ],
   "limitationDetails": [
     {

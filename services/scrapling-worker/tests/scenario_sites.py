@@ -1,6 +1,6 @@
-"""Two fixture websites, read through the real crawl, whose output is saved for the modal's scenario tests.
+"""Three fixture websites, read through the real crawl, whose output is saved for the modal's scenario tests.
 
-  python3 tests/scenario_sites.py            rewrite the modal's __tests__/fixtures/{plumber,tea-shop}-worker.json
+  python3 tests/scenario_sites.py            rewrite the modal's __tests__/fixtures/{plumber,tea-shop,cedar-furniture}-worker.json
 
 tests/test_scenario_fixtures_current.py fails when a saved file no longer matches what the crawler produces, so a scenario test never
 runs against output the worker can no longer return.
@@ -99,7 +99,33 @@ def scrub(d):
     return d
 
 
-SITES = {"plumber-worker.json": (PLUMBER, PLUMBER_PAGES), "tea-shop-worker.json": (TEA, TEA_PAGES)}
+CEDAR = "https://cedar.example"
+CEDAR_PAGES = {
+    CEDAR + "/": f"""<html><head><title>Cedar Furniture</title><meta property="og:video" content="https://cedar.example/media/brand-intro.mp4"><meta property="og:image" content="/assets/intro.jpg">
+{ld({"@type": "FurnitureStore", "name": "Cedar Furniture", "telephone": "+1 512 555 0177", "address": {"@type": "PostalAddress", "streetAddress": "4 Cedar St", "addressLocality": "Austin", "addressRegion": "TX"},
+     "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "88"}, "foundingDate": "2004"})}</head>
+<body>{img("/assets/logo.png", "Cedar Furniture logo", 600, 200)}<h1>Made to last</h1>
+<p>Free delivery on orders over $500. Limited time.</p><a href="/shop">Shop now</a> <a href="/assembly">Assembly</a> <a href="/faq">FAQ</a></body></html>""",
+    CEDAR + "/shop": f"""<html><head>{ld(
+        {"@type": "Product", "name": "Walnut desk", "description": "A sit-stand desk in solid walnut.", "image": "/assets/desk.jpg", "url": "https://cedar.example/shop/walnut-desk",
+         "offers": {"@type": "Offer", "price": "420.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://cedar.example/buy/walnut-desk"},
+         "additionalProperty": [{"name": "Height range", "value": "70-120 cm"}]},
+        {"@type": "Product", "name": "Oak shelf", "description": "A wall shelf in oak.", "image": "/assets/shelf.jpg",
+         "offers": {"@type": "Offer", "price": "89.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://cedar.example/buy/oak-shelf"}},
+        {"@type": "VideoObject", "name": "Walnut desk demonstration", "description": "How the walnut desk raises and lowers.", "thumbnailUrl": "/assets/desk-thumb.jpg",
+         "contentUrl": "https://cedar.example/media/walnut-desk.mp4", "duration": "PT1M30S", "width": 1920, "height": 1080})}</head>
+<body><h1>Shop</h1>{img("/assets/desk.jpg", "Walnut desk", 1200, 1200)}{img("/assets/shelf.jpg", "Oak shelf", 1200, 1200)}
+<video src="/media/oak-shelf-demo.mp4" poster="/assets/shelf-thumb.jpg" title="Oak shelf demo" width="1280" height="720"></video></body></html>""",
+    CEDAR + "/assembly": f"""<html><head>{ld(
+        {"@type": "Service", "name": "Furniture assembly", "description": "We assemble it for you.", "image": "/assets/assembly.jpg", "offers": {"@type": "Offer", "price": "60", "priceCurrency": "USD", "url": "https://cedar.example/book/assembly"}})}</head>
+<body><h1>Assembly</h1>{img("/assets/assembly.jpg", "Furniture assembly", 1200, 800)}
+<iframe src="https://www.youtube.com/embed/abc123?rel=0" title="Furniture assembly walkthrough"></iframe></body></html>""",
+    CEDAR + "/faq": f"""<html><head>{ld({"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": "How long is delivery?", "acceptedAnswer": {"@type": "Answer", "text": "Delivery takes five to seven days."}}]},
+        {"@type": "Event", "name": "Open house", "startDate": "2099-05-01", "location": {"@type": "Place", "name": "Cedar showroom"}})}</head><body><h1>FAQ</h1></body></html>""",
+}
+
+SITES = {"plumber-worker.json": (PLUMBER, PLUMBER_PAGES), "tea-shop-worker.json": (TEA, TEA_PAGES), "cedar-furniture-worker.json": (CEDAR, CEDAR_PAGES)}
 
 if __name__ == "__main__":
     FIXTURES.mkdir(parents=True, exist_ok=True)

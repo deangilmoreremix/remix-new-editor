@@ -368,7 +368,10 @@ export function buildPlan(ctx: PlanContext): PlanItem[] {
   }
 
   // ── Text: the business's own words first, then plain templates over verified facts ──────
-  const own = suggestText(profile, ctx.client, now)
+  // The featured item steers which benefits come first and whether a purchase or a booking action leads: the person's own list when they
+  // typed one, else the product or service this plan features.
+  const featuredNames = (ctx.client.productService ?? '').trim() ? ctx.client.productService : [...chosenProducts, ...chosenServices].map((i) => i.name).filter(Boolean).slice(0, 1).join(', ')
+  const own = suggestText(profile, { ...ctx.client, productService: featuredNames || undefined }, now)
   const ownText = (field: 'headline' | 'callToAction' | 'offer') => own.find((t) => t.field === field)
   const first = chosenProducts[0] ?? chosenServices[0]
   const isService = !chosenProducts[0] && Boolean(chosenServices[0])

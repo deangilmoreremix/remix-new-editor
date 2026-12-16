@@ -659,3 +659,23 @@ describe('a saved video missing its approved layers says so after a restore', ()
     expect(restored?.layersMissing).toBeUndefined()
   })
 })
+
+describe('approved footage travels with the project (a reference, never the file)', () => {
+  const base: PersonalizationProjectState = {
+    sourceType: 'go-ai-viral-video', sourceDemoId: 'demo-1', originalPrompt: 'o', personalizedPrompt: 'p',
+    identityAssetIds: [], logoAssetIds: [], productAssetIds: [], brandReferenceAssetIds: [], outputUrls: [], outputType: 'video',
+  }
+  const approval = {
+    videoId: 'vid_1', url: 'https://shop.example/m/desk.mp4', title: 'Walnut desk demonstration', purpose: 'product_demo', product: 'Walnut desk',
+    sourceUrl: 'https://shop.example/', rightsConfirmed: true, approvedAt: '2026-01-01T00:00:00.000Z', durationSeconds: 90,
+  }
+  it('is saved in the project row and restored, with a blob-backed preview video dropped', () => {
+    const row = projectRowFromState(stripSessionScopedUrls({ ...base, approvedFootage: approval, previewVideo: { url: 'blob:https://app.example/9', poster: null, title: 'x', kind: 'uploaded' } }))
+    const restored = projectStateFromRow(row)
+    expect(restored?.approvedFootage).toEqual(approval)
+    expect(restored?.previewVideo).toBeNull()
+  })
+  it('is absent for a project saved without it', () => {
+    expect(projectStateFromRow(projectRowFromState(base))?.approvedFootage).toBeUndefined()
+  })
+})

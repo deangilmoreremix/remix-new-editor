@@ -13,7 +13,8 @@ import { STATUS_LABEL, type BusinessPrep } from './bulkPrep'
 import { recommendFonts } from './fontRecommend'
 import { recommendTemplates, templateSignal, type TemplateCandidate } from './guided/templateMatch'
 import { buildPlan, catalogChoices, type PlanItem } from './personalizationPlan'
-import { voiceoverVariables } from './profileSuggestions'
+import { discoveredVariables, voiceoverVariables } from './profileSuggestions'
+import { recommendVideo, type VideoRecommendation } from './discoveredVideos'
 import type { VideoRole } from './roleSuggestions'
 import type { DiscoveredAsset } from './types'
 
@@ -45,6 +46,12 @@ export interface BusinessPlanSummary {
   speech: SpeechVariable[]
   /** Up to three videos from the existing library that suit this kind of business. Empty when nothing in the library is made for it, or when no library was given. */
   videos: VideoSuggestion[]
+  /** The featured item's published price, where its call to action goes, and its own listed benefits: this business only, never another's. */
+  price?: string
+  link?: string
+  benefits: string[]
+  /** This business's own published footage for the featured item (metadata only, nothing downloaded), or why there is none. */
+  footage: VideoRecommendation
 }
 
 /** One video the library suggests for this business, with the plain-words reason. Suggested only: nothing is chosen for the customer. */
@@ -136,9 +143,21 @@ function prepareBrand(profile: BeamBusinessProfile | null | undefined): Business
 }
 
 /** The same variables the existing spoken-personalization controls read, filled from this business only. */
-function prepareSpeech(profile: BeamBusinessProfile | null | undefined, name: string, now: Date): SpeechVariable[] {
-  const vars = voiceoverVariables(profile, { businessName: name }, now)
+function prepareSpeech(profile: BeamBusinessProfile | null | undefined, name: string, now: Date, productService?: string): SpeechVariable[] {
+  const vars = voiceoverVariables(profile, { businessName: name, productService }, now)
   return Object.entries(vars).flatMap(([key, v]) => (v?.value ? [{ key, label: SPEECH_LABELS[key] ?? key, value: v.value, ...(v.sourceUrl ? { sourceUrl: v.sourceUrl } : {}) }] : []))
+}
+
+/** The featured item's own price, destination, benefits and footage, read from this business's profile only. */
+function featuredFacts(profile: BeamBusinessProfile | null | undefined, featured: string | undefined, name: string, now: Date): { price?: string; link?: string; benefits: string[]; footage: VideoRecommendation } {
+  const vars = discoveredVariables(profile, { businessName: name, productService: featured }, now)
+  const item = featured ? [...(profile?.products ?? []), ...(profile?.services ?? [])].find((i) => (i.name ?? '').trim().toLowerCase() === featured.trim().toLowerCase()) : undefined
+  const price = featured ? vars.price : undefined
+  return {
+    ...(price ? { price } : {}), ...(vars.bookingUrl ? { link: vars.bookingUrl } : {}),
+    benefits: (item?.benefits ?? []).filter((b): b is string => typeof b === 'string' && b.trim().length > 0).slice(0, 2),
+    footage: recommendVideo(profile, featured),
+  }
 }
 
 export function summarizeBusinessPlan(
@@ -174,7 +193,8 @@ export function summarizeBusinessPlan(
     cta: pick('cta.text')?.proposed, offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed,
     product, service, productsWithPhoto: products.filter((p) => p.image_url).length,
     sources: [...new Set(used.map((i) => i.sourceUrl).filter(Boolean) as string[])],
-    brand: prepareBrand(profile), speech: prepareSpeech(profile, target.name, now),
+    brand: prepareBrand(profile), speech: prepareSpeech(profile, target.name, now, product ?? service),
+    ...featuredFacts(profile, product ?? service, target.name, now),
     videos: library ? suggestVideos(target.name, profile, library) : [],
     ...(prep ? { prep } : {}),
   }
@@ -213,8 +233,8 @@ const cell = (v: unknown): string => {
 }
 
 export function plansToCsv(plans: readonly BusinessPlanSummary[]): string {
-  const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'brand_colors', 'heading_font', 'body_font', 'tone', 'spoken_variables', 'suggested_videos', 'problems', 'landing_page', 'sources']
+  const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'brand_colors', 'heading_font', 'body_font', 'tone', 'spoken_variables', 'suggested_videos', 'price', 'link', 'benefits', 'footage', 'problems', 'landing_page', 'sources']
   const photo = (p: BusinessPlanSummary, key: string) => p.prep?.slots.find((s) => s.key === key)?.pick?.url
-  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.brand.colors.join(' '), p.brand.headingFont, p.brand.bodyFont, p.brand.tone, p.speech.map((v) => `${v.label}: ${v.value}`).join('; '), p.videos.map((v) => v.title).join(' | '), p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
+  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.brand.colors.join(' '), p.brand.headingFont, p.brand.bodyFont, p.brand.tone, p.speech.map((v) => `${v.label}: ${v.value}`).join('; '), p.videos.map((v) => v.title).join(' | '), p.price, p.link, p.benefits.join(' | '), p.footage.status === 'missing' ? 'none: ' + p.footage.reason : `${p.footage.status}: ${p.footage.video?.url}`, p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
   return [head.join(','), ...rows].join('\r\n') + '\r\n'
 }

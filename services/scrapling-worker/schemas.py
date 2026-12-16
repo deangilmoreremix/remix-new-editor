@@ -103,6 +103,29 @@ class BusinessHours(BaseModel):
     confidence: float
 
 
+class VideoItem(BaseModel):
+    """A video a page itself publishes, as metadata only. `import_eligible` is true only for a plain https media file; whether the
+    site's owner allows reuse is the customer's to confirm. Embedded (YouTube / Vimeo) and streaming videos are references."""
+    video_id: str
+    url: str
+    kind: str  # direct | embed | reference
+    provider: Optional[str] = None  # youtube | vimeo
+    title: Optional[str] = None
+    description: Optional[str] = None
+    poster_url: Optional[str] = None
+    duration_seconds: Optional[float] = None  # as the page publishes it (VideoObject duration); never measured here
+    width: Optional[int] = None
+    height: Optional[int] = None
+    purpose: str = "other"  # product_demo | service_demo | promotional | facility | testimonial | other
+    product: Optional[str] = None  # the one product this video is about, only when exactly one matches
+    service: Optional[str] = None
+    source_url: str
+    method: str
+    confidence: float
+    import_eligible: bool = False
+    note: Optional[str] = None
+
+
 class ProductCatalogItem(BaseModel):
     name: str
     description: Optional[str] = None
@@ -284,6 +307,7 @@ class BusinessProfile(BaseModel):
     multi_location: bool = False
     locations: list[dict] = Field(default_factory=list)
     videos: list[str] = Field(default_factory=list)
+    video_items: list[VideoItem] = Field(default_factory=list)  # `videos` with what each one is, where it can be used and which product or service it is about
     # Structured signals from a page's own schema.org data (structured_facts.py); empty when a page has none.
     jobs: list[dict] = Field(default_factory=list)
     menu_items: list[dict] = Field(default_factory=list)

@@ -27,6 +27,9 @@ const KEY: Record<string, (i: Obj) => string> = {
   events: (i) => norm(i.name) + '|' + norm(i.start_date),
   opening_hours: (i) => norm(i.day),
   locations: (i) => norm(i.address) || norm(i.location_id),
+  video_items: (i) => norm(i.url),
+  history: (i) => norm(i.text),
+  people: (i) => norm(i.name),
 }
 
 function fillGaps(base: Obj, extra: Obj): Obj {

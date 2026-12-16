@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlparse
 from scrapling.parser import Selector
 
 from embedded_data import embedded_nodes
+from video_items import collect_video_items
 
 from schemas import (
     BrandProfile, BusinessContact, BusinessHours, BusinessProfile, CallToAction,
@@ -1178,6 +1179,10 @@ def extract_business_profile(pages: dict[str, str], website_url: str, adaptive_s
     if brand_touched:
         profile.brand = brand
     profile.multi_location = len(profile.locations) > 1
+    try:
+        profile.video_items = collect_video_items(pages, profile.products, profile.services)
+    except Exception:  # video metadata is a bonus: it must never fail a crawl
+        profile.video_items = []
     profile.content_hash = content_hash(profile)
     return profile
 
@@ -1225,7 +1230,7 @@ def restrict_profile(profile: BusinessProfile, sections: Iterable[str]) -> Busin
             setattr(kept, f, getattr(profile, f))
     if "contact" in wanted:
         kept.phone, kept.email, kept.social_profiles = profile.phone, profile.email, profile.social_profiles
-    for name in ("products", "services", "testimonials", "offers", "ctas", "videos"):
+    for name in ("products", "services", "testimonials", "offers", "ctas", "videos", "video_items"):
         if name in wanted:
             setattr(kept, name, getattr(profile, name))
     if "testimonials" in wanted:

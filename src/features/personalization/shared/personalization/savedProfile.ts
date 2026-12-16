@@ -91,7 +91,7 @@ export const coversRequest = (saved: RequestScope | null | undefined, wanted?: R
 /** The most photo references kept per business. */
 export const MAX_ASSET_REFS = 40
 
-const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'faqs', 'events', 'opening_hours', 'locations'] as const
+const SECTIONS = ['products', 'services', 'offers', 'ctas', 'testimonials', 'selling_points', 'faqs', 'events', 'opening_hours', 'locations', 'video_items'] as const
 type Section = (typeof SECTIONS)[number]
 /** localStorage is small; the worker already caps these, this is the backstop. */
 const MAX_PER_SECTION = 60
@@ -258,6 +258,7 @@ const keyOf = (section: Section, it: Record<string, unknown>): string => {
     case 'ctas': return pick('url')
     case 'opening_hours': return `${pick('day')}|${pick('open')}|${pick('close')}`
     case 'locations': return pick('location_id') || pick('address')
+    case 'video_items': return pick('video_id') || pick('url')
     default: return pick('text')
   }
 }

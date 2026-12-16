@@ -26,6 +26,14 @@ export interface ProfileProduct extends NamedItem, Sourcing {
   /** Where the item's page lets a shopper buy it / a customer book it. Only what the page published. */
   purchase_url?: Maybe<string>; booking_url?: Maybe<string>
 }
+/** A video a page itself publishes. `import_eligible` is true only for a plain https file; embedded and streaming videos are references. */
+export interface ProfileVideo extends Sourcing {
+  video_id: string; url: string; kind: 'direct' | 'embed' | 'reference'; provider?: Maybe<string>
+  title?: Maybe<string>; description?: Maybe<string>; poster_url?: Maybe<string>
+  duration_seconds?: Maybe<number>; width?: Maybe<number>; height?: Maybe<number>
+  purpose?: Maybe<'product_demo' | 'service_demo' | 'promotional' | 'facility' | 'testimonial' | 'other'>
+  product?: Maybe<string>; service?: Maybe<string>; import_eligible?: Maybe<boolean>; note?: Maybe<string>
+}
 /** `season`: the season or holiday the offer's own words name ("black friday", "winter"); absent when it names none. */
 export interface ProfileOffer extends Sourcing {
   text: string; valid_until?: Maybe<string>; season?: Maybe<string>
@@ -88,6 +96,8 @@ export interface BeamBusinessProfile {
   edited_originals?: Maybe<{ about?: string; slogan?: string; headline?: string }>
   locations?: Maybe<ProfileLocation[]>
   videos?: Maybe<string[]>
+  /** The same videos with what each one is, whether it is a plain file, and which product or service it is about. Metadata only. */
+  video_items?: Maybe<ProfileVideo[]>
   about_text?: Maybe<string>
   about_source_url?: Maybe<string>
   content_hash?: Maybe<string>

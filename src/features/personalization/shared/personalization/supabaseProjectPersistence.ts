@@ -131,6 +131,8 @@ export interface PersonalizationProjectState {
   // before the preview existed restore with defaults instead of failing).
   previewSettings?: PersonalizationPreviewSettings | null
   previewVideo?: PreviewVideoRef | null
+  /** The discovered business video the customer approved as source footage (a reference; the file itself is not saved). */
+  approvedFootage?: unknown
   guidedStep?: number
   viewMode?: PersonalizationViewMode
   /** The saved output is the generated clip without the on-video layers the
@@ -237,6 +239,7 @@ export function projectStateFromRow(row: unknown): PersonalizationProjectState |
     'outputUrls',
     'previewSettings',
     'previewVideo',
+    'approvedFootage',
     'guidedStep',
     'viewMode',
     'layersMissing',
@@ -246,6 +249,7 @@ export function projectStateFromRow(row: unknown): PersonalizationProjectState |
   const outputUrls = isEnvelope ? generation.outputUrls : undefined
   const previewSettings = isEnvelope ? generation.previewSettings : undefined
   const previewVideo = isEnvelope ? generation.previewVideo : undefined
+  const approvedFootage = isEnvelope ? generation.approvedFootage : undefined
   const guidedStep = isEnvelope ? generation.guidedStep : undefined
   const viewMode = isEnvelope ? generation.viewMode : undefined
   const layersMissing = isEnvelope && generation.layersMissing === true
@@ -322,6 +326,7 @@ export function projectStateFromRow(row: unknown): PersonalizationProjectState |
     aiAssistState: isEnvelope ? asRecord(generation.aiAssistState) : {},
     previewSettings: (previewSettings as PersonalizationPreviewSettings | null | undefined) ?? null,
     previewVideo: (previewVideo as PreviewVideoRef | null | undefined) ?? null,
+    ...(approvedFootage ? { approvedFootage } : {}),
     guidedStep: typeof guidedStep === 'number' ? guidedStep : undefined,
     viewMode: viewMode as PersonalizationViewMode | undefined,
     ...(layersMissing ? { layersMissing: true } : {}),
@@ -378,6 +383,7 @@ export function projectRowFromState(state: PersonalizationProjectState): SavedPr
       outputUrls: state.outputUrls ?? [],
       previewSettings: state.previewSettings ?? null,
       previewVideo: state.previewVideo ?? null,
+      ...(state.approvedFootage ? { approvedFootage: state.approvedFootage } : {}),
       guidedStep: state.guidedStep ?? null,
       viewMode: state.viewMode ?? null,
       ...(state.layersMissing ? { layersMissing: true } : {}),

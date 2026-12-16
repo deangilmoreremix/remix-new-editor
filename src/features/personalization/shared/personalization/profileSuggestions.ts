@@ -105,6 +105,18 @@ export interface TextSuggestion {
 }
 
 const CTA_ORDER: ProfileCta['intent'][] = ['booking', 'purchase', 'quote', 'contact', 'other']
+const PRODUCT_CTA_ORDER: ProfileCta['intent'][] = ['purchase', 'booking', 'quote', 'contact', 'other']
+
+/** What the customer chose to feature: a product (a sale), a service (a booking), or nothing (the business as a whole). */
+export function selectionKind(profile: BeamBusinessProfile | null | undefined, productService: string | undefined | null): 'product' | 'service' | null {
+  const chosen = (productService ?? '').split(',').map((n) => norm(n)).filter(Boolean)
+  if (!profile || chosen.length === 0) return null
+  if ((profile.products ?? []).some((p) => chosen.includes(norm(p.name)))) return 'product'
+  if ((profile.services ?? []).some((x) => chosen.includes(norm(x.name)))) return 'service'
+  return null
+}
+/** A product being sold puts a purchase action first; a service or the business as a whole puts booking first. */
+const ctaOrder = (kind: 'product' | 'service' | null) => (kind === 'product' ? PRODUCT_CTA_ORDER : CTA_ORDER)
 
 export function suggestText(
   profile: BeamBusinessProfile | null | undefined,
@@ -139,7 +151,8 @@ export function suggestText(
     out.push({ text: o.text, origin: 'extracted', sourceUrl: o.source_url, field: 'offer' })
     if (name) out.push({ text: `${name}: ${o.text}`, origin: 'composed', sourceUrl: o.source_url, field: 'headline' })
   }
-  const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
+  const order = ctaOrder(selectionKind(profile, client.productService))
+  const ctas = [...(profile.ctas ?? [])].sort((a, b) => order.indexOf(a.intent) - order.indexOf(b.intent))
   for (const c of ctas.slice(0, 3)) out.push({ text: c.text, origin: 'extracted', sourceUrl: c.url, field: 'callToAction' })
   // De-duplicate by field + text, keeping the first (extracted before composed for equal text).
   const seen = new Set<string>()
@@ -160,13 +173,17 @@ export function voiceoverVariables(
   const v: VoiceVariables = {}
   const set = (k: keyof VoiceVariables, value: string | undefined | null, sourceUrl?: string) => { const t = (value ?? '').trim(); if (t) v[k] = { value: t, sourceUrl } }
   set('business_name', client.businessName || profile?.name)
-  set('service', client.productService?.split(',')[0] || profile?.services?.[0]?.name || profile?.products?.[0]?.name,
-    profile?.services?.[0]?.source_url ?? profile?.products?.[0]?.source_url)
+  // The chosen product or service, with its own page as the source; with no choice, the first service (else product) the site lists.
+  const chosenName = (client.productService ?? '').split(',')[0]?.trim()
+  const chosenItem = chosenName ? [...(profile?.services ?? []), ...(profile?.products ?? [])].find((i) => norm(i.name) === norm(chosenName)) : undefined
+  set('service', chosenName || profile?.services?.[0]?.name || profile?.products?.[0]?.name,
+    chosenItem?.source_url ?? profile?.services?.[0]?.source_url ?? profile?.products?.[0]?.source_url)
   set('location', client.location || profile?.address)
   const offer = (profile?.offers ?? []).find((o) => !isExpired(o.valid_until, now))
   set('offer', client.offer || offer?.text, client.offer ? undefined : offer?.source_url)
   set('phone', client.phone || profile?.phone?.value)
-  const cta = [...(profile?.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))[0]
+  const order = ctaOrder(selectionKind(profile, client.productService))
+  const cta = [...(profile?.ctas ?? [])].sort((a, b) => order.indexOf(a.intent) - order.indexOf(b.intent))[0]
   set('call_to_action', client.callToAction || cta?.text, client.callToAction ? undefined : cta?.url)
   return v
 }
@@ -226,15 +243,22 @@ export function discoveredVariables(
   const useProduct = chosen.length > 0 && !!(profile.products ?? []).find((i) => chosen.includes(norm(i.name)))
   const useService = chosen.length > 0 && !!(profile.services ?? []).find((i) => chosen.includes(norm(i.name)))
   const item = useProduct ? prod : useService ? svc : undefined
-  put('serviceName', svc?.name)
+  // A video that features a product must not carry the site's first service as if it were being sold too.
+  if (!useProduct) put('serviceName', svc?.name)
   put('location', profile.locations?.[0]?.city || profile.locations?.[0]?.name)
   if (!(client.productService ?? '').trim()) put('productName', prod?.name)
   if (!(client.offer ?? '').trim()) put('offer', (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))?.text)
-  const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
+  const kind = useProduct ? 'product' : useService ? 'service' : null
+  const order = ctaOrder(kind)
+  const ctas = [...(profile.ctas ?? [])].sort((a, b) => order.indexOf(a.intent) - order.indexOf(b.intent))
   if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
   const https = (u: string | null | undefined) => (u && /^https:\/\//i.test(u) ? u : undefined)
-  // A chosen service's own booking link wins over the site-wide one; a chosen product's own purchase link is offered when the page has no booking link.
-  put('bookingUrl', https(useService ? (item as { booking_url?: string | null })?.booking_url : undefined) ?? ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url ?? https(useProduct ? (item as { purchase_url?: string | null })?.purchase_url : undefined))
+  const siteLink = (intent: ProfileCta['intent']) => https(ctas.find((c) => c.intent === intent && /^https:\/\//i.test(c.url))?.url)
+  // Where the call to action goes follows what is being featured: a chosen product's own purchase link, then the site's purchase link;
+  // a chosen service's own booking link, then the site's booking link; the business as a whole uses its booking link. The business-wide
+  // booking link is only a last resort for a product that published no purchase destination, never ahead of it.
+  const own = kind === 'product' ? https((item as { purchase_url?: string | null })?.purchase_url) : kind === 'service' ? https((item as { booking_url?: string | null })?.booking_url) : undefined
+  put('bookingUrl', own ?? (kind === 'product' ? siteLink('purchase') ?? siteLink('booking') : siteLink('booking')))
   put('slogan', profile.brand?.slogan)
   const liveOffer = (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))
   put('discount', liveOffer?.discount)

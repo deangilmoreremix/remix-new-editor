@@ -124,10 +124,27 @@ describe('discoveredVariables', () => {
       const v = discoveredVariables(multi, { productService: 'Leak repair' })
       expect(v).toMatchObject({ serviceName: 'Leak repair', price: '$149', bookingUrl: 'https://a.example/book-leak' })
     })
-    it('uses the chosen product price and offers its purchase link only when the page has no booking link', () => {
-      expect(discoveredVariables(multi, { productService: 'Faucet' })).toMatchObject({ price: '$59', bookingUrl: 'https://a.example/b' })
-      const noBook = { ...multi, ctas: [] }
-      expect(discoveredVariables(noBook, { productService: 'Faucet' }).bookingUrl).toBe('https://a.example/buy-faucet')
+    it('sends a chosen product to its own purchase link, ahead of the business-wide booking link', () => {
+      expect(discoveredVariables(multi, { productService: 'Faucet' })).toMatchObject({ price: '$59', bookingUrl: 'https://a.example/buy-faucet' })
+      expect(discoveredVariables({ ...multi, ctas: [] }, { productService: 'Faucet' }).bookingUrl).toBe('https://a.example/buy-faucet')
+    })
+    it('uses the site purchase link for a product without its own, and the booking link only as a last resort', () => {
+      const ctas = [{ text: 'Book online', url: 'https://a.example/b', intent: 'booking', ...src2 }, { text: 'Shop now', url: 'https://a.example/shop', intent: 'purchase', ...src2 }]
+      const noOwn = { ...multi, products: [{ name: 'Water heater', price: '$899', ...src2 }], ctas }
+      expect(discoveredVariables(noOwn, { productService: 'Water heater' })).toMatchObject({ bookingUrl: 'https://a.example/shop', callToAction: 'Shop now' })
+      expect(discoveredVariables({ ...noOwn, ctas: [ctas[0]] }, { productService: 'Water heater' }).bookingUrl).toBe('https://a.example/b')
+    })
+    it('puts the booking action first for a service or the business as a whole, never a purchase link', () => {
+      const ctas = [{ text: 'Shop now', url: 'https://a.example/shop', intent: 'purchase', ...src2 }, { text: 'Book online', url: 'https://a.example/b', intent: 'booking', ...src2 }]
+      const prof = { ...multi, ctas }
+      expect(discoveredVariables(prof, { productService: 'Drain cleaning' })).toMatchObject({ bookingUrl: 'https://a.example/b', callToAction: 'Book online' })
+      expect(discoveredVariables(prof, {})).toMatchObject({ bookingUrl: 'https://a.example/b', callToAction: 'Book online' })
+    })
+    it('suggests the purchase call to action first when a product is chosen', () => {
+      const ctas = [{ text: 'Book online', url: 'https://a.example/b', intent: 'booking', ...src2 }, { text: 'Shop now', url: 'https://a.example/shop', intent: 'purchase', ...src2 }]
+      const t = suggestText({ ...multi, ctas } as any, { productService: 'Faucet' }).filter((x) => x.field === 'callToAction').map((x) => x.text)
+      expect(t[0]).toBe('Shop now')
+      expect(suggestText({ ...multi, ctas } as any, {}).filter((x) => x.field === 'callToAction').map((x) => x.text)[0]).toBe('Book online')
     })
     it('keeps the first listed item when nothing was chosen, and never takes another item\'s price for a chosen one without a price', () => {
       expect(discoveredVariables(multi, {})).toMatchObject({ serviceName: 'Drain cleaning', price: '$899' })
